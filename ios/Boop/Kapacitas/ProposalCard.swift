@@ -74,7 +74,7 @@ struct ProposalCard: View {
                 Spacer()
                 Button(action: more) {
                     Text("minden hatása").nkFont(13.5, .semibold).foregroundStyle(VK.fg).underline(pattern: .dot)
-                }.buttonStyle(.plain)
+                }.buttonStyle(PCPlain())
             }
             Text(p.title).nkFont(20, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             if !p.move.isEmpty {
@@ -126,7 +126,7 @@ struct ProposalCard: View {
                     Text("vissza").nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.6))
                         .frame(minWidth: 44, minHeight: 44)
                 }
-                .buttonStyle(.plain).disabled(busy)
+                .buttonStyle(PCPlain()).disabled(busy)
             }
         }
         .padding(14)
@@ -139,6 +139,6 @@ struct ProposalCard: View {
                 .foregroundStyle(primary ? NK.ground : VK.fg)
                 .padding(.horizontal, 18).frame(minHeight: 44)
                 .background(Capsule().fill(primary ? VK.fg : VK.fg.opacity(0.1)))
-        }.buttonStyle(.plain)
+        }.buttonStyle(PCPlain(primary ? .primary : .tap))
     }
 }

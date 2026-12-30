@@ -22,7 +22,7 @@ struct EvadStepButton: View {
             .background(Circle().fill(VK.fg.opacity(0.1)))
             .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel(label)
     }
 }

@@ -73,7 +73,7 @@ struct WaterSheet: View {
                                 }
                                 .frame(maxWidth: .infinity).contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PCPlain())
                             .disabled(busy)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("\(waterLabel(ml)), \(ml) milliliter")
@@ -214,8 +214,8 @@ struct SleepLogSheet: View {
                 PCSymbol(icon).font(.footnote).foregroundStyle(VK.alvas2).accessibilityHidden(true)
                 Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             }
-            DatePicker(label, selection: selection, displayedComponents: .hourAndMinute)
-                .labelsHidden()
+            DatePicker(label, selection: selection.haptic(), displayedComponents: .hourAndMinute)
+                .labelsHidden().pcOpenTap()
                 .datePickerStyle(.compact)
                 
                 .tint(VK.alvas2)
@@ -275,7 +275,7 @@ struct JournalSheet: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Kész") { focused = false }
+                PCSystemButton("Kész") { focused = false }
             }
         }
         .onAppear { focused = true }
@@ -349,7 +349,7 @@ struct SupplementsSheet: View {
                 .padding(.horizontal, 14).frame(minHeight: 40)
                 .background { if taken { Capsule().fill(VK.fg.opacity(0.10)) } else { Capsule().fill(VK.fg) } }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PCPlain())
             .disabled(store.isBusy(group))
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)

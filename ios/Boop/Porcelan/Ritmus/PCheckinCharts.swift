@@ -34,11 +34,10 @@ struct PCheckinCharts: View {
             }
             .contentMargins(.horizontal, PC.margin, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
-            .scrollPosition(id: $page)
+            .scrollPosition(id: $page.hapticPage())
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
             .padding(.vertical, -14)
-            .sensoryFeedback(.selection, trigger: page)
             names
         }
         .onAppear {
@@ -61,7 +60,7 @@ struct PCheckinCharts: View {
                                 .contentShape(Capsule())
                                 .frame(minHeight: 44)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                         .accessibilityAddTraits(on ? .isSelected : [])
                         .id(s.key)
                     }
@@ -160,7 +159,7 @@ struct PCheckinChartPage: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .position(x: x(d.hour), y: y(Double(d.value)))
                 .accessibilityLabel("\(label): \(d.value), \(String(format: "%02d:%02d", Int(d.hour), Int((d.hour - Double(Int(d.hour))) * 60)))")
                 .accessibilityAddTraits(on ? .isSelected : [])

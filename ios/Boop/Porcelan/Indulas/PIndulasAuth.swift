@@ -132,7 +132,7 @@ struct PRegisterPage: View {
             if old.invite != new.invite { shown[.invite] = nil }
             if old.name != new.name { shown[.name] = nil }
         }
-        .sensoryFeedback(.error, trigger: serverError)
+        .pcHaptic(.error, trigger: serverError) { _, now in now != nil }
     }
 
     /// Local rule first, then a server answer for the same field (invite used, e-mail taken, field message).
@@ -203,7 +203,7 @@ struct PSignInPage: View {
             if old.email != new.email { shown[.email] = nil }
             if old.password != new.password { shown[.password] = nil }
         }
-        .sensoryFeedback(.error, trigger: serverError)
+        .pcHaptic(.error, trigger: serverError) { _, now in now != nil }
     }
 
     private func submit() {

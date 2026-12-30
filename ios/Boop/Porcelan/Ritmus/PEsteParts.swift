@@ -80,11 +80,10 @@ struct PEsteOutcomes: View {
                         }
                         .contentShape(RoundedRectangle(cornerRadius: tall ? PC.tileRadius : 24, style: .continuous))
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
             }
         }
-        .sensoryFeedback(.selection, trigger: picked)
     }
 }
 
@@ -147,7 +146,7 @@ struct PEsteRating: View {
                             }
                             .contentShape(Circle())
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel(PEsteText.ratingSpoken(r))
                     .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
@@ -160,7 +159,6 @@ struct PEsteRating: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityHidden(true)
         }
-        .sensoryFeedback(.selection, trigger: rating)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("A nap értékelése")
     }

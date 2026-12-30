@@ -333,7 +333,7 @@ struct PMealSwapSheet: View {
                         .padding(.horizontal, 22).padding(.vertical, 12).frame(minHeight: 56)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                     .accessibilityLabel("\(alt.name), \(huNumber(alt.amount)) \(alt.unit), \(Self.timesLine(alt.timesLogged))")
                     .accessibilityHint("Koppints, ha ez volt")
                 }

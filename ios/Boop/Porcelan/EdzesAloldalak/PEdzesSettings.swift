@@ -115,7 +115,6 @@ extension RestEndSheet {
                     pChoice(.alarm, "clock.fill", "Ébresztő", "Mint egy időzítő: egész képernyő, némításon is szól. Zsebben is észreveszed.")
                 }
             }
-            .sensoryFeedback(.selection, trigger: mode)
             if denied {
                 Text("Az ébresztő nincs engedélyezve: a Beállításokban kapcsolhatod be.")
                     .font(PCFont.footnote).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
@@ -129,7 +128,7 @@ extension RestEndSheet {
         return Button { choose(m) } label: {
             PCShelfRow(symbol: symbol, hue: PAloldal.hue, title: title, line: line) { PAloldalRadio(on: on) }
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
         .frameProbe("restend.\(title)")
     }

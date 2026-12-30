@@ -82,7 +82,7 @@ struct EvadTerv: View {
             .nkGlass()
             .contentShape(RoundedRectangle(cornerRadius: 26))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityHint("Megnyitja az éves tervet az Edzés szobában")
     }
 

@@ -1784,7 +1784,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   check-generator-toolchain.mjs, check-ios-contract.mjs, com.mezo.db-backup.plist, com.mezo.memory-watch.plist,
   gen-body-geometry-swift.mjs, gen-codemap.mjs, gen-codemap.test.mjs, import-exercise-images.mjs,
   install-db-backup-agent.sh, install-memory-watch-agent.sh, lint-conflict-markers.mjs, lint-docs.mjs,
-  lint-liquibase.mjs, logs.mjs, logs.test.mjs, memory-watch-dispatch.sh, purge-restart.sql, setup-git.sh
+  lint-ios-haptics.mjs, lint-ios-haptics.test.mjs, lint-liquibase.mjs, logs.mjs, logs.test.mjs,
+  memory-watch-dispatch.sh, purge-restart.sql, setup-git.sh
 
 ## Unaligned
 

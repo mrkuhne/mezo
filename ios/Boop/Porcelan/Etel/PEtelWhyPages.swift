@@ -83,7 +83,7 @@ struct PEtelFactorShelf: View {
                     ForEach(Array(factors.enumerated()), id: \.element.id) { i, f in
                         if i > 0 { PCRule(inset: 66) }
                         Button { onFactor(f) } label: { PEtelFactorRow(factor: f) }
-                            .buttonStyle(PCPress(tick: false))
+                            .buttonStyle(PCPress())
                     }
                 }
             }
@@ -144,7 +144,7 @@ struct PEtelQualityPage: View {
                                     .accessibilityLabel("\(l.factor.name), még \(l.gap) pont maradt benne")
                                     .accessibilityAddTraits(.isButton)
                                 }
-                                .buttonStyle(PCPress(tick: false))
+                                .buttonStyle(PCPress())
                             }
                         }
                     }
@@ -191,7 +191,7 @@ struct PEtelGlucosePage: View {
                     PCTray {
                         ForEach(Array(model.meals.enumerated()), id: \.element.id) { i, m in
                             if i > 0 { PCRule(inset: 18) }
-                            Button { onMeal(m.id) } label: { row(m) }.buttonStyle(PCPress(tick: false))
+                            Button { onMeal(m.id) } label: { row(m) }.buttonStyle(PCPress())
                         }
                     }
                 }

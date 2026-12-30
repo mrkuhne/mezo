@@ -116,7 +116,7 @@ struct PEtelGlucoseCurve: View {
                             .shadow(color: PC.shade(0.2), radius: 2, y: 1)
                             .frame(width: 44, height: 44).contentShape(Rectangle())
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                     .accessibilityLabel("\(m.name), \(KVModel.time(m.hour)), vércukorhatás: \(m.glucose?.word ?? "nincs adat")")
                     .position(x: x, y: h - 4)
                 }
@@ -217,7 +217,7 @@ struct PEtelWeekDoors: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Heti menü, \(menuLine)")
             }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             if let l = menu.list {
                 let live = l.items.filter { !$0.removed }
                 PCRule(inset: 66)
@@ -231,7 +231,7 @@ struct PEtelWeekDoors: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Bevásárlólista, " + (live.isEmpty ? "még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban"))
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
             }
         }
     }
@@ -289,8 +289,8 @@ struct PEtelJobCards: View {
         .confirmationDialog("Biztosan elveted? A kártya és a fotó véglegesen törlődik.",
                             isPresented: Binding(get: { discarding != nil }, set: { if !$0 { discarding = nil } }),
                             titleVisibility: .visible) {
-            Button("Elvetem", role: .destructive) { if let c = discarding { onAction(.discard, c) }; discarding = nil }
-            Button("Mégsem", role: .cancel) { discarding = nil }
+            PCSystemButton("Elvetem", role: .destructive) { if let c = discarding { onAction(.discard, c) }; discarding = nil }
+            PCSystemButton("Mégsem", role: .cancel) { discarding = nil }
         }
     }
 }

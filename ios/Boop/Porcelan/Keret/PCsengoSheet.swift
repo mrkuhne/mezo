@@ -45,7 +45,7 @@ struct PCsengoSheet: View {
                         Button { onGo(n.screen) } label: {
                             PCShelfRow(symbol: n.icon, hue: Self.hue(n.kind), title: n.title, line: "\(n.area) · \(n.when)", opens: true)
                         }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .accessibilityHint("Megnyitja: \(n.area)")
                     }
                 }
@@ -113,7 +113,7 @@ struct PCsengoSheet: View {
             .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2)
             .padding(.horizontal, 14).frame(minHeight: 44)
             .contentShape(Rectangle())
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityHint("Holnapig félreteszi")
     }
 }

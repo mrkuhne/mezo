@@ -1,4 +1,5 @@
 import SwiftUI
+import BoopDesign
 import BoopCore
 
 /// The delete confirmation of a run or a template (spec 2026-12-08 §7.5): the logged workouts, weights and records
@@ -41,13 +42,13 @@ extension View {
         confirmationDialog(request.wrappedValue?.title ?? "", isPresented: Binding(
             get: { request.wrappedValue != nil }, set: { if !$0 { request.wrappedValue = nil } }),
                            titleVisibility: .visible, presenting: request.wrappedValue) { r in
-            Button("Törlés", role: .destructive) {
+            PCSystemButton("Törlés", role: .destructive) {
                 Task {
                     if await model.delete(r.card) { onResult(true, r.done) }
                     else { onResult(false, model.lastError ?? MezociklusokModel.message(.server)) }
                 }
             }
-            Button("Mégsem", role: .cancel) {}
+            PCSystemButton("Mégsem", role: .cancel) {}
         } message: { r in
             Text(r.message)
         }

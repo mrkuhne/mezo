@@ -324,7 +324,7 @@ struct EtelKamra: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel("Felveszek egyet: \(title)")
     }
 
@@ -354,7 +354,7 @@ struct EtelKamra: View {
                         Text("Még \(min(40, shown.count - visible)) tétel · összesen \(shown.count)").nkFont(14, .medium).foregroundStyle(VK.fg.opacity(0.85))
                             .frame(maxWidth: .infinity).frame(minHeight: 44).background(Capsule().fill(VK.fg.opacity(0.08)))
                     }
-                    .buttonStyle(.plain).padding(.top, 10)
+                    .buttonStyle(PCPlain()).padding(.top, 10)
                 }
             }
             if folded(query).count >= 2 { catalog(more) }
@@ -440,7 +440,7 @@ struct EtelKamra: View {
             }
             .padding(.vertical, 13).frame(minHeight: 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Megnyitja a tételt")
     }

@@ -141,7 +141,7 @@ struct PChatAnswer: View {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .disabled(pending)
         .animation(PCMotion.micro, value: pending)
         .accessibilityLabel(pending ? "\(label), számolom" : "\(label), \(count) \(unit)")
@@ -161,8 +161,7 @@ struct PChatAnswer: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Circle())
             }
-            .buttonStyle(PCPress(tick: false))
-            .sensoryFeedback(.selection, trigger: picked) { _, now in now }
+            .buttonStyle(PCPress())
             .accessibilityLabel(ChatAnswerView.label(r))
             .accessibilityAddTraits(picked ? .isSelected : [])
         }

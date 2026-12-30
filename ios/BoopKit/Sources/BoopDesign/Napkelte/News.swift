@@ -105,7 +105,7 @@ public struct NKNewsCard: View {
             )
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Megnyitja az elemzést")
     }

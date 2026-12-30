@@ -351,9 +351,9 @@ struct PenzAddGoalSheet: View {
                     .background(Capsule().fill(VK.fg.opacity(0.08))).overlay(Capsule().stroke(VK.fg.opacity(0.12)))
                 amountField("MENNYI KELL", $target)
                 amountField("EBBŐL MÁR MEGVAN (NEM KÖTELEZŐ)", $saved)
-                Toggle(isOn: $hasDue) { Text("Van határideje").nkFont(15).foregroundStyle(VK.fg) }.tint(penzHue.glow)
+                Toggle(isOn: $hasDue.haptic()) { Text("Van határideje").nkFont(15).foregroundStyle(VK.fg) }.tint(penzHue.glow)
                 if hasDue {
-                    DatePicker("Határidő", selection: $due, in: Date()..., displayedComponents: .date)
+                    DatePicker("Határidő", selection: $due.haptic(), in: Date()..., displayedComponents: .date)
                         .environment(\.locale, Locale(identifier: "hu_HU")).nkFont(15).foregroundStyle(VK.fg)
                 }
             }
@@ -377,7 +377,7 @@ struct PenzAddGoalSheet: View {
             .padding(.horizontal, 14).frame(height: 38)
             .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(VK.fg.opacity(0.08))))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
     }
 
     private func amountField(_ label: String, _ text: Binding<String>) -> some View {

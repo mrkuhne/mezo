@@ -29,7 +29,7 @@ struct PEtelMealShelf: View {
                     ForEach(Array(meals.enumerated()), id: \.element.id) { i, m in
                         if i > 0 { PCRule(inset: 74) }
                         Button { onMeal(m.id) } label: { row(m, index: i) }
-                            .buttonStyle(PCPress(tick: false))
+                            .buttonStyle(PCPress())
                     }
                 }
             }

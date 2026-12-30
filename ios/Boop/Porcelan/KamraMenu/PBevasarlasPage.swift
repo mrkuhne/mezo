@@ -24,6 +24,7 @@ struct PBevasarlasPage: View {
                     Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .semibold)).foregroundStyle(PC.ink)
                         .frame(width: 40, height: 40).background { Circle().fill(.clear).background { PCRaised(radius: 20) } }
                 }
+                .buttonStyle(PCPlain())
                 .accessibilityLabel("Megosztom a listát")
             }
             PCRoundButton("clock.arrow.circlepath", label: "Korábbi listák", size: 40) { sub = .past }

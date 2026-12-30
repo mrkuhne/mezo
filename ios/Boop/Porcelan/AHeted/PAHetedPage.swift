@@ -79,7 +79,7 @@ struct PAHetedPage: View {
             }
         }
         .environment(\.pcSkin, PAHeted.tab.skin)
-        .sensoryFeedback(.success, trigger: tick)
+        .pcHaptic(.success, trigger: tick)
         .sheet(item: $evidence) { p in PAHetedEvidenceSheet(ask: p) { evidence = nil }.pcSheetStyle() }
         .sheet(item: $refining) { a in
             PAHetedRefineSheet(ask: a, onSave: { text in answer(a, .refined(text)) }, onClose: { refining = nil })
@@ -379,7 +379,7 @@ struct PAHetedPage: View {
                         .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
                         .frame(minHeight: 44).contentShape(Rectangle())
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                 }
                 Spacer(minLength: 0)
                 if let v {
@@ -419,7 +419,7 @@ struct PAHetedPage: View {
                 }
                 .contentShape(Capsule())
         }
-        .buttonStyle(PCPress())
+        .buttonStyle(PCPress(primary ? .primary : .tap))
     }
 
     private func answer(_ it: AHetedAsk, _ v: AHetedVerdict) {

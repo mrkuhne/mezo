@@ -143,7 +143,7 @@ struct EvadWhatIf: View {
                                     .frame(maxWidth: .infinity).frame(height: 36)
                                     .background(Capsule().fill(on ? Hue.mozgas.glow : VK.fg.opacity(0.08)))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PCPlain())
                             .accessibilityLabel(evadDayOn(i))
                             .accessibilityAddTraits(on ? .isSelected : [])
                         }
@@ -158,7 +158,7 @@ struct EvadWhatIf: View {
                         }
                         Slider(value: Binding(get: { pace }, set: { v in
                             draft?.kgPerWeek = (v * 20).rounded() / 20; draft?.ratePctPerWeek = nil
-                        }), in: d.trajectory == "bulk" ? 0.1...0.5 : 0.2...0.9, step: 0.05)
+                        }).haptic(.step), in: d.trajectory == "bulk" ? 0.1...0.5 : 0.2...0.9, step: 0.05)
                         .tint(evadHue.glow)
                     }
                 }

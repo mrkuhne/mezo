@@ -110,13 +110,13 @@ private struct MezoFlowModifier: ViewModifier {
             .confirmationDialog("Felülírod a sablont?", isPresented: Binding(
                 get: { state.saveRunning != nil }, set: { if !$0 { state.saveRunning = nil } }), titleVisibility: .visible,
                                 presenting: state.saveRunning) { card in
-                Button("Mentés a sablonba") {
+                PCSystemButton("Mentés a sablonba") {
                     Task {
                         if await model?.saveToTemplate(running: card) == true { toast = "A sablon frissült" }
                         else { toast = model?.lastError ?? MezociklusokModel.message(.server) }
                     }
                 }
-                Button("Mégse", role: .cancel) {}
+                PCSystemButton("Mégse", role: .cancel) {}
             } message: { card in
                 Text("A „\(card.title)” sablon a mostani állapottal íródik felül. A későbbi indítások már így jönnek.")
             }

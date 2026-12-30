@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// **The toast of Atlas · Porcelán**: a raised porcelain capsule that slides in from the top for 2.2 s („Víz ·
-/// hozzáadva"), with a success haptic. With an action („Visszavonom") it stays 6 s and the action is a capsule at its
+/// hozzáadva"), with a success haptic, or the error one when it says that something did not work. With an action („Visszavonom") it stays 6 s and the action is a capsule at its
 /// end. Zárás Z5 (`mezo-r36n9.421.76`): `vkToast` / `nkToast` show this face too, so every page that says something
 /// says it the same way.
 public struct PCToast: ViewModifier {
@@ -17,6 +17,18 @@ public struct PCToast: ViewModifier {
 
     /// How long a toast stays: an action needs time to be read and reached.
     public static func seconds(action: String?) -> Double { action == nil ? 2.2 : 6 }
+
+    /// A toast that says something did not work is felt as an error. Pages pass only the sentence, so the words decide.
+    nonisolated static func haptic(for text: String) -> PCHaptic {
+        let failed = ["nem sikerült", "nem tud", "nem érem el", "nem találom", "nem fogadta el", "nem adta oda", "nem értettem",
+                      "nem lehet", "nem változott", "nem történt semmi", "nem indít", "nincs net", "net nélkül", "csak nettel",
+                      "internet kell", "internetet kér", "nincs engedélyezve", "nincs edzés", "nincs edzőtermi", "nincs mit",
+                      "nincs mögé", "próbáld újra", "kérj új vázlatot", "lejárt a bejelentkezésed", "elakadt", "kevés a kredit",
+                      "már fut", "most fut", "fejezd be előbb", "már megvolt —", "csak futó", "belecsúszna", "túl nagy", "legfeljebb",
+                      "karakter között"]
+        let said = text.lowercased(with: Locale(identifier: "hu_HU"))
+        return failed.contains { said.contains($0) } ? .error : .success
+    }
 
     public func body(content: Content) -> some View {
         content
@@ -41,7 +53,7 @@ public struct PCToast: ViewModifier {
                                     .padding(.horizontal, 14).frame(minHeight: 44)
                                     .background(Capsule().fill(PC.action))
                             }
-                            .buttonStyle(PCPress(tick: false))
+                            .buttonStyle(PCPress(.primary))
                         }
                     }
                     .padding(.leading, 16).padding(.trailing, action == nil || stacked ? 16 : 6).padding(.vertical, stacked ? 12 : 6)
@@ -58,7 +70,7 @@ public struct PCToast: ViewModifier {
                 }
             }
             .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.4, dampingFraction: 0.8), value: text)
-            .sensoryFeedback(.success, trigger: text) { _, new in new != nil }
+            .onChange(of: text) { if let text { PCHaptics.play(Self.haptic(for: text)) } }
     }
 }
 

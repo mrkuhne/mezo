@@ -32,7 +32,7 @@ public struct NKSectionCard<Content: View>: View {
         if let onOpen {
             // The whole card is the tap target (a gesture, not a Button, so the card's own buttons keep their taps).
             card.contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .onTapGesture(perform: onOpen)
+                .pcTap(perform: onOpen)
                 .accessibilityAction(named: "Megnyitás", onOpen)
         } else {
             card

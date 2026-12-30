@@ -248,7 +248,7 @@ struct EtelReceptek: View {
             .etelTone(tone)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .vkZoomSource(RecipePageRef(id: r.id), radius: 22)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(r.name), \(etelSlotLabel(r.category)), \(huInt(Int(s.kcal.rounded()))) kilokalória, \(Int(s.p.rounded())) gramm fehérje adagonként"
@@ -311,7 +311,7 @@ struct EtelReceptek: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityElement(children: .combine)
     }
 
@@ -336,7 +336,7 @@ struct EtelReceptek: View {
                             .padding(.horizontal, 13).padding(.vertical, 8)
                             .background(Capsule().fill(menuOnly ? VK.fg.opacity(0.92) : VK.fg.opacity(0.1)))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .accessibilityAddTraits(menuOnly ? [.isSelected] : [])
                     .padding(.bottom, 8)
                 }
@@ -393,7 +393,7 @@ struct EtelReceptek: View {
             }
             .padding(.vertical, 13).frame(minHeight: 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Megnyitja a receptet")
     }

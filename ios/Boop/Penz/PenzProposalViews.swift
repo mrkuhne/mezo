@@ -191,7 +191,7 @@ struct PenzProposalPage: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                 }
             }
         }
@@ -225,7 +225,7 @@ struct PenzProposalPage: View {
                 .frame(width: 42, height: 42)
                 .background(Circle().fill(VK.fg.opacity(0.1)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel(label)
     }
 
@@ -275,7 +275,7 @@ struct PenzProposalPage: View {
                     .stroke(picked ? hue.glow.opacity(0.7) : VK.fg.opacity(0.1), lineWidth: picked ? 1.2 : 1)))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .disabled(proposal?.status != "proposed")
         .accessibilityAddTraits(picked ? .isSelected : [])
     }
@@ -308,7 +308,7 @@ struct PenzProposalPage: View {
                         }
                         .padding(.vertical, 6).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .disabled(busy)
                     .accessibilityAddTraits(step.done ? .isSelected : [])
                 }
@@ -565,7 +565,7 @@ struct PenzCatalogPage: View {
                         Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(hue.glowText)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             if let e = errors[p.id] { Text(e).nkFont(13).foregroundStyle(VK.fg.opacity(0.8)) }
             switch p.status {
@@ -579,7 +579,7 @@ struct PenzCatalogPage: View {
                 Button { Task { await approve(p) } } label: {
                     Text("Mégis jóváhagyom").nkFont(13.5, .semibold).foregroundStyle(VK.fg.opacity(0.7)).padding(.vertical, 6)
                 }
-                .buttonStyle(.plain).disabled(busy != nil)
+                .buttonStyle(PCPlain()).disabled(busy != nil)
             default:
                 if let at = p.approvedAt {
                     Text("Jóváhagyva: \(penzLongDate(String(at.prefix(10))))\(p.suggestedBy == "owner" ? " · te adtad hozzá" : "")")

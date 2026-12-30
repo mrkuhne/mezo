@@ -21,7 +21,7 @@ struct PenzChoiceChips: View {
                         .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(VK.fg.opacity(0.08))))
                         .overlay(Capsule().stroke(VK.fg.opacity(on ? 0 : 0.14)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -135,7 +135,7 @@ struct PenzRecordSheet: View {
                     }
                 }
                 PenzField(prompt: "Darabszám, ha van (pl. 12 vagy 3,5)", text: $quantity, keyboard: .decimalPad)
-                DatePicker("Mikor", selection: $date, in: ...Date(), displayedComponents: .date)
+                DatePicker("Mikor", selection: $date.haptic(), in: ...Date(), displayedComponents: .date)
                     .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
                 if !payable.isEmpty { accountBlock }
             }
@@ -269,7 +269,7 @@ struct PenzEventSheet: View {
                     PenzChoiceChips(options: choices.map { ($0.id, $0.label) }, selected: $holdingId)
                     NKMono("MI LESZ")
                     PenzChoiceChips(options: penzEventKinds.map { ($0.kind, $0.name) }, selected: $kind)
-                    DatePicker("Mikor", selection: $date, displayedComponents: .date)
+                    DatePicker("Mikor", selection: $date.haptic(), displayedComponents: .date)
                         .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
                     PenzField(prompt: "Várható összeg, ha tudod (\(chosen?.currency == nil || chosen?.currency == "HUF" ? "Ft" : chosen!.currency))",
                               text: $amount, keyboard: .decimalPad)

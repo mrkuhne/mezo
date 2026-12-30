@@ -37,7 +37,7 @@ enum CheckinPalette {
 }
 
 /// The big answer dial: drag up/down (26 pt a step) or tap a point of the arc (start 135°, sweep 270°); a firm haptic
-/// click each step (a prepared UIKit generator: the soft SwiftUI `.sensoryFeedback` was not felt on the phone). VoiceOver: the item and the value, adjustable ±1.
+/// click each step (`PCHaptics`). VoiceOver: the item and the value, adjustable ±1.
 enum CheckinDial {
 
     static func anchorsHint(low: String, high: String) -> String { "1: \(low), 10: \(high)" }

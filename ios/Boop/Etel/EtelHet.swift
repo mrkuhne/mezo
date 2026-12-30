@@ -327,7 +327,7 @@ struct EtelHet: View {
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(VK.fg.opacity(enabled ? 0.10 : 0.04)))
         }
-        .buttonStyle(.plain).disabled(!enabled)
+        .buttonStyle(PCPlain()).disabled(!enabled)
         .accessibilityLabel(label)
     }
 
@@ -340,7 +340,7 @@ struct EtelHet: View {
                 VStack(alignment: .leading, spacing: 20) { kcalPage(w); proteinPage(w) }
             } else {
                 VStack(spacing: 10) {
-                    TabView(selection: $heroPage) {
+                    TabView(selection: $heroPage.haptic()) {
                         kcalPage(w).tag(0)
                         proteinPage(w).tag(1)
                     }
@@ -439,7 +439,7 @@ struct EtelHet: View {
             .etelTone(d.isToday ? .hero : .base, quiet: d.future, lit: d.isToday)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         // not `.disabled`: that would fade the words of a day still ahead below 4.5:1
         .allowsHitTesting(!d.future)
         .accessibilityElement(children: .combine)

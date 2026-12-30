@@ -48,8 +48,8 @@ struct PendingMealCards: View {
         }
         .confirmationDialog("Biztosan elveted? A kártya és a fotó véglegesen törlődik.",
                             isPresented: Binding(get: { discarding != nil }, set: { if !$0 { discarding = nil } }), titleVisibility: .visible) {
-            Button("Elvetem", role: .destructive) { if let c = discarding { onDiscard(c) }; discarding = nil }
-            Button("Mégsem", role: .cancel) { discarding = nil }
+            PCSystemButton("Elvetem", role: .destructive) { if let c = discarding { onDiscard(c) }; discarding = nil }
+            PCSystemButton("Mégsem", role: .cancel) { discarding = nil }
         }
     }
 
@@ -108,6 +108,6 @@ struct PendingMealCards: View {
                 .padding(.horizontal, 16).frame(minHeight: 38)
                 .background(Capsule().fill(primary ? VK.fg.opacity(0.95) : VK.fg.opacity(0.1)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
     }
 }

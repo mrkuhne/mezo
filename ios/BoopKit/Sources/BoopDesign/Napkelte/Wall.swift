@@ -38,13 +38,13 @@ public struct NKWallQuestion: View {
                         .padding(.horizontal, 20).frame(height: 44)
                         .background(Capsule().fill(VK.fg.opacity(0.95))).contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain(.primary))
                 Button(action: onLater) {
                     Text(later).nkFont(15, .medium).foregroundStyle(VK.fg.opacity(0.8))
                         .padding(.horizontal, 18).frame(height: 44)
                         .background(Capsule().stroke(VK.fg.opacity(0.35))).contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             .padding(.top, 16)
         }
@@ -149,7 +149,7 @@ struct NKWallActions: View {
                         .padding(.horizontal, 18).frame(height: 40)
                         .background(Capsule().fill(VK.fg.opacity(0.95))).contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain(.primary))
             }
             if let s = item.secondary {
                 Button { onAct(s) } label: {
@@ -157,13 +157,13 @@ struct NKWallActions: View {
                         .padding(.horizontal, 16).frame(height: 40)
                         .background(Capsule().stroke(VK.fg.opacity(0.35))).contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             Button(action: onWhy) {
                 Text("miért?").nkFont(14, .medium).foregroundStyle(VK.fg.opacity(0.6))
                     .underline(true, pattern: .dot).frame(height: 40)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PCPlain())
         }
     }
 }
@@ -225,20 +225,20 @@ public struct NKWallRows: View {
                         Button { onAct(item.id, p) } label: {
                             Text(p).nkFont(13.5, .semibold).foregroundStyle(item.hue.glowText)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                     }
                     // the card's "no" (Átrendezés „Most nem") as a quiet link; the pressed label goes back to the wiring
                     if let sec = item.secondary {
                         Button { onAct(item.id, sec) } label: {
                             Text(sec).nkFont(13.5, .medium).foregroundStyle(VK.fg.opacity(0.7))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                     }
                     Button { onWhy(item.id) } label: {
                         Text("miért?").nkFont(13).foregroundStyle(VK.fg.opacity(0.5))
                             .underline(true, pattern: .dot)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                 }
                 .padding(.top, 2)
             }
@@ -309,7 +309,7 @@ public struct NKFoldRow<Content: View>: View {
                 .padding(.horizontal, 16).frame(minHeight: 52)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PCPlain())
             .accessibilityLabel(title)
             .accessibilityValue(open ? "nyitva" : "csukva")
             .accessibilityAddTraits(.isButton)

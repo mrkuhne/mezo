@@ -186,7 +186,7 @@ private struct PTudasShelfPage: View {
                                     .foregroundStyle(PC.ink2)
                             }
                         }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(g.name), \(g.facts.count) dolog")
                         .accessibilityAddTraits(.isButton)
@@ -216,7 +216,7 @@ private struct PTudasShelfPage: View {
                         Button { openDeck(.init(groupID: p.group.id, startFactID: nil)) } label: {
                             PTudasPersonRow(person: p)
                         }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .disabled(p.facts.isEmpty)
                     }
                 }

@@ -129,7 +129,7 @@ struct PRecipeAmount: View {
             }
             .padding(.horizontal, 12).frame(minWidth: 84, minHeight: 44)
             .background { PCPressed(radius: 16) }
-            .contentShape(Rectangle()).onTapGesture { typing = true }
+            .contentShape(Rectangle()).pcTap { typing = true }
             PCRoundButton("plus", label: "\(label): több", size: 40) { set(value + step) }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -238,8 +238,8 @@ struct PRecipeLeaveGuard: ViewModifier {
     let onLeave: () -> Void
     func body(content: Content) -> some View {
         content.confirmationDialog("Még nem mentetted el a receptet", isPresented: $asking, titleVisibility: .visible) {
-            Button("Kilépek mentés nélkül", role: .destructive, action: onLeave)
-            Button("Maradok", role: .cancel) {}
+            PCSystemButton("Kilépek mentés nélkül", role: .destructive, action: onLeave)
+            PCSystemButton("Maradok", role: .cancel) {}
         }
     }
 }

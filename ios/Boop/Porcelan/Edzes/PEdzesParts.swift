@@ -239,7 +239,7 @@ struct PEdzesWeekPlan: View {
                     ForEach(Array(days.enumerated()), id: \.element.id) { i, d in
                         if i > 0 { PCRule() }
                         Button { onPick(d.date) } label: { row(d) }
-                            .buttonStyle(PCPress(tick: false))
+                            .buttonStyle(PCPress())
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(d.accessibility)
                             .accessibilityAddTraits(d.isSelected ? [.isButton, .isSelected] : .isButton)

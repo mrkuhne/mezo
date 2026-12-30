@@ -150,7 +150,7 @@ struct PEsteWizardPage<Content: View, Buttons: View>: View {
         .overlay(alignment: .leading) {
             // a swipe to the right from the screen's left edge = back, as on the question pages
             Color.clear.frame(width: 24).contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 20).onEnded { g in if g.translation.width > 60 { onBack() } })
+                .gesture(DragGesture(minimumDistance: 20).onEnded { g in if g.translation.width > 60 { PCHaptics.play(.choice); onBack() } })
                 .accessibilityHidden(true)
         }
     }

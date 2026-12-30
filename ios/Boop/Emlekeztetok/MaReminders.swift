@@ -30,7 +30,7 @@ struct MaReminders: View {
                             }
                             .foregroundStyle(VK.fg).frame(minHeight: 44).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                         .accessibilityLabel("Mind az emlékeztető")
                         .padding(.top, 4)
                     }

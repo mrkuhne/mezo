@@ -34,7 +34,7 @@ struct EvadCard<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .nkGlass()
         .contentShape(RoundedRectangle(cornerRadius: 26))
-        .onTapGesture { action?() }
+        .onTapGesture { if let action { PCHaptics.play(.tap); action() } }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(action == nil ? [] : .isButton)
     }
@@ -77,7 +77,7 @@ struct EvadRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         if let action {
-            Button(action: action) { row.contentShape(Rectangle()) }.buttonStyle(.plain)
+            Button(action: action) { row.contentShape(Rectangle()) }.buttonStyle(PCPlain())
                 .accessibilityElement(children: .combine)
         } else {
             row.accessibilityElement(children: .combine)
@@ -137,7 +137,7 @@ struct EvadDayDotsView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
-                    .onTapGesture { if d.state != .future { onDay?(d.date) } }
+                    .onTapGesture { if d.state != .future, let onDay { PCHaptics.play(.tap); onDay(d.date) } }
                 }
             }
             HStack(spacing: 14) {

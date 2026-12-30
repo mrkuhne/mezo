@@ -168,7 +168,7 @@ struct NaploCatchUpBlock: View {
             .vkTint(hue, at: .leading, strength: 0.13, radius: 18)
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
     }
 }
 

@@ -15,18 +15,22 @@ public enum VKMotion {
     public static let reveal = Animation.smooth(duration: 0.35)
 }
 
-/// The press feel of every full button: it sinks, dims a touch and ticks under the finger. Reduce Motion: only dims.
-public struct VKPressStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let tick: Bool
-    /// `tick` false for a control that gives its own haptic (a choice ticks when it changes).
-    public init(tick: Bool = true) { self.tick = tick }
+/// The press feel of every full button: it sinks, dims a touch, and the tap is felt (`PCHaptic`). Reduce Motion: only dims.
+public struct VKPressStyle: PrimitiveButtonStyle {
+    let haptic: PCHaptic
+    public init(_ haptic: PCHaptic = .tap) { self.haptic = haptic }
     public func makeBody(configuration: Configuration) -> some View {
+        PCFeltButton(configuration: configuration, haptic: haptic, look: VKPressLook())
+    }
+}
+
+struct VKPressLook: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
             .opacity(configuration.isPressed ? 0.82 : 1)
             .animation(VKMotion.press, value: configuration.isPressed)
-            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, now in now && tick }
     }
 }
 

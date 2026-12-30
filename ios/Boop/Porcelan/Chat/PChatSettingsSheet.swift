@@ -20,7 +20,7 @@ struct PChatSettingsSheet: View {
                         PCShelfRow(symbol: "brain", title: "Mit tud rólam Atlas", line: "Amit megjegyeztem rólad, és hol használom",
                                    opens: true)
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                 }
             }
             group("Személyiség") {
@@ -79,7 +79,7 @@ struct PChatSettingsSheet: View {
             .background { if chosen { PCPressed(radius: 18).padding(.horizontal, 6) } }
             .contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 

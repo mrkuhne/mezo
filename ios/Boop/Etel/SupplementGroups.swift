@@ -27,8 +27,8 @@ struct SupplementEditSheet: View {
         }
         .confirmationDialog(confirming.map { "Kiveszed a \($0.name) nevű kiegészítőt a listádról?" } ?? "", isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
                             titleVisibility: .visible) {
-            Button("Kiveszem", role: .destructive) { if let row = confirming { confirming = nil; Task { await remove(row) } } }
-            Button("Mégse", role: .cancel) { confirming = nil }
+            PCSystemButton("Kiveszem", role: .destructive) { if let row = confirming { confirming = nil; Task { await remove(row) } } }
+            PCSystemButton("Mégse", role: .cancel) { confirming = nil }
         } message: {
             Text("Később az Új kiegészítő gombbal újra felveheted.")
         }
@@ -96,7 +96,7 @@ struct SupplementEditSheet: View {
             Text(title).nkFont(13.5, primary ? .semibold : .regular).foregroundStyle(primary ? NK.ground : VK.fg.opacity(0.8))
                 .padding(.horizontal, 14).frame(minHeight: 34).background(Capsule().fill(primary ? VK.fg.opacity(0.95) : VK.fg.opacity(0.1)))
         }
-        .buttonStyle(.plain).disabled(busy)
+        .buttonStyle(PCPlain()).disabled(busy)
     }
 
     // MARK: new
@@ -168,7 +168,7 @@ private struct GroupReminderRow: View {
                     Spacer(minLength: 6)
                     Toggle("", isOn: Binding(get: { existing != nil }, set: { on in
                         if on { create(store) } else if let existing { store.delete(existing.id) }
-                    }))
+                    }).haptic())
                     .labelsHidden().tint(Hue.fuel.glow)
                     .accessibilityLabel("\(group.label): emlékeztess")
                 }
@@ -184,8 +184,8 @@ private struct GroupReminderRow: View {
                                 store.upsert(n)
                                 shownTime = nil
                             }
-                        }), displayedComponents: .hourAndMinute)
-                        .labelsHidden().tint(Hue.fuel.glow).environment(\.locale, Locale(identifier: "hu_HU"))
+                        }).haptic(), displayedComponents: .hourAndMinute)
+                        .labelsHidden().pcOpenTap().tint(Hue.fuel.glow).environment(\.locale, Locale(identifier: "hu_HU"))
                         .accessibilityLabel("\(group.label): mikor")
                         Button {
                             var n = existing
@@ -194,7 +194,7 @@ private struct GroupReminderRow: View {
                         } label: {
                             StrengthMark(strength: existing.strength, hue: .fuel).frame(minHeight: 44)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                         .accessibilityHint("Átváltja ébresztő és értesítés között")
                         Spacer(minLength: 0)
                     }

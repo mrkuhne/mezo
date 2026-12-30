@@ -74,7 +74,7 @@ struct LevelMarkRowView: View {
         .padding(.vertical, 10)
         .contentShape(Rectangle())
         if let onOpen {
-            Button(action: onOpen) { content }.buttonStyle(.plain).accessibilityElement(children: .combine)
+            Button(action: onOpen) { content }.buttonStyle(PCPlain()).accessibilityElement(children: .combine)
         } else {
             content.accessibilityElement(children: .combine)
         }
@@ -148,7 +148,7 @@ struct LevelDealCard: View {
                 .foregroundStyle(face.warning ? VK.fg.opacity(0.55) : hue)
                 .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PCPlain())
             .padding(.top, 4)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
@@ -164,7 +164,7 @@ struct LevelDealCard: View {
                 .overlay(Capsule().stroke(primary && on ? hue : .clear))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
     }
 }
 
@@ -188,7 +188,7 @@ struct LevelRestRow: View {
                 }
                 .padding(.vertical, 14).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).allowsHitTesting(!lines.isEmpty)
+            .buttonStyle(PCPlain()).allowsHitTesting(!lines.isEmpty)
             .accessibilityElement(children: .combine)
             .accessibilityHint(lines.isEmpty ? "" : (open ? "Összecsukja" : "Kinyitja"))
             if open {

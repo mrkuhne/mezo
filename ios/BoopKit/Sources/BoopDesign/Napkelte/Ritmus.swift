@@ -169,7 +169,7 @@ public struct EnergyCurveCard: View {
                 .shadow(color: hue.glow.opacity(0.8), radius: on ? 10 : 6)
                 .frame(width: 44, height: 44).contentShape(Circle())
                 .position(x: x(d.hour), y: y(Double(d.energy) / 10))
-                .onTapGesture { withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { selected = on ? nil : d.id } }
+                .pcTap(.choice) { withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { selected = on ? nil : d.id } }
                 .accessibilityElement()
                 .accessibilityLabel("energia \(d.energy)\(d.pending ? ", még a telefonon" : "")")
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
@@ -204,7 +204,7 @@ public struct EnergyCurveCard: View {
                 }
                 .position(x: min(w - 24, max(24, x(e.hour))), y: max(20, y(level) - 26 - lift))
                 .contentShape(Rectangle())
-                .onTapGesture { pin = open ? nil : e.id }
+                .pcTap(.choice) { pin = open ? nil : e.id }
                 .animation(.spring(response: 0.28, dampingFraction: 0.8), value: open)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("\(e.label)\(e.detail.isEmpty ? "" : ", \(e.detail)")")

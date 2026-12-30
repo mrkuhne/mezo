@@ -72,7 +72,7 @@ struct WorkoutCeremony: View {
             }
         }
         .vkScheme()
-        .sensoryFeedback(.success, trigger: pass.hapticCount)
+        .pcHaptic(.success, trigger: pass.hapticCount)
         .onChange(of: reduceMotion) { if reduceMotion { pass.skip() } }
         .task { await pass.run() }
         // On the one page the way out arrives with the pass's end: a tap meant to finish the pass, or the double of the

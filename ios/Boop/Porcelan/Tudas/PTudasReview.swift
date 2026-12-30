@@ -57,14 +57,14 @@ struct PTudasReview: View {
             }
         }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.settle, value: finished)
-        .sensoryFeedback(.success, trigger: tick)
+        .pcHaptic(.success, trigger: tick)
         .confirmationDialog("Mi a helyzet vele?", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
                             titleVisibility: .visible, presenting: asking) { ref in
-            Button("Javítom") { editedRef = ref; editing = ref.fact; asking = nil }
-            Button("Felejtsd el", role: .destructive) {
+            PCSystemButton("Javítom") { editedRef = ref; editing = ref.fact; asking = nil }
+            PCSystemButton("Felejtsd el", role: .destructive) {
                 store?.forget(factID: ref.fact.id); answer(ref, .forgotten); asking = nil
             }
-            Button("Mégse", role: .cancel) { asking = nil }
+            PCSystemButton("Mégse", role: .cancel) { asking = nil }
         }
         .sheet(item: $editing, onDismiss: { fixedIfEdited() }) { f in PTudasEditSheet(fact: f).pcSheetStyle() }
         .onAppear {

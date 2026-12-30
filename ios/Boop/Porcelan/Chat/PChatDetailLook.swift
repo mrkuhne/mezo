@@ -179,8 +179,7 @@ struct PChatChip: View {
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
-        .sensoryFeedback(.selection, trigger: selected)
+        .buttonStyle(PCPress())
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }

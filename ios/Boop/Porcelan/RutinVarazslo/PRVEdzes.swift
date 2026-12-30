@@ -14,7 +14,6 @@ struct PRVChips: View {
             HStack(spacing: 8) { chips }
             VStack(alignment: .leading, spacing: 8) { chips }
         }
-        .sensoryFeedback(.selection, trigger: selected)
     }
     @ViewBuilder private var chips: some View {
         ForEach(Array(options.enumerated()), id: \.offset) { i, t in
@@ -233,6 +232,5 @@ struct PRVDayRow: View {
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .sensoryFeedback(.selection, trigger: (0..<7).map(isOn))
     }
 }

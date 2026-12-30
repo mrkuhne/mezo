@@ -42,7 +42,7 @@ struct PChatComposer: View {
                     .background { PCRaised(radius: 22, floating: true) }
                     .contentShape(Capsule())
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .disabled(busy)
                 .opacity(followUpsShown ? 1 : 0)
                 .offset(y: followUpsShown || reduceMotion ? 0 : 12)
@@ -95,7 +95,7 @@ struct PChatComposer: View {
                             }
                             .frame(width: 44, height: 44).contentShape(Circle())
                     }
-                    .buttonStyle(PCPress())
+                    .buttonStyle(PCPress(recording ? .primary : .tap))
                     .opacity(micAvailable || recording ? 1 : 0.35)
                     .disabled(transcribing || !micUsable)
                     .accessibilityLabel(recording ? "Felvétel leállítása" : "Mondd el")
@@ -127,7 +127,7 @@ struct PChatModeMenu: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            Color.black.opacity(0.001).ignoresSafeArea().onTapGesture(perform: onClose).accessibilityHidden(true)
+            Color.black.opacity(0.001).ignoresSafeArea().pcTap(perform: onClose).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(ChatMode.allCases, id: \.self) { m in
                     let chosen = m == mode
@@ -150,7 +150,7 @@ struct PChatModeMenu: View {
                         .background { if chosen { PCPressed(radius: 18) } }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                     .accessibilityAddTraits(chosen ? .isSelected : [])
                 }
             }

@@ -180,8 +180,8 @@ struct PSleepSheet: View {
                     PCSymbol(icon, size: 17).accessibilityHidden(true)
                     Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                 }
-                DatePicker(label, selection: selection, displayedComponents: .hourAndMinute)
-                    .labelsHidden().datePickerStyle(.compact).tint(PC.action)
+                DatePicker(label, selection: selection.haptic(), displayedComponents: .hourAndMinute)
+                    .labelsHidden().pcOpenTap().datePickerStyle(.compact).tint(PC.action)
             }
         }
     }

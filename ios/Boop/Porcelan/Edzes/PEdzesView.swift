@@ -286,7 +286,7 @@ private struct PEdzesSportCard: View {
             }
             if let today { PEdzesRoundActs(today: today, actions: actions) }
         }
-        .onTapGesture(perform: actions.openSport)
+        .pcTap(perform: actions.openSport)
         .accessibilityAction(named: "Sport részletei", actions.openSport)
     }
 }

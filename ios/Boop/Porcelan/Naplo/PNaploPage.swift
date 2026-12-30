@@ -108,12 +108,12 @@ struct PNaploPage: View {
             // the keyboard's own bar covers the well's buttons while typing: the save lives here too
             ToolbarItemGroup(placement: .keyboard) {
                 if typing, let env {
-                    Button { Task { await saveJournal(env) } } label: { Image(systemName: "checkmark") }
+                    PCSystemButton { Task { await saveJournal(env) } } label: { Image(systemName: "checkmark") }
                         .accessibilityLabel("Mentés")
                         .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving)
                 }
                 Spacer()
-                Button { typing = false } label: { Image(systemName: "keyboard.chevron.compact.down") }
+                PCSystemButton { typing = false } label: { Image(systemName: "keyboard.chevron.compact.down") }
                     .accessibilityLabel("Billentyűzet elrejtése")
             }
         }
@@ -260,7 +260,7 @@ struct PNaploPage: View {
                                 ?? "Víz: nincs adat")
             .accessibilityActions {
                 if water != nil {
-                    Button("Két deci víz hozzáadása") { Task { markNote = await etel.addWater(200) } }
+                    Button("Két deci víz hozzáadása") { PCHaptics.play(.tap); Task { markNote = await etel.addWater(200) } }
                 }
             }
             PCRule(inset: 66)
@@ -305,8 +305,8 @@ struct PNaploPage: View {
         .accessibilityLabel("\(title): \(c) \(unit)")
         .accessibilityActions {
             if canWrite {
-                Button("\(one) hozzáadása", action: plus)
-                if let minus { Button("\(one) levonása", action: minus) }
+                Button("\(one) hozzáadása") { PCHaptics.play(.tap); plus() }
+                if let minus { Button("\(one) levonása") { PCHaptics.play(.tap); minus() } }
             }
         }
     }

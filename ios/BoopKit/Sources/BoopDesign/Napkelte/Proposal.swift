@@ -36,7 +36,7 @@ public struct NKProposalCard: View {
                     Text("miért?").nkFont(14, .semibold).foregroundStyle(VK.fg).underline(pattern: .dot)
                         .padding(.vertical, 4).padding(.leading, 8)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             Text(text).nkFont(compact ? 19 : 21, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             Text(sub).nkFont(14).lineSpacing(2).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
@@ -62,7 +62,7 @@ public struct NKProposalCard: View {
                 .background(Capsule().fill(primary ? VK.fg : VK.fg.opacity(0.1)))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain(primary ? .primary : .tap))
     }
 
     private func settled(ok: Bool, line: String) -> some View {
@@ -78,7 +78,7 @@ public struct NKProposalCard: View {
             }
             Spacer(minLength: 8)
             Button(action: onWhy) { Text("miért?").nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.6)).padding(.vertical, 6) }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
         }
         .padding(14)
         .nkGlass(20)

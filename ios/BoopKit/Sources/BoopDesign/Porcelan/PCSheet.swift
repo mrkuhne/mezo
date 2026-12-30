@@ -181,14 +181,14 @@ public struct PCWhenPicker: View {
             }
             if picking {
                 if withTime {
-                    DatePicker("Mikor", selection: $picked, in: range, displayedComponents: [.date, .hourAndMinute])
-                        .datePickerStyle(.compact).labelsHidden().tint(PC.action)
+                    DatePicker("Mikor", selection: $picked.haptic(), in: range, displayedComponents: [.date, .hourAndMinute])
+                        .datePickerStyle(.compact).labelsHidden().pcOpenTap().tint(PC.action)
                         .environment(\.locale, Locale(identifier: "hu_HU"))
                         .frame(minHeight: 44)
                 } else {
                     // the month drops open under the chips; a picked day closes it (owner, 2026-12-19, `mezo-r36n9.421.11`)
                     PCWell(padding: 8) {
-                        DatePicker("Melyik nap", selection: Binding(get: { picked }, set: { picked = $0; tapped = true; drop(false) }),
+                        DatePicker("Melyik nap", selection: Binding(get: { picked }, set: { picked = $0; tapped = true; drop(false) }).haptic(),
                                    in: range, displayedComponents: [.date])
                             .datePickerStyle(.graphical).labelsHidden().tint(PC.action)
                             .environment(\.locale, Locale(identifier: "hu_HU"))
@@ -309,7 +309,7 @@ public struct PCSwitchRow: View {
         self.title = title; self.line = line; self.symbol = symbol; self.hint = hint; self._isOn = isOn
     }
     public var body: some View {
-        Toggle(isOn: $isOn) {
+        Toggle(isOn: $isOn.haptic()) {
             HStack(spacing: 12) {
                 if let symbol { PCGlyphSeat(symbol, size: 38) }
                 VStack(alignment: .leading, spacing: 2) {
@@ -324,7 +324,6 @@ public struct PCSwitchRow: View {
         .padding(.horizontal, 16).padding(.vertical, 10)
         .frame(minHeight: 56)
         .accessibilityHint(hint ?? "")
-        .sensoryFeedback(.selection, trigger: isOn)
     }
 }
 
@@ -350,7 +349,6 @@ public struct PCChoiceTiles<Option: Hashable, Art: View>: View {
         layout {
             ForEach(options, id: \.self) { option in tile(option) }
         }
-        .sensoryFeedback(.selection, trigger: selected)
     }
 
     private func tile(_ option: Option) -> some View {
@@ -376,7 +374,7 @@ public struct PCChoiceTiles<Option: Hashable, Art: View>: View {
             .background { if picked { PCPressed(radius: 20) } else { PCRaised(radius: 20) } }
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityLabel(name(option))
         .accessibilityHint(hint(option) ?? "")
         .accessibilityAddTraits(picked ? [.isSelected, .isButton] : .isButton)

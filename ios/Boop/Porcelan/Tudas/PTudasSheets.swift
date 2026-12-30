@@ -152,7 +152,7 @@ struct PTudasPauseSheet: View {
                         } label: {
                             PCShelfRow(title: PTudasLook.capitalized(d.title), opens: true)
                         }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .disabled(pause?.busy ?? true)
                     }
                 }
@@ -176,7 +176,7 @@ struct PTudasPauseStrip: View {
                     Text("Szünetel a tanulás · \(pause.label)").font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink)
                         .lineLimit(2).minimumScaleFactor(0.85)
                     Spacer(minLength: 4)
-                    Button("Újra tanulhatsz") { Task { await pause.resume() } }
+                    Button("Újra tanulhatsz") { Task { await pause.resume() } }.buttonStyle(PCPlain())
                         .font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(PC.actionText)
                         .frame(minHeight: 44)
                         .disabled(pause.busy)

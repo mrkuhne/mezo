@@ -161,8 +161,24 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 - Gradients are clipped or masked (`PCRaised`, `PCDial`), never filled into a shape that changes size.
 - A hidden page follows a day change later, one by one; a page opened for the first time builds after the menu's dip.
 - Check with `-pcSlide YES`: a day or tab change draws mostly 34–42 of 42 frames.
-- Respect Reduce Motion. Haptics come from the kit's parts (a raised tile's press, choosing a tab or a day, setting a
-  value); a run adds none of its own.
+- Respect Reduce Motion.
+- **Every touch is felt, and only through the kit's player** (`PCHaptics`, owner 2026-12-30, decision #343): one touch, one
+  haptic, on the finished tap, none while scrolling. A page picks the kind, it never makes its own generator or
+  `.sensoryFeedback`:
+
+  | What he touches | How it is felt |
+  |---|---|
+  | Button, row, card | `PCPress()` or `PCPlain()` (`.tap`); a filled main button `PCPress(.primary)` |
+  | A button the system draws (alert, confirmation, menu item, keyboard bar) | `PCSystemButton` instead of `Button` |
+  | `Toggle`, `Stepper`, `Slider`, `Picker`, `DatePicker` | `$value.haptic()` |
+  | A strip or a paged `TabView` | `$position.hapticPage()` |
+  | The opening of a `Menu` or a compact date picker | `.pcOpenTap()` |
+  | A tap on something that is not a button | `.pcTap { }` |
+  | An outcome (saved, done, failed) | `.pcHaptic(.success / .warning / .error, trigger:)`; `PCToast` does it by its sentence |
+  | A home-made ruler, dial or reorder drag | `PCHaptics.prepare()` as it starts (`.choice` when something is picked up), `.step` per notch or place |
+
+  `node scripts/lint-ios-haptics.mjs` (in the cheap gates) finds a silent control; a wanted silence says why on its line:
+  `// haptic: none, <why>`.
 
 ## 9. What a run may decide (and must write back here)
 

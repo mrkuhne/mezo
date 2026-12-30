@@ -288,7 +288,7 @@ struct VKSetRow: View {
         .contentShape(shape)
 
         Group {
-            if let onTap { Button(action: onTap) { row }.buttonStyle(.plain) } else { row }
+            if let onTap { Button(action: onTap) { row }.buttonStyle(PCPlain()) } else { row }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(index). szett, \(kg) kiló, \(reps) ismétlés, \(reserve) tartalék, \(mark.spoken)")
@@ -370,7 +370,7 @@ struct VKInlineStepper: View {
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(VK.fg.opacity(0.1)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityHidden(true)
     }
 }

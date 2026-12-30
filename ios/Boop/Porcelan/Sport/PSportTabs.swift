@@ -139,7 +139,7 @@ struct PSportHet: View {
                                 PCShelfRow(symbol: kindSymbol(sl.sportKind), hue: PSport.sport, title: sportSlotTitle(sl),
                                            line: sportSlotLine(sl), opens: true)
                             }
-                            .buttonStyle(PCPress(tick: false))
+                            .buttonStyle(PCPress())
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("\(sportSlotTitle(sl)), \(sportSlotLine(sl))")
                             .accessibilityHint("Megnyitja a szerkesztést")
@@ -181,7 +181,7 @@ struct PSportHet: View {
                         ForEach(Array(events.enumerated()), id: \.element.id) { k, e in
                             if k > 0 { PCRule(inset: 82) }
                             Button { open(.event(e)) } label: { eventRow(e) }
-                                .buttonStyle(PCPress(tick: false))
+                                .buttonStyle(PCPress())
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel("\(sportEventDateLabel(e.date)) \(sportEventTitle(e)), \(sportEventLine(e))")
                                 .accessibilityHint("Megnyitja, itt törölheted")
@@ -291,7 +291,7 @@ struct PSportNaplo: View {
                     if i > 0 || !waiting.isEmpty { PCRule(inset: 18) }
                     let c = sportJournalCard(s)
                     Button { edit(s) } label: { row(c) }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(c.accessibility)
                         .accessibilityHint("Javítás vagy törlés")

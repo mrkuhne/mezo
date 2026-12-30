@@ -68,7 +68,7 @@ struct PRVDoor: View {
             .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             .opacity(enabled ? 1 : 0.5)
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .disabled(!enabled)
     }
 }

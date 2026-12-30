@@ -227,7 +227,7 @@ struct DietSettingsSheet: View {
     }
 
     private func pctStepper(_ name: String, get: @escaping () -> Int, set: @escaping (Int) -> Void) -> some View {
-        Stepper(value: Binding(get: get, set: set), in: 0...1000, step: 5) {
+        Stepper(value: Binding(get: get, set: set).haptic(.step), in: 0...1000, step: 5) {
             HStack {
                 Text(name).nkFont(15).foregroundStyle(VK.fg.opacity(0.9))
                 Spacer(minLength: 6)
@@ -261,14 +261,14 @@ struct DietSettingsSheet: View {
 
     private func targetsCard(_ m: DietSettingsModel) -> some View {
         EtelCard("VÍZ ÉS ROST") {
-            Stepper(value: Binding(get: { m.draft?.waterMl ?? 2500 }, set: { m.draft?.waterMl = $0 }), in: 500...8000, step: 100) {
+            Stepper(value: Binding(get: { m.draft?.waterMl ?? 2500 }, set: { m.draft?.waterMl = $0 }).haptic(.step), in: 500...8000, step: 100) {
                 HStack {
                     Text("Víz-cél").nkFont(15).foregroundStyle(VK.fg.opacity(0.9))
                     Spacer(minLength: 6)
                     Text("\(huInt(m.draft?.waterMl ?? 0)) ml").nkFont(14.5, design: .monospaced).foregroundStyle(VK.fg)
                 }
             }
-            Stepper(value: Binding(get: { m.draft?.fiberG ?? 30 }, set: { m.draft?.fiberG = $0 }), in: 10...80, step: 1) {
+            Stepper(value: Binding(get: { m.draft?.fiberG ?? 30 }, set: { m.draft?.fiberG = $0 }).haptic(.step), in: 10...80, step: 1) {
                 HStack {
                     Text("Rost-cél").nkFont(15).foregroundStyle(VK.fg.opacity(0.9))
                     Spacer(minLength: 6)

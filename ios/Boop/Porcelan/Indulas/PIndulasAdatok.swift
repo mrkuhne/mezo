@@ -65,7 +65,7 @@ struct PIBehuzasPage: View {
             case .failed: PCStepFoot("Újra próbálom", quiet: "Most kihagyom", onQuiet: { m.skipImport() }) { Task { await m.startImport() } }
             }
         }
-        .sensoryFeedback(.success, trigger: i.state) { _, now in now == .done }
+        .pcHaptic(.success, trigger: i.state) { _, now in now == .done }
     }
 
     static func title(_ s: IndulasImport.State) -> String {

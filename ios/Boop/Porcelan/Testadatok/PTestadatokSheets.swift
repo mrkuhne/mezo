@@ -55,7 +55,7 @@ struct PTDEditSheet: View {
         case .birth:
             PCWell(padding: 10) {
                 VStack(spacing: 4) {
-                    DatePicker("Születési dátum", selection: $draft.birth, in: ...Date(), displayedComponents: .date)
+                    DatePicker("Születési dátum", selection: $draft.birth.haptic(), in: ...Date(), displayedComponents: .date)
                         .datePickerStyle(.wheel).labelsHidden().environment(\.locale, Locale(identifier: "hu_HU"))
                         .frame(maxWidth: .infinity)
                     Text("\(tdAge(draft.birth)) éves").font(PCFont.number(20, .semibold, relativeTo: .title3))

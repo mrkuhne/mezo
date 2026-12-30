@@ -48,7 +48,7 @@ public struct NKCarousel<Item: Identifiable, Card: View>: View {
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $current, anchor: .leading)
+                .scrollPosition(id: $current.hapticPage(), anchor: .leading)
                 .scrollIndicators(.hidden)
             }
             .frame(height: height)

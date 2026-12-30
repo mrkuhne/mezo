@@ -63,31 +63,31 @@ struct PBlokkPage: View {
             if let wizard { PBlokkWizardStep(model: model, wizard: wizard) { content } foot: { wizardFoot(wizard) } } else { page }
         }
         .modifier(PBlokkSheets(model: model, ui: ui, muscle: $muscle, picking: $picking))
-        .sensoryFeedback(.success, trigger: model.saveState == .saved)
+        .pcHaptic(.success, trigger: model.saveState == .saved) { _, now in now }
         .confirmationDialog("Eldobod az új mezociklust?", isPresented: $confirmDiscard, titleVisibility: .visible) {
-            Button("Eldobom", role: .destructive) {
+            PCSystemButton("Eldobom", role: .destructive) {
                 discarding = true
                 Task { await model.discard(); discarding = false }
             }
-            Button("Mégsem", role: .cancel) {}
+            PCSystemButton("Mégsem", role: .cancel) {}
         } message: { Text("A terv törlődik.") }
         .confirmationDialog("Törlöd az edzést?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Törlöm", role: .destructive) {
+            PCSystemButton("Törlöm", role: .destructive) {
                 deleting = true
                 Task {
                     if await model.deleteCustom() { custom?.onDeleted() }
                     deleting = false
                 }
             }
-            Button("Mégsem", role: .cancel) {}
+            PCSystemButton("Mégsem", role: .cancel) {}
         } message: { Text("A súlyaid és a rekordjaid megmaradnak, csak ez az összeállítás tűnik el.") }
         .confirmationDialog("Elveted a változtatásokat?", isPresented: $confirmLeave, titleVisibility: .visible) {
-            Button("Elvetem", role: .destructive) { if let custom { custom.back() } else { onClose() } }
-            Button("Maradok", role: .cancel) {}
+            PCSystemButton("Elvetem", role: .destructive) { if let custom { custom.back() } else { onClose() } }
+            PCSystemButton("Maradok", role: .cancel) {}
         } message: { Text("Amit itt állítottál, még nincs elmentve.") }
         .alert("Függő heti javaslat", isPresented: Bindable(ui).confirm) {
-            Button("Előbb átnézem", role: .cancel) {}
-            Button("Mentem") { save() }
+            PCSystemButton("Előbb átnézem", role: .cancel) {}
+            PCSystemButton("Mentem") { save() }
         } message: {
             Text("A heti javaslatban ennél a napnál függő döntés van; a módosított gyakorlatoknál a régi szám marad. Mentsem így?")
         }
@@ -185,8 +185,9 @@ struct PBlokkPage: View {
                 Spacer()
                 if model.source != .custom(id: nil) {
                     Menu {
-                        Button("Edzés törlése", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                        PCSystemButton("Edzés törlése", systemImage: "trash", role: .destructive) { confirmDelete = true }
                     } label: { PBlokkDots() }
+                    .pcOpenTap()
                     .disabled(deleting)
                     .accessibilityLabel("További lehetőségek")
                 }
@@ -263,7 +264,7 @@ struct PBlokkPage: View {
                     if !saved.isEmpty { Text("Elmentve: \(saved.joined(separator: ", ")).").font(PCFont.footnote).foregroundStyle(PC.ink2) }
                     Text(custom == nil ? builderErrorText(error) : "A változtatásaid itt maradtak, próbáld újra.")
                         .font(PCFont.footnote).foregroundStyle(PC.ink2)
-                    Button("Rendben") { model.resetSaveState() }
+                    Button("Rendben") { model.resetSaveState() }.buttonStyle(PCPlain())
                         .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText).frame(minHeight: 44)
                 }
                 .fixedSize(horizontal: false, vertical: true)

@@ -103,7 +103,7 @@ struct PEtelScorePage: View {
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("\(KVModel.time(m.hour)), \(m.name)" + (m.score.map { ", pontszám \($0)" } ?? ""))
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                 }
             }
         }

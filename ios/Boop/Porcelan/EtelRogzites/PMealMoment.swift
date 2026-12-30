@@ -59,7 +59,7 @@ struct PMealMomentSheet: View {
         .presentationDragIndicator(.visible)
         .environment(\.pcSkin, .etel)
         .vkScheme()
-        .sensoryFeedback(.impact(weight: .light), trigger: tapped)
+        .pcHaptic(.choice, trigger: tapped)
         .task {
             scoreFocused = true
             guard !told else { return }

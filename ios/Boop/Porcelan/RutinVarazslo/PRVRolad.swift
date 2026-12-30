@@ -81,7 +81,7 @@ struct PRVRolad: View {
                                 .multilineTextAlignment(.trailing)
                         }
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                     .disabled(r.editor == nil)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(r.id): \(r.value ?? "nincs megadva")")

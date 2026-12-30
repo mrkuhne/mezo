@@ -99,6 +99,7 @@ Jump from a route, tab, sub-feature, or concept to the doc + the section that co
 |---|---|---|
 | The Nap hub, "Mai" — tank, levels, next steps, log | `/nap` | [`today.md`](today.md) §1–§2 |
 | Boop RPG — the valley home, the six area copies (Edzés, Sport, Súly, Alvás, Energia, Étel), the Napló catch-up in the Kert, demo mode, notifications switch | iPhone app · RPG | [`rpg-ios.md`](rpg-ios.md) §2–§5 |
+| Every touch is felt, and stronger (2026-12-30, `mezo-r36n9.590`): one haptic player, stronger main buttons, success and error apart, a check for silent controls | iPhone app · everywhere | [`boop-ios.md`](boop-ios.md) |
 | One calm line for every card on Ma (2026-12-30, `mezo-r36n9.584`): one shared card head (clay icon, name, coloured state), one ring or line, one quiet button; corners 28 → 20 and 20 → 15 in the whole app | iPhone app · Ma (Porcelán), radii everywhere | [`boop-ios.md`](boop-ios.md) |
 | Atlas's three messages of the day (2026-12-28, `mezo-r36n9.574`): morning, midday and evening, the newest on Ma's lead card with „Új üzenet”, every earlier one in the sheet's day changer | iPhone app · Ma · `GET /api/proactive/daily-messages` | [`boop-ios.md`](boop-ios.md) *Atlas's messages of the day* · [`proactive.md`](proactive.md) (top entry) |
 | The glass look, always dark (2026-12-28, `mezo-r36n9.548`): every Porcelán surface as glass, Reduce Transparency fallback, no light look, dark widgets | iPhone app · every page, widgets, live card | [`boop-ios.md`](boop-ios.md) §9 *The glass* |

@@ -120,7 +120,7 @@ struct PChatEmpty: View {
                             }
                             .padding(.horizontal, 18).frame(minHeight: 52).contentShape(Rectangle())
                         }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .disabled(busy)
                         .accessibilityHint("Megkérdezi Atlastól")
                     }

@@ -53,7 +53,7 @@ struct ChatDrawer: View {
 
     var body: some View {
         ZStack(alignment: .leading) {
-            Color.black.opacity(0.35).ignoresSafeArea().onTapGesture(perform: onClose)
+            Color.black.opacity(0.35).ignoresSafeArea().pcTap(perform: onClose)
                 .accessibilityLabel("Lista bezárása").accessibilityAddTraits(.isButton)
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
@@ -71,7 +71,7 @@ struct ChatDrawer: View {
                         Image(systemName: "square.and.pencil").font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.ink)
                             .frame(width: 44, height: 44).background(Circle().fill(VK.track))
                     }
-                    .buttonStyle(.plain).accessibilityLabel("Új beszélgetés")
+                    .buttonStyle(PCPlain()).accessibilityLabel("Új beszélgetés")
                 }
                 ScrollView {
                     if showsResults {
@@ -109,7 +109,7 @@ struct ChatDrawer: View {
                     }
                     .frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             .padding(.horizontal, 18).padding(.top, 12).padding(.bottom, 18)
             .frame(width: 320).frame(maxHeight: .infinity, alignment: .top)
@@ -117,15 +117,15 @@ struct ChatDrawer: View {
         }
         .alert("Átnevezés", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Cím", text: $newTitle)
-            Button("Mentés") { if let t = renaming { onRename(t, newTitle) }; renaming = nil }
-            Button("Mégse", role: .cancel) { renaming = nil }
+            PCSystemButton("Mentés") { if let t = renaming { onRename(t, newTitle) }; renaming = nil }
+            PCSystemButton("Mégse", role: .cancel) { renaming = nil }
         }
         .confirmationDialog("Felejtsem el azt is, amit ebből tanultam?",
                             isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible) {
-            Button("Törlés, és felejtsd el", role: .destructive) { if let t = deleting { onDelete(t, true) }; deleting = nil }
-            Button("Csak a beszélgetést törlöm", role: .destructive) { if let t = deleting { onDelete(t, false) }; deleting = nil }
-            Button("Mégse", role: .cancel) { deleting = nil }
+            PCSystemButton("Törlés, és felejtsd el", role: .destructive) { if let t = deleting { onDelete(t, true) }; deleting = nil }
+            PCSystemButton("Csak a beszélgetést törlöm", role: .destructive) { if let t = deleting { onDelete(t, false) }; deleting = nil }
+            PCSystemButton("Mégse", role: .cancel) { deleting = nil }
         }
     }
 
@@ -151,12 +151,12 @@ struct ChatDrawer: View {
             }
             .frame(minHeight: 48).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityAddTraits(t.id == openId ? .isSelected : [])
         .contextMenu {
             if !t.daily {
-                Button("Átnevezés") { newTitle = t.title; renaming = t }
-                Button("Törlés", role: .destructive) { deleting = t }
+                PCSystemButton("Átnevezés") { newTitle = t.title; renaming = t }
+                PCSystemButton("Törlés", role: .destructive) { deleting = t }
             }
         }
     }

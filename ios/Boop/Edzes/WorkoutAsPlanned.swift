@@ -153,7 +153,7 @@ struct WorkoutAsPlannedSheet: View {
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .accessibilityHint("A súly átírása")
                     .frameProbe("asp.\(r.name)")
                     if model.editing == r.id {
@@ -163,7 +163,7 @@ struct WorkoutAsPlannedSheet: View {
                                 .onChange(of: weightText) { model.setWeight(weightText, for: r.id) }
                             Text("kg").font(.subheadline).foregroundStyle(VK.ink2)
                             Button("Kész") { model.editing = nil }.font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                                .buttonStyle(.plain).frame(minWidth: 44, minHeight: 44)
+                                .buttonStyle(PCPlain()).frame(minWidth: 44, minHeight: 44)
                         }
                         .padding(.horizontal, 12).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(VK.fg.opacity(0.07)))
                         .padding(.bottom, 8)
@@ -187,9 +187,9 @@ struct WorkoutAsPlannedSheet: View {
                     chip("Más időpont", on: !model.planTime) { model.pickOtherTime() }
                 }
                 if !model.planTime {
-                    DatePicker("Mikor", selection: Binding(get: { model.startedAt }, set: { model.startedAt = $0 }),
+                    DatePicker("Mikor", selection: Binding(get: { model.startedAt }, set: { model.startedAt = $0 }).haptic(),
                                displayedComponents: [.hourAndMinute])
-                        .datePickerStyle(.compact).labelsHidden().tint(VK.terheles2)
+                        .datePickerStyle(.compact).labelsHidden().pcOpenTap().tint(VK.terheles2)
                         .environment(\.locale, Locale(identifier: "hu_HU"))
                 }
             }

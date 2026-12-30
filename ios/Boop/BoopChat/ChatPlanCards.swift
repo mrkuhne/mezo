@@ -182,7 +182,7 @@ private struct HabitFace: View {
                                 .padding(.horizontal, 14).frame(minHeight: 44)
                                 .background(Capsule().fill(on ? AnyShapeStyle(VK.ink) : AnyShapeStyle(VK.track)))
                         }
-                        .buttonStyle(.plain).disabled(c.full).accessibilityAddTraits(on ? .isSelected : [])
+                        .buttonStyle(PCPlain()).disabled(c.full).accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
             }
@@ -380,7 +380,7 @@ private struct MenuFace: View {
                 .fixedSize(horizontal: false, vertical: true)
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             Button("Kérek másikat", action: onAnother).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
-                .buttonStyle(.plain).frame(minHeight: 44).disabled(busy)
+                .buttonStyle(PCPlain()).frame(minHeight: 44).disabled(busy)
         }
     }
 }
@@ -446,7 +446,7 @@ struct ChatPlanPage: View {
                             Image(systemName: "xmark").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
                                 .frame(width: 44, height: 44).background(Circle().fill(VK.track))
                         }
-                        .buttonStyle(.plain).accessibilityLabel("Bezárom")
+                        .buttonStyle(PCPlain()).accessibilityLabel("Bezárom")
                     }
                     if t.kind == .recipe { recipe(t) } else { week(t) }
                 }

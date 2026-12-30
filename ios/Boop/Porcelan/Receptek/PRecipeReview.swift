@@ -119,7 +119,7 @@ struct PRecipeReview: View {
             PCRule()
             row("Étkezés") {
                 Menu {
-                    ForEach(Self.categories, id: \.key) { c in Button(c.label) { model.review?.category = c.key } }
+                    ForEach(Self.categories, id: \.key) { c in PCSystemButton(c.label) { model.review?.category = c.key } }
                 } label: {
                     HStack(spacing: 6) {
                         Text(Self.categories.first { $0.key == review.category }?.label ?? "Ebéd").font(PCFont.bodyStrong)
@@ -128,6 +128,7 @@ struct PRecipeReview: View {
                     .foregroundStyle(PC.actionText).padding(.horizontal, 14).frame(minHeight: 44)
                     .background { PCRaised(radius: 22) }
                 }
+                .pcOpenTap()
                 .accessibilityLabel("Étkezés típusa")
                 .accessibilityValue(Self.categories.first { $0.key == review.category }?.label ?? "Ebéd")
             }
@@ -225,7 +226,7 @@ private struct PRecipeAskCard: View {
                                 badges: badges, showsAmount: !asksAmount)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityHint("Megnyitja: mennyiség, másik étel, kivétel")
             if let problem = model.addProblems[line.id] {
                 Text(pRecipeText(problem)).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
@@ -334,7 +335,7 @@ private struct PRecipeFineRow: View {
             .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 50)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Megnyitja: mennyiség, másik étel, kivétel")
     }
@@ -461,7 +462,7 @@ private struct PRecipeFactField: View {
                 .accessibilityLabel(name)
             Text(unit).font(PCFont.body).foregroundStyle(PC.ink3)
         }
-        .padding(.horizontal, 18).frame(minHeight: 50).contentShape(Rectangle()).onTapGesture { typing = true }
+        .padding(.horizontal, 18).frame(minHeight: 50).contentShape(Rectangle()).pcTap { typing = true }
         .onAppear { text = PRecipeAmount.show(value) }
         .onChange(of: value) { _, v in if !typing { text = PRecipeAmount.show(v) } }
         .onChange(of: text) { _, t in

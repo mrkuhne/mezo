@@ -192,7 +192,7 @@ struct PHTWeeksStrip: View {
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityLabel("\(tdWeekRange(w.weekStart)): \(w.appliedBaseKcal) kilokalória, \(tdStatusWord(w.status))")
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                 .accessibilityHint("Megmutatja ezt a hetet")

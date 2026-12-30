@@ -66,7 +66,7 @@ struct ObservationStack: View {
                 }
             }
             .padding(.bottom, CGFloat(min(2, max(0, list.count - 1))) * 10)
-            .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: decided)
+            .pcHaptic(.choice, trigger: decided)
             HStack {
                 Text(ObservationText.hint).nkFont(12).foregroundStyle(VK.fg.opacity(0.45))
                 Spacer()
@@ -77,7 +77,7 @@ struct ObservationStack: View {
                     }
                     .nkFont(13, .semibold).foregroundStyle(VK.fg.opacity(0.8))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             .padding(.horizontal, 4)
         }

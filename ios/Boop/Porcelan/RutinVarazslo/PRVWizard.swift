@@ -46,10 +46,10 @@ struct PRVWizard: View {
             if flow.page == .intro { close() } else { leaving = true }
         })
         .confirmationDialog("Félbehagyod?", isPresented: $leaving, titleVisibility: .visible) {
-            Button("Félbehagyom") { close() }
-            Button("Folytatom", role: .cancel) {}
+            PCSystemButton("Félbehagyom") { close() }
+            PCSystemButton("Folytatom", role: .cancel) {}
         } message: { Text("Ott folytatod, ahol abbahagytad.") }
-        .sensoryFeedback(.error, trigger: flow.problem) { _, now in now != nil }
+        .pcHaptic(.error, trigger: flow.problem) { _, now in now != nil }
         .environment(flow.model)
         .environment(flow)
         .environment(memo)
@@ -199,7 +199,7 @@ struct PRVFoot: View {
                     Text(status).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     if d.net == .failed || d.net == .offline {
-                        Button("Újra") { Task { await d.refresh() } }
+                        Button("Újra") { Task { await d.refresh() } }.buttonStyle(PCPlain())
                             .font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
                             .frame(minHeight: 44)
                     }
