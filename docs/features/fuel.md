@@ -2,7 +2,7 @@
 title: Fuel (Nutrition)
 type: feature-domain
 status: done
-updated: 2026-12-28
+updated: 2026-12-30
 tags: [fuel, kaja, kaja-score, frontend, data-layer, boop, b4-etel, day-plan, meal-photos, client-ref]
 key_files:
   - api/feature/fuel/fuel.yml
@@ -29,6 +29,11 @@ related: [_platform-data-layer, _platform-design-system, train, today, _platform
 > puts the old prose sockets back on the fresh numbers when it is unchanged. Both edit paths use it
 > (`MealService.update`, `MealCorrectionService.apply`); the backfill `rescore` still clears prose. Tests:
 > `MealCoachSingleFlightIT`, `MealServiceIT.testUpdate_shouldKeepTheCoachProse_*` / `_shouldDropTheCoachProse_*`.
+>
+> **2026-12-30 (`mezo-r36n9.585`):** the map is keyed by the meal and its plate (`MealCoachProseCarry.materialKey`), and
+> `MealCoachStore.writeProse` writes only onto the plate the coach saw: a meal corrected while its verdict was being
+> written drops the old text and gets a verdict of its own. The coach's weight is the newest by its own day, not by
+> import time.
 
 > **2026-12-12 — Corrections, supplements and settings from the chat (`mezo-r36n9.417`).** `MealCorrectionService` takes a picture of a meal, changes it and puts the same lines and provenance back (`Content.fingerprint` tells whether he edited it since); `WaterLogService`, `IntakeService` and `ProtocolService` (`placed`, `putBack`) restore a deleted row. See [`companion.md`](companion.md) §Everyday cards.
 

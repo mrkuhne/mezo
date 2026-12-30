@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-12-28
+updated: 2026-12-30
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -160,7 +160,7 @@ GET /api/boop/brief → BoopBriefService → BoopCapacityPort.read → BoopCapac
 
 ### The live re-plan loop (K3 Task 20, `LiveReplanListener`)
 
-- **Triggers** (all `@Async` + `@TransactionalEventListener(AFTER_COMMIT)`, never on the request thread): biometrics `CheckInSavedEvent`, train `WorkoutFinishedEvent` and `SportSessionLoggedEvent`, wearable `CalendarDaysReplacedEvent`, meal `MealSavedEvent` (create, idempotent create and edit), and wearable's new `DailyMetricsIngestedEvent(owner, dates)` published by `DailyMetricService.ingest` (the Apple Health day totals; a batch carrying neither today nor yesterday — a backfill — runs no pass). None of those features imports capacity.
+- **Triggers** (all `@Async` + `@TransactionalEventListener(AFTER_COMMIT)`, never on the request thread): biometrics `CheckInSavedEvent`, train `WorkoutFinishedEvent` and `SportSessionLoggedEvent`, `SportSessionChangedEvent` (a session edited, moved, deleted or restored, `mezo-r36n9.585`), wearable `CalendarDaysReplacedEvent`, meal `MealSavedEvent` (create, idempotent create and edit) and `MealDeletedEvent`, and wearable's new `DailyMetricsIngestedEvent(owner, dates)` published by `DailyMetricService.ingest` (the Apple Health day totals; a batch carrying neither today nor yesterday — a backfill — runs no pass). None of those features imports capacity.
 - **One pass:** TODAY (his zone, injected `Clock`) is re-read through the model-free day path `CapacityDayService.history(owner, today, today)` (stored or rule scores, never starts a model call), plus whether a still-planned gym session of today overlaps a timed calendar event (`CapacityTrainPort.sessions` + `CapacityCalendarPort.events`). Then one transaction under `CapacityLock` compares it with `capacity_live_state` (one row per owner: `day`, `verdict`, `collides`, `proposed_at`): a new day (or no state) compares against an implicit „rendben, no collision" reading, so a day already szoros / túl sok or colliding at its first trigger proposes too; the verdict worse by ≥ 1 step (laza < rendben < szoros < túl sok) or the session started colliding → `ProposalService.proposeToday`; otherwise the reading replaces the stored one (a better day lowers the bar).
 - **Rate limit:** at most one today-proposal per `mezo.capacity.live.min-interval` (PT3H), from `proposed_at`. A worsening held back by the interval leaves the stored reading unchanged, so the first trigger after the interval still sees a worse day. `proposed_at` moves only when a proposal about today was stored.
 - **`proposeToday`** (inside the listener's transaction, lock held): a week with no proposal yet gets its whole set, exactly as the first week read (otherwise that read would see a non-empty week and never fill the other days); otherwise the generator runs on a fresh picture and only the top draft whose day is today is stored (facts `live: true`), unless a proposal of the same kind for today is open, accepted, declined or undone (ignored / expired ones release it). Words are the template's; the model rephrase is handed to the background after commit (`rephraseLater`). The listener never throws.
