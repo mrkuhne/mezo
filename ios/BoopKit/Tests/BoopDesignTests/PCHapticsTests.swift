@@ -23,6 +23,10 @@ struct PCHapticGateTests {
         #expect(played([(.tap, 0), (.choice, 0.02)]) == [true, false])
     }
 
+    @Test func aNotchAndTheTapOfTheSameTouchAreOneHaptic() {
+        #expect(played([(.step, 0), (.tap, 0.02), (.choice, 0.04), (.primary, 0.06)]) == [true, false, false, true])
+    }
+
     @Test func anErrorIsNeverHiddenByASuccess() {
         #expect(played([(.success, 0), (.error, 0.02), (.success, 0.04)]) == [true, true, false])
     }
@@ -41,21 +45,22 @@ struct PCHapticGateTests {
 }
 
 /// How strong each one is. The owner did not feel anything below the check-in dial's rigid 1.0 on his phone
-/// (mezo-r36n9.356), so nothing may be weaker than that.
+/// (mezo-r36n9.356), so nothing may be weaker than that; and for a tap even that was a little too weak (2026-12-30).
 struct PCHapticStrengthTests {
     @Test func nothingIsWeakerThanTheCheckInDial() {
         for haptic in PCHaptic.allCases {
             switch haptic.feel {
-            case .impact(let weight): #expect(weight == .rigid || weight == .heavy, "\(haptic)")
+            case .impact(let weight): #expect(weight >= .rigid, "\(haptic)")
             case .notification: break
             }
         }
     }
 
-    @Test func theMainActionIsHeavierThanATap() {
-        #expect(PCHaptic.tap.feel == .impact(.rigid))
-        #expect(PCHaptic.primary.feel == .impact(.heavy))
-        #expect(PCHaptic.primary > .tap)
+    @Test func aTapIsHeavierThanANotchAndTheMainActionIsHeavierThanATap() {
+        #expect(PCHaptic.step.feel == .impact(.rigid))
+        #expect(PCHaptic.tap.feel == .impact(.heavy))
+        #expect(PCHaptic.choice.feel == .impact(.heavy))
+        #expect(PCHaptic.primary.feel == .impact(.full))
     }
 
     @Test func theOutcomesFeelDifferent() {
