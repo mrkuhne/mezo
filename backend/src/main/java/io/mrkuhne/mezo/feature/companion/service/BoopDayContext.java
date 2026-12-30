@@ -29,6 +29,7 @@ import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.feature.train.service.SportService;
 import io.mrkuhne.mezo.feature.train.service.SportSlotSkipService;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
+import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
 import io.mrkuhne.mezo.feature.wearable.entity.CalendarEventEntity;
 import io.mrkuhne.mezo.feature.wearable.entity.DailyMetricEntity;
 import io.mrkuhne.mezo.feature.wearable.repository.CalendarEventRepository;
@@ -120,6 +121,7 @@ public class BoopDayContext {
     private final SportSessionRepository sportSessions;
     private final RunSessionLogRepository runLogs;
     private final LoggedMovements loggedMovements;
+    private final WorkoutWindowQueryService workoutWindows;
     private final WeightLogRepository weightLogs;
     private final MealRepository meals;
 
@@ -152,6 +154,8 @@ public class BoopDayContext {
                 date.minusDays(1))) {
             byDay.computeIfAbsent(s.getDate(), k -> new ArrayList<>()).add(LoggedMovements.line(s));
         }
+        runLogs.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(owner, from, date.minusDays(1))
+            .forEach(r -> byDay.computeIfAbsent(r.getDate(), k -> new ArrayList<>()).add(LoggedMovements.line(r)));
         b.append("Edzés és sport az előző ").append(RECENT_DAYS).append(" napban: ");
         List<String> days = new ArrayList<>();
         for (int i = 1; i <= RECENT_DAYS; i++) {
@@ -195,8 +199,8 @@ public class BoopDayContext {
     private List<String> doneToday(UUID owner, LocalDate date) {
         List<String> done = new ArrayList<>();
         workoutSessions.findDoneInstancesBetween(owner, date, date).forEach(w -> done.add(gymLine(w)));
-        runLogs.findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(owner, date).stream()
-            .filter(r -> date.equals(r.getDate())).forEach(r -> done.add("futás"));
+        runLogs.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(owner, date, date)
+            .forEach(r -> done.add(LoggedMovements.line(r)));
         done.addAll(loggedMovements.day(owner, date));
         return done;
     }
@@ -534,7 +538,7 @@ public class BoopDayContext {
     /**
      * The day's sessions by time: the planned gym session (non-empty template day; at the time the owner
      * moved it to in Boop, else the schedule's), the unskipped weekly sport slots and the dated one-off
-     * sport events (a match / competition included).
+     * sport events (a match / competition included), and the running block's runs of the day.
      */
     private List<Session> sessions(UUID owner, LocalDate date) {
         int dow = date.getDayOfWeek().getValue() - 1; // 0=Hét..6=Vas (schedule-slot convention)
@@ -560,6 +564,9 @@ public class BoopDayContext {
             out.add(new Session(label, noun(label), e.getTime() == null ? null : LocalTime.parse(e.getTime()),
                 e.getDurationMin(), null));
         }
+        // the running block's prescribed runs; it gives them no length, so no minutes are told
+        workoutWindows.plannedRunsOn(owner, date)
+            .forEach(r -> out.add(new Session("Futás", "futás", r.time(), null, r.label())));
         out.sort(Comparator.comparing(Session::time, Comparator.nullsLast(Comparator.naturalOrder())));
         return List.copyOf(out);
     }

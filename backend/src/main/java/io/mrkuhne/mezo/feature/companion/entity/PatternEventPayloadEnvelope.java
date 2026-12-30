@@ -18,7 +18,16 @@ public record PatternEventPayloadEnvelope(Double r, Integer n, Double p,
                                           Integer reinforcementCount, UUID factId,
                                           Boolean hit, String verdict, String channel,
                                           String choice, String text,
-                                          List<String> evidenceRefs, Boolean surfaced, String confirmSource) {
+                                          List<String> evidenceRefs, Boolean surfaced, String confirmSource,
+                                          String previousStatus) {
+
+    /** The shape without {@code previousStatus}, which only {@link #dormant} fills. */
+    public PatternEventPayloadEnvelope(Double r, Integer n, Double p, Integer reinforcementCount, UUID factId,
+                                       Boolean hit, String verdict, String channel, String choice, String text,
+                                       List<String> evidenceRefs, Boolean surfaced, String confirmSource) {
+        this(r, n, p, reinforcementCount, factId, hit, verdict, channel, choice, text, evidenceRefs, surfaced,
+                confirmSource, null);
+    }
 
     public static PatternEventPayloadEnvelope empty() {
         return new PatternEventPayloadEnvelope(null, null, null, null, null,
@@ -71,5 +80,11 @@ public record PatternEventPayloadEnvelope(Double r, Integer n, Double p,
     public static PatternEventPayloadEnvelope confirmed(String confirmSource) {
         return new PatternEventPayloadEnvelope(null, null, null, null, null,
                 null, null, null, null, null, null, null, confirmSource);
+    }
+
+    /** mezo-r36n9.585: a catalog pair fell below its gate; it wakes up with the status it had. */
+    public static PatternEventPayloadEnvelope dormant(String previousStatus) {
+        return new PatternEventPayloadEnvelope(null, null, null, null, null,
+                null, null, null, null, null, null, null, null, previousStatus);
     }
 }

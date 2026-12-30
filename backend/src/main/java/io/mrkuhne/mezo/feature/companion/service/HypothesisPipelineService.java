@@ -559,7 +559,7 @@ public class HypothesisPipelineService {
         String facts = knowledgeFactService.renderPromptBlock(userId, OpenAreas.ALL); // read, not shown
         String statistical = patternRepository
                 .findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(userId).stream()
-                .filter(p -> PatternEntity.KIND_STATISTICAL.equals(p.getKind()))
+                .filter(p -> PatternEntity.KIND_STATISTICAL.equals(p.getKind()) && !p.isSleepingCatalogPair())
                 .map(p -> "- " + p.getTitle() + " (r=" + p.getR() + ", n=" + p.getN()
                         + ", p=" + p.getP() + ", státusz: " + p.getStatus() + ")")
                 .collect(Collectors.joining("\n"));

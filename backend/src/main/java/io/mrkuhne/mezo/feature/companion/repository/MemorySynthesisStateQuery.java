@@ -55,10 +55,11 @@ public class MemorySynthesisStateQuery {
     }
 
     /** The first synthesis night only takes stock: a summary written before 3.2 gets its digest, nothing is rewritten. */
-    public void stockDailyDigest(UUID owner, UUID summaryId, String digest) {
+    public void stockDailyDigest(UUID owner, UUID summaryId, String seen, String digest) {
         jdbc.update("update daily_summary set input_digest = :digest where created_by = :owner and id = :id"
-                        + " and input_digest is null",
-                new MapSqlParameterSource("owner", owner).addValue("id", summaryId).addValue("digest", digest));
+                        + " and input_digest is not distinct from cast(:seen as varchar)",
+                new MapSqlParameterSource("owner", owner).addValue("id", summaryId).addValue("seen", seen)
+                        .addValue("digest", digest));
     }
 
     /** The owner's facts whose validity ended on a day in {@code [since, before)} ({@code since} null = any earlier day). */

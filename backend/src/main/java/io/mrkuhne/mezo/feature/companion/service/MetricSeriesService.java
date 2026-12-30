@@ -27,6 +27,7 @@ import io.mrkuhne.mezo.feature.ritual.entity.RitualDayEntity;
 import io.mrkuhne.mezo.feature.ritual.repository.RitualDayRepository;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseFeedbackEntity;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseSetEntity;
+import io.mrkuhne.mezo.feature.train.entity.RunSessionLogEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseFeedbackRepository;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseSetRepository;
@@ -42,6 +43,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
 import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
@@ -55,6 +57,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -273,12 +276,16 @@ public class MetricSeriesService {
         return average(perDay);
     }
 
-    /** Sum of the day's sport-session minutes. */
+    /** Sum of the day's sport-session minutes; a walk is movement, not training (mezo-r36n9.585). */
     private Map<LocalDate, Double> sportLoad(UUID userId, LocalDate from, LocalDate to) {
+        return sportMinutes(userId, from, to, sport -> !SportWorkoutKinds.isWalk(sport));
+    }
+
+    private Map<LocalDate, Double> sportMinutes(UUID userId, LocalDate from, LocalDate to, Predicate<String> kind) {
         Map<LocalDate, Double> series = new HashMap<>();
         sportSessionRepository.findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from)
                 .forEach(s -> {
-                    if (!s.getDate().isAfter(to) && s.getDurationMin() != null) {
+                    if (!s.getDate().isAfter(to) && s.getDurationMin() != null && kind.test(s.getSport())) {
                         series.merge(s.getDate(), s.getDurationMin().doubleValue(), Double::sum);
                     }
                 });
@@ -292,18 +299,23 @@ public class MetricSeriesService {
             if (session.getDate() == null) {
                 continue;
             }
-            double volume = 0;
-            for (ExerciseSetEntity set : exerciseSetRepository
-                    .findByCreatedByAndWorkoutSessionIdOrderByCreatedAtAsc(userId, session.getId())) {
-                if (!set.isSkipped() && set.getReps() != null && set.getWeightKg() != null) {
-                    volume += set.getWeightKg().doubleValue() * set.getReps();
-                }
-            }
+            double volume = volumeOf(userId, session);
             if (volume > 0) {
                 series.merge(session.getDate(), volume, Double::sum);
             }
         }
         return series;
+    }
+
+    private double volumeOf(UUID userId, WorkoutSessionEntity session) {
+        double volume = 0;
+        for (ExerciseSetEntity set : exerciseSetRepository
+                .findByCreatedByAndWorkoutSessionIdOrderByCreatedAtAsc(userId, session.getId())) {
+            if (!set.isSkipped() && set.getReps() != null && set.getWeightKg() != null) {
+                volume += set.getWeightKg().doubleValue() * set.getReps();
+            }
+        }
+        return volume;
     }
 
     /** The day's LAST meal as fractional hour-of-day (system zone) — the "late eating" signal.
@@ -628,20 +640,52 @@ public class MetricSeriesService {
     }
 
     /**
-     * Napi terhelés közös skálán: sport-perc + gym-volumen perc-ekvivalens (kg / load-gym-kg-per-min).
+     * Napi terhelés közös skálán: minden edzés percben, séta nélkül (mezo-r36n9.585). A futás és a „futás”
+     * sportként logolva ugyanaz az edzés, ezért naponta a nagyobbik számít.
      * Naptári tömb — a nem-logolt nap terhelése valódi 0 (a gördülő ablakok ezt igénylik).
      */
     private double[] dailyLoad(UUID userId, LocalDate from, LocalDate to) {
-        Map<LocalDate, Double> sport = sportLoad(userId, from, to);
-        Map<LocalDate, Double> gym = gymVolume(userId, from, to);
-        double kgPerMin = properties.patterns().loadGymKgPerMin();
+        Map<LocalDate, Double> sport = sportMinutes(userId, from, to,
+                kind -> !SportWorkoutKinds.isWalk(kind) && !SportWorkoutKinds.RUNNING.equalsIgnoreCase(kind));
+        Map<LocalDate, Double> sportRuns = sportMinutes(userId, from, to, SportWorkoutKinds.RUNNING::equalsIgnoreCase);
+        Map<LocalDate, Double> runs = runMinutes(userId, from, to);
+        Map<LocalDate, Double> gym = gymLoad(userId, from, to);
         int days = (int) (to.toEpochDay() - from.toEpochDay()) + 1;
         double[] load = new double[days];
         for (int i = 0; i < days; i++) {
             LocalDate day = from.plusDays(i);
-            load[i] = sport.getOrDefault(day, 0.0) + gym.getOrDefault(day, 0.0) / kgPerMin;
+            load[i] = sport.getOrDefault(day, 0.0) + gym.getOrDefault(day, 0.0)
+                    + Math.max(sportRuns.getOrDefault(day, 0.0), runs.getOrDefault(day, 0.0));
         }
         return load;
+    }
+
+    private Map<LocalDate, Double> runMinutes(UUID userId, LocalDate from, LocalDate to) {
+        Map<LocalDate, Double> series = new HashMap<>();
+        for (RunSessionLogEntity run : runSessionLogRepository
+                .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, from, to)) {
+            if (run.getDurationMin() != null) {
+                series.merge(run.getDate(), run.getDurationMin().doubleValue(), Double::sum);
+            }
+        }
+        return series;
+    }
+
+    /** Volume in minute equivalents; a session without a single weight (bodyweight) counts with its length. */
+    private Map<LocalDate, Double> gymLoad(UUID userId, LocalDate from, LocalDate to) {
+        double kgPerMin = properties.patterns().loadGymKgPerMin();
+        Map<LocalDate, Double> series = new HashMap<>();
+        for (WorkoutSessionEntity session : workoutSessionRepository.findDoneInstancesBetween(userId, from, to)) {
+            double volume = volumeOf(userId, session);
+            series.merge(session.getDate(), volume > 0 ? volume / kgPerMin : minutesOf(session), Double::sum);
+        }
+        return series;
+    }
+
+    private static double minutesOf(WorkoutSessionEntity session) {
+        int planned = session.getDurationEst() == null ? 0 : session.getDurationEst();
+        int minutes = WorkoutWindowQueryService.gymMinutes(session, planned);
+        return minutes > 0 ? minutes : planned; // logged afterwards: no clock, only the planned length
     }
 
     /**

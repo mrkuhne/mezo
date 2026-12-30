@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest;
 import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
@@ -66,6 +67,9 @@ import java.util.stream.Collectors;
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class DailySummaryService {
 
+    /** The form of the change stamp behind {@link #inputDigest}; raise it with every change of its wording. */
+    static final String DIGEST_FORM = "2:";
+
     /** Prompt prefix the fake LLM dispatches on (the EXTRACTION_MARKER precedent). */
     public static final String SUMMARY_MARKER = "NAPI-ÖSSZEFOGLALÓ-FELADAT";
 
@@ -108,11 +112,19 @@ public class DailySummaryService {
      * records only — not the model's whole input: the nutrition target and the medication's name and phase are
      * computed "as of now" for a past day, so a new weigh-in or a changed goal would otherwise make every day of the
      * window look changed, night after night. Line order does not matter (ties between same-day rows may flip).
+     *
+     * <p>It starts with the {@link #DIGEST_FORM} it was built in (mezo-r36n9.585): when the stamp's own wording changes,
+     * raise the form, and the older digests are taken stock of again instead of looking like late data.
      */
     @Transactional(readOnly = true)
     public String inputDigest(UUID userId, LocalDate date) {
         String logged = digest(userId, date, true);
-        return logged == null ? null : io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest.of(logged);
+        return logged == null ? null : DIGEST_FORM + SynthesisDigest.of(logged).substring(DIGEST_FORM.length());
+    }
+
+    /** A stored digest that can be compared with today's: same form of the stamp. */
+    public static boolean isCurrentForm(String digest) {
+        return digest != null && digest.startsWith(DIGEST_FORM);
     }
 
     /**
@@ -208,11 +220,11 @@ public class DailySummaryService {
                 });
     }
 
-    /** The change stamp's own form, kept as it was: a new wording must not make every stored sport day look changed. */
+    /** The change stamp's own form: everything he can edit on the session; an estimated kcal follows his weight, so no. */
     private static String sportStamp(SportSessionEntity s) {
-        String intensity = ToolText.rating(s.getIntensity());
-        return s.getSport() + (s.getDurationMin() != null ? ", " + s.getDurationMin() + " perc" : "")
-                + (intensity != null ? ", intenzitás " + intensity : "");
+        return s.getSport() + "|" + s.getTime() + "|" + s.getDurationMin() + "|" + s.getIntensity() + "|"
+                + (s.getRpe() == null ? null : s.getRpe().stripTrailingZeros().toPlainString()) + "|"
+                + (Boolean.FALSE.equals(s.getKcalIsEstimate()) ? s.getKcal() : null);
     }
 
     private void addFuel(List<String> blocks, UUID userId, LocalDate date, boolean loggedOnly) {

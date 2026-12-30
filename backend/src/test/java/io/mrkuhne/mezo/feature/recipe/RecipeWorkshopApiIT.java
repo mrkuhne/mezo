@@ -8,11 +8,19 @@ import io.mrkuhne.mezo.api.dto.PantryResponse;
 import io.mrkuhne.mezo.api.dto.WorkshopDraftLine;
 import io.mrkuhne.mezo.api.dto.WorkshopTurnRequest;
 import io.mrkuhne.mezo.api.dto.WorkshopTurnResponse;
+import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
+import io.mrkuhne.mezo.feature.nutrition.service.NovaRule;
+import io.mrkuhne.mezo.feature.nutrition.service.Sensitivity;
+import io.mrkuhne.mezo.feature.nutrition.service.SensitivityLevel;
+import io.mrkuhne.mezo.feature.nutrition.service.SensitivityProfile;
+import io.mrkuhne.mezo.feature.nutrition.service.SensitivityService;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
@@ -24,6 +32,44 @@ import org.springframework.test.context.ActiveProfiles;
  */
 @ActiveProfiles("companion-fake")
 class RecipeWorkshopApiIT extends ApiIntegrationTest {
+
+    @Autowired private FakeCompanionLlm fakeLlm;
+    @Autowired private SensitivityService sensitivityService;
+
+    /** The instructions the workshop turn carrying {@code marker} sent to the model. */
+    private String turnPrompt(String marker) {
+        int at = fakeLlm.userMessages().size() - 1;
+        while (at >= 0 && !fakeLlm.userMessages().get(at).contains(marker)) {
+            at--;
+        }
+        assertThat(at).as("the turn reached the model").isNotNegative();
+        return fakeLlm.systemPrompts().get(at);
+    }
+
+    /** mezo-r36n9.585: the preview knew what must stay out of the food, the conversation did not. */
+    @Test
+    void turnPromptCarriesForbiddenIngredients() {
+        RegisteredUser anna = registerUser("Anna");
+        sensitivityService.save(anna.id(), new SensitivityProfile(
+            List.of(new Sensitivity("koriander", SensitivityLevel.AVOID, null)), NovaRule.defaults()));
+        WorkshopTurnRequest req = new WorkshopTurnRequest();
+        req.setMessage("[fake-workshop:{\"reply\":\"tiltott-teszt\",\"draft\":{\"name\":\"Tál\",\"category\":\"dinner\",\"servings\":1,\"steps\":[],\"lines\":[]}}]");
+
+        postForBody("/api/recipe/workshop/turn", req, anna.headers(), HttpStatus.OK, WorkshopTurnResponse.class);
+
+        assertThat(turnPrompt("tiltott-teszt")).contains("TILOS HOZZÁVALÓK", "koriander");
+    }
+
+    @Test
+    void turnWithoutSensitivityIsUnchanged() {
+        RegisteredUser anna = registerUser("Anna");
+        WorkshopTurnRequest req = new WorkshopTurnRequest();
+        req.setMessage("[fake-workshop:{\"reply\":\"szabad-teszt\",\"draft\":{\"name\":\"Tál\",\"category\":\"dinner\",\"servings\":1,\"steps\":[],\"lines\":[]}}]");
+
+        postForBody("/api/recipe/workshop/turn", req, anna.headers(), HttpStatus.OK, WorkshopTurnResponse.class);
+
+        assertThat(turnPrompt("szabad-teszt")).doesNotContain("TILOS HOZZÁVALÓK");
+    }
 
     /** Creates a per-100g food via the API (owned by the authenticated owner) and returns its id. */
     private UUID createFood(HttpHeaders auth, String name) {

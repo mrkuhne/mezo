@@ -2,7 +2,7 @@
 title: Recipes (Receptek)
 type: feature-domain
 status: done
-updated: 2026-12-28
+updated: 2026-12-30
 tags: [fuel, recipe, frontend, data-layer, backend, llm, allergens, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/recipe
@@ -78,7 +78,7 @@ Contract (`api/feature/recipe/recipe.yml`):
 | GET / POST | `/api/recipe` | list / create |
 | GET / PUT / DELETE | `/api/recipe/{id}` | detail / update / delete |
 | GET | `/api/recipe/{id}/breakdown` | lazily materialized AI breakdown envelope; `dimensions[].contributors` (`MealContributorRow`: name, nutrient `salt\|sugar\|saturated_fat\|fiber\|kcal`, amount, unit, share — nullable, recipes only) and `improve[].dimension` (nullable) since `mezo-r36n9.199`; `prosePending` (boolean, since `mezo-r36n9.219`): true while the prose is being written in the background — re-fetch; false/absent when it is there or will not come |
-| POST | `/api/recipe/workshop/turn` | `WorkshopTurnRequest{message, history[], draft?, goal?}` → `WorkshopTurnResponse{reply, draft}`; `WorkshopDraftLine{source: pantry\|estimate, pantryItemId?, name, amount, unit, kcal?, …}` |
+| POST | `/api/recipe/workshop/turn` | `WorkshopTurnRequest{message, history[], draft?, goal?}` → `WorkshopTurnResponse{reply, draft}`; `WorkshopDraftLine{source: pantry\|estimate, pantryItemId?, name, amount, unit, kcal?, …}`; the prompt carries the declared sensitivities as forbidden ingredients, as the preview does (`mezo-r36n9.585`) |
 | POST | `/api/recipe/import/url` · `/text` · `/photo` | **Recipe import (Boop B4, `mezo-r36n9.14`)** — `RecipeImportResponse{result?}` where `result` is a `RecipeImportDraft` (the workshop draft shape + `sourceUrl`, `cookedWeightG?`, `structured`, `needsReview`; every line adds `match{catalogId?, confidence, needsReview, state, onShelf, basisUnit?, amountDoubt, alternatives[]}` + `sourceText` + `allergens?`); `result: null` = honest empty. Stateless — saving goes through the normal recipe create (which also runs the allergen rollup). See §9 *Recipe import* and *The review row*. |
 | POST | `/api/recipe/cooked` | **„Ezt főztem" (`mezo-r36n9.63`)** — `api/feature/recipe/recipe-cooked.yml`, operation `cookedRecipe`, `multipart/form-data` `{text? ≤ 4000, photos[]? ≤ 6}` (at least one), answers the same `RecipeImportResponse`. 400 neither/over-long text/too many, unusable or too large photos; 502 `RECIPE_COOKED_EXTRACT_FAILED`; 503 `RECIPE_COOKED_LLM_UNAVAILABLE`. Stateless, photos never stored. See §9 *„Ezt főztem"*. |
 | GET | `/api/recipe/{id}/logs` | lives in `meal.yml`, not `recipe.yml` |

@@ -19,6 +19,13 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > With the switch on, `LexicalMemoryQuery` gives the costly similar-word score only to the 60 visible memories that share
 > the most words with the question. Details: §„The word search's bound”.
 
+> **2026-12-30 — first fixes of "one source of the day" (`mezo-r36n9.585`; no schema or API change).** The map of what every AI feature reads and when it refreshes is in [`2026-12-29-atlas-egy-forras-design.md`](../superpowers/specs/2026-12-29-atlas-egy-forras-design.md).
+> - **Load:** `MetricSeriesService.dailyLoad` counts run logs and the minutes of a gym session without a single weight, and no longer counts walks. A run logged on both pages counts once a day (the larger).
+> - **A training day of the effect links** (`EffectLinkService`, subject `edzes`) is any gym, run or non-walk sport day.
+> - **A catalog pattern can fall asleep:** when a pair is no longer LIVE, `PatternDetectionService` turns its undecided row (`proposed`/`monitoring`) `dormant` and writes one `dormant` event that keeps the previous status (`PatternEventPayloadEnvelope.previousStatus`); returning data wakes it with that status. Its numbers stay frozen. `PatternEntity.isSleepingCatalogPair()` keeps it out of the pattern list, the hypothesis prompt and the weekly suggestion; the pair page still shows it. The owner's own verdicts never move.
+> - **The daily summary hears an edited sport session** (time, effort, typed kcal; not an estimated one). `input_digest` starts with the form of its stamp (`DailySummaryService.DIGEST_FORM`, now `2:`): a digest of an older form is taken stock of again, never paid for. Raise the form with every change of the stamp's wording.
+> - **The chat's day knows runs:** the running block's prescribed run is a session of „Edzés ma”/„Holnap”, and a run log is listed for today and the recent days (`LoggedMovements.line(RunSessionLogEntity)`).
+
 > **2026-12-28 — the chat knows Atlas's own messages of the day (`mezo-r36n9.574`).** On the `boop` channel `ChatService.dayBlock` adds today's morning, midday and evening messages through the port `DailyMessagesSource` (implemented by `feature/proactive/DailyMessagesService`, optional bean). Test: `BoopChannelChatIT`. The app can now step back through every day's review, so `DayReviewService` serves a day older than `day-review-warmup.catch-up-days` (3) from its stored text whatever its cache key, or without prose: no paid call per day looked at. Test: `DayReviewServiceTest`.
 
 > **2026-12-28 — new patterns are searched twice a week (`mezo-r36n9.576`, decision #338; no schema or API change).** On PRO the costly step of `ReflectionJob` (`propose`: idea, critique, revision) runs only on `mezo.credit.tiers.PRO.night-search-days` = Thursday and Sunday, or on a bought night. Signals, chat day, evaluation and effects still run every night (`night-upkeep-days`; absent = the search nights, so PLUS keeps its Sunday-only pass).
@@ -1181,7 +1188,7 @@ COMPLETE (all 14 slices):**
     caller's window — the caller's `[from,to]` contract is unchanged; chronic 0 ⇒ no point) ·
     `training-monotony` (Foster: 7d rolling mean/SD, population SD; SD=0 ⇒ no point, never ∞) ·
     `bedtime-variability` (7d rolling SD of bedtime-hour, min 3 data days — social-jetlag
-    signal). Daily load = sport-min + gym-volume/`load-gym-kg-per-min` (config, 100).
+    signal). Daily load = sport-min (no walks) + run-min + gym-volume/`load-gym-kg-per-min` (config, 100), a gym session without weights by its length (`mezo-r36n9.585`).
 - **21 new pairs (8 → 29)** in `mezo.companion.patterns.pairs` — the missing gym-RPE pair
   (`sleep-quality~next-day-gym-workload`), overload/injury signals (`gym-volume~next-day-joint-pain`,
   `acwr~next-day-joint-pain`), sleep hygiene (`bedtime-hour~sleep-quality`,

@@ -34,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -73,13 +74,14 @@ public class MealCoachService {
     private static final long JOIN_WAIT_SECONDS = 150;
 
     /**
-     * Meals whose verdict is being generated right now, by meal id (mezo-r36n9.486). Saving a meal
+     * Meals whose verdict is being generated right now, by meal and plate (mezo-r36n9.486; the plate since
+     * mezo-r36n9.585: a corrected meal starts its own call instead of joining the one about the old plate). Saving a meal
      * starts the eager call, and the phone's day/score-sheet reads arrived while that ~30 s call was
      * still running, found no verdict and started their own: 2.2 calls per meal in production
      * (11-19..12-14), all seconds apart. A second request now joins the running call instead.
      * Process-local on purpose: the backend runs as one pod.
      */
-    private final ConcurrentHashMap<UUID, CompletableFuture<Optional<MealCoachVerdict>>> inFlight =
+    private final ConcurrentHashMap<Flight, CompletableFuture<Optional<MealCoachVerdict>>> inFlight =
         new ConcurrentHashMap<>();
 
     /** Card-sized by construction — a longer cut is truncated rather than shown broken. */
@@ -227,17 +229,17 @@ public class MealCoachService {
         }
         List<MealCoachVerdict> all = new ArrayList<>(cached);
         // Claim each missing meal; one already claimed by a running call is joined, never re-asked.
-        Map<UUID, CompletableFuture<Optional<MealCoachVerdict>>> claimed = new LinkedHashMap<>();
-        Map<UUID, CompletableFuture<Optional<MealCoachVerdict>>> joined = new LinkedHashMap<>();
+        Map<Flight, CompletableFuture<Optional<MealCoachVerdict>>> claimed = new LinkedHashMap<>();
+        Map<Flight, CompletableFuture<Optional<MealCoachVerdict>>> joined = new LinkedHashMap<>();
         List<LoadedMeal> mine = new ArrayList<>();
         for (LoadedMeal meal : missing) {
             CompletableFuture<Optional<MealCoachVerdict>> claim = new CompletableFuture<>();
-            CompletableFuture<Optional<MealCoachVerdict>> running = inFlight.putIfAbsent(meal.id(), claim);
+            CompletableFuture<Optional<MealCoachVerdict>> running = inFlight.putIfAbsent(Flight.of(meal), claim);
             if (running == null) {
-                claimed.put(meal.id(), claim);
+                claimed.put(Flight.of(meal), claim);
                 mine.add(meal);
             } else {
-                joined.put(meal.id(), running);
+                joined.put(Flight.of(meal), running);
             }
         }
         List<MealCoachVerdict> generated = List.of();
@@ -249,13 +251,21 @@ public class MealCoachService {
         } finally {
             Map<UUID, MealCoachVerdict> byMeal = new HashMap<>();
             generated.forEach(v -> byMeal.put(v.getMealId(), v));
-            claimed.forEach((mealId, claim) -> {
-                inFlight.remove(mealId, claim);
-                claim.complete(Optional.ofNullable(byMeal.get(mealId)));
+            claimed.forEach((flight, claim) -> {
+                inFlight.remove(flight, claim);
+                claim.complete(Optional.ofNullable(byMeal.get(flight.mealId())));
             });
         }
         joined.values().forEach(running -> awaitJoined(running).ifPresent(all::add));
         return all;
+    }
+
+    /** One running coach call: the meal, and what was on the plate when it started. */
+    private record Flight(UUID mealId, String plate) {
+
+        static Flight of(LoadedMeal meal) {
+            return new Flight(meal.id(), meal.plate());
+        }
     }
 
     /** The joined call's verdict; a timeout or interrupt degrades to "none yet", never an error. */
@@ -295,7 +305,8 @@ public class MealCoachService {
                 () -> port.complete(systemPrompt, userMessage));
             String json = answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);
             ExtractedAnswer parsed = ModelJson.readValue(objectMapper, json, ExtractedAnswer.class);
-            return persist(userId, parsed, blocks.keySet());
+            return persist(userId, parsed, missing.stream().filter(m -> blocks.containsKey(m.id()))
+                .collect(Collectors.toMap(LoadedMeal::id, LoadedMeal::plate)));
         } catch (Exception e) {
             log.warn("Meal coach failed for {} on {} — serving the deterministic envelopes",
                 userId, date, e);
@@ -328,7 +339,7 @@ public class MealCoachService {
      */
     private Map<UUID, MealCoachPrompt.MealBlock> blocks(List<LoadedMeal> day,
         List<LoadedMeal> missing, List<Window> windows) {
-        Set<UUID> wantedIds = missing.stream().map(LoadedMeal::id).collect(java.util.stream.Collectors.toSet());
+        Set<UUID> wantedIds = missing.stream().map(LoadedMeal::id).collect(Collectors.toSet());
         Map<UUID, MealCoachPrompt.MealBlock> blocks = new LinkedHashMap<>();
         BigDecimal kcal = BigDecimal.ZERO;
         BigDecimal p = BigDecimal.ZERO;
@@ -360,20 +371,20 @@ public class MealCoachService {
     }
 
     /** Persists the parsed verdicts; anything unattributable or prose-less is dropped, not stored. */
-    private List<MealCoachVerdict> persist(UUID userId, ExtractedAnswer parsed, Set<UUID> allowedIds) {
+    private List<MealCoachVerdict> persist(UUID userId, ExtractedAnswer parsed, Map<UUID, String> plates) {
         if (parsed == null || parsed.meals() == null) {
             return List.of();
         }
         List<MealCoachVerdict> out = new ArrayList<>();
         for (ExtractedVerdict v : parsed.meals()) {
             UUID mealId = parseId(v.mealId());
-            if (mealId == null || !allowedIds.contains(mealId)
+            if (mealId == null || !plates.containsKey(mealId)
                 || v.summary() == null || v.summary().isBlank()) {
                 log.warn("Meal coach: dropping a verdict (unknown mealId {} or blank summary)",
                     v.mealId());
                 continue;
             }
-            store.writeProse(userId, mealId, v.summary(), tagline(v.tagline()), improve(v), notes(v),
+            store.writeProse(userId, mealId, plates.get(mealId), v.summary(), tagline(v.tagline()), improve(v), notes(v),
                     glucose(v))
                 .map(MealCoachService::toVerdict)
                 .ifPresent(out::add);

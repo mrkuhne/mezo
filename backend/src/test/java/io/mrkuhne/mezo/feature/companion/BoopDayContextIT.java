@@ -22,6 +22,7 @@ import io.mrkuhne.mezo.support.populator.DailyMetricPopulator;
 import io.mrkuhne.mezo.support.populator.GoalPopulator;
 import io.mrkuhne.mezo.support.populator.IntentionPopulator;
 import io.mrkuhne.mezo.support.populator.MealPopulator;
+import io.mrkuhne.mezo.support.populator.RunningPopulator;
 import io.mrkuhne.mezo.support.populator.SleepGoalPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
@@ -73,6 +74,7 @@ class BoopDayContextIT extends AbstractIntegrationTest {
     @Autowired private GoalPopulator goals;
     @Autowired private WorkoutTimeOverridePopulator timeOverrides;
     @Autowired private WeightLogPopulator weights;
+    @Autowired private RunningPopulator running;
 
     // mezo-r36n9.468 (owner 2026-12-14): the recent days and the last logged values ride after „Ma”
     @Test
@@ -220,6 +222,39 @@ class BoopDayContextIT extends AbstractIntegrationTest {
         event.setKind("training");
 
         assertThat(context.render(context.assemble(user, DAY, NOON))).contains("Edzés ma: Síelés 19:30, 90 perc");
+    }
+
+    /** mezo-r36n9.585: a planned run is a session of the day like any other. */
+    @Test
+    void runOnlyDayIsNoRestDay() {
+        UUID user = databasePopulator.populateUser("boop-day-run@test.local");
+        running.createBlockAnchored(user, DAY, 4, 1, 1, dow(DAY), "18:00");
+
+        String block = context.render(context.assemble(user, DAY, NOON));
+
+        assertThat(block).contains("Edzés ma: Futás (Sprint-intervallum) 18:00").doesNotContain("Edzés ma: pihenőnap");
+    }
+
+    /** A block that is over, or has not begun, plans nothing: its weekday alone is no run today. */
+    @Test
+    void aBlockOutsideItsWeeksPlansNoRun() {
+        UUID ended = databasePopulator.populateUser("boop-day-run-ended@test.local");
+        running.createBlockAnchored(ended, DAY.minusWeeks(4), 4, 4, 4, dow(DAY), "18:00");
+        UUID later = databasePopulator.populateUser("boop-day-run-later@test.local");
+        running.createBlockAnchored(later, DAY.plusWeeks(1), 4, 1, 1, dow(DAY), "18:00");
+
+        assertThat(context.render(context.assemble(ended, DAY, NOON))).doesNotContain("Edzés ma: Futás");
+        assertThat(context.render(context.assemble(later, DAY, NOON))).doesNotContain("Edzés ma: Futás");
+    }
+
+    @Test
+    void yesterdaysRunIsListed() {
+        UUID user = databasePopulator.populateUser("boop-day-ran@test.local");
+        var block = running.createBlock(user, "Futóblokk", "archived");
+        running.createRunLog(user, block.getId(), 1, "tue-sprint", DAY.minusDays(1), 6, 8, null, null, 30);
+
+        assertThat(context.renderRecent(user, context.assemble(user, DAY, NOON)))
+            .contains("tegnap (nov. 11.): futás, 30 perc, intenzitás 8/10");
     }
 
     @Test

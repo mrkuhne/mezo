@@ -35,11 +35,12 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 class MealCoachStore {
 
-    /** One day-meal, fully materialized: its envelope plus its own macro totals. */
+    /** One day-meal, fully materialized: its envelope plus its own macro totals. {@code plate} is the
+     *  {@link MealCoachProseCarry#materialKey}: what was eaten, without its time and title. */
     record LoadedMeal(UUID id, String title, String slot, Instant loggedAt,
                       MealBreakdownJson breakdown,
                       BigDecimal kcal, BigDecimal p, BigDecimal c, BigDecimal f,
-                      List<ItemLine> items) {
+                      List<ItemLine> items, String plate) {
     }
 
     /**
@@ -82,14 +83,16 @@ class MealCoachStore {
     /**
      * Writes prose into the meal's existing envelope — value, confidence, dimensions and tools are
      * copied verbatim, so a coach run can never move a number. Returns the updated meal, or empty
-     * when it vanished / has no envelope to enrich.
+     * when it vanished, has no envelope to enrich, or is no longer the {@code plate} the coach saw
+     * (mezo-r36n9.585: a verdict about the old plate must not land on the corrected one).
      */
     @Transactional
-    Optional<LoadedMeal> writeProse(UUID userId, UUID mealId, String summary, String tagline,
+    Optional<LoadedMeal> writeProse(UUID userId, UUID mealId, String plate, String summary, String tagline,
         List<MealBreakdownJson.ImproveRow> improve, Map<String, String> dimensionNotes,
         List<MealBreakdownJson.GlucoseTip> glucose) {
         return mealRepository.findByIdAndCreatedByAndDeletedFalse(mealId, userId)
             .filter(meal -> meal.getBreakdown() != null)
+            .filter(meal -> plate.equals(MealCoachProseCarry.materialKey(meal)))
             .map(meal -> {
                 MealBreakdownJson det = meal.getBreakdown();
                 meal.setBreakdown(new MealBreakdownJson(det.value(), det.confidence(), summary,
@@ -151,6 +154,6 @@ class MealCoachStore {
                 item.getSnapshotNova() == null ? null : item.getSnapshotNova().intValue(), item.getSource()));
         }
         return new LoadedMeal(meal.getId(), meal.getTitle(), meal.getSlot(), meal.getLoggedAt(),
-            meal.getBreakdown(), kcal, p, c, f, List.copyOf(items));
+            meal.getBreakdown(), kcal, p, c, f, List.copyOf(items), MealCoachProseCarry.materialKey(meal));
     }
 }

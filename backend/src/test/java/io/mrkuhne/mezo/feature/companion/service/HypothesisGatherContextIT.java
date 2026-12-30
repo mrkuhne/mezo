@@ -2,8 +2,10 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
+import io.mrkuhne.mezo.support.populator.PatternPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,7 @@ class HypothesisGatherContextIT extends AbstractIntegrationTest {
 
     @Autowired private HypothesisPipelineService pipeline;
     @Autowired private UserPopulator userPopulator;
+    @Autowired private PatternPopulator patternPopulator;
     @Autowired private DailySummaryPopulator dailySummaryPopulator;
     @Autowired private SleepLogPopulator sleepLogPopulator;
 
@@ -46,6 +49,23 @@ class HypothesisGatherContextIT extends AbstractIntegrationTest {
         // alig van adat: az edzés-RPE pár biztosan nem élő → egysoros diagnosztikája megjelenik
         assertThat(context).contains("sleep-quality~next-day-training-rpe");
         assertThat(context).contains("illesztett napok");
+    }
+
+    /** mezo-r36n9.585: a statistical pattern the numbers no longer support feeds no new hypothesis. */
+    @Test
+    void testGather_shouldLeaveOutASleepingStatisticalPattern() {
+        UUID owner = userPopulator.createUser().getId();
+        dailySummaryPopulator.summary(owner, LocalDate.now().minusDays(1), "Tegnap jó nap volt.");
+        PatternEntity asleep = patternPopulator.statistical(owner, "checkin-stress~sleep-quality",
+                PatternEntity.STATUS_DORMANT);
+        PatternEntity awake = patternPopulator.statistical(owner, "weekend~late-meal-hour",
+                PatternEntity.STATUS_PROPOSED);
+        asleep.setTitle("Alvó minta");
+        awake.setTitle("Élő minta");
+        patternPopulator.save(asleep);
+        patternPopulator.save(awake);
+
+        assertThat(pipeline.gather(owner)).contains("Élő minta").doesNotContain("Alvó minta");
     }
 
     @Test
