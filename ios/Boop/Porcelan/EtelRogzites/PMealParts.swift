@@ -255,7 +255,7 @@ struct PMealFoodCard<Lead: View>: View {
 
     private var plus: some View {
         Image(systemName: "plus").font(.system(size: 16, weight: .bold, design: .rounded)).foregroundStyle(PC.actionText)
-            .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft))
+            .frame(width: 40, height: 40)
             .accessibilityHidden(true)
     }
 }

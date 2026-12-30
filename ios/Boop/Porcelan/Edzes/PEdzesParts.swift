@@ -29,6 +29,7 @@ struct PEdzesBlock: View {
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Mezociklus: \(m.title), \(m.week). hét · \(m.weeks) hetes blokk. \([m.phases[safe: m.week - 1], m.split, m.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))")
+        .accessibilityAddTraits(.isHeader)
         .accessibilityHint("Megnyitja a mezociklus részleteit")
         .accessibilityAddTraits(.isButton)
     }
@@ -152,6 +153,7 @@ struct PEdzesHeted: View {
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 18) {
                     PCCardHead(fallback: "bolt.fill", hue: PEdzes.gym, name: "A heted terhelése", end: .none)
+                        .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isHeader)
                     layout { ForEach(loads) { dial($0) } }
                     if loads.contains(where: { $0.status == .calibrating }) {
@@ -217,26 +219,27 @@ struct PEdzesWeekPlan: View {
                         .padding(.horizontal, PCCalm.rowInset).padding(.vertical, PCCalm.padding)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("A heti terv" + (state.map { ", \($0)" } ?? ""))
                 .accessibilityHint(open ? "Összecsukja a hetet" : "Megnyitja a hetet")
-                .accessibilityAddTraits(.isButton)
+                .accessibilityAddTraits([.isButton, .isHeader])
                 if open {
                     VStack(spacing: 0) {
                         ForEach(days) { d in
                             Button { onPick(d.date) } label: { row(d) }
-                                .buttonStyle(PCPress(tick: false))
+                                .buttonStyle(PCPress())
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel(d.accessibility)
                                 .accessibilityAddTraits(d.isSelected ? [.isButton, .isSelected] : .isButton)
                         }
-                        PCQuietButton(title: "A sport oldala", chevron: true, action: onSport)
-                            .accessibilityHint("A sport heti terve, rögzítése és előzményei")
-                            .padding(.horizontal, PCCalm.rowInset).padding(.top, 10).padding(.bottom, PCCalm.padding)
                     }
+                    .padding(.bottom, 10)
                     .transition(.opacity)
                 }
+                PCQuietButton(title: "A sport oldala", chevron: true, action: onSport)
+                    .accessibilityHint("A sport heti terve, rögzítése és előzményei")
+                    .padding(.horizontal, PCCalm.rowInset).padding(.bottom, PCCalm.padding)
             }
         }
     }
@@ -287,7 +290,8 @@ struct PEdzesMuscles: View {
         PCTile(padding: PCCalm.padding) {
             VStack(alignment: .leading, spacing: 18) {
                 PCCardHead(fallback: "figure.arms.open", hue: PEdzes.gym, name: "Izmok terhelése",
-                           status: muscles.isEmpty ? "Ezen a héten még nincs" : nil, end: .none)
+                           status: muscles.isEmpty ? "Ezen a héten még nincs terhelés" : nil, end: .none)
+                    .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                 if !muscles.isEmpty {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .topLeading),

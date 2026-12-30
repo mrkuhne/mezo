@@ -115,6 +115,7 @@ struct PTestPage: View {
                 }
             }
             .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isHeader)
             // the dial's count is spoken here too: the card is one element, so the dial's own label is not read (old page parity)
             .accessibilityLabel(h.loading ? "Egészségfigyelő, betöltés"
                                 : h.wait.map { "Egészségfigyelő: \(h.headline). " + PCWaitWords.spoken(title: nil, state: .init($0), sentence: TestState.Hero.waitSentence) }
@@ -137,7 +138,7 @@ struct PTestPage: View {
 
     // MARK: - Alvás
 
-    /// One hero number (the night), the score as a small dial, the status as a tinted glyph, the nights as bars.
+    /// One hero number (the night), the score and the status in the head (rose when the night was off), the nights as bars.
     private var sleepGroup: some View {
         let s = state.sleep
         let spoken = ["Alvás", s.lastNight ?? "nincs éjszaka", s.times, s.status?.text, s.score.map { "\($0) pont" }].compactMap { $0 }.joined(separator: ", ")
@@ -146,7 +147,8 @@ struct PTestPage: View {
             VStack(alignment: .leading, spacing: PCCalm.padding) {
                 Button(action: onSleep) {
                     VStack(alignment: .leading, spacing: 14) {
-                        PCCardHead(fallback: "moon.fill", hue: .sleep, name: "Alvás", status: state.isEmpty ? nil : state)
+                        PCCardHead(fallback: "moon.fill", hue: .sleep, name: "Alvás", status: state.isEmpty ? nil : state,
+                                   stateColor: s.status.flatMap { ptHue($0) == .load ? PCHue.load.text : nil })
                         Text(s.lastNight ?? "–").font(PCFont.number(36, .semibold, relativeTo: .largeTitle))
                             .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
                         if s.nights.contains(where: { $0 != nil }) {
@@ -159,6 +161,7 @@ struct PTestPage: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken)
                 .accessibilityAddTraits(.isButton)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityHint("Megnyitja az éjszaka részleteit")
                 PCQuietButton(title: "Alvás rögzítése", action: onSleepLog)
             }
@@ -169,7 +172,7 @@ struct PTestPage: View {
 
     // MARK: - Súly
 
-    /// One hero number, the pace as an arrow + the weekly rate, the trend as a spark; the goal is one flag line.
+    /// One hero number, the weekly pace as the head's state, the trend as a spark, the way to the goal in one line.
     private var weightGroup: some View {
         let w = state.weight
         let spoken = ["Súly", w.kg.map { "\($0) kg" }, w.pace, w.goal,
@@ -204,6 +207,7 @@ struct PTestPage: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken)
                 .accessibilityAddTraits(.isButton)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityHint("Megnyitja a Súly részleteit")
                 PCQuietButton(title: "Mérés rögzítése", action: onWeightLog)
             }
@@ -220,7 +224,7 @@ struct PTestPage: View {
 
     // MARK: - Testadatok és célok
 
-    /// A flame and the daily base as the one number, the goal as a pill, the base history as a spark. The source line,
+    /// A flame and the daily base as the one number, the goal as the head's state, the base history as a spark. The source line,
     /// the footnote and the „Napi alap" label go to VoiceOver.
     private var testadatokGroup: some View {
         let store = testadatok
@@ -233,8 +237,8 @@ struct PTestPage: View {
                               learned: learned, hasGoal: goal != nil, missing: missing.count,
                               needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         let spoken = hasData
-            ? (["Napi alap: \(m.base)" + (m.base == "–" ? "" : " kalória"), goal?.pill, m.sourceLine, m.footnote].compactMap { $0 }.joined(separator: ". "))
-            : "Add meg a testadataidat és a célod."
+            ? (["Testadatok és célok", "Napi alap: \(m.base)" + (m.base == "–" ? "" : " kalória"), goal?.pill, m.sourceLine, m.footnote].compactMap { $0 }.joined(separator: ". "))
+            : "Testadatok és célok. Add meg a testadataidat és a célod."
         return VStack(alignment: .leading, spacing: PC.gap) {
             Button(action: onTestadatok) {
                 PCTile(padding: PCCalm.padding, tint: .food) {
@@ -262,6 +266,7 @@ struct PTestPage: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
             .accessibilityAddTraits(.isButton)
+            .accessibilityAddTraits(.isHeader)
             .accessibilityHint("Megnyitja a testadatokat és a célokat")
             if m.wizard {
                 PCPrimaryButton(m.primaryLabel, symbol: "arrow.right", action: onWizard)

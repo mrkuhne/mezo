@@ -217,20 +217,20 @@ struct PEtelPage: View {
     // MARK: - Goals
 
     /// Only what asks for attention (owner, 2026-12-19: „Csak ami számít"): a limit he ran past, a target far behind,
-    /// three at most; the closing line counts the rest. The whole list is one tap away, on its page.
+    /// three at most; the head's state counts them and the rest. The whole list is one tap away, on its page.
     private var goals: some View {
         let focus = KajaFocus.goals(model.goalsTarget + model.goalsLimit, isToday: model.isToday, nowHour: model.nowHour)
-        let asking = focus.shown.count + focus.hidden
-        let state = asking == 0 ? focus.foot : "\(asking) figyelmet kér" + (focus.fine > 0 ? ", \(focus.fine) rendben" : "")
         return Button { onOpen(.goals) } label: {
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 18) {
-                    PCCardHead(fallback: "target", hue: asking == 0 ? .recovery : .load, name: "Étel-célok", status: state)
+                    PCCardHead(fallback: "target", hue: focus.shown.isEmpty ? .recovery : .load, name: "Étel-célok", status: focus.state,
+                               stateColor: focus.total == 0 ? PC.ink2 : nil)
                     ForEach(focus.shown) { PEtelGoalRow(goal: $0) }
                 }
             }
         }
         .buttonStyle(PCPress())
+        .accessibilityAddTraits(.isHeader)
         .accessibilityHint("Megnyitja az Étel-célokat")
     }
 
@@ -241,17 +241,18 @@ struct PEtelPage: View {
     private var factors: some View {
         let all = KVFactor.all(model.factors)
         let focus = KajaFocus.factors(all)
+        let state = focus.took.isEmpty && !focus.gave.isEmpty
+            ? (model.isToday ? "Ma semmi nem vitt el pontot" : "Aznap semmi nem vitt el pontot") : nil
         return PCTile(padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 Button { onOpen(.factors) } label: {
-                    PCCardHead(fallback: "sparkles", hue: .recovery, name: "Minőségi tényezők",
-                               status: focus.took.isEmpty && !focus.gave.isEmpty
-                                   ? (model.isToday ? "Ma semmi nem vitt el pontot" : "Aznap semmi nem vitt el pontot") : nil)
+                    PCCardHead(fallback: "sparkles", hue: .recovery, name: "Minőségi tényezők", status: state)
                         .padding(.horizontal, PCCalm.rowInset).padding(.top, PCCalm.padding).padding(.bottom, 8)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(PCPress(tick: false))
-                .accessibilityLabel("Minőségi tényezők. Mind a \(all.count) tényező")
+                .buttonStyle(PCPress())
+                .accessibilityLabel(["Minőségi tényezők", state, "Mind a \(all.count) tényező"].compactMap { $0 }.joined(separator: ". "))
+                .accessibilityAddTraits(.isHeader)
                 factorGroup("Legtöbbet adta", focus.gave)
                 factorGroup("Legtöbbet elvitt", focus.took)
             }

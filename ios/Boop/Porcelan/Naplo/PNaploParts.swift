@@ -285,8 +285,9 @@ struct PNaploAverageCarousel: View {
         let h = hue(item)
         return PCTile(padding: 16, tint: h) {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    PCCardHead(fallback: Self.symbols[item.id] ?? "circle.fill", hue: h, name: item.title, end: .none)
+                let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
+                row {
+                    PCCardHead(fallback: Self.symbols[item.id] ?? "circle.fill", hue: h, name: item.title, oneLine: true, end: .none)
                     Text(item.day.map(naploOneDecimal) ?? "–").font(PCFont.number(32, .semibold, relativeTo: .title))
                         .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
                     if let t = trend(item) {
@@ -514,7 +515,7 @@ struct PNaploJournalWell: View {
 
 // MARK: - „A heted" door
 
-/// The weekly page's door, every day: a raised tile with its progress dial.
+/// The weekly page's door, every day: the shared head, how far the week's closing is as its state.
 struct PNaploHetedDoor: View {
     let store: AHetedStore
     let onOpen: () -> Void
@@ -525,13 +526,14 @@ struct PNaploHetedDoor: View {
         let steps = store.steps(hasHeti: hasHeti)
         let done = store.done(hasHeti: hasHeti)
         let line = store.current?.memoir?.title ?? (store.isDone ? "Lezártad a hetet" : "A múlt heted egy helyen")
+        let state = steps == 0 ? nil : store.isDone ? "Lezárva" : "\(done) / \(steps) lépés kész"
         Button(action: onOpen) {
             PCTile(padding: PCCalm.padding, tint: .sky) {   // row 5: A heted wears Napló blue
                 PCCardHead(fallback: "book.pages.fill", hue: PAHeted.hue, name: "A heted · " + store.range,
-                           status: steps == 0 ? nil : store.isDone ? "Lezárva" : "\(done) / \(steps) lépés kész")
+                           status: state)
             }
         }
-        .accessibilityLabel("A heted, \(store.range). \(line)")
+        .accessibilityLabel(["A heted, \(store.range)", store.isDone ? nil : state, line].compactMap { $0 }.joined(separator: ". "))
         .buttonStyle(PCPress())
         .accessibilityHint("Megnyitja a heted")
     }

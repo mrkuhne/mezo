@@ -26,7 +26,7 @@ struct PEtelMealShelf: View {
                     .padding(.horizontal, PCCalm.rowInset).padding(.top, PCCalm.padding).padding(.bottom, 6)
                 ForEach(Array(meals.enumerated()), id: \.element.id) { i, m in
                     Button { onMeal(m.id) } label: { row(m, index: i) }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                 }
                 PCQuietButton(title: "Étkezés rögzítése") { onAdd(addHour) }
                     .padding(.horizontal, PCCalm.rowInset).padding(.top, 10).padding(.bottom, PCCalm.padding)

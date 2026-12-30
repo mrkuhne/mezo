@@ -452,8 +452,7 @@ public struct PCAtlasNote: View {
                     .lineSpacing(2)
                 if let door, onOpen != nil, let doorSymbol {
                     PCSymbol(doorSymbol).font(.subheadline.weight(.semibold)).foregroundStyle(PC.actionText)
-                        .frame(width: 38, height: 38).background(PCSeatDisc(fill: PC.actionSoft, size: 38))
-                        .padding(.top, 4)
+                        .frame(minWidth: 38, minHeight: 38, alignment: .leading)
                         .accessibilityLabel(door)
                 } else if let door, onOpen != nil {
                     HStack(spacing: 3) {

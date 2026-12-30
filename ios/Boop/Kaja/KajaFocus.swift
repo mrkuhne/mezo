@@ -16,12 +16,11 @@ enum KajaFocus {
         /// Every goal the day has data for.
         let total: Int
 
-        /// The card's closing line: what it does not show. nil when everything is on the card.
-        var foot: String? {
+        /// The card's state under its name: how many goals ask for attention and how many are fine.
+        var state: String {
             if total == 0 { return "Ehhez a naphoz még nincs adat" }
             if shown.isEmpty { return "Mind \(KajaFocus.article(fine)) \(fine) cél rendben" }
-            if hidden > 0 { return "Még \(hidden) cél figyelmet kér" + (fine > 0 ? " · \(fine) rendben" : "") }
-            return fine > 0 ? "A többi \(fine) cél rendben" : nil
+            return "\(shown.count + hidden) figyelmet kér" + (fine > 0 ? ", \(fine) rendben" : "")
         }
     }
 
