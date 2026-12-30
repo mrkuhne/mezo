@@ -27,8 +27,8 @@ struct PMaTimeline: View {
     }
 
     @ViewBuilder private func row(_ e: TimelineEntry) -> some View {
-        // at the largest sizes the rail goes: time, title and number under each other, so nothing breaks
-        if typeSize.isAccessibilitySize { stackedRow(e) } else { railRow(e) }
+        // at the largest sizes the columns go: time, title and number under each other, so nothing breaks
+        if typeSize.isAccessibilitySize { stackedRow(e) } else { columnRow(e) }
     }
 
     private func stackedRow(_ e: TimelineEntry) -> some View {
@@ -52,7 +52,7 @@ struct PMaTimeline: View {
         .accessibilityLabel("\(e.time), \(e.title)\(e.planned ? ", tervezett" : ""). \(e.detail)")
     }
 
-    private func railRow(_ e: TimelineEntry) -> some View {
+    private func columnRow(_ e: TimelineEntry) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text(e.time).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.ink3)
                 .frame(width: 44, alignment: .trailing).padding(.top, 11)

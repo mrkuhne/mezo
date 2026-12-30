@@ -40,8 +40,8 @@ struct PRVRecipeCard: View {
             }
             .padding(14)
             .environment(\.pcSeatLift, !picked)
-            .background { if picked { PCPressed(radius: 24) } else { PCRaised(radius: 24) } }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background { if picked { PCPressed(radius: PC.tileRadius) } else { PCRaised(radius: PC.tileRadius) } }
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
         .buttonStyle(PCPress(tick: false))
         .accessibilityElement(children: .ignore)
@@ -134,7 +134,7 @@ struct PRVReceptek: View {
 
     @ViewBuilder private var empty: some View {
         if d.recipesLoading {
-            VStack(spacing: 10) { ForEach(0..<3, id: \.self) { _ in PCBone(height: 112, radius: 24) } }
+            VStack(spacing: 10) { ForEach(0..<3, id: \.self) { _ in PCBone(height: 112, radius: PC.tileRadius) } }
                 .accessibilityElement(children: .ignore).accessibilityLabel("Töltöm a receptjeidet")
         } else if d.foodNet == .live {
             Text("Még nincs recepted. Kérj egyet: a heti menüt a kiválasztott receptekből rakom össze. Később, a Rutin módosításánál is pótolhatod.")
@@ -210,7 +210,7 @@ struct PRVFill: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background { PCRaised(radius: 24) }
+        .background { PCRaised(radius: PC.tileRadius) }
     }
     @ViewBuilder private func buttons(_ f: RTFillDraft) -> some View {
         PCSecondaryButton("Átnézem") { reviewing = f }

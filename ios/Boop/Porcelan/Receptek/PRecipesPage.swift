@@ -114,7 +114,7 @@ struct PRecipesPage: View {
 
     private var bones: some View {
         ForEach(0..<5, id: \.self) { _ in
-            PCTile(padding: 14, radius: 24) {
+            PCTile(padding: 14, radius: PC.tileRadius) {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 12) { PCBone(width: 64, height: 64, radius: 18); PCBone(width: 160); Spacer(minLength: 0) }
                     PCBone(height: 36, radius: 12)
@@ -170,8 +170,8 @@ struct PRecipeWays: View {
                                 .lineLimit(1).minimumScaleFactor(0.8)
                         }
                         .padding(.vertical, 12).padding(.horizontal, 4).frame(maxWidth: .infinity)
-                        .background { PCRaised(radius: 22) }
-                        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .background { PCRaised(radius: PC.tileRadius) }
+                        .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
                     }
                     .buttonStyle(PCPress())
                     .accessibilityLabel(door.label ?? door.title)
@@ -231,7 +231,7 @@ struct PRecipeCard: View {
                 if !badges.isEmpty { NKFlowRow(spacing: 6, rowSpacing: 6) { ForEach(badges) { PMealBadge(badge: $0) } } }
             }
             .padding(14)
-            .pcCard(padding: 14) { PCRaised(radius: 24).contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
+            .pcCard(padding: 14) { PCRaised(radius: PC.tileRadius).contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)) }
         }
         .buttonStyle(PCPress(tick: false))
         .accessibilityElement(children: .ignore)
@@ -279,7 +279,7 @@ private struct PRecipeMenuPress: ViewModifier {
             let title = t == .on ? "Kiveszem a menüből" : "Menübe jöhet"
             let flip = { _ = Task { await evad?.menu.setAllowed(etelMenuKey(recipe), on: t == .off, seasonId: seasonId) } }
             content
-                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
                 .contextMenu { Button(title, systemImage: "calendar", action: flip) }
                 .accessibilityAction(named: title, flip)
         } else {

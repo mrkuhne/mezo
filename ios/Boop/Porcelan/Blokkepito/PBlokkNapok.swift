@@ -327,7 +327,7 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
             if exercise.judged, techniques { chip }
         }
         .padding(.leading, reorder ? 6 : 14).padding(.trailing, 14).padding(.vertical, 12)
-        .background { PCRaised(radius: 24, floating: lifted) }
+        .background { PCRaised(radius: PC.tileRadius, floating: lifted) }
     }
 
     private var handle: some View {

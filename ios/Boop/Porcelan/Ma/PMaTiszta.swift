@@ -3,14 +3,14 @@ import BoopCore
 import BoopDesign
 
 // Ma's shared parts in the line of the movement card (owner, 2026-12-28; carried over to the page: mezo-r36n9.584): one
-// coloured line names the card, what it says stands bare in white, one quiet button runs across the foot, nothing sits
-// in a box of its own.
+// small head opens the card (`PMaHead`), what it says stands bare in white, one quiet button runs across the foot,
+// nothing sits in a box of its own.
 
 enum PMaTiszta {
     static let padding: CGFloat = 20
     /// The side inset on a card without padding: `PCTile(padding: 0)` already gives its rows the other 4 pt.
     static let rowInset: CGFloat = 16
-    /// The one coloured line of a card.
+    /// The coloured line of the lead card (Atlas's message).
     static let name = PCFont.bodyStrong
     /// What the card says.
     static let says = Font.system(.body, design: .rounded).weight(.medium)
@@ -64,7 +64,7 @@ struct PMaQuietButton: View {
 /// alatt pedig színnel jelölve van a rövid kis status jelző"): a small icon on a faint disc, the name, under it the
 /// short state in the card's colour. The state is the only coloured text of the card.
 struct PMaHead: View {
-    enum End { case chevron, done, none }
+    enum End { case chevron, none }
     let icon: String
     let fallback: String
     let hue: PCHue
@@ -89,7 +89,6 @@ struct PMaHead: View {
     @ViewBuilder private var mark: some View {
         switch end {
         case .chevron: PMaChevron()
-        case .done: Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(PC.better)
         case .none: EmptyView()
         }
     }

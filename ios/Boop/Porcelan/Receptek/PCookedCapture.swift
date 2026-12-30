@@ -60,7 +60,7 @@ struct PCookedCapture: View {
 
     private var input: some View {
         PCSheetPage("Miből főztél?", scene: "fozes", figureShown: !typing, onClose: { dismiss() }) {
-            PCWell(padding: 0, radius: 24) {
+            PCWell(padding: 0, radius: PC.tileRadius) {
                 VStack(alignment: .leading, spacing: 8) {
                     TextField("", text: $capture.text,
                               prompt: Text("Fél kiló csirkemell, 30 deka rizs, két evőkanál olaj, egy fej hagyma…").foregroundStyle(PC.ink3), axis: .vertical)

@@ -67,7 +67,7 @@ struct PMaRutinCard: View {
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(["Rutin", status, title, spoken].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
+        .accessibilityLabel(["Rutin", state == .none ? nil : status, title, spoken].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
         .accessibilityHint(opensPage ? "Megnyitja a Rutint" : "Elindítja a Rutin felépítését")
         .accessibilityAddTraits(.isButton)
     }

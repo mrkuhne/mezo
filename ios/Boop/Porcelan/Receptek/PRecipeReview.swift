@@ -249,7 +249,7 @@ private struct PRecipeAskCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { PCRaised(radius: 24) }
+        .background { PCRaised(radius: PC.tileRadius) }
     }
 }
 
@@ -537,8 +537,8 @@ private struct PRecipeOther: View {
                     PMealMacroTiles(kcal: kcal, p: row.proteinG ?? 0, c: row.carbsG ?? 0, f: row.fatG ?? 0)
                 }
             }
-            .padding(14).background { PCRaised(radius: 24) }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(14).background { PCRaised(radius: PC.tileRadius) }
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .combine)

@@ -67,7 +67,7 @@ struct PCheckinCharts: View {
                     }
                 }
                 .padding(.horizontal, 6)
-                .background { PCRaised(radius: 24) }
+                .background { PCRaised(radius: PC.tileRadius) }
                 .padding(.horizontal, PC.margin).padding(.vertical, 10)
             }
             .scrollIndicators(.hidden)

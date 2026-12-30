@@ -153,7 +153,6 @@ struct PMaEmlekeztetokCard: View {
     let now: Date
     let onOpen: () -> Void
     @State private var ticked = 0
-    @Environment(\.dynamicTypeSize) private var typeSize
     private var calendar: Calendar { .current }
 
     /// Whether Ma shows the card today.

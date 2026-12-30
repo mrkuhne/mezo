@@ -64,8 +64,8 @@ struct PRVDoor: View {
                 Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
             }
             .padding(16)
-            .background { PCRaised(radius: 24) }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background { PCRaised(radius: PC.tileRadius) }
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             .opacity(enabled ? 1 : 0.5)
         }
         .buttonStyle(PCPress(tick: false))
@@ -93,7 +93,7 @@ struct PRVCelok: View {
                 PRVDoor(symbol: "target", title: "Napi célok és korlátok",
                         line: d.goalsChanged == 0 ? "Rost, vitaminok, cukor, só: minden az ajánlott értéken" : "\(d.goalsChanged) értéket átírtál") { goals = true }
             } else if d.foodNet == .loading || d.foodNet == .idle {
-                PCBone(height: 74, radius: 24).accessibilityLabel("Töltöm a céljaidat")
+                PCBone(height: 74, radius: PC.tileRadius).accessibilityLabel("Töltöm a céljaidat")
             } else {
                 PRVUnreached(title: "A napi célokat most nem érem el",
                              line: "Addig maradnak, ahogy vannak. Később az Étel oldalon is átírhatod őket.") { Task { await d.loadFood() } }
@@ -217,7 +217,7 @@ struct PRVKiegeszitok: View {
             }
         }
         .padding(.vertical, 4)
-        .background { PCRaised(radius: 24) }
+        .background { PCRaised(radius: PC.tileRadius) }
         .animation(reduceMotion ? nil : PCMotion.component, value: s.on)
     }
 
@@ -272,7 +272,7 @@ struct PRVKiegeszitok: View {
             PCRoundButton("trash", label: "Törlöm: \(s.key.dropFirst(4))", size: 40) { d.draft.supplements.removeAll { $0.key == s.key } }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .background { PCRaised(radius: 24) }
+        .background { PCRaised(radius: PC.tileRadius) }
         .accessibilityElement(children: .contain)
     }
 }
@@ -293,7 +293,7 @@ struct PRVSuppWhySheet: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
-                    .background { PCRaised(radius: 24) }
+                    .background { PCRaised(radius: PC.tileRadius) }
                     .accessibilityElement(children: .combine)
                 }
             }

@@ -194,7 +194,7 @@ struct PKMDayStrip: View {
             }
         }
         .padding(6)
-        .background { PCRaised(radius: 24) }
+        .background { PCRaised(radius: PC.tileRadius) }
         .sensoryFeedback(.selection, trigger: selected)
     }
 
@@ -269,8 +269,8 @@ struct PKMMealCard: View {
             .padding(14)
             .opacity(past ? 0.65 : 1)
             .pcCard(padding: 14) {
-                Group { if action != nil { PCRaised(radius: 24) } else { PCPressed(radius: 24) } }
-                    .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                Group { if action != nil { PCRaised(radius: PC.tileRadius) } else { PCPressed(radius: PC.tileRadius) } }
+                    .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             }
         }
         .buttonStyle(PCPress(tick: false))
@@ -348,8 +348,8 @@ struct PMenuSwapSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(14)
-            .background { PCRaised(radius: 24) }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background { PCRaised(radius: PC.tileRadius) }
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
         .buttonStyle(PCPress())
         .disabled(menu.busy || swapping)

@@ -22,8 +22,6 @@ private struct PMaDoorTile<Value: View>: View {
     var status: String? = nil
     let spoken: String
     let hint: String
-    /// A state mark at the end (nothing to tap).
-    var done = false
     /// One small graphic in front of the words (the health ring).
     var graphic: AnyView? = nil
     /// Nothing stands under the head: no empty room is kept for it.
@@ -37,8 +35,7 @@ private struct PMaDoorTile<Value: View>: View {
         Button(action: onOpen) {
             PCTile(padding: PMaTiszta.padding) {
                 VStack(alignment: .leading, spacing: 16) {
-                    PMaHead(icon: icon, fallback: fallback, hue: hue == .action ? .recovery : hue, name: name, status: status,
-                            end: done ? .done : .chevron)
+                    PMaHead(icon: icon, fallback: fallback, hue: hue == .action ? .recovery : hue, name: name, status: status)
                     if !bare {
                         body {
                             if let graphic { graphic }
@@ -186,7 +183,6 @@ struct PMaSzokasokTile: View {
     let onOpenWizard: () -> Void
     let onOpenLog: (SzLogTarget) -> Void
     var now: () -> Date = { Date() }
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// stills: `-pMaNapszak este` shows the card as it is in the evening
     private var moment: Date {
@@ -268,9 +264,13 @@ struct PMaSzokasokTile: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Nothing to tap now: what is left decides itself later.
+    private func waits(_ c: SzChainView) -> Bool { !c.isComplete && HabitChains.next(in: c, after: store.lastTicked) == nil }
+
     private func state(_ c: SzChainView) -> String {
-        c.isComplete ? c.hue.perfect
-            : HabitChains.next(in: c, after: store.lastTicked) == nil ? "Mostanra kész" : c.done == 0 ? "Még előtted" : "Folyamatban"
+        if c.isComplete { return c.hue.perfect }
+        if waits(c) { return c.done == 0 ? "Később dől el" : "Mostanra kész" }
+        return c.done == 0 ? "Még előtted" : "Folyamatban"
     }
 
     /// The next habit and its one tap, across the foot: a tick for a habit he ticks, a plus for one that is recorded.
@@ -302,6 +302,7 @@ struct PMaSzokasokTile: View {
     private func spoken(_ c: SzChainView) -> String {
         let days = c.streak?.streakDays ?? 0
         var parts = ["\(c.title). \(state(c))", "\(c.done) kész, összesen \(c.total)", days == 0 ? "még nincs sorozat" : "\(days) napos sorozat"]
+        if waits(c) { parts.append("Most nincs teendőd. A többi este dől el, vagy holnap reggel az alvásodból") }
         if c.streak?.forgivenThisWeek == true { parts.append("egy kihagyást ezen a héten elengedtünk") }
         if store.phase == .offline { parts.append("nincs net") }
         return parts.joined(separator: ". ")

@@ -208,7 +208,7 @@ struct PMealListPage: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
-                .background { PCRaised(radius: 24) }
+                .background { PCRaised(radius: PC.tileRadius) }
             }
         }
         .accessibilityElement(children: .ignore)

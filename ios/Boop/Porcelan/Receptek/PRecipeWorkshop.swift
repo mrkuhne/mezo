@@ -43,7 +43,7 @@ struct PRecipeWorkshop: View {
                     PCSheetNote("A szabályaid és a kamrád szerint találok ki receptet.")
                     ForEach(starters, id: \.self) { s in
                         Button { Task { await model.send(s) } } label: {
-                            PCTile(padding: 16, radius: 22) {
+                            PCTile(padding: 16, radius: PC.tileRadius) {
                                 Text(s).font(PCFont.bodyStrong).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
