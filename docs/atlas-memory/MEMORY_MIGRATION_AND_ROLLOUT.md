@@ -8,7 +8,7 @@
 
 | Switch (env) | Slice | Production | Off = | Rollback |
 |---|---|---|---|---|
-| `mezo.companion.atlas.bounded-word-search` (`MEZO_ATLAS_BOUNDED_WORD_SEARCH`) | `.485.50` | **off** (merged 2026-12-30, waits for the owner's OK) | every matching memory is scored, every memory is checked for similar words | set the env to false; no data to undo |
+| `mezo.companion.atlas.bounded-word-search` (`MEZO_ATLAS_BOUNDED_WORD_SEARCH`) | `.485.50` | **on** since 2026-12-30 („Kapcsold be”, decision #342) | every matching memory is scored, every memory is checked for similar words | set the env to false; no data to undo |
 | `mezo.companion.atlas.single-store` (`MEZO_ATLAS_SINGLE_STORE`) | 5.2b | **on** since 2026-12-27 („Kapcsold be”, decision #330; dump taken first) | both stores are written, as before | set the env to false; the legacy rows of sources edited meanwhile are refreshed by their next write or the nightly sweep |
 | `mezo.companion.atlas.current-rule` (`MEZO_ATLAS_CURRENT_RULE`) | 1.2 | **on** since 2026-12-17 | every reader runs its old query | set the env back to false; no data to undo |
 | `mezo.companion.atlas.supersede-on-correction` (`MEZO_ATLAS_SUPERSEDE`) | 1.2 | **on** since 2026-12-17 | extraction prompt byte-identical, `replaces_fact_id` never written, accept supersedes nothing, `replacesText` null | set false; facts already superseded stay historical — the owner can re-enable any of them in the Tudás hub |

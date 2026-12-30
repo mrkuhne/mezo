@@ -231,6 +231,10 @@ spec:
             # (docs/atlas-memory/MEMORY_MIGRATION_AND_ROLLOUT.md, row 5.2b).
             - name: MEZO_ATLAS_SINGLE_STORE
               value: "true"
+            # Atlas bounded word search (mezo-r36n9.485.50, decision #342, the owner's OK of 2026-12-30): the chat's word
+            # search scores only the 60 memories that share the most words. Rollback: "false", no data to undo.
+            - name: MEZO_ATLAS_BOUNDED_WORD_SEARCH
+              value: "true"
             # Atlas 5.1 (mezo-r36n9.485.16, decision in docs/atlas-memory/MEMORY_IMPLEMENTATION_PROGRESS.md): the hourly
             # memory health check. It only watches: nothing in Atlas's answers changes and nothing is written into the
             # memory. The token is what .github/workflows/memory-watch.yml sends; optional, so a missing secret closes

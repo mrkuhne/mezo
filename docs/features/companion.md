@@ -15,7 +15,7 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 ---
 
 > **2026-12-30 — the word search has a bounded cost (`mezo-r36n9.485.50`, switch `mezo.companion.atlas.bounded-word-search`
-> / `MEZO_ATLAS_BOUNDED_WORD_SEARCH`, off in production).** On 2026-12-29 the chat's word search ran out of its 200 ms twice.
+> / `MEZO_ATLAS_BOUNDED_WORD_SEARCH`, on in production since 2026-12-30, decision #342).** On 2026-12-29 the chat's word search ran out of its 200 ms twice.
 > With the switch on, `LexicalMemoryQuery` gives the costly similar-word score only to the 60 visible memories that share
 > the most words with the question. Details: §„The word search's bound”.
 
