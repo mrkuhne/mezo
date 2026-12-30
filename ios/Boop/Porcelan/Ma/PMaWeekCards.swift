@@ -2,55 +2,23 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// The weekly review card of Ma, one design for both of its sources (Heti tanulás and A heted): the picture, the title,
-// one plain line, one round button. The numbers live on the page it opens.
+// The weekly review card of Ma, one design for both of its sources (Heti tanulás and A heted): the shared head
+// and, on Heti tanulás, the dismiss. The numbers live on the page it opens.
 
-/// The shared face. The picture and words open the week; `trailing` is the card's one round button.
+/// The shared face. The head opens the week; `trailing` is the card's own action beside it.
 private struct PMaWeekFace<Trailing: View>: View {
     let line: String
     let hint: String
     let onOpen: () -> Void
-    /// nil = the whole card is the button and the round mark is only drawn.
-    var mark: String? = nil
     @ViewBuilder var trailing: Trailing
     @Environment(\.dynamicTypeSize) private var typeSize
     private static var title: String { "Nézd át a múlt heted" }
 
-    private var picture: some View {
-        PCObject("pc-obj-naplo", fallback: "book.closed", hue: .sky, size: 64, plinth: false)
-    }
-    private var words: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(Self.title).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-            Text(line).font(PCFont.body).foregroundStyle(PC.ink2)
-        }
-        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    @ViewBuilder private var disc: some View {
-        if let mark {
-            // quiet: the page's one filled button is the lead card's „Következik"
-            PCSymbol(mark, size: 17, weight: .bold).foregroundStyle(PC.ink)
-                .frame(width: 48, height: 48).background(Circle().fill(PCGlass.chip))
-                .overlay(Circle().strokeBorder(PC.hairline, lineWidth: 1)).accessibilityHidden(true)
-        }
-    }
-
     var body: some View {
-        let big = typeSize.isAccessibilitySize
-        PCTile(tint: .sky) {
-            HStack(alignment: big ? .top : .center, spacing: 14) {
+        PCTile(padding: PMaTiszta.padding, tint: .sky) {
+            HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
                 Button(action: onOpen) {
-                    Group {
-                        if big {
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack { picture; Spacer(minLength: 8); disc }
-                                words
-                            }
-                        } else {
-                            HStack(spacing: 14) { picture; words; disc }
-                        }
-                    }
+                    PMaHead(icon: "pc-obj-naplo", fallback: "book.closed", hue: .sky, name: Self.title, status: line)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
@@ -72,7 +40,12 @@ struct PMaTanulasCard: View {
 
     var body: some View {
         PMaWeekFace(line: tdWeekRange(card.weekStart), hint: "Megnyitja a heti tanulást", onOpen: onOpen) {
-            PCRoundButton("checkmark", label: "Rendben, elrejtem", size: 48, action: onDismiss)
+            Button(action: onDismiss) {
+                Image(systemName: "xmark").font(.system(size: 15, weight: .medium)).foregroundStyle(PC.ink3)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(PCPress()).padding(.trailing, -14)
+            .accessibilityLabel("Rendben, elrejtem")
         }
     }
 }
@@ -93,7 +66,7 @@ struct PMaHetedCard: View {
     }
 
     var body: some View {
-        PMaWeekFace(line: line, hint: "Megnyitja a heted", onOpen: onOpen, mark: "play.fill") { EmptyView() }
+        PMaWeekFace(line: line, hint: "Megnyitja a heted", onOpen: onOpen) { EmptyView() }
             .task { if ahHetiCard(store, testadatok) == nil { await testadatok?.loadExplanation() } }
     }
 }

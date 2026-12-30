@@ -122,8 +122,8 @@ struct PMealDoorRow: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(12)
-                    .background { PCRaised(radius: 24) }
-                    .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .background { PCRaised(radius: PC.tileRadius) }
+                    .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
                 }
                 .buttonStyle(PCPress())
                 .accessibilityLabel(door.label ?? door.title)
@@ -239,8 +239,8 @@ struct PMealFoodCard<Lead: View>: View {
                 if kcal != nil || p != nil || c != nil || f != nil { PMealMacroTiles(kcal: kcal, p: p, c: c, f: f) }
             }
             .padding(14)
-            .background { PCRaised(radius: 24) }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background { PCRaised(radius: PC.tileRadius) }
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
         .buttonStyle(PCPress(tick: false))
     }
@@ -368,7 +368,7 @@ struct PMealWhenRow: View {
             }
         }
         .padding(.bottom, open ? 12 : 0)
-        .background { PCRaised(radius: 24) }
+        .background { PCRaised(radius: PC.tileRadius) }
         .onAppear {
             #if DEBUG
             // stills: `-pMealWhen YES` opens the chips

@@ -93,7 +93,7 @@ struct PChatDrawer: View {
                             .accessibilityHidden(true)
                     }
                     .padding(.horizontal, 14).frame(minHeight: 56)
-                    .background { PCRaised(radius: 22) }
+                    .background { PCRaised(radius: PC.tileRadius) }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())

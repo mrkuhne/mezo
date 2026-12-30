@@ -229,8 +229,8 @@ struct PBlokkTechniqueSheet: View {
                 }
             }
             .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background { if reason == nil { PCRaised(radius: 22, tint: on ? PBlokk.hue : nil) } else { PCPressed(radius: 22) } }
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background { if reason == nil { PCRaised(radius: PC.tileRadius, tint: on ? PBlokk.hue : nil) } else { PCPressed(radius: PC.tileRadius) } }
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
         .buttonStyle(PCPress())
         .disabled(reason != nil)

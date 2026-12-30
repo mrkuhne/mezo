@@ -71,7 +71,7 @@ struct PMealDraftPage: View {
                 }
                 ForEach(Array(draft.items.enumerated()), id: \.offset) { i, item in
                     PMealDraftLine(model: model, index: i, item: item, onSwap: { onSwap(i) })
-                        .background { PCRaised(radius: 24) }
+                        .background { PCRaised(radius: PC.tileRadius) }
                 }
             }
         }
@@ -312,7 +312,7 @@ struct PMealSwapSheet: View {
                     PCSymbol("sparkle", size: 16).foregroundStyle(PCHue.food.strong).accessibilityHidden(true)
                 }
                 .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 56)
-                .background { PCPressed(radius: 22) }
+                .background { PCPressed(radius: PC.tileRadius) }
                 .padding(6)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("\(item.name), Atlas tippje")

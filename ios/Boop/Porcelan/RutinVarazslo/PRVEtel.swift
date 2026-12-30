@@ -92,7 +92,7 @@ struct PRVMacroRing: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, 14).padding(.vertical, 12)
-        .background { PCRaised(radius: 24) }
+        .background { PCRaised(radius: PC.tileRadius) }
         .animation(reduceMotion ? nil : .snappy(duration: 0.4), value: [kcal, p, c, f])
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Egy átlagos napod: \(rtNum(kcal)) kilokalória, szénhidrát \(rtNum(c)) gramm, fehérje \(rtNum(p)) gramm, zsír \(rtNum(f)) gramm")
@@ -185,7 +185,7 @@ struct PRVArany: View {
         }
         .padding(16)
         .environment(\.pcSeatLift, !on)
-        .background { if on { PCPressed(radius: 24) } else { PCRaised(radius: 24) } }
+        .background { if on { PCPressed(radius: PC.tileRadius) } else { PCRaised(radius: PC.tileRadius) } }
         .accessibilityElement(children: .contain)
     }
 
@@ -230,7 +230,7 @@ struct PRVStepper: View {
                 }
             }
             .padding(16)
-            .background { PCRaised(radius: 24) }
+            .background { PCRaised(radius: PC.tileRadius) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label).accessibilityValue(value)
             .accessibilityAdjustableAction { a in

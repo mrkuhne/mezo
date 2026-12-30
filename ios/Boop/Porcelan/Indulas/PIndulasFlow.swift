@@ -249,8 +249,8 @@ struct PIChoiceRow<Trailing: View>: View {
             .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
             .environment(\.pcSeatLift, !picked)
-            .background { if picked { PCPressed(radius: 24) } else { PCRaised(radius: 24) } }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background { if picked { PCPressed(radius: PC.tileRadius) } else { PCRaised(radius: PC.tileRadius) } }
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             .opacity(enabled ? 1 : 0.5)
         }
         .buttonStyle(PCPress(tick: false))
