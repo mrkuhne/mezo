@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-28
+updated: 2026-12-30
 tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-30 — One calm line for every card on Ma (`mezo-r36n9.584`, decision #TBD).** The door cards (Rutin, Egészség, Szokások, Szakértők, Emlékeztetők, the week review, the unfinished „láncaid” run) share `PMaHead` (`ios/Boop/Porcelan/Ma/PMaTiszta.swift`): the clay icon small on a faint disc, the name, one short coloured state, a chevron; `PMaDoorTile` puts one ring and one line under it and `PMaQuietButton` closes the card. The three scores stand on one card, *A nap menete* lost its rail (also on the score detail pages, which share it). `PC.tileRadius` went from 28 to 20 and `PC.wellRadius` from 20 to 15, so every card of the app is a little less round; `vkZoomSource(_:radius:)` on Ma passes the card's own corner. Looks only: stores, routes and server calls did not change.
 
 > **2026-12-28 — a memory note says when his tap did not go through (`mezo-r36n9.485.26`, Atlas 5.3).** „Igen”, „Ne” or „Visszavonom” on a „Megjegyezném” / „Megjegyeztem” note (`PChatTurnMemory`) used to put the note back silently when the request failed. `ChatStore2.turnMemoryProblems` now holds the reason by answer id (`TurnMemoryProblem`: offline or failed); one line under the note says it and VoiceOver announces it; the next tap clears it. Test: `ChatStore2Tests.testTurnMemory_failedUndo_bringsTheNoteBackAndSaysWhy`; to see it: `-preview shell -previewLayer chat -previewOpen chatLearnFail`.
 

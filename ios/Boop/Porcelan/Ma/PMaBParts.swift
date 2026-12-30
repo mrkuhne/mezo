@@ -26,6 +26,8 @@ private struct PMaDoorTile<Value: View>: View {
     var done = false
     /// One small graphic in front of the words (the health ring).
     var graphic: AnyView? = nil
+    /// Nothing stands under the head: no empty room is kept for it.
+    var bare = false
     let onOpen: () -> Void
     @ViewBuilder var value: Value
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -37,7 +39,7 @@ private struct PMaDoorTile<Value: View>: View {
                 VStack(alignment: .leading, spacing: 16) {
                     PMaHead(icon: icon, fallback: fallback, hue: hue == .action ? .recovery : hue, name: name, status: status,
                             end: done ? .done : .chevron)
-                    if Value.self != EmptyView.self {
+                    if !bare {
                         body {
                             if let graphic { graphic }
                             VStack(alignment: .leading, spacing: 4) { value }
@@ -70,7 +72,7 @@ struct PMaBareTile: View {
     let onOpen: () -> Void
 
     var body: some View {
-        PMaDoorTile(icon: icon, fallback: fallback, hue: hue, name: name, spoken: name, hint: hint, onOpen: onOpen) {
+        PMaDoorTile(icon: icon, fallback: fallback, hue: hue, name: name, spoken: name, hint: hint, bare: true, onOpen: onOpen) {
             EmptyView()
         }
     }
@@ -291,7 +293,7 @@ struct PMaSzokasokTile: View {
     private var empty: some View {
         PMaDoorTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, name: "Szokások", status: "Építsd fel a reggeli láncod",
                     spoken: "Szokások. Építsd fel a reggeli láncod. 3 pici lépés, egymásra fűzve. Kb. 3 perc.",
-                    hint: "Elindítja a lánc felépítését", onOpen: onOpenWizard) {
+                    hint: "Elindítja a lánc felépítését", bare: store.phase != .offline && store.errorLine == nil, onOpen: onOpenWizard) {
             if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
             if let error = store.errorLine { pmaValue(error) }
         }
