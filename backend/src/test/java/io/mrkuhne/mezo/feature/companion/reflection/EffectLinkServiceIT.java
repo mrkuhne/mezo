@@ -19,6 +19,7 @@ import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import io.mrkuhne.mezo.support.populator.MentionPopulator;
 import io.mrkuhne.mezo.support.populator.PatternPopulator;
 import io.mrkuhne.mezo.support.populator.PersonPopulator;
+import io.mrkuhne.mezo.support.populator.RunningPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import java.math.BigDecimal;
@@ -52,6 +53,7 @@ class EffectLinkServiceIT extends AbstractIntegrationTest {
     @Autowired private PersonPopulator personPopulator;
     @Autowired private PatternPopulator patternPopulator;
     @Autowired private TrainPopulator trainPopulator;
+    @Autowired private RunningPopulator runningPopulator;
     @Autowired private UserPopulator userPopulator;
     @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private PersonRepository personRepository;
@@ -172,6 +174,44 @@ class EffectLinkServiceIT extends AbstractIntegrationTest {
                         owner, EffectLinkEntity.SUBJECT_EVENT, "edzes");
         assertThat(rows).extracting(EffectLinkEntity::getMetric)
                 .containsExactly(EffectLinkEntity.METRIC_ENERGY);
+    }
+
+    /** mezo-r36n9.585: a day on the ski slope is a training day, whatever page it was logged on. */
+    @Test
+    void skiDayIsATrainingDay() {
+        UUID owner = userPopulator.createUser().getId();
+        List<LocalDate> skiDays = days(1, 6);
+        skiDays.forEach(d -> trainPopulator.createSportSession(owner, d, "skiing", null, null, "6"));
+
+        assertThat(trainingRows(owner, skiDays)).isNotEmpty();
+    }
+
+    @Test
+    void runDayIsATrainingDay() {
+        UUID owner = userPopulator.createUser().getId();
+        UUID block = runningPopulator.createBlock(owner, "Alap", "active").getId();
+        List<LocalDate> runDays = days(1, 6);
+        runDays.forEach(d -> runningPopulator.createRunLog(owner, block, 1, "run", d, null, 6, null, null, 30));
+
+        assertThat(trainingRows(owner, runDays)).isNotEmpty();
+    }
+
+    @Test
+    void walkDayIsNotATrainingDay() {
+        UUID owner = userPopulator.createUser().getId();
+        List<LocalDate> walkDays = days(1, 6);
+        walkDays.forEach(d -> trainPopulator.createSportSession(owner, d, "walking", null, null, "3"));
+
+        assertThat(trainingRows(owner, walkDays)).isEmpty();
+    }
+
+    /** Good mood on {@code subjectDays}, a worse one on the 12 days before them, then the "edzes" rows. */
+    private List<EffectLinkEntity> trainingRows(UUID owner, List<LocalDate> subjectDays) {
+        checkIns(owner, subjectDays, 8, 3, 5);
+        checkIns(owner, days(1 + subjectDays.size(), 12), 4, 3, 5);
+        effectLinkService.recompute(owner, today);
+        return effectLinkRepository.findByCreatedByAndSubjectKindAndSubjectKeyAndDeletedFalse(
+                owner, EffectLinkEntity.SUBJECT_EVENT, "edzes");
     }
 
     @Test
