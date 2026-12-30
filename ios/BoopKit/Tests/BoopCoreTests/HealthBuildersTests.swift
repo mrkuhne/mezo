@@ -56,6 +56,24 @@ struct HealthBuildersTests {
         #expect(n[0].durationH == 6.83)
     }
 
+    // mezo-r36n9.574: Oura writes a night again before it takes the first version back.
+    @Test func aNightWrittenTwiceCountsOnce() {
+        let first = blocks(at(8, 23, 0), [(60, .core), (60, .deep), (180, .core)], source: "Oura")
+        let again = blocks(at(8, 23, 0), [(60, .core), (60, .deep), (180, .core), (20, .awake), (100, .rem)], source: "Oura")
+        let n = buildNights(first + again, calendar: cal)
+        #expect(n.count == 1)
+        #expect(n[0].durationH == 6.67)
+        #expect(n[0].deepMin == 60 && n[0].lightMin == 240 && n[0].remMin == 100 && n[0].awakeMin == 20)
+    }
+
+    @Test func overlappingVersionsNeverSleepLongerThanTheNight() {
+        let first = blocks(at(8, 23, 0), [(200, .core), (100, .rem)], source: "Oura")
+        let again = blocks(at(8, 23, 10), [(150, .core), (60, .deep), (90, .core)], source: "Oura")
+        let n = buildNights(first + again, calendar: cal)[0]
+        #expect(n.durationH == 5.17)
+        #expect((n.deepMin ?? 0) + (n.lightMin ?? 0) + (n.remMin ?? 0) == 310)
+    }
+
     @Test func hypnogramLettersFollowStages() {
         let n = buildNights(blocks(at(8, 23, 0), [(30, .core), (10, .deep)]), calendar: cal)
         #expect(n[0].hypnogram?.bucketMin == 5)

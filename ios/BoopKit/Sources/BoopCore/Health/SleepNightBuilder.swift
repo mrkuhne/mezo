@@ -56,9 +56,35 @@ private struct SleepSession {
     let bed: Date
     let wake: Date
 
+    /// Seconds per stage, every moment counted once. A ring app writes a night again before it takes its first version
+    /// back; summing both made a night nearly twice as long (mezo-r36n9.574). Where versions differ, sleep wins over
+    /// awake and the more specific stage over the plain one.
+    let seconds: [SleepSample.Stage: Double]
+
+    init(samples: [SleepSample], bed: Date, wake: Date) {
+        self.samples = samples
+        self.bed = bed
+        self.wake = wake
+        var free = [DateInterval(start: bed, end: max(bed, wake))]
+        var seconds: [SleepSample.Stage: Double] = [:]
+        for stage in [SleepSample.Stage.deep, .rem, .core, .asleepUnspecified, .awake] {
+            for sample in samples where sample.stage == stage {
+                var left: [DateInterval] = []
+                for gap in free {
+                    let from = max(gap.start, sample.start), to = min(gap.end, sample.end)
+                    guard from < to else { left.append(gap); continue }
+                    seconds[stage, default: 0] += to.timeIntervalSince(from)
+                    if gap.start < from { left.append(DateInterval(start: gap.start, end: from)) }
+                    if to < gap.end { left.append(DateInterval(start: to, end: gap.end)) }
+                }
+                free = left
+            }
+        }
+        self.seconds = seconds
+    }
+
     func minutes(_ stages: Set<SleepSample.Stage>) -> Int {
-        Int((samples.filter { stages.contains($0.stage) }
-            .reduce(0.0) { $0 + clipped($1).duration } / 60).rounded())
+        Int((stages.reduce(0.0) { $0 + (seconds[$1] ?? 0) } / 60).rounded())
     }
     var staged: Int { minutes([.deep, .rem, .core]) }
     var asleep: Int { minutes(asleepStages) }
