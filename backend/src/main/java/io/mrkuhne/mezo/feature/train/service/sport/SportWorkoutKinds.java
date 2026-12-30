@@ -48,6 +48,8 @@ public final class SportWorkoutKinds {
 
     /** The sport kind a walk is logged as (mezo-r36n9.547). */
     public static final String WALKING = "walking";
+    /** A run logged on the sport page; the same outing may also be a run log. */
+    public static final String RUNNING = "running";
 
     /**
      * True for a logged walk. A walk is movement, not training: it raises no food budget, fulfils no other sport's
