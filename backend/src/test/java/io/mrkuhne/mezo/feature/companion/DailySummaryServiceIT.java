@@ -10,6 +10,8 @@ import io.mrkuhne.mezo.feature.companion.service.DailySummaryService;
 import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.feature.people.entity.PersonEntity;
+import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
+import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
@@ -58,6 +60,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
     @Autowired private MentionPopulator mentionPopulator;
     @Autowired private IntentionPopulator intentionPopulator;
     @Autowired private TrainPopulator trainPopulator;
+    @Autowired private SportSessionRepository sportSessionRepository;
     @Autowired private MealPopulator mealPopulator;
     @Autowired private io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator recoveryPeriodPopulator;
     // mezo-b6zt: the contradiction guard below needs BOTH renderers of the same day
@@ -237,15 +240,48 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
                 .doesNotContain("/5");
     }
 
-    /** mezo-r36n9.581: the change stamp keeps its older short form, so the new wording rewrites no stored sport day. */
+    /** mezo-r36n9.585: the stamp names its form, so a new wording is told apart from late data; it fits the column. */
     @Test
-    void testInputDigest_shouldKeepItsForm_forASportDay() {
+    void testInputDigest_shouldNameItsForm() {
         UUID owner = userPopulator.createUser().getId();
         trainPopulator.createSportSession(owner, DAY);
 
-        assertThat(dailySummaryService.inputDigest(owner, DAY))
-                .isEqualTo(io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest.of(
-                        "Dátum: " + DAY + "\nSport: volleyball, 90 perc, intenzitás 7/10"));
+        assertThat(dailySummaryService.inputDigest(owner, DAY)).startsWith("2:").hasSize(64);
+    }
+
+    @Test
+    void effortEditRewritesTheSummary() {
+        assertSportEditMovesTheDigest(s -> s.setRpe(new BigDecimal("9")));
+    }
+
+    @Test
+    void timeEditRewritesTheSummary() {
+        assertSportEditMovesTheDigest(s -> s.setTime("07:30"));
+    }
+
+    /** A number he typed is a fact of the day; the model's own estimate moves with his weight and is not. */
+    @Test
+    void kcalEditRewritesTheSummary() {
+        assertSportEditMovesTheDigest(s -> {
+            s.setKcal(480);
+            s.setKcalIsEstimate(false);
+        });
+        UUID owner = userPopulator.createUser().getId();
+        SportSessionEntity session = trainPopulator.createSportSession(owner, DAY);
+        String before = dailySummaryService.inputDigest(owner, DAY);
+        session.setKcal(505);
+        session.setKcalIsEstimate(true);
+        sportSessionRepository.saveAndFlush(session);
+        assertThat(dailySummaryService.inputDigest(owner, DAY)).isEqualTo(before);
+    }
+
+    private void assertSportEditMovesTheDigest(java.util.function.Consumer<SportSessionEntity> edit) {
+        UUID owner = userPopulator.createUser().getId();
+        SportSessionEntity session = trainPopulator.createSportSession(owner, DAY);
+        String before = dailySummaryService.inputDigest(owner, DAY);
+        edit.accept(session);
+        sportSessionRepository.saveAndFlush(session);
+        assertThat(dailySummaryService.inputDigest(owner, DAY)).isNotEqualTo(before);
     }
 
     /** An unrated sport session omits the fragment entirely (the column is nullable). */

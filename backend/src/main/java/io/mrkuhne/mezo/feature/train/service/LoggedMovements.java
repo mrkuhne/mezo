@@ -1,7 +1,9 @@
 package io.mrkuhne.mezo.feature.train.service;
 
+import io.mrkuhne.mezo.feature.train.entity.RunSessionLogEntity;
 import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -71,6 +73,15 @@ public class LoggedMovements {
                 : ", " + s.getKcal() + " kcal");
         }
         return b.toString();
+    }
+
+    /** "futás, 30 perc, intenzitás 8/10": a run log in the same written form (it has no clock time). */
+    public static String line(RunSessionLogEntity r) {
+        return SportKindNames.of(SportWorkoutKinds.RUNNING)
+            + (r.getDurationMin() == null ? "" : ", " + r.getDurationMin() + " perc")
+            + (r.getRpeActual() == null ? "" : ", intenzitás " + r.getRpeActual() + "/10")
+            + (r.getKcal() == null ? "" : Boolean.TRUE.equals(r.getKcalIsEstimate())
+                ? ", kb. " + r.getKcal() + " kcal (becslés)" : ", " + r.getKcal() + " kcal");
     }
 
     /** "intenzitás 6,5/10": the one effort figure of a session, its RPE before the older self-rating; null without either. */
