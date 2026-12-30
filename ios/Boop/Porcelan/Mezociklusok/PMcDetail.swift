@@ -18,7 +18,7 @@ extension MezoDetailPage {
                 }
             }
             if !card.days.isEmpty {
-                PZarasSection("A hét napjai", icon: "calendar") {
+                PZarasSection("A hét napjai", icon: "dumbbell.fill") {
                     ForEach(Array(card.days.enumerated()), id: \.offset) { i, d in
                         if i > 0 { PCRule(inset: 0) }
                         pDay(d)

@@ -181,10 +181,7 @@ struct PEtelGlucosePage: View {
                                    sentence: sentence, how: Self.how, symbol: "drop.fill")
         PEtelReadingPage(reading: reading, onClose: onClose) {
             if !model.meals.isEmpty {
-                VStack(alignment: .leading, spacing: 14) {
-                    PCGroupHead("Így telt a nap", line: "Becslés az ételeidből, nem mérés.")
-                    PEtelGlucoseWell(model: model, onMeal: onMeal)
-                }
+                PEtelGlucoseWell(model: model, onMeal: onMeal)
                 VStack(alignment: .leading, spacing: 14) {
                     PCCalmCard("Étkezésenként", icon: "fork.knife", hue: .food) {
                         ForEach(Array(model.meals.enumerated()), id: \.element.id) { i, m in
@@ -225,7 +222,8 @@ struct PEtelGlucoseWell: View {
     let model: KVModel
     let onMeal: (UUID) -> Void
     var body: some View {
-        PCWell(padding: 14, radius: PC.tileRadius, tint: .sky) {
+        PCCalmCard("Így telt a nap", icon: "chart.line.uptrend.xyaxis", hue: .sky, status: "Becslés az ételeidből, nem mérés.", quiet: true,
+                   pressed: true, inset: true) {
             VStack(alignment: .leading, spacing: 12) {
                 PEtelGlucoseCurve(meals: model.meals, from: 6, to: 23, now: model.nowHour ?? 23, onMeal: onMeal)
                     .frame(height: 132)

@@ -303,7 +303,7 @@ private struct PMcReviewSummary: View {
                     }
                 }
                 if !review.days.isEmpty {
-                    PZarasSection("Hol érzed a héten", icon: "figure.stand") {
+                    PZarasSection("Hol érzed a héten", icon: "calendar") {
                         ForEach(Array(review.days.enumerated()), id: \.element.0) { i, day in
                             if i > 0 { PCRule(inset: 0) }
                             let n = review.acceptedOn(day: day.0)

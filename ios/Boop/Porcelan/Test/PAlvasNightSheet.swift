@@ -129,15 +129,15 @@ struct PAlvasNightSheet: View {
         VStack(alignment: .leading, spacing: PC.gap) {
             let icon = "bed.double.fill"
             if let w = weekSeries(brief.day.deepSleepWeek) {
-                PCCalmCard("Mélyalvás", icon: icon, hue: .sleep, status: "7 nap", pressed: true, inset: true) {
+                PCCalmCard("Mélyalvás", icon: icon, hue: .sleep, status: "7 nap", quiet: true, pressed: true, inset: true) {
                     PCWeekBars(values: w.values, labels: weekLabels(endingOn: brief.date, count: w.values.count), hue: hue,
                                average: w.average)
                         .frame(height: 150).pChartTextCap()
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(PAlvasPage.weekSpoken(brief.day.deepSleepWeek))
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Mélyalvás. " + PAlvasPage.weekSpoken(brief.day.deepSleepWeek))
             } else {
-                PCCalmCard("Mélyalvás", icon: icon, hue: .sleep, status: "7 nap", pressed: true, inset: true) {
+                PCCalmCard("Mélyalvás", icon: icon, hue: .sleep, status: "7 nap", quiet: true, pressed: true, inset: true) {
                     Text("Ezen a héten még nincs mélyalvás-adatom.").font(PText.quiet).foregroundStyle(PC.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }

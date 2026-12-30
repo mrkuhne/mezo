@@ -109,7 +109,6 @@ struct PSzkRetryRow: View {
     }
 }
 
-/// A group with nothing in it yet: one quiet well, the headline and one sentence.
 /// A part of a Szakértők subpage that has nothing yet: the same card, with why it is empty and when it fills.
 struct PSzkEmptyCard: View {
     let name: String
@@ -117,12 +116,18 @@ struct PSzkEmptyCard: View {
     let headline: String
     let text: String
     var body: some View {
-        PCCalmCard(name, icon: icon, hue: .recovery, status: headline, quiet: true, pressed: true, inset: true) {
-            Text(text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+        PCCalmCard(name, icon: icon, hue: .recovery, pressed: true, inset: true) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(headline).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                Text(text).font(PCFont.body).foregroundStyle(PC.ink2)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
         }
     }
 }
 
+/// A group with nothing in it yet: one quiet well, the headline and one sentence.
 struct PSzkCalm: View {
     let headline: String
     let text: String

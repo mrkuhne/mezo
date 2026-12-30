@@ -220,7 +220,7 @@ struct PAHetedPage: View {
 
     private func numbers(_ items: [AHetedNumber]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCCalmCard("Számokban", icon: "chart.bar.fill", hue: .sky, pressed: true, inset: true) {
+            PCCalmCard("Számokban", icon: "chart.bar.fill", hue: .sky, pressed: true) {
                 LazyVGrid(columns: typeSize.isAccessibilitySize ? [GridItem(.flexible(), spacing: 0, alignment: .topLeading)]
                             : [GridItem(.adaptive(minimum: 140), spacing: 0, alignment: .topLeading)],
                           alignment: .leading, spacing: 0) {
@@ -237,6 +237,7 @@ struct PAHetedPage: View {
                         .accessibilityLabel("\(n.label): \(n.value)")
                     }
                 }
+                .padding(.horizontal, 4)
             }
         }
     }

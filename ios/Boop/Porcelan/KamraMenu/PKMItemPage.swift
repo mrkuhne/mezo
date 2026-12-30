@@ -243,11 +243,15 @@ struct PKMAllergenSheet: View {
         PCSheetPage("Allergének", closeLabel: "Kész", onClose: { dismiss() }) {
             VStack(alignment: .leading, spacing: 12) {
                 if profile == nil {
-                    PCGroupHead("Amire figyelsz")
-                    PKMNote(text: "A szabályaidat most nem érem el, ezért nem tudom összevetni ezzel az étellel.")
+                    PCCalmCard("Amire figyelsz", icon: "target", hue: .food, pressed: true, inset: true) {
+                        Text("A szabályaidat most nem érem el, ezért nem tudom összevetni ezzel az étellel.")
+                            .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
                 } else if watched.isEmpty {
-                    PCGroupHead("Amire figyelsz")
-                    PKMNote(text: "Nincs megadva allergén, amire figyelnem kellene.")
+                    PCCalmCard("Amire figyelsz", icon: "target", hue: .food, pressed: true, inset: true) {
+                        Text("Nincs megadva allergén, amire figyelnem kellene.")
+                            .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
                 } else {
                     PCCalmCard("Amire figyelsz", icon: "target", hue: .food, pressed: true) {
                         VStack(spacing: 0) {

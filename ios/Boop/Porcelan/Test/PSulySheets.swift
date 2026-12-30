@@ -117,7 +117,7 @@ struct PSulyCurveSheet: View {
     @ViewBuilder private var rutin: some View {
         if let season = s.season, let c = sulyCurve(season, trend: s.trend) {
             VStack(alignment: .leading, spacing: PC.gap) {
-                PCCalmCard("A Rutin útja", icon: "flag.fill", hue: hue, status: sulyCurveTrailing(season), pressed: true, inset: true) {
+                PCCalmCard("A Rutin útja", icon: "flag.fill", hue: hue, status: sulyCurveTrailing(season), quiet: true, pressed: true, inset: true) {
                     VStack(alignment: .leading, spacing: 16) {
                         VStack(alignment: .leading, spacing: 16) {
                         PCPlanCurve(values: c.values, labels: c.labels, hue: hue, target: c.target, now: c.now, planAfterNow: true)

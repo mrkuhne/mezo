@@ -177,7 +177,7 @@ public struct PCCalmCard<Content: View>: View {
         if pressed {
             PCWell(padding: 0, radius: PC.tileRadius) { inside }
         } else {
-            PCTile(padding: 0) { inside }.environment(\.pcSeatLift, true)
+            PCTile(padding: 0) { inside }
         }
     }
 }
