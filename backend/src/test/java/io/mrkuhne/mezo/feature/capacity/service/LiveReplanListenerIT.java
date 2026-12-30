@@ -6,10 +6,15 @@ import static org.awaitility.Awaitility.await;
 
 import io.mrkuhne.mezo.api.dto.CalendarDayIn;
 import io.mrkuhne.mezo.api.dto.CalendarEventIn;
+import io.mrkuhne.mezo.api.dto.SportSessionCreateRequest;
 import io.mrkuhne.mezo.feature.capacity.entity.CapacityLiveStateEntity;
 import io.mrkuhne.mezo.feature.capacity.entity.CapacityProposalEntity;
 import io.mrkuhne.mezo.feature.capacity.repository.CapacityLiveStateRepository;
 import io.mrkuhne.mezo.feature.capacity.repository.CapacityProposalRepository;
+import io.mrkuhne.mezo.feature.meal.service.MealService;
+import io.mrkuhne.mezo.feature.train.service.SportService;
+import io.mrkuhne.mezo.feature.train.service.SportSessionChangedEvent;
+import io.mrkuhne.mezo.feature.train.service.SportSessionLoggedEvent;
 import io.mrkuhne.mezo.feature.wearable.service.DailyMetricsIngestedEvent;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.service.WorkoutService;
@@ -17,6 +22,7 @@ import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
 import io.mrkuhne.mezo.feature.wearable.service.CalendarSnapshotService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.MealPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -28,6 +34,7 @@ import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +42,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 
 /**
  * Boop B7 K3 (mezo-r36n9.17, Task 20): the live re-plan loop. Driven through the real calendar PUT, so the
@@ -44,6 +53,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * Names and figures are invented.
  */
 @Import(DayAdjustmentServiceIT.ClockConfig.class)
+@RecordApplicationEvents
 class LiveReplanListenerIT extends AbstractIntegrationTest {
 
     @Autowired private CalendarSnapshotService calendarSnapshot;
@@ -55,6 +65,10 @@ class LiveReplanListenerIT extends AbstractIntegrationTest {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private DayAdjustmentServiceIT.MutableClock clock;
     @Autowired private LiveReplanListener listener;
+    @Autowired private MealService meals;
+    @Autowired private MealPopulator mealPopulator;
+    @Autowired private SportService sports;
+    @Autowired private ApplicationEvents events;
 
     private final LocalDate monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         .plusWeeks(2);
@@ -228,5 +242,64 @@ class LiveReplanListenerIT extends AbstractIntegrationTest {
         await().atMost(30, SECONDS).untilAsserted(() -> assertThat(openToday(owner)).hasSize(1));
         assertThat(first).doesNotContain(openToday(owner).get(0).getId());
         assertThat(state(owner).getProposedAt()).isEqualTo(later);
+    }
+
+    // mezo-r36n9.585: a correction changes the day just like a new log does
+
+    @Test
+    void deletedMealReplans() {
+        UUID owner = owner("live-meal-delete");
+        UUID meal = mealPopulator.createMealWithItems(owner, today, "dinner",
+            List.of(new MealPopulator.Line("Rizs", "650", "45", "70", "12", (short) 1))).getId();
+        assertThat(state(owner)).isNull();
+
+        meals.delete(owner, meal);
+
+        awaitReplan(owner);
+    }
+
+    @Test
+    void editedSportReplans() {
+        UUID owner = owner("live-sport-edit");
+        UUID session = train.createSportSession(owner, today).getId();
+
+        sports.updateSportSession(owner, session, new SportSessionCreateRequest().sport("volleyball").date(today).duration(30));
+
+        awaitReplan(owner);
+    }
+
+    @Test
+    void deletedAndRestoredSportReplan() {
+        UUID owner = owner("live-sport-delete");
+        UUID session = train.createSportSession(owner, today).getId();
+
+        sports.deleteSportSession(owner, session);
+        awaitReplan(owner);
+
+        jdbc.update("delete from capacity_live_state where created_by = ?", owner);
+        sports.restoreSportSession(owner, session);
+        awaitReplan(owner);
+    }
+
+    /** The day it left changes too; and a correction is no new training, so the if-then triggers stay silent. */
+    @Test
+    void movedSportNamesBothDaysAndIsNoNewSession() {
+        UUID owner = owner("live-sport-move");
+        UUID session = train.createSportSession(owner, today).getId();
+
+        sports.updateSportSession(owner, session,
+            new SportSessionCreateRequest().sport("volleyball").date(today.minusDays(1)).duration(90));
+
+        assertThat(events.stream(SportSessionChangedEvent.class))
+            .containsExactly(new SportSessionChangedEvent(owner, Set.of(today, today.minusDays(1))));
+        assertThat(events.stream(SportSessionLoggedEvent.class)).isEmpty();
+        awaitReplan(owner);
+    }
+
+    private void awaitReplan(UUID owner) {
+        await().atMost(30, SECONDS).untilAsserted(() -> {
+            assertThat(state(owner)).isNotNull();
+            assertThat(state(owner).getDay()).isEqualTo(today);
+        });
     }
 }

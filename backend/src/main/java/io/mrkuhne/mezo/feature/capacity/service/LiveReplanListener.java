@@ -9,7 +9,9 @@ import io.mrkuhne.mezo.feature.capacity.port.CapacityTrainPort;
 import io.mrkuhne.mezo.feature.capacity.port.CapacityTrainPort.Session;
 import io.mrkuhne.mezo.feature.capacity.repository.CapacityLiveStateRepository;
 import io.mrkuhne.mezo.feature.capacity.service.ProposalService.Stored;
+import io.mrkuhne.mezo.feature.meal.service.MealDeletedEvent;
 import io.mrkuhne.mezo.feature.meal.service.MealSavedEvent;
+import io.mrkuhne.mezo.feature.train.service.SportSessionChangedEvent;
 import io.mrkuhne.mezo.feature.train.service.SportSessionLoggedEvent;
 import io.mrkuhne.mezo.feature.train.service.WorkoutFinishedEvent;
 import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
@@ -34,7 +36,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * The live re-plan loop (Boop B7 K3, mezo-r36n9.17, spec §5.5 "élő"): when the day gets worse, Boop proposes a
  * today-change. Triggered after commit ({@code @Async}, never on the request thread) by everything that can change
- * today's load or capacity — a check-in, a finished workout, a logged sport session, a calendar PUT, a logged meal and
+ * today's load or capacity — a check-in, a finished workout, a logged sport session, a calendar PUT, a logged meal (a correction of either too) and
  * an Apple Health day-totals batch (only one that carries today or yesterday — a backfill of older days is skipped).
  *
  * <p>On a trigger it re-reads TODAY (his zone, the injected clock) through the model-free day path
@@ -102,6 +104,18 @@ public class LiveReplanListener {
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onSportSession(SportSessionLoggedEvent event) {
+        replan(event.userId());
+    }
+
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onSportCorrection(SportSessionChangedEvent event) {
+        replan(event.userId());
+    }
+
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onMealDeleted(MealDeletedEvent event) {
         replan(event.userId());
     }
 

@@ -94,12 +94,13 @@ public class SportService {
     /**
      * Corrects an owned session (Boop Sport Napló, mezo-r36n9.205): the sheet sends every editable field again. An
      * absent date / time / sport keeps the stored value; kcal follows the log rule (override verbatim, else the
-     * estimate again). No {@link SportSessionLoggedEvent}: a correction is not a new session.
+     * estimate again). A {@link SportSessionChangedEvent}, not a logged one: a correction is not a new session.
      */
     @Transactional
     public SportSessionResponse updateSportSession(UUID createdBy, UUID id, SportSessionCreateRequest req) {
         SportSessionEntity s = sportSessionRepository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
             .orElseThrow(OwnershipGuard::notFound);
+        LocalDate before = s.getDate();
         if (req.getSport() != null) {
             s.setSport(req.getSport());
         }
@@ -118,14 +119,22 @@ public class SportService {
         s.setKcal(null);
         s.setKcalIsEstimate(null);
         applyKcal(createdBy, s, req.getKcalOverride());
-        return mapper.toResponse(sportSessionRepository.save(s));
+        SportSessionResponse saved = mapper.toResponse(sportSessionRepository.save(s));
+        changed(createdBy, before, s.getDate());
+        return saved;
+    }
+
+    private void changed(UUID owner, LocalDate... days) {
+        eventPublisher.publishEvent(new SportSessionChangedEvent(owner, new java.util.HashSet<>(List.of(days))));
     }
 
     /** Soft-deletes an owned session (Boop Sport Napló, mezo-r36n9.205); not owned or gone = 404. */
     @Transactional
     public void deleteSportSession(UUID createdBy, UUID id) {
-        sportSessionRepository.delete(sportSessionRepository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
-            .orElseThrow(OwnershipGuard::notFound)); // @SQLDelete soft-deletes
+        SportSessionEntity s = sportSessionRepository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
+            .orElseThrow(OwnershipGuard::notFound);
+        sportSessionRepository.delete(s); // @SQLDelete soft-deletes
+        changed(createdBy, s.getDate());
     }
 
     /**
@@ -177,7 +186,10 @@ public class SportService {
     /** Takes a deletion back: the session as it was, with no new-session event. One of someone else, or never deleted, is untouched. */
     @Transactional
     public void restoreSportSession(UUID owner, UUID id) {
-        sportSessionRepository.restore(id, owner);
+        if (sportSessionRepository.restore(id, owner) > 0) {
+            sportSessionRepository.findByIdAndCreatedByAndDeletedFalse(id, owner)
+                .ifPresent(s -> changed(owner, s.getDate()));
+        }
     }
 
     /** One-shot catch-up (mezo-32m82 migration): estimate every live row still missing kcal. */
