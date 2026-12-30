@@ -1705,7 +1705,8 @@ only from the room's toggle.
     (Bearer middleware, ephemeral URLSession, 20 s request limit), `AuthError` + Hungarian texts,
     `OnboardingModel`, `localDay`; S2: `Health/` (`HealthReader` protocol + `HealthKitReader`,
     `buildNights` — sessions split at > 90 min gaps, 14–18 h wake = nap dropped, per wake day the
-    session with most staged minutes wins, 5-min hypnogram letters D/R/L/A ≤ 200 — `mapDays`,
+    session with most staged minutes wins, a moment covered by two versions of the same night counts once
+    (Oura writes a night again before it takes the first back, mezo-r36n9.574), 5-min hypnogram letters D/R/L/A ≤ 200 — `mapDays`,
     `mapWorkout`, `HealthSync`) and `Calendar/` (`CalendarReader` + `CalendarKitReader`,
     `buildCalendarDays` → yesterday … today + 8, each event with attendee count + names, organizer-is-me, location, recurring, availability and notes (≤ 2000), mezo-r36n9.17); S3: `Morning/` (`Brief`, `MorningClient` + `MorningStore`, `PathBuilder`, `Lens`, `BoopVoice`).
   - `HealthSync` (`@MainActor @Observable`): window = 60 days on first run, afterwards from the

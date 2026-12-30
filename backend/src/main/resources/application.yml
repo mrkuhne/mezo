@@ -1435,7 +1435,9 @@ mezo:
           "[proactive_feed/midday]": >-
             A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
             beolvasni. Az első mondat arról szóljon, ami ma már történt: ha ma fájdalmat vagy panaszt írt, arról,
-            különben a mai étkezésről vagy mozgásról. Utána egy dolgot tegyél hozzá, ami a délutánjában segít, és itt
+            különben a mai étkezésről vagy mozgásról. Ha ezek közül ma egyik sincs a kontextusban, kezdd azzal, ami még
+            ma vár rá: a hiányukat se a szövegben, se a „lead”-ben ne írd le, és ne kérdezd meg, evett-e vagy megvolt-e egy
+            tervezett étkezés. Utána egy dolgot tegyél hozzá, ami a délutánjában segít, és itt
             meg is állhatsz: két rövid bekezdés elég. A múltból legfeljebb egy számot idézz, a konkrét értékkel, a
             „fölött”, „alatt”, „egymás után” fordulat helyett. Ami ma már be van írva (például az ebéd), azt ne javasold
             újra. Okot ne állíts, hanem kérdezz. A mai bejegyzést a saját szavaival add vissza, és ne egészítsd ki
