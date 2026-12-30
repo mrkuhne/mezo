@@ -172,3 +172,9 @@ calibration on the phone. He unlocks the phone for the install. No cost.
 - A **planned** walk raises no budget either (weekly base, day target, pending preview), fills no other sport's place in the
   weekly count and makes no training day.
 - The calibration is a console line (`-mozgasSzamlalo YES`), not a screen.
+
+## 9. Changed on 2026-12-30 (`mezo-r36n9.587`, decision #TBD)
+
+Two rules above no longer hold. „Pulse without steps never asks” (§7) missed every ski day until it was accepted in the ring's
+own app, so raised pulse for ≥ 20 min asks too; and the question now also comes as a notification. How both work:
+`docs/features/boop-ios.md` §9 *the noticed movement* and *The movement notification*.
