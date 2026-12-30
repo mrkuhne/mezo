@@ -388,16 +388,16 @@ struct PMaPage: View {
             PMaEmlekeztetokCard(now: BoopClock.now()) { RitmusRouter.shared.openReminders() }
         case .tanulas:
             if let aHeted, aHeted.cardOpen {
-                PMaHetedCard(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted, radius: PC.tileRadius).pmaCorner("pc-obj-naplo", fallback: "book.closed", hue: .sky)
+                PMaHetedCard(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted, radius: PC.tileRadius)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             } else if let card = testadatok?.card {
                 PMaTanulasCard(card: card, onOpen: onHeti, onDismiss: { Task { await testadatok?.dismissCard() } })
-                    .vkZoomSource(ShellPage.testadatok(.het), radius: PC.tileRadius).pmaCorner("pc-obj-naplo", fallback: "book.closed", hue: .sky)
+                    .vkZoomSource(ShellPage.testadatok(.het), radius: PC.tileRadius)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
         case .rutinScene:
             if let o = evadStore?.overview {
-                PMaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene", radius: PC.tileRadius).pmaCorner("pc-ico-flag", fallback: "flag.fill", hue: .recovery)
+                PMaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene", radius: PC.tileRadius)
             }
         case .timeline:
             // the whole day stays on the page, in clock order (owner, 2026-12-27)
@@ -489,7 +489,7 @@ struct PMaPage: View {
         let habits = pastDay == nil && (sections.contains(.szokasok) || (unread && SzokasokFeature.enabled)) ? szokasok : nil
         let list: [Door] = (pastDay == nil && (brief != nil || unread) ? [.egeszseg] : []) + (habits == nil ? [] : [.szokasok])
         if !list.isEmpty {
-            VStack(spacing: PMaIkon.place == .sarok ? PC.groupGap : PC.gap) {
+            VStack(spacing: PC.groupGap) {
                 ForEach(list, id: \.self) { door($0) }
                 if let habits { PMaLancaidLine(store: habits) }
             }

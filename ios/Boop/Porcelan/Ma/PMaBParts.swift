@@ -17,12 +17,15 @@ private struct PMaDoorTile<Value: View>: View {
     let icon: String
     let fallback: String
     let hue: PCHue
+    let line: String
     let name: String
+    /// The short state under the name, in the card's colour.
+    var status: String? = nil
     let spoken: String
     let hint: String
     /// A state mark at the end (nothing to tap).
     var done = false
-    /// One small graphic right beside the icon (the health ring).
+    /// One small graphic in front of the words (the health ring).
     var graphic: AnyView? = nil
     /// Room kept free on the right for a corner action laid over the row.
     var trailingRoom: CGFloat = 0
@@ -31,35 +34,18 @@ private struct PMaDoorTile<Value: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let big = typeSize.isAccessibilitySize
-        let pictures = HStack(spacing: 12) {
-            if PMaIkon.place == .bent { PCObject(icon, fallback: fallback, hue: hue, size: 56, plinth: false) }
-            if let graphic { graphic }
-        }
-        let words = VStack(alignment: .leading, spacing: 4) {
-            PMaName(name: name, color: (hue == .action ? PCHue.recovery : hue).text, icon: icon, fallback: fallback, hue: hue)
-            value
-        }
-        let mark = Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(PC.better)
+        let body = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
         Button(action: onOpen) {
-            // a roomy card: the words get air around them (owner, 2026-12-27)
             PCTile(padding: PMaTiszta.padding) {
-                Group {
-                    if big {
-                        // the largest text sizes: pictures on top, the words under them at full width
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(spacing: 0) { pictures; Spacer(minLength: 0); if done { mark } }
-                            words
-                        }
-                    } else {
-                        HStack(alignment: .center, spacing: 14) {
-                            pictures
-                            words
-                            Spacer(minLength: 0)
-                            if done { mark } else if trailingRoom == 0 { PMaDoorChevron() }
-                        }
+                VStack(alignment: .leading, spacing: 16) {
+                    PMaHead(icon: icon, fallback: fallback, line: line, hue: hue == .action ? .recovery : hue, name: name, status: status,
+                            end: done ? .done : (trailingRoom == 0 ? .chevron : .none))
                         .padding(.trailing, trailingRoom)
-                        .frame(minHeight: 72)
+                    if Value.self != EmptyView.self {
+                        body {
+                            if let graphic { graphic }
+                            VStack(alignment: .leading, spacing: 4) { value }
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -70,7 +56,6 @@ private struct PMaDoorTile<Value: View>: View {
         .accessibilityLabel(spoken)
         .accessibilityHint(hint)
         .accessibilityAddTraits(.isButton)
-        .pmaCorner(icon, fallback: fallback, hue: hue)
     }
 }
 
@@ -89,7 +74,7 @@ struct PMaBareTile: View {
     let onOpen: () -> Void
 
     var body: some View {
-        PMaDoorTile(icon: icon, fallback: fallback, hue: hue, name: name, spoken: name, hint: hint, onOpen: onOpen) {
+        PMaDoorTile(icon: icon, fallback: fallback, hue: hue, line: fallback, name: name, spoken: name, hint: hint, onOpen: onOpen) {
             EmptyView()
         }
     }
@@ -120,7 +105,8 @@ struct PMaEgeszsegTile: View {
         let line = summary.map { s in
             s.off.isEmpty ? "Minden mért értéked a szokásos sávodban" : bodySummaryText(s).headline
         }
-        PMaDoorTile(icon: "pc-ico-heart", fallback: "heart.fill", hue: .recovery, name: "Egészség",
+        PMaDoorTile(icon: "pc-ico-heart", fallback: "heart.fill", hue: summary?.off.isEmpty == false ? .load : .recovery, line: "heart",
+                    name: "Egészség", status: summary.map { $0.off.isEmpty ? "Rendben" : "\($0.off.count) érték eltér" },
                     spoken: summary.flatMap { s in line.map { "Egészség. \(s.checked) mért értékből \(s.normal) a szokásos sávodban. \($0)" } }
                         ?? "Egészség. \(headline). \(sub)", hint: "Megnyitja a Test oldalt, ahol a mért értékeid vannak",
                     graphic: ring, onOpen: onOpen) {
@@ -236,13 +222,10 @@ struct PMaSzokasokTile: View {
                     .accessibilityAddTraits(.isButton)
                 if let n = HabitChains.next(in: c, after: store.lastTicked) {
                     nextRow(n)
-                } else {
-                    stateRow(c)
                 }
                 if let line = store.errorLine { pmaValue(line) }
             }
         }
-        .pmaCorner("pc-ico-clipboard", fallback: "checklist", hue: .action)
         .sensoryFeedback(.success, trigger: c.isComplete)
     }
 
@@ -260,12 +243,10 @@ struct PMaSzokasokTile: View {
             case .skipped, .ahead: .quiet
             }
         }
-        let big = typeSize.isAccessibilitySize
-        let pictures = HStack(spacing: 12) {
-            if PMaIkon.place == .bent { PCObject("pc-ico-clipboard", fallback: "checklist", hue: .action, size: 56, plinth: false) }
-            PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 64, valueText: "\(c.done)/\(c.total)",
-                   parts: c.total, accessibilityName: c.title)
-        }
+        let state = c.isComplete ? c.hue.perfect
+            : HabitChains.next(in: c, after: store.lastTicked) == nil ? "Mostanra kész" : c.done == 0 ? "Még előtted" : "Folyamatban"
+        let ring = PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 64, valueText: "\(c.done)/\(c.total)",
+                          parts: c.total, accessibilityName: c.title)
         let streak = HStack(spacing: 5) {
             PCSymbol(restart ? "arrow.counterclockwise" : "flame.fill").font(.subheadline.weight(.semibold))
                 .foregroundStyle(restart ? PC.ink3 : h.strong)
@@ -275,22 +256,17 @@ struct PMaSzokasokTile: View {
                     .fixedSize()
             }
         }
-        let words = VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                PMaName(name: c.title, color: h.text, icon: "pc-ico-clipboard", fallback: "checklist", hue: .action)
+        return VStack(alignment: .leading, spacing: 16) {
+            PMaHead(icon: "pc-ico-clipboard", fallback: "checklist", line: "checklist", hue: h, name: c.title, status: state)
+            HStack(alignment: .center, spacing: 14) {
+                ring
+                // the flame and the week: next to each other when they fit, else under each other
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { streak; PMaBeads(beads: beads, hue: h) }
+                    VStack(alignment: .leading, spacing: 8) { streak; PMaBeads(beads: beads, hue: h) }
+                }
+                Spacer(minLength: 0)
                 if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
-            }
-            // the flame and the week: next to each other when they fit, else under each other
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { streak; PMaBeads(beads: beads, hue: h) }
-                VStack(alignment: .leading, spacing: 8) { streak; PMaBeads(beads: beads, hue: h) }
-            }
-        }
-        return Group {
-            if big {
-                VStack(alignment: .leading, spacing: 10) { pictures; words }
-            } else {
-                HStack(alignment: .center, spacing: 14) { pictures; words; Spacer(minLength: 0); PMaDoorChevron() }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -313,24 +289,10 @@ struct PMaSzokasokTile: View {
         }
     }
 
-    /// Nothing to tap now: the chain is whole, or what is left decides itself later.
-    private func stateRow(_ c: SzChainView) -> some View {
-        let cheer = c.habits.compactMap(\.celebration).first { !$0.isEmpty } ?? "„Igen!”"
-        return HStack(spacing: 10) {
-            Image(systemName: c.isComplete ? "checkmark" : "hourglass").font(.system(.subheadline).weight(.semibold)).foregroundStyle(PC.ink3)
-            Text(c.isComplete ? c.hue.perfect : "Mostanra kész").font(PMaTiszta.says).foregroundStyle(PC.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(c.isComplete ? "\(c.hue.perfect). Ünneplésül: \(cheer)"
-                                         : "Minden megvan, amit most tehetsz. A többi este dől el, vagy holnap reggel az alvásodból.")
-    }
-
     private var empty: some View {
-        PMaDoorTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, name: "Szokások",
+        PMaDoorTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, line: "checklist", name: "Szokások", status: "Építsd fel a reggeli láncod",
                     spoken: "Szokások. Építsd fel a reggeli láncod. 3 pici lépés, egymásra fűzve. Kb. 3 perc.",
                     hint: "Elindítja a lánc felépítését", trailingRoom: 52, onOpen: onOpenWizard) {
-            pmaValue("Építsd fel a reggeli láncod")
             if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
             if let error = store.errorLine { pmaValue(error) }
         }

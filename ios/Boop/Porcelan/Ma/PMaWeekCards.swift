@@ -16,34 +16,12 @@ private struct PMaWeekFace<Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     private static var title: String { "Nézd át a múlt heted" }
 
-    @ViewBuilder private var picture: some View {
-        if PMaIkon.place == .bent { PCObject("pc-obj-naplo", fallback: "book.closed", hue: .sky, size: 64, plinth: false) }
-    }
-    private var words: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            PMaName(name: Self.title, color: PCHue.sky.text, icon: "pc-obj-naplo", fallback: "book.closed", hue: .sky)
-            Text(line).font(PMaTiszta.says).foregroundStyle(PC.ink)
-        }
-        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    @ViewBuilder private var disc: some View { if opens { PMaDoorChevron() } }
-
     var body: some View {
-        let big = typeSize.isAccessibilitySize
         PCTile(padding: PMaTiszta.padding, tint: .sky) {
-            HStack(alignment: big ? .top : .center, spacing: 14) {
+            HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
                 Button(action: onOpen) {
-                    Group {
-                        if big {
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack { picture; Spacer(minLength: 8); disc }
-                                words
-                            }
-                        } else {
-                            HStack(spacing: 14) { picture; words; disc }
-                        }
-                    }
+                    PMaHead(icon: "pc-obj-naplo", fallback: "book.closed", line: "book.closed", hue: .sky, name: Self.title, status: line,
+                            end: opens ? .chevron : .none)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())

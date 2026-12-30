@@ -58,47 +58,55 @@ struct PMaQuietButton: View {
     }
 }
 
-// MARK: - Where a card's clay icon sits (spike: `-pMaIkon sarok | kicsi`)
-
-enum PMaIkon {
-    case bent, sarok, kicsi
-    static var place: PMaIkon {
-        switch UserDefaults.standard.string(forKey: "pMaIkon") {
-        case "sarok": .sarok
-        case "kicsi": .kicsi
-        default: .bent
-        }
-    }
-}
-
-/// The coloured name of a card, with its icon beside it in the small variant.
-struct PMaName: View {
-    let name: String
-    let color: Color
+/// The head of every card (owner, 2026-12-30, after the Oura cards: „kisebb ikonok, a címszóval egy sorban, a címszó
+/// alatt pedig színnel jelölve van a rövid kis status jelző"): a small icon on a faint disc, the name, under it the
+/// short state in the card's colour. The state is the only coloured text of the card.
+struct PMaHead: View {
+    enum End { case chevron, done, none }
     let icon: String
     let fallback: String
+    let line: String
     let hue: PCHue
-    var body: some View {
-        HStack(spacing: 8) {
-            if PMaIkon.place == .kicsi { PCObject(icon, fallback: fallback, hue: hue, size: 26, plinth: false) }
-            Text(name).font(PMaTiszta.name).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
+    let name: String
+    var status: String? = nil
+    var end: End = .chevron
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var seat: some View {
+        Group {
+            if UserDefaults.standard.string(forKey: "pMaIkon") == "vonal" {   // spike: the thin-line variant
+                Image(systemName: line).font(.system(size: 17, weight: .regular)).foregroundStyle(PC.ink2)
+            } else {
+                PCObject(icon, fallback: fallback, hue: hue, size: 26, plinth: false)
+            }
+        }
+        .frame(width: 42, height: 42).background(Circle().fill(.white.opacity(0.08)))
+        .accessibilityHidden(true)
+    }
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(name).font(PMaTiszta.says).foregroundStyle(PC.ink)
+            if let status { Text(status).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(hue.text) }
+        }
+        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    @ViewBuilder private var mark: some View {
+        switch end {
+        case .chevron: PMaChevron()
+        case .done: Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(PC.better)
+        case .none: EmptyView()
         }
     }
-}
 
-/// The arrow of a card whose clay icon may sit on its corner: the icon says it is a door there, so the arrow goes.
-struct PMaDoorChevron: View {
-    var body: some View { if PMaIkon.place != .sarok { PMaChevron() } }
-}
-
-extension View {
-    /// The icon on the card's top right corner, half above it.
-    @ViewBuilder func pmaCorner(_ icon: String, fallback: String, hue: PCHue) -> some View {
-        if PMaIkon.place == .sarok {
-            overlay(alignment: .topTrailing) {
-                PCObject(icon, fallback: fallback, hue: hue, size: 56, plinth: false)
-                    .offset(x: 2, y: -28).allowsHitTesting(false).accessibilityHidden(true)
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack { seat; Spacer(minLength: 8); mark }
+                words
             }
-        } else { self }
+        } else {
+            HStack(spacing: 12) { seat; words; mark }
+        }
     }
 }

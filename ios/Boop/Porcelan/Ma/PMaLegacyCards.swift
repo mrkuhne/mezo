@@ -13,25 +13,10 @@ struct PMaRutinCard: View {
     var overview: EvadOverview?
     let tap: () -> Void
 
-    private var progress: (done: Double, max: Double, text: String)? {
-        switch state {
-        case .halfDone(let step): (Double(step), Double(RutinStep.count), "\(step)")
-        case .active(let w, let n): (Double(w), Double(max(n, 1)), "\(w)")
-        default: nil
-        }
-    }
     private var opensPage: Bool {
         switch state {
         case .planned, .active: true
         default: false
-        }
-    }
-    private var seat: String {
-        switch state {
-        case .none: "sparkles"
-        case .planned: "calendar"
-        case .ended: "checkmark"
-        default: "leaf"
         }
     }
     /// The small pill: the week, the half-done mark or the start day.
@@ -69,25 +54,14 @@ struct PMaRutinCard: View {
     var body: some View {
         Button(action: tap) {
             PCTile(padding: PMaTiszta.padding, tint: .recovery) {
-                HStack(spacing: 14) {
-                    if let p = progress {
-                        PCDial(value: p.done, max: p.max, hue: .recovery, size: 64, valueText: p.text, parts: Int(p.max), accessibilityName: "Rutin")
-                    } else {
-                        PCGlyphSeat(seat, hue: .recovery, size: 52)
-                    }
-                    VStack(alignment: .leading, spacing: 6) {
-                        if let pill { Text(pill).font(PMaTiszta.name).foregroundStyle(PCHue.recovery.text) }
-                        Text(title).font(PMaTiszta.says).foregroundStyle(PC.ink)
-                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                        if case .active = state, let f = overview?.pillars.food, f.trainDayKcal != nil || f.restDayKcal != nil {
-                            HStack(spacing: 12) {
-                                if let k = f.trainDayKcal { kcal("figure.strengthtraining.traditional", k) }
-                                if let k = f.restDayKcal { kcal("bed.double.fill", k) }
-                            }
+                VStack(alignment: .leading, spacing: 16) {
+                    PMaHead(icon: "pc-ico-flag", fallback: "flag.fill", line: "flag", hue: .recovery, name: title, status: pill)
+                    if case .active = state, let f = overview?.pillars.food, f.trainDayKcal != nil || f.restDayKcal != nil {
+                        HStack(spacing: 12) {
+                            if let k = f.trainDayKcal { kcal("figure.strengthtraining.traditional", k) }
+                            if let k = f.restDayKcal { kcal("bed.double.fill", k) }
                         }
                     }
-                    Spacer(minLength: 0)
-                    PMaChevron()
                 }
             }
         }
@@ -126,19 +100,10 @@ struct PMaRutinScene: View {
             spokenSleep.map { "alvás \($0)" + (p.sleep.bedtime.map { ", lefekvés \($0)" } ?? "") },
             "\(p.block.gymDays.count) edzés a héten",
         ].compactMap { $0 }.joined(separator: ". ")
-        let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                                                : AnyLayout(HStackLayout(spacing: 12))
         Button(action: tap) {
             PCTile(padding: PMaTiszta.padding) {
                 VStack(alignment: .leading, spacing: 16) {
-                    line {
-                        if PMaIkon.place == .bent { PCObject("pc-ico-flag", fallback: "flag.fill", hue: .recovery, size: 56, plinth: false) }
-                        VStack(alignment: .leading, spacing: 4) {
-                            PMaName(name: h.title, color: PCHue.recovery.text, icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery)
-                            Text("\(h.week). hét").font(PMaTiszta.says).foregroundStyle(PC.ink)
-                        }
-                        if !typeSize.isAccessibilitySize { Spacer(minLength: 0); PMaDoorChevron() }
-                    }
+                    PMaHead(icon: "pc-ico-flag", fallback: "flag.fill", line: "flag", hue: .recovery, name: h.title, status: "\(h.week). hét")
                     weeks(h.week, h.weeks)
                 }
             }
@@ -180,7 +145,7 @@ struct PMaSzakertokRow: View {
                 let line = PSzkPageModel.maLine(today.cards.filter { $0.kind != .waiting })
                 PMaSzakertokCard(line: line == PSzkPageModel.maLine([]) ? nil : line, errorLine: store.errorLine,
                                  onOpenPage: { pageOpen = true })
-                    .vkZoomSource(Self.zoom, radius: PC.tileRadius).pmaCorner("pc-ico-szakertok", fallback: "person.3.fill", hue: .sky)
+                    .vkZoomSource(Self.zoom, radius: PC.tileRadius)
             } else if let line = store.errorLine {
                 Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).padding(.horizontal, 4)
             }
@@ -203,25 +168,10 @@ struct PMaSzakertokCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                                               : AnyLayout(HStackLayout(spacing: 14))
         Button(action: onOpenPage) {
             PCTile(padding: PMaTiszta.padding) {
                 VStack(alignment: .leading, spacing: 10) {
-                    row {
-                        if PMaIkon.place == .bent { PCObject("pc-ico-szakertok", fallback: "person.3.fill", hue: .sky, size: 56, plinth: false) }
-                        VStack(alignment: .leading, spacing: 3) {
-                            PMaName(name: "Szakértők", color: PCHue.sky.text, icon: "pc-ico-szakertok", fallback: "person.3.fill", hue: .sky)
-                            if let line {
-                                Text(line).font(PMaTiszta.says).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        if !typeSize.isAccessibilitySize {
-                            Spacer(minLength: 0)
-                            PMaDoorChevron()
-                        }
-                    }
+                    PMaHead(icon: "pc-ico-szakertok", fallback: "person.3.fill", line: "person.2", hue: .sky, name: "Szakértők", status: line)
                     if let errorLine { Text(errorLine).font(PCFont.footnote).foregroundStyle(PC.ink2) }
                 }
             }

@@ -167,16 +167,12 @@ struct PMaEmlekeztetokCard: View {
             let sections = reminderSections(store.file, now: now, calendar: calendar)
             let today = ReminderPlanner.dayString(now, calendar: calendar)
             let rest = sections.today.count - 3
+            let left = sections.today.count - sections.doneCount
             PCTile(padding: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     Button(action: onOpen) {
-                        HStack(spacing: 10) {
-                            // the title keeps its width: the beads narrow, and leave at the largest text sizes
-                            Text("Emlékeztetők").font(PMaTiszta.name).foregroundStyle((PEml.lead ?? .recovery).text)
-                                .lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
-                            Spacer(minLength: 4)
-                            PMaChevron()
-                        }
+                        PMaHead(icon: "pc-ico-bell", fallback: "bell.fill", line: "bell", hue: PEml.lead ?? .recovery, name: "Emlékeztetők",
+                                status: left == 0 ? "Mind kész" : "\(left) vár még ma")
                         .padding(.horizontal, PMaTiszta.padding).padding(.top, PMaTiszta.padding).padding(.bottom, 6)
                         .contentShape(Rectangle())
                     }
