@@ -13,6 +13,7 @@ struct PAlvasEjszakaPage: View {
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
     @Environment(NightStore.self) private var nights: NightStore?
+    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(\.openPick) private var openPick
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var info = false
@@ -27,6 +28,8 @@ struct PAlvasEjszakaPage: View {
     /// The nights' answer first; until it comes (or without it) the brief's own copy of last night.
     private var night: Night? { page?.night ?? brief?.day.sleep.map { Night($0, date: day) } }
     private var score: Int? { ScoreDetailContent(kind: .alvas, brief: brief, vitals: [:], vitalsUnavailable: true).ring.percent }
+
+    private struct Reload: Equatable { let day: String, night: Brief.Sleep?, logged: Int }
 
     var body: some View {
         PCPage(tab: .ma, lean: .cool) {
@@ -44,7 +47,8 @@ struct PAlvasEjszakaPage: View {
             evaluation
             history
         }
-        .task(id: day) {
+        // read again when the night changes under the page: one written by hand here, or a sync that corrected it
+        .task(id: Reload(day: day, night: brief?.day.sleep, logged: ritmus?.sleepTick ?? 0)) {
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "pScoreInfo"), !Self.stillShown { Self.stillShown = true; info = true }
             #endif
@@ -70,7 +74,7 @@ struct PAlvasEjszakaPage: View {
             PCTile(padding: PCCalm.padding, tint: .sleep, lead: true) {
                 VStack(alignment: .leading, spacing: 16) {
                     says("Most nem érem el az éjszakádat.")
-                    PCQuietButton(title: "Újra") { Task { await nights?.load(day: day) } }
+                    PCQuietButton(title: "Újra") { Task { await morning?.load(date: BoopClock.now()); await nights?.load(day: day) } }
                 }
             }
         } else {
@@ -157,6 +161,7 @@ struct PAlvasEjszakaPage: View {
                 Text(text).font(PCCalm.says).foregroundStyle(PC.ink).lineSpacing(3)
             }
             .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.top, 16)
         .overlay(alignment: .top) { Rectangle().fill(PC.hairline).frame(height: 1) }

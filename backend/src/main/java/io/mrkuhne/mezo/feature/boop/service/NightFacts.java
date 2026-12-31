@@ -223,7 +223,7 @@ final class NightFacts {
             out.add(pulseParagraph());
         }
         return new NightReview(headline(), out, tonight == null ? null
-            : "Ma este " + HH_MM.format(tonight) + " a lefekvési célod, ma ezt az egyet próbáld tartani.", false);
+            : HH_MM.format(tonight) + " a lefekvési célod, ma ezt az egyet próbáld tartani.", false);
     }
 
     private String headline() {

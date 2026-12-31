@@ -179,7 +179,7 @@ struct NightChartTests {
         #expect(r.top == 600)       // 22:00
         #expect(r.bottom == 1200)   // 08:00
         #expect(r.averageBed == "23:40")
-        #expect(r.marks.first?.label == "22")
+        #expect(r.marks.first?.label == "22:00")
         #expect(r.fraction(NightRhythm.afterNoon("03:00")!) == 0.5)
         #expect(NightRhythm(nightDays([night("2026-11-10", nil, nil)], endingOn: "2026-11-10", count: 5), target: "22:30") == nil)
     }

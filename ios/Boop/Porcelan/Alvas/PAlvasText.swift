@@ -22,6 +22,12 @@ enum PAlvasText {
         return "\(lengthObject(bed)) töltöttél az ágyban."
     }
 
+    /// „23:10-kor feküdtél le és 06:45-kor keltél.", where no axis shows it.
+    static func times(_ n: Night) -> String? {
+        guard let b = n.bedtime, let w = n.wakeup else { return nil }
+        return "\(b)-kor feküdtél le és \(w)-kor keltél."
+    }
+
     /// The night's stages: awake first, then the sleep from the lightest to the deepest name; shares are of the time
     /// asleep, so the awake row has a bar but no percent. A stage without a minute is left out.
     static func stageRows(_ n: Night) -> [PCStageLegend.Row] {
@@ -35,7 +41,7 @@ enum PAlvasText {
     /// The whole night for VoiceOver.
     static func spoken(_ n: Night) -> String {
         var s = "\(length(n.totalMin)) alvás."
-        if let b = n.bedtime, let w = n.wakeup { s += " Lefekvés \(b), ébredés \(w)." }
+        if let b = n.bedtime, let w = n.wakeup { s += " Lefekvés \(b), ébredés \(w)" }
         return s
     }
 

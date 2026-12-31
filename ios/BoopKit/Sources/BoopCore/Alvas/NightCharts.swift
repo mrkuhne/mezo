@@ -29,6 +29,7 @@ public struct NightDay: Sendable, Equatable, Identifiable {
     public let date: String
     public let night: Night?
     public var id: String { date }
+    public init(date: String, night: Night?) { self.date = date; self.night = night }
 }
 
 public func nightDays(_ nights: [Night], endingOn day: String, count: Int) -> [NightDay] {
@@ -80,7 +81,7 @@ public struct NightRhythm: Sendable, Equatable {
         guard hours > 0 else { return [] }
         let step = max(1, Int((Double(hours) / 4).rounded(.up)))
         return stride(from: 0, through: hours, by: step).map { h in
-            (Double(h) / Double(hours), "\((top / 60 + h + 12) % 24)")
+            (Double(h) / Double(hours), String(format: "%02d:00", (top / 60 + h + 12) % 24))
         }
     }
 

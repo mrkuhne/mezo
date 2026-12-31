@@ -26,7 +26,8 @@ struct PAlvasNightView: View {
             .accessibilityElement(children: .combine)
             if !night.hypnogram.isEmpty || pulse != nil { charts }
             if rows.isEmpty {
-                Text("Erről az éjszakáról csak az alvásidődet tudom, a szakaszait nem.")
+                // no chart carries the two clock times here
+                Text([PAlvasText.times(night), "Az alvásszakaszaidat erről az éjszakáról nem látom."].compactMap { $0 }.joined(separator: " "))
                     .font(.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             } else {
                 PCStageLegend(rows: rows)
@@ -62,6 +63,7 @@ struct PAlvasNightView: View {
             if let pulse {
                 pulseHead(pulse).padding(.top, night.hypnogram.isEmpty ? 0 : 16).padding(.bottom, 6)
                 PCNightPulse(points: pulse.points.map { (at: $0.at, bpm: $0.bpm) }, marks: marks).frame(height: 84)
+                    .pChartTextCap()
             }
             if let b = night.bedtime, let w = night.wakeup { axis(b, w).padding(.top, 10) }
         }

@@ -30,7 +30,7 @@ enum PAlvasPreview {
         case "writing":
             #"{"headline":"Rövid, de mély éjszaka","paragraphs":["6 óra 11 percet aludtál, ez a célodnál rövidebb."],"tonight":null,"aiWords":false}"#
         case "partial":
-            #"{"headline":"Megvolt az alvásod","paragraphs":["7 óra 10 percet aludtál. Az éjszakát kézzel írtad be, ezért a szakaszait nem látom."],"tonight":"Ma este 22:30-kor feküdj le.","aiWords":true}"#
+            #"{"headline":"Megvolt az alvásod","paragraphs":["7 óra 10 percet aludtál. Az éjszakát kézzel írtad be, ezért a szakaszait nem látom."],"tonight":"22:30 a lefekvési célod, ma ezt az egyet próbáld tartani.","aiWords":true}"#
         default:
             #"{"headline":"Rövid, de mély éjszaka","paragraphs":["6 óra 11 percet aludtál, ez majdnem két órával kevesebb a célodnál. Nem az éjszaka volt nyugtalan: későn, 00:35-kor feküdtél le, a szokásosnál jó egy órával később.","Amit aludtál, az viszont jó minőségű volt. A mély alvásod 1 óra 24 perc, ez a heti átlagod fölött van, és a pulzusod hajnalra 47-ig lement. A REM lett rövidebb: az az éjszaka végén gyűlik össze, és abból vágtál le a legtöbbet.","A héten ez a harmadik rövid éjszakád egymás után, ezért délután hamarabb elfáradhatsz. A mai edzést megcsinálhatod, de ne ma próbálj csúcsot."],"tonight":"22:30-kor tedd le a telefont, és 23 órára legyél ágyban. Egyetlen hosszabb éjszaka sokat visszahoz a REM-ből.","aiWords":true}"#
         }

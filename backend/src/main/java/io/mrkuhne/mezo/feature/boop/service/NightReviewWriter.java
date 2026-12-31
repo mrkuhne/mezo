@@ -51,6 +51,7 @@ public class NightReviewWriter {
              tényekből mondj (például késői lefekvés, esti edzés vagy étkezés), és csak lehetőségként. Ha a tényekben
              nincs ilyen, ne keress okot.
         tonight: egy vagy két mondat: az az egy dolog, amit ma este tehet, a lefekvési célja idejével, ha van.
+        A „Ma este” felirat ott áll fölötte, ezért ne ezzel kezdd.
 
         Szabályok:
         - Csak olyan számot írj le, ami a tények között szerepel, ugyanabban a formában. Ne számolj, ne kerekíts.

@@ -15,6 +15,8 @@ struct PAlvasTextTests {
         #expect(PAlvasText.lengthObject(371) == "6 óra 11 percet")
         #expect(PAlvasText.lengthObject(420) == "7 órát")
         #expect(PAlvasText.inBed(night) == "6 óra 35 percet töltöttél az ágyban.")
+        #expect(PAlvasText.times(night) == "00:35-kor feküdtél le és 07:10-kor keltél.")
+        #expect(PAlvasText.times(Night(date: "2026-11-10", totalMin: 420)) == nil)
         // nothing more to say when the two are the same, or the bed time is unknown
         #expect(PAlvasText.inBed(Night(date: "2026-11-10", bedtime: "23:00", wakeup: "06:00", totalMin: 420)) == nil)
         #expect(PAlvasText.inBed(Night(date: "2026-11-10", totalMin: 420)) == nil)
