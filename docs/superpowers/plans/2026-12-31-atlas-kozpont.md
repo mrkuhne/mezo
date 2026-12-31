@@ -405,7 +405,9 @@ loads `VitalsStore` on appear and on scene active, and presents the Health-conne
 **Content:** spec §5.4: header back · wordmark · „i”; lead = the dial „n / m”, the one-sentence verdict and what is
 off as whole sentences (learning: „Hét nap után látom, mi nálad a szokásos.” with n / 7; no Health: the headline and
 „Kapcsold össze”); „Szív és légzés”; „Erőnlét és hőmérséklet”; the „i” sheet: two or three plain sentences on what the
-Egészségfigyelő compares to. Hue and landscape as approved on the spike.
+Egészségfigyelő compares to. **Landscape:** `.pcLandscape(.aurora)` behind the lead, the one `.610` gave the Test
+page's lead (owner-approved 2026-12-31; `PCLandscapeTabs.swift`, `\.pcOnLandscape` makes the lead draw no pane): it
+moves here with the readings. Hue lavender, as on Test.
 
 - [ ] **Step 1: Failing tests**: `theDoorIsDrawnOnAPastDay` · `theDoorIsDrawnWithoutABrief` ·
   `offValuesAreSaidAsSentences` (a state with resting pulse high → the lead's text and VoiceOver label hold a whole
@@ -498,7 +500,8 @@ computed there from the morning brief and the reminder settings. Sign-out cancel
 - Modify: `ios/Boop/Porcelan/Naplo/PNaploPage.swift` (`PNaploPage` :10; section order ~:196-345): order per spec
   §5.6: lead (four moments) · journal and the day's lines · on a past day the evening close · „A napod átlaga” ·
   **Tested** · what he records · what the day brought. The „A heted” door goes (`onHeted` removed).
-  New parameters: `onWeight: () -> Void`, `onWeightLog: () -> Void`, `onTestadatok: () -> Void`
+  New parameters: `onWeight: () -> Void`, `onWeightLog: () -> Void`, `onTestadatok: () -> Void`.
+  Napló's lead keeps its `.610` landscape (`.pcLandscape(.valley)`, `PNaploHero` without a pane) untouched
 - Modify: `ios/Boop/Naplo/NaploPage.swift`: the root takes over what `TestTab` does for these cards
   (`Test/TestPage.swift:52-82`): `suly?.load()`, reload on `ritmus?.weightTick`, `testadatok?.load()`, the nudge
   flag (`TDNudge.key`, `TDNudge.shouldShow`), the `RutinWizardCover`; the calendar's marks (`entryMarks` :19-27)
