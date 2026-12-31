@@ -105,7 +105,7 @@ Contract first (`api/feature/dayclose/dayclose.yml`, `scripts/gen` regenerates D
 
 ## 8. Testing
 
-`DayCloseServiceIT` (upsert idempotency and race, window, dual-write, journal link, web fallback, line cache and invalidation, event), `DayCloseApiIT` (HTTP contract, validation, 503 without a model; `checkInLineIsCachedAndRejectsAnEmptySlot` is flaky, `mezo-r36n9.30`), `CheckInBoopIT` (the 20:00 merge), `BoopDayContextIT`. Run with `-Dmezo.test.use-testcontainers=true`, e.g. `./mvnw test -Dtest='DayClose*IT,CheckInBoopIT' -Dmezo.test.use-testcontainers=true`. iOS side: `RitmusClientTests`, `RitmusSyncTests`, `EsteFlowTests`.
+`DayCloseServiceIT` (upsert idempotency and race, window, dual-write, journal link, web fallback, line cache and invalidation, event), `DayCloseApiIT` (HTTP contract, validation, 503 without a model; `checkInLineIsCachedAndRejectsAnEmptySlot` is flaky, `mezo-r36n9.30`), `CheckInBoopIT` (the 20:00 merge), `ChatDayIT`, `ChatDayParityIT`. Run with `-Dmezo.test.use-testcontainers=true`, e.g. `./mvnw test -Dtest='DayClose*IT,CheckInBoopIT' -Dmezo.test.use-testcontainers=true`. iOS side: `RitmusClientTests`, `RitmusSyncTests`, `EsteFlowTests`.
 
 ## 9. Decisions, gotchas & deferred
 

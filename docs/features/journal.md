@@ -427,7 +427,7 @@ Migration [`202608201200_mezo-b3pp.4_create_decision_entry.sql`](../../backend/s
 - **`decision_entry`** — `id uuid pk (gen_random_uuid())`, `created_by uuid fk→app_user`, `is_deleted`,
   `created_at timestamptz`, `decided_on date not null` (defaults to today server-side when omitted),
   `decision_text text not null`, `context_snapshot jsonb not null` (`DecisionContextEnvelope`, a
-  server-rendered `ContextSnapshotAssembler.render` output frozen **at create time** — **never
+  server-rendered `ContextSnapshotAssembler.render` output (CHAT's profile, `OpenAreas.ALL`) frozen **at create time** — **never
   client-supplied, never returned over the wire in either direction**; a client-supplied value is
   silently ignored, pinned by `DecisionApiIT`), `review_due date not null` (defaults to
   `decided_on + mezo.companion.journal.decision-review-days`, 30), `reviewed_at timestamptz`
@@ -518,7 +518,7 @@ through `SystemRuntimeErrorException` + `SystemMessage`
 
 **`DecisionEntryResponse` never carries `contextSnapshot` — on neither `POST` nor `GET`, in either
 direction.** `context_snapshot` is rendered and stored **entirely server-side**
-(`ContextSnapshotAssembler.render`, called from `DecisionService.create`); the contract has no field
+(`ContextSnapshotAssembler.render` with CHAT's profile and `OpenAreas.ALL`, through `DecisionContextPort`, called from `DecisionService.create`); the contract has no field
 for it at all, so there is nothing for a client to send or read. **There is no delete AND no update
 endpoint for decisions this slice** — a decision, once made, stays in the record with its original
 text/day even if its review never happens; only journal notes have both. **The review endpoint is deliberately re-runnable, no
@@ -643,7 +643,7 @@ mock seed (`decisionMock.ts`) covers all three states — ripening, due, reviewe
   consumer-owned-port idiom [ADR 0012](../decisions/0012-consumer-owned-llm-ports.md) established:
   `feature/journal/service/DecisionContextPort` (one method, `render(userId, today)`) is owned here;
   `feature/companion/service/DecisionContextAssemblerAdapter` implements it by delegating straight to
-  `ContextSnapshotAssembler#render`, gated `COMPANION_SWITCH` alone. `DecisionService` consumes it
+  `ContextSnapshotAssembler#render` (`AiFeature.CHAT`, `OpenAreas.ALL`), gated `COMPANION_SWITCH` alone. `DecisionService` consumes it
   through `ObjectProvider<DecisionContextPort>` — companion off ⇒ no adapter bean ⇒ empty
   `snapshotText`, the exact honest-degraded behavior from before the fix (IDENT-3, pinned by
   `DecisionApiCompanionOffIT`), unchanged by the inversion. The cross-feature edge this creates

@@ -18,8 +18,10 @@ related: [companion, proactive, boop-ios, capacity, character, insights, _platfo
 
 > **2026-12-31 — the base is in (slice 2 of `mezo-r36n9.585`).** Every kind of logged fact and every longer-lived state
 > has one reader, one assembler turns them into a prompt text, the database notes which day changed, and every AI call
-> has a name with a freshness rule. **The AI features themselves still collect their own data**; they move over in
-> slices 3–7. What has not moved yet is a list two tests hold (`PromptCaptureIT`, the frozen ArchUnit rule): it can only
+> has a name with a freshness rule.
+>
+> **Slice 3:** the chat, Ma's words, the messages, the advice, predictions, challenges, experiments and the decision
+> snapshot read from it. The other AI features still collect their own data. What has not moved yet is a list two tests hold (`PromptCaptureIT`, the frozen ArchUnit rule): it can only
 > get shorter.
 
 ## 1. Summary
@@ -72,6 +74,9 @@ with `mezo.wearable.zone`. No HTTP API yet (`GET /api/lifelog/versions` comes wi
 
 ## 5. Integrations
 
+- **Who reads it:** the chat (`ChatDay`, `WeekContextRenderer`, `get_days`), the words of Ma (`BoopVerdictWriter`)
+  and, through `ContextSnapshotAssembler` ([`companion.md`](companion.md)), the messages, advice, weekly suggestion
+  (standing states only), predictions, challenges, experiments and the decision snapshot.
 - **Readers live in their domain:** [`fuel`](fuel.md) (meal, water, supplement, targets, protocol),
   [`goal-engine`](goal-engine.md) (goal, intake mark, weight and its trend), [`me`](me.md) (sleep, check-in, profile,
   medication, mentions), [`train`](train.md) (gym, sport, run, one-off event, skip, recovery, blocks),
@@ -122,7 +127,8 @@ model directly binds `CallLabels.direct()`.
   `WorkoutTimeOverrideRepository`, not from `SessionTimeService`).
 - **A prompt may still hold worked-out lines** (score, target against eaten, the usual value, Ütközés): comparisons, not
   facts. A fact goes through the context only, or it would stand there twice.
-- **Moved so far:** the chat (`ChatDay`, `get_days`) and the words of Ma (`BoopVerdictWriter`). The rest is counted by
+- **Moved so far:** the readers listed in §5. `PromptCaptureIT` checks CHAT, BRIEF, MESSAGE, PREDICTION, CHALLENGE and
+  EXPERIMENT; ADVICE is checked by `FeedContextAssemblerIT` and `AdviceAreasTest`. The rest is counted by
   `PromptCaptureIT.STILL_TO_MOVE`, which can only get shorter.
 - **Deferred to the later slices:** the shared rewrite gate, the findings shelf, the series built from `Measure`, the
   phone's day signal, and deleting the old collectors.

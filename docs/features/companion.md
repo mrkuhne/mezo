@@ -79,6 +79,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > - **Meso review:** `MesoReviewFacts` renders the report and context as labelled Hungarian lines (replacing the raw JSON and the legend); the answer is saved without markdown marks.
 > - **Smaller inputs:** the daily summary calls sleep the previous night's; `FlagTraceCopy.voiceText` words a clear verdict for the model with whole counts and the window; record reads order rows within a day, name exercises and say when a page ends mid-day; the council reads them compact (`mezo.companion.personal-records.compact-page-size` 40); `domain=nutrition` also lists `water_log`.
 
+> **2026-12-31 — The texts Atlas writes read the common source too (`mezo-r36n9.585`, [`lifelog.md`](lifelog.md)).** `ContextSnapshotAssembler` no longer queries the domains itself: it prints the worked-out lines (`WorkedOutState`) and then what `LifeContext` holds under the calling `AiFeature`'s profile. Messages, advice, predictions, challenges, experiments, the weekly suggestion and the decision snapshot read through it (§3 "The context snapshot"). A conversation opened on a week or a day also gets what was logged then (`WeekContextRenderer`). `LifeGoalSnapshotBlock` and every `mezo.companion.snapshot.*` setting except `digest-days` and `people-max-persons` are gone.
+
 > **2026-12-31 — The chat reads its day from the common source (`mezo-r36n9.585`, [`lifelog.md`](lifelog.md)).** `ChatDay` replaced `BoopDayContext` and `ContextSnapshotAssembler.renderBoopBackground`: the block at the same place of the prompt („Az app mai adatai eddig a percig, friss állapot.”) is the profile `AiFeature.CHAT` — seven days back in headlines, today in full with his own words, tomorrow's plans, and what is valid now — plus the comparisons only the chat works out (sleep against the night before, pulse and HRV against the 14-day usual, food against the target, the last value of what the week has none of). Water, supplements, runs, watch workouts, journal, needs and the rest are in it for the first time; his notes obey the conversation's opened areas (`OpenAreas`). The day is read **before** the turn's transaction (`ChatService.turnDay`), so the source sees committed rows only. New chat tool **`get_days`** (`DayTools`): any kinds of facts of any 31 days, in the same wording. The thirty-day habit counts left the every-turn block (`get_days` gives any days of them). Budget: `personal-chars` 28 000 → 36 000, wide 48 000 → 56 000, because the day block counts into it. Tests: `ChatDayIT`, `ChatDayParityIT`, `DaysToolIT`.
 
 > **2026-12-28 — The chat and the summaries know what he did, not only what was planned (`mezo-r36n9.581`).** `BoopDayContext` renders „Elvégzett edzés, sport és mozgás ma: …” (finished gym and runs too) next to the plan (or „nincs beírva”), and the recent days carry time, effort and kcal; `ContextSnapshotAssembler` names today's and the digest's sessions in Hungarian; `DailySummaryService` writes the same line (its change stamp keeps the older short form, so stored days are not rewritten), `TrainTools` names the sport in Hungarian with the same one effort figure (a run is „futás” there too); `DayReviewService` tells the day's movements to the model and has them in `inputsHash` **only when there are any**, so a session logged later rewrites that day's words and other days keep theirs. All of it through train's `LoggedMovements`.
@@ -405,17 +407,10 @@ The sections below describe its current behavior and the supporting components.
 
 **V0.3 (`mezo-fnnq.3`) shipped the context snapshot — the "pain-killer":**
 
-- **`ContextSnapshotAssembler`** (`service/ContextSnapshotAssembler.java`) — a read-only,
-  deterministic composition of the OTHER features' reads (profile + weight trend, active goal +
-  prescription current-week segment + day-planner, active meso + schedules + last-7d digest,
-  account level/coins/streak + top skills + weekly XP rollup, today's quest count + habit chains +
-  creed/foci/reflection + napzárás state, the active people circle (`[Emberek]`, **mezo-x6oa**,
-  chat variant only), a background snapshot of active life goals (`[Célok]`, **mezo-iizd.10**,
-  BOTH variants), FuelDay rollup + protocol + intakes, cycleDay/phase, last sleep + latest
-  check-in), rendered as ten Hungarian-labelled blocks (chat variant) under `AKTUÁLIS ÁLLAPOT
-  (pillanatkép — {dátum}):` and inserted into the `ChatService` system prompt **between the
-  static voice and the history transcript**.
-  Missing data renders as explicit `nincs adat`, never invented; no LLM anywhere in the path.
+- **`ContextSnapshotAssembler`** (`service/ContextSnapshotAssembler.java`) — the block
+  `AKTUÁLIS ÁLLAPOT (pillanatkép — {dátum}):` that says how the owner stands on a day. Since
+  `mezo-r36n9.585` it is a thin caller of the common source ([`lifelog.md`](lifelog.md)): worked-out
+  lines first, then the logged facts and what holds for longer (§3). No LLM anywhere in the path.
 
 **V0.4 (`mezo-fnnq.4`) shipped streaming + the real FE:**
 
@@ -460,21 +455,20 @@ The sections below describe its current behavior and the supporting components.
   `currentWeek`), plus **any recurring sport-schedule slot falling on that weekday**
   (`SportService.getSchedule`, slot convention `0=Hét..6=Vas`, mezo-ajp); `scope=meso` renders the
   full active mesocycle (`TrainService.listMesocycles`) — weeks/phases/day-templates. One day
-  renders as `gym (…): … ; sport: … ; futás: …`, the same three parts in the same order as the
-  snapshot's `Ma (terv):`/`Holnap (terv):`. **Both the sport and the gym part are shared code** — `ToolText.sportLine`
-  and `ToolText.gymLine` (mezo-4qu) — so the tool and the prompt snapshot cannot disagree about a day.
-  **Kihagyás S2 (`mezo-q4xt2.2`) — the kímélő tone line.** `ContextSnapshotAssembler.trainBlock` appends, from `RecoveryPeriodService`, `; Kímélő mód aktív: <kategória>, <n>. nap, becslés: <…>. Ne sürgesd az edzést, ne említs elmaradást; gyógyulás, pihenés, folyadék.` while a period is open (categories `Beteg/Gyomorrontás/Sérülés/Úton`, estimates `csak ma/2–3 nap/kb. egy hét/…`), and `; Visszatérés kímélő mód után: k/N könnyített edzés.` during the comeback ramp (mirroring `RecoveryReturnPolicy.decide` + `comebackSessionsDone`; the line disappears when the ramp is done or waived). It lives in the volatile snapshot, never the cached system prompt. Train stays the owner of the lifecycle — the companion only reads it ([`train.md`](train.md) §2 „Kihagyás S2”).
-  Since Kihagyás S1 (`mezo-q4xt2.1`) both call sites read `findPlannedTemplateForDateUnlessSkipped`, so a gym day the owner skipped renders as `pihenőnap` here too (and a skipped prescribed run is left out of the day line via `PlannedSkipService.isRunSkipped`) — see [`train.md`](train.md) "Kihagyás (S1)". The gym helper owns the rest-day criterion outright: a present-but-empty template (zero exercises)
-  is a rest day, rendering `pihenőnap (gym)` on both sides, and a populated one renders
-  `gym (<day label>): <exercises>`. Sharing it is what the drift cost: the criterion used to be
-  duplicated in `TrainTools.dayContentLine` and `ContextSnapshotAssembler.dayLine`, the snapshot's
-  copy was missing it, and — since the meso wizard stores all 7 weekdays as template rows, weekend
-  rest days included (`type=Rest`, zero exercises) — it claimed a gym day every weekend (the
-  weekend-training hallucination, mezo-650a); the tool's copy then still said `gym: pihenőnap` for
-  the same day (mezo-4qu). `CompanionToolsRenderIT` pins both renderers on the same day, empty and
-  populated, so a third divergence cannot land silently. `nincs adat` only when there is neither an active mesocycle, nor an active running
-  block, **nor a sport slot** at all — a volleyball evening is a plan in its own right; a real rest
-  day within an active plan renders `pihenőnap`.
+  renders as `gym (…): … ; sport: … ; futás: …`, through `ToolText.gymLine` and
+  `ToolText.sportLine` (mezo-4qu). `gymLine` owns the rest-day rule: a present-but-empty template
+  (zero exercises) renders `pihenőnap (gym)`; the meso wizard stores all 7 weekdays as template rows,
+  and counting those once claimed a gym day every weekend (mezo-650a). Since Kihagyás S1
+  (`mezo-q4xt2.1`) the tool reads `findPlannedTemplateForDateUnlessSkipped`, so a skipped gym day
+  renders `pihenőnap` and a skipped prescribed run is left out via `PlannedSkipService.isRunSkipped`
+  — see [`train.md`](train.md) "Kihagyás (S1)". `nincs adat` only when there is neither an active
+  mesocycle, nor an active running block, **nor a sport slot**; a real rest day within an active plan
+  renders `pihenőnap`.
+  **The kímélő mód in a prompt** comes from `train/service/RecoveryStandingReader` (a standing state
+  of the common source): while a period is open the reason, the day number, the estimate and „ne
+  sürgesd az edzést, elmaradást ne említs"; during the comeback the count of lighter workouts done. It
+  lives in the volatile part of the prompt, never in the cached system prompt. Train owns the
+  lifecycle; the companion only reads it ([`train.md`](train.md) §2 „Kihagyás S2").
 - **10th tool — `get_exercise_records` (PR/e1RM, mezo-xixu)**, also on `TrainTools`: the "would I
   break a PR" basis, over the read-only `ExerciseRecordService.list` compute-on-read aggregation
   (Epley e1RM = weight×(30+reps)/30). No/blank `exercise` → a top-5 summary ranked by best e1RM;
@@ -521,9 +515,8 @@ The sections below describe its current behavior and the supporting components.
   `ProgressionProfileResponse.athleteLevel == null` (the service's own "no skill_progress rows
   yet" ghost signal).
 - **14th tool — `get_daily_practice` (daily discipline, mezo-xixu)**, new `PracticeTools` bean: a
-  date-parameterized sibling of `ContextSnapshotAssembler#practiceBlock` (which is hardwired to
-  "today") — composes today's-or-a-given-date's quest count (`TodayQuestSource.todayStats`, the
-  same read-only port), habit chain-strength (`HabitService.summary` — note: has no `date` param,
+  composes, for today or a given date,
+  habit chain-strength (`HabitService.summary` — note: has no `date` param,
   so this line is always "as of today" regardless of the requested date), the daily intention
   (`IntentionService.getDay`: creed/foci/reflection), napzárás close state (`RitualService.getDay`),
   and logged activities. Every collaborator is `ObjectProvider`-gated (HABIT/INTENTION/RITUAL/
@@ -1366,7 +1359,7 @@ null/stale even though the nightly detection job keeps running on schedule.
 | Layer | State | Notes |
 |---|---|---|
 | Backend (tables + contract + services + sync endpoint) | ✅ V0.2 | Behind `mezo.feature.companion.enabled`; switch off ⇒ the whole HTTP surface 404s. |
-| Context snapshot | ✅ V0.3 | `ContextSnapshotAssembler` in every chat turn's system prompt; LLM-free, `nincs adat` absences, `mezo.companion.snapshot.*` windows. |
+| Context snapshot | ✅ V0.3 | `ContextSnapshotAssembler` over the common source (`mezo-r36n9.585`, §3); LLM-free. |
 | LLM adapter | ✅ V0.1 (ADR 0008) | Real `GeminiCompanionLlm` (`gemini-2.5-flash`) / deterministic `FakeCompanionLlm` (`companion-fake` profile, + forced-failure sentinels since V0.4, + `[fake-tool:…]` scripted tool execution since V0.5, + `[fake-briefing:…]` scripted briefing dispatched on `BRIEFING_MARKER_MIRROR` — a literal mirror of `BriefingGenerator.BRIEFING_MARKER`, not an import, to avoid a companion→proactive package cycle — since proactive B1.1; + `[fake-weekly:…]` scripted weekly-suggestion prose dispatched on `WEEKLY_MARKER_MIRROR` (same literal-mirror rule) since proactive W1; + `[fake-memoir:{…}]` scripted memoir JSON dispatched on `MEMOIR_MARKER_MIRROR` (`"HETI-MEMOIR-FELADAT"`, same literal-mirror rule) since proactive W2 (GREEDY since prompt v2 `mezo-uajy` — the `anchors:[{index,note}]` payload nests objects); + `[fake-heartbeat:…]` scripted heartbeat prose dispatched on `HEARTBEAT_MARKER_MIRROR` (`"NAPKOZBENI-JEGYZET-FELADAT"`, same literal-mirror rule) since proactive H1; + `[fake-prediction:{…}]` scripted predictions JSON (GREEDY regex — the payload nests objects) dispatched on `PREDICTION_MARKER_MIRROR` (`"HETI-PREDIKCIO-FELADAT"`) since proactive P1; + `[fake-experiment:{…}]` scripted experiment-proposal JSON (GREEDY) dispatched on `EXPERIMENT_MARKER_MIRROR` (`"N1-KISERLET-FELADAT"`, same literal-mirror rule) since proactive P2; + `[fake-activity:{…}]` scripted activity-classification JSON (GREEDY) dispatched on `ACTIVITY_MARKER_MIRROR` (`"TEVEKENYSEG-BESOROLAS-FELADAT"`, same literal-mirror rule) since gamified growth E2 `mezo-jzca` — the cheap-tier `ActivityClassifier` is a new `CompanionLlm` consumer outside `feature/companion`, see [`growth.md`](growth.md); + `[fake-quest-flavor:[…]]` scripted quest title/why rewrite (GREEDY — a JSON array; default `[]` = no rewrite → catalog copy) dispatched on `QUEST_FLAVOR_MARKER_MIRROR` (`"KULDETES-IZESITES-FELADAT"`, same literal-mirror rule) since gamified growth E3 `mezo-6ng8` — the cheap-tier `QuestFlavor` is a second such outside-`feature/companion` consumer, see [`growth.md`](growth.md); + the esti kiadás voice dispatched on `EDITION_MARKER_MIRROR` (`"CSAPATFAL-ESTI-KIADAS"`, same literal-mirror rule — `feature/character`'s `EditionVoiceWriter`) since csapatfal H3 `mezo-a9bo7.14`: unscripted it reads the prompt's own `[poszt N]` blocks back and answers one `FakeCompanionLlm.editionBody(recordText)` per post — a shape that PASSES the fact guard, so an IT gets `voiced=true` without a model — while `[fake-edition-malformed]` and `[fake-edition-json:<base64>]` (both planted in a candidate's record text) script the two failure shapes; since csapatfal H4 `mezo-a9bo7.15` a post block with a `vendégek: A; B` line also gets one `EDITION_GUEST_BODY` guest line per listed guest (display name → key through a literal `EDITION_GUEST_KEYS` mirror of `TeamCharacter`, same no-import rule), see [`character.md`](character.md)). |
 | Streaming (SSE) | ✅ V0.4 | `POST .../message/stream` — `delta`/`done`/`error` events, two-transaction turn, hand-written controller (§9 Decision 11). |
 | Tool calling + audit | ✅ V0.5, expanded mezo-xixu → mezo-iizd.10 | 8 read tools at V0.5, **18 read hub-tools now** across 10 toolsets (scope-consolidated) over existing services; `RecordingToolCallback` audit + per-turn cap (raised 6→15, mezo-xixu); `tool_calls`/`refs` envelopes persisted; `mezo.companion.tools.*` tunables. |
@@ -1534,7 +1527,7 @@ cycle (companion already imports journal for the two listeners above), which
 a build failure, not something to freeze — caught during the branch review that shipped W1.4. Fixed
 with the ADR 0012 consumer-owned-port idiom: `feature/journal/service/DecisionContextPort` (owned by
 journal) is implemented by `feature/companion/service/DecisionContextAssemblerAdapter`
-(`@ConditionalOnProperty(COMPANION_SWITCH)`, a one-line delegation to `ContextSnapshotAssembler#render`),
+(`@ConditionalOnProperty(COMPANION_SWITCH)`, a one-line delegation to `ContextSnapshotAssembler#render` with CHAT's profile and `OpenAreas.ALL`),
 consumed by `DecisionService` via `ObjectProvider<DecisionContextPort>`. The cross-feature edge this
 creates is `companion → journal` — the SAME direction the rest of the seam already runs — so the
 architecture stays acyclic with no frozen exception.
@@ -2162,7 +2155,7 @@ window).
   facts/graph still run, so a query that shares a keyword with a seeded item can still surface it.
   `MemoryContextBlockIT` asserts the run row and the dense retriever's recorded error for this case;
   `CompanionMessageGeneratorMemoryIT` does the same per proactive-feed kind, with the marker planted
-  where each surface's own query actually reads it (morning: the `[Cél]` goal title; sleep/weight:
+  where each surface's own query actually reads it (morning: the goal's title, in the „testsúlycél" line; sleep/weight:
   the log's free-text note above; window: the daily-summary narrative).
 
 **Memória mindenhol S8 (`mezo-eq85.8`) — the weekly retrospective surfaces join the seam.** Same
@@ -2985,173 +2978,76 @@ absences and config-clamped windows (`max-window-days`, `max-trend-weeks`) — t
 construction. Window args are model-optional (`@ToolParam(required = false)`) with in-code
 defaults (7 days / 4 weeks).
 
-**The context snapshot (V0.3).** `ContextSnapshotAssembler.render(userId, today)`
-(`service/ContextSnapshotAssembler.java`) returns the `AKTUÁLIS ÁLLAPOT` block with nine lines
-common to BOTH variants in render() order (`[Emberek]` — see below — rides on top of these, chat
-only) — `[Profil]` (biometric profile + the latest actual weigh-in beside the
-`WeightTrendService` EWMA trend — `WeightLogRepository.findFirstByCreatedByAndDeletedFalseOrderByDateDescCreatedAtDesc`
-renders `mérés: {weight} kg ({date})`, or `mérés: nincs adat` with no weigh-in row; an empty
-EWMA series renders `súlytrend: nincs adat`, and rates are omitted while `dataSufficiency = NONE`
-— a zero trend would be a fabricated number), `[Cél]` (active goal, derived current week
-`DAYS(startDate→today)/7+1`, the prescription segment whose `fromWeek..toWeek` contains it, the
-goal's `mealsPerDay`, and the day's `ébredés`/`lefekvés` anchor resolved via `SleepAnchorPort`
-from the sleep goal — never the retired goal wake/bed columns; the resolver always returns an
-anchor, so both lines always render, falling back to the config ghost when no sleep goal exists),
-`[Célok]` (**mezo-iizd.10** — the life-goal background snapshot; see "Célok a chat pillanatképben"
-below for the full write-up — deliberately in BOTH `render` and `renderWithoutBiometrics`, unlike
-`[Emberek]`), `[Edzés]` (active meso with the week
-DERIVED from `startDate` — the stored `currentWeek` can lag; **`Ma:`/`Holnap:` dated resolution
-(mezo-xixu, the flagship fix)** — both render through ONE `dayLine` method (mezo-ajp): that day's
-gym day + exercises via `WorkoutService.findPlannedTemplateForDate` (deliberately never
-`WorkoutService.getToday`, which is write-transactional) or an honest `pihenőnap (gym)` — since
-mezo-650a a present-but-EMPTY template (the meso wizard's explicit `Rest` rows, zero exercises)
-also renders `pihenőnap (gym)`, and since mezo-4qu that criterion is not merely "the same as"
-`TrainTools#dayContentLine` but literally the same code (`ToolText.gymLine`) — PLUS any
-recurring sport-schedule slot on that weekday, PLUS the active running block's prescribed session
-for that weekday (best-effort — absent block/week renders nothing, never fabricated). They used to
-be two near-identical renderers that had drifted: `Ma:` resolved gym only, so today's sport and run
-were invisible and the model had to re-derive them from the trailing weekly `sport-rend` pattern —
-the very hallucination path this dated resolution exists to remove. The recurring
-`gym-rend`/`sport-rend` strings + last-N-days gym/sport/run digest stay as TRAILING
-background context, no longer the only forward signal. **`Ma (terv):` is labelled a PLAN and is
-followed by `Ma eddig naplózva: gym: …; sport: N alkalom; futás: N alkalom` (mezo-xrhd)** — the
-plan line alone had no completion state at all, so the companion-feed midday note read the planned
-exercise list back as history ("a reggeli edzéseden már túl vagy") on a day with nothing logged.
-Gym uses the same completed-instance signal as the habit metric `training_done_today`
-(`WorkoutSessionRepository.findDoneInstanceDates(userId, today, today)`); sport/run count today's
-own logs. The `WINDOW_PROMPT` carries the matching rule: the `Ma (terv)` line may never be narrated
-as fact unless `Ma eddig naplózva` or a tool answer confirms it), `[Növekedés]` (`GamificationService.getProfile` account level/XP/coins/
-streak, `ProgressionService.getProfile`'s top-3 skills by level with real XP — 0-XP taxonomy
-ghosts filtered out, else `nincs adat` — and `GrowthWeekService.growthWeek`'s weekly LIFE-XP +
-quest-closed rollup, an honest zero), `[Napi gyakorlat]` (today's quest completion count via the
-`TodayQuestSource` port — a companion-owned interface implemented by `quest/service/
-TodayQuestAdapter`, kept one-directional because `quest` already depends on `companion`
-(`QuestFlavor`'s `CompanionLlm` use) so a direct import would cycle; deliberately bypasses
-`QuestService.getDay`, which is write-transactional (lazy-generates + awards XP) and would violate
-the assembler's read-only contract on every chat turn; `HabitService.summary`'s perfect-chain-day
-counts; `IntentionService
-.getDay`'s creed/today's foci/evening reflection (the reflection value HU-mapped —
-`yes/partial/no` → `igen/részben/nem` — never the raw English enum leaking into the prompt), each
-`nincs adat` on absence; and whether today's napzárás is closed via `RitualService.getDay`).
-`GamificationService`/`HabitService`/`IntentionService`/`RitualService` each carry their OWN
-feature switch independent of `COMPANION_SWITCH`, so the assembler reaches all four through
-`ObjectProvider<T>.getIfAvailable()` (the `TodayQuestSource` precedent) — switch off ⇒ that
-block's affected part renders `nincs adat` instead of failing Spring context startup. `[Mai üzemanyag]`
-(`FuelDayService.getDay` consumed/targets incl. water +
-active protocol + today's intake count), `[Gyógyszer]` (`MedicationCycleService.derive` cycleDay +
-phase; no active medication — since `mezo-lwmq` the standing state — renders `nincs adat`; an
-active med with no dose would render `nincs rögzített dózis` — honest zero either way), and
-`[Regeneráció]` (latest sleep + latest check-in, note truncated to
-`snapshot.checkin-note-max-chars`; **a check-in older than `today` renders `check-in: MA MÉG NINCS
-(utolsó: {date} {slot} — energia x/10, stressz y/10)`, mezo-xrhd** — it used to render the latest
-row ever, dated but with no today-status, so "no check-in today" was something the model had to
-derive from the date and silently didn't; no check-in row at all still renders `nincs adat` — and
-since the 2026-09-08 morning-feed slice a check-in row carrying NEITHER reading renders `nincs adat`
-too, and a single unanswered slider is omitted rather than printed: `check_in.energy`/`.stress` are
-both nullable, and the literal `energia null/10` used to reach the prompt). Every lookup uses
-`Optional`/status-filtered repo finders — the assembler NEVER throws for missing data.
+**The context snapshot (V0.3, on the common source since `mezo-r36n9.585`).**
+`ContextSnapshotAssembler` (`service/ContextSnapshotAssembler.java`) returns the `AKTUÁLIS ÁLLAPOT`
+block in this order:
 
-**Three render seams every prompt-facing figure now goes through — and picking the wrong one IS the
-defect (the 2026-09-08 morning-feed slice, `ToolText`).** The nine blocks above are read by the chat
-turn AND by the companion feed's generators in the same conversation, so a figure that renders two
-ways in two places is a figure the model contradicts itself about:
+1. **Worked-out lines** (`service/WorkedOutState`), only what is computed from the facts and only for
+   the kinds the profile shows: `[Edzés]` (done today, done in the rolling `digest-days` window,
+   today's run against the earlier ones, the calendar week's gym count against the plan, what the week
+   still holds), `[Napi gyakorlat]` (perfect habit-chain days in 30 days), `[Emberek]` (below),
+   `[Mai üzemanyag]` (eaten against target, the protein gap, „ma még nincs étel beírva", skipped
+   meals; a guidance line on a sick day) and `[Regeneráció] check-in: MA MÉG NINCS`.
+2. **Last known values** (`LastValues`): sleep, weight, meal and check-in, for a kind the shown days
+   have none of, up to 14 days back.
+3. **The common source** (`LifeContext.assemble`): „Ami most érvényes:" (profile, weight goal and
+   trend, targets, season, training and running block, supplement protocol, medication, sleep goal,
+   life goals, creed, kímélő mód, capacity) and then the logged facts day by day, under dated headings.
 
-- **`ToolText.rating(value)` + `ToolText.RATING_MAX` (=10) — every hand-entered 1..10 self-rating,
-  one declared ceiling** (bd `mezo-b6zt` and its siblings). Sleep quality
-  (`api/feature/sleep/sleep.yml`), check-in energy/stress/body/mental
-  (`api/feature/checkin/checkin.yml`) and sport intensity (the DB's own
-  `ck_sport_session_intensity`) are each 1..10 at their own source of truth, and each was ALSO
-  rendered against a hardcoded `"/5"` in at least one renderer — so an 8 reached the prompt as the
-  impossible `8/5` and the model judged the night against half the real ceiling, then echoed
-  „a minőségét 8/5-re értékelted" back to the user. Worst shape: the day narrative said
-  `energia 8/5` while THIS block rendered the very same two columns as `energia 8/10`, so two
-  prompts feeding one model directly contradicted each other. `rating` is null-safe and returns
-  `null` for an unrated field, which is what keeps every caller's "omit entirely" branch honest.
-- **`ToolText.huWeight`/`huRate`/`huHours` vs `ToolText.num` — a deliberate split by AUDIENCE, not a
-  duplicate** (bd `mezo-a64t`). The three `hu*` helpers are for figures the model QUOTES BACK to the
-  user: Hungarian decimal comma, fixed precision (they all delegate to `huNum(value, decimals)`,
-  which anything outside these three quantities may still call directly). `num` stays
-  locale-INDEPENDENT and unrounded, for payloads the model only PARSES. Using `num` for
-  user-destined figures put „83.694 kg" and „heti -0.244 kg" into Hungarian prose one card above a
-  „4,5 óra" — a decimal point inside Hungarian, at gram precision nobody asked for. **Precision
-  belongs to the QUANTITY, and it is bound BY NAME:** `huWeight` = a body weight or any delta of two
-  (1 decimal), `huRate` = a per-week rate, kg/week or %/week (2 — 0,24 is not 0,2), `huHours` = a
-  duration in hours (1). The three started life as a private `WEIGHT_DECIMALS = 1` in FIVE classes —
-  the exact shape of the bug the slice was fixing — and were folded into named helpers immediately
-  after, which also removes a failure the constant form allowed: `huNum(weight, RATE_DECIMALS)`
-  compiled fine. Now `[Profil]`'s `mérés`/`súlytrend`, `[Cél]`'s start → target, `GoalTools`' goal
-  line, `BiometricsTools`' trend/log/recovery reads, the feed's weight-reaction line and the day
-  narrative cannot render one number two ways.
-- **`ToolText.huTrajectory(trajectory)` — the goal's `cut|bulk|maintain` in Hungarian** (bd
-  `mezo-padz`). `GoalEntity.trajectory` stores the raw DB-CHECK value and `[Cél]` used to emit it
-  verbatim — the ONE non-Hungarian label in otherwise fully Hungarian blocks — so the model invented
-  its own phrasing for it. `maintain` deliberately spells out RECOMP **on the repo owner's own
-  definition** (hold body weight while strength and muscle go UP, no fat gain): rendered as a bare
-  „súlytartás" it reads as „do nothing", the opposite of the prescription. An unrecognised value
-  falls through verbatim rather than throwing — a widened DB CHECK must degrade to an untranslated
-  label, never take a whole snapshot down. Shared with `GoalTools` because both render the same goal
-  line; deliberately NOT the wording of `goal.service.GoalSuggestionTriggerService#huTrajectory`,
-  whose bare „tartás" for `maintain` is precisely the reading these blocks must not produce.
+What a text sees is decided by its `AiFeature` profile (window, detail, exclusions) and nowhere in the
+assembler. A kind the owner can log later reaches every caller by itself. A missing log is simply not
+there; the worked-out lines say what is missing where it matters. The text is the day's, so it goes
+into the volatile part of a prompt.
 
-**Two more block-level statements the same slice added, both about what the model kept inventing:**
-`[Mai üzemanyag]`'s protocol line now says the protocol **has no name** (`v3 aktív (nincs neve — csak
-a verziószám azonosítja)`) — the contract (`api/feature/fuel/fuel.yml`, `ProtocolResponse`) carries
-`id`/`version`/`builtAt`/`status`/`items` and nothing name-like, so a version number was the entire
-label and the model filled the gap by borrowing the GOAL's title („a Lean Gain protokollod");
-stating the absence closes the gap, where inventing a name would only move the fiction. And
-`[Edzés]`'s trailing digest now carries its own inclusive bounds and says what it is not
-(`elmúlt 7 nap (gördülő ablak, 2026-09-02 – 2026-09-08, nem a naptári hét)`, bd `mezo-f1x1`) — the
-window is TRAILING (`from = today - digestDays + 1`), and an unlabelled „elmúlt 7 nap" was
-re-attributed by the model to the calendar week: on a TUESDAY a card said „a héten eddig egy gym
-edzést zártál", while by Tuesday morning the calendar week holds Monday alone and the counts were
-mostly LAST week's. It stays a ROLLING window on purpose — other surfaces read the same trailing
-digest, and a week-anchored variant is a separate change.
+| Call | For |
+|---|---|
+| `render(AiFeature, user, day)` | a text Atlas starts: of his own words only what may come up unasked, without a mark where something is closed |
+| `render(ContextProfile, user, day)` | the same with a narrowed profile (the advice card, `AdviceAreas`) |
+| `render(AiFeature, user, day, OpenAreas)` | an answer to him: the areas this conversation opened, closed parts marked (chat tool `today`, decision snapshot) |
+| `renderWithoutBiometrics(user, day)` | the morning message: no sleep, weight or weight trend |
+| `workedOut(user, day, areas)` | only part 1, under the CHAT profile, for the chat's non-conversation turn (`ChatService.turnContext`) |
+| `standing(user, day)` | only what holds for longer, without capacity and life goals (the weekly suggestion) |
 
-**`ToolText.NO_DATA` is `public` since bd `mezo-4jux`, and that is a cross-feature contract now.**
-The proactive feed generators read it to tell that a block rendered as absent, so they stop offering
-the model a reference candidate for a source that produced nothing (a „Gyógyszer" provenance chip
-appeared on a card whose own body said no medication was recorded). Their probes match this
-assembler's own block-marker literals from another package — see [`proactive.md` §3](proactive.md)
-for the filter and bd `mezo-qp1x` for the coupling: renaming a marker here silently costs that
-source all its chips, because the filter is fail-closed. `ContextSnapshotAssembler` still keeps a
-private `NO_DATA` duplicating the now-public one; delegating removes the last place that literal can
-drift (same issue).
+**Messages Atlas starts, predictions, challenges and experiments never carry the people he mentioned**
+(`AiFeature.begun` excludes `FactType.MENTION`, so `[Emberek]` stays out too), and his own words go
+through `SensitivityGate.shown`.
 
-**The workout closing note in the snapshot (`mezo-d20.13`).** The `[Edzés]` block's `elmúlt N nap`
-digest listed only *dates*; it now reads the instances themselves
-(`WorkoutSessionRepository.findDoneInstancesBetween`, replacing `findDoneInstanceDates`) and
-appends each session's closing note as ` — "…"`, truncated to
-`snapshot.workout-note-max-chars`. The same suffix rides `Ma eddig naplózva: gym: elvégezve`, so
-today's note is present from the moment it is written — not the next morning, which is why the
-cheaper route through `DailySummaryService.addTrain` was rejected (those rows are written
-nightly, and they would also hand the memoir a *generated narrative* instead of the sentence
-itself). It reads `closingNote`, **not** `note` — the same table holds template rows whose `note`
-is the mesocycle plan's day note, and rendering that here would pass plan text off as something
-that happened. A blank or absent note renders **nothing at all** (ADR 0010: the snapshot never
-remarks on what the user chose not to write). `TrainTools.renderGymLog` carries the note
-**unabridged** — the just-in-time layer a "hogy ment kedden?" question lands on, per the
-smallest-high-signal-slot-plus-retrieval pattern.
+**The chat's day** is not this block: `ChatDay` reads the common source under `AiFeature.CHAT` and adds
+its own comparisons (§ top entry, [`lifelog.md`](lifelog.md)).
 
-Composition is strictly one-way (companion → other
-features; ArchUnit's cycle rule guards the reverse).
+**Render seams for prompt-facing figures (`ToolText`).** A figure that renders two ways in two places
+is a figure the model contradicts itself about:
 
-**The biometrics-free variant (companion-feed, `mezo-gst9`).** `renderWithoutBiometrics(userId,
-today)` is a second entry point alongside `render`, used ONLY by
-`feature/proactive/service/CompanionMessageGenerator.generateMorning`. It composes the SAME nine
-blocks in the SAME order (including `[Célok]`, **mezo-iizd.10** — user decision: the morning
-message MAY reference life goals supportively, unlike the `[Emberek]` chat-only precedent it
-otherwise mirrors), but `profileBlock`/`recoveryBlock` each take a `withWeight`/`withSleep`
-boolean: `render` passes `true` (the full `[Profil]` mérés+trend line, the full `[Regeneráció]`
-sleep line); `renderWithoutBiometrics` passes `false`, so `[Profil]` stops after the height/age/sex
-clause (no `mérés:`/`súlytrend:` at all) and `[Regeneráció]` renders only the latest check-in (no
-sleep line). This exists because the companion-feed `morning` message is generated BEFORE the
-day's sleep/weight can be logged — the design decision (spec §3) is that the morning message must
-never discuss sleep or weight at all, and a prompt instruction alone can't guarantee that (the
-model still sees and could still leak numbers that are merely "please don't mention" in a payload
-it can read). Stripping the two blocks **at the source** removes the leak vector structurally
-instead of relying on prompt discipline. Every OTHER companion-feed kind (`sleep`/`weight`/
-`midday`/`evening`) calls the ordinary `render` — only `morning` is biometrics-free. See
-[proactive.md §1/§3](proactive.md) for the generator side.
+- **`ToolText.rating(value)` + `ToolText.RATING_MAX` (=10)** — every hand-entered 1..10 self-rating,
+  one declared ceiling (bd `mezo-b6zt`): a hardcoded `"/5"` once put the impossible `8/5` into a
+  prompt. `rating` returns `null` for an unrated field, so the caller omits it.
+- **`ToolText.huWeight`/`huRate`/`huHours` vs `ToolText.num`** — a split by audience (bd
+  `mezo-a64t`). The `hu*` helpers are for figures the model quotes back to the owner (Hungarian
+  decimal comma, precision bound to the quantity: weight 1 decimal, per-week rate 2, hours 1);
+  `num` stays locale-independent and unrounded, for payloads the model only parses.
+- **`ToolText.huTrajectory`** — the goal's `cut|bulk|maintain` in Hungarian; `maintain` is spelled
+  out as recomp on the owner's own definition (hold body weight while strength and muscle go up), and
+  an unknown value falls through verbatim.
+
+The `[Edzés]` window is rolling on purpose and says so, with its first and last day („nem a naptári
+hét", bd `mezo-f1x1`); unlabelled, the model read it as the calendar week.
+
+`ToolText.NO_DATA` is `public`: the proactive feed uses it to tell that a line rendered as absent and
+then offers no reference candidate for it (bd `mezo-4jux`, [`proactive.md` §3](proactive.md)). Its
+probes match line beginnings printed by this block from another package, so renaming one there costs
+that source its chips silently (bd `mezo-qp1x`).
+
+**The workout closing note** reaches prompts as the note of the gym fact (`GymFactReader`), in his own
+words; it is never summarised. A blank note renders nothing (ADR 0010).
+
+Composition is strictly one-way (companion → other features; ArchUnit's cycle rule guards the
+reverse).
+
+**The morning variant (`mezo-gst9`).** `renderWithoutBiometrics` is used only by
+`CompanionMessageGenerator.generateMorning`. It excludes sleep, weight and the weight trend from the
+profile, because the message is written before the day's night and weigh-in can be logged, and a
+prompt prohibition cannot stop a model leaking numbers it can read. Every other feed kind uses
+`render(AiFeature.MESSAGE, …)`. See [proactive.md §1/§3](proactive.md).
 
 **The knowledge-fact injection (V1.1, facts-always since 2026-09-27, mezo-d6ivw.8).**
 `KnowledgeFactService.renderPromptBlock(userId)` (`service/KnowledgeFactService.java`) loads
@@ -4483,8 +4379,10 @@ NARRATIVE itself (that's proactive-owned, [proactive.md §1 "WR"](proactive.md))
   anchored day with its own expanded line. A client-supplied `contextDate` that isn't itself a
   Monday is normalized to `previousOrSame(MONDAY)` for BOTH `kind`s — `kind=week` anchors this way
   too, not just `kind=day`, so a mid-week `contextDate` can never silently shift the rendered
-  window off the ISO week it actually falls in. **Prompt position:** right after the `[Profil]`/`[Cél]`/…
-  context snapshot (V0.3) and before the confirmed-facts block — `assembleSystemPrompt` now takes two
+  window off the ISO week it actually falls in. **Content:** the week's numbers, then what was logged then from
+  `LifeContext` („Mi történt akkor:"), without the days the conversation's own day block already tells;
+  the chosen day in full detail. **Prompt position:** in the turn's day block, before `ChatDay`'s text
+  (`ChatService.dayBlock`, read before the turn's transaction) — `assembleSystemPrompt` now takes two
   extra parameters, `contextKind`/`contextDate` (both `null` for a plain conversation, in which case
   the block renders `""` and every other turn is byte-identical to before this slice). **Failure
   honesty (IDENT-3):** `render()` never throws — any failure
@@ -6224,7 +6122,7 @@ lives in [me.md §5.4](me.md); this section is the companion-side mechanics.
 Spec: [`2026-09-02-emberek-chat-snapshot-design.md`](../superpowers/specs/2026-09-02-emberek-chat-snapshot-design.md).
 Until this slice the companion chat knew nothing of the user's people — names only leaked in
 opportunistically through the `[Összefüggések]` graph block, for graph-promoted persons, with no
-weekly direction. Now every CHAT turn's snapshot carries an **`[Emberek]`** block:
+weekly direction. The **`[Emberek]`** block is one of the worked-out lines of `WorkedOutState`:
 
 - **`PeopleService.chatContext(userId, today)`** (`feature/people/service`, read-only) — flat
   `PersonChatContext(name, relationshipHu, mentionsThisWeek, lastMentionAt, direction,
@@ -6247,64 +6145,39 @@ weekly direction. Now every CHAT turn's snapshot carries an **`[Emberek]`** bloc
   rollback-only regardless of this catch, so the turn still dies at commit — the same hazard
   the retired `MemoryEmbeddingAnnQuery` was built to work around. `people-max-persons = 0` omits the block
   entirely. Raw quotes, `knownFacts`, `notes` never ride.
-- **Chat variant only:** `ContextSnapshotAssembler.render` inserts it after `[Napi gyakorlat]`;
-  `renderWithoutBiometrics` (the morning message) deliberately does not — that would be the
-  companion bringing people up unprompted.
+- **Where it appears:** only where the profile shows mentions and some area is opened: the chat's
+  non-conversation turn, the chat tool's `today` scope and the decision snapshot. A conversation turn
+  gets the people the message names instead (`PeopleRecall`). No text Atlas starts carries it
+  (`AiFeature.begun`), so the companion never brings a person up first.
 - **Grounding rule** in `ChatService.SYSTEM_PROMPT` (`[Mit szabad állítani]`): the model may
   recognise a mentioned name and refer to the relationship and this week's direction, must not
   invent anything else about a third party, and must not raise people on its own.
 - No new port, no new slice edge: `companion → people` already existed (`ChatMentionListener`).
-- Tests: `PeopleChatContextIT`, `PeopleSnapshotBlockTest`, `ContextSnapshotAssemblerIT`
-  (+2: block present in `render`, absent in `renderWithoutBiometrics`), `CompanionPropertiesIT`.
+- Tests: `PeopleChatContextIT`, `PeopleSnapshotBlockTest`, `ContextSnapshotAssemblerIT`,
+  `ContextSnapshotAssemblerPeopleOffIT`, `CompanionPropertiesIT`.
 
 ### Célok a chat pillanatképben (✅ `mezo-iizd.10`)
 
 Spec: [`2026-09-05-lifegoal-companion-block-design.md`](../superpowers/specs/2026-09-05-lifegoal-companion-block-design.md).
-Until this slice the companion knew nothing of Daniel's `feature/lifegoal` life goals — the Nap
-"Célok · ma" tile and the Célok hub were entirely outside the chat's view. Now BOTH the chat turn
-AND the morning message carry a **`[Célok]`** block:
+The owner's life goals reach the prompts as the standing state „életcélok" of the common source.
 
-- **`LifeGoalSource`** (`feature/companion/LifeGoalSource.java`) — a companion-owned port, the
-  `TodayQuestSource` pattern applied to life goals: `summary(userId, today)` (the compact
-  `[Célok]` snapshot line data — title/dimension/arrow/today's pillar count per active goal, the
-  weakest pillar across goals, and which ha–akkor plans are "live today") and `details(userId,
-  today)` (the rich per-goal view behind `get_life_goals`, below). The direction stays
-  lifegoal → companion (the reverse already exists: `MetricSignalSource`, `LifeGoalProposePort`)
-  — a companion → lifegoal import would close a 2-slice cycle, so the port is the seam.
-- **`LifeGoalCompanionAdapter`** (`feature/lifegoal/service/LifeGoalCompanionAdapter.java`,
-  `LIFEGOAL_SWITCH`-gated) implements it — see [`lifegoal.md`](lifegoal.md) §3/§9 for the
-  read-only "ma él" (live today) re-evaluation this adapter does for ha–akkor plans, including
-  the `ritual_missed` last-closed-day + adoption-window gate.
-- **`LifeGoalSnapshotBlock`** (`feature/companion/service/LifeGoalSnapshotBlock.java`,
-  `COMPANION_SWITCH`) renders it: header `[Célok] (aktív életcélok, max N)`, one line per active
-  goal `<cím> [<dimenzió>] · <heti nyíl szóként> · ma X/Y pillér`, capped at
-  `snapshot.lifegoal-max-goals`; then `Leggyengébb pillér: …` when one exists; then one `Ma él: <ha>,
-  <akkor>` line per live ha–akkor plan. `LIFEGOAL_SWITCH` is independent of `COMPANION_SWITCH`, so
-  the port is read through `ObjectProvider` (the `PeopleSnapshotBlock`/`TodayQuestSource`
-  precedent) — absent bean, no active goals, or any `RuntimeException` all render an honest
-  `[Célok] nincs adat` / `[Célok] nincs aktív életcél`. `lifegoal-max-goals = 0` omits the block
-  entirely. IDENT-3, the `PeopleSnapshotBlock` caveat verbatim: the catch degrades gracefully, but
-  a `DataAccessException` still leaves the surrounding `ChatService.prepareTurn` transaction
-  rollback-only regardless — accepted precedent, not savepointed.
-- **`LifeGoalText`** (`feature/companion/tools/LifeGoalText.java`) — the shared
-  dimension/arrow-word Hungarian renderers used by BOTH the snapshot block and the
-  `get_life_goals` tool, so the two surfaces can never disagree on vocabulary.
-- **In BOTH variants, unlike `[Emberek]`:** `ContextSnapshotAssembler` inserts `[Célok]` right
-  after `[Cél]`/before `[Edzés]` in `render` AND `renderWithoutBiometrics`. This is a deliberate
-  user decision (2026-09-05), not an oversight — the morning message MAY reference life goals as
-  a supportive nudge, whereas `[Emberek]` staying chat-only was about not raising people
-  unprompted. The `[Célok]` content itself is a fact statement ("ma él: …"), not a second nudge
-  channel: the actual reminder push still rides `LifeGoalTriggerService`'s feed notification
-  (`dedupKey`), and a `CompanionMessageGenerator.MORNING_PROMPT` point (6) tells the model it may
-  reference goals supportively but must not repeat that separate reminder.
-- **`get_life_goals` chat tool** (`feature/companion/tools/LifeGoalTools.java`, §5 below) — the
-  rich per-goal view (pillars + ha–akkor plans + weekly %) for when Daniel actually asks; the
-  `[Célok]` snapshot block stays the terse background summary.
-- No new port on the companion side beyond `LifeGoalSource` itself; no reverse import.
-- Tests: `LifeGoalCompanionAdapterIT` (incl. the documented `ritual_missed`/delayed-plan
-  simplifications), `LifeGoalSnapshotBlockTest`, `ContextSnapshotAssemblerIT` (block present in
-  BOTH `render` and `renderWithoutBiometrics`), `CompanionToolsRenderIT` (`get_life_goals`),
-  `CompanionPropertiesIT`.
+- **`LifeGoalSource`** (`feature/companion/LifeGoalSource.java`) — a companion-owned port:
+  `summary(userId, today)` (title, dimension, week arrow and today's pillar count per active goal,
+  the weakest pillar, the ha–akkor plans live today) and `details(userId, today)` (the per-goal view
+  behind `get_life_goals`). The direction stays lifegoal → companion; an import the other way would
+  close a 2-slice cycle.
+- **`LifeGoalCompanionAdapter`** (`feature/lifegoal/service`, `LIFEGOAL_SWITCH`) implements it — see
+  [`lifegoal.md`](lifegoal.md) §3/§9 for the read-only „ma él" re-evaluation.
+- **`LifeGoalStandingReader`** (`feature/lifegoal/service`, `LIFEGOAL_SWITCH`) turns the summary into
+  the standing lines. Every text whose profile does not exclude them carries them, the morning message
+  too (owner decision 2026-09-05: it may mention a goal supportively);
+  `ContextSnapshotAssembler.standing` leaves them out.
+- The reminder push still rides `LifeGoalTriggerService`'s feed notification (`dedupKey`), and
+  `CompanionMessageGenerator.MORNING_PROMPT` tells the model not to repeat it.
+- **`get_life_goals` chat tool** (`companion/tools/LifeGoalTools.java`) — the full per-goal view
+  (pillars, ha–akkor plans, weekly %). `LifeGoalText` renders the dimension and arrow words for both.
+- Tests: `LifeGoalCompanionAdapterIT`, `ContextSnapshotAssemblerIT`,
+  `ContextSnapshotAssemblerLifeGoalSwitchOffIT`, `CompanionToolsRenderIT`.
 
 ### Backend tables (W3.2 consolidation ladder, ✅ `mezo-b3pp.13`)
 
@@ -7184,20 +7057,9 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
 - `mezo.companion.chat.title-max-chars` = **80** (`@Min(10) @Max(120)`) — auto-title = first user
   message truncated to this many chars (DB column caps at 120; Decision #2).
 - `mezo.companion.snapshot.digest-days` = **7** (`@Min(1) @Max(30)`) — how many days back the
-  snapshot's train digest (gym/sport/run counts) looks, including today (V0.3).
-- `mezo.companion.snapshot.checkin-note-max-chars` = **200** (`@Min(0) @Max(1000)`) — the latest
-  check-in note is included verbatim, truncated to this many characters (V0.3).
-- `mezo.companion.snapshot.workout-note-max-chars` = **180** (`@Min(0) @Max(1000)`) — the
-  workout-level closing note is included **verbatim**, truncated to this many characters
-  (`mezo-d20.13`); `0` turns the injection off. Never summarized: an LLM-shortened version of the
-  user's own sentence loses exactly the numbers, hedges and specifics that make it worth carrying,
-  and asserts an interpretation of their state the app was never told. The contract lets a note be
-  1000 chars and the snapshot rides EVERY turn, so this clip is load-bearing, not cosmetic.
+  `[Edzés]` line counts gym, sport and run, including today.
 - `mezo.companion.snapshot.people-max-persons` = **12** (`@Min(0) @Max(30)`) — how many ACTIVE
-  people the `[Emberek]` chat-snapshot block lists (newest mention first). `0` omits the block.
-- `mezo.companion.snapshot.lifegoal-max-goals` = **3** (`@Min(0) @Max(10)`) — how many active life
-  goals the `[Célok]` snapshot block lists, in BOTH the chat and morning variants (mezo-iizd.10).
-  `0` omits the block entirely.
+  people the `[Emberek]` block lists (newest mention first). `0` omits the block.
 - `mezo.companion.tools.max-calls-per-turn` = **15** (`@Min(1) @Max(20)`, raised from 6 at
   mezo-xixu alongside the 8→15 tool expansion) — recorded tool calls per
   turn; past it every tool soft-fails with honest in-band text (V0.5).
@@ -8021,9 +7883,8 @@ compile error.
 biometrics-owned `CheckInText.render(CheckInEntity)` ([`me.md` §4](me.md)): the answered items in
 fixed order, body/mental labelled „testi frissesség" (with its scale direction)/„fejtisztaság", pain as „fáj: térd, derék 5/10",
 craving as „sóvárgás 7/10 (édes)", a quick exit suffixed „(gyors kitöltés)", NULL omitted
-(`CheckInTextTest`). Callers: `ContextSnapshotAssembler` (the latest row, plus `earlierTodayLine`
-— „; ma korábban: 06:30 — …" for today's OTHER slots, values only, the note cap unchanged;
-`ContextSnapshotAssemblerIT`), `DailySummaryService.addCheckIns` (`DailySummaryServiceIT`),
+(`CheckInTextTest`). Callers: `CheckInFactReader` (the check-in facts every prompt reads),
+`DayCloseLineWriter`, `DailySummaryService.addCheckIns` (`DailySummaryServiceIT`),
 `BiometricsTools.renderCheckIns` (`get_recovery`, `scope=checkins`; `CompanionToolsRenderIT`) and
 `MealCoachPrompt` ([`fuel.md`](fuel.md)). `PersonalRecordSource` lists every new `check_in` column
 for the full-source reader. The flags (§4 flag table + `FlagProperties` „Check-in 2.0" keys:
@@ -8037,28 +7898,12 @@ restedness after `sleep_debt`, craving after `energy_dip_meal_timing`, motivatio
 The flag-key CHECKs on `companion_flag_log` and the observer trace were widened to 20 keys by
 `1.1.0/script/202609272148_mezo-ck2_checkin_2_flag_keys.sql`.
 
-**`ContextSnapshotAssembler` is live**: companion now injects reads from **twelve** other
-features — `biometrics` (`BiometricProfileRepository`, `WeightTrendService`, `WeightLogRepository`,
-`SleepLogRepository`, `CheckInRepository`), `goal` (`GoalRepository` + the prescription jsonb), `train`
-(`MesocycleRepository`, `GymScheduleService`, `SportService`, `WorkoutSessionRepository.findDoneInstanceDates`,
-`SportSessionRepository`/`RunSessionLogRepository` since-date finders), `gamification`
-(`GamificationService.getProfile`), `progression` (`ProgressionService.getProfile`,
-`GrowthWeekService.growthWeek`), `quest` (via the `TodayQuestSource` port, NOT a direct
-`DailyQuestRepository`/`QuestService.getDay` dependency — `quest` already depends on `companion`
-for `QuestFlavor`'s AI rewriting, so companion importing `feature.quest` directly would form a
-2-slice cycle; `QuestService.getDay` is write-transactional either way), `habit`
-(`HabitService.summary`), `intention` (`IntentionService.getDay`), `ritual` (`RitualService.getDay`),
-`meal` (`FuelDayService`), `fuel` (`ProtocolService`, `IntakeService`) and `medication`
-(`MedicationRepository`, `MedicationCycleService`). `GamificationService`, `HabitService`,
-`IntentionService` and `RitualService` are each `@ConditionalOnProperty`-gated by their OWN switch
-(`GAMIFICATION_SWITCH`/`HABIT_SWITCH`/`INTENTION_SWITCH`/`RITUAL_SWITCH`), so the assembler holds
-them as `ObjectProvider<T>` and resolves via `getIfAvailable()` — any one of those switches off
-while `COMPANION_SWITCH` stays on degrades only that block's affected part to `nincs adat` rather
-than failing Spring context startup with a missing-bean error. **Contract crossing the seam:**
-`render(UUID userId, LocalDate today) → String` — the callee services' read methods with explicit
-`userId` scoping; feature-slice dependencies stay cycle-free (`feature_slices_are_cycle_free`,
-`ArchitectureTest`) — ports like `TodayQuestSource`/`QuestLedgerSource` are how a two-way data need
-between two features is kept one-directional at the package level.
+**The snapshot's reads.** Logged facts and standing states come through `LifeContext`, whose readers
+live in their own domains ([`lifelog.md`](lifelog.md) §5), so the companion imports none of them for
+that. `WorkedOutState` still reads directly what it computes from: `train` (mesocycle, gym schedule,
+running block, `EffectivePlanService`, `PlannedSkipService`), `meal` (`FuelDayService`), `habit`
+(`HabitService`, through `ObjectProvider`) and `people` (`PeopleSnapshotBlock`). Feature slices stay
+cycle-free (`feature_slices_are_cycle_free`, `ArchitectureTest`).
 V0.3 also added four derived finders to those features' repos (sleep/check-in latest, sport/run
 since-date) — plain finders, no companion dependency.
 
@@ -8176,7 +8021,7 @@ another feature's domain event rather than by a chat turn or a cron.
   nine `MetricSeriesService` series per bucket (`SLEEP_DURATION_H`, `SLEEP_QUALITY`, `DAILY_KCAL`,
   `DAILY_WATER_ML`, `CHECKIN_ENERGY`, `CHECKIN_STRESS`, `WEIGHT_DELTA_KG`, `SPORT_LOAD_MIN`,
   `TRAINING_RPE`) plus per-day kcal TARGETS (`FuelDayService.getWeek`, the same target source
-  `ContextSnapshotAssembler#fuelBlock` reads — batched, one call per aligned 7-day block) and session ROW
+  the `[Mai üzemanyag]` line reads — batched, one call per aligned 7-day block) and session ROW
   counts from `SportSessionRepository`/`RunSessionLogRepository` (open-ended `date >= from` finder, upper
   bound applied in memory — the `MetricSeriesService` idiom). Output is the **train-owned**
   `MesoContextJson` record. Only weeks that actually contain a day in the window are emitted, so a run
@@ -8634,20 +8479,12 @@ two-part echo with the history rendered INSIDE `system=[…]`; the three-way spl
 test surface that would fail if the history were ever accidentally reglued into the system prompt
 (see also the dedicated history-separation IT below).
 
-**`ContextSnapshotAssemblerIT` (V0.3, 48 tests)** — the snapshot is fully assertable without any
-LLM: empty-user render (all ten blocks in order, every absence an explicit `nincs adat`, config
-targets still render), profile+trend, latest weigh-in beside the trend (`mérés:` — populated vs.
-`nincs adat` with no weigh-in row vs. two same-day weigh-ins, where only `created_at` breaks the
-tie), current-week segment + planner selection, train digest +
-schedules, digest-window exclusion, **tomorrow's dated gym+sport+run resolution (mezo-xixu — the
-regression guard for the observed hallucination bug: tomorrow's meso-template gym day + exercises,
-the matching sport-schedule slot, the active running block's prescribed session for that weekday,
-and the honest rest-day fallback when no template matches today OR tomorrow's weekday)**, account
-level + top skill (`[Növekedés]`), quest count +
-creed + focus + napzárás (`[Napi gyakorlat]`), FuelDay/protocol/intakes, cycleDay+phase
-(`4. nap (Stabil)`), sleep+check-in, note truncation at 200 chars, the `[Cél]` day anchor sourced
-from the sleep goal (derived `06:45`/`23:15`) vs. the config ghost (`06:00`/`22:00`) when no sleep
-goal exists, and determinism (two renders are `equals`).
+**`ContextSnapshotAssemblerIT`** — the snapshot is fully assertable without an LLM: empty-user render,
+the same text twice, life goals in the morning variant, the `[Edzés]` counts and their rolling window,
+the plan per day (rest day, eased day, skips, block week turning over), the kímélő mód, the food
+line, the habit count, „MA MÉG NINCS", last known values and `[Emberek]`. `ChatDayIT`,
+`ChatDayParityIT` and `WeekContextRendererIT` cover the chat's two blocks; `PromptCaptureIT`
+(`feature/lifelog`) checks what CHAT, BRIEF, MESSAGE, PREDICTION, CHALLENGE and EXPERIMENT really send.
 **The 2026-09-08 morning-feed slice added the render seams' cover here** (§3 "Three render seams"):
 sleep quality against the contract's 1..10 and never an impossible fraction; the check-in slot
 rendering only the sliders that were answered, and `nincs adat` when neither was; the goal
@@ -9619,15 +9456,13 @@ normal drift card (S6 supersession). The promoted fact's own text still reads �
 
 6. **`ContextSnapshotAssembler` keeps the design-of-record name** (not `*Service`) — it is the
    name the spec/roadmap/living doc all use; still a switch-gated `@Service` in `service/`.
-7. **`render(userId, today)` takes the date as a parameter** — deterministic and boundary-testable;
-   `ChatService` passes `LocalDate.now()` (codebase convention, no `Clock` bean).
-8. **Weeks are DERIVED, not read** — goal week from `goal.startDate`, meso week from
-   `meso.startDate` clamped to `[1, weeks]` (the stored `currentWeek` can lag).
-9. **No fabricated trend**: empty weigh-in series → `súlytrend: nincs adat`; rates omitted while
-   `dataSufficiency = NONE` (`WeightTrendService.empty()` returns zeros, not nulls — rendering
-   them would violate spec §6).
-10. **Budget by construction, no hard truncation** — the block is bounded by `digest-days` and
-    one-line-per-block rendering (~0.5–1k token, well under the 2–4k spec budget).
+7. **`render` takes the date as a parameter** — deterministic and boundary-testable.
+8. **Weeks are DERIVED, not read** — goal week from `goal.startDate`, meso week from the block's
+   start date (the stored `currentWeek` can lag).
+9. **No fabricated trend**: with too little weight data the standing line says „ütem még nincs" and no
+   rate.
+10. **Bounded by the profile** — each `ContextProfile` has a character budget; `ContextRenderer`
+    shortens the oldest days first.
 
 **Render-seam rule (the 2026-09-08 morning-feed slice, §3 "Three render seams"): every
 prompt-facing figure goes through a SHARED `ToolText` seam, never a local literal.** A scale
@@ -10397,7 +10232,7 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `flags/service/rule/{PersistentPainRule,PoorRestednessRule,CravingStreakRule,MotivationSlumpRule}.java` (new) + `AcuteBadDayRule`/`RecoveryNeededRule` (widened); wiring in `FlagKey`, `FlagEvaluator`, `FlagCatalog`, `FlagPayloadEnvelope`, `FlagFactRenderer`, `FlagTraceCopy`, `UnavailableReason`, `config/FlagProperties`, `proactive/service/AdvicePriority`; migration `1.1.0/script/202609272148_mezo-ck2_checkin_2_flag_keys.sql`; tests `PersistentPainRuleIT`, `PoorRestednessRuleIT`, `CravingStreakRuleIT`, `MotivationSlumpRuleIT`, `FlagEvaluatorAcuteBadDayIT`, `FlagEvaluatorMomentumRecoveryIT`, `FlagPropertiesIT`, `service/FlagFactRendererTest`
 - `service/{MetricKey,MetricSeriesService}.java` (10 check-in keys; `MetricSeriesCheckinItemsIT`), `application.yml` pattern pairs (`CompanionPatternMonitorApiIT`, `CompanionPropertiesIT`)
 - Follow-up A/B (2026-09-28): `service/{HypothesisCheckInNeedSource,PairCheckInNeedSource}.java` (question-of-the-day sources; `CheckInNeedSourcesIT`), `DAY_SCORE`/`NOVA4_KCAL_PCT` in `MetricKey` + `MetricSeriesService.{dayScore,nova4KcalPct}` (`MetricSeriesFollowupIT`)
-- `service/ContextSnapshotAssembler.java` (`earlierTodayLine`), `service/DailySummaryService.java`, `tools/BiometricsTools.java`, `repository/PersonalRecordSource.java` — all via `feature/biometrics/checkin/service/CheckInText.java`
+- `checkin/service/CheckInFactReader.java`, `service/DailySummaryService.java`, `tools/BiometricsTools.java`, `repository/PersonalRecordSource.java` — all via `feature/biometrics/checkin/service/CheckInText.java`
 - `service/DayScoreService.java` (`countsAsFilled`, `DayScoreServiceTest`), `service/MeWeekService.java` (`avgCheckinMood`, `MeWeekControllerIT`)
 
 **API contract**
@@ -10617,9 +10452,8 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatService.java` — `SYSTEM_PROMPT` (named blocks, mezo-q71s) + `TONE_REMINDER` + the sync turn + the V0.4 `prepareTurn`/`completeTurn` halves; `toTurns`/`loadWindow` produce the `List<Turn> history` that now travels SEPARATELY from the prompt. **`mezo-b3pp.12`** folded the snapshot/facts/pattern-ack/`[Emlékek]`/tone assembly into ONE private `assembleSystemPrompt(userId, today, memoriesBlock, contextKind, contextDate)` (the last two params added by `mezo-p2tr` for the `[Heti adatok]` anchored block, both `null` for a plain conversation) that both paths call — it had been two byte-identical copies, one per path, and a third block would have made the drift inevitable; the helper also pins ONE `LocalDate.now()` per turn, shared by the snapshot and the recall. `PreparedTurn` gained `recalledRefs`.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/ChatHistory.java` — **mezo-q71s** the `List<Turn>` → "Daniel: … / Mezo: …" text renderer, the sole source for the three non-model consumers (advisor judge payload, fake LLM echo, `llm_log_history.conversation_history`).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatStreamService.java` — the V0.4 streamed turn (`delta`/`tool`/`done`/`error` Flux over the port; the `tool` sink since mezo-280).
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ContextSnapshotAssembler.java` — the V0.3 cross-feature "today" block (8 HU blocks, `nincs adat` absences). Every prompt-facing figure now goes through `ToolText` (§3 "Three render seams"): `huWeight`/`huRate`/`huHours` for `[Profil]`'s mérés/súlytrend, `[Cél]`'s start → target and its sleep-hours target, `rating` for sleep quality and the check-in sliders (honest absence instead of the literal `null/10`), `huTrajectory` for the goal's `cut|bulk|maintain`; plus the `[Edzés]` digest's own inclusive bounds + „nem a naptári hét" and the `[Mai üzemanyag]` protocol's stated namelessness.
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/{ContextSnapshotAssembler,WorkedOutState,LastValues}.java` — the `AKTUÁLIS ÁLLAPOT` block: worked-out lines over the common source (§3).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/PromptMemoryAssembler.java` — deleted in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`); the unified recall replaced it.
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/TodayQuestSource.java` — the companion-owned port for `[Napi gyakorlat]`'s quest count, implemented by `feature/quest/service/TodayQuestAdapter.java` (keeps the quest↔companion dependency one-directional; the `progression.QuestLedgerSource` precedent).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/KnowledgeFactService.java` — V1.1 fact CRUD + `renderPromptBlock` (facts-always since mezo-d6ivw.8: every enabled fact, `prompt-cap` safety ceiling, `FACTS_HEADER`).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/FactExtractionService.java` — V1.2 post-turn extraction (`EXTRACTION_MARKER`, parse/dedupe/cap).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/{ChatTurnCompleted,FactExtractionListener}.java` — the V1.2 AFTER_COMMIT async trigger.
@@ -10690,14 +10524,13 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 **Backend — `[Célok]` life-goal snapshot block + `get_life_goals` tool (`mezo-iizd.10`)**
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/LifeGoalSource.java` — the companion-owned port (`summary`/`details`), the `TodayQuestSource` pattern applied to life goals; lifegoal → companion stays the import direction.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/lifegoal/service/LifeGoalCompanionAdapter.java` — the `LIFEGOAL_SWITCH`-gated implementation; see [`lifegoal.md`](lifegoal.md) §3/§9 for the read-only "ma él" re-evaluation (incl. `ritual_missed`'s last-closed-day + adoption-window gate).
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/LifeGoalSnapshotBlock.java` — renders `[Célok]`, `COMPANION_SWITCH`-gated, read through `ObjectProvider<LifeGoalSource>`; spliced into `ContextSnapshotAssembler.render` AND `renderWithoutBiometrics` right after `[Cél]`.
+- `backend/src/main/java/io/mrkuhne/mezo/feature/lifegoal/service/LifeGoalStandingReader.java` — the „életcélok" standing lines every prompt reads.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/tools/LifeGoalText.java` — shared dimension/arrow-word Hungarian renderers used by both the snapshot block and the tool.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/tools/LifeGoalTools.java` — the `get_life_goals` `@Tool`, bringing the tool count to 18; the only tool bean that reads a port instead of its own feature's services (companion → lifegoal would close a 2-slice cycle).
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/config/CompanionProperties.java` — `Snapshot.lifegoalMaxGoals` (`mezo.companion.snapshot.lifegoal-max-goals`, default 3, `@Min(0) @Max(10)`).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatService.java` — `[Eszköz-útmutató]` gained the `get_life_goals` routing line; the `[Mit szabad állítani]`-adjacent system-prompt prose gained the `[Célok]` block's meaning (background, not a nudge to repeat).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/service/CompanionMessageGenerator.java` — `MORNING_PROMPT` point (6): the model may reference life goals supportively but must not repeat the separate ha–akkor plan reminder (that ships through `LifeGoalTriggerService`'s feed notification).
 - `frontend/src/features/insights/logic/{toolDomains.ts,chatRefs.ts}` — `get_life_goals` tool chip (label "Életcélok") + `LifeGoal` ref kind (label "Életcél", gold wash, `i-cel` icon).
-- Tests: `LifeGoalCompanionAdapterIT` (incl. `testSummary_shouldMarkDelayedPlanLiveOnToday_asADocumentedSimplification`), `LifeGoalSnapshotBlockTest`, `ContextSnapshotAssemblerIT` (block present in both variants), `CompanionToolsRenderIT` (`get_life_goals`), `CompanionPropertiesIT`.
+- Tests: `LifeGoalCompanionAdapterIT` (incl. `testSummary_shouldMarkDelayedPlanLiveOnToday_asADocumentedSimplification`), `ContextSnapshotAssemblerIT`, `CompanionToolsRenderIT` (`get_life_goals`), `CompanionPropertiesIT`.
 
 **Backend — journal embedding seam (`mezo-b3pp.1`, Phase 5 W1.1, post-epic — full detail in [`journal.md`](journal.md))**
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/embedding/JournalEmbeddingListener.java` — the AFTER_COMMIT/`@Async` trigger on `feature/journal`'s two events, gated on `COMPANION_SWITCH` + `JournalService`'s own switch (`FeaturesConfiguration.JOURNAL_SWITCH`).
@@ -10743,7 +10576,7 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 
 **Backend — tests**
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/{AiMessageJsonbRoundTripIT,ConversationServiceIT,ChatServiceIT,ChatStreamServiceIT,CompanionApiIT,CompanionStreamApiIT,CompanionApiSwitchOffIT,CompanionLlmFakeIT,CompanionRealWiringIT,CompanionSwitchOffIT,CompanionPropertiesIT}.java`
-- `backend/src/test/java/io/mrkuhne/mezo/feature/companion/ContextSnapshotAssemblerIT.java` (V0.3, 48 tests) — incl. the mezo-xixu tomorrow-resolution regression guard (§3 above).
+- `backend/src/test/java/io/mrkuhne/mezo/feature/companion/ContextSnapshotAssemblerIT.java` — the snapshot's cases (§8).
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/tools/{CompanionToolsRenderIT,CompanionToolRegistryIT,ToolCallAuditTest,RecordingToolCallbackTest,ToolTextTest}.java` — the V0.5–mezo-iizd.10 tool batch (77 render tests over what was 15 tools at write time, now 18) + `ToolTextTest`, the 2026-09-08 render-seam guard (§8).
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/eval/ToolSelectionEvalIT.java` — the mezo-xixu measurement phase, re-baselined in mezo-ozri.3 (`@Tag("eval")`, opt-in, 42-case set, incumbent baseline 37/42 exact match).
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/{KnowledgeFactServiceIT,LearnedFactPersistenceIT,CompanionFactApiIT}.java` — the V1.1 fact batch.
