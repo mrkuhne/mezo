@@ -340,7 +340,13 @@ public struct PCShowPage<Live: View, Foot: View>: View {
     }
 
     /// The catalog name for this person: the woman for „F", the man otherwise.
-    public static func name(_ picture: String, sex: String?) -> String { picture + (sex == "F" ? "-f" : "-m") }
+    public static func name(_ picture: String, sex: String?) -> String {
+        #if DEBUG
+        // Proof round mezo-r36n9.611 (throwaway): `-pcCast robot` shows Atlas where a full-screen picture of him exists.
+        if UserDefaults.standard.string(forKey: "pcCast") == "robot", PCObject.exists(picture + "-robot-c") { return picture + "-robot-c" }
+        #endif
+        return picture + (sex == "F" ? "-f" : "-m")
+    }
 
     public var body: some View {
         GeometryReader { geo in
