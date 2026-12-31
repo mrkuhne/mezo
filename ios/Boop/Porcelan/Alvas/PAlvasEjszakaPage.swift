@@ -32,7 +32,7 @@ struct PAlvasEjszakaPage: View {
     private struct Reload: Equatable { let day: String, night: Brief.Sleep?, logged: Int }
 
     var body: some View {
-        PCPage(tab: .ma, lean: .cool) {
+        PCPage(tab: .ma, lean: .cool, shelfAfter: 14) {
             HStack(spacing: 8) {
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack)
                 Spacer(minLength: 8)
@@ -42,7 +42,7 @@ struct PAlvasEjszakaPage: View {
             }
             .frame(height: 48)
         } content: {
-            PCPageLead("Alvás", scene: "alvas", height: 128)
+            head
             lead
             if missing { nightsMissing }
             evaluation
@@ -65,26 +65,48 @@ struct PAlvasEjszakaPage: View {
 
     // MARK: - Last night
 
+    /// The page's lead stands in the night landscape, without a card (owner, 2026-12-31, #349): how long he slept on the
+    /// left, the figure on the right.
+    private var head: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Alvás").font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity)
+            HStack(alignment: .bottom, spacing: 6) {
+                Group {
+                    if let night { PAlvasLength(night: night, stacked: true) } else if !waitingForNight { says(unreachable ? "Most nem érem el az éjszakádat." : "Nem látom a tegnapi éjszakádat.") }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                PCHeadFigure("alvas", height: 190, maxWidth: 150, melts: true)
+            }
+            // the sleeper lies on the hills under the moon, however little there is to say beside
+            .frame(minHeight: typeSize.isAccessibilitySize ? nil : 176)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 4)
+        .pcLandscape(.night)
+    }
+
+    private var unreachable: Bool { brief == nil && page == nil }
+    private var waitingForNight: Bool {
+        unreachable && (nights?.loading == true || (morning?.problem == nil && nights?.failed != true))
+    }
+
     @ViewBuilder private var lead: some View {
         if let night {
             PCTile(padding: PCCalm.padding, tint: .sleep, lead: true) {
-                PAlvasNightView(night: night, pulse: page?.night == nil ? nil : nights?.pulse)
+                PAlvasNightView(night: night, pulse: page?.night == nil ? nil : nights?.pulse, saysLength: false)
             }
-        } else if brief == nil, page == nil, nights?.loading == true || (morning?.problem == nil && nights?.failed != true) {
-            PCBone(height: 420, radius: PC.tileRadius).accessibilityLabel("Betöltöm az éjszakádat")
-        } else if brief == nil, page == nil {
+        } else if waitingForNight {
+            PCBone(height: 360, radius: PC.tileRadius).accessibilityLabel("Betöltöm az éjszakádat")
+        } else if unreachable {
             PCTile(padding: PCCalm.padding, tint: .sleep, lead: true) {
-                VStack(alignment: .leading, spacing: 16) {
-                    says("Most nem érem el az éjszakádat.")
-                    PCQuietButton(title: "Újra") {
-                        Task { async let m: Void? = morning?.load(date: BoopClock.now()); await nights?.load(day: day); _ = await m }
-                    }
+                PCQuietButton(title: "Újra") {
+                    Task { async let m: Void? = morning?.load(date: BoopClock.now()); await nights?.load(day: day); _ = await m }
                 }
             }
         } else {
             PCTile(padding: PCCalm.padding, tint: .sleep, lead: true) {
                 VStack(alignment: .leading, spacing: 16) {
-                    says("Nem látom a tegnapi éjszakádat.")
                     Text("Ha nem volt rajtad a gyűrű vagy az óra, magad is beírhatod, mettől meddig aludtál.")
                         .font(.body).foregroundStyle(PC.ink2).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                     PCQuietButton(title: "Beírom az alvásomat") { openPick(.quick(.sleep)) }

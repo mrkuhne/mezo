@@ -90,8 +90,8 @@ extension PCLandscapeDrawing {
     static let night = PCLandscapeDrawing(
         height: 640,
         sky: [(0, 0x121A26), (90, 0x191D40), (180, 0x28275B), (270, 0x3B3473), (330, 0x3A346E), (640, 0x171E38)],
-        light: Light(x: 0.09, y: 236, radius: 150, color: 0xCEACFF, strength: 0.34),
-        moon: (0.09, 236, 15),
+        light: Light(x: 0.82, y: 238, radius: 150, color: 0xCEACFF, strength: 0.34),
+        moon: (0.82, 238, 15),   // over the sleeper: the length of the night stands on the left (mezo-r36n9.595)
         stars: 46, starsTo: 290, starsClear: true,
         shooting: (0.84, 196),
         milkyWay: true,

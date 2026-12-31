@@ -41,7 +41,7 @@ enum PAlvasText {
     /// The whole night for VoiceOver.
     static func spoken(_ n: Night) -> String {
         var s = "\(length(n.totalMin)) alvás."
-        if let b = n.bedtime, let w = n.wakeup { s += " Lefekvés \(b), ébredés \(w)" }
+        if let b = n.bedtime, let w = n.wakeup { s += " Lefekvés \(b), ébredés \(w)." }
         return s
     }
 
