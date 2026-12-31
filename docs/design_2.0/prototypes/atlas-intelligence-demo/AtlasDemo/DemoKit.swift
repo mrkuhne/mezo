@@ -95,26 +95,20 @@ struct DemoPage<S: DemoState, Content: View>: View {
 
     var body: some View {
         PCPage(tab: screen.tab) {
-            // At the accessibility text sizes the verdict drops under the title, so the title never truncates.
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) {
-                    PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular) { dismiss() }
-                    Text(screen.title).font(PCFont.group).foregroundStyle(PC.ink)
-                        .lineLimit(2).minimumScaleFactor(0.85)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 0)
-                    if !typeSize.isAccessibilitySize { verdictButton }
-                }
+            // the header's frosted shelf is one row tall: the title stays on one line, the verdict lives in the content
+            HStack(spacing: 10) {
+                PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular) { dismiss() }
+                Text(screen.title).font(PCFont.group).foregroundStyle(PC.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
             }
-            .frame(minHeight: 48)
+            .frame(height: 48)
         } content: {
             VStack(alignment: .leading, spacing: PC.gap) {
-                // the header's frosted shelf has one row's height: at the large sizes the verdict lives in the content
-                if typeSize.isAccessibilitySize { verdictButton }
                 DemoStateChips(state: $state)
-                DemoExplain(note: state.note, fix: state.fix)
+                DemoExplain(note: state.note, fix: state.fix) { verdictButton }
             }
             content(state)
         }
@@ -191,9 +185,10 @@ struct DemoStateChips<S: DemoState>: View {
 }
 
 /// The dashed „Bemutató" box: not part of the app, it says what the owner is looking at and what was fixed.
-struct DemoExplain: View {
+struct DemoExplain<Trailing: View>: View {
     let note: String
     var fix: String? = nil
+    @ViewBuilder var trailing: () -> Trailing
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -201,6 +196,8 @@ struct DemoExplain: View {
             HStack(spacing: 6) {
                 Image(systemName: "rectangle.dashed").font(.caption.weight(.semibold))
                 Text("Bemutató").font(PCFont.label)
+                Spacer(minLength: 8)
+                trailing()
             }
             .foregroundStyle(PC.ink3)
             Text(note).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
@@ -223,9 +220,12 @@ struct DemoExplain: View {
             RoundedRectangle(cornerRadius: PC.wellRadius, style: .continuous)
                 .strokeBorder(PC.ink3.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Bemutató: \(note)\(fix.map { " Javítva: \($0)" } ?? "")")
+        .accessibilityElement(children: .contain)
     }
+}
+
+extension DemoExplain where Trailing == EmptyView {
+    init(note: String, fix: String? = nil) { self.init(note: note, fix: fix) { EmptyView() } }
 }
 
 // MARK: - Pieces the screens share

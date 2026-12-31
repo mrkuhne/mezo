@@ -203,7 +203,7 @@ struct HubView: View {
             .frame(height: 48)
         } content: {
             lead
-            DemoExplain(note: "Ez egy bemutató app a decemberi Atlas Intelligencia fejlesztésről, a mai app kinézetében. Minden szám és szöveg kitalált példa; nem kapcsolódik a szerverhez, és semmit nem ment el. Minden képességnél fent az állapotok között válthatsz, a jobb felső jel pedig megmutatja, mit talált az átvizsgálás.")
+            DemoExplain(note: "Ez egy bemutató app a decemberi Atlas Intelligencia fejlesztésről, a mai app kinézetében. Minden szám és szöveg kitalált példa; nem kapcsolódik a szerverhez, és semmit nem ment el. Minden képességnél fent az állapotok között válthatsz; a szaggatott doboz jobb felső jele megmutatja, mit talált az átvizsgálás.")
             audit
             VStack(alignment: .leading, spacing: PC.gap) {
                 PCGroupHead("Képességek")
