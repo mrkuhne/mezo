@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -15,6 +15,8 @@ key_files:
   - ios/Boop/Nap/DayCapacity.swift
 related: [boop-ios, companion, _platform-language, train]
 ---
+
+> **2026-12-31 — reviewed after `mezo-r36n9.595` (no capacity change).** The `boop` package and `boop.yml` gained `GET /api/boop/night` (the sleep page, [`boop-ios.md`](boop-ios.md)); a night longer than its own bed-to-wake span is cut when it is stored.
 
 > **2026-12-28 — reviewed after `mezo-r36n9.581` (no capacity change).** The `boop` package's morning brief is told the logged movements ([`boop-ios.md`](boop-ios.md)).
 

@@ -101,7 +101,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### biometrics
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-28, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-31, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics`
   - **sub-features:** `checkin`, `profile`, `sleep`, `weight`
@@ -113,9 +113,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **services:** `AdaptiveItemChooser`, `AllNonCoreNeedSource`, `BiometricProfileService`, `CheckInBiomarkerSource`,
     `CheckInItem`, `CheckInNeedSource`, `CheckInPlanService`, `CheckInSavedEvent`, `CheckInService`, `CheckInText`,
     `GoalSleepAdequacyAdapter`, `HealthWeightService`, `SleepAnchorPort`, `SleepAnchorResolver`, `SleepGoalService`,
-    `SleepLogSavedEvent`, `SleepLogService`, `SleepNightMerge`, `SleepShotDraftValidator`, `SleepShotLlm`,
-    `SleepShotService`, `SleepTargetPort`, `TrainAthleteBodyAdapter`, `TrainDayCheckInAdapter`, `WeightLogSavedEvent`,
-    `WeightLogService`, `WeightTrendService`
+    `SleepLogSavedEvent`, `SleepLogService`, `SleepNightCorrectedEvent`, `SleepNightMerge`, `SleepShotDraftValidator`,
+    `SleepShotLlm`, `SleepShotService`, `SleepTargetPort`, `TrainAthleteBodyAdapter`, `TrainDayCheckInAdapter`,
+    `WeightLogSavedEvent`, `WeightLogService`, `WeightTrendService`
   - **controllers→contract:** `BiometricProfileController`→`BiometricProfileApi`, `CheckInController`→`CheckInApi`,
     `SleepGoalController`→`SleepGoalApi`, `SleepLogController`→`SleepApi`, `SleepShotController`→`SleepShotApi`,
     `WeightLogController`→`WeightApi`
@@ -146,35 +146,37 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### boop
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-30, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-30, done)
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-31, in-progress) ·
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/boop`
   - **sub-features:** `port`
-  - **entities→tables:** `BoopBriefEntity`→`boop_brief`, `WorkoutTimeOverrideEntity`→`workout_time_override`
-  - **repositories:** `BoopBriefRepository`, `WorkoutTimeOverrideRepository`
-  - **services:** `BoopBriefService`, `BoopBriefStore`, `BoopDay`, `BoopDayAssembler`, `BoopPrompts`,
-    `BoopRegeneracio`, `BoopScores`, `BoopTerheles`, `BoopVerdictWriter`, `EnergyCurveModel`, `RuleVerdicts`,
-    `SessionTimeService`
+  - **entities→tables:** `BoopBriefEntity`→`boop_brief`, `BoopNightReviewEntity`→`boop_night_review`,
+    `WorkoutTimeOverrideEntity`→`workout_time_override`
+  - **repositories:** `BoopBriefRepository`, `BoopNightReviewRepository`, `WorkoutTimeOverrideRepository`
+  - **services:** `BoopBriefService`, `BoopBriefStore`, `BoopDay`, `BoopDayAssembler`, `BoopNightService`,
+    `BoopPrompts`, `BoopRegeneracio`, `BoopScores`, `BoopTerheles`, `BoopVerdictWriter`, `EnergyCurveModel`,
+    `NightEvening`, `NightEveningReader`, `NightFacts`, `NightReview`, `NightReviewListener`, `NightReviewStore`,
+    `NightReviewWriter`, `RuleVerdicts`, `SessionTimeService`
   - **controllers→contract:** `BoopController`→`BoopApi`
   - **mappers:** `BoopBriefMapper`
   - **config:** `BoopProperties`
   - **other:** `BoopCapacityPort`, `BoopDayAdjustmentPort`, `SeasonContextPort`
-- **Contract** `api/feature/boop/boop.yml` — 4 operations
-  - **endpoints:** GET /api/boop/brief · POST /api/boop/brief/regenerate · PUT /api/boop/session-time ·
-    DELETE /api/boop/session-time
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/boop` — 13 IT + 10 unit
+- **Contract** `api/feature/boop/boop.yml` — 5 operations
+  - **endpoints:** GET /api/boop/brief · POST /api/boop/brief/regenerate · GET /api/boop/night ·
+    PUT /api/boop/session-time · DELETE /api/boop/session-time
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/boop` — 14 IT + 13 unit
   - **ITs:** `BoopBriefCapacityIT`, `BoopBriefCapacityOffIT`, `BoopBriefConcurrencyIT`, `BoopBriefLateWordsIT`,
-    `BoopBriefServiceIT`, `BoopContractIT`, `BoopDayAssemblerIT`, `BoopRepositoriesIT`, `BoopSessionDoneIT`,
-    `BoopSportLayerIT`, `BoopTerhelesIT`, `BoopVerdictWriterIT`, `SessionTimeIT`
+    `BoopBriefServiceIT`, `BoopContractIT`, `BoopDayAssemblerIT`, `BoopNightIT`, `BoopRepositoriesIT`,
+    `BoopSessionDoneIT`, `BoopSportLayerIT`, `BoopTerhelesIT`, `BoopVerdictWriterIT`, `SessionTimeIT`
   - **populators:** `BoopBriefPopulator`, `CalendarEventPopulator`, `CheckInPopulator`, `DailyMetricPopulator`,
-    `DatabasePopulator`, `IntentionPopulator`, `MealPopulator`, `PatternPopulator`, `RecoveryPeriodPopulator`,
-    `SleepGoalPopulator`, `SleepLogPopulator`, `TrainPopulator`, `WearableWorkoutPopulator`, `WeightLogPopulator`,
-    `WorkoutTimeOverridePopulator`
+    `DatabasePopulator`, `HealthSamplePopulator`, `IntentionPopulator`, `MealPopulator`, `PatternPopulator`,
+    `RecoveryPeriodPopulator`, `RunningPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`, `TrainPopulator`,
+    `WaterLogPopulator`, `WearableWorkoutPopulator`, `WeightLogPopulator`, `WorkoutTimeOverridePopulator`
 
 ### capacity
 
-*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-12-30, done)
+*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/capacity`
   - **sub-features:** `port`
@@ -400,7 +402,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   [docs/features/journal.md](features/journal.md) (updated 2026-12-28, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-12-14, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-28, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-31, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
   [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-27, mixed)
@@ -756,7 +758,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### dayclose
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-30, in-progress) ·
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-31, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-27, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/dayclose`
@@ -820,7 +822,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### goal
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-27, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-28, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-31, mixed) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-27, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
@@ -1309,7 +1311,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### people
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-28, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-31, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/people`
   - **entities→tables:** `MentionEntity`→`mention`, `PersonEntity`→`person`, `PersonFactEntity`→`person_fact`
@@ -1719,8 +1721,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### wearable
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-30, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-30, done)
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-31, in-progress) ·
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/wearable`
   - **entities→tables:** `CalendarEventEntity`→`calendar_event`, `DailyMetricEntity`→`daily_metric`,
