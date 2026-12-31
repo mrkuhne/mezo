@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.train.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * The length and the climb of a block that alternates an A and a B week (owner, 2026-12-31, mezo-r36n9.593): two, three
@@ -54,5 +55,16 @@ public final class Rounds {
         }
         out.add(LIGHT);
         return out;
+    }
+
+    /** Where a week stands on the block's climb: the {@code step}-th of {@code phases}. */
+    public record Climb(int step, List<String> phases) {}
+
+    /** A block that alternates two weeks climbs by rounds, its light week is the last step; every other block by weeks. */
+    public static Climb climb(boolean alternates, int week, List<String> curve) {
+        if (!alternates || curve == null) {
+            return new Climb(week, curve);
+        }
+        return new Climb(of(week), IntStream.range(0, curve.size()).filter(i -> i % 2 == 0).mapToObj(curve::get).toList());
     }
 }
