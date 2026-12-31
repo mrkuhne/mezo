@@ -365,6 +365,7 @@ struct PAHetedPage: View {
         guard let n = rest else { return }
         Task {
             try? await Task.sleep(for: .milliseconds(wait))
+            guard store.verdicts[item.id] != nil else { return }   // taken back meanwhile: his card stays in front
             withAnimation(reduceMotion ? nil : PCMotion.navigate) { pos.wrappedValue = n.id }
         }
     }
