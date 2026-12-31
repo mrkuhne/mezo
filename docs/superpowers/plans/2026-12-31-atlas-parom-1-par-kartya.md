@@ -78,13 +78,25 @@ The numbers of the estimate are **starting proposals, not measured**. They live 
    empty state, reduced motion; then the fresh-context review on the most capable model, Critical and Important fixed.
 9. **Docs** — `docs/features/partner.md` (new), `docs/features/boop-ios.md`, the feature index row, roadmap row and
    milestone entry, `atlas` skill §6, the decisions log, `docs/CODEMAP.md`, `lint-docs`.
-10. **AI trap (last, after a fresh `git fetch` and rebase)** — `mezo-r36n9.607.1.1`, starts with a failing test.
+10. **AI trap (last, after a fresh `git fetch` and rebase)** — `mezo-r36n9.607.1.1`, starts with failing tests. Shaped
+    by the Atlas memória session's answer (2026-12-31, read from the code, checked here against it):
     (a) `feature/partner` registers no source with the companion: no day source, no note source, no graph edge, no
-    tool; a test proves a set-up partner leaves the chat context byte-identical. (b) A narrow rule in the companion's
-    fact gate (`companion/service/StructuredFactGate.java` and its word list): cycle words said about another person
-    never become a `self` health fact; they stay on that person as a `special` fact. Cases: Hungarian and English,
-    self vs another person, the false friend „mezociklus”, and one retrieval case (a training question does not tell
-    it back as his). `OpenAreas` and `QueryIntent` are read, not changed.
+    tool; a test proves a set-up partner leaves the chat context byte-identical.
+    (b) **The word list goes into `companion/service/Sensitivity.java`**: a new special subject `cycle` in
+    `SPECIAL_SUBJECTS`. It is the floor under every stored label, and the people read path
+    (`PeopleRecall`, `PeopleSnapshotBlock`) decides by the words alone, so a person fact like „Panninak megjött” is
+    then told back only when the question names the subject; `OpenAreas.of()` picks the subject up with no edit, and
+    Atlas's own messages (`OpenAreas.PROACTIVE`) never carry it.
+    (c) In `StructuredFactGate.judge()` a guard that **drops** (new reason code) a claim with cycle words about
+    someone else that the model mislabelled as `self`. `judge()` only keeps or drops, so nothing is moved there.
+    (d) Read, and add a rule only if needed: `MemoryLabeller`, `LifeEventExtractionService`,
+    `LifeEventCandidateService`, `TextSignalService`, `DailySummaryJob` (a summary may reword the sentence).
+    Tests: `SensitivityTest` cases (Hungarian and English, self vs another person, the false friends „mezociklus”,
+    „gyógyszerciklus”, „alvásciklus”, „megjött neki a csomag / a kedve”, „PMS” inside a longer word; whole-word stems
+    end with `$`), one `judge()` case, and integration cases beside `SensitivityGateSurfacesIT` and
+    `SensitivityGateProactiveIT`: a food question and a self-started message do not carry the partner's cycle fact, a
+    question naming the subject does. Then `AtlasMemoryScenarioSensitivityGateEvalIT` unchanged, to show it is no
+    worse. **No new scenario in `eval/memory/atlas-v1`** (it would mean re-recording every row).
 11. **Ship** — gates, merge, deploy, install, live check (§6).
 
 ## 4. Shared one-writer files this plan needs, and who has them now (2026-12-31)
@@ -98,11 +110,14 @@ The numbers of the estimate are **starting proposals, not measured**. They live 
 | `Porcelan/Ma/PMaPage.swift` | the card | `mezo-r36n9.603` („mire való” lines) is writing it: the card goes in as one separate block, added last, after a rebase |
 | `Porcelan/Keret/PAccountSheet.swift` | one row | nobody |
 | `ios/Boop/RootView.swift` | the DEBUG preview root, the notification tap | `mezo-r36n9.495` lists it, untouched since 2026-12-18 |
-| `companion/service/StructuredFactGate.java` + word list | task 10 | the „AI egy forrás” work (`mezo-r36n9.585`) and the Atlas memória programme; „A heted” (`.599`, `.606`) owns other companion files |
+| `companion/service/Sensitivity.java`, `StructuredFactGate.java` and their tests | task 10 | free: the Atlas memória session answered that nothing of its work touches them (its open PR 701 changes `FactExtractionService`, `PersonFactExtractionService`, `PersonFactService`, `PersonFactRepository`, `MentionDetectionService`: refresh from main if task 10 has to touch one of those); „A heted” (`.599`, `.606`) owns other companion files |
 
-**The two AI sessions were told on 2026-12-31** what task 10 changes and in which files. *AI egy forrás*: the message
-is queued, no answer yet. *Atlas memória*: delivered, no answer yet. Until one answers, task 10 stays the last task
-and is done on a freshly rebased main; an answer that arrives is written here and followed.
+**The two AI sessions were told on 2026-12-31** what task 10 changes and in which files.
+- *Atlas memória* answered the same day: the gate class alone is not enough, the word list belongs in `Sensitivity`;
+  no overlap with its work; no new row in the recorded memory test set; running last after a main refresh is fine.
+  Task 10 follows this answer.
+- *AI egy forrás* (`mezo-r36n9.585`): the message is queued, no answer yet. Task 10 stays the last task on a freshly
+  rebased main; if its answer arrives, it is written here and followed.
 
 `ios/Boop.xcodeproj` and `BoopKit/Package.swift` are not touched (new Swift files need no project edit).
 
