@@ -163,9 +163,9 @@ struct ParomSpikeRoot: View {
         case .worked(let empty): PSWorkedPage(empty: empty, onBack: back)
         case .startDays: PSStartDaysPage(onBack: back)
         case .known: PSKnownPage(onBack: back)
-        case .setup: PSAccountSheetStill(step: nil, onDone: { path = [.page(.full)] })
+        case .setup: PSAccountSheetStill(step: nil, onClose: back, onDone: { path = [.page(.full)] })
         case .tips: PSTipsGallery(onBack: back)
-        case .ma: PSMaStill(onOpen: { path.append(.page(.full)) })
+        case .ma: PSMaStill(onBack: back, onOpen: { path.append(.page(.full)) })
         }
     }
 

@@ -9,12 +9,14 @@ import BoopDesign
 struct PSAccountSheetStill: View {
     /// Opens the setup at once on this step (stills); nil = the sheet itself.
     let step: Int?
+    /// The sheet's X: back to where it was opened from.
+    var onClose: () -> Void = {}
     var onDone: () -> Void = {}
     @State private var setup = false
     @State private var movement = true
 
     var body: some View {
-        PCSheetPage("A fiókod", scene: "profil", onClose: {}) {
+        PCSheetPage("A fiókod", scene: "profil", onClose: onClose) {
             PCWell(padding: PC.tilePadding) {
                 HStack(spacing: 14) {
                     Text("M").font(PCFont.display(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
@@ -200,11 +202,15 @@ private struct PSSetup: View {
 
 /// The card on Ma, alone on the ground. The still on the real Ma page is taken on the landscapes branch (see the plan).
 struct PSMaStill: View {
+    var onBack: () -> Void = {}
     var onOpen: () -> Void = {}
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: PC.groupGap) { PSMaCard(onOpen: onOpen) }
-                .padding(.horizontal, PC.margin).padding(.top, 80)
+            VStack(alignment: .leading, spacing: PC.groupGap) {
+                PSHead(title: "A kártya a Ma oldalon", onBack: onBack)
+                PSMaCard(onOpen: onOpen)
+            }
+            .padding(.horizontal, PC.margin).padding(.top, 12)
         }
         .background { PCGround(lean: .balanced) }
         .environment(\.pcSkin, .ma)
