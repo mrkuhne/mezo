@@ -1,0 +1,115 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// One night as the lead card shows it: how long, the steps through the stages with the pulse on the same clock, and
+/// the stages by length. The same picture opens for any night of the fourteen.
+struct PAlvasNightView: View {
+    let night: Night
+    let pulse: NightPulse?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var ticks: [NightAxis.Tick] {
+        guard let b = night.bedtime, let span = night.spanMin else { return [] }
+        return NightAxis.ticks(bedtime: b, minutes: span)
+    }
+
+    var body: some View {
+        let rows = PAlvasText.stageRows(night)
+        VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 4) {
+                length
+                if let bed = PAlvasText.inBed(night) {
+                    Text(bed).font(PCCalm.says).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            if !night.hypnogram.isEmpty || pulse != nil { charts }
+            if rows.isEmpty {
+                Text("Erről az éjszakáról csak az alvásidődet tudom, a szakaszait nem.")
+                    .font(.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+            } else {
+                PCStageLegend(rows: rows)
+            }
+        }
+    }
+
+    /// The numbers large, their units small: „6 óra 11 perc".
+    private var length: some View {
+        let h = night.totalMin / 60, m = night.totalMin % 60
+        let parts = (h > 0 ? [("\(h)", "óra")] : []) + (m > 0 || h == 0 ? [("\(m)", "perc")] : [])
+        let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+        return line {
+            ForEach(parts, id: \.1) { n, unit in
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(n).font(PCFont.number(48, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                    Text(unit).font(PCFont.display(22, .medium, relativeTo: .title2)).foregroundStyle(PC.ink)
+                }
+                .fixedSize()
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .accessibilityElement(children: .ignore).accessibilityLabel(PAlvasText.spoken(night))
+    }
+
+    private var charts: some View {
+        let marks = ticks.map(\.at)
+        return VStack(alignment: .leading, spacing: 0) {
+            if !night.hypnogram.isEmpty {
+                PCHypnogram(segments: night.hypnogram.map { (stage: $0.stage, minutes: Double($0.minutes)) }, marks: marks)
+                    .frame(height: 150)
+            }
+            if let pulse {
+                pulseHead(pulse).padding(.top, night.hypnogram.isEmpty ? 0 : 16).padding(.bottom, 6)
+                PCNightPulse(points: pulse.points.map { (at: $0.at, bpm: $0.bpm) }, marks: marks).frame(height: 84)
+            }
+            if let b = night.bedtime, let w = night.wakeup { axis(b, w).padding(.top, 10) }
+        }
+    }
+
+    private func pulseHead(_ p: NightPulse) -> some View {
+        let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        return line {
+            Text("Pulzusod éjjel").font(.system(.subheadline, design: .rounded).weight(.medium)).foregroundStyle(PC.ink)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+            Text("átlagosan \(p.average)").font(PCFont.number(14, .regular, relativeTo: .footnote)).foregroundStyle(PC.ink2)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Pulzusod éjjel átlagosan \(p.average)" + (p.lowest.map { ", a legalacsonyabb \(Int($0.bpm.rounded())) ütés percenként" } ?? ""))
+    }
+
+    /// The bed and wake times as two pills at the ends, whole hours between them.
+    private func axis(_ bed: String, _ wake: String) -> some View {
+        ZStack {
+            GeometryReader { geo in
+                ForEach(ticks, id: \.at) { t in
+                    Text(t.label).font(PCFont.number(13, .regular, relativeTo: .footnote)).foregroundStyle(PC.ink3).fixedSize()
+                        .position(x: geo.size.width * t.at, y: geo.size.height / 2)
+                }
+            }
+            HStack { pill(bed); Spacer(minLength: 0); pill(wake) }
+        }
+        .frame(height: 28)
+        .pChartTextCap()
+        .accessibilityHidden(true)
+    }
+    private func pill(_ time: String) -> some View {
+        Text(time).font(PCFont.number(14, .semibold, relativeTo: .footnote)).foregroundStyle(PC.ink).fixedSize()
+            .padding(.horizontal, 10).frame(height: 28).background(Capsule().fill(.white.opacity(0.10)))
+    }
+}
+
+/// A night of the chart, opened: the same picture on a sheet, with its own pulse.
+struct PAlvasEjszakaSheet: View {
+    let night: Night
+    @Environment(NightStore.self) private var nights: NightStore?
+    @Environment(\.dismiss) private var dismiss
+    @State private var pulse: NightPulse?
+
+    var body: some View {
+        PCSheetPage(PAlvasText.day(night.date), onClose: { dismiss() }) {
+            PCWell(padding: PCCalm.padding, radius: PC.tileRadius) { PAlvasNightView(night: night, pulse: pulse) }
+        }
+        .task { pulse = await nights?.pulse(of: night) }
+    }
+}

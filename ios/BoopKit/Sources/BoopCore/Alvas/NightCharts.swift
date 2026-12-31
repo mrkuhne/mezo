@@ -10,16 +10,16 @@ public struct NightAxis: Sendable, Equatable {
         public let label: String
     }
     /// Whole hours far enough from both ends for the bed and wake times to stand there.
-    public static func ticks(bedtime: String, minutes: Int, most: Int = 5) -> [Tick] {
+    public static func ticks(bedtime: String, minutes: Int, most: Int = 3) -> [Tick] {
         guard let start = clockMinutes(bedtime), minutes > 0 else { return [] }
         let first = (start / 60 + 1) * 60
         let hours = stride(from: first, to: start + minutes, by: 60).filter { h in
             let at = Double(h - start) / Double(minutes)
-            return at > 0.14 && at < 0.86
+            return at > 0.22 && at < 0.78
         }
         let step = max(1, Int((Double(hours.count) / Double(most)).rounded(.up)))
         return hours.enumerated().filter { $0.offset % step == 0 }.map { _, h in
-            Tick(at: Double(h - start) / Double(minutes), label: "\(h / 60 % 24)")
+            Tick(at: Double(h - start) / Double(minutes), label: String(format: "%02d:00", h / 60 % 24))
         }
     }
 }

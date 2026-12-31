@@ -32,6 +32,11 @@ final class RitmusRouter {
     func open(_ cover: RitmusCover) { self.cover = cover }
     func close() { cover = nil }
 
+    /// What a „Beszéljük meg" button writes into the chat's line (`mezo-r36n9.595`): set right before the chat opens, taken
+    /// once by the chat. It is never sent by itself.
+    var chatDraft: String?
+    func takeChatDraft() -> String? { defer { chatDraft = nil }; return chatDraft }
+
     /// The Emlékeztetők page (a notification's body tap, Ma's „Mind”) or a new reminder's edit sheet (the "+" door);
     /// the shell presents it at page level and clears it on close.
     var reminders: ReminderRoute?

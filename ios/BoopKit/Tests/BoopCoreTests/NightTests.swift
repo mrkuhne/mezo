@@ -20,10 +20,10 @@ private func nightJSON(date: String = "2026-11-10", state: String = "ready", hea
 private final class PulseReader: HealthReader, @unchecked Sendable {
     var asked: [DateInterval] = []
     func sleepSamples(from: Date, to: Date) async throws -> [SleepSample] { [] }
-    func sleepChanges(anchor: Data?, from: Date) async throws -> HealthChange<SleepSample> { HealthChange(added: [], deletedIds: [], anchor: nil) }
+    func sleepChanges(anchor: Data?, from: Date) async throws -> HealthChange<SleepSample> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
     func dayTotals(from: Date, to: Date, calendar: Calendar) async throws -> [DayTotals] { [] }
-    func workoutChanges(anchor: Data?, from: Date) async throws -> HealthChange<WorkoutSample> { HealthChange(added: [], deletedIds: [], anchor: nil) }
-    func sampleChanges(_ metric: HealthMetric, anchor: Data?, from: Date) async throws -> HealthChange<HealthSampleValue> { HealthChange(added: [], deletedIds: [], anchor: nil) }
+    func workoutChanges(anchor: Data?, from: Date) async throws -> HealthChange<WorkoutSample> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
+    func sampleChanges(_ metric: HealthMetric, anchor: Data?, from: Date) async throws -> HealthChange<HealthSampleValue> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
     func heartRate(during intervals: [DateInterval]) async throws -> HeartRateStats? { nil }
     func readSamples(_ metric: HealthMetric, from: Date, to: Date) async throws -> [HealthSampleValue] { [] }
     func heartRateBuckets(from: Date, to: Date) async throws -> [HeartRateBucket] {
@@ -63,7 +63,7 @@ struct NightStoreTests {
         #expect(!s.failed && !s.loading && !s.waiting)
         // the pulse is asked for this night alone: 23:05 the evening before to 06:17
         #expect(reader.asked.count == 1)
-        #expect(reader.asked.first?.duration == 432 * 60)
+        #expect(reader.asked.first?.duration == 25_920.0)   // 7 h 12 min
         #expect(reader.asked.first?.end == budapest.date(from: DateComponents(year: 2026, month: 11, day: 10, hour: 6, minute: 17)))
         #expect(s.pulse?.lowest?.bpm == 46)
     }
@@ -117,7 +117,19 @@ struct NightStoreTests {
         let s = store()
         await s.load(day: "2026-11-10")
         #expect(count.signedOut == 1)
-        #expect(s.page == nil)
+        #expect(s.page == nil && !s.failed)
+    }
+
+    @Test func anOlderNightsPulseIsReadOnItsOwnAndLeavesLastNightsAlone() async throws {
+        stub.on("getBoopNight", .json(200, nightJSON()))
+        let s = store()
+        await s.load(day: "2026-11-10")
+        let last = s.pulse
+        let older = await s.pulse(of: Night(date: "2026-11-05", bedtime: "23:30", wakeup: "06:30", totalMin: 400))
+        #expect(older != nil && s.pulse == last)
+        #expect(reader.asked.last?.end == budapest.date(from: DateComponents(year: 2026, month: 11, day: 5, hour: 6, minute: 30)))
+        #expect(await s.pulse(of: Night(date: "2026-11-05", totalMin: 400)) == nil)   // no clock times, nothing to ask
+        #expect(reader.asked.count == 2)
     }
 }
 
@@ -143,10 +155,10 @@ struct NightChartTests {
 
     @Test func theAxisLeavesRoomForTheBedAndWakeTimes() {
         let t = NightAxis.ticks(bedtime: "23:05", minutes: 432)
-        #expect(t.map(\.label) == ["1", "2", "3", "4", "5"])
-        #expect(t.allSatisfy { $0.at > 0.14 && $0.at < 0.86 })
+        #expect(t.map(\.label) == ["01:00", "03:00"])
+        #expect(t.allSatisfy { $0.at > 0.22 && $0.at < 0.78 })
         let long = NightAxis.ticks(bedtime: "21:30", minutes: 660)
-        #expect(long.count <= 5)
+        #expect(long.count <= 3)
         #expect(NightAxis.ticks(bedtime: "xx", minutes: 400).isEmpty)
     }
 

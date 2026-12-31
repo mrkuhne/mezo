@@ -102,6 +102,8 @@ struct PreviewTransport: ClientTransport {
         if UserDefaults.standard.bool(forKey: "previewNoBrief"), ["getBoopBrief", "regenerateBoopBrief"].contains(operationID) {
             throw URLError(.badServerResponse)
         }
+        // `-previewNight failed`: the nights do not answer; the page stands on the brief's own copy (mezo-r36n9.595)
+        if operationID == "getBoopNight", UserDefaults.standard.string(forKey: "previewNight") == "failed" { throw URLError(.notConnectedToInternet) }
         if let reply = Self.morningReply(operationID, request, sent: sent) { return reply }
         if let reply = Self.chatReply(operationID, sent: sent) { return reply }
         if let reply = Self.foodReply(operationID, request, sent: sent) { return reply }
@@ -838,6 +840,7 @@ struct PreviewTransport: ClientTransport {
     private static func morningReply(_ op: String, _ request: HTTPRequest, sent: String) -> (HTTPResponse, HTTPBody?)? {
         switch op {
         case "getBoopBrief", "regenerateBoopBrief": return json(morningBrief(date: queryDate(request)))
+        case "getBoopNight": return json(PAlvasPreview.night(date: queryDate(request)))
         case "setSessionTime":
             // Echo the requested date and time (the request body is the JSON the client sent).
             let obj = (try? JSONSerialization.jsonObject(with: Data(sent.utf8))) as? [String: String]
@@ -1566,8 +1569,7 @@ struct PreviewTransport: ClientTransport {
          "tonightTip":"\#(tonightTip)",
          "nextMealTip":"Ebédre tegyél be egy jó adag fehérjét.",\#(Self.previewTerheles(learning: learning))\#(Self.previewRegen)
          "conflict":\#(evening || recovering ? "null" : conflict),
-         "day":{"sleep":{"bedtime":"23:05","wakeup":"06:17","totalMin":432,"deepMin":88,"remMin":96,"lightMin":238,"awakeMin":30,"sleepingHr":52,
-                  "hypnogram":[{"stage":2,"minutes":40},{"stage":3,"minutes":50},{"stage":2,"minutes":60},{"stage":1,"minutes":45},{"stage":0,"minutes":10},{"stage":2,"minutes":90},{"stage":3,"minutes":38},{"stage":1,"minutes":51},{"stage":2,"minutes":48}]},
+         "day":{"sleep":\#(PAlvasPreview.briefSleep),
           "bedtimeTarget":"\#(recovering ? "22:00" : "22:30")","deepSleepWeek":[72,64,null,80,70,76,88],"restingHrWeek":[59,58,60,null,58,59,57],
           "hrToday":{"min":54,"avg":66,"max":92},"steps":\#(steps),"stepsGoal":10000,"activeKcal":210,
           "session":\#(session),

@@ -81,17 +81,26 @@ public final class NightStore {
                 return false
             }
         } catch {
-            if mine == generation, !Task.isCancelled { failed = true }
+            guard mine == generation, !Task.isCancelled else { return false }
+            // an expired sign-in can answer without a body, which the generated client reports as a decoding error
+            if (error as? ClientError)?.response?.status.code == 401 { onUnauthorized() } else { failed = true }
             return false
         }
     }
 
+    /// The pulse of any night on its own axis; nil without both clock times or without readings.
+    public func pulse(of night: Night) async -> NightPulse? {
+        if night == pulseOf { return pulse }
+        guard let reader, let span = nightInterval(night, calendar: calendar) else { return nil }
+        let buckets = (try? await reader.heartRateBuckets(from: span.start, to: span.end)) ?? []
+        return NightPulse(buckets, from: span.start, to: span.end)
+    }
+
     private func readPulse(_ mine: Int) async {
         guard let night = page?.night, night != pulseOf else { return }
-        guard let reader, let span = nightInterval(night, calendar: calendar) else { pulse = nil; pulseOf = night; return }
-        let buckets = (try? await reader.heartRateBuckets(from: span.start, to: span.end)) ?? []
+        let found = await pulse(of: night)
         guard mine == generation else { return }
-        pulse = NightPulse(buckets, from: span.start, to: span.end)
+        pulse = found
         pulseOf = night
     }
 }
