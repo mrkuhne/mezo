@@ -141,7 +141,8 @@ the Rutin wizard, and its approve starts it; a running block cannot be switched.
 the build: the approve starts the block from the template with letters and keys (Step 1 covers the copy, add an IT that goes
 through `POST /api/seasons/rutin`); a draft that came from the chat may say „ma indul”, an A–B block still starts on a Monday,
 so the approve moves it to the next one and the recap says so; „Indítás ma” on a planned A–B block follows the same rule;
-choosing another programme on the *Program* step makes a new one-week template, as today. The switch copied B rows without
+choosing another programme on the *Program* step makes a new one-week template, as today. Coming back to that step must
+show the programme he picked: today it jumps to the recommended one, and „Tovább” would then replace his block. The switch copied B rows without
 their stored technique and overrides: match a B row to the row it was copied from (`rowKey`).
 Words that differ inside the wizard: the switch says „A következő lépésben írhatod át a B hetet.” (there is no *Napok* tab
 there), the recap's training row adds „váltott hetek”, and main's own „A Mezociklus résznél bekapcsolhatod.” on the *Napok*
