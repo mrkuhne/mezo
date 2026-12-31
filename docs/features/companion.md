@@ -23,7 +23,7 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > - **The fact of a confirmed card is its claim:** `FactTextComposer.compose` returns the title when it ends like a sentence and is not the mechanism's own first sentence (a quick notice keeps the two-sentence form); older label-titled rows still mint from the mechanism.
 
 > **2026-12-31 — the forgetting is finished (`mezo-r36n9.485.24`, switch `mezo.companion.atlas.forget-complete`
-> / `MEZO_ATLAS_FORGET_COMPLETE`, needs `forget-v2`, off).** With the switch on: a forget also hides earlier chat turns that
+> / `MEZO_ATLAS_FORGET_COMPLETE`, needs `forget-v2`, on in production since 2026-12-31, decision #351).** With the switch on: a forget also hides earlier chat turns that
 > only restated the thing (`RestatingTurns`); an explicit „jegyezd meg" lifts the refusal and Atlas learns it again
 > (`ForgetService.liftVetoes`); a restatement stops the turn's auto-learning; a summary whose rewrite failed is owed until
 > written (`ForgetPropagationListener.payOwedSummaries`, nightly; given up after failing on seven days, counted in

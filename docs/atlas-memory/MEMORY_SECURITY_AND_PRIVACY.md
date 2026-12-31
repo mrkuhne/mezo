@@ -35,9 +35,9 @@
 > - *Forgotten fact never reaches the model again:* before the round a Tudás / chip forget left the source chat turn
 >   recallable, and the personal-record tool still returned archived graph nodes, forgotten patterns and
 >   `ai_message.recalled_memories`. Now `forgetFact` blocks the source message(s) (and forgets their people
->   mentions), and the tool hides those three sources (`ForgetV2IT`, `AtlasToolParityIT`). **Still open:** an earlier
+>   mentions), and the tool hides those three sources (`ForgetV2IT`, `AtlasToolParityIT`). **Open until 2026-12-31:** an earlier
 >   answer in which Atlas itself restated the fact, and a turn that only *reinforced* the fact (no proposal row links
->   it), stay recallable. Closed by `mezo-r36n9.485.24` behind `forget-complete` (off until the owner says so).
+>   it), stayed recallable. Closed by `mezo-r36n9.485.24` behind `forget-complete` (on since 2026-12-31).
 > - *Not learned again — not a paraphrase:* true only for near-verbatim restatements. Real paraphrases score cosine
 >   0.65–0.90 against the 0.88 veto: they are never auto-learned (the 0.65 guard) but can come back as a proposal.
 >   Threshold retune: `mezo-r36n9.485.22`. A rejected proposal, an owner-muted fact and a forget whose embedding
