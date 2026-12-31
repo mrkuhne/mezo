@@ -17,7 +17,7 @@ import io.mrkuhne.mezo.feature.companion.service.PersonFactExtractionService;
 import io.mrkuhne.mezo.feature.companion.service.DailySummaryService;
 import io.mrkuhne.mezo.feature.companion.service.GearClassifier;
 import io.mrkuhne.mezo.feature.companion.service.PeriodSummaryService;
-import io.mrkuhne.mezo.feature.companion.reflection.service.PatternWordingService;
+import io.mrkuhne.mezo.feature.companion.reflection.service.HypothesisCardWordingService;
 import io.mrkuhne.mezo.feature.companion.service.HypothesisPipelineService;
 import io.mrkuhne.mezo.feature.companion.service.MesoReviewGenerator;
 import io.mrkuhne.mezo.feature.companion.service.merge.FactMergeJudge;
@@ -521,7 +521,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final Pattern REVISE_SENTINEL =
             Pattern.compile("\\[fake-revise:(\\{.*?\\})]", Pattern.DOTALL);
 
-    /** mezo-r36n9: scripts {@code PatternWordingService}'s answer from the card text; absent = no answer. */
+    /** mezo-r36n9: scripts {@code HypothesisCardWordingService}'s answer from the card text; absent = no answer. */
     public static final Pattern WORDING_SENTINEL =
             Pattern.compile("\\[fake-wording:(\\{.*?\\})]", Pattern.DOTALL);
 
@@ -1703,7 +1703,7 @@ public class FakeCompanionLlm implements CompanionLlm {
             Matcher m = REVISE_SENTINEL.matcher(userMessage.split("KONTEXTUS:", 2)[0]);
             return m.find() ? m.group(1) : "{}";
         }
-        if (systemPrompt.startsWith(PatternWordingService.WORDING_MARKER)) {
+        if (systemPrompt.startsWith(HypothesisCardWordingService.WORDING_MARKER)) {
             Matcher m = WORDING_SENTINEL.matcher(userMessage);
             return m.find() ? m.group(1) : "{}";
         }

@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.feature.companion.entity.PatternEventPayloadEnvelope;
 import io.mrkuhne.mezo.feature.companion.reflection.config.ReflectionProperties;
 import io.mrkuhne.mezo.feature.companion.repository.PatternEventRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
+import io.mrkuhne.mezo.feature.companion.service.FactTextComposer;
 import io.mrkuhne.mezo.feature.companion.service.HypothesisPipelineService;
 import io.mrkuhne.mezo.feature.companion.service.PatternEventAppender;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
@@ -41,16 +42,20 @@ import tools.jackson.databind.ObjectMapper;
  * <p>A row counts as a label while its title does not end like a sentence
  * ({@link #readsAsSentence}); a reworded title always does, so the step is idempotent and makes no
  * model call once nothing is left. Only rows the hypothesis loop wrote are touched: quick notices and
- * recheck drifts take their title from a sentence the model already wrote for him.
+ * recheck drifts take their title from a sentence the model already wrote for him. Statistical
+ * patterns are worded by code ({@code PatternWording}) and are not this step's business.
  *
  * <p>The identity of a row ({@code pairKey} / {@code hypothesisKey}) is untouched, so a label
  * proposed again still meets its existing row.
  *
  * <p>The model may also answer that the text is about how the system measures, not about him.
- * A card he has not answered yet ({@code proposed}) is then retired as {@code trivial}: this is the
+ * A card he has never answered (no {@code user_reply} event; the status does not tell, the engine
+ * itself moves a row to {@code monitoring}) is then retired as {@code trivial}: this is the
  * publication gate run late, the same judgement {@code HypothesisPipelineService} now applies before
- * a row exists. A row he chose to keep watching is only reworded, his choice stands; and no answer
- * of the model ever writes a belief or a user verdict.
+ * a row exists. A card he answered is only reworded, his answer stands; and no answer of the model
+ * ever writes a belief or a user verdict.
+ *
+ * <p>The step reads no new source, so a learning pause does not hold it back.
  */
 @Slf4j
 @Service
@@ -58,7 +63,7 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(
         name = {FeaturesConfiguration.COMPANION_SWITCH, FeaturesConfiguration.REFLECTION_SWITCH},
         havingValue = "true")
-public class PatternWordingService {
+public class HypothesisCardWordingService {
 
     /** Prompt marker the fake LLM keys its deterministic answer on. */
     public static final String WORDING_MARKER = "MINTA-MEGFOGALMAZÁS";
@@ -67,6 +72,7 @@ public class PatternWordingService {
             . Az alábbi sejtés egy kártyán jelenik meg {{NÉV}} előtt, de a címe csak témacímke, a
             szövege pedig általános elmélet, ezért nem tudja, mire válaszoljon. Fogalmazd át úgy, hogy
             ugyanazt a sejtést mondja: semmit ne tegyél hozzá, és ne állíts biztosabbat, mint az eredeti.
+            Napot, eseményt vagy számot csak akkor írj, ha az alábbi szövegben szerepel; ne találj ki ilyet.
             """ + HypothesisPipelineService.CARD_WORDING_RULES + """
             Ha a sejtés nem {{NÉV}} életéről szól, hanem arról, hogyan mér, számol vagy rögzít a
             rendszer, az aboutPerson legyen false. Válaszolj KIZÁRÓLAG JSON-nal:
@@ -75,8 +81,6 @@ public class PatternWordingService {
 
     private static final Set<String> OPEN = Set.of(PatternEntity.STATUS_PROPOSED, PatternEntity.STATUS_MONITORING);
     private static final int MAX_TITLE_CHARS = 200;
-    private static final String SENTENCE_ENDS = ".!?…";
-    private static final String CLOSING_QUOTES = "\"”»'’)";
 
     private final PatternRepository patternRepository;
     private final PatternEventRepository patternEventRepository;
@@ -96,7 +100,7 @@ public class PatternWordingService {
         int cap = properties.wording().maxPerNight();
         if (cap <= 0) return 0;
         List<PatternEntity> labels = patternRepository.findByCreatedByAndStatusInAndDeletedFalse(userId, OPEN).stream()
-                .filter(PatternWordingService::wordedByTheHypothesisLoop)
+                .filter(HypothesisCardWordingService::wordedByTheHypothesisLoop)
                 .filter(row -> !readsAsSentence(row.getTitle()))
                 // what he is asked next comes first: the unanswered cards, newest first
                 .sorted(Comparator.comparing((PatternEntity row) -> !PatternEntity.STATUS_PROPOSED.equals(row.getStatus()))
@@ -118,27 +122,22 @@ public class PatternWordingService {
     }
 
     private static boolean wordedByTheHypothesisLoop(PatternEntity row) {
-        return row.isReflectionOwned() && !row.isDrift()
+        // a row with a promoted fact is left alone: the fact was composed from the words he confirmed
+        return row.isReflectionOwned() && !row.isDrift() && row.getPromotedFactId() == null
                 && !PatternEntity.ORIGIN_QUICK_NOTICE.equals(row.getOrigin());
     }
 
     /** Does the title end like a sentence? A topic label („X és Y") does not. */
     static boolean readsAsSentence(String title) {
-        if (title == null) return false;
-        String text = title.strip();
-        while (!text.isEmpty() && CLOSING_QUOTES.indexOf(text.charAt(text.length() - 1)) >= 0) {
-            text = text.substring(0, text.length() - 1).stripTrailing();
-        }
-        return !text.isEmpty() && SENTENCE_ENDS.indexOf(text.charAt(text.length() - 1)) >= 0;
+        return FactTextComposer.endsLikeSentence(title);
     }
 
     /** The reworded title as stored: within the column's length and ending like a sentence. */
     static String sentence(String title) {
         String text = title.strip();
-        if (text.length() > MAX_TITLE_CHARS) {
-            return text.substring(0, MAX_TITLE_CHARS - 1).stripTrailing() + "…";
-        }
-        return readsAsSentence(text) ? text : text + ".";
+        if (!readsAsSentence(text)) text = text + ".";
+        return text.length() <= MAX_TITLE_CHARS ? text
+                : text.substring(0, MAX_TITLE_CHARS - 1).stripTrailing() + "…";
     }
 
     private boolean rewordRow(UUID userId, PatternEntity row, String prompt) {
@@ -158,7 +157,9 @@ public class PatternWordingService {
             if (live == null || !OPEN.contains(live.getStatus()) || !java.util.Objects.equals(seenTitle, live.getTitle())) {
                 return false;
             }
-            if (aboutTheSystem && PatternEntity.STATUS_PROPOSED.equals(live.getStatus())) {
+            boolean answered = patternEventRepository.countByCreatedByAndPatternIdAndKindAndDeletedFalse(
+                    userId, live.getId(), PatternEventEntity.KIND_USER_REPLY) > 0;
+            if (aboutTheSystem && !answered) {
                 live.setStatus(PatternEntity.STATUS_TRIVIAL);
                 patternEventAppender.append(userId, live.getId(), PatternEventEntity.KIND_TRIVIAL,
                         PatternEventPayloadEnvelope.empty());
@@ -166,8 +167,10 @@ public class PatternWordingService {
                 log.info("Retired hypothesis {} of user {}: it is about the system, not the user", live.getId(), userId);
                 return true;
             }
-            if (wording.title() == null || wording.title().isBlank()) return false;
-            live.setTitle(sentence(wording.title()));
+            // the model declined to reword a card he answered: close the label as it stands, so
+            // the step does not ask about it again every night
+            boolean declined = wording.title() == null || wording.title().isBlank();
+            live.setTitle(sentence(declined ? live.getTitle() : wording.title()));
             if (wording.mechanism() != null && !wording.mechanism().isBlank()) {
                 live.setMechanism(wording.mechanism().strip());
             }

@@ -120,6 +120,23 @@ class HypothesisPipelineServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testRun_shouldRenderThePersonaInTheRevisionPrompt_whenBorderline() {
+        UUID owner = userPopulator.createUser().getId();
+        seedContext(owner, """
+                [{"title":"Határeset [fake-critique:{\\"statistical\\":0.6,\\"confounders\\":0.6,\\"l3align\\":0.6,\\"actionability\\":0.6,\\"reasoning\\":\\"szukiteni\\"}]",\
+                "mechanism":"M","category":"trigger"}]""");
+        int before = fakeLlm.systemPrompts().size();
+
+        pipeline.run(owner, null);
+
+        java.util.List<String> prompts = fakeLlm.systemPrompts();
+        assertThat(prompts.subList(before, prompts.size())).anySatisfy(prompt -> assertThat(prompt)
+                .startsWith(HypothesisPipelineService.REVISE_MARKER)
+                .contains("EGYETLEN teljes állító mondat")
+                .doesNotContain("{{NÉV}}"));
+    }
+
+    @Test
     void testRun_shouldReviseOnceAndKeep_whenBorderlineCritique() {
         UUID owner = userPopulator.createUser().getId();
         // first critique 0.6 (borderline) → revise sentinel yields a clean title → default 0.8 → kept

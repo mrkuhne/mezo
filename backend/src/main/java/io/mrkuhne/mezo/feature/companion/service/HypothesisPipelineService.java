@@ -96,7 +96,7 @@ public class HypothesisPipelineService {
      * {@code observation} and {@code question} go to the daily card instead. Left unspecified, the
      * model wrote a topic label („X és Y") over a general „Ha…, akkor…" theory, which gave him
      * nothing to answer, and it proposed notes about how the system measures (mezo-r36n9, owner
-     * 2026-12-31). Shared by the proposal, the revision and {@code PatternWordingService}.
+     * 2026-12-31). Shared by the proposal, the revision and {@code HypothesisCardWordingService}.
      */
     public static final String CARD_WORDING_RULES = """
             A title és a mechanism az a két szöveg, amit {{NÉV}} a kártyán olvas, ezért mindkettő

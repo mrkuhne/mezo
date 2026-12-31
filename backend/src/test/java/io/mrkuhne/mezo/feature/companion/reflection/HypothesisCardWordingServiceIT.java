@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
-import io.mrkuhne.mezo.feature.companion.reflection.service.PatternWordingService;
+import io.mrkuhne.mezo.feature.companion.reflection.service.HypothesisCardWordingService;
 import io.mrkuhne.mezo.feature.companion.repository.PatternEventRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -25,7 +25,7 @@ import org.springframework.test.context.ActiveProfiles;
  * nothing, which must leave the row alone.
  */
 @ActiveProfiles("companion-fake")
-class PatternWordingServiceIT extends AbstractIntegrationTest {
+class HypothesisCardWordingServiceIT extends AbstractIntegrationTest {
 
     private static final String LABEL = "Időkeret és tervezett edzésintenzitás";
     private static final String REWORDED = """
@@ -35,12 +35,13 @@ class PatternWordingServiceIT extends AbstractIntegrationTest {
             [fake-wording:{"aboutPerson":false,"title":"A kész szokások száma nálad minden nap ugyanannyi.",\
             "mechanism":"Az egyik szokást a rendszer pipálja ki."}]""";
 
-    @Autowired private PatternWordingService wording;
+    @Autowired private HypothesisCardWordingService wording;
     @Autowired private PatternRepository patterns;
     @Autowired private PatternEventRepository events;
     @Autowired private PatternPopulator patternPopulator;
     @Autowired private PatternEventPopulator eventPopulator;
     @Autowired private UserPopulator users;
+    @Autowired private io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator facts;
     @Autowired private FakeCompanionLlm fakeLlm;
 
     private PatternEntity card(UUID owner, String status, String title, String mechanism) {
@@ -48,6 +49,12 @@ class PatternWordingServiceIT extends AbstractIntegrationTest {
         row.setTitle(title);
         row.setMechanism(mechanism);
         return patternPopulator.save(row);
+    }
+
+    /** The step's own calls. The fake's total call count is shared with background callers. */
+    private long wordingCalls() {
+        return fakeLlm.systemPrompts().stream()
+                .filter(prompt -> prompt.startsWith(HypothesisCardWordingService.WORDING_MARKER)).count();
     }
 
     private PatternEntity reloaded(PatternEntity row) {
@@ -76,10 +83,10 @@ class PatternWordingServiceIT extends AbstractIntegrationTest {
         UUID owner = users.createUser().getId();
         card(owner, PatternEntity.STATUS_PROPOSED, LABEL, "Elmélet. " + REWORDED);
         wording.reword(owner);
-        int before = fakeLlm.completeCallCount();
+        long before = wordingCalls();
 
         assertThat(wording.reword(owner)).isZero();
-        assertThat(fakeLlm.completeCallCount()).isEqualTo(before);
+        assertThat(wordingCalls()).isEqualTo(before);
     }
 
     @Test
@@ -98,8 +105,9 @@ class PatternWordingServiceIT extends AbstractIntegrationTest {
                 .contains("MEGFIGYELÉS ÉS KÉRDÉS: Kedden több időd volt edzeni."));
         List<String> prompts = fakeLlm.systemPrompts();
         assertThat(prompts.subList(before, prompts.size())).anySatisfy(prompt -> assertThat(prompt)
-                .startsWith(PatternWordingService.WORDING_MARKER)
+                .startsWith(HypothesisCardWordingService.WORDING_MARKER)
                 .contains("EGYETLEN teljes állító mondat")
+                .contains("ne találj ki ilyet")
                 .doesNotContain("{{NÉV}}"));
     }
 
@@ -119,16 +127,46 @@ class PatternWordingServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void testReword_shouldOnlyRewordIt_whenHeChoseToKeepWatchingACardAboutTheSystem() {
+    void testReword_shouldRetireTheCard_whenOnlyTheEngineMovedItToMonitoring() {
+        UUID owner = users.createUser().getId();
+        // the nightly evaluation turns a row monitoring on its first hit: that is not his answer
+        PatternEntity row = card(owner, PatternEntity.STATUS_MONITORING, "Állandó egy kész szokás",
+                "Ha a napi kész szokások száma… " + ABOUT_THE_SYSTEM);
+
+        assertThat(wording.reword(owner)).isEqualTo(1);
+
+        assertThat(reloaded(row).getStatus()).isEqualTo(PatternEntity.STATUS_TRIVIAL);
+    }
+
+    @Test
+    void testReword_shouldOnlyRewordIt_whenHeAnsweredACardAboutTheSystem() {
         UUID owner = users.createUser().getId();
         PatternEntity row = card(owner, PatternEntity.STATUS_MONITORING, "Állandó egy kész szokás",
                 "Ha a napi kész szokások száma… " + ABOUT_THE_SYSTEM);
+        eventPopulator.userReply(owner, row.getId(), "chip", "watch", null);
 
         assertThat(wording.reword(owner)).isEqualTo(1);
 
         PatternEntity after = reloaded(row);
         assertThat(after.getStatus()).isEqualTo(PatternEntity.STATUS_MONITORING);
         assertThat(after.getTitle()).isEqualTo("A kész szokások száma nálad minden nap ugyanannyi.");
+    }
+
+    @Test
+    void testReword_shouldCloseTheLabelAndNotAskAgain_whenTheModelDeclinesAnAnsweredCard() {
+        UUID owner = users.createUser().getId();
+        PatternEntity row = card(owner, PatternEntity.STATUS_PROPOSED, "Állandó egy kész szokás",
+                "Elmélet. [fake-wording:{\"aboutPerson\":false}]");
+        eventPopulator.userReply(owner, row.getId(), "chip", "reject", null);
+
+        assertThat(wording.reword(owner)).isEqualTo(1);
+
+        PatternEntity after = reloaded(row);
+        assertThat(after.getStatus()).isEqualTo(PatternEntity.STATUS_PROPOSED);
+        assertThat(after.getTitle()).isEqualTo("Állandó egy kész szokás.");
+        long before = wordingCalls();
+        assertThat(wording.reword(owner)).isZero();
+        assertThat(wordingCalls()).isEqualTo(before);
     }
 
     @Test
@@ -153,16 +191,21 @@ class PatternWordingServiceIT extends AbstractIntegrationTest {
         PatternEntity notice = card(owner, PatternEntity.STATUS_PROPOSED, "Rövid észrevétel", "Elmélet. " + REWORDED);
         notice.setOrigin(PatternEntity.ORIGIN_QUICK_NOTICE);
         patternPopulator.save(notice);
+        // a card that already minted a fact: the fact carries the title as its text
+        PatternEntity minted = card(owner, PatternEntity.STATUS_MONITORING, LABEL, "Elmélet. " + REWORDED);
+        minted.setPromotedFactId(facts.fact(owner, "Több idővel keményebb edzést tervez.", "train", 1).getId());
+        patternPopulator.save(minted);
         // a statistical pattern is worded by code
         PatternEntity statistical = patternPopulator.statistical(owner);
         statistical.setTitle("Alvás és edzés");
         patternPopulator.save(statistical);
-        int before = fakeLlm.completeCallCount();
+        long before = wordingCalls();
 
         assertThat(wording.reword(owner)).isZero();
 
-        assertThat(fakeLlm.completeCallCount()).isEqualTo(before);
+        assertThat(wordingCalls()).isEqualTo(before);
         assertThat(reloaded(notice).getTitle()).isEqualTo("Rövid észrevétel");
+        assertThat(reloaded(minted).getTitle()).isEqualTo(LABEL);
         assertThat(reloaded(statistical).getTitle()).isEqualTo("Alvás és edzés");
     }
 

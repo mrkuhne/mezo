@@ -73,6 +73,22 @@ class GroundedHypothesisPipelineIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testForDay_shouldHideTheDailyCard_whenItsRowWasRetired() {
+        UUID owner = users.createUser().getId();
+        var journal = journals.createEntry(owner, LocalDate.now().minusDays(2), "Munka után kimerültem.", "quickinput");
+        seed(owner, "journal_entry:" + journal.getId(), false);
+        pipeline.run(owner, null);
+        assertThat(feed.forDay(owner, LocalDate.now())).hasSize(1);
+        var row = patterns.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner).getFirst();
+
+        row.setStatus(io.mrkuhne.mezo.feature.companion.entity.PatternEntity.STATUS_TRIVIAL);
+        patterns.saveAndFlush(row);
+
+        // mezo-r36n9: retired as "about the system" (or true by construction) → no card to answer
+        assertThat(feed.forDay(owner, LocalDate.now())).isEmpty();
+    }
+
+    @Test
     void testRun_shouldRejectForeignSource_whenCritiqueClaimsGrounding() {
         UUID owner = users.createUser().getId();
         var foreign = journals.createEntry(users.createUser().getId(), LocalDate.now().minusDays(2), "Munka után kimerültem.", "quickinput");
