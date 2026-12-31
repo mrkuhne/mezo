@@ -1299,5 +1299,5 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Tests:** no single uninterrupted full run. The local full suite was stopped at 1 300 classes: other sessions' simulators had the load above 600 and test databases timed out. It showed one real failure (the undo listener was missing from `LearningPauseRegistryTest`, fixed) and 14 timed-out classes. On the code rebased afterwards those 15, the forget tests, `ArchitectureTest` and the eval rows are green (189 tests, 1 skipped), and so is everything the stopped run had not reached (2 649 tests, 2 skipped). The classes already green were not repeated after the rebase; the cloud run of the push covers them. `ForgetCompleteIT` 17, `ForgetCompleteOffIT` 1.
 - **Eltérések a tervtől:** outside the phase plan. New against the slice's own plan: the two counter columns and the limit of
   15 days per forget, both from the review.
-- **Switch:** off in production. Rollback after a switch-on: env back to false; hidden turns stay hidden and lifted refusals
+- **Switch:** off in production; the code is live in 3.174.0 (2026-12-31), the two new columns are there. Waiting for the owner's named OK. Rollback after a switch-on: env back to false; hidden turns stay hidden and lifted refusals
   stay lifted.
