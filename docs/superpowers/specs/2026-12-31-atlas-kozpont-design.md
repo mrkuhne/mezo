@@ -294,7 +294,7 @@ door, moves to Atlas (5.1)** with both of its state texts.
 |---|---|---|
 | 1 | „Bezárom” | gone: a tab (5.1) and a pushed page with back (5.2) |
 | 2–3 | lead „Így ismerlek”, the portrait note and its fallback | Atlas root, Kiemelt |
-| 4 | count chips per topic and „· N ember” | the state line of the „Amit tudok rólad” door; the chips: Elhagynám |
+| 4 | count chips per topic and „· N ember” | Elhagynám (§5.1): the doors carry their names only, the topic cards on the facts page show the facts themselves |
 | 5 | offline line | Atlas root and the facts page |
 | 6 | pause strip + „Újra tanulhatsz” | Atlas root (and where it is today) |
 | 7 | „Igaz még?” entry | Atlas root |
