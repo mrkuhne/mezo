@@ -158,10 +158,33 @@ class WearableSleepServiceIT extends AbstractIntegrationTest {
     void aNightOfTheAutumnClockChangeStaysAsItIs() {
         UUID user = databasePopulator.populateUser("a@test.local");
 
-        service.ingest(user, List.of(night(TODAY, 80).durationH(new BigDecimal("8.00"))), TODAY);
+        LocalDate clocksBack = LocalDate.of(2026, 10, 25);
+        service.ingest(user, List.of(night(clocksBack, 80).durationH(new BigDecimal("8.00"))), clocksBack);
 
         assertThat(jdbc.queryForObject("select duration_h from sleep_log where created_by = ?", BigDecimal.class, user))
             .isEqualByComparingTo("8.00");
+    }
+
+    /** On every other night that extra hour is a mistake like any other. */
+    @Test
+    void anHourTooMuchIsCutOnAnOrdinaryNight() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+        LocalDate ordinary = LocalDate.of(2026, 10, 24);
+
+        service.ingest(user, List.of(night(ordinary, 80).durationH(new BigDecimal("8.00"))), ordinary);
+
+        assertThat(jdbc.queryForObject("select duration_h from sleep_log where created_by = ?", BigDecimal.class, user))
+            .isEqualByComparingTo("6.80");
+    }
+
+    /** „24:00" is a clock time the contract lets through; it must not refuse the whole batch. */
+    @Test
+    void anUnreadableClockTimeLeavesTheNightAsItIs() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+
+        service.ingest(user, List.of(night(TODAY, 80).bedtime("24:00")), TODAY);
+
+        assertThat(live(user)).hasSize(1);
     }
 
     @Test

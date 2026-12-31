@@ -193,6 +193,9 @@ final class NightFacts {
                 + (s.doneMinutes() == null ? "" : ", " + s.doneMinutes() + " perc"));
         }
         parts.addAll(yesterday.movements().today());
+        if (!parts.isEmpty() && evening != null) {
+            parts.add("az itteni időpont a kezdés"); // the evening's block tells the end of the same session
+        }
         if (evening == null && yesterday.meals() != null) {
             yesterday.meals().stream().filter(m -> m.logged() && m.time() != null)
                 .max(Comparator.comparing(BoopDay.Meal::time))
@@ -285,6 +288,9 @@ final class NightFacts {
         if (night.remMin() != null) {
             b.append(b.isEmpty() ? "" : " ").append("Az álmodós szakaszokban ").append(accusative(length(night.remMin())))
                 .append(" töltöttél.");
+        }
+        if (b.isEmpty()) { // light sleep alone
+            b.append("A mély alvásodat és az álmodós szakaszt erről az éjszakáról nem látom.");
         }
         if (course != null && course.awakenings() > 0) {
             b.append(" Éjjel ").append(length(course.awakeMin())).append(" ébrenlét szakította meg az alvásodat.");

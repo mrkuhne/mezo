@@ -69,6 +69,12 @@ public class BoopNightService {
     private final ZoneId zone;
     /** The evaluations being written now: two opens of the page ask the model once. */
     private final Map<String, CompletableFuture<Void>> inFlight = new ConcurrentHashMap<>();
+    /** A night that keeps changing, or words that cannot be stored, are not paid for more often than this. */
+    static final int WRITES_A_DAY = 6;
+    /** What was asked of the model for each user's night; a restart starts the count again. */
+    private final Map<String, Asked> asked = new ConcurrentHashMap<>();
+
+    private record Asked(int times, String key) {}
 
     public BoopNightService(SleepLogRepository sleepLogs, SleepAnchorPort sleepAnchor, SleepTargetPort sleepTarget,
                             BoopDayAdjustmentPort adjustments, BoopDayAssembler assembler, NightEveningReader evenings,
@@ -120,8 +126,9 @@ public class BoopNightService {
             out.setBefore(before(evening, words.before()));
             return out;
         }
-        out.setReviewState(writer.available() ? WRITING : READY);
-        out.setReview(dto(facts(owner, date, nights, last, day, evening).ruleReview()));
+        out.setReviewState(writer.available() && mayAsk(owner, date) ? WRITING : READY);
+        // the rule words need nothing of the day before: that day is assembled for the model only
+        out.setReview(dto(facts(owner, date, nights, last, day, null, evening).ruleReview()));
         out.setBefore(before(evening, null));
         prepare(owner, date, now, nights, last, day, evening);
         return out;
@@ -143,7 +150,7 @@ public class BoopNightService {
 
     private CompletableFuture<Void> prepare(UUID owner, LocalDate date, Instant now, List<Night> nights, Night last,
                                             BoopDay day, NightEvening evening) {
-        if (!writer.available()) {
+        if (!writer.available() || !mayAsk(owner, date)) {
             return CompletableFuture.completedFuture(null);
         }
         String key = key(last, bedtime(owner, date), evening);
@@ -156,12 +163,18 @@ public class BoopNightService {
         if (running != null) {
             return running;
         }
+        asked.keySet().removeIf(k -> !k.endsWith(date.toString()));
+        asked.merge(askedOf(owner, date), new Asked(1, key), (a, b) -> new Asked(a.times() + 1, key));
         try {
             executor.execute(() -> {
                 try {
                     LlmActorContext.runAs(owner, () -> {
-                        NightReview r = writer.write(facts(owner, date, nights, last, day, evening));
-                        store.save(owner, date, key, objectMapper.writeValueAsString(r), r.aiWords(), now);
+                        NightReview r = writer.write(facts(owner, date, nights, last, day,
+                            assembler.assemble(owner, date.minusDays(1)), evening));
+                        Asked latest = asked.get(askedOf(owner, date));
+                        if (latest == null || latest.key().equals(key)) { // else the night changed meanwhile: newer words are coming
+                            store.save(owner, date, key, objectMapper.writeValueAsString(r), r.aiWords(), now);
+                        }
                     });
                 } catch (RuntimeException e) {
                     log.warn("Night evaluation not stored: {}", e.getMessage());
@@ -177,6 +190,15 @@ public class BoopNightService {
         return job;
     }
 
+    private boolean mayAsk(UUID owner, LocalDate date) {
+        Asked a = asked.get(askedOf(owner, date));
+        return a == null || a.times() < WRITES_A_DAY;
+    }
+
+    private static String askedOf(UUID owner, LocalDate date) {
+        return owner + "|" + date;
+    }
+
     /** The night's own words, or rule words young enough that the failed model call is not repeated yet. */
     private static boolean isCurrent(Optional<BoopNightReviewEntity> stored, String key, Instant now) {
         return stored.filter(r -> r.getNightKey().equals(key))
@@ -185,10 +207,10 @@ public class BoopNightService {
     }
 
     private NightFacts facts(UUID owner, LocalDate date, List<Night> nights, Night last, BoopDay day,
-                             NightEvening evening) {
+                             BoopDay yesterday, NightEvening evening) {
         return NightFacts.of(last, nights.stream().filter(n -> n.date().isBefore(date)).toList(),
             sleepTarget.targetMinutes(owner), bedtime(owner, date), day,
-            assembler.assemble(owner, date.minusDays(1)), evening);
+            yesterday, evening);
     }
 
     private LocalTime bedtime(UUID owner, LocalDate date) {

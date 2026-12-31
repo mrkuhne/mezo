@@ -14,6 +14,7 @@ import io.mrkuhne.mezo.feature.boop.service.NightFacts.Night;
 import io.mrkuhne.mezo.feature.daymarker.service.DayMarkerService;
 import io.mrkuhne.mezo.feature.meal.repository.WaterLogRepository;
 import io.mrkuhne.mezo.feature.meal.service.FuelDayService;
+import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
 import io.mrkuhne.mezo.feature.train.service.LoggedSession;
 import io.mrkuhne.mezo.feature.train.service.LoggedSessionReadPort;
 import io.mrkuhne.mezo.feature.train.service.SportKindNames;
@@ -30,6 +31,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -57,6 +59,7 @@ class NightEveningReader {
     private static final int MIN_WORKOUT_MIN = 10;
 
     private final LoggedSessionReadPort sessions;
+    private final RunSessionLogRepository runs;
     private final WearableWorkoutRepository workouts;
     private final WorkoutReconciler reconciler;
     private final HealthSampleRepository samples;
@@ -67,11 +70,13 @@ class NightEveningReader {
     private final BoopTerheles terheles;
     private final ZoneId zone;
 
-    NightEveningReader(LoggedSessionReadPort sessions, WearableWorkoutRepository workouts, WorkoutReconciler reconciler,
+    NightEveningReader(LoggedSessionReadPort sessions, RunSessionLogRepository runs, WearableWorkoutRepository workouts,
+                       WorkoutReconciler reconciler,
                        HealthSampleRepository samples, FuelDayService fuelDays, WaterLogRepository water,
                        DayMarkerService markers, CheckInService checkIns, BoopProperties props,
                        WearableProperties wearableProperties) {
         this.sessions = sessions;
+        this.runs = runs;
         this.workouts = workouts;
         this.reconciler = reconciler;
         this.samples = samples;
@@ -100,10 +105,12 @@ class NightEveningReader {
         CheckInResponse evening = checkIns.listForDay(owner, eve).stream()
             .filter(c -> c.getStress() != null && LocalTime.parse(c.getSlotTime()).getHour() >= 17)
             .max(Comparator.comparing(CheckInResponse::getSlotTime)).orElse(null);
-        return Optional.of(NightEvening.of(new Inputs(bed, usualBed(before), activities(owner, eve, wake),
-            terheles.yesterdayPercent(day), eaten(owner, eve, wake), water(owner, eve, wake), marked.get("CAFFEINE"),
+        Moved moved = moved(owner, eve, wake);
+        return Optional.of(NightEvening.of(new Inputs(bed, usualBed(before), activities(moved),
+            terheles.yesterdayPercent(day), eaten(owner, eve, wake, bed), water(owner, eve, wake, bed), marked.get("CAFFEINE"),
             marked.get("ALCOHOL"), evening == null ? null : evening.getStress(),
-            evening == null ? null : LocalTime.parse(evening.getSlotTime()), pulse(owner, bed), usualPulse(owner, before))));
+            evening == null ? null : LocalTime.parse(evening.getSlotTime()), pulse(owner, bed), usualPulse(owner, before),
+            untimedSession(owner, eve, moved))));
     }
 
     /** An evening bedtime belongs to the day before the night's date, one after midnight to the date itself. */
@@ -111,7 +118,12 @@ class NightEveningReader {
         if (n.bedtime() == null) {
             return null;
         }
-        LocalTime t = LocalTime.parse(n.bedtime());
+        LocalTime t;
+        try {
+            t = LocalTime.parse(n.bedtime());
+        } catch (DateTimeParseException e) {
+            return null; // an unreadable clock time is no time
+        }
         return (t.getHour() >= 12 ? n.date().minusDays(1) : n.date()).atTime(t);
     }
 
@@ -124,9 +136,16 @@ class NightEveningReader {
         return LocalTime.NOON.plusMinutes(Math.round(noon));
     }
 
-    /** His logged sessions, each with the pulse of the recorded workout it matches, and the recorded ones he did not log. */
-    private List<Activity> activities(UUID owner, LocalDate eve, LocalDate wake) {
-        List<LoggedSession> logged = sessions.loggedSessions(owner, eve, wake, zone);
+    /**
+     * What he logged on the two days, what his devices recorded, and which recording belongs to which logged session
+     * ({@code copies} by the session's id, {@code matched} every recording that is one).
+     */
+    private record Moved(Map<LocalDate, List<LoggedSession>> logged, List<WearableWorkoutEntity> recorded,
+                         Map<UUID, WearableWorkoutEntity> copies, Set<WearableWorkoutEntity> matched) {}
+
+    private Moved moved(UUID owner, LocalDate eve, LocalDate wake) {
+        Map<LocalDate, List<LoggedSession>> logged = sessions.loggedSessionsByDay(owner, eve, wake, zone);
+        List<LoggedSession> all = logged.values().stream().flatMap(List::stream).toList();
         List<WearableWorkoutEntity> recorded = WorkoutOverlap
             .distinct(workouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(owner, eve, wake)).stream()
             .filter(w -> !w.getEndAt().isBefore(w.getStartAt().plusSeconds(MIN_WORKOUT_MIN * 60L))).toList();
@@ -134,28 +153,46 @@ class NightEveningReader {
         Set<WearableWorkoutEntity> matched = new HashSet<>();
         for (WearableWorkoutEntity w : recorded) {
             reconciler.match(new WorkoutReconciler.HealthWorkout(w.getActivityType(), w.getStartAt(), w.getEndAt(),
-                w.getKcal(), w.getAvgHr()), logged).ifPresent(l -> {
+                w.getKcal(), w.getAvgHr()), all).ifPresent(l -> {
                     copies.putIfAbsent(l.id(), w);
                     matched.add(w);
                 });
         }
+        return new Moved(logged, recorded, copies, matched);
+    }
+
+    /** Without a clock time a session cannot be placed in the evening; the day's load still counts it. */
+    private static boolean placed(LoggedSession l, WearableWorkoutEntity copy) {
+        return copy != null || l.start() != null && l.end() != null;
+    }
+
+    /** One he logged for the evening's day that stands nowhere on the clock; a run log never has a clock time. */
+    private boolean untimedSession(UUID owner, LocalDate eve, Moved m) {
+        return m.logged().getOrDefault(eve, List.of()).stream().anyMatch(l -> !placed(l, m.copies().get(l.id())))
+            || m.recorded().stream().noneMatch(w -> SportWorkoutKinds.fitsSport(w.getActivityType(), SportWorkoutKinds.RUNNING))
+                && !runs.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(owner, eve, eve).isEmpty();
+    }
+
+    /** His logged sessions, each with the pulse of the recorded workout it matches, and the recorded ones he did not log. */
+    private List<Activity> activities(Moved m) {
         List<Activity> out = new ArrayList<>();
-        for (LoggedSession l : logged) {
-            WearableWorkoutEntity copy = copies.get(l.id());
-            Instant start = l.start() != null ? l.start() : copy == null ? null : copy.getStartAt();
-            Instant end = l.end() != null ? l.end() : copy == null ? null : copy.getEndAt();
-            if (start == null || end == null) {
-                continue; // without a clock time it cannot be placed in the evening; the day's load still counts it
+        for (LoggedSession l : m.logged().values().stream().flatMap(List::stream).toList()) {
+            WearableWorkoutEntity copy = m.copies().get(l.id());
+            if (!placed(l, copy)) {
+                continue;
             }
+            Instant start = l.start() != null ? l.start() : copy.getStartAt();
+            Instant end = l.end() != null ? l.end() : copy.getEndAt();
             boolean gym = l.kind() == LoggedSession.Kind.GYM;
             out.add(new Activity(gym ? "edzés" : SportKindNames.of(l.sport()), local(start), local(end), l.rpe(),
                 copy == null ? null : copy.getAvgHr(), gym, !gym && SportWorkoutKinds.isWalk(l.sport())));
         }
-        for (WearableWorkoutEntity w : recorded) {
-            if (!matched.contains(w)) {
+        for (WearableWorkoutEntity w : m.recorded()) {
+            if (!m.matched().contains(w)) {
                 boolean gym = SportWorkoutKinds.isGym(w.getActivityType());
-                String name = gym ? "edzés" : SportKindNames.isKnown(w.getActivityType()) ? SportKindNames.of(w.getActivityType())
-                    : "mozgás";
+                String sport = SportWorkoutKinds.sportOf(w.getActivityType()); // the phone's own names: „cycling", „soccer"
+                String name = gym ? "edzés" : sport != null ? SportKindNames.of(sport)
+                    : SportKindNames.isKnown(w.getActivityType()) ? SportKindNames.of(w.getActivityType()) : "mozgás";
                 out.add(new Activity(name, local(w.getStartAt()), local(w.getEndAt()), null, w.getAvgHr(), gym,
                     SportWorkoutKinds.isWalk(w.getActivityType())));
             }
@@ -163,13 +200,14 @@ class NightEveningReader {
         return out;
     }
 
-    private List<Eaten> eaten(UUID owner, LocalDate eve, LocalDate wake) {
+    /** Up to the bedtime: breakfast on the wake day is not the evening's. */
+    private List<Eaten> eaten(UUID owner, LocalDate eve, LocalDate wake, LocalDateTime bed) {
         return Stream.of(eve, wake).flatMap(d -> meals(owner, d).stream()).filter(m -> m.getLoggedAt() != null)
             .map(m -> new Eaten(m.getTitle() == null || m.getTitle().isBlank() ? "étkezés" : m.getTitle(),
                 local(m.getLoggedAt().toInstant()), m.getMacros() == null ? 0 : (int) Math.round(num(m.getMacros().getKcal())),
                 m.getMacros() == null ? 0 : num(m.getMacros().getF()),
                 m.getNutrients() == null ? 0 : num(m.getNutrients().getSugarG()), "drink".equals(m.getSlot())))
-            .filter(e -> !e.at().toLocalDate().isAfter(wake)).toList();
+            .filter(e -> !e.at().isAfter(bed)).toList();
     }
 
     private List<MealResponse> meals(UUID owner, LocalDate day) {
@@ -177,10 +215,10 @@ class NightEveningReader {
         return m == null ? List.of() : m;
     }
 
-    private List<Water> water(UUID owner, LocalDate eve, LocalDate wake) {
+    private List<Water> water(UUID owner, LocalDate eve, LocalDate wake, LocalDateTime bed) {
         return Stream.of(eve, wake)
             .flatMap(d -> water.findByCreatedByAndLogDateAndDeletedFalseOrderByCreatedAtAsc(owner, d).stream())
-            .map(w -> new Water(local(w.getCreatedAt()), w.getAmountMl())).toList();
+            .map(w -> new Water(local(w.getCreatedAt()), w.getAmountMl())).filter(w -> !w.at().isAfter(bed)).toList();
     }
 
     private List<Pulse> pulse(UUID owner, LocalDateTime bed) {

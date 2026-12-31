@@ -13,8 +13,11 @@ import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -43,8 +46,8 @@ public class WearableSleepService {
     private static final long MAX_WINDOW_DAYS = 100;
     /** From this many minutes on, what was said about the night is no longer true. */
     private static final int CORRECTION_MIN = 15;
-    /** A night's two clock times can hide the hour of the autumn clock change, and a few rounded minutes. */
-    private static final int CLOCK_CHANGE_MIN = 70;
+    /** The night's two clock times and its length are rounded each on its own. */
+    private static final int ROUNDING_MIN = 10;
 
     private final SleepLogRepository repository;
     private final WearableProperties properties;
@@ -108,12 +111,21 @@ public class WearableSleepService {
     /**
      * Nobody sleeps longer than the time between lying down and getting up: such a night was added up from two versions
      * of itself. It is cut to the time in bed without the waking minutes, and its stages, as wrong as their sum, are
-     * dropped; the phone's next sync brings the right ones.
+     * dropped; the phone's next sync brings the right ones. The night of a clock change is measured on the real clock.
      */
-    private static SleepNightMerge.HealthNight possible(SleepNightMerge.HealthNight n) {
-        int inBed = Math.floorMod((LocalTime.parse(n.wakeup()).toSecondOfDay()
-            - LocalTime.parse(n.bedtime()).toSecondOfDay()) / 60, 24 * 60);
-        if (n.durationH().multiply(BigDecimal.valueOf(60)).intValue() <= inBed + CLOCK_CHANGE_MIN) {
+    private SleepNightMerge.HealthNight possible(SleepNightMerge.HealthNight n, LocalDate wakeDay) {
+        LocalTime bed;
+        LocalTime wake;
+        try {
+            bed = LocalTime.parse(n.bedtime());
+            wake = LocalTime.parse(n.wakeup());
+        } catch (DateTimeParseException e) {
+            return n; // „24:00" passes the contract but is no clock time: nothing to measure by
+        }
+        ZoneId zone = ZoneId.of(properties.zone());
+        int inBed = (int) Duration.between((bed.isBefore(wake) ? wakeDay : wakeDay.minusDays(1)).atTime(bed).atZone(zone),
+            wakeDay.atTime(wake).atZone(zone)).toMinutes();
+        if (n.durationH().multiply(BigDecimal.valueOf(60)).intValue() <= inBed + ROUNDING_MIN) {
             return n;
         }
         int awake = n.awakeMin() == null || n.awakeMin() >= inBed ? 0 : n.awakeMin();
@@ -128,7 +140,7 @@ public class WearableSleepService {
     private Outcome merge(UUID createdBy, SleepNightIn n) {
         SleepNightMerge.HealthNight night = possible(new SleepNightMerge.HealthNight(n.getExternalId(), n.getBedtime(),
             n.getWakeup(), n.getDurationH(), positiveOrNull(n.getInBedMin()), n.getAwakeMin(), n.getLightMin(),
-            n.getRemMin(), n.getDeepMin(), hypnogram(n), n.getSourceApp(), n.getSleepingHr()));
+            n.getRemMin(), n.getDeepMin(), hypnogram(n), n.getSourceApp(), n.getSleepingHr()), n.getDate());
         Optional<SleepLogEntity> dateRow = repository.findByCreatedByAndDateAndDeletedFalse(createdBy, n.getDate());
         Optional<SleepLogEntity> idRow = repository.findByCreatedByAndExternalIdAndDeletedFalse(
             createdBy, n.getExternalId());

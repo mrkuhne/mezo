@@ -31,6 +31,7 @@ class NightEveningTest {
     private Integer stress;
     private List<Pulse> pulse = List.of();
     private Integer usualPulse;
+    private boolean untimedSession;
 
     @Test
     void testItems_shouldRunFromTheDayToTheBedtime() {
@@ -80,8 +81,17 @@ class NightEveningTest {
         Item p = only("pulse");
         assertThat(p.time()).isEqualTo("21:55");
         assertThat(p.title()).isEqualTo("Magas pulzus");
-        assertThat(p.text()).isEqualTo("20 perc át 100 körül járt, esténként nálad 66 a szokásos. Edzést nem látok hozzá.");
+        assertThat(p.text()).isEqualTo("20 percen át 100 körül járt, esténként nálad 66 a szokásos. Edzést nem látok hozzá.");
         assertThat(p.notable()).isTrue();
+
+        pulse = buckets(at(21, 40), 98, 99, 98, 99, 98, 99, 98, 99, 98, 99, 98, 99);
+        assertThat(only("pulse").text()).startsWith("1 órán át 99 körül járt");
+        pulse = buckets(at(21, 40), 64, 65, 70, 98, 104, 101, 97, 72, 66, 65, 64);
+
+        untimedSession = true; // he logged one that day without a clock time: it may well be the reason
+        assertThat(only("pulse").text()).endsWith("Aznap írtál be mozgást, lehet, hogy az látszik itt.");
+        assertThat(only("pulse").notable()).isFalse();
+        untimedSession = false;
 
         activities = List.of(new Activity("séta", at(21, 50), at(22, 10), null, null, false, true));
         assertThat(evening().items()).extracting(Item::kind).doesNotContain("pulse"); // the walk explains it
@@ -104,7 +114,10 @@ class NightEveningTest {
     void testSays_shouldPutTheTwoStrongestIntoWords_orSayThatNothingStandsOut() {
         usualBed = LocalTime.of(0, 30);
         assertThat(evening().anythingNotable()).isFalse();
+        assertThat(evening().says()).startsWith("Keveset tudok"); // only the bedtime: nothing seen is not nothing happened
+        caffeine = 1;
         assertThat(evening().says()).startsWith("Nem látok semmi feltűnőt");
+        caffeine = null;
 
         alcohol = 2;
         load = 90;
@@ -120,14 +133,25 @@ class NightEveningTest {
     void testNotSeen_shouldNameWhatHeDidNotWriteDown() {
         assertThat(evening().notSeen()).isEqualTo(
             "Aznapra nem írtál be étkezést, folyadékot, koffeint és alkoholt, ezért erről nem tudok mondani semmit.");
-        eaten = List.of(meal("leves", 13, 0, 300, 5));
+        eaten = List.of(meal("leves", 18, 0, 300, 5));
         water = List.of(new Water(at(23, 30), 300), new Water(at(23, 0), 400), new Water(at(12, 0), 500));
         caffeine = 0;
         assertThat(evening().notSeen()).isEqualTo("Aznapra nem írtál be alkoholt, ezért erről nem tudok mondani semmit.");
         assertThat(only("caffeine").text()).isEqualTo("Aznap nem volt.");
-        assertThat(only("water").text()).startsWith("0,7 liter a lefekvés előtti két órában.");
+        assertThat(only("water").text()).startsWith("0,7 litert írtál be a lefekvés előtti két órában.");
         alcohol = 0;
         assertThat(evening().notSeen()).isNull();
+    }
+
+    /** Breakfast alone says nothing about the evening: it is not told as the last meal of the day. */
+    @Test
+    void testMeal_shouldNameTheMissingDinner_whenOnlyEarlierMealsAreLogged() {
+        eaten = List.of(meal("zabkása", 8, 10, 400, 8));
+        assertThat(evening().items()).extracting(Item::kind).doesNotContain("meal");
+        assertThat(evening().notSeen()).startsWith("Aznapra nem írtál be esti étkezést, folyadékot");
+        eaten = List.of(meal("zabkása", 8, 10, 400, 8), meal("leves", 18, 30, 300, 5));
+        assertThat(only("meal").title()).isEqualTo("Utolsó beírt étkezés");
+        assertThat(evening().notSeen()).startsWith("Aznapra nem írtál be folyadékot");
     }
 
     private boolean trainingNotable(Activity a) {
@@ -146,7 +170,7 @@ class NightEveningTest {
 
     private NightEvening evening() {
         return NightEvening.of(new Inputs(BED, usualBed, activities, load, eaten, water, caffeine, alcohol, stress,
-            stress == null ? null : LocalTime.of(20, 0), pulse, usualPulse));
+            stress == null ? null : LocalTime.of(20, 0), pulse, usualPulse, untimedSession));
     }
 
     private static LocalDateTime at(int h, int m) {

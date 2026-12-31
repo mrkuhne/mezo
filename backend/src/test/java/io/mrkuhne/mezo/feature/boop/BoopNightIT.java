@@ -12,7 +12,10 @@ import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.HealthSamplePopulator;
+import io.mrkuhne.mezo.support.populator.MealPopulator;
+import io.mrkuhne.mezo.support.populator.RunningPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
+import io.mrkuhne.mezo.support.populator.WaterLogPopulator;
 import io.mrkuhne.mezo.support.populator.WearableWorkoutPopulator;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -43,6 +46,9 @@ class BoopNightIT extends AbstractIntegrationTest {
     @Autowired private SleepLogRepository sleepRepository;
     @Autowired private HealthSamplePopulator samples;
     @Autowired private WearableWorkoutPopulator workouts;
+    @Autowired private MealPopulator meals;
+    @Autowired private WaterLogPopulator water;
+    @Autowired private RunningPopulator runs;
     @Autowired private JdbcTemplate jdbc;
 
     @AfterEach
@@ -131,7 +137,7 @@ class BoopNightIT extends AbstractIntegrationTest {
             .satisfies(p -> {
                 assertThat(p.getNotable()).isTrue();
                 assertThat(p.getTime()).isEqualTo("22:10");
-                assertThat(p.getText()).contains("20 perc át 96 körül járt", "62 a szokásos");
+                assertThat(p.getText()).contains("20 percen át 96 körül járt", "62 a szokásos");
             });
         assertThat(first.getBefore().getSays()).contains("magas"); // the rule words while the model writes
         assertThat(first.getBefore().getNotSeen()).contains("étkezést");
@@ -147,6 +153,61 @@ class BoopNightIT extends AbstractIntegrationTest {
         assertThat(later.getReviewState()).isEqualTo("writing");
         assertThat(later.getBefore().getItems()).extracting(i -> i.getTitle()).contains("Röplabda");
         assertThat(later.getBefore().getItems()).extracting(i -> i.getTitle()).doesNotContain("Magas pulzus"); // the match explains it
+    }
+
+    /** What he eats and drinks after waking belongs to the day, not to the evening before: the words stay as they are. */
+    @Test
+    void testGet_shouldLeaveTheMorningOutOfTheEvening() {
+        fakeLlm.scriptBoopNight();
+        UUID user = user("breakfast");
+        ring(user, DAY, "5.83");
+        service.prepare(user, DAY, NOW).join();
+        String notSeen = service.get(user, DAY, NOW).getBefore().getNotSeen();
+        assertThat(notSeen).contains("étkezést", "folyadékot");
+
+        meals.createBareMealAt(user, DAY, "breakfast", LocalTime.of(8, 0));
+        water.createWaterLog(user, DAY, 500);
+
+        BoopNight later = service.get(user, DAY, NOW.plusSeconds(3600));
+        assertThat(later.getBefore().getNotSeen()).isEqualTo(notSeen);
+        assertThat(later.getReviewState()).isEqualTo("ready"); // not written and paid again
+    }
+
+    /** A run log has a day but no clock time: the evening's high pulse may be that run. */
+    @Test
+    void testGet_shouldNotCallAHighPulseUnexplained_whenARunWasLoggedThatDay() {
+        fakeLlm.scriptBoopNight();
+        UUID user = user("run");
+        for (int back = 7; back >= 1; back--) {
+            ring(user, DAY.minusDays(back), "7.00");
+            evening(user, DAY.minusDays(back), 62, 62, 62, 62, 62, 62, 62);
+        }
+        ring(user, DAY, "5.83");
+        evening(user, DAY, 62, 63, 95, 99, 97, 93, 62, 62);
+        UUID block = runs.createBlock(user, "Futás", "active").getId();
+        runs.createRunLog(user, block, 1, "tue-sprint", DAY.minusDays(1), 6, 8, null, null, 30);
+
+        assertThat(service.get(user, DAY, NOW).getBefore().getItems()).filteredOn(i -> i.getKind().equals("pulse"))
+            .singleElement().satisfies(p -> {
+                assertThat(p.getNotable()).isFalse();
+                assertThat(p.getText()).doesNotContain("nem látok");
+            });
+    }
+
+    /** Words that cannot be kept are not paid for again and again. */
+    @Test
+    void testPrepare_shouldStopAskingTheModel_whenTheNightKeepsChanging() {
+        fakeLlm.scriptBoopNight();
+        UUID user = user("changing");
+        SleepLogEntity night = ring(user, DAY, "5.00");
+        for (int i = 1; i <= 9; i++) {
+            night.setSleepingHr(50 + i);
+            sleepRepository.saveAndFlush(night);
+            service.prepare(user, DAY, NOW).join();
+        }
+        assertThat(fakeLlm.boopNightCallCount()).isEqualTo(6);
+        assertThat(service.get(user, DAY, NOW).getReviewState()).isEqualTo("ready");
+        assertThat(service.get(user, DAY, NOW).getReview().getParagraphs()).isNotEmpty();
     }
 
     /** No night, a past day nobody evaluated, a day that has not come. */

@@ -10,6 +10,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -39,6 +40,8 @@ final class NightEvening {
     private static final int MEAL_CLOSE_MIN = 120;
     private static final int BIG_MEAL_CLOSE_MIN = 180;
     private static final int BIG_MEAL_KCAL = 600;
+    /** Before this many minutes a meal is not the evening's: the evening one is then missing, not early. */
+    private static final int EVENING_MEAL_MIN = 480;
     private static final int DRINK_WINDOW_MIN = 120;
     private static final int DRINK_WORTH_ML = 300;
     private static final int MUCH_CAFFEINE = 3;
@@ -59,10 +62,13 @@ final class NightEvening {
     /** One 5-minute pulse bucket. */
     record Pulse(LocalDateTime at, double bpm) {}
 
-    /** {@code null} = not known; a count of 0 = he said there was none. */
+    /**
+     * {@code null} = not known; a count of 0 = he said there was none. {@code untimedSession}: he logged a session that
+     * day without a clock time, so it is in no list here, yet it may be behind the evening's pulse.
+     */
     record Inputs(LocalDateTime bed, LocalTime usualBed, List<Activity> activities, Integer loadPercent,
                   List<Eaten> eaten, List<Water> water, Integer caffeine, Integer alcohol, Integer stress,
-                  LocalTime stressAt, List<Pulse> pulse, Integer usualPulse) {}
+                  LocalTime stressAt, List<Pulse> pulse, Integer usualPulse, boolean untimedSession) {}
 
     /** {@code kind} names the icon; {@code time} is null for something of the whole day; {@code notable} = may have played a part. */
     record Item(String kind, String time, String title, String text, boolean notable) {}
@@ -110,6 +116,9 @@ final class NightEvening {
         if (!why.isEmpty()) {
             return String.join(" ", why);
         }
+        if (found.stream().allMatch(r -> r.item().kind().equals("bedtime"))) {
+            return "Keveset tudok a lefekvés előtti óráidról, ezért nem tudom megmondani, mi hatott az alvásodra.";
+        }
         return "Nem látok semmi feltűnőt a lefekvés előtti óráidban, ami megzavarhatta az alvásodat.";
     }
 
@@ -118,6 +127,8 @@ final class NightEvening {
         List<String> missing = new ArrayList<>();
         if (in.eaten().stream().noneMatch(e -> !e.drink())) {
             missing.add("étkezést");
+        } else if (lastMeal().isEmpty()) {
+            missing.add("esti étkezést");
         }
         if (in.water().isEmpty() && in.eaten().stream().noneMatch(Eaten::drink)) {
             missing.add("folyadékot");
@@ -213,17 +224,23 @@ final class NightEvening {
             "Nagyon kemény nap után több alvásra van szüksége a testednek.");
     }
 
+    /** Only one of the evening: breakfast told as the last meal would say that he ate nothing after it. */
+    private Optional<Eaten> lastMeal() {
+        return in.eaten().stream()
+            .filter(e -> !e.drink() && !e.at().isAfter(in.bed()) && beforeBed(e.at()) <= EVENING_MEAL_MIN)
+            .max(Comparator.comparing(Eaten::at));
+    }
+
     private void meal() {
-        in.eaten().stream().filter(e -> !e.drink() && !e.at().isAfter(in.bed())).max(Comparator.comparing(Eaten::at))
-            .ifPresent(e -> {
-                int before = beforeBed(e.at());
-                boolean close = before < MEAL_CLOSE_MIN || before < BIG_MEAL_CLOSE_MIN && e.kcal() >= BIG_MEAL_KCAL;
-                String type = fatty(e) ? " Zsíros étel volt." : e.sugarG() >= 40 ? " Sok cukor volt benne." : "";
-                String text = capital(e.title()) + (e.kcal() > 0 ? ", " + e.kcal() + " kcal, " : ", ") + by(length(before))
-                    + " lefekvés előtt." + type;
-                add(e.at(), new Item("meal", hhmm(e.at()), "Utolsó étkezés", text, close),
-                    "Közvetlenül a lefekvés előtti nagyobb étkezés után könnyebben felébredhetsz éjjel.");
-            });
+        lastMeal().ifPresent(e -> {
+            int before = beforeBed(e.at());
+            boolean close = before < MEAL_CLOSE_MIN || before < BIG_MEAL_CLOSE_MIN && e.kcal() >= BIG_MEAL_KCAL;
+            String type = fatty(e) ? " Zsíros étel volt." : e.sugarG() >= 40 ? " Sok cukor volt benne." : "";
+            String text = capital(e.title()) + (e.kcal() > 0 ? ", " + e.kcal() + " kcal, " : ", ") + by(length(before))
+                + " lefekvés előtt." + type;
+            add(e.at(), new Item("meal", hhmm(e.at()), "Utolsó beírt étkezés", text, close),
+                "Közvetlenül a lefekvés előtti nagyobb étkezés után könnyebben felébredhetsz éjjel.");
+        });
     }
 
     private static boolean fatty(Eaten e) {
@@ -246,7 +263,8 @@ final class NightEvening {
         }
         LocalDateTime last = late.stream().map(Water::at).max(Comparator.naturalOrder()).orElseThrow();
         add(last, new Item("water", hhmm(last), "Folyadék",
-            litres(ml) + " liter a lefekvés előtti két órában. Ennyi után éjjel ki kellhet menned.", false), null);
+            litres(ml) + " litert írtál be a lefekvés előtti két órában. Ha akkor is ittad meg, éjjel ki kellhetett menned.",
+            false), null);
     }
 
     private void caffeine() {
@@ -289,8 +307,10 @@ final class NightEvening {
         if (!run.isEmpty()) {
             int minutes = runMinutes(run);
             long bpm = Math.round(run.stream().mapToDouble(Pulse::bpm).average().orElseThrow());
-            add(run.getFirst().at(), new Item("pulse", hhmm(run.getFirst().at()), "Magas pulzus", length(minutes)
-                    + " át " + bpm + " körül járt, esténként nálad " + in.usualPulse() + " a szokásos. Edzést nem látok hozzá.", true),
+            add(run.getFirst().at(), new Item("pulse", hhmm(run.getFirst().at()), "Magas pulzus", during(minutes)
+                    + " át " + bpm + " körül járt, esténként nálad " + in.usualPulse() + " a szokásos. "
+                    + (in.untimedSession() ? "Aznap írtál be mozgást, lehet, hogy az látszik itt." : "Edzést nem látok hozzá."),
+                    !in.untimedSession()),
                 "Ha a pulzusod még lefekvés előtt is magas, a tested nehezebben áll át a pihenésre.");
             return;
         }
@@ -335,6 +355,12 @@ final class NightEvening {
 
     private int beforeBed(LocalDateTime at) {
         return (int) Duration.between(at, in.bed()).toMinutes();
+    }
+
+    /** "20 percen", "1 órán", "1 óra 20 percen". */
+    private static String during(int minutes) {
+        String s = length(minutes);
+        return s.endsWith("óra") ? s.substring(0, s.length() - 1) + "án" : s + "en";
     }
 
     static double median(List<Double> values) {
