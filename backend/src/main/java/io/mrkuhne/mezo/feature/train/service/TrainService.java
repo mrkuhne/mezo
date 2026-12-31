@@ -302,31 +302,7 @@ public class TrainService {
         }
         MesocycleEntity saved = mesocycleRepository.save(m);
 
-        // Template days + exercises — orderIndex pinned by array order.
-        Map<UUID, UUID> workoutKeys = new HashMap<>(); // the run's own keys, one for one with the plan's
-        for (int d = 0; d < days.size(); d++) {
-            MesoDayInput dayInput = days.get(d);
-            WorkoutSessionEntity day = new WorkoutSessionEntity();
-            day.setCreatedBy(createdBy);
-            day.setMesocycleId(saved.getId());
-            day.setDayLabel(dayInput.getDay());
-            day.setType(dayInput.getType());
-            day.setMuscle(dayInput.getMuscle() != null ? dayInput.getMuscle() : "");
-            day.setMuscleAccent(Boolean.TRUE.equals(dayInput.getMuscleAccent()));
-            day.setNote(dayInput.getNote());
-            day.setWeekVariant(dayInput.getWeekVariant());
-            if (alternates && dayInput.getWorkoutKey() != null) {
-                day.setWorkoutKey(workoutKeys.computeIfAbsent(dayInput.getWorkoutKey(), k -> UUID.randomUUID()));
-            }
-            day.setOrderIndex(d);
-            WorkoutSessionEntity savedDay = workoutSessionRepository.save(day);
-
-            List<GymExerciseInput> exercises =
-                dayInput.getExercises() != null ? dayInput.getExercises() : List.of();
-            for (int e = 0; e < exercises.size(); e++) {
-                exerciseRepository.save(toExerciseEntity(createdBy, savedDay.getId(), exercises.get(e), e));
-            }
-        }
+        stampDays(createdBy, saved.getId(), days);
         // Week 1's planner challenges (mezo-r36n9.81) — a no-op unless the run opts in. The catch keeps a planner
         // logic error from blocking the start; a repository failure inside it would still mark this joined
         // transaction rollback-only (a separate transaction could not see the uncommitted run rows).
@@ -360,6 +336,34 @@ public class TrainService {
         return assembleResponse(createdBy, saved);
     }
 
+    /** Writes the run's template days with their recipe rows, in the plan's order; the workouts get keys of the run's own. */
+    void stampDays(UUID createdBy, UUID mesoId, List<MesoDayInput> days) {
+        Map<UUID, UUID> workoutKeys = new HashMap<>(); // the run's own keys, one for one with the plan's
+        for (int d = 0; d < days.size(); d++) {
+            MesoDayInput dayInput = days.get(d);
+            WorkoutSessionEntity day = new WorkoutSessionEntity();
+            day.setCreatedBy(createdBy);
+            day.setMesocycleId(mesoId);
+            day.setDayLabel(dayInput.getDay());
+            day.setType(dayInput.getType());
+            day.setMuscle(dayInput.getMuscle() != null ? dayInput.getMuscle() : "");
+            day.setMuscleAccent(Boolean.TRUE.equals(dayInput.getMuscleAccent()));
+            day.setNote(dayInput.getNote());
+            day.setWeekVariant(dayInput.getWeekVariant());
+            if (dayInput.getWeekVariant() != null && dayInput.getWorkoutKey() != null) {
+                day.setWorkoutKey(workoutKeys.computeIfAbsent(dayInput.getWorkoutKey(), k -> UUID.randomUUID()));
+            }
+            day.setOrderIndex(d);
+            WorkoutSessionEntity savedDay = workoutSessionRepository.save(day);
+
+            List<GymExerciseInput> exercises =
+                dayInput.getExercises() != null ? dayInput.getExercises() : List.of();
+            for (int e = 0; e < exercises.size(); e++) {
+                exerciseRepository.save(toExerciseEntity(createdBy, savedDay.getId(), exercises.get(e), e));
+            }
+        }
+    }
+
     /**
      * Activates a mesocycle: archives every other active run (single-active invariant), then
      * publishes {@link MesocycleActivated} on the REAL activation branch ONLY (never on an
@@ -377,6 +381,10 @@ public class TrainService {
         if (!"active".equals(target.getStatus())) {
             // A block already running is untouched (idempotent re-activate above); a real activation needs a season.
             requireSeason(createdBy, target.getStartDate());
+            if (workoutSessionRepository.existsByCreatedByAndMesocycleIdAndWeekVariantIsNotNull(createdBy, id)) {
+                target.setStartDate(AbTemplate.startedOn(target.getStartDate(), LocalDate.now(clock().withZone(ZONE))));
+                target.setEndDate(target.getStartDate().plusWeeks(target.getWeeks()));
+            }
             // Single-active invariant (spec rule): activating archives every other active meso.
             archiveActiveMesos(createdBy, target.getId());
             target.setStatus("active");
@@ -590,27 +598,25 @@ public class TrainService {
      */
     @Transactional
     public MesoDay replaceDayExercises(UUID createdBy, UUID mesoId, UUID dayId, List<GymExerciseInput> inputs) {
-        return replaceDayExercises(createdBy, mesoId, dayId, inputs, false);
+        return replaceDayExercises(createdBy, mesoId, dayId, inputs, null);
     }
 
     /**
      * In a block that alternates two weeks the list goes to every day of the day's workout (mezo-r36n9.593), and the 409
-     * covers a workout running on any of them. {@code separate} takes this day out of its workout first: from then on it
-     * is one of its own. No effect in a one-week block.
+     * covers a workout running on any of them. {@code workout} first puts another workout on the day: one that stands on
+     * another day of the block, or, with a key nobody has, one of the day's own. No effect in a one-week block.
      */
     @Transactional
     public MesoDay replaceDayExercises(UUID createdBy, UUID mesoId, UUID dayId, List<GymExerciseInput> inputs,
-                                       boolean separate) {
+                                       UUID workout) {
         MesocycleEntity meso = ownedMesoOrThrow(createdBy, mesoId);
         TrainingStyle block = TrainingStyle.fromWire(meso.getTrainingStyle());
         WorkoutSessionEntity day = OwnershipGuard.ownedOrThrow(
             workoutSessionRepository.findById(dayId)
                 .filter(s -> mesoId.equals(s.getMesocycleId())),
             createdBy);
-        boolean unnamed = day.getWorkoutKey() == null && !inputs.isEmpty();   // a rest day that gets its first exercise
-        if (day.getWeekVariant() != null && (separate || unnamed)) {
-            day.setWorkoutKey(UUID.randomUUID());
-            workoutSessionRepository.save(day);
+        if (day.getWeekVariant() != null) {
+            putWorkoutOn(day, workout, inputs.isEmpty());
         }
         List<DaySave> saves = linkedRows.days(createdBy, day).stream()
             .map(d -> daySave(createdBy, d, inputs, block)).toList();
@@ -630,6 +636,25 @@ public class TrainService {
         volumeLedger.sync(createdBy, mesoId);
         eventPublisher.publishEvent(new BlockDaysChanged(createdBy));
         return response;
+    }
+
+    private void putWorkoutOn(WorkoutSessionEntity day, UUID workout, boolean empty) {
+        if (workout == null) {
+            if (day.getWorkoutKey() == null && !empty) { // a rest day that gets its first exercise
+                day.setWorkoutKey(UUID.randomUUID());
+            }
+        } else if (empty) {
+            day.setWorkoutKey(null); // a rest day of its own, the workout stays on its other days
+        } else if (!workout.equals(day.getWorkoutKey())) {
+            day.setWorkoutKey(workout);
+            linkedRows.days(day.getCreatedBy(), day).stream().filter(d -> !d.getId().equals(day.getId())).findFirst()
+                .ifPresent(d -> {
+                    day.setType(d.getType());
+                    day.setMuscle(d.getMuscle());
+                    day.setMuscleAccent(d.isMuscleAccent());
+                });
+        }
+        workoutSessionRepository.save(day);
     }
 
     /** One day's full-list replace, checked and styled, nothing written yet; {@code keep} null = delete and insert. */

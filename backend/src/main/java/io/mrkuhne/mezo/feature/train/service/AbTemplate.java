@@ -4,6 +4,8 @@ import io.mrkuhne.mezo.feature.train.entity.json.GymExerciseJson;
 import io.mrkuhne.mezo.feature.train.entity.json.MesoDayJson;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -76,6 +78,20 @@ final class AbTemplate {
             out.add(d.withExercises(own));
         }
         return out;
+    }
+
+    /**
+     * The first day of a planned block that is started today: before its own Monday it can only begin on another Monday,
+     * which is then its first day; on or after it the block goes on from its own.
+     */
+    static LocalDate startedOn(LocalDate start, LocalDate today) {
+        if (!start.isAfter(today)) {
+            return start;
+        }
+        if (today.getDayOfWeek() != DayOfWeek.MONDAY) {
+            throw refused(TrainService.WEEK_VARIANT_MONDAY);
+        }
+        return today;
     }
 
     static SystemRuntimeErrorException refused(String code) {

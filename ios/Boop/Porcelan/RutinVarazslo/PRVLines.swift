@@ -83,10 +83,10 @@ enum PRVLines {
     }
 
     /// The approve step's one action, word for word as today.
-    static func approveTitle(_ draft: RutinDraft) -> String {
+    static func approveTitle(_ draft: RutinDraft, today: Date) -> String {
         draft.needsProgramme ? "Edzésprogramot választok"
             : draft.seasonId != nil ? "Jóváhagyom a változást"
-            : draft.startToday ? "Jóváhagyom — ma indul" : "Jóváhagyom — hétfőn indul"
+            : draft.startsToday(today) ? "Jóváhagyom — ma indul" : "Jóváhagyom — hétfőn indul"
     }
     /// The same at the accessibility text sizes, where the long one would be cut: the lead card says when it starts.
     static func approveShort(_ draft: RutinDraft) -> String {
@@ -114,9 +114,9 @@ enum PRVLines {
         return l
     }
     /// The finale's sentence (today's): a change lives at once, a new Rutin starts today or on its first day.
-    static func finaleText(_ draft: RutinDraft, start: Date) -> String {
+    static func finaleText(_ draft: RutinDraft, start: Date, today: Date) -> String {
         if draft.seasonId != nil { return "A változás él: a mai naptól ezzel számolok." }
-        if draft.startToday { return "Ma indulunk." }
+        if draft.startsToday(today) { return "Ma indulunk." }
         let on = ["Vasárnap", "Hétfőn", "Kedden", "Szerdán", "Csütörtökön", "Pénteken", "Szombaton"][Calendar.current.component(.weekday, from: start) - 1]
         return "\(on) indulunk, \(day(start)) Addig minden marad a régiben."
     }

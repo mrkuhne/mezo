@@ -82,7 +82,7 @@ public class MesocycleWeeksService {
     }
 
     /** Writes the new length and curve, and everything that follows them: the end, open proposals, the year block. */
-    private MesocycleResponse save(UUID owner, MesocycleEntity run, int weeks, List<String> curve, LocalDate today) {
+    MesocycleResponse save(UUID owner, MesocycleEntity run, int weeks, List<String> curve, LocalDate today) {
         UUID id = run.getId();
         LocalDate newEnd = run.getStartDate().plusWeeks(weeks);
         mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, "planned").stream()
@@ -147,11 +147,11 @@ public class MesocycleWeeksService {
         return MesoWeeks.weekOf(run.getStartDate(), today, run.getWeeks());
     }
 
-    private LocalDate today() {
+    LocalDate today() {
         return LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZONE));
     }
 
-    private static SystemRuntimeErrorException refused(String code) {
+    static SystemRuntimeErrorException refused(String code) {
         return new SystemRuntimeErrorException(SystemMessage.error(code).build(), HttpStatus.UNPROCESSABLE_CONTENT);
     }
 }

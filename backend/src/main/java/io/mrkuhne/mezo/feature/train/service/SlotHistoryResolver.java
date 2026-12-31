@@ -233,7 +233,8 @@ public class SlotHistoryResolver {
             .forEach(d -> byPlace.putIfAbsent(blocks.place(d.getId()), d));
         return byPlace.values().stream()
             .sorted(Comparator.comparingInt(WorkoutSessionEntity::getOrderIndex))
-            .map(d -> new DayBest(d.getId(), d.getDayLabel(), d.getId().equals(slotDay.getId()),
+            .map(d -> new DayBest(d.getId(), d.getDayLabel(), d.getWeekVariant() == null ? null : d.getType(),
+                d.getId().equals(slotDay.getId()),
                 best(onDay(trained, d.getId(), blocks))))
             .toList();
     }

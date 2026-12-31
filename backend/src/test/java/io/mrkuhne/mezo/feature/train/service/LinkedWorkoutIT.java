@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.mrkuhne.mezo.api.dto.ExerciseTechniqueUpdateRequest;
 import io.mrkuhne.mezo.api.dto.GymExerciseInput;
 import io.mrkuhne.mezo.api.dto.ProgressionSignal;
+import io.mrkuhne.mezo.api.dto.RecordBaselineDay;
 import io.mrkuhne.mezo.api.dto.TodayExercise;
 import io.mrkuhne.mezo.api.dto.WeekProposalDecisionRequest;
 import io.mrkuhne.mezo.api.dto.WeekProposalLineDecision;
@@ -111,14 +112,14 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
         Workout other = new Workout(run, "A3 B1 B5", ROW, "back", 3);
         List<UUID> firstRows = a.rows.stream().map(r -> r.get(0).getId()).toList();
 
-        save(run, a, 0, false, input(CURL, "biceps", 4), input(ROW, "back", 5));
+        save(run, a, 0, null, input(CURL, "biceps", 4), input(ROW, "back", 5));
 
         assertThat(a.names()).containsOnly(List.of(CURL, ROW));
         assertThat(a.sets(0)).containsExactly(5, 5, 5);       // the same rows, moved: their ids and history stay
         assertThat(List.of(a.on(0).get(1).getId(), a.on(1).get(1).getId(), a.on(2).get(1).getId())).isEqualTo(firstRows);
         assertThat(other.sets(0)).containsExactly(3, 3, 3);   // another workout with the same exercise is not touched
 
-        save(run, a, 1, false, input("Húzódzkodás", "back", 3));
+        save(run, a, 1, null, input("Húzódzkodás", "back", 3));
 
         assertThat(a.names()).containsOnly(List.of("Húzódzkodás"));
     }
@@ -128,13 +129,13 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
         MesocycleEntity run = run(1);
         Workout a = new Workout(run, "A1 A5 B3", ROW, "back", 3);
 
-        save(run, a, 1, true, input(ROW, "back", 4));
+        save(run, a, 1, UUID.randomUUID(), input(ROW, "back", 4));
 
         assertThat(a.sets(0)).containsExactly(3, 4, 3);
         UUID own = sessions.findById(a.days.get(1).getId()).orElseThrow().getWorkoutKey();
         assertThat(own).isNotNull().isNotEqualTo(a.key);
 
-        save(run, a, 0, false, input(ROW, "back", 5));
+        save(run, a, 0, null, input(ROW, "back", 5));
 
         assertThat(a.sets(0)).containsExactly(5, 4, 5);
     }
@@ -145,9 +146,41 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
         WorkoutSessionEntity day = train.createWorkoutSession(owner, run.getId(), "Hét", "gym", 0, "active");
         train.createExercise(owner, day.getId(), ROW, 0);
 
-        trainService.replaceDayExercises(owner, run.getId(), day.getId(), List.of(input(ROW, "back", 4)), true);
+        trainService.replaceDayExercises(owner, run.getId(), day.getId(), List.of(input(ROW, "back", 4)),
+            UUID.randomUUID());
 
         assertThat(sessions.findById(day.getId()).orElseThrow().getWorkoutKey()).isNull();
+    }
+
+    @Test
+    void aDayTakesAnotherWorkoutOfTheBlock() {
+        MesocycleEntity run = run(2);
+        Workout a = new Workout(run, "A1 A5 B3", ROW, "back", 3);
+        Workout b = new Workout(run, "A3 B1", CURL, "biceps", 3);
+        renameService.rename(owner, run.getId(), b.days.get(0).getId(), "Kar 1");
+        WorkoutSessionEntity past = a.done(run, 1).get(1);
+
+        save(run, a, 1, b.key, input(CURL, "biceps", 4));
+
+        WorkoutSessionEntity moved = sessions.findById(a.days.get(1).getId()).orElseThrow();
+        assertThat(moved.getWorkoutKey()).isEqualTo(b.key);
+        assertThat(moved.getType()).isEqualTo("Kar 1");
+        assertThat(a.names()).containsExactly(List.of(ROW), List.of(CURL), List.of(ROW));
+        assertThat(b.sets(0)).as("one workout: the list is saved on all its days").containsExactly(4, 4);
+        assertThat(a.on(1)).extracting(ExerciseEntity::getWorkingSets).containsExactly(4);
+        assertThat(sessions.findById(past.getId()).orElseThrow().getTemplateSessionId())
+            .as("what he trained there stays the day's").isEqualTo(moved.getId());
+    }
+
+    @Test
+    void anEmptiedDayIsOnlyItsOwnRest() {
+        MesocycleEntity run = run(1);
+        Workout a = new Workout(run, "A1 A5 B3", ROW, "back", 3);
+
+        save(run, a, 1, UUID.randomUUID());
+
+        assertThat(a.names()).containsExactly(List.of(ROW), List.of(), List.of(ROW));
+        assertThat(sessions.findById(a.days.get(1).getId()).orElseThrow().getWorkoutKey()).isNull();
     }
 
     @Test
@@ -157,7 +190,7 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
         train.createWorkoutInstance(owner, a.days.get(0), LocalDate.now(), "active");
 
         // the change is asked for on another day, but it would take the rows from under the running workout
-        assertThatThrownBy(() -> save(run, a, 1, false, input("Húzódzkodás", "back", 3)))
+        assertThatThrownBy(() -> save(run, a, 1, null, input("Húzódzkodás", "back", 3)))
             .isInstanceOf(SystemRuntimeErrorException.class);
 
         assertThat(a.names()).containsOnly(List.of(ROW));
@@ -247,6 +280,7 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
         assertThat(alone.day()).extracting(SlotHistory.Instance::id).containsExactly(monday.getId());
 
         Workout b = new Workout(run, "A3 B1", ROW, "back", 3);
+        renameService.rename(owner, run.getId(), b.days.get(0).getId(), "Kar 1");
         WorkoutSessionEntity wednesday = b.done(run, 1).get(0);
 
         SlotHistory split = history(a, 1);
@@ -261,6 +295,7 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
             .containsExactly(b.days.get(1).getId(), a.days.get(1).getId());
         assertThat(split.days()).extracting(SlotHistory.DayBest::current).containsExactly(false, true);
         assertThat(split.days()).extracting(SlotHistory.DayBest::best).doesNotContainNull();
+        assertThat(split.toBaseline().getDays()).extracting(RecordBaselineDay::getWorkout).containsExactly("Kar 1", "gym");
     }
 
     @Test
@@ -326,8 +361,8 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
 
     // ── helpers ──────────────────────────────────────────────────────────────────────────────────
 
-    private void save(MesocycleEntity run, Workout w, int day, boolean separate, GymExerciseInput... exercises) {
-        trainService.replaceDayExercises(owner, run.getId(), w.days.get(day).getId(), Arrays.asList(exercises), separate);
+    private void save(MesocycleEntity run, Workout w, int day, UUID workout, GymExerciseInput... exercises) {
+        trainService.replaceDayExercises(owner, run.getId(), w.days.get(day).getId(), Arrays.asList(exercises), workout);
     }
 
     private static GymExerciseInput input(String name, String muscle, int sets) {

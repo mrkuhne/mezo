@@ -19,10 +19,10 @@ struct MezociklusokModelTests {
         MezociklusokModel(client: PlanFixtures.planClient(stub), cache: cache, clock: clock)
     }
 
-    private func scriptList(_ stub: StubTransport, times: Int = 1) {
+    private func scriptList(_ stub: StubTransport, times: Int = 1, templates: String = PlanFixtures.templatesJSON()) {
         for _ in 0..<times {
             stub.on("listMesocycles", .json(200, PlanFixtures.mezoBlocksJSON()))
-            stub.on("listMesoTemplates", .json(200, PlanFixtures.templatesJSON()))
+            stub.on("listMesoTemplates", .json(200, templates))
             stub.on("getMesocycleReport", .json(200, PlanFixtures.reportJSON(aiStatus: "ready", volume: false)))
             stub.on("getMesocycleReport", .json(200, PlanFixtures.reportJSON(aiStatus: "ready", volume: false)))
         }
@@ -216,6 +216,41 @@ struct MezociklusokModelTests {
         #expect(start.path == "/api/train/meso-templates/\(PlanFixtures.templateA)/start")
         let body = try JSONSerialization.jsonObject(with: Data(try #require(start.body).utf8)) as? [String: String]
         #expect(body == ["startDate": "2026-11-26", "status": "active"])
+    }
+
+    /// The fixture's today is a Thursday: the running block goes on until the Monday the new one starts on.
+    @Test func twoAlternatingWeeksStartOnTheNextMondayAndCloseNothingBeforeIt() async throws {
+        let stub = StubTransport()
+        scriptList(stub, times: 2, templates: AbFixtures.templatesJSON(alternating: true))
+        stub.on("startMesoTemplate", .json(200, PlanFixtures.startedBlockJSON(status: "planned")))
+        let m = model(stub)
+        await m.load()
+        let card = try #require(m.groups.templates.first)
+        #expect(m.starts(card) == .monday("2026-11-30"))
+        #expect(await m.start(template: card)?.status == "planned")
+        #expect(!stub.ops.contains("closeMesocycle"))
+        let start = try #require(stub.sent.first { $0.op == "startMesoTemplate" })
+        let body = try JSONSerialization.jsonObject(with: Data(try #require(start.body).utf8)) as? [String: String]
+        #expect(body == ["startDate": "2026-11-30", "status": "planned"])
+    }
+
+    @Test func onAMondayTheyStartToday() throws {
+        let t = try JSONDecoder().decode([WireTemplate].self, from: Data(AbFixtures.templatesJSON(alternating: true).utf8))
+        let card = try #require(mezoCards(blocks: [], templates: t).templates.first)
+        #expect(card.starts(today: "2026-11-30") == .today)
+        #expect(card.starts(today: "2026-11-29") == .monday("2026-11-30"))
+    }
+
+    /// A planned one has its Monday already: before it he can only wait, or start it on another Monday.
+    @Test func aPlannedBlockOfTwoWeeksWaitsForAMonday() throws {
+        var card = try #require(ab(status: "planned").upcoming.first)
+        card.startDate = "2026-12-14"
+        #expect(card.starts(today: "2026-11-26") == .monday("2026-12-14"))
+        #expect(card.starts(today: "2026-11-30") == .today)
+        #expect(card.starts(today: "2026-12-16") == .today, "a late one goes on from its own Monday")
+        let one = mezoCards(blocks: blocks, templates: templates)
+        #expect(one.upcoming[0].starts(today: "2026-11-26") == .today)
+        #expect(one.templates[0].starts(today: "2026-11-26") == .today)
     }
 
     @Test func seasonRequiredSaysItInWords() async {

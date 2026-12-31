@@ -41,8 +41,11 @@ public record SlotHistory(
     /** The heaviest set, then the most reps, then the earliest date. */
     public record Best(BigDecimal weightKg, int reps, LocalDate date) { }
 
-    /** One block day's record; {@code best} is null when the exercise has none there yet. */
-    public record DayBest(UUID templateSessionId, String dayLabel, boolean current, Best best) { }
+    /**
+     * One block day's record; {@code best} is null when the exercise has none there yet. {@code workout} is the workout's
+     * name in a block that alternates two weeks, where the record is the workout's and not the weekday's (mezo-r36n9.593).
+     */
+    public record DayBest(UUID templateSessionId, String dayLabel, String workout, boolean current, Best best) { }
 
     /** The source's instances: the day's own only for {@link Source#DAY} (a first or stale day reads the shared ones). */
     public List<Instance> reference() {
@@ -63,6 +66,7 @@ public record SlotHistory(
             .days(days.stream().map(d -> RecordBaselineDay.builder()
                 .templateSessionId(d.templateSessionId())
                 .dayLabel(d.dayLabel())
+                .workout(d.workout())
                 .isCurrent(d.current())
                 .best(toRef(d.best()))
                 .build()).toList())

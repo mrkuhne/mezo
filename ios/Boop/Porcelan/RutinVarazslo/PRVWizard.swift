@@ -102,9 +102,7 @@ struct PRVWizard: View {
                                 onClose: move.back)
             .environment(videos)
             .task(id: flow.builder.phase == .ready) {
-                flow.builder.minutesTarget = [45, 60, 75, 90][flow.model.minutes]
-                let w = Int(flow.model.weeks)
-                if let d = flow.builder.draft, d.weeks != w { flow.builder.draft?.setWeeks(w, lightWeek: w, started: 0) }
+                flow.syncBuilder()
             }
     }
 }

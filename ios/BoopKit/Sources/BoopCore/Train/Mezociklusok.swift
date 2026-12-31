@@ -15,6 +15,12 @@ public struct MezoDayPeek: Equatable, Sendable {
     public var scene: String { TrainScene.workout(loads, name: focus) }
 }
 
+public enum MezoStart: Equatable, Sendable {
+    case today
+    /// yyyy-MM-dd, a Monday ahead.
+    case monday(String)
+}
+
 public struct MezoCard: Identifiable, Equatable, Sendable {
     /// `paused`: the current run, stopped by him (mezo-r36n9.288.28) — `MezoGroups.running` holds it too.
     public enum Kind: Equatable, Sendable { case running, paused, planned, closed, template }
@@ -55,6 +61,14 @@ public struct MezoCard: Identifiable, Equatable, Sendable {
     public var currentLetter: BlockWeek? {
         guard !weekDays.isEmpty, kind == .running || kind == .paused else { return nil }
         return letter(of: pausedWeek ?? currentWeek)
+    }
+
+    /// When a tap on „Indítás" can start it: two alternating weeks are calendar weeks, so they begin on a Monday.
+    /// `today` is yyyy-MM-dd.
+    public func starts(today: String) -> MezoStart {
+        guard !weekDays.isEmpty, let monday = mezoMondayFrom(today), monday != today else { return .today }
+        guard kind == .planned, let start = startDate.map({ String($0.prefix(10)) }) else { return .monday(monday) }
+        return start <= today ? .today : .monday(start)
     }
 
     /// A week's letter as he reads it; the light week stands outside the rounds and has none.
@@ -109,6 +123,17 @@ public func mezoDaysSince(_ iso: String?, today: Date) -> Int {
     f.calendar = cal; f.timeZone = cal.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
     guard let d = f.date(from: String(iso.prefix(10))) else { return 0 }
     return max(0, cal.dateComponents([.day], from: cal.startOfDay(for: d), to: cal.startOfDay(for: today)).day ?? 0)
+}
+
+/// The Monday on or after `iso` (both yyyy-MM-dd); nil for something that is not a day.
+func mezoMondayFrom(_ iso: String) -> String? {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "Europe/Budapest") ?? .current
+    let f = DateFormatter()
+    f.calendar = cal; f.timeZone = cal.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+    guard let day = f.date(from: iso) else { return nil }
+    let ahead = (9 - cal.component(.weekday, from: day)) % 7   // 1 = Sunday, 2 = Monday
+    return cal.date(byAdding: .day, value: ahead, to: day).map(f.string(from:))
 }
 
 public struct MezoGroups: Equatable, Sendable {
@@ -339,11 +364,16 @@ public final class MezociklusokModel {
         }
     }
 
+    public func starts(_ card: MezoCard) -> MezoStart { card.starts(today: today) }
+
     public func start(template: MezoCard) async -> WireBlock? {
         guard let id = template.templateId else { return nil }
         let day = today
         return await act { () throws(PlanFetchError) -> WireBlock in
-            try await replacingRunning { () throws(PlanFetchError) -> WireBlock in
+            if case .monday(let monday) = template.starts(today: day) {
+                return try await client.startTemplate(id: id, startDate: monday, status: "planned")
+            }
+            return try await replacingRunning { () throws(PlanFetchError) -> WireBlock in
                 try await client.startTemplate(id: id, startDate: day, status: "active")
             }
         }
@@ -360,7 +390,10 @@ public final class MezociklusokModel {
         guard let id = closed.blockId else { return nil }
         let day = today
         return await act { () throws(PlanFetchError) -> WireBlock in
-            try await replacingRunning { () throws(PlanFetchError) -> WireBlock in
+            if case .monday(let monday) = closed.starts(today: day) {
+                return try await client.startTemplate(id: try await client.rerun(id: id), startDate: monday, status: "planned")
+            }
+            return try await replacingRunning { () throws(PlanFetchError) -> WireBlock in
                 let templateId = try await client.rerun(id: id)
                 return try await client.startTemplate(id: templateId, startDate: day, status: "active")
             }

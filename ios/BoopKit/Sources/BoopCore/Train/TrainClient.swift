@@ -207,7 +207,8 @@ public struct TrainClient: Sendable {
                                days: b.days.compactMap { day in
                                    UUID(uuidString: day.templateSessionId).map {
                                        RecordDay(templateSessionId: $0, dayLabel: day.dayLabel,
-                                                 isCurrent: day.isCurrent, best: day.best.map { map($0.value1) })
+                                                 isCurrent: day.isCurrent, best: day.best.map { map($0.value1) },
+                                                 workout: day.workout)
                                    }
                                })
             })

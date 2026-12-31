@@ -37,7 +37,7 @@ struct PRVCel: View {
             PCStepper(label: PRVLines.starts(d.draft, start: d.draft.startDate(today: d.clock(), calendar: .current), today: d.clock()),
                       value: "\(Int(d.weeks)) hét",
                       onDown: { flow.stepWeeks(-1) }, onUp: { flow.stepWeeks(1) })
-                .accessibilityHint(flow.alternates ? "A Rutin hossza váltott hetekkel 5, 7 vagy 9 hét; a blokkod is ennyi hetes lesz"
+                .accessibilityHint(d.draft.alternates ? "A Rutin hossza váltott hetekkel 5, 7 vagy 9 hét; a blokkod is ennyi hetes lesz"
                     : "A Rutin hossza, 4 és 8 hét között; a blokkod is ennyi hetes lesz")
         }
     }

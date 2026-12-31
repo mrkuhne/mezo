@@ -1,7 +1,9 @@
 package io.mrkuhne.mezo.feature.train.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -48,5 +50,15 @@ class RoundsTest {
     @Test
     void theRoundOfAWeek() {
         assertThat(List.of(1, 2, 3, 4, 5, 6).stream().map(Rounds::of)).containsExactly(1, 1, 2, 2, 3, 3);
+    }
+
+    @Test
+    void aBlockThatWaitsStartsEarlyOnlyOnAMonday() {
+        LocalDate planned = LocalDate.of(2027, 1, 18);
+        assertThat(AbTemplate.startedOn(planned, LocalDate.of(2027, 1, 4))).isEqualTo(LocalDate.of(2027, 1, 4));
+        assertThat(AbTemplate.startedOn(planned, planned)).isEqualTo(planned);
+        assertThat(AbTemplate.startedOn(planned, planned.plusDays(3))).as("late, it goes on from its own Monday").isEqualTo(planned);
+        assertThatThrownBy(() -> AbTemplate.startedOn(planned, LocalDate.of(2027, 1, 6)))
+            .hasMessageContaining("TRAIN_WEEK_VARIANT_MONDAY");
     }
 }

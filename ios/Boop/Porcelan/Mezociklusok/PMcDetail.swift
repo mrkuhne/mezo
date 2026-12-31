@@ -158,6 +158,7 @@ extension MezoDetailPage {
         PMcFoot {
             if let error = model.lastError { PMcFootNote(text: error, problem: true) }
             else if model.offline { PMcFootNote(text: "Net kell hozzá, most csak nézni tudod.") }
+            else if let waitsForMonday { PMcFootNote(text: waitsForMonday) }
             // „Szerkesztés" broke inside the word beside the other button at the largest sizes.
             if typeSize.isAccessibilitySize { VStack(spacing: 10) { pButtons } } else {
                 ViewThatFits(in: .horizontal) {
@@ -170,7 +171,7 @@ extension MezoDetailPage {
 
     @ViewBuilder private var pButtons: some View {
         let still = model.busy || model.offline
-        if card.kind != .running && card.kind != .paused {
+        if card.kind != .running, card.kind != .paused, waitsForMonday == nil {
             PKozbenButton(title: model.busy ? "Pillanat…" : primaryTitle) { confirmStart = true }
                 .disabled(still).opacity(still ? 0.5 : 1)
         }

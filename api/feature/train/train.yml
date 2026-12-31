@@ -531,8 +531,8 @@ paths:
       operationId: replaceDayExercises
       summary: Replace the exercise list of one template day (full-list, order = array order)
       description: >-
-        In a block that alternates two weeks a workout can stand on several days: the list is saved on all of them,
-        unless separate is true.
+        In a block that alternates two weeks a workout can stand on several days: the list is saved on all of them.
+        workoutKey first puts another workout on the day.
       parameters:
         - name: id
           in: path
@@ -546,15 +546,16 @@ paths:
           schema:
             type: string
             format: uuid
-        - name: separate
+        - name: workoutKey
           in: query
           required: false
           description: >-
-            True: the day becomes a workout of its own first, so this list is only this day's. No effect in a block
-            whose weeks are the same.
+            The workout that stands on the day from now on. A key of another day of the block: the day joins that
+            workout, and the list is saved on all its days. Any other key: a workout of its own, only this day's. With
+            an empty list the day becomes a rest day, whatever the key. No effect in a block whose weeks are the same.
           schema:
-            type: boolean
-            default: false
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
@@ -5700,6 +5701,12 @@ components:
         isCurrent:
           type: boolean
           description: True on the day this exercise is read for; its best is the day record.
+        workout:
+          type: string
+          nullable: true
+          description: >-
+            The workout's name in a block with two alternating weeks, where one workout stands on many days and the
+            record is the workout's; null when the record is a weekday's.
         best:
           allOf:
             - $ref: '#/components/schemas/RecordSetRef'

@@ -93,11 +93,21 @@ struct OtherDayTests {
         #expect(b.nextWeek.first?.type == "Push A", "after the B week comes the A one")
     }
 
+    /// The light week stands outside the rounds: it is nobody's turn.
+    @Test func theWeeksLetterIsNamedExceptInTheLightWeek() {
+        var b = alternating(currentWeek: 2)
+        b.phaseCurve = [.mev, .mev, .mav, .mav, .mrv, .mrv, .deload]
+        #expect(b.currentLetter == .b)
+        b.currentWeek = 7
+        #expect(b.currentLetter == nil)
+    }
+
     @Test func aBlockWithOneKindOfWeekHasItsEveryDayInEachWeek() {
         let days = days
         let b = BlockPlan(id: UUID(), title: "x", shortTitle: "x", status: "active", startDate: "2026-11-16", endDate: "2027-01-10",
                           weeks: 8, currentWeek: 2, split: "x", style: "x", days: days)
         #expect(b.thisWeek == days)
+        #expect(b.currentLetter == nil)
         #expect(b.nextWeek == days)
     }
 }

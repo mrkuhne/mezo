@@ -499,6 +499,11 @@ public struct BlockPlan: Codable, Equatable, Sendable, Identifiable {
     public var thisWeek: [BlockDay] { days(ofWeek: currentWeek) }
     public var nextWeek: [BlockDay] { days(ofWeek: currentWeek + 1) }
 
+    /// The letter of the week he is in; none in a one-week block and in the light week, which is nobody's turn.
+    public var currentLetter: BlockWeek? {
+        days.contains { $0.weekVariant != nil } && currentPhase != .deload ? .of(currentWeek) : nil
+    }
+
     private func days(ofWeek week: Int) -> [BlockDay] {
         days.filter { $0.weekVariant == nil || $0.weekVariant == BlockWeek.of(week).rawValue }
     }

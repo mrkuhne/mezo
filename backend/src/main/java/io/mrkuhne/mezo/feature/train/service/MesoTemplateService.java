@@ -330,7 +330,7 @@ public class MesoTemplateService {
     }
 
     /** The run's TEMPLATE days (instances carry a templateSessionId) folded back into the plan jsonb. */
-    private List<MesoDayJson> daysOf(UUID createdBy, UUID mesocycleId) {
+    List<MesoDayJson> daysOf(UUID createdBy, UUID mesocycleId) {
         List<WorkoutSessionEntity> days = workoutSessionRepository
             .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(mesocycleId))
             .stream().filter(s -> s.getTemplateSessionId() == null).toList();

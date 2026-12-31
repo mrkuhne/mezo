@@ -10,6 +10,7 @@ import io.mrkuhne.mezo.api.dto.MesoTemplateResponse;
 import io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest;
 import io.mrkuhne.mezo.api.dto.MesoTemplateUpsertRequest;
 import io.mrkuhne.mezo.api.dto.MesocycleResponse;
+import io.mrkuhne.mezo.api.dto.UpdateMesocyclePlanRequest;
 import io.mrkuhne.mezo.api.dto.UpdateMesocycleWeeksRequest;
 import io.mrkuhne.mezo.feature.auth.OwnerProperties;
 import io.mrkuhne.mezo.feature.train.repository.TrainingYearBlockRepository;
@@ -206,7 +207,85 @@ class AbWeeksIT extends ApiIntegrationTest {
         assertThat(yearBlocks.findById(block).orElseThrow().getWeeks()).isEqualTo(9);
     }
 
+    // ── a planned run's whole plan ───────────────────────────────────────────────
+
+    @Test
+    void aPlannedRunTakesTwoWeeksAndGivesThemBack() {
+        LocalDate tuesday = AbBlock.thisMonday().plusWeeks(1).plusDays(1);
+        MesocycleResponse run = planned(tuesday);
+
+        MesocycleResponse two = plan(run, 7, AbBlock.days(), HttpStatus.OK, MesocycleResponse.class);
+
+        assertThat(two.getId()).isEqualTo(run.getId());
+        assertThat(two.getStartDate()).as("the weeks are calendar weeks").isEqualTo(tuesday.plusDays(6));
+        assertThat(two.getWeeks()).isEqualTo(7);
+        assertThat(two.getEndDate()).isEqualTo(two.getStartDate().plusWeeks(7));
+        assertThat(curve(two)).containsExactly("MEV", "MEV", "MAV", "MAV", "MRV", "MRV", "Deload");
+        assertThat(two.getDays()).hasSize(14);
+        assertThat(two.getDays()).extracting(MesoDay::getWeekVariant).startsWith("A").endsWith("B").doesNotContainNull();
+        assertThat(two.getDays().get(0).getWorkoutKey()).isNotNull().isEqualTo(two.getDays().get(4).getWorkoutKey());
+        assertThat(two.getDays().get(0).getExercises()).hasSize(2);
+
+        MesocycleResponse one = plan(run, 8, oneWeek(), HttpStatus.OK, MesocycleResponse.class);
+
+        assertThat(one.getDays()).hasSize(2).allSatisfy(d -> {
+            assertThat(d.getWeekVariant()).isNull();
+            assertThat(d.getWorkoutKey()).isNull();
+        });
+        assertThat(one.getWeeks()).isEqualTo(8);
+        assertThat(curve(one)).containsExactly("MEV", "MAV", "MAV", "MAV", "MAV", "MAV", "MAV", "Deload");
+        assertThat(one.getStartDate()).isEqualTo(two.getStartDate());
+    }
+
+    @Test
+    void aPlanThatDoesNotHoldChangesNothing() {
+        MesocycleResponse run = planned(AbBlock.thisMonday().plusWeeks(1));
+
+        assertHasRequestError(plan(run, 8, AbBlock.days(), HttpStatus.BAD_REQUEST, String.class), "TRAIN_MESO_ROUNDS_INVALID");
+        assertHasRequestError(plan(run, 7, AbBlock.days().subList(0, 7), HttpStatus.BAD_REQUEST, String.class),
+            "TRAIN_WEEK_VARIANT_INVALID");
+        assertHasRequestError(plan(run, 9, oneWeek(), HttpStatus.UNPROCESSABLE_CONTENT, String.class),
+            "TRAIN_MESO_WEEKS_INVALID");
+
+        MesocycleResponse read = getForList(MESOCYCLES, auth, HttpStatus.OK, MesocycleResponse.class).get(0);
+        assertThat(read.getDays()).extracting(MesoDay::getId)
+            .containsExactlyElementsOf(run.getDays().stream().map(MesoDay::getId).toList());
+        assertThat(read.getWeeks()).isEqualTo(8);
+    }
+
+    @Test
+    void aStartedRunKeepsItsKindOfWeek() {
+        MesocycleResponse run = startedWeeksAgo(0, 7);
+        assertHasRequestError(plan(run, 8, oneWeek(), HttpStatus.CONFLICT, String.class), "TRAIN_RUN_NOT_EDITABLE");
+    }
+
+    @Test
+    void aLongerPlanDoesNotReachTheNextPlannedRun() {
+        MesocycleResponse run = planned(AbBlock.thisMonday().plusWeeks(1));
+        start(save(AbBlock.template(8, oneWeek())), AbBlock.thisMonday().plusWeeks(9), PLANNED, HttpStatus.OK, MesocycleResponse.class);
+
+        assertHasRequestError(plan(run, 9, AbBlock.days(), HttpStatus.CONFLICT, String.class), "TRAIN_MESO_WEEKS_OVERLAP");
+        plan(run, 7, AbBlock.days(), HttpStatus.OK, MesocycleResponse.class);
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────────
+
+    private static final MesoTemplateStartRequest.StatusEnum PLANNED = MesoTemplateStartRequest.StatusEnum.PLANNED;
+
+    private static List<MesoDayInput> oneWeek() {
+        return List.of(oneWeekDay("Hét", AbBlock.Workout.A), oneWeekDay("Csü", AbBlock.Workout.B));
+    }
+
+    private MesocycleResponse planned(LocalDate on) {
+        return start(save(AbBlock.template(8, oneWeek())), on, PLANNED, HttpStatus.OK, MesocycleResponse.class);
+    }
+
+    private <T> T plan(MesocycleResponse run, int weeks, List<MesoDayInput> days, HttpStatus expect, Class<T> type) {
+        return putForBody(MESOCYCLES + "/" + run.getId() + "/plan", UpdateMesocyclePlanRequest.builder().weeks(weeks)
+            .phaseCurve(AbBlock.template(weeks).getPhaseCurve().stream()
+                .map(p -> UpdateMesocyclePlanRequest.PhaseCurveEnum.fromValue(p.getValue())).toList())
+            .days(days).build(), auth, expect, type);
+    }
 
     private MesocycleResponse startedWeeksAgo(int weeksAgo, int weeks) {
         return start(save(AbBlock.template(weeks)), AbBlock.thisMonday().minusWeeks(weeksAgo), HttpStatus.OK,
@@ -222,8 +301,13 @@ class AbWeeksIT extends ApiIntegrationTest {
     }
 
     private <T> T start(MesoTemplateResponse t, LocalDate on, HttpStatus expect, Class<T> type) {
-        return postForBody(TEMPLATES + "/" + t.getId() + "/start", MesoTemplateStartRequest.builder().startDate(on)
-            .status(MesoTemplateStartRequest.StatusEnum.ACTIVE).build(), auth, expect, type);
+        return start(t, on, MesoTemplateStartRequest.StatusEnum.ACTIVE, expect, type);
+    }
+
+    private <T> T start(MesoTemplateResponse t, LocalDate on, MesoTemplateStartRequest.StatusEnum status, HttpStatus expect,
+                        Class<T> type) {
+        return postForBody(TEMPLATES + "/" + t.getId() + "/start",
+            MesoTemplateStartRequest.builder().startDate(on).status(status).build(), auth, expect, type);
     }
 
     private <T> T weeks(MesocycleResponse run, int weeks, Integer light, HttpStatus expect, Class<T> type) {
