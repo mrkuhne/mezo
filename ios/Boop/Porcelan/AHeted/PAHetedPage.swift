@@ -334,9 +334,6 @@ struct PAHetedPage: View {
         }
     }
 
-    /// At the largest text a long word is wider than the card: it breaks at a syllable, with its hyphen.
-    private func flow(_ t: String) -> String { typeSize.isAccessibilitySize ? aHetedSoftHyphens(t) : t }
-
     private func deckHead(_ title: String, _ list: [AHetedAsk]) -> some View {
         let answered = list.filter { store.verdicts[$0.id] != nil }.count
         return HStack(alignment: .firstTextBaseline) {
@@ -390,11 +387,10 @@ struct PAHetedPage: View {
                     }
                     Spacer(minLength: 8)
                 }
-                Text(flow(it.title)).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                    .accessibilityLabel(it.title)
+                PAHetedText(it.title).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if let d = it.detail, !d.isEmpty {
-                    Text(flow(d)).accessibilityLabel(d).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
+                    PAHetedText(d).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
                 }
                 if let old = it.mergeSources, !old.isEmpty { PAHetedMergeSources(texts: old) }
                 if it.isPattern {

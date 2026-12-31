@@ -48,12 +48,15 @@ struct AHetedCandidateAskTests {
     }
 
     @Test func aLongWordBreaksAtItsSyllables_shortOnesAndTheTextStayAsTheyAre() {
-        // which breaks the system knows differs by platform; every piece has to be a syllable
-        let pieces = aHetedSoftHyphens("Laktózérzékeny vagyok.").components(separatedBy: " ")[0].components(separatedBy: "\u{00AD}")
-        #expect(pieces.count >= 3 && pieces.joined() == "Laktózérzékeny")
-        #expect(pieces.allSatisfy { p in p.contains { "aáeéiíoóöőuúüű".contains($0) } })
+        #expect(hungarianSyllables("nehezebben") == ["ne", "he", "zeb", "ben"])
+        #expect(hungarianSyllables("Beszélgetésből") == ["Be", "szél", "ge", "tés", "ből"])
+        #expect(hungarianSyllables("meggyőződés") == ["meggyő", "ző", "dés"])
+        #expect(hungarianSyllables("Laktózérzékeny").last == "keny")
+        #expect(hungarianSyllables("2026-12-31.") == ["2026-12-31."])
+        let shown = aHetedSoftHyphens("nehezebben alszom").replacingOccurrences(of: "\u{2060}", with: "")
+        #expect(shown == "ne\u{00AD}he\u{00AD}zeb\u{00AD}ben alszom")
         let text = "Este nyolc után már nem iszom kávét, mert nehezebben alszom el tőle."
-        #expect(aHetedSoftHyphens(text).replacingOccurrences(of: "\u{00AD}", with: "") == text)
+        #expect(aHetedSoftHyphens(text).replacingOccurrences(of: "\u{00AD}", with: "").replacingOccurrences(of: "\u{2060}", with: "") == text)
         #expect(aHetedSoftHyphens("Este nyolc után.") == "Este nyolc után.")
         #expect(aHetedSoftHyphens("") == "")
     }

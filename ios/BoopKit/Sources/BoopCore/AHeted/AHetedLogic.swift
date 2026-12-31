@@ -242,28 +242,34 @@ public func aHetedReward(asks: [AHetedAsk], verdicts: [String: AHetedVerdict]) -
         builtOn: builtOn, waiting: asks.filter { v($0) == nil }.count)
 }
 
-/// The text with a soft hyphen at every Hungarian syllable break of its long words. The display face breaks a word that
-/// does not fit at any letter („Laktózérzéken / y"); a soft hyphen shows only where the line really breaks.
+/// The text with a soft hyphen at the Hungarian syllable breaks of its long words. The display face breaks a word that
+/// does not fit at any letter („Laktózérzéken / y"), and the system's own Hungarian breaks are wrong too often
+/// („neheze-bben", „érzéke-ny"). A soft hyphen shows only where the line really breaks.
 public func aHetedSoftHyphens(_ text: String, minLetters: Int = 10) -> String {
-    let hu = Locale(identifier: "hu_HU") as CFLocale
-    guard CFStringIsHyphenationAvailableForLocale(hu) else { return text }
-    return text.split(separator: " ", omittingEmptySubsequences: false).map { part -> String in
-        guard part.count >= minLetters else { return String(part) }
-        let word = NSMutableString(string: String(part))
-        let source = String(part) as NSString
-        let whole = CFRange(location: 0, length: source.length)
-        var from = source.length   // where the next break is searched before
-        var end = source.length    // where the piece after it ends
-        while true {
-            let next = CFStringGetHyphenationLocationBeforeIndex(source as CFString, from, whole, 0, hu, nil)
-            guard next != kCFNotFound, next > 0, next < from else { break }
-            from = next
-            // iOS offers „érzéke-ny" too: a piece without a vowel is not a syllable
-            let piece = source.substring(with: NSRange(location: next, length: end - next)).lowercased()
-            guard piece.contains(where: { "aáeéiíoóöőuúüű".contains($0) }) else { continue }
-            word.insert("\u{00AD}", at: next)
-            end = next
+    text.split(separator: " ", omittingEmptySubsequences: false)
+        .map { $0.count >= minLetters ? hungarianSyllables(String($0)).map(glued).joined(separator: "\u{00AD}") : String($0) }
+        .joined(separator: " ")
+}
+
+/// One syllable with a word joiner between its letters: iOS adds its own breaks beside the soft hyphens otherwise.
+private func glued(_ syllable: String) -> String { syllable.map(String.init).joined(separator: "\u{2060}") }
+
+/// The school rule: between two vowels the last consonant opens the next syllable, and a two-letter consonant (sz, gy…)
+/// is one. No break where the spelling would change („hosszú" is „hosz-szú") and none that leaves a single letter alone.
+func hungarianSyllables(_ word: String) -> [String] {
+    let letters = Array(word), low = letters.map { Character($0.lowercased()) }
+    let isVowel = low.map { "aáeéiíoóöőuúüű".contains($0) }
+    let pairs: Set<String> = ["cs", "dz", "gy", "ly", "ny", "sz", "ty", "zs"]
+    let vowels = low.indices.filter { isVowel[$0] }
+    var cuts: [Int] = []
+    for (a, b) in zip(vowels, vowels.dropFirst()) {
+        guard low[(a + 1)..<b].allSatisfy(\.isLetter) else { continue }
+        var cut = max(a + 1, b - 1)
+        if b - a > 2, pairs.contains(String(low[(b - 2)..<b])) {
+            cut = b - 2
+            if b - a > 3, low[b - 3] == low[b - 2] { continue }   // ssz, ggy, nny: the spelling would change
         }
-        return word as String
-    }.joined(separator: " ")
+        if cut >= 2, letters.count - cut >= 2, cut - (cuts.last ?? 0) >= 2 { cuts.append(cut) }
+    }
+    return zip([0] + cuts, cuts + [letters.count]).map { String(letters[$0..<$1]) }
 }

@@ -124,10 +124,25 @@ struct PAHetedStamp: View {
     }
 }
 
+/// A card's own words. At the largest text a long word is wider than the card: it breaks at a syllable of ours
+/// (`aHetedSoftHyphens`), and VoiceOver gets the plain sentence.
+struct PAHetedText: View {
+    let text: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            Text(aHetedSoftHyphens(text)).accessibilityLabel(text)
+        } else {
+            Text(text)
+        }
+    }
+}
+
 /// Under a merge proposal: the facts its one sentence would replace, each on its own line (mezo-r36n9.606).
 struct PAHetedMergeSources: View {
     let texts: [String]
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -137,8 +152,7 @@ struct PAHetedMergeSources: View {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Circle().fill(PCHue.recovery.text).frame(width: 6, height: 6).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
                         .accessibilityHidden(true)
-                    Text(typeSize.isAccessibilitySize ? aHetedSoftHyphens(t) : t).accessibilityLabel(t)
-                        .font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
+                    PAHetedText(t).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
                 }
             }
         }
