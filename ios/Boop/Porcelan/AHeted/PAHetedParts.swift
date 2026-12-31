@@ -15,7 +15,7 @@ enum PAHeted {
 extension AHetedAsk {
     /// The kind's own mark: a pattern violet, what he told about himself teal, a life event rose — as on the old page.
     var pcHue: PCHue { switch kind { case .pattern: .lavender; case .fact: .recovery; case .lifeEvent: .load } }
-    var pcSymbol: String { switch kind { case .pattern: "chart.line.uptrend.xyaxis"; case .fact: "brain"; case .lifeEvent: "calendar" } }
+    var pcSymbol: String { switch kind { case .pattern: "chart.line.uptrend.xyaxis"; case .fact: isMerge ? "square.on.square" : "brain"; case .lifeEvent: "calendar" } }
 }
 
 extension AHetedNumber {
@@ -90,11 +90,14 @@ struct PAHetedDeck<Item: Identifiable, Page: View>: View {
 struct PAHetedStamp: View {
     let verdict: AHetedVerdict
     let kind: AHetedAsk.Kind
+    var merge = false
     var canUndo = true
     let undo: () -> Void
 
-    static func words(_ verdict: AHetedVerdict, _ kind: AHetedAsk.Kind) -> (text: String, symbol: String, good: Bool?) {
+    static func words(_ verdict: AHetedVerdict, _ kind: AHetedAsk.Kind, merge: Bool = false) -> (text: String, symbol: String, good: Bool?) {
         switch verdict {
+        case .yes where merge: ("Összevontam", "checkmark", true)
+        case .no where merge: ("Külön hagyom őket", "xmark", false)
         case .yes: (kind == .pattern ? "Igaz — beépítem" : "Megjegyeztem", "checkmark", true)
         case .watch: ("Figyeljük tovább", "eye", nil)
         case .no: (kind == .pattern ? "Nem rólad szól" : "Elfelejtettem", "xmark", false)
@@ -103,7 +106,7 @@ struct PAHetedStamp: View {
     }
 
     var body: some View {
-        let w = Self.words(verdict, kind)
+        let w = Self.words(verdict, kind, merge: merge)
         let mark: Color = w.good == true ? PC.better : (w.good == false ? PC.worse : PC.load)
         PCWell(padding: 0) {
             HStack(spacing: 12) {
@@ -117,6 +120,25 @@ struct PAHetedStamp: View {
                 }
             }
             .padding(.leading, 12).padding(.trailing, 6).frame(minHeight: 52)
+        }
+    }
+}
+
+/// Under a merge proposal: the facts its one sentence would replace, each on its own line (mezo-r36n9.606).
+struct PAHetedMergeSources: View {
+    let texts: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(aHetedMergeLine(texts.count)).font(PCFont.body).foregroundStyle(PC.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(Array(texts.enumerated()), id: \.offset) { _, t in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Circle().fill(PCHue.recovery.text).frame(width: 6, height: 6).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
+                        .accessibilityHidden(true)
+                    Text(t).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
+                }
+            }
         }
     }
 }

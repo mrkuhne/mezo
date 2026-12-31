@@ -388,6 +388,7 @@ struct PAHetedPage: View {
                 if let d = it.detail, !d.isEmpty {
                     Text(d).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
                 }
+                if let old = it.mergeSources, !old.isEmpty { PAHetedMergeSources(texts: old) }
                 if it.isPattern {
                     Button { evidence = it } label: {
                         HStack(spacing: 4) {
@@ -401,7 +402,7 @@ struct PAHetedPage: View {
                 }
                 Spacer(minLength: 0)
                 if let v {
-                    PAHetedStamp(verdict: v, kind: it.kind, canUndo: store.pending.contains(it.id)) {
+                    PAHetedStamp(verdict: v, kind: it.kind, merge: it.isMerge, canUndo: store.pending.contains(it.id)) {
                         withAnimation(reduceMotion ? nil : PCMotion.component) { store.undo(it.id) }
                     }
                     .transition(.opacity)

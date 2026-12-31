@@ -17,10 +17,15 @@ public struct AHetedAsk: Codable, Equatable, Hashable, Identifiable, Sendable {
     public let eyebrow: String
     public let title: String
     public let detail: String?
-    public init(id: String, kind: Kind, eyebrow: String, title: String, detail: String? = nil) {
+    /// A merge proposal's originals, which „Igen” puts to rest (mezo-r36n9.606); nil for every other card, and in a
+    /// week cached before the field existed.
+    public let mergeSources: [String]?
+    public init(id: String, kind: Kind, eyebrow: String, title: String, detail: String? = nil, mergeSources: [String]? = nil) {
         self.id = id; self.kind = kind; self.eyebrow = eyebrow; self.title = title; self.detail = detail
+        self.mergeSources = mergeSources
     }
     public var isPattern: Bool { kind == .pattern }
+    public var isMerge: Bool { mergeSources != nil }
 }
 
 /// A tile of „A heted röviden”.
@@ -139,11 +144,12 @@ public func aHetedCandidateAsks(facts: [FactCandidate], events: [AHetedLifeEvent
     struct Row { let ask: AHetedAsk; let ownWeek: Bool; let at: Date }
     let factRows = facts.map { f in
         Row(ask: AHetedAsk(id: f.id, kind: .fact, eyebrow: factEyebrow(f.source), title: f.text,
-                           detail: proposalNote(relationLine: f.relationLine, replaces: f.replacesText) ?? f.evidence),
+                           detail: proposalNote(relationLine: f.relationLine, replaces: f.replacesText) ?? f.evidence,
+                           mergeSources: f.source == "merge" ? f.mergeSources : nil),
             ownWeek: f.source == "weekly_review" && f.weekStart == reviewed, at: f.createdAt ?? .distantPast)
     }
     let eventRows = events.map { e in
-        Row(ask: AHetedAsk(id: e.id, kind: .lifeEvent, eyebrow: "Életesemény", title: e.title, detail: e.summary),
+        Row(ask: AHetedAsk(id: e.id, kind: .lifeEvent, eyebrow: "Életesemény", title: e.cardSentence ?? e.title, detail: e.summary),
             ownWeek: false, at: e.createdAt ?? .distantPast)
     }
     return (factRows + eventRows)
@@ -152,10 +158,21 @@ public func aHetedCandidateAsks(facts: [FactCandidate], events: [AHetedLifeEvent
         .map(\.ask)
 }
 
+/// What „Igen” does on a merge card, above the facts it would replace.
+public func aHetedMergeLine(_ count: Int) -> String {
+    switch count {
+    case 1: "Ez a mondat lépne ennek a helyére:"
+    case 2: "Ez az egy mondat lépne e kettő helyére:"
+    case 3: "Ez az egy mondat lépne e három helyére:"
+    default: "Ez az egy mondat lépne ezek helyére:"
+    }
+}
+
 private func factEyebrow(_ source: String) -> String {
     switch source {
     case "weekly_review": "A heti átnézésből"
     case "chat": "Beszélgetésből"
+    case "merge": "Összevonnám"
     default: "Tanultam rólad"
     }
 }
