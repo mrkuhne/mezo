@@ -5,6 +5,7 @@ import BoopDesign
 // Atlas on Ma, variant B „Atlas mondja el" (mezo-r36n9.532): the page's one tinted card is Atlas saying the day in
 // one sentence, the figure beside it. The whole card opens his message, and a chip says so; the review of yesterday is
 // a step back in that sheet (owner, 2026-12-28: no logo and no „Tegnap" button on the card).
+// It has no pane of its own: the figure and the words stand in the page's landscape (`pcLandscape`, owner, 2026-12-31).
 
 struct PMaAtlasCard: View {
     /// The part of the day whose message leads; the morning's scene also stands with the brief's own sentence.
@@ -23,6 +24,7 @@ struct PMaAtlasCard: View {
     var nextAction: PMaNextAction? = nil
     var onNext: (PMaNextAction) -> Void = { _ in }
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceTransparency) private var solid
 
     /// The summary only when it is short enough to sit in about two lines; a longer one is never cut.
     private var second: String? {
@@ -74,10 +76,8 @@ struct PMaAtlasCard: View {
             if let next { nextRow(next) }
             }
             .pcCard {
-                PCRaised(tint: .recovery)
-                RadialGradient(colors: [PCHue.recovery.strong.opacity(0.30), PCHue.recovery.strong.opacity(0)],
-                               center: .init(x: 0.2, y: 0.35), startRadius: 0, endRadius: 240)
-                    .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+                // the landscape is not drawn with „Reduce Transparency" on: then the card is a card again
+                if solid { PCRaised(tint: .recovery) } else { Color.clear }
             }
         }
         .accessibilityElement(children: .contain)

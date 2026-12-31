@@ -70,19 +70,24 @@ struct PMaPage: View {
             PCHeader(isToday: pastDay == nil, day: pastDay, onCalendar: { calendarOpen = true }, onSettings: openAccount,
                      onToday: { pick(nil) })
         } content: {
-            if let brief {
-                atlasNote(brief)
-            } else if message != nil, waiting || problemNote != nil {
-                // his message does not need the brief: it leads while the brief is on its way or cannot be reached
-                atlasNote(nil)
-            } else if waiting {
-                PMaSkeleton().transition(.opacity)
-            } else if let note = problemNote {
-                // no brief, no sentence: what is wrong and what to do is the page's lead
-                problemLead(note)
-            } else if pastDay == nil {
-                emptyTile(Self.previewLearning ?? napEmptyState(link))
+            // one lead in every state, the landscape behind it
+            VStack(alignment: .leading, spacing: PC.groupGap) {
+                if let brief {
+                    atlasNote(brief)
+                } else if message != nil, waiting || problemNote != nil {
+                    // his message does not need the brief: it leads while the brief is on its way or cannot be reached
+                    atlasNote(nil)
+                } else if waiting {
+                    PMaSkeleton().transition(.opacity)
+                } else if let note = problemNote {
+                    // no brief, no sentence: what is wrong and what to do is the page's lead
+                    problemLead(note)
+                } else if pastDay == nil {
+                    emptyTile(Self.previewLearning ?? napEmptyState(link))
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .pcLandscape()
             if pastDay == nil, noticeMovement, let movement = mozgas?.movement {
                 PMaMozgasCard(movement: movement, waiting: mozgas?.waiting ?? [], onAnswer: { movementOpen = movement },
                               onDismiss: dismissMovement)

@@ -67,6 +67,17 @@ struct PCWovenTests {
         #expect(PCWoven.mostOpen(line: line, radius: 0) == 1)
     }
 
+    /// Only the filled part gives off light, each stretch in its own band's colour.
+    @MainActor @Test func theLightEndsWithTheValue() {
+        let b = PCWoven.bands(5, colors: two)
+        #expect(PCWovenGlow.lit(b, shown: 0).isEmpty)
+        let half = PCWovenGlow.lit(b, shown: 0.5)
+        #expect(half.map(\.to) == [0.2, 0.4, 0.5])
+        #expect(half.map(\.color) == [.red, .blue, .red])
+        #expect(PCWovenGlow.lit(b, shown: 1) == b)
+        #expect(PCWovenGlow.lit(b, shown: 0.9995).last?.to == 1)
+    }
+
     @Test func theMacroCutsGlide() {
         var ring = PCShareRing(first: 0.2, second: 0.3, colors: [.red, .blue, .green], line: 10)
         ring.animatableData = AnimatablePair(0.4, 0.1)
