@@ -44,6 +44,7 @@ struct PMaPage: View {
     @State private var rutinPage = false
     @State private var rutinZoom = "rutin-card"
     @State private var connecting = false
+    @Environment(\.accessibilityReduceTransparency) private var solid
     @State private var kaja: KajaDay?
     @State private var pastBrief: Brief?
     @State private var pastFailed = false
@@ -87,7 +88,7 @@ struct PMaPage: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .pcLandscape()
+            .pcLandscape(.dusk)
             if pastDay == nil, noticeMovement, let movement = mozgas?.movement {
                 PMaMozgasCard(movement: movement, waiting: mozgas?.waiting ?? [], onAnswer: { movementOpen = movement },
                               onDismiss: dismissMovement)
@@ -306,9 +307,10 @@ struct PMaPage: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 8)
-        // one card, the three rings bare on it: raised on the live day (each opens its page), pressed-in on a past one
+        // the three rings stand in the landscape without a card (owner, 2026-12-31), pressed-in on a past day, where they
+        // open nothing; without the landscape („Reduce Transparency") they are on a card
         return Group {
-            if pastDay == nil { PCTile(padding: 0) { row } } else { PCWell(padding: 0, radius: PC.tileRadius) { row } }
+            if pastDay == nil, !solid { row } else if pastDay == nil { PCTile(padding: 0) { row } } else { PCWell(padding: 0, radius: PC.tileRadius) { row } }
         }
     }
 

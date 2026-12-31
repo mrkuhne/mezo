@@ -38,8 +38,12 @@ This section wins over every older line here that speaks of white cards, a light
    their first strength (`PCRelief`, `BoopDesign/Porcelan/PCRelief.swift`). Never strengthen a shadow locally to make
    a piece stand out; shapes, colours and the drawn objects are not part of it.
 2. **One hero per page**: the scene card (or the page's gauge), at most one primary action. Everything else is quieter.
-   On Ma the lead has no card: the figure and the message stand in the page's drawn landscape (`.pcLandscape()`; owner,
-   2026-12-31, #TBD). Drawn, never a photo; the words must stand on the hills, not on the sky. Other pages have none yet.
+   On Ma the lead has no card: the figure and the message stand in the page's drawn landscape (`.pcLandscape(.dusk)`; owner,
+   2026-12-31, #TBD). Drawn, never a photo; the words must stand on the hills, not on the sky.
+   The figure stands right, the words left; nothing is drawn around the three rings, which have no card. Terhelés and
+   Regeneráció have their own (`.peaks`, `.lake`), Alvás has `.night` ready. Rich colours and small details (pines, a tiny
+   house) at the edges, never flowers. The numbers: `PCLandscapeDrawings.swift`, exported by
+   `docs/superpowers/research/atlas-tajak/export.cjs`; change the drawing there, not in Swift.
 3. **One coloured card per page**, in the page's hue: a tint counts only with `lead: true` or on a `PCSceneCard`. All
    other cards are clear glass; colour lives in rings, bars and icons.
 4. **Another area's data wears its own hue, on its mark only** (Regeneráció teal, Terhelés rose, Alvás violet;

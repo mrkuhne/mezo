@@ -35,7 +35,7 @@ struct PScoreDetailPage: View {
         let c = content
         // the shared page frame: the pinned header gets its shelf once content runs under it (it overlapped the
         // header's buttons in the prototype)
-        PCPage(tab: .ma, lean: lean) {
+        PCPage(tab: .ma, lean: lean, shelfAfter: 14) {
             HStack(spacing: 8) {
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack)
                 Spacer(minLength: 8)
@@ -84,6 +84,10 @@ struct PScoreDetailPage: View {
 
     private var scene: String { switch kind { case .terheles: "terheles"; case .regeneracio: "regen"; case .alvas: "ebredes" } }
 
+    /// The landscape the dial and the figure stand in (owner, 2026-12-31). Alvás gets its own (`.night`, drawn and ready)
+    /// together with its new page (mezo-r36n9.595).
+    private var landscape: PCLandscapeScene? { switch kind { case .terheles: .peaks; case .regeneracio: .lake; case .alvas: nil } }
+
     private func hero(_ c: ScoreDetailContent) -> some View {
         VStack(spacing: 12) {
             Text(kind.title).font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
@@ -110,6 +114,7 @@ struct PScoreDetailPage: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 4)
+        .pcLandscape(landscape)
     }
 
     // MARK: - Values: read-only wells
