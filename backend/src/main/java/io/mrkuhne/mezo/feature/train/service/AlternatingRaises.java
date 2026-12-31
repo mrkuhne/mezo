@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.train.service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +33,7 @@ final class AlternatingRaises {
     /** @param group every exercise of the group, those of the other week only included */
     static Raises pick(List<Row> group, int step, int top, int exerciseCap, int sessionCap) {
         List<Row> rows = new ArrayList<>(group);
+        rows.sort(Comparator.comparingInt(Row::slotDay)); // the same order in both weeks
         List<UUID> raised = new ArrayList<>();
         int left = step;
         while (left > 0) {

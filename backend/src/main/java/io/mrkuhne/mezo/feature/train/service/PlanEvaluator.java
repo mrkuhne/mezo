@@ -52,17 +52,44 @@ public final class PlanEvaluator {
         }
     }
 
-    /** {@code index}: the day's reported index; null = its position in the list (a run reports its orderIndex). */
-    public record PlanDay(String day, List<PlanExercise> exercises, Integer index) {
+    /**
+     * {@code index}: the day's reported index; null = its position in the list (a run reports its orderIndex).
+     * {@code week} and {@code workout} only in a plan of two alternating weeks (mezo-r36n9.593): the day's letter, and
+     * the workout it holds; days of the same workout list the same exercises in the same order.
+     */
+    public record PlanDay(String day, List<PlanExercise> exercises, Integer index, String week, String workout) {
+        public PlanDay(String day, List<PlanExercise> exercises, Integer index) {
+            this(day, exercises, index, null, null);
+        }
+
         public PlanDay(String day, List<PlanExercise> exercises) {
             this(day, exercises, null);
         }
     }
 
-    /** {@code sportWeekdays}: 0=Hét..6=Vas. */
+    /**
+     * {@code sportWeekdays}: 0=Hét..6=Vas. {@code week}: which of two alternating weeks the muscles, the days and the
+     * budget are of (the path is always the whole block's); null = a one-week plan.
+     */
     public record Input(int weeks, List<String> phaseCurve, List<PlanDay> days, Map<String, String> priorities,
                         Set<String> sportGroups, boolean deficit, Integer sessionMinutesTarget,
-                        Set<Integer> sportWeekdays, VolumeProperties props, boolean styled) {}
+                        Set<Integer> sportWeekdays, VolumeProperties props, boolean styled, String week) {
+        public Input(int weeks, List<String> phaseCurve, List<PlanDay> days, Map<String, String> priorities,
+                     Set<String> sportGroups, boolean deficit, Integer sessionMinutesTarget,
+                     Set<Integer> sportWeekdays, VolumeProperties props, boolean styled) {
+            this(weeks, phaseCurve, days, priorities, sportGroups, deficit, sessionMinutesTarget, sportWeekdays, props,
+                styled, null);
+        }
+
+        boolean alternates() {
+            return week != null;
+        }
+
+        /** True for the days the asked week trains: all of them in a one-week plan. */
+        boolean asked(PlanDay day) {
+            return week == null || day.week() == null || week.equals(day.week());
+        }
+    }
 
     public record DaySets(int dayIndex, int sets) {}
 
@@ -87,7 +114,29 @@ public final class PlanEvaluator {
 
     /** One counting exercise of a landmark group; {@code position} = the day's place in the input list. */
     private record Row(String key, String group, int dayIndex, int exerciseIndex, int sets, int capExtra,
-                       int position) {}
+                       int position) {
+        /** The same exercise on every day of its workout; without a workout the row itself. */
+        String exercise(Input in) {
+            String workout = in.days().get(position).workout();
+            return workout == null ? key : workout + ":" + exerciseIndex;
+        }
+    }
+
+    /**
+     * One exercise as the block sees it: standing on its workout's first day of the asked week (else on its first day),
+     * coming {@code times} there and {@code otherTimes} in the other week. A one-week plan: every row, once.
+     */
+    private record Unit(String key, Row row, int times, int otherTimes) {}
+
+    private static List<Unit> units(Input in, List<Row> rows) {
+        Map<String, List<Row>> byExercise = new LinkedHashMap<>();
+        rows.forEach(r -> byExercise.computeIfAbsent(r.exercise(in), k -> new ArrayList<>()).add(r));
+        return byExercise.entrySet().stream().map(e -> {
+            List<Row> here = e.getValue().stream().filter(r -> in.asked(in.days().get(r.position()))).toList();
+            return new Unit(e.getKey(), here.isEmpty() ? e.getValue().get(0) : here.get(0), here.size(),
+                in.alternates() ? e.getValue().size() - here.size() : 1);
+        }).toList();
+    }
 
     private static List<Row> rows(Input in) {
         VolumeProperties p = in.props();
@@ -113,44 +162,71 @@ public final class PlanEvaluator {
     /** The block's week-by-week path for the plan's counting exercises under the given judged groups. */
     static List<VolumePath.Week> project(Input in, Map<String, VolumePath.Group> judged) {
         VolumeProperties p = in.props();
-        List<VolumePath.Exercise> amounts = rows(in).stream()
-            .map(r -> new VolumePath.Exercise(r.key(), r.group(), r.dayIndex(), r.sets(), r.capExtra())).toList();
+        boolean fromB = WeekVariant.B.equals(in.week());
+        List<VolumePath.Exercise> amounts = units(in, rows(in)).stream()
+            .map(u -> new VolumePath.Exercise(u.key(), u.row().group(), slotDay(in, u), u.row().sets(), u.row().capExtra(),
+                fromB ? u.otherTimes() : u.times(), fromB ? u.times() : u.otherTimes())).toList();
         return VolumePath.project(new VolumePath.Input(in.weeks(), in.phaseCurve(), 1,
             amounts, Map.of(), judged, in.deficit(), p.stepEmphasize(), p.stepGrow(), p.stepDeficit(),
-            p.deloadFraction(), p.bands().exerciseCap(), p.bands().sessionCap()));
+            p.deloadFraction(), p.bands().exerciseCap(), p.bands().sessionCap(), in.alternates()));
+    }
+
+    /** One number per workout: the days that hold it share their slots, in whichever week they stand. */
+    private static int slotDay(Input in, Unit unit) {
+        String workout = in.days().get(unit.row().position()).workout();
+        if (workout == null) {
+            return unit.row().dayIndex();
+        }
+        for (int d = 0; d < in.days().size(); d++) {
+            if (workout.equals(in.days().get(d).workout())) {
+                return reportedIndex(in, d);
+            }
+        }
+        return unit.row().dayIndex();
+    }
+
+    /** The landmark groups the block trains in any of its weeks, or the owner named, with their tier and band. */
+    static Map<String, VolumePath.Group> judged(Input in) {
+        Map<String, VolumePath.Group> judged = new LinkedHashMap<>();
+        List<Row> rows = rows(in);
+        in.props().baselines().forEach((name, landmark) -> {
+            boolean named = in.priorities() != null && in.priorities().containsKey(name);
+            if (named || rows.stream().anyMatch(r -> r.group().equals(name) && r.sets() > 0)) {
+                PriorityTier tier = PriorityTier.of(in.priorities(), name);
+                judged.put(name, new VolumePath.Group(tier, VolumeBands.band(landmark, tier,
+                    in.sportGroups() != null && in.sportGroups().contains(name), in.props().bands())));
+            }
+        });
+        return judged;
     }
 
     public static Result evaluate(Input in) {
-        VolumeProperties p = in.props();
         List<Row> rows = rows(in);
+        Map<String, VolumePath.Group> judged = judged(in);
 
         List<MuscleResult> muscles = new ArrayList<>();
-        Map<String, VolumePath.Group> judged = new LinkedHashMap<>();
-        for (Map.Entry<String, VolumeProperties.Baseline> landmark : p.baselines().entrySet()) {
-            String name = landmark.getKey();
-            List<Row> mine = rows.stream().filter(r -> r.group().equals(name)).toList();
+        judged.forEach((name, group) -> {
+            List<Row> inBlock = rows.stream().filter(r -> r.group().equals(name)).toList();
+            List<Row> mine = inBlock.stream().filter(r -> in.asked(in.days().get(r.position()))).toList();
             int weekly = mine.stream().mapToInt(Row::sets).sum();
             boolean named = in.priorities() != null && in.priorities().containsKey(name);
-            if (weekly == 0 && !named) {
-                continue;
+            if (weekly > 0 || named) {
+                muscles.add(muscle(in, name, group.tier(), group.band(), inBlock, mine, weekly));
             }
-            PriorityTier tier = PriorityTier.of(in.priorities(), name);
-            Band band = VolumeBands.band(landmark.getValue(), tier,
-                in.sportGroups() != null && in.sportGroups().contains(name), p.bands());
-            judged.put(name, new VolumePath.Group(tier, band));
-            muscles.add(muscle(in, name, tier, band, mine, weekly));
-        }
+        });
 
         List<DayResult> days = new ArrayList<>();
         for (int d = 0; d < in.days().size(); d++) {
-            days.add(day(in, d));
+            if (in.asked(in.days().get(d))) {
+                days.add(day(in, d));
+            }
         }
 
         return new Result(muscles, days, project(in, judged));
     }
 
-    private static MuscleResult muscle(Input in, String name, PriorityTier tier, Band band, List<Row> mine,
-                                       int weekly) {
+    private static MuscleResult muscle(Input in, String name, PriorityTier tier, Band band, List<Row> inBlock,
+                                       List<Row> mine, int weekly) {
         Fit fit = weekly < band.low() ? Fit.BELOW : weekly > band.high() ? Fit.ABOVE : Fit.INSIDE;
         int diff = switch (fit) {
             case BELOW -> band.low() - weekly;
@@ -163,12 +239,12 @@ public final class PlanEvaluator {
             .map(e -> new DaySets(e.getKey(), e.getValue())).toList();
 
         // one working copy per group; moves are single sets, merged into one net edit per exercise
-        Map<UUID, Row> byId = new HashMap<>();
+        Map<UUID, Unit> byId = new HashMap<>();
         Map<UUID, Integer> current = new LinkedHashMap<>();
-        mine.forEach(r -> {
-            UUID id = UUID.nameUUIDFromBytes(r.key().getBytes(StandardCharsets.UTF_8));
-            byId.put(id, r);
-            current.put(id, r.sets());
+        units(in, in.alternates() ? inBlock : mine).forEach(u -> {
+            UUID id = UUID.nameUUIDFromBytes(u.key().getBytes(StandardCharsets.UTF_8));
+            byId.put(id, u);
+            current.put(id, u.row().sets());
         });
         int total = weekly;
         boolean blocked = false;
@@ -176,33 +252,35 @@ public final class PlanEvaluator {
         int sessCap = in.props().bands().sessionCap();
         if (fit == Fit.BELOW) {
             while (total < band.low()) {
-                Optional<UUID> pick = SetSlots.pickUp(slots(byId, current), exCap, sessCap);
+                Optional<UUID> pick = in.alternates()
+                    ? AlternatingRaises.pick(raises(in, byId, current), 1, band.high(), exCap, sessCap).ids().stream().findFirst()
+                    : SetSlots.pickUp(slots(in, byId, current), exCap, sessCap);
                 if (pick.isEmpty()) {
                     blocked = true;
                     break;
                 }
                 current.merge(pick.get(), 1, Integer::sum);
-                total++;
+                total += byId.get(pick.get()).times();
             }
         } else if (fit == Fit.ABOVE) {
             while (total > band.high()) {
-                Optional<UUID> pick = SetSlots.pickDown(slots(byId, current));
+                Optional<UUID> pick = SetSlots.pickDown(slots(in, byId, current));
                 if (pick.isEmpty()) {
                     break;
                 }
                 current.merge(pick.get(), -1, Integer::sum);
-                total--;
+                total -= byId.get(pick.get()).times();
             }
         }
         List<ProposalEdit> proposal = new ArrayList<>();
         current.forEach((id, sets) -> {
-            Row r = byId.get(id);
+            Row r = byId.get(id).row();
             if (sets != r.sets()) {
                 proposal.add(new ProposalEdit(r.dayIndex(), r.exerciseIndex(), sets - r.sets()));
             }
         });
         return new MuscleResult(name, tier, band, weekly, fit, diff, spread, proposal, blocked, basis(tier, band),
-            consecutiveHeavy(in, name, mine));
+            consecutiveHeavy(in, name, inBlock));
     }
 
     static BasisSource basis(PriorityTier tier, Band band) {
@@ -213,6 +291,7 @@ public final class PlanEvaluator {
     /**
      * Pairs of plan days on consecutive calendar weekdays (from the day label, Hét..Vas; Vas wraps to Hét) where
      * this group's counting working sets reach the threshold on both. A day whose label is not a weekday is skipped.
+     * With two alternating weeks the first day is of the asked one, and its Vas touches the other week's Hét.
      */
     private static List<ConsecutiveHeavy> consecutiveHeavy(Input in, String name, List<Row> mine) {
         if (CONSECUTIVE_EXEMPT.contains(name)) return List.of();
@@ -228,7 +307,7 @@ public final class PlanEvaluator {
         List<ConsecutiveHeavy> out = new ArrayList<>();
         for (int[] a : heavy) {
             for (int[] b : heavy) {
-                if (b[0] == (a[0] + 1) % 7) {
+                if (b[0] == (a[0] + 1) % 7 && touch(in, in.days().get(a[1]), in.days().get(b[1]), b[0] == 0)) {
                     out.add(new ConsecutiveHeavy(reportedIndex(in, a[1]), reportedIndex(in, b[1]), a[2], b[2]));
                 }
             }
@@ -236,10 +315,26 @@ public final class PlanEvaluator {
         return out;
     }
 
-    private static List<SetSlots.Slot> slots(Map<UUID, Row> byId, Map<UUID, Integer> current) {
-        return current.entrySet().stream()
-            .map(e -> SetSlots.Slot.of(e.getKey(), byId.get(e.getKey()).dayIndex(), e.getValue(),
-                byId.get(e.getKey()).capExtra())).toList();
+    private static boolean touch(Input in, PlanDay a, PlanDay b, boolean overTheWeekend) {
+        if (!in.alternates() || a.week() == null || b.week() == null) {
+            return true;
+        }
+        return in.asked(a) && a.week().equals(b.week()) != overTheWeekend;
+    }
+
+    /** What the asked week trains, one slot per exercise. */
+    private static List<SetSlots.Slot> slots(Input in, Map<UUID, Unit> byId, Map<UUID, Integer> current) {
+        return current.entrySet().stream().filter(e -> byId.get(e.getKey()).times() > 0)
+            .map(e -> SetSlots.Slot.of(e.getKey(), slotDay(in, byId.get(e.getKey())), e.getValue(),
+                byId.get(e.getKey()).row().capExtra())).toList();
+    }
+
+    private static List<AlternatingRaises.Row> raises(Input in, Map<UUID, Unit> byId, Map<UUID, Integer> current) {
+        return current.entrySet().stream().map(e -> {
+            Unit u = byId.get(e.getKey());
+            return new AlternatingRaises.Row(e.getKey(), slotDay(in, u), e.getValue(), u.row().capExtra(), u.times(),
+                u.otherTimes());
+        }).toList();
     }
 
     private static int reportedIndex(Input in, int d) {

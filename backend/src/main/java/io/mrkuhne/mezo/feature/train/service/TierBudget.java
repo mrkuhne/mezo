@@ -28,10 +28,9 @@ public final class TierBudget {
             return null;
         }
         VolumeProperties p = in.props();
-        int used = peak(r.path());
+        int used = peak(in, r.path());
 
-        Map<String, VolumePath.Group> judged = new LinkedHashMap<>();
-        r.muscles().forEach(m -> judged.put(m.muscle(), new VolumePath.Group(m.tier(), m.band())));
+        Map<String, VolumePath.Group> judged = PlanEvaluator.judged(in);
         Map<String, Integer> raiseCost = new LinkedHashMap<>();
         for (PlanEvaluator.MuscleResult m : r.muscles()) {
             if (m.tier() == PriorityTier.EMPHASIZE) continue;
@@ -39,15 +38,16 @@ public final class TierBudget {
             Map<String, VolumePath.Group> what = new LinkedHashMap<>(judged);
             what.put(m.muscle(), new VolumePath.Group(raised, VolumeBands.band(p.baselines().get(m.muscle()), raised,
                 m.band().sportAdjusted(), p.bands())));
-            raiseCost.put(m.muscle(), Math.max(0, peak(PlanEvaluator.project(in, what)) - used));
+            raiseCost.put(m.muscle(), Math.max(0, peak(in, PlanEvaluator.project(in, what)) - used));
         }
         int emphasized = (int) r.muscles().stream().filter(m -> m.tier() == PriorityTier.EMPHASIZE).count();
         return new Result(capacity(in), used, emphasized, p.bands().emphasizeMax(), raiseCost);
     }
 
-    /** Peak weekly total over the non-deload weeks. */
-    private static int peak(List<VolumePath.Week> path) {
+    /** Peak weekly total over the non-deload weeks: of two alternating weeks the asked one's. */
+    private static int peak(PlanEvaluator.Input in, List<VolumePath.Week> path) {
         return path.stream().filter(w -> !DELOAD.equalsIgnoreCase(w.phase()))
+            .filter(w -> in.week() == null || in.week().equals(WeekVariant.ofWeek(w.week())))
             .mapToInt(VolumePath.Week::total).max().orElse(0);
     }
 
@@ -64,7 +64,7 @@ public final class TierBudget {
         }
         VolumeProperties.Evaluator ev = in.props().evaluator();
         double flat = ev.minutesPerWorkingSet().doubleValue();
-        List<PlanEvaluator.PlanDay> training = in.days().stream()
+        List<PlanEvaluator.PlanDay> training = in.days().stream().filter(in::asked)
             .filter(d -> d.exercises().stream().anyMatch(x -> counting(in, x))).toList();
         if (training.isEmpty()) {
             return 0;

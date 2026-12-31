@@ -14,6 +14,7 @@ import io.mrkuhne.mezo.feature.train.repository.ExerciseSetRepository;
 import io.mrkuhne.mezo.feature.train.repository.MesoWeekProposalRepository;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.MuscleGroupVolumeLogRepository;
+import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.techcore.persistence.OwnershipGuard;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -66,6 +67,7 @@ public class VolumeArcService {
     private final ExerciseSetRepository exerciseSetRepository;
     private final ExerciseRepository exerciseRepository;
     private final TemplatePlan templatePlan;
+    private final WorkoutSessionRepository workoutSessionRepository;
     private final MesoWeekProposalRepository proposalRepository;
     private final EnergyBalancePort energyBalance;
     private final VolumeProperties props;
@@ -175,17 +177,22 @@ public class VolumeArcService {
      *       up to the band top, the deload halving, the week after restoring.</li>
      * </ul>
      * Groups without a landmark entry are never pathed and so never appear.
+     *
+     * <p>In a block that alternates two weeks (mezo-r36n9.593) every week counts its own days: a past one by the
+     * letter of its rows' days, the running and later ones by how often each workout comes in it.
      */
     Map<String, int[]> plannedPath(UUID createdBy, MesocycleEntity run, int currentWeek) {
         int weeks = run.getWeeks();
         int fromWeek = Math.max(1, Math.min(weeks, currentWeek));
         List<String> phaseCurve = run.getPhaseCurve() == null ? List.of() : run.getPhaseCurve();
         Map<String, int[]> planned = new TreeMap<>();
-        List<TemplatePlan.Row> plan = templatePlan.rows(createdBy, run.getId());
+        TemplatePlan.WeekPlan weekPlan = templatePlan.week(createdBy, run, fromWeek);
+        List<TemplatePlan.Row> plan = weekPlan.all();
 
         if (fromWeek > 1) {
-            pastWeeks(createdBy, run, fromWeek, plan, planned);
+            pastWeeks(createdBy, run, fromWeek, weekPlan, planned);
         }
+        boolean fromA = WeekVariant.A.equals(WeekVariant.ofWeek(fromWeek));
 
         Map<String, VolumePath.Group> groups = new TreeMap<>();
         List<VolumePath.Exercise> amounts = new ArrayList<>();
@@ -193,8 +200,9 @@ public class VolumeArcService {
             if (r.group() == null) {
                 continue;
             }
-            amounts.add(new VolumePath.Exercise(r.exercise().getId().toString(), r.group(), r.dayIndex(),
-                r.exercise().getWorkingSets(), r.capExtra()));
+            amounts.add(new VolumePath.Exercise(r.exercise().getId().toString(), r.group(), r.slotDay(),
+                r.exercise().getWorkingSets(), r.capExtra(), fromA ? r.times() : r.otherTimes(),
+                fromA ? r.otherTimes() : r.times()));
             groups.computeIfAbsent(r.group(), g -> {
                 PriorityTier tier = PriorityTier.of(run.getMusclePriorities(), g);
                 return new VolumePath.Group(tier,
@@ -205,7 +213,7 @@ public class VolumeArcService {
         fill(planned, weeks, VolumePath.project(new VolumePath.Input(weeks, phaseCurve, fromWeek, amounts,
             restoreTo(createdBy, run, fromWeek, phaseCurve, plan), groups, deficit,
             props.stepEmphasize(), props.stepGrow(), props.stepDeficit(), props.deloadFraction(),
-            props.bands().exerciseCap(), props.bands().sessionCap())));
+            props.bands().exerciseCap(), props.bands().sessionCap(), weekPlan.alternates())));
 
         for (MuscleGroupVolumeLogEntity row
                 : volumeLogRepository.findByCreatedByAndMesocycleIdInOrderByMuscleAsc(createdBy, List.of(run.getId()))) {
@@ -222,21 +230,27 @@ public class VolumeArcService {
     }
 
     /** Fills weeks {@code 1 … fromWeek − 1} with what each week prescribed. */
-    private void pastWeeks(UUID createdBy, MesocycleEntity run, int fromWeek, List<TemplatePlan.Row> plan,
+    private void pastWeeks(UUID createdBy, MesocycleEntity run, int fromWeek, TemplatePlan.WeekPlan weekPlan,
                            Map<String, int[]> planned) {
         int weeks = run.getWeeks();
         List<MesoWeekProposalEntity> applied = proposalRepository.findAllClosedWeekly(createdBy, run.getId()).stream()
             .filter(p -> p.getPlanAfter() != null).toList();
         Map<String, Integer> currentPlan = new LinkedHashMap<>();
         Map<String, String> groupById = new HashMap<>();
-        plan.forEach(r -> {
+        Map<String, UUID> dayById = new HashMap<>();
+        Map<UUID, List<UUID>> copies = new HashMap<>(); // a line names one row of a workout, the amounts name them all
+        weekPlan.all().forEach(r -> r.linked().copies().forEach(c -> copies.put(c.id(),
+            r.linked().copies().stream().map(TemplatePlan.Copy::id).toList())));
+        List<TemplatePlan.Row> everyRow = weekPlan.alternates() ? templatePlan.rows(createdBy, run.getId()) : weekPlan.all();
+        everyRow.forEach(r -> {
             currentPlan.put(r.exercise().getId().toString(), r.exercise().getWorkingSets());
             groupById.put(r.exercise().getId().toString(), r.group());
+            dayById.put(r.exercise().getId().toString(), r.exercise().getWorkoutSessionId());
         });
 
         List<Map<String, Integer>> states = new ArrayList<>();
         for (int w = 1; w < fromWeek; w++) {
-            states.add(prescribedAt(w, applied, currentPlan));
+            states.add(prescribedAt(w, applied, currentPlan, copies));
         }
 
         Set<UUID> unknown = new HashSet<>();
@@ -244,14 +258,24 @@ public class VolumeArcService {
             .forEach(id -> unknown.add(UUID.fromString(id))));
         if (!unknown.isEmpty()) {
             exerciseRepository.findOwnedByIdIncludingDeleted(createdBy, unknown)
-                .forEach(e -> groupById.put(e.getId().toString(), templatePlan.groupOf(e)));
+                .forEach(e -> {
+                    groupById.put(e.getId().toString(), templatePlan.groupOf(e));
+                    dayById.put(e.getId().toString(), e.getWorkoutSessionId());
+                });
+        }
+        Map<UUID, String> letterOfDay = new HashMap<>();
+        if (weekPlan.alternates()) {
+            workoutSessionRepository.findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(run.getId()))
+                .stream().filter(d -> d.getWeekVariant() != null)
+                .forEach(d -> letterOfDay.put(d.getId(), d.getWeekVariant()));
         }
 
         for (int w = 1; w < fromWeek; w++) {
             int index = w - 1;
+            String letter = WeekVariant.ofWeek(w);
             states.get(index).forEach((id, sets) -> {
                 String group = groupById.get(id);
-                if (group != null && sets != null) {
+                if (group != null && sets != null && letter.equals(letterOfDay.getOrDefault(dayById.get(id), letter))) {
                     planned.computeIfAbsent(group, g -> new int[weeks])[index] += sets;
                 }
             });
@@ -263,7 +287,8 @@ public class VolumeArcService {
      * proposal's {@code planAfter}; else the state before the next closed proposal; else the plan as it stands.
      */
     private static Map<String, Integer> prescribedAt(int week, List<MesoWeekProposalEntity> applied,
-                                                     Map<String, Integer> currentPlan) {
+                                                     Map<String, Integer> currentPlan,
+                                                     Map<UUID, List<UUID>> copies) {
         Optional<MesoWeekProposalEntity> own = applied.stream().filter(p -> p.getWeek() == week).findFirst();
         if (own.isPresent()) {
             return own.get().getPlanAfter();
@@ -275,7 +300,8 @@ public class VolumeArcService {
                     next.getLines().stream()
                         .filter(l -> WeekProposalLineJson.KIND_SETS.equals(l.kind())) // load lines carry no sets
                         .filter(l -> WeekProposalLineJson.DECISION_ACCEPTED.equals(l.decision()))
-                        .forEach(l -> before.put(l.exerciseId().toString(), l.from()));
+                        .forEach(l -> copies.getOrDefault(l.exerciseId(), List.of(l.exerciseId()))
+                            .forEach(id -> before.put(id.toString(), l.from())));
                 }
                 return before;
             })

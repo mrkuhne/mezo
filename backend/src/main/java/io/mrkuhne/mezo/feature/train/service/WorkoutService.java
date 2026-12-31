@@ -311,6 +311,8 @@ public class WorkoutService {
         TrainingStyle runStyle = activeMeso != null && activeMeso.getId().equals(day.getMesocycleId())
             ? TrainingStyle.fromWire(activeMeso.getTrainingStyle()) : null;
         CatalogAttributes.Lookup stability = exerciseStyler.lookupRows(exercises, runStyle != null);
+        Rounds.Climb climb = activeMeso == null ? null
+            : Rounds.climb(day.getWeekVariant() != null, activeMeso.getCurrentWeek(), activeMeso.getPhaseCurve());
         // A custom workout (mezo-r36n9.352) carries the techniques he set on it, run or no run; the safety overlays
         // below still win, and so does the run's deload week, which already lightens a custom day's sets.
         boolean customDay = "custom".equals(day.getOrigin());
@@ -339,8 +341,7 @@ public class WorkoutService {
             SlotHistory history = histories.get(e.getId());
             t.setRecordBaseline(history.toBaseline());
             StyleContext style = runStyle == null ? StyleContext.NONE
-                : exerciseStyler.context(e, runStyle, activeMeso.getCurrentWeek(), activeMeso.getPhaseCurve(),
-                    stability);
+                : exerciseStyler.context(e, runStyle, climb.step(), climb.phases(), stability);
             t.setEffectiveTrainingStyle(
                 exerciseStyler.effective(e.getTrainingStyle(), e.getType(), e.getCatalogId(), runStyle, stability,
                     e.isCountsTowardVolume()));

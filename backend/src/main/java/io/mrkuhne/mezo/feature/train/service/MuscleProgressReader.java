@@ -62,11 +62,16 @@ public class MuscleProgressReader {
         int stallWeeks = props.stallWeeks();
         // A deload week is never a hold (T3, mezo-r36n9.81): deload weeks are dropped and the loading weeks
         // renumbered consecutively, so the week after a deload is compared with the week before it.
+        // Two alternating weeks are one step (mezo-r36n9.593): the second round is compared with the first.
+        List<WorkoutSessionEntity> rows = workoutSessionRepository
+            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(run.getId()));
+        boolean alternates = WeekVariant.alternates(rows);
         Map<Integer, Integer> loadingWeek = new HashMap<>();
         int loading = 0;
         for (int w = 1; w <= uptoWeek; w++) {
             if (!WeekProposalService.isDeloadPhase(run, w)) {
-                loadingWeek.put(w, ++loading);
+                loading += alternates && w % 2 == 0 ? 0 : 1;
+                loadingWeek.put(w, loading);
             }
         }
         int uptoLoading = loading; // a deload uptoWeek ends the window at the last loading week before it
@@ -74,8 +79,7 @@ public class MuscleProgressReader {
             return Set.of(); // needs stallWeeks + 1 loading weeks of data
         }
         Map<UUID, Integer> weekOfInstance = new HashMap<>();
-        for (WorkoutSessionEntity s : workoutSessionRepository
-                .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(run.getId()))) {
+        for (WorkoutSessionEntity s : rows) {
             if (s.getTemplateSessionId() == null || !"completed".equals(s.getStatus()) || s.getDate() == null) {
                 continue;
             }
