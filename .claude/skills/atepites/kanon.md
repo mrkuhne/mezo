@@ -39,7 +39,7 @@ This section wins over every older line here that speaks of white cards, a light
    a piece stand out; shapes, colours and the drawn objects are not part of it.
 2. **One hero per page**: the scene card (or the page's gauge), at most one primary action. Everything else is quieter.
    On Ma the lead has no card: the figure and the message stand in the page's drawn landscape (`.pcLandscape(.dusk)`; owner,
-   2026-12-31, #TBD). Drawn, never a photo; the words must stand on the hills, not on the sky.
+   2026-12-31, #348). Drawn, never a photo; the words must stand on the hills, not on the sky.
    The figure stands right, the words left; nothing is drawn around the three rings, which have no card. Terhelés and
    Regeneráció have their own (`.peaks`, `.lake`), Alvás has `.night` ready. Rich colours and small details (pines, a tiny
    house) at the edges, never flowers. The numbers: `PCLandscapeDrawings.swift`, exported by
@@ -112,7 +112,7 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 1. Cut a text when a visual already says it or when it repeats something on screen (a headline restating the big
    number, an eyebrow restating the day, a subline restating the title).
 2. Value, direction and scale are **drawn**: a dial with its band, bars, colour by direction, a small arrow.
-   **It gives off a soft light in its own colours** (`PCWovenGlow`, inside `PCWovenRing`; owner, 2026-12-31, #TBD): only the
+   **It gives off a soft light in its own colours** (`PCWovenGlow`, inside `PCWovenRing`; owner, 2026-12-31, #348): only the
    filled part, painted once per value; never a second glow or shadow at the call site. The mark itself has none.
    **Every ring that measures is the woven ring of the mark** (#334, `mezo-r36n9.565`): `PCDial`, or `PCWovenRing` /
    `PCShareRing` for a seal or a share; never a trimmed `Circle`, a gradient arc or a bead at its head. What animates is a mask over
