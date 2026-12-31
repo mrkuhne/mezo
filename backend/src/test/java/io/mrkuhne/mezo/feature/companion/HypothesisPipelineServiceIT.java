@@ -103,6 +103,36 @@ class HypothesisPipelineServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testRun_shouldPublishTheRewording_whenTheCritiqueFindsTheCardUnclear() {
+        UUID owner = userPopulator.createUser().getId();
+        // 0.8 each would keep it as it stands: the card gate still sends it to one rewording
+        seedContext(owner, """
+                [{"title":"Időkeret és edzésintenzitás [fake-critique:{\\"statistical\\":0.8,\\"confounders\\":0.8,\\"l3align\\":0.8,\\"actionability\\":0.8,\\"reasoning\\":\\"a cim temacimke\\",\\"clearCard\\":false}]\
+                 [fake-revise:{\\"title\\":\\"Ha több időd van edzeni, keményebb edzést tervezel.\\",\\"mechanism\\":\\"Kedden ezt láttam.\\",\\"category\\":\\"trigger\\"}]",\
+                "mechanism":"M","category":"trigger"}]""");
+
+        assertThat(pipeline.run(owner, null)).isEqualTo(1);
+
+        assertThat(patternRepository.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner))
+                .singleElement().satisfies(row -> {
+                    assertThat(row.getTitle()).isEqualTo("Ha több időd van edzeni, keményebb edzést tervezel.");
+                    assertThat(row.getMechanism()).isEqualTo("Kedden ezt láttam.");
+                });
+    }
+
+    @Test
+    void testRun_shouldPublishNothing_whenTheCardStaysUnclear() {
+        UUID owner = userPopulator.createUser().getId();
+        // no scripted revision: the model gives no rewording, so the unclear card has no clear form
+        seedContext(owner, """
+                [{"title":"Időkeret és edzésintenzitás [fake-critique:{\\"statistical\\":0.8,\\"confounders\\":0.8,\\"l3align\\":0.8,\\"actionability\\":0.8,\\"reasoning\\":\\"a cim temacimke\\",\\"clearCard\\":false}]",\
+                "mechanism":"M","category":"trigger"}]""");
+
+        assertThat(pipeline.run(owner, null)).isZero();
+        assertThat(patternRepository.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)).isEmpty();
+    }
+
+    @Test
     void testRun_shouldTellTheModelHowACardReads_whenProposing() {
         UUID owner = userPopulator.createUser().getId();
         seedContext(owner, "[]");
