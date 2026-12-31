@@ -7,6 +7,7 @@ import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaConstructorCall;
+import com.tngtech.archunit.core.domain.JavaParameterizedType;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.core.importer.Location;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -17,7 +18,11 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition;
 import com.tngtech.archunit.library.freeze.FreezingArchRule;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import jakarta.persistence.Table;
+import java.util.Arrays;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Machine-enforced house rules (mezo-ah18.7 / ADR 0007) — the executable half of
@@ -145,6 +150,58 @@ class ArchitectureTest {
             .orShould().dependOnClassesThat().haveFullyQualifiedName(
                 "io.mrkuhne.mezo.feature.companion.entity.MemoryEmbeddingEntity")
             .because("Atlas 5.2a: memory_embedding is written until 5.2c drops it, and read by nothing that answers");
+
+    // ── mezo-r36n9.585 — one source of the owner's life ────────────────────────
+
+    private static final Set<String> FACT_TABLES = Arrays.stream(FactType.values())
+        .flatMap(t -> t.tables().stream()).collect(Collectors.toUnmodifiableSet());
+
+    private static final Set<String> AI_AREAS = Set.of("companion", "proactive", "character", "boop", "capacity");
+
+    /**
+     * Guard G6: what the owner logs reaches an AI feature through {@code LifeContext} or a {@code FactReader}, never
+     * through another domain's repository, because a hand-picked selection is what goes old when a new kind of data
+     * arrives. FROZEN: today's bypasses are in {@code src/test/resources/archunit-store}; the list may only shrink
+     * (Tasks 14–21 of the plan), a new one fails. Fix: read {@code LifeContext} with the feature's {@code AiFeature}
+     * profile, or the {@code FactReader} of the kind.
+     */
+    @ArchTest
+    static final ArchRule ai_features_read_facts_from_the_common_source =
+        FreezingArchRule.freeze(
+            classes().that(new DescribedPredicate<>("call a model or belong to an AI area") {
+                    @Override
+                    public boolean test(JavaClass clazz) {
+                        return AI_AREAS.contains(featureOf(clazz)) || clazz.getDirectDependenciesFromSelf().stream()
+                            .anyMatch(d -> d.getTargetClass().getName().equals(
+                                "io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext"));
+                    }
+                })
+                .should(new ArchCondition<>("not read another feature's facts from its repository") {
+                    @Override
+                    public void check(JavaClass clazz, ConditionEvents events) {
+                        clazz.getDirectDependenciesFromSelf().stream().map(d -> d.getTargetClass())
+                            .filter(target -> !featureOf(target).equals(featureOf(clazz)) && keepsFacts(target))
+                            .map(JavaClass::getSimpleName).distinct().sorted()
+                            .forEach(repository -> events.add(SimpleConditionEvent.violated(clazz,
+                                clazz.getName().replaceAll("\\$.*", "") + " reads " + repository)));
+                    }
+                })
+                .because("everything the owner logs reaches the AI features through one source (mezo-r36n9.585)"));
+
+    /** "train" for anything under {@code feature.train}; empty outside the features. */
+    private static String featureOf(JavaClass clazz) {
+        String prefix = "io.mrkuhne.mezo.feature.";
+        return clazz.getName().startsWith(prefix) ? clazz.getName().substring(prefix.length()).replaceAll("\\..*", "") : "";
+    }
+
+    /** Whether it is the Spring Data repository of a table that holds facts. */
+    private static boolean keepsFacts(JavaClass clazz) {
+        return clazz.isInterface() && clazz.getPackageName().endsWith(".repository")
+            && clazz.getInterfaces().stream().filter(JavaParameterizedType.class::isInstance)
+                .map(i -> ((JavaParameterizedType) i).getActualTypeArguments().getFirst().toErasure())
+                .anyMatch(entity -> entity.tryGetAnnotationOfType(Table.class)
+                    .map(table -> FACT_TABLES.contains(table.name())).orElse(false));
+    }
 
     // ── api_contract_conventions.md — contract-first controllers ────────────────
 

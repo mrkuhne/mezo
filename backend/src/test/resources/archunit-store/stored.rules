@@ -1,3 +1,4 @@
 #
-#Fri Sep 04 14:56:01 CEST 2026
+#Thu Dec 31 19:08:13 CET 2026
+classes\ that\ call\ a\ model\ or\ belong\ to\ an\ AI\ area\ should\ not\ read\ another\ feature's\ facts\ from\ its\ repository,\ because\ everything\ the\ owner\ logs\ reaches\ the\ AI\ features\ through\ one\ source\ (mezo-r36n9.585)=d8de1268-61c1-4ac3-8d70-b819a2787308
 slices\ matching\ 'io.mrkuhne.mezo.feature.(*)..'\ should\ be\ free\ of\ cycles=0b917dff-dc16-4a87-8c32-a0b1ece54b41
