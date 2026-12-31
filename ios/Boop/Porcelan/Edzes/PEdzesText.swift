@@ -10,6 +10,20 @@ enum PEdzesText {
         s.replacingOccurrences(of: "Boop", with: "Atlas").replacingOccurrences(of: "boop", with: "Atlas")
     }
 
+    // MARK: What a card is for (owner, 2026-12-31: „hiányoznak a feliratok a kártyákról … mi miért jó és mire való")
+    // One short, quiet line per card whose name alone does not say what it gives him. Never a state, a number or a
+    // repeat of the name: those stay where they are.
+
+    /// The build card, while no block runs.
+    static let rutinAbout = "Egy terv a célodhoz: edzés, étel és alvás egyben. Az edzésblokkod is ezzel indul."
+    /// The two doors; also their VoiceOver hints. Short: side by side each has two lines on the smallest iPhone.
+    static let customWorkoutAbout = "Saját edzés a terveden kívül"
+    static let customSportAbout = "Futás, röplabda, bármi más"
+    /// „A heted terhelése": what the two dials are read for.
+    static let loadAbout = "Így látod, mikor bírsz többet, és mikor érdemes visszavenni."
+    /// „Izmok terhelése": what the bars are read for (a bar is how used up the muscle is now).
+    static let musclesAbout = "Így látod, melyik izmod pihent már ki, és melyik kér még időt."
+
     /// Lines that only repeat a „Pihenőnap" title: the title says it, the line goes (`kanon.md` §5.1).
     static let restRepeats: Set<String> = [
         "Erre a napra nincs edzés tervezve.", "Ezen a napon nem volt edzés.", "A mezociklusod szerint ma nincs edzés.",
