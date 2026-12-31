@@ -28,5 +28,7 @@ struct PAHetedRefineSheet: View {
             }
         }
         .onAppear { text = ask.title }
+        // the server takes at most this much; a longer text would come back refused and be lost
+        .onChange(of: text) { _, new in if new.count > 500 { text = String(new.prefix(500)) } }
     }
 }

@@ -65,6 +65,10 @@ public class FactMergeJudge {
 
     private record Answer(List<JudgedGroup> groups) {}
 
+    /** The usable groups, and whether a real merge was dropped only because of how its sentence read
+     *  (mezo-r36n9.606): the sweep must not remember that category as settled. */
+    public record Judgement(List<JudgedGroup> groups, boolean wordingDropped) {}
+
     private final CompanionLlm companionLlm;
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -75,7 +79,7 @@ public class FactMergeJudge {
      * returns {@link List#of()}.
      */
     public List<JudgedGroup> judge(UUID userId, List<KnowledgeFactEntity> facts) {
-        return judgeAnswered(userId, facts).orElse(List.of());
+        return judgeAnswered(userId, facts).map(Judgement::groups).orElse(List.of());
     }
 
     /**
@@ -83,7 +87,7 @@ public class FactMergeJudge {
      * the answer was unusable, so the change-driven sweep does not record that group as judged and asks again next
      * week. Never throws.
      */
-    public java.util.Optional<List<JudgedGroup>> judgeAnswered(UUID userId, List<KnowledgeFactEntity> facts) {
+    public java.util.Optional<Judgement> judgeAnswered(UUID userId, List<KnowledgeFactEntity> facts) {
         String raw;
         try {
             String list = buildList(facts);
@@ -131,8 +135,9 @@ public class FactMergeJudge {
 
     /** Drops any group with an unknown verdict, <2 or >3 members, an out-of-range (1-based)
      *  or duplicate index, or a {@code combine} sentence he could not answer on a card. */
-    private List<JudgedGroup> validate(List<JudgedGroup> groups, int factCount) {
+    private Judgement validate(List<JudgedGroup> groups, int factCount) {
         List<JudgedGroup> result = new ArrayList<>();
+        boolean wordingDropped = false;
         for (JudgedGroup group : groups) {
             if (group == null) {
                 continue;
@@ -158,10 +163,11 @@ public class FactMergeJudge {
             }
             if (VERDICT_COMBINE.equals(verdict)
                     && !FactCardWording.answerable(group.sentence())) {
+                wordingDropped = true;
                 continue;
             }
             result.add(group);
         }
-        return result;
+        return new Judgement(result, wordingDropped);
     }
 }

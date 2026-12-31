@@ -34725,8 +34725,9 @@ components:
           description: >-
             What the candidate rests on, as one line for the card: the observed
             days of a weekly candidate, or his own quoted words („Ezt írtad: …”)
-            for a chat candidate with a verified quote (mezo-r36n9.606). Null
-            when unknown and for a merge, which carries mergeSources.
+            for a chat candidate whose quote stands in a message still in use
+            (mezo-r36n9.606). Null when unknown and for a merge, which carries
+            mergeSources.
         weekStart:
           type: string
           format: date
@@ -39848,9 +39849,11 @@ components:
         refinedTitle:
           type: string
           minLength: 1
-          maxLength: 160
+          maxLength: 500
           nullable: true
-          description: User-edited title applied on accept (edit-then-approve).
+          description: >-
+            His own wording of the card sentence, applied on accept; the node
+            title is cut from it
         refinedSummary:
           type: string
           minLength: 1

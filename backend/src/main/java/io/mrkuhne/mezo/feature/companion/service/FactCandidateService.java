@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
 import io.mrkuhne.mezo.feature.companion.mapper.CompanionMapper;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
+import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -36,6 +37,7 @@ public class FactCandidateService {
 
     private final LearnedFactRepository learnedFactRepository;
     private final KnowledgeFactRepository knowledgeFactRepository;
+    private final AiMessageRepository messageRepository;
     private final CompanionMapper mapper;
     private final ApplicationEventPublisher eventPublisher;
     private final ForgetService forgetService;
@@ -146,22 +148,35 @@ public class FactCandidateService {
     private FactCandidateResponse toResponse(UUID userId, LearnedFactEntity candidate) {
         if (!LearnedFactEntity.SOURCE_MERGE.equals(candidate.getSource()) || candidate.getMergeMemberIds() == null) {
             FactCandidateResponse response = mapper.toFactCandidateResponse(candidate);
-            // mezo-r36n9.606: a chat fact rests on his own words
-            if (response.getEvidence() == null && candidate.getEvidenceQuote() != null
-                    && !candidate.getEvidenceQuote().isBlank()) {
-                response.setEvidence("Ezt írtad: „" + candidate.getEvidenceQuote().strip() + "”");
+            if (response.getEvidence() == null) {
+                response.setEvidence(hisWords(userId, candidate));
             }
             response.setReplacesText(candidateReplacement.replacesText(userId, candidate));
             response.setRelationLine(candidateReplacement.relationLine(userId, candidate));
             return response;
         }
         List<KnowledgeFactEntity> members = knowledgeFactRepository.findAllById(candidate.getMergeMemberIds());
+        // mezo-r36n9.606: an open card names only what „Igen” would really replace
+        boolean open = candidate.getUserDecision() == null;
         List<String> mergeSources = candidate.getMergeMemberIds().stream()
                 .flatMap(id -> members.stream()
-                        .filter(m -> m.getId().equals(id) && userId.equals(m.getCreatedBy())))
+                        .filter(m -> m.getId().equals(id) && userId.equals(m.getCreatedBy()))
+                        .filter(m -> !open || isLive(m)))
                 .map(KnowledgeFactEntity::getFactText)
                 .toList();
         return mapper.toFactCandidateResponse(candidate, mergeSources);
+    }
+
+    /** mezo-r36n9.606: what a chat fact rests on, his own words. Null when the message is gone, he had something in it
+     *  forgotten ({@code extractionBlocked}), or the stored quote is not literally his. */
+    private String hisWords(UUID userId, LearnedFactEntity candidate) {
+        if (candidate.getEvidenceQuote() == null || candidate.getDerivedFromMessageId() == null) {
+            return null;
+        }
+        return messageRepository.findById(candidate.getDerivedFromMessageId())
+                .filter(m -> userId.equals(m.getCreatedBy()) && !m.isDeleted() && !m.isExtractionBlocked())
+                .map(m -> FactCardWording.hisWordsOrNull(candidate.getEvidenceQuote(), m.getContent()))
+                .orElse(null);
     }
 
     /** Accept/refine on an ordinary candidate just mints the fact. On a merge candidate (S9,
@@ -199,8 +214,12 @@ public class FactCandidateService {
         }
         return knowledgeFactRepository.findAllById(candidate.getMergeMemberIds()).stream()
                 .filter(m -> userId.equals(m.getCreatedBy()))
-                .filter(m -> m.isIncludeInPrompt() && m.getSupersededBy() == null)
+                .filter(FactCandidateService::isLive)
                 .toList();
+    }
+
+    private static boolean isLive(KnowledgeFactEntity member) {
+        return member.isIncludeInPrompt() && member.getSupersededBy() == null;
     }
 
     /**

@@ -382,7 +382,7 @@ struct PAHetedPage: View {
                 HStack(alignment: .top, spacing: 12) {
                     PCGlyphSeat(it.pcSymbol, hue: it.pcHue, size: 44)
                     if !it.isPattern {
-                        Text(it.eyebrow).font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
+                        PAHetedText(it.eyebrow).font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
                             .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)

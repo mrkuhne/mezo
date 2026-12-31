@@ -43,6 +43,7 @@ class FactCandidateServiceIT extends AbstractIntegrationTest {
     @Autowired private LearnedFactRepository learnedFactRepository;
     @Autowired private AiConversationPopulator conversationPopulator;
     @Autowired private AiMessagePopulator messagePopulator;
+    @Autowired private io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository messageRepository;
 
     private FactDecisionRequest decision(String decision, String refinedText) {
         return FactDecisionRequest.builder()
@@ -70,15 +71,29 @@ class FactCandidateServiceIT extends AbstractIntegrationTest {
     @Test
     void testListPending_shouldShowHisOwnWordsUnderAChatFact_whenAQuoteWasStored() {
         UUID owner = databasePopulator.populateUser("candidate-quote@test.local");
-        LearnedFactEntity quoted = learnedFactPopulator.candidate(owner, "Laktózérzékeny vagyok.", "health", null);
-        quoted.setEvidenceQuote("a tejtől mindig megfájdul a hasam");
-        learnedFactRepository.saveAndFlush(quoted);
+        AiMessageEntity said = messagePopulator.message(conversationPopulator.conversation(owner),
+                AiMessageEntity.ROLE_USER, "A tejtől mindig megfájdul a hasam.");
+        AiMessageEntity blocked = messagePopulator.message(conversationPopulator.conversation(owner),
+                AiMessageEntity.ROLE_USER, "Nem szeretem a halat, és félek a víztől.");
+        blocked.setExtractionBlocked(true);
+        messageRepository.saveAndFlush(blocked);
+        quoted(owner, "Laktózérzékeny vagyok.", "a tejtől mindig megfájdul a hasam", said);
+        quoted(owner, "Kerülöm a tejet.", "a tejtől rosszul szokott lenni", said);
+        quoted(owner, "Nem szeretem a halat.", "nem szeretem a halat", blocked);
         learnedFactPopulator.candidate(owner, "Szeretek futni.", "train", null);
 
         List<FactCandidateResponse> pending = factCandidateService.listPending(owner);
 
         assertThat(pending).extracting(FactCandidateResponse::getEvidence)
-                .containsExactlyInAnyOrder("Ezt írtad: „a tejtől mindig megfájdul a hasam”", null);
+                .as("a paraphrase and a message he had forgotten are not quoted")
+                .containsExactlyInAnyOrder("Ezt írtad: „a tejtől mindig megfájdul a hasam”", null, null, null);
+    }
+
+    private void quoted(UUID owner, String text, String quote, AiMessageEntity message) {
+        LearnedFactEntity candidate = learnedFactPopulator.candidate(owner, text, "health", null);
+        candidate.setEvidenceQuote(quote);
+        candidate.setDerivedFromMessageId(message.getId());
+        learnedFactRepository.saveAndFlush(candidate);
     }
 
     @Test

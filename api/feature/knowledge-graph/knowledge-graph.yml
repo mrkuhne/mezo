@@ -195,7 +195,7 @@ components:
       required: [decision]
       properties:
         decision: { type: string, pattern: '^(accept|reject|snooze)$', description: 'snooze = „Most ne”: hidden for 14 days, then re-offered; stays a candidate' }
-        refinedTitle: { type: string, minLength: 1, maxLength: 160, nullable: true, description: 'User-edited title applied on accept (edit-then-approve).' }
+        refinedTitle: { type: string, minLength: 1, maxLength: 500, nullable: true, description: 'His own wording of the card sentence, applied on accept; the node title is cut from it' }
         refinedSummary: { type: string, minLength: 1, maxLength: 500, nullable: true, description: 'User-edited summary applied on accept.' }
     GraphEdgeCountResponse:
       type: object

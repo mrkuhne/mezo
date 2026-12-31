@@ -224,13 +224,25 @@ class GraphCandidateApiIT extends ApiIntegrationTest {
             "Új munkahely", LocalDate.of(2026, 8, 21), Map.of("cardSentence", "Új munkahelyen kezdtem."));
         assertThat(getForList(CANDIDATE, ownerAuthHeaders(), HttpStatus.OK, GraphNodeResponse.class))
             .singleElement().satisfies(c -> assertThat(c.getCardSentence()).isEqualTo("Új munkahelyen kezdtem."));
-        String his = "Nem új munkahelyen kezdtem, hanem ".concat("nagyon ".repeat(16)).concat("új csapatban.");
+        String his = "Nem új munkahelyen kezdtem, hanem ".concat("nagyon ".repeat(28)).concat("új csapatban.");
 
         GraphNodeResponse decided = postForBody("/api/companion/graph/node/" + candidate.getId() + "/decision",
             Map.of("decision", "accept", "refinedTitle", his), ownerAuthHeaders(), HttpStatus.OK, GraphNodeResponse.class);
 
         assertThat(decided.getTitle()).hasSizeLessThanOrEqualTo(120).startsWith("Nem új munkahelyen kezdtem");
         assertThat(decided.getCardSentence()).isEqualTo(his);
+    }
+
+    @Test
+    void testDecideGraphCandidate_shouldKeepTheShortLabel_whenTheSentenceCameBackUnchanged() {
+        GraphNodeEntity candidate = graphPopulator.createCandidateNode(ownerId(), GraphNodeEntity.KIND_LIFE_EVENT,
+            "Új munkahely", LocalDate.of(2026, 8, 21), Map.of("cardSentence", "Új munkahelyen kezdtem."));
+
+        GraphNodeResponse decided = postForBody("/api/companion/graph/node/" + candidate.getId() + "/decision",
+            Map.of("decision", "accept", "refinedTitle", "Új munkahelyen kezdtem."), ownerAuthHeaders(), HttpStatus.OK,
+            GraphNodeResponse.class);
+
+        assertThat(decided.getTitle()).isEqualTo("Új munkahely");
     }
 
     @Test

@@ -346,7 +346,7 @@ public class MemoryCases implements AreaCases {
             pair.add(fact);
         }
         var groups = mergeJudge.judgeAnswered(user, pair)
-            .orElseThrow(() -> new IllegalStateException("The merge judge gave no usable answer"));
+            .orElseThrow(() -> new IllegalStateException("The merge judge gave no usable answer")).groups();
         Map<String, Object> verdict = new LinkedHashMap<>();
         verdict.put("merge", !groups.isEmpty());
         verdict.put("groups", groups);

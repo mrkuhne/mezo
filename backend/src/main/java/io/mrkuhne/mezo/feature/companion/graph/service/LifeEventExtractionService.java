@@ -113,7 +113,8 @@ public class LifeEventExtractionService {
         - A title néhány szavas címke, máshol ezzel hivatkozunk az eseményre.
         - A sentence ugyanez az esemény, kérdésként felolvasható állításként. A sentence """ + FactCardWording.STATEMENT_RULES + """
 
-        - A summary egy-két tegező mondat arról, mit írt aznap, amiből ez kiderül.
+        - A summary egy-két tegező mondat arról, amiből ez kiderül. Csak a NAPLÓ és az ESTI REFLEXIÓ az ő szavai:
+          „azt írtad” csak ezekre állhat, a NAPI ÖSSZEFOGLALÓ alapján ne mondd, hogy ő írta.
         - Legfeljebb 3 eseményt javasolj; ha a nap nem hozott ilyet, a válasz üres tömb: []
         - kind ∈ TRIGGERS | PRECEDED_BY (az eseménytől a listás csomópont felé)
         - PRECEDED_BY = a forrás-csomópontot megelőzte a cél-csomópont (a cél volt előbb)
@@ -169,6 +170,8 @@ public class LifeEventExtractionService {
                 () -> companionLlm.complete(promptPersona.render(userId, SYSTEM_PROMPT), buildUserMessage(userId, day, narrative, existing)));
             suggestions = parse(raw).stream()
                 .filter(s -> s != null && s.title() != null && !s.title().isBlank())
+                // mezo-r36n9.606: without a sentence he can answer the card would ask a bare label
+                .filter(s -> FactCardWording.answerable(s.sentence()))
                 .limit(topK)
                 .toList();
         } catch (Exception e) {
@@ -261,7 +264,7 @@ public class LifeEventExtractionService {
                 CONTEXT.feature(), "extract_life_events", null);
     }
 
-    /** {@code {proposedEdges: [...], cardSentence?}} — the spec's LIFE_EVENT meta envelope. Suggestions with an
+    /** {@code {proposedEdges: [...], cardSentence}} — the spec's LIFE_EVENT meta envelope. Suggestions with an
      *  out-of-range index, a kind outside TRIGGERS/PRECEDED_BY, or a confidence outside
      *  {@code [edgeConfidenceFloor, 1.0]} are DROPPED, never clamped: an out-of-range confidence
      *  must not survive to the confirm path, where {@code weight = confidence x 0.5} would
@@ -286,9 +289,7 @@ public class LifeEventExtractionService {
         }
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put(GraphProposedEdge.META_KEY, proposed);
-        if (FactCardWording.answerable(suggestion.sentence())) {
-            meta.put(LifeEventCard.META_KEY, suggestion.sentence().strip());
-        }
+        meta.put(LifeEventCard.META_KEY, suggestion.sentence().strip());
         return meta;
     }
 

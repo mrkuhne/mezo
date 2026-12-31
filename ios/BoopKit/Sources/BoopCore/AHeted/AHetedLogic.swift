@@ -247,7 +247,12 @@ public func aHetedReward(asks: [AHetedAsk], verdicts: [String: AHetedVerdict]) -
 /// („neheze-bben", „érzéke-ny"). A soft hyphen shows only where the line really breaks.
 public func aHetedSoftHyphens(_ text: String, minLetters: Int = 10) -> String {
     text.split(separator: " ", omittingEmptySubsequences: false)
-        .map { $0.count >= minLetters ? hungarianSyllables(String($0)).map(glued).joined(separator: "\u{00AD}") : String($0) }
+        .map { word in
+            // „szénhidrát-bevitel" breaks at its own hyphen, so its halves are handled one by one
+            word.split(separator: "-", omittingEmptySubsequences: false)
+                .map { $0.count >= minLetters ? hungarianSyllables(String($0)).map(glued).joined(separator: "\u{00AD}") : String($0) }
+                .joined(separator: "-")
+        }
         .joined(separator: " ")
 }
 
@@ -256,7 +261,14 @@ private func glued(_ syllable: String) -> String { syllable.map(String.init).joi
 
 /// The school rule: between two vowels the last consonant opens the next syllable, and a two-letter consonant (sz, gy…)
 /// is one. No break where the spelling would change („hosszú" is „hosz-szú") and none that leaves a single letter alone.
+/// A verb prefix before a vowel stays whole („meg-említ", „el-alszom", „fel-ébred"), and so does „élet-esemény".
 func hungarianSyllables(_ word: String) -> [String] {
+    let lower = word.lowercased()
+    for (prefix, starts) in [("meg", ["mega", "megá", "mege", "megé", "megi", "megí", "mego", "megö", "megu", "megú", "megü"]),
+                             ("el", ["elal"]), ("fel", ["feléb", "felál"]), ("élet", ["életese"])]
+    where lower.count > prefix.count + 2 && starts.contains(where: lower.hasPrefix) && !lower.hasPrefix("megint") {
+        return [String(word.prefix(prefix.count))] + hungarianSyllables(String(word.dropFirst(prefix.count)))
+    }
     let letters = Array(word), low = letters.map { Character($0.lowercased()) }
     let isVowel = low.map { "aáeéiíoóöőuúüű".contains($0) }
     let pairs: Set<String> = ["cs", "dz", "gy", "ly", "ny", "sz", "ty", "zs"]
@@ -265,7 +277,11 @@ func hungarianSyllables(_ word: String) -> [String] {
     for (a, b) in zip(vowels, vowels.dropFirst()) {
         guard low[(a + 1)..<b].allSatisfy(\.isLetter) else { continue }
         var cut = max(a + 1, b - 1)
-        if b - a > 2, pairs.contains(String(low[(b - 2)..<b])) {
+        // the z of „egészség" and „igazság" belongs to the letter before it, not to a zs
+        let suffix = b + 1 < low.count && low[b - 1] == "s" && low[b - 2] == "z" && "áé".contains(low[b]) && low[b + 1] == "g"
+        if b - a > 3, String(low[(b - 3)..<b]) == "dzs" {
+            cut = b - 3
+        } else if b - a > 2, !suffix, pairs.contains(String(low[(b - 2)..<b])) {
             cut = b - 2
             if b - a > 3, low[b - 3] == low[b - 2] { continue }   // ssz, ggy, nny: the spelling would change
         }

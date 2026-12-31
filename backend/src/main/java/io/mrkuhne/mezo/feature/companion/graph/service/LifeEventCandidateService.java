@@ -87,9 +87,12 @@ public class LifeEventCandidateService {
             return graphMapper.toResponse(nodeRepository.saveAndFlush(node));
         }
         if (request.getRefinedTitle() != null) {
-            // mezo-r36n9.606: he edits the card's sentence, which may be longer than the title column.
-            String his = request.getRefinedTitle();
-            node.setTitle(his.length() <= TITLE_MAX ? his : his.substring(0, TITLE_MAX - 1).stripTrailing() + "…");
+            // mezo-r36n9.606: he edits the card's sentence, which may be longer than the title column. A corrected
+            // sentence takes the label over too: the old one may state exactly what he has just corrected.
+            String his = request.getRefinedTitle().strip();
+            if (!his.equals(LifeEventCard.sentence(node.getMeta()))) {
+                node.setTitle(his.length() <= TITLE_MAX ? his : his.substring(0, TITLE_MAX - 1).stripTrailing() + "…");
+            }
             Map<String, Object> meta = new LinkedHashMap<>(node.getMeta() == null ? Map.of() : node.getMeta());
             meta.put(LifeEventCard.META_KEY, his);
             node.setMeta(meta);
