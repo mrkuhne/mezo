@@ -2,9 +2,11 @@ package io.mrkuhne.mezo.feature.boop.controller;
 
 import io.mrkuhne.mezo.api.controller.BoopApi;
 import io.mrkuhne.mezo.api.dto.BoopBrief;
+import io.mrkuhne.mezo.api.dto.BoopNight;
 import io.mrkuhne.mezo.api.dto.SessionTime;
 import io.mrkuhne.mezo.api.dto.SessionTimeRequest;
 import io.mrkuhne.mezo.feature.boop.service.BoopBriefService;
+import io.mrkuhne.mezo.feature.boop.service.BoopNightService;
 import io.mrkuhne.mezo.feature.boop.service.SessionTimeService;
 import io.mrkuhne.mezo.techcore.security.CurrentUserId;
 import java.time.LocalDate;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class BoopController implements BoopApi {
 
     private final BoopBriefService briefService;
+    private final BoopNightService nightService;
     private final SessionTimeService sessionTimeService;
     private final CurrentUserId currentUserId;
     private final io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate;
@@ -26,6 +29,11 @@ public class BoopController implements BoopApi {
     @Override
     public BoopBrief getBoopBrief(String date) {
         return briefService.get(currentUserId.get(), day(date));
+    }
+
+    @Override
+    public BoopNight getBoopNight(String date) {
+        return nightService.get(currentUserId.get(), day(date));
     }
 
     @Override

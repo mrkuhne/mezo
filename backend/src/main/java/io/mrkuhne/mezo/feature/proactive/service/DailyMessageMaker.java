@@ -35,6 +35,9 @@ import org.springframework.stereotype.Service;
         havingValue = "true")
 public class DailyMessageMaker {
 
+    /** Tries a corrected night adds to the message's own {@code max-attempts}. */
+    private static final int CORRECTION_TRIES = 1;
+
     private final CompanionMessageRepository messages;
     private final CompanionMessageGenerator generator;
     private final SleepLogRepository sleeps;
@@ -57,6 +60,35 @@ public class DailyMessageMaker {
             log.info("Daily message {} for user {} on {}: {}", kind, userId, day, made == null ? "none" : "made");
         } catch (RuntimeException e) {
             log.warn("Daily message {} failed for user {} on {}", kind, userId, day, e);
+        }
+    }
+
+    /**
+     * Tonight's length turned out to be wrong after the morning message was written (mezo-r36n9.595): the message is
+     * written again and takes the old one's place. Only while it is morning, and the day's paid tries stay capped
+     * ({@link #CORRECTION_TRIES}). A new one that cannot be made leaves the old one standing. Never throws.
+     */
+    public void remakeMorning(UUID userId, LocalDateTime now) {
+        LocalDate day = now.toLocalDate();
+        String kind = CompanionMessageEntity.KIND_MORNING;
+        try {
+            if (!within(now.toLocalTime(), properties.feed().morningFrom(), properties.feed().middayFrom())) {
+                return;
+            }
+            if (messages.findByCreatedByAndMessageDateAndKind(userId, day, kind).isEmpty()) {
+                makeDue(userId, now); // nothing was said yet: the usual way, from the right night
+                return;
+            }
+            Instant at = now.atZone(ZoneId.systemDefault()).toInstant();
+            int tries = properties.feed().maxAttempts() + CORRECTION_TRIES;
+            if (!creditGate.allowsBackground(userId, CreditFeature.BASE_AI, day)
+                    || messages.claimAttempt(userId, day, kind, at, at, tries) != 1) {
+                return;
+            }
+            log.info("Morning message for user {} on {} after a corrected night: {}", userId, day,
+                generator.regenerateMorning(userId, day) == null ? "kept" : "remade");
+        } catch (RuntimeException e) {
+            log.warn("Morning message not remade for user {} on {}", userId, day, e);
         }
     }
 

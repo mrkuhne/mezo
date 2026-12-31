@@ -67,7 +67,11 @@ struct PAlvasPage: View {
         #endif
     }
 
-    private func ask() { openDestination(.chat) }
+    private func ask() {
+        RitmusRouter.shared.chatDraft = PAlvasText.question(brief.day.sleep.map { Night($0, date: brief.date) },
+                                                            targetMin: brief.regeneracio?.sleepTargetMin)
+        openDestination(.chat)
+    }
 
     // MARK: - The top: three small cards beside the waking scene (the Súly page's shape)
 

@@ -93,7 +93,7 @@ struct PAlvasNightSheet: View {
 
     private func stages(_ s: Brief.Sleep) -> some View {
         let segs = s.hypnogram.map { (stage: $0.stage, minutes: $0.minutes) }
-        let legend = sleepLegend(deep: s.deepMin, rem: s.remMin, light: s.lightMin, awake: s.awakeMin, hypnogram: segs)
+        let legend = PAlvasText.stageRows(Night(s, date: ""))
         let span = segs.map(\.minutes).reduce(0, +)
         return VStack(alignment: .leading, spacing: PC.gap) {
             PCCalmCard("Szakaszok", icon: "moon.fill", hue: .sleep, pressed: true, inset: true) {
@@ -114,7 +114,7 @@ struct PAlvasNightSheet: View {
                         .accessibilityHidden(true)
                     }
                     if !legend.isEmpty {
-                        PCStageLegend(rows: legend.map { .init(stage: $0.stage, label: $0.label, time: $0.time, share: $0.share) })
+                        PCStageLegend(rows: legend)
                             .padding(.top, 8)
                     }
                 }
