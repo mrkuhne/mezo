@@ -106,7 +106,7 @@ public class ForgetVetoVectors {
         String version = platform.servingEmbeddingVersion();
         java.util.Set<String> keys = new java.util.LinkedHashSet<>(List.of(key));
         if (query.hasVetoVectors(userId, version)) {
-            float[] vector = embeddingPort.embedDocuments(List.of(key)).getFirst();
+            float[] vector = embedded(List.of(key)).getFirst();
             query.vetoTextsAtLeast(userId, vector, version, atlas.forgetVetoSimilarity()).stream()
                     .filter(f -> !atlas.vetoConflictGuard() || !FactNeighbourLookup.saidDiffers(text, f))
                     .forEach(keys::add);
