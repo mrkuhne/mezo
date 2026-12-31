@@ -62,31 +62,34 @@ private struct PSSetup: View {
     @State private var name = ""
     @State private var knows = false
     @State private var day = Date()
+    /// 0 today · 1 yesterday · 2 another day; nil = nothing picked yet, so nothing is saved by tapping through.
+    @State private var dayPick: Int? = nil
     @State private var regular: Bool? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var who: String { existing ? PSFix.name : (name.isEmpty ? "a párod" : name) }
-    private func mark(_ i: Int) -> PCStepMark { PCStepMark(chapter: i + 1, of: 5, fraction: 1, name: "Párom beállítása") }
-    private func back() { if step == 0 { onClose() } else { step -= 1 } }
+    private func mark(_ i: Int) -> PCStepMark { PCStepMark(chapter: i, of: 5, fraction: 1, name: "Párom beállítása") }
+    private func back() { if step == 0 { onClose() } else if step == 4 && regular == false { step = 2 } else { step -= 1 } }
 
     var body: some View {
         Group {
             switch step {
             case 0: whoStep
             case 1: knowsStep
-            case 2: dayStep
-            case 3: regularStep
+            case 2: regularStep
+            case 3: dayStep
             default: noteStep
             }
         }
         .environment(\.pcStepClose, PCStepClose(onClose))
-        .onAppear { step = start; if start > 1 { knows = true } }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // above it the control leaves the first screen on the SE
+        .onAppear { step = start; if start > 1 { knows = true }; if start > 2 { regular = true } }
     }
 
     private var whoStep: some View {
         PCStepPage("Ki a párod?", mark: mark(0), onBack: back) {
             PCTray {
-                choice(PSFix.name, line: "Őt már a párodként ismerem", picked: existing) { existing = true }
+                choice(PSFix.name, line: "Ő már a párodként szerepel nálam", picked: existing) { existing = true }
                 PCRule()
                 choice("Valaki más", line: nil, picked: !existing) { existing = false }
             }
@@ -111,7 +114,7 @@ private struct PSSetup: View {
 
     private var knowsStep: some View {
         PCStepPage("Tud róla \(who)?",
-                   why: "A kezdőnapokat te írod be helyette. Csak akkor kezdem el, ha tud róla, és rendben van vele.",
+                   why: "A kezdőnapokat te írod be helyette, ezért csak akkor kezdem el, ha tud róla.",
                    mark: mark(1), onBack: back) {
             PCTray { PCSwitchRow("Tud róla, és rendben van vele", isOn: $knows) }
         } foot: {
@@ -121,14 +124,22 @@ private struct PSSetup: View {
 
     private var dayStep: some View {
         PCStepPage("Mikor jött meg neki legutóbb?",
-                   why: "Elég a kezdőnap. Korábbiakat később is beírhatsz, azokkal pontosabb lesz a becslés.",
-                   mark: mark(2), onBack: back) {
-            PCWell(padding: 8) {
-                DatePicker("Kezdőnap", selection: $day.haptic(), in: ...Date(), displayedComponents: .date)
-                    .datePickerStyle(.graphical).tint(PC.action).labelsHidden()
+                   why: "Elég a kezdőnap. Korábbiakat később is beírhatsz.",
+                   mark: mark(3), onBack: back) {
+            HStack(spacing: 8) {
+                PCChip("Ma", selected: dayPick == 0) { dayPick = 0 }
+                PCChip("Tegnap", selected: dayPick == 1) { dayPick = 1 }
+                PCChip("Másik nap", selected: dayPick == 2) { dayPick = 2 }
+                Spacer(minLength: 0)
+            }
+            if dayPick == 2 {
+                PCWell(padding: 8) {
+                    DatePicker("Kezdőnap", selection: $day.haptic(), in: ...Date(), displayedComponents: .date)
+                        .datePickerStyle(.graphical).tint(PC.action).labelsHidden()
+                }
             }
         } foot: {
-            PCStepFoot("Tovább", quiet: "Nem tudom", onQuiet: { step = 3 }) { step = 3 }
+            PCStepFoot("Tovább", disabled: dayPick == nil, quiet: "Nem tudom", onQuiet: { step = 4 }) { step = 4 }
         }
     }
 
@@ -136,14 +147,14 @@ private struct PSSetup: View {
         let big = typeSize.isAccessibilitySize
         let row = big ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
         return PCStepPage("Rendszeres a ciklusa?",
-                          why: "Ha nem, szakasz és becslés nélkül adok ötleteket. Az okát nem kell megadnod.",
-                          mark: mark(3), onBack: back) {
+                          why: "Ha nem, szakasz és becslés nélkül adok ötleteket.",
+                          mark: mark(2), onBack: back) {
             row {
                 gate("Igen, nagyjából", symbol: "checkmark", picked: regular == true) { regular = true }
                 gate("Nem rendszeres", symbol: "xmark", picked: regular == false) { regular = false }
             }
         } foot: {
-            PCStepFoot("Tovább", disabled: regular == nil) { step = 4 }
+            PCStepFoot("Tovább", disabled: regular == nil) { step = regular == true ? 3 : 4 }
         }
     }
 
@@ -170,7 +181,7 @@ private struct PSSetup: View {
         PCStepPage("Mielőtt elkezdjük", mark: mark(4), onBack: back) {
             PCWell(padding: 0, radius: PC.tileRadius) {
                 VStack(alignment: .leading, spacing: 0) {
-                    note("Amit mutatok, az becslés: sávot mondok, nem napot.")
+                    note("Amit mutatok, az becslés: néhány napos időszakot mondok, nem egy napot.")
                     PCRule()
                     note("Nem orvosi tanács.")
                     PCRule()
@@ -210,7 +221,7 @@ struct PSMaCard: View {
         Button(action: onOpen) {
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 16) {
-                    PCCardHead(fallback: "heart.fill", hue: .recovery, name: "Párom",
+                    PCCardHead(fallback: "sparkles", hue: .recovery, name: "Párom",
                                status: "Valószínűleg a menstruáció előtti napok")
                     Text(PSTips.today.text).font(PCCalm.says).foregroundStyle(PC.ink)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)

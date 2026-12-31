@@ -51,8 +51,8 @@ struct ParomSpikePage: View {
             Group {
                 switch s {
                 case .info: PSInfoSheet { sheet = nil }
-                case .settings: PSSettingsSheet(askingDelete: $askingDelete) { sheet = nil }
-                case .when: PSWhenSheet { sheet = nil }
+                case .settings: PSSettingsSheet(noCycle: state == .rendszertelen, askingDelete: $askingDelete) { sheet = nil }
+                case .when: PSWhenSheet(preset: state != .nincs && state != .nemtudom) { sheet = nil }
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it the sheet's long words break mid-word
@@ -147,6 +147,7 @@ private struct PSIdeaCard: View {
                 if let answer { stamp(answer) } else { answers }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // the label never outgrows the idea
         }
     }
 
@@ -164,17 +165,22 @@ private struct PSIdeaCard: View {
 
     /// A given answer sinks into a well, with its way back (`kanon.md` §10, answer stamp).
     private func stamp(_ a: PSAnswer) -> some View {
-        PCWell(padding: 12) {
-            HStack(spacing: 10) {
-                Image(systemName: a == .worked ? "checkmark" : "xmark").font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(PC.onAction).frame(width: 26, height: 26)
-                    .background(Circle().fill(a == .worked ? PC.action : PC.ink3))
-                    .accessibilityHidden(true)
-                Text(a == .worked ? "Bejött. Ilyenkor máskor is ajánlom." : "Nem jött be. Ilyet ritkábban ajánlok.")
-                    .font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 4)
+        let big = typeSize.isAccessibilitySize
+        let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return PCWell(padding: 12) {
+            row {
+                HStack(spacing: 10) {
+                    Image(systemName: a == .worked ? "checkmark" : "xmark").font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(PC.onAction).frame(width: 26, height: 26)
+                        .background(Circle().fill(a == .worked ? PC.action : PC.ink3))
+                        .accessibilityHidden(true)
+                    Text(a == .worked ? "Bejött. Ilyenkor máskor is ajánlom." : "Nem jött be. Ilyet ritkábban ajánlok.")
+                        .font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                if !big { Spacer(minLength: 4) }
                 PCRoundButton("arrow.uturn.backward", label: "Visszavonom", size: 36) { answer = nil }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -214,23 +220,22 @@ private struct PSCycleCard: View {
                            quiet: !known, end: .none)
                     .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 row {
-                    if state != .nincs {
-                        PSCycleRing(current: known ? .before : nil, today: known ? 19.5 / 28 : nil,
-                                    spread: state == .keves ? 3.0 / 28 : 2.0 / 28)
-                            .frame(width: 112, height: 112)
+                    if known {
+                        PSCycleRing(current: .before, today: 19.5 / 28)
+                            .frame(width: 124, height: 124)
                             .accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: 10) {
                         Text(sentence).font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                         if state == .keves {
-                            PCWaitLine([PCWaitCount(have: 1, need: 2, unit: "kezdőnap")],
-                                       sentence: "A második után \(PSFix.name) saját ciklushosszával számolok.", hue: .recovery)
+                            PCWaitLine([PCWaitCount(have: 1, need: 3, unit: "kezdőnap")],
+                                       sentence: "A harmadik után \(PSFix.name) saját ciklushosszával számolok.", hue: .recovery)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                PCQuietButton(title: "Ma jött meg neki", symbol: "plus", action: onStart)
+                PCQuietButton(title: known ? "Ma jött meg neki" : "Beírom, mikor jött meg", symbol: "plus", action: onStart)
                     .accessibilityHint("Megnyitja a kezdőnap beírását, korábbi napot is választhatsz")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -238,12 +243,11 @@ private struct PSCycleCard: View {
     }
 }
 
-/// The cycle as a ring: four stages from 12 o'clock, the one she is probably in lit, the rest quiet; outside it a short
-/// arc for „about here today" (an estimate, so a stretch and not a point). No day number anywhere.
+/// The cycle as a ring, read without a legend: four separate stages from 12 o'clock, the drop marks where the period
+/// starts, the stage she is probably in is lit, and a dot with the word „ma" stands where today is. No day number.
 struct PSCycleRing: View {
     let current: PSStage?
     let today: Double?
-    var spread: Double = 2.0 / 28
 
     private var bands: [PCWovenBand] {
         PSStage.allCases.map { s in
@@ -256,15 +260,25 @@ struct PSCycleRing: View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
             let line = max(10, side * 0.16)
+            let mid = side / 2 - line / 2
             ZStack {
                 PCWovenRing(bands: bands, shown: 1, line: line)
+                // the four stages stand apart
+                ForEach(PSStage.allCases, id: \.self) { s in
+                    Capsule().fill(PC.ground).frame(width: 4, height: line + 4)
+                        .offset(y: -mid).rotationEffect(.degrees(s.span.lowerBound * 360))
+                }
+                // where the period starts
+                PCSymbol("drop.fill", size: line * 0.95)
+                    .offset(x: line * 0.62, y: -mid)
                 if let today {
-                    // on the band itself, along its middle: a stretch, not a point
-                    Circle().trim(from: max(0, today - spread), to: min(1, today + spread))
-                        .stroke(Color.white, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .padding(line / 2)
-                        .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
+                    let a = Angle.degrees(today * 360 - 90)
+                    Circle().fill(Color.white).frame(width: line * 0.62, height: line * 0.62)
+                        .overlay(Circle().stroke(Color.black.opacity(0.35), lineWidth: 1))
+                        .offset(x: cos(a.radians) * mid, y: sin(a.radians) * mid)
+                    Text("ma").font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink)
+                        .fixedSize()
+                        .offset(x: cos(a.radians) * (mid - line - 8), y: sin(a.radians) * (mid - line - 8))
                 }
             }
             .frame(width: side, height: side)
@@ -281,29 +295,28 @@ private struct PSInfoSheet: View {
         PCSheetPage("Hogyan becsülök?", onClose: onClose) {
             PCWell(padding: 0, radius: PC.tileRadius) {
                 VStack(alignment: .leading, spacing: 0) {
-                    line("calendar", "A beírt kezdőnapokból számolok: a legutóbbi hat ciklus szokásos hosszából.")
+                    line("A beírt kezdőnapokból számolok: a legutóbbi hat ciklus szokásos hosszából.")
                     PCRule()
-                    line("scope", "Mindig sávot mondok, nem napot. Ha a sáv elmúlt, és nincs új kezdőnap, azt mondom: most nem tudom.")
+                    line("Mindig néhány napos időszakot mondok, nem egy napot. Ha az időszak elmúlt, és nincs új kezdőnap, azt mondom: most nem tudom.")
                     PCRule()
-                    line("heart.fill", "Az ötletek nem \(PSFix.name) hangulatáról szólnak. Azt tanulom meg, ami nála bejött.")
+                    line("Nem találgatom \(PSFix.name) hangulatát. Azt tanulom meg, mi jött be nála.")
                     PCRule()
-                    line("thermometer", "Ez becslés. Nem orvosi tanács, és fogamzásgátlásra nem alkalmas.")
+                    line("Ez becslés. Nem orvosi tanács, és fogamzásgátlásra nem alkalmas.")
                 }
             }
         }
     }
-    private func line(_ symbol: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            PCGlyphSeat(symbol, hue: .recovery, size: 34)
-            Text(text).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 7)
-        }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+    private func line(_ text: String) -> some View {
+        Text(text).font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16).padding(.vertical, 14)
     }
 }
 
 /// The settings behind the gear: the notification, the regular-cycle switch, turning off, deleting everything.
 private struct PSSettingsSheet: View {
+    /// No regular cycle: its switch is off, and there is no stage to notify about.
+    let noCycle: Bool
     @Binding var askingDelete: Bool
     let onClose: () -> Void
     @State private var notify = true
@@ -313,10 +326,12 @@ private struct PSSettingsSheet: View {
     var body: some View {
         PCSheetPage("Beállítások", onClose: onClose) {
             PCTray {
-                PCSwitchRow("Értesítés, ha új szakasz kezdődik",
-                            line: "Szakaszonként legfeljebb egy. A zárolt képernyőn csak ennyi áll: „Van egy ötletem mára.”",
-                            isOn: $notify)
-                PCRule()
+                if regular {
+                    PCSwitchRow("Értesítés, ha új szakasz kezdődik",
+                                line: "Szakaszonként legfeljebb egy. A zárolt képernyőn csak ennyi áll: „Van egy ötletem mára.”",
+                                isOn: $notify)
+                    PCRule()
+                }
                 PCSwitchRow("Rendszeres a ciklusa",
                             line: "Ha nem, szakasz és becslés nélkül adok ötleteket.", isOn: $regular)
                 PCRule()
@@ -331,19 +346,22 @@ private struct PSSettingsSheet: View {
             }
             .padding(.top, 6)
         }
-        .confirmationDialog("Mindent törölsz?", isPresented: $askingDelete, titleVisibility: .visible) {
-            PCSystemButton("Mindent törlök", role: .destructive) { onClose() }
-            PCSystemButton("Mégse", role: .cancel) {}
+        .onAppear { if noCycle { regular = false } }
+        .alert("Mindent törölsz?", isPresented: $askingDelete) {
+            Button("Mindent törlök", role: .destructive) { onClose() }
+            Button("Mégse", role: .cancel) {}
         } message: {
-            Text("Végleg törlöm a kezdőnapokat, a visszajelzéseidet és a beütemezett értesítéseket. Ezt nem lehet visszahozni. Amit Atlas \(PSFix.name)ról tud, az megmarad.")
+            Text("Végleg törlöm a kezdőnapokat, a visszajelzéseidet és a tervezett értesítéseket. Ezt nem lehet visszahozni. Amit Atlas \(PSFix.name)ról tud, az megmarad.")
         }
     }
 }
 
 /// „Mikor jött meg?" — today by default, an earlier day can be picked; nothing is saved before the tick.
 private struct PSWhenSheet: View {
+    /// „Ma jött meg neki" opens it with today picked; „Beírom, mikor jött meg" with nothing picked.
+    let preset: Bool
     let onClose: () -> Void
-    @State private var pick = 0
+    @State private var pick: Int? = nil
     @State private var day = Date()
     @State private var calendar = false
 
@@ -352,7 +370,7 @@ private struct PSWhenSheet: View {
             HStack(spacing: 8) {
                 PCChip("Ma", selected: pick == 0) { pick = 0; calendar = false }
                 PCChip("Tegnap", selected: pick == 1) { pick = 1; calendar = false }
-                PCRoundButton("calendar", label: "Másik nap", size: 40) { pick = 2; calendar.toggle() }
+                PCChip("Másik nap", selected: pick == 2) { pick = 2; calendar = true }
                 Spacer(minLength: 0)
             }
             if calendar {
@@ -362,8 +380,9 @@ private struct PSWhenSheet: View {
                 }
             }
         } foot: {
-            PCSheetFoot("Beírom", action: onClose)
+            PCSheetFoot("Beírom", disabled: pick == nil, action: onClose)
         }
+        .onAppear { if preset { pick = 0 } }
     }
 }
 
@@ -414,7 +433,7 @@ struct PSWorkedPage: View {
 struct PSStartDaysPage: View {
     let onBack: () -> Void
     @State private var editing: String?
-    private let days = ["2026. december 12.", "2026. november 14.", "2026. október 17.", "2026. szeptember 18."]
+    private let days = ["december 12.", "november 14.", "október 17.", "szeptember 18."]
     var body: some View {
         PCPage(tab: .ma, lean: nil) {
             PSHead(title: "Korábbi kezdőnapok", onBack: onBack) {
@@ -485,7 +504,7 @@ struct PSTipsGallery: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 8) {
                             PCSymbol(tip.kind.symbol, size: 18).accessibilityHidden(true)
-                            Text([tip.stage?.words ?? "Rendszeres ciklus nélkül", tip.kind.name, tip.learned ? "tanult" : nil]
+                            Text([tip.stage?.words ?? "Rendszeres ciklus nélkül", tip.kind.name, tip.learned ? "\(PSFix.name)nál bevált" : nil]
                                 .compactMap { $0 }.joined(separator: " · "))
                                 .font(PCCalm.state).foregroundStyle(PCHue.recovery.text).fixedSize(horizontal: false, vertical: true)
                         }

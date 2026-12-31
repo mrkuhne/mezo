@@ -37,7 +37,7 @@ The numbers of the estimate are **starting proposals, not measured**. They live 
 | Range passed with no new start | „Most nem tudom, hol tart”, no stage, no notification |
 | Notification | 09:00 on the first day of a stage, queued at most 3 days ahead |
 | Tips | at most one a day · the same one not within 14 days · „Nem jött be” halves that kind's weight in that stage, „Bejött” doubles it |
-| The partner's name in a tip | only as it stands or with -nak/-nek (a tested function); a name it cannot inflect falls back to „a párod” |
+| The partner's name in any text | only as it stands, or with an ending that follows vowel harmony alone (-nak/-nek, -nál/-nél, -ról/-ről; a tested function, a final a/e lengthens); never with -t or -val/-vel, the sentence is written around it; a name the function cannot inflect falls back to „a párod” |
 
 ## 3. Tasks (each: failing test first where there is logic, then code, then commit)
 
@@ -68,6 +68,11 @@ The numbers of the estimate are **starting proposals, not measured**. They live 
    tud” pushes the existing person page. Every state of the look: not enough data, unknown, no regular cycle,
    loading, error, offline. A DEBUG preview root (`-previewParom`) replaces the spike; the three spike files and
    the `-paromMa` hook are deleted.
+   Changed by the look review (2026-12-31) and kept in the build: the setup asks „Rendszeres a ciklusa?” before the
+   start day and skips the day when the answer is no; no day is preselected anywhere a start day is first entered;
+   the ring shows four separate stages, a drop where the period starts and a dot with „ma”; no ring while the stage
+   is unknown; „Mindent törlök” asks in an alert with „Mégse”; with no regular cycle the settings hide the
+   stage notification. Kit follow-up found on the way: the step bar says „a 5-ből” (should be „az 5-ből”).
 6. **Notification** — `ios/Boop/Parom/ParomNotifier.swift`: local, one per stage change, 08:00–21:00, counted in the
    same daily cap as the wall's rings (`Nap/WallNotifier.swift`), text „Van egy ötletem mára.”, the tap opens the
    Párom page; rescheduled at app open and after every start day; switching off or „Mindent törlök” removes the queue.

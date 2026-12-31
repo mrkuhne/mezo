@@ -72,16 +72,16 @@ struct PSTip: Identifiable {
 /// The sample tips the owner judges the tone by: all four stages, all five kinds, one learned, one without a cycle.
 enum PSTips {
     static let all: [PSTip] = [
-        PSTip(stage: .menstruation, kind: .chore, text: "Vedd át ma a bevásárlást és a mosogatást, hogy \(PSFix.name)nak ne kelljen kérnie."),
-        PSTip(stage: .menstruation, kind: .food, text: "Főzz ma valami meleget, amit \(PSFix.name) szeret, és vidd oda neki."),
-        PSTip(stage: .after, kind: .together, text: "Szervezz a hétre egy közös programot, amit \(PSFix.name) régóta emleget."),
-        PSTip(stage: .after, kind: .words, text: "Kérdezd meg \(PSFix.name)t, mit tervez a hétre, és miben számít rád."),
-        PSTip(stage: .middle, kind: .together, text: "Hívd el \(PSFix.name)t ma este kettesben, akár csak egy sétára."),
-        PSTip(stage: .middle, kind: .words, text: "Mondj ma \(PSFix.name)nak egy konkrét dolgot, amit a héten jól csinált."),
-        PSTip(stage: .before, kind: .quiet, text: "Hagyj \(PSFix.name)nak ma estére egy szabad órát: a vacsorát és a rendrakást vidd te."),
+        PSTip(stage: .menstruation, kind: .chore, text: "Intézd el ma te a bevásárlást és a mosogatást, még mielőtt szóba kerülne."),
+        PSTip(stage: .menstruation, kind: .food, text: "Főzz ma valami meleget, amit \(PSFix.name) szeret."),
+        PSTip(stage: .after, kind: .together, text: "Szervezz a hétre egy programot, amiről \(PSFix.name) már régóta beszél."),
+        PSTip(stage: .after, kind: .words, text: "Kérdezd meg, mit tervez \(PSFix.name) a hétre, és miben segíthetsz."),
+        PSTip(stage: .middle, kind: .together, text: "Töltsétek a ma estét kettesben, akár csak egy séta erejéig."),
+        PSTip(stage: .middle, kind: .words, text: "Mondd el ma \(PSFix.name)nak, mit köszönsz neki ezen a héten."),
+        PSTip(stage: .before, kind: .quiet, text: "Szerezz \(PSFix.name)nak ma estére egy szabad órát: a vacsorát és a rendrakást intézd te."),
         PSTip(stage: .before, kind: .food, text: "Múltkor ilyenkor jólesett \(PSFix.name)nak, hogy te főztél. Főzz ma is.", learned: true),
-        PSTip(stage: .before, kind: .words, text: "Ha \(PSFix.name) ma elmesél valamit, ami bántja, először csak hallgasd végig."),
-        PSTip(stage: nil, kind: .chore, text: "Kérdezd meg \(PSFix.name)t, mi az az egy dolog, amit ma levehetsz a válláról."),
+        PSTip(stage: .before, kind: .words, text: "Ha \(PSFix.name) ma elmesél valami bosszantót, hallgasd végig, mielőtt tanácsot adnál."),
+        PSTip(stage: nil, kind: .chore, text: "Kérdezd meg, mit vehetsz le ma \(PSFix.name) válláról."),
     ]
     static var today: PSTip { all[6] }
     static var another: PSTip { all[8] }
