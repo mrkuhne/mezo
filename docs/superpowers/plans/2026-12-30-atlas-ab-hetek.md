@@ -36,10 +36,16 @@ week: B · Kar 1 · A · Kar 2 · B. Weekend rest.
   class compares variants itself.
 - Validation on write: both variants present or neither; a weekday at most once per variant; same key = same exercises;
   an A–B run starts on a Monday.
+- **Full rounds** (spec §3, owner 2026-12-31): one pure `Rounds` beside `WeekVariant` answers „is this length allowed”
+  (5, 7, 9), the phase curve by round and the round of a week. `MesoWeeksGuard` and `MesocycleWeeksService` use it for a
+  block with variants (length by a round, light week last, nothing after it, started weeks keep their phase); one-week
+  blocks keep 4–8. `train.yml` maximum 8 → 9 at the four places; the service, not the contract, refuses 9 for a one-week
+  block. The template write computes the curve itself, so the phone cannot store a broken one.
 - Carry both fields through `TrainService.stampRun`, `MesoTemplateService.daysOf`, rerun, restart, save as template. New
   runs get fresh keys, mapped one to one.
 - Tests first: `WeekVariantTest` (odd/even, before the start, last week, whole-week shift), a template round-trip IT, and
-  a golden test that an existing block's today, list and volume answers are byte-identical.
+  a golden test that an existing block's today, list and volume answers are byte-identical; `RoundsTest` (5, 7, 9; even
+  lengths; extend and shorten with weeks started; 9 weeks without variants refused).
 
 ## Step 2 — server: the right day on every date
 
@@ -64,11 +70,14 @@ week: B · Kar 1 · A · Kar 2 · B. Weekend rest.
   - every set change, restore, tier fix and technique line is written to all rows of the key. `orderIndex` stays unique
     across the two weeks, because the restore matches on it.
 - `VolumePath` mirrors the same rules.
+- **By round:** no set step for week 2 of an A–B block; `EffortRamp` gets the position among rounds, not weeks, so both
+  weeks of a round ask for the same reserve; the light week halves the A rows only.
 - `SlotHistoryResolver`: „on this day” means every row with the slot's key.
 - `replaceDayExercises` and the mid-workout „Mezociklusra is” change write to all rows of the key; „Külön másolat” gives the
   row a new key.
 - Tests: in both weeks, in one week only, twice in one week, the ceiling reached in the heavier week, light week and
-  restore, manual review mode, history across weekdays.
+  restore, manual review mode, history across weekdays, the same phase and effort for both weeks of a round, no set step
+  for week 2.
 
 This is the riskiest step: run the full backend suite before its commit.
 
@@ -77,9 +86,12 @@ This is the riskiest step: run the full backend suite before its commit.
 - `BlockDraft`: the two fields, the shown week, days filtered by it; edits go to every day with the same key.
   `BlockBuilderModel:296,503` and `BlockDraft:795` stop falling back to the bare weekday.
 - `OtherDay`, `TrainClient:282`, `Mezociklusok:123`, `EdzesRoom` weekday lookups: only the asked week.
+- Rounds: `turnOnWeeks(length:)`, `roundLengths`, the round curve, −/+ by two weeks; the wizard writes the new length into
+  the Rutin draft and keeps the picked programme fresh (`blockKey`), otherwise the next step throws his plan away. The
+  Rutin draft's own limit is 8 on the *Cél* step and 9 only through the switch.
 - The approved screens in `Porcelan/Blokkepito`, `PMcDetail`, Edzés. Save and evaluate must keep the new fields
   (`PlanWire` merges stored JSON).
-- Tests in BoopCoreTests first: switch on and off, linked edit, separate copy, save payload, „Másik nap” in a B week.
+- Tests in BoopCoreTests first: rounds and lengths, the length coming back when the switch goes off, switch on and off, linked edit, separate copy, save payload, „Másik nap” in a B week.
 
 ## Step 5 — ship
 
