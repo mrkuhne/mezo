@@ -123,6 +123,8 @@ Words that differ inside the wizard: the switch says „A következő lépésben
 there), the recap's training row adds „váltott hetek”, and main's own „A Mezociklus résznél bekapcsolhatod.” on the *Napok*
 step gets the wizard's wording too. Walked 2026-12-31 from an empty account to a running block, with the switch on and off
 (review launch `-previewMezo nullarol`); with it off no letter and no week switch appears anywhere.
+Seen on the smallest phone at the largest text, main's own: the phase words under the week bars are cut („Épít…”); fix it with
+the build, since the chart is touched anyway.
 
 Since 2026-12-30 every card has one calm head (#345) and every touch is felt (#343): the switch rows, the week switch and
 the confirmations use `PCSystemButton`, `.pcHaptic(.choice, …)` and `PCCardHead`; `node scripts/lint-ios-haptics.mjs` is
