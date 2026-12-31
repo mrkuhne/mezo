@@ -80,7 +80,17 @@ struct PAHetedPage: View {
         }
         .environment(\.pcSkin, PAHeted.tab.skin)
         .pcHaptic(.success, trigger: tick)
-        .sheet(item: $evidence) { p in PAHetedEvidenceSheet(ask: p) { evidence = nil }.pcSheetStyle() }
+        // „Mire alapozom": the pattern's own page; an answer there lands on the card, steps the deck and comes back
+        .navigationDestination(item: $evidence) { p in
+            PAHetedObservationPage(ask: p, store: store, canAnswer: isReviewed && !store.offline && !store.isDone,
+                                   onAnswer: { v in
+                                       answer(p, v)
+                                       next(after: p, in: week?.patterns ?? [], pos: $patternPos)
+                                       evidence = nil
+                                   },
+                                   onUndo: { withAnimation(reduceMotion ? nil : PCMotion.component) { store.undo(p.id) } })
+                .vkPage()
+        }
         .sheet(item: $refining) { a in
             PAHetedRefineSheet(ask: a, onSave: { text in answer(a, .refined(text)) }, onClose: { refining = nil })
                 .pcSheetStyle()
@@ -401,24 +411,10 @@ struct PAHetedPage: View {
 
     /// The choices are raised pills; „Igaz" / „Igen" is filled. They are the card's own answers, not the page's action.
     private func choiceButton(_ it: AHetedAsk, _ c: (String, AHetedVerdict), _ advance: @escaping () -> Void) -> some View {
-        let primary = c.1 == .yes
-        return Button {
+        PAHetedChoicePill(title: c.0, primary: c.1 == .yes) {
             if case .refined = c.1 { refining = it; return }
             answer(it, c.1); advance()
-        } label: {
-            Text(c.0).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).fixedSize()
-                .foregroundStyle(primary ? PC.onAction : PC.actionText)
-                .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 44)
-                .background {
-                    if primary {
-                        Capsule().fill(LinearGradient(colors: [PC.actionGlow, PC.action], startPoint: .top, endPoint: .bottom))
-                    } else {
-                        PCRaised(radius: 22)
-                    }
-                }
-                .contentShape(Capsule())
         }
-        .buttonStyle(PCPress(primary ? .primary : .tap))
     }
 
     private func answer(_ it: AHetedAsk, _ v: AHetedVerdict) {
