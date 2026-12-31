@@ -28,7 +28,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** The watch workouts, daily
 > metrics, calendar events, planned sessions and the day close have one reader each for the common source, and the
 > brief's and the day-close line's model calls are named by `AiFeature`. A watch workout that equals a logged one keeps
-> only its heart rate there, so nothing is added up twice. No visible change. Details: [`lifelog.md`](lifelog.md).
+> only its heart rate there, so nothing is added up twice. The sleep page's evaluation is on the list too
+> (`NIGHT_REVIEW`; its own listener still writes it again). No visible change. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-30 — Atlas notices raised pulse too, says so in a notification, and shows a ring's night pulse (`mezo-r36n9.587`, `mezo-r36n9.529`, decision #344).** The movement detector has a third source, raised pulse without steps (§9 *Porcelán Ma: the noticed movement*); the phone wakes on new pulse data and rings once per movement (§9 *The movement notification*); where Health has no resting pulse, the Test page and the score pages show the night's average under its own name, „Éjszakai pulzus” (§9 *A ring's night pulse on Test*).
 

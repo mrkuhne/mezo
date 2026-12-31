@@ -60,7 +60,7 @@ LifeContext.assemble(user, ContextProfile, day) ──► RenderedContext(text, 
   Columns an AI text is written into (`meal.breakdown`, `meal.score`…) are ignored by name.
 - **`AiFeature`** names every model call (feature + operation) with its profile and one `FreshnessPolicy`: `Live`,
   `Rewrite(days, trigger)`, `Snapshot`, `Recomputed`, `OnDemand` or `Extraction`. `LlmCallContext` can only be built from
-  a constant.
+  a constant. A text with its own rewriting listener is `Rewrite(…, OWN_JOB)`, such as the sleep page's `NIGHT_REVIEW`.
 
 ## 4. Data model & API
 

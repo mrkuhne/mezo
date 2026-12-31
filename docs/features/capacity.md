@@ -21,7 +21,8 @@ related: [boop-ios, companion, _platform-language, train]
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `DayAdjustmentFactReader`
 > and `CapacityStandingReader` offer the day's adjustment and carrying capacity to the common source; the scoring
 > calls are named by `AiFeature`. The calendar events capacity scores are read for the texts by `CalendarEventFactReader`.
-> No capacity behaviour changed. Details: [`lifelog.md`](lifelog.md).
+> No capacity behaviour changed, and the night's evaluation beside the brief does not read capacity. Details:
+> [`lifelog.md`](lifelog.md).
 
 > **2026-12-28 — reviewed after `mezo-r36n9.581` (no capacity change).** The `boop` package's morning brief is told the logged movements ([`boop-ios.md`](boop-ios.md)).
 

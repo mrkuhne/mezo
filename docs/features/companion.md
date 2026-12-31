@@ -25,7 +25,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `LlmCallContext` can only be
 > built from an `AiFeature` constant and operation, so an unnamed model call does not compile; the stored label
 > strings (cost history, model, effort and style settings) are the same. A call nobody bound is stored as `unbound`
-> and fails the tests. New names: `companion_chat/gear` and the `neighbour_check` operation of the memory embedding.
+> and fails the tests. New names: `companion_chat/gear` and the `neighbour_check` and `forget_check`
+> operations of the memory embedding (the latter is `RestatingTurns` and `ForgetVetoVectors`).
 > Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-31 — a hypothesis card reads as a sentence about the user (`mezo-r36n9`, decision #346; no schema, API or app change).** The weekly „Igaz ez rád?” card of A heted shows a row's `title` over its `mechanism`; the `observation` and `question` only reach the daily card. Left unspecified, the model wrote a topic label over a general „Ha…, akkor…” theory, and proposed notes about how the system measures.
