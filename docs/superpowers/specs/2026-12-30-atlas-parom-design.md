@@ -1,8 +1,9 @@
 # Atlas: „Párom” — cycle tracking and tips for the partner — design spec
 
 Date: 2026-12-30 · Epic: `mezo-r36n9` · Issue: to be filed (`bd` was not available in the cloud session) · Decision:
-#TBD · Size: large (several screens, new data, two accounts). OKs: **this spec, waiting**, then per step the look
-together with the plan. Nothing is built.
+#TBD · Size: large (several screens, new data, two accounts). OKs: **this spec, given 2026-12-31** („Jó így”,
+with her detailed entries staying on her phone, §5), then per step the look together with the plan. Nothing is built.
+Work continues on the owner's Mac with step 1.
 
 ## 1. What and why
 
