@@ -216,11 +216,12 @@ struct PEtelFactorRow: View {
 struct PEtelWeekDoors: View {
     let menu: EvadMenuStore
     let onOpen: (KajaRoot.Week) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PCTray {
             Button { onOpen(.menu) } label: {
-                PCShelfRow(symbol: "calendar", hue: .food, title: "Heti menü", line: PAbout.weekMenu, opens: true) {
+                row("calendar", "Heti menü", PAbout.weekMenu) {
                     PCSymbol(statusSymbol).font(.system(.subheadline, design: .rounded).weight(.bold))
                         .foregroundStyle(statusHue.text).accessibilityHidden(true)
                 }
@@ -232,7 +233,7 @@ struct PEtelWeekDoors: View {
                 let live = l.items.filter { !$0.removed }
                 PCRule(inset: 66)
                 Button { onOpen(.list) } label: {
-                    PCShelfRow(symbol: "cart.fill", hue: .food, title: "Bevásárlólista", line: PAbout.shoppingList, opens: true) {
+                    row("cart.fill", "Bevásárlólista", PAbout.shoppingList) {
                         if !live.isEmpty {
                             Text("\(live.count(where: \.checked)) / \(live.count)").font(PCFont.number(16, .semibold, relativeTo: .subheadline))
                                 .foregroundStyle(PC.ink).lineLimit(1).fixedSize()
@@ -244,6 +245,17 @@ struct PEtelWeekDoors: View {
                 .buttonStyle(PCPress())
             }
         }
+    }
+
+    /// A door's row. At the largest sizes its line stands under the row at full width: between the seat and the state a
+    /// long word would break.
+    private func row<Trailing: View>(_ symbol: String, _ title: String, _ line: String, @ViewBuilder trailing: () -> Trailing) -> some View {
+        let big = typeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: 0) {
+            PCShelfRow(symbol: symbol, hue: .food, title: title, line: big ? nil : line, opens: true, trailing: trailing)
+            if big { PCAbout(line).padding(.horizontal, 16).padding(.bottom, 12) }
+        }
+        .contentShape(Rectangle())
     }
 
     /// The menu's state as one glyph: approved, waiting for a look, still empty, loading or failed.

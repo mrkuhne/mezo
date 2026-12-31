@@ -352,6 +352,7 @@ public struct PCGroupHead: View {
                 Text(title).font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
                 if let line { Text(line).font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true) }
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it a long word would break (as `PCCardHead`)
             Spacer(minLength: 8)
             if let door, let onDoor {
                 Button(action: onDoor) {

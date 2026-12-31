@@ -318,38 +318,40 @@ struct PNaploPage: View {
         let loading = brief == nil
 
         // no Edzés line: the owner took the whole training block off the Napló (2026-12-19, `mezo-r36n9.421.11`)
-        PNaploWellList {
-            PNaploRow(symbol: "figure.walk", hue: .load, title: "Lépés",
-                      value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat")) {
-                if let steps = n.steps {
-                    PCDial(value: Double(steps), max: Double(max(n.stepsGoal, 1)), hue: .load, size: 40, valueText: "",
-                           accessibilityName: "Lépés")
-                        .environment(\.pcGroove, PC.grooveInWell)
+        VStack(alignment: .leading, spacing: 10) {   // the line belongs to the rows above it, not to the page
+            PNaploWellList {
+                PNaploRow(symbol: "figure.walk", hue: .load, title: "Lépés",
+                          value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat")) {
+                    if let steps = n.steps {
+                        PCDial(value: Double(steps), max: Double(max(n.stepsGoal, 1)), hue: .load, size: 40, valueText: "",
+                               accessibilityName: "Lépés")
+                            .environment(\.pcGroove, PC.grooveInWell)
+                    }
                 }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? "Lépés: nincs adat")
-            PCRule(inset: 66)
-            PNaploRow(symbol: "heart.fill", hue: .recovery, title: "Kardió", value: n.kardio.map { "\($0) perc" } ?? "0 perc",
-                      valueColor: n.kardio == nil ? PC.ink3 : PC.ink2)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Kardió: \(n.kardio ?? 0) perc")
-            PCRule(inset: 66)
-            stressRow(n.stress)
-            PCRule(inset: 66)
-            PNaploRow(symbol: "fork.knife", hue: .food, title: "Kaja-pontszám",
-                      value: n.kaja.map { "\($0) / 100" }
-                        ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),
-                      valueColor: n.kaja == nil ? PC.ink3 : PC.ink2) {
-                if let score = n.kaja {
-                    PCDial(value: Double(score), max: 100, hue: .food, size: 40, valueText: "", accessibilityName: "Kaja-pontszám")
-                        .environment(\.pcGroove, PC.grooveInWell)
+                .accessibilityLabel(n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? "Lépés: nincs adat")
+                PCRule(inset: 66)
+                PNaploRow(symbol: "heart.fill", hue: .recovery, title: "Kardió", value: n.kardio.map { "\($0) perc" } ?? "0 perc",
+                          valueColor: n.kardio == nil ? PC.ink3 : PC.ink2)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Kardió: \(n.kardio ?? 0) perc")
+                PCRule(inset: 66)
+                stressRow(n.stress)
+                PCRule(inset: 66)
+                PNaploRow(symbol: "fork.knife", hue: .food, title: "Kaja-pontszám",
+                          value: n.kaja.map { "\($0) / 100" }
+                            ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),
+                          valueColor: n.kaja == nil ? PC.ink3 : PC.ink2) {
+                    if let score = n.kaja {
+                        PCDial(value: Double(score), max: 100, hue: .food, size: 40, valueText: "", accessibilityName: "Kaja-pontszám")
+                            .environment(\.pcGroove, PC.grooveInWell)
+                    }
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(n.kaja.map { "Kaja-pontszám: \($0) a százból" } ?? "Kaja-pontszám: nincs még")
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(n.kaja.map { "Kaja-pontszám: \($0) a százból" } ?? "Kaja-pontszám: nincs még")
+            PCAbout(PAbout.collected).padding(.horizontal, 4)
         }
-        PCAbout(PAbout.collected).padding(.horizontal, 4)
     }
 
     private func stressRow(_ s: NaploNumbers.Stress?) -> some View {
