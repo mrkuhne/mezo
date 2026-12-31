@@ -185,6 +185,7 @@ struct AHetedObservationWire: Codable, Equatable, Sendable {
 
     let basis: String
     let need: Int
+    let paired: Int
     let strong: Bool
     let effectWord: String?
     let causeLabel: String?
@@ -199,14 +200,14 @@ struct AHetedObservationWire: Codable, Equatable, Sendable {
     let missing: String?
 
     enum CodingKeys: String, CodingKey {
-        case basis, need, strong, effectWord, causeLabel, otherLabel, days, examples, since, trend, reasoning, alternative,
+        case basis, need, paired, strong, effectWord, causeLabel, otherLabel, days, examples, since, trend, reasoning, alternative,
              method, missing
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func text(_ k: CodingKeys) -> String? { c.str(k).flatMap { $0.isEmpty ? nil : $0 } }
-        basis = try c.required(.basis); need = c.int(.need) ?? 0
+        basis = try c.required(.basis); need = c.int(.need) ?? 0; paired = c.int(.paired) ?? 0
         strong = ((try? c.decodeIfPresent(Bool.self, forKey: .strong)) ?? nil) ?? false
         effectWord = text(.effectWord); causeLabel = text(.causeLabel); otherLabel = text(.otherLabel)
         days = (try? c.decode(LenientList<AHetedObsDay>.self, forKey: .days))?.items ?? []
@@ -218,7 +219,7 @@ struct AHetedObservationWire: Codable, Equatable, Sendable {
 
     var model: AHetedObservation {
         AHetedObservation(
-            basis: basis == "days" ? .days : .notes, need: need, strong: strong, effectWord: effectWord ?? "",
+            basis: basis == "days" ? .days : .notes, need: need, paired: paired, strong: strong, effectWord: effectWord ?? "",
             causeLabel: causeLabel ?? "", otherLabel: otherLabel ?? "", days: days,
             examples: examples.map { e in
                 AHetedObsExample(date: e.date, lines: e.lines.map { .init(symbol: aHetedObsSymbol($0.icon), text: $0.text) })

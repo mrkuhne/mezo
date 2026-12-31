@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct AHetedObservationReadTests {
     static let answer = """
-    {"basis":"days","need":2,"strong":true,"effectWord":"rövidebb alvás","causeLabel":"Feszültebb nap után",
+    {"basis":"days","need":2,"paired":4,"strong":true,"effectWord":"rövidebb alvás","causeLabel":"Feszültebb nap után",
      "otherLabel":"Nyugodtabb nap után","since":"2026-11-04","trend":[0.5,null,0.8],"reasoning":"Ok.","alternative":"",
      "method":["Egy.","Kettő."],"missing":null,"later":{"a":1},
      "days":[{"date":"2026-12-01","cause":true,"effect":true},{"cause":true},{"date":"2026-12-02","cause":false,"effect":null},
@@ -28,7 +28,7 @@ struct AHetedObservationReadTests {
         let stub = StubTransport(); stub.on("getPatternObservation", .json(200, Self.answer))
         let o = try #require(await Self.store(stub, cache: nil).observation("p1"))
         #expect(stub.sent.first?.path == "/api/companion/pattern/p1/observation")
-        #expect(o.basis == .days && o.need == 2 && o.strong)
+        #expect(o.basis == .days && o.need == 2 && o.paired == 4 && o.strong)
         #expect(o.days.map(\.date) == ["2026-12-01", "2026-12-02", "2026-12-03"])   // the day without a date is left out
         #expect(o.counted == 2 && o.supporting == 1)
         #expect(o.compare.map(\.label) == ["Feszültebb nap után", "Nyugodtabb nap után"])
@@ -43,10 +43,10 @@ struct AHetedObservationReadTests {
         let stub = StubTransport()
         stub.on("getPatternObservation", .json(200, #"{"basis":"notes","need":0,"strong":false,"days":[],"examples":[],"trend":[],"method":[]}"#))
         let o = try #require(await Self.store(stub, cache: nil).observation("p1"))
-        #expect(o.basis == .notes && o.stage == .guess && !o.collecting && !o.hasDoors)
+        #expect(o.basis == .notes && o.stage == .guess && !o.collecting && !o.hasDoors(beyond: nil))
     }
 
-    @Test func theLastReadIsKeptAndOfflineClosesTheAnswers() async throws {
+    @Test func theLastReadIsKeptAndAFailedOneClosesNothing() async throws {
         let cache = Self.cache()
         let stub = StubTransport(); stub.on("getPatternObservation", .json(200, Self.answer))
         let s = Self.store(stub, cache: cache)
@@ -58,12 +58,23 @@ struct AHetedObservationReadTests {
         let away = StubTransport(); away.on("getPatternObservation", .fail(URLError(.notConnectedToInternet)))
         let later = Self.store(away, cache: cache)
         #expect(await later.observation("p1") == nil)
-        #expect(later.offline)
+        #expect(!later.offline)   // a slow or lost read here must not close the answers of the whole week
         #expect(await later.cachedObservation("p1") == fresh)
 
         away.on("getPatternObservation", .json(200, Self.answer))
+        later.offline = true
         #expect(await later.observation("p1") != nil)
         #expect(!later.offline)
+    }
+
+    @Test func aPatternThatIsGoneTakesItsCopyWithIt() async {
+        let cache = Self.cache()
+        let stub = StubTransport(); stub.on("getPatternObservation", .json(200, Self.answer))
+        let s = Self.store(stub, cache: cache)
+        _ = await s.observation("p1")
+        stub.on("getPatternObservation", .status(404))
+        #expect(await s.observation("p1") == nil)
+        #expect(await s.cachedObservation("p1") == nil)
     }
 
     @Test func aServerErrorIsNotOffline() async {

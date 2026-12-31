@@ -37,8 +37,9 @@ struct AHetedObservationTests {
 
     @Test func aPatternReadFromHisEntriesCountsNoDays() {
         let o = AHetedObservation(basis: .notes, strong: true, days: run(20, hits: 20))
-        #expect(o.stage == .guess && !o.collecting && !o.weighed && !o.hasDoors)
-        #expect(AHetedObservation(basis: .notes, reasoning: "Mert.").hasDoors)
+        #expect(o.stage == .guess && !o.collecting && !o.weighed && !o.hasDoors(beyond: nil))
+        #expect(AHetedObservation(basis: .notes, reasoning: "Mert.").hasDoors(beyond: "Más."))
+        #expect(!AHetedObservation(basis: .notes, reasoning: "Mert.").hasDoors(beyond: "Mert. "))   // the card already said it
     }
 
     @Test func daysBecomeMondayFirstWeeks() {
@@ -115,6 +116,19 @@ struct AHetedObservationTests {
         #expect(few.examples.allSatisfy { few.mark($0) == nil })
     }
 
+    @Test func daysThatAreAllTheSameAreThereButCompareNothing() {
+        let same = (1...9).map { AHetedObsDay(date: String(format: "2026-12-%02d", $0), cause: nil, effect: $0 > 4) }
+        let o = AHetedObservation(need: 8, paired: 9, days: same)
+        #expect(o.counted == 0 && o.paired == 9 && o.flat && o.stage == .guess && !o.weighed)
+        #expect(!AHetedObservation(need: 8, paired: 3, days: []).flat)
+        #expect(AHetedObservation(need: 2, days: run(3, hits: 3)).paired == 3)   // an older answer without the number
+    }
+
+    @Test func oneDayIsNoTrend() {
+        #expect(aHetedObsTrendWord([0.5, 0.625], days: 16) == "nem változik")
+        #expect(aHetedObsTrendWord([0.5, 0.75], days: 16) == "erősödik")
+    }
+
     @Test func wordsForDaysAndTrend() {
         #expect(aHetedObsDayLabel("2026-12-16", calendar: Self.calendar) == "dec. 16.")
         #expect(aHetedObsDayLabel("2026-12-16", weekday: true, calendar: Self.calendar) == "dec. 16., szerda")
@@ -129,8 +143,8 @@ struct AHetedObservationTests {
         func line(_ n: Int, _ since: String?, _ trend: [Double?] = []) -> String? {
             aHetedObsSinceLine(AHetedObservation(days: run(n, hits: n), since: since, trend: trend), calendar: Self.calendar)
         }
-        #expect(line(10, "2026-11-04", [0.4, 0.7]) == "Nov. 4. óta figyelem, és erősödik.")
-        #expect(line(10, "2026-11-04", [0.5, 0.5]) == "Nov. 4. óta figyelem, és nem változik.")
+        #expect(line(20, "2026-11-04", [0.4, 0.7]) == "Nov. 4. óta figyelem, és erősödik.")
+        #expect(line(20, "2026-11-04", [0.5, 0.5]) == "Nov. 4. óta figyelem, és nem változik.")
         #expect(line(10, "2026-11-04") == "Nov. 4. óta figyelem.")
         #expect(line(3, "2026-11-04", [0.4, 0.7]) == "Nov. 4. óta figyelem.")   // too few days to say which way
         #expect(line(10, nil, [0.4, 0.7]) == nil && line(10, "x") == nil)

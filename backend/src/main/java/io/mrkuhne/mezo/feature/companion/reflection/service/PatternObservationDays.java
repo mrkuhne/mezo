@@ -79,6 +79,11 @@ record PatternObservationDays(List<Day> days, Split causeSplit, Split effectSpli
         return new Split(median, high, !beyond, false);
     }
 
+    /** Days with both sides recorded, oldest first; comparable or not. */
+    List<Day> paired() {
+        return days.stream().filter(Day::paired).toList();
+    }
+
     /** Days whose two sides are both known AND comparable, oldest first. */
     List<Day> counted() {
         return days.stream().filter(d -> d.supports() != null).toList();
@@ -99,13 +104,13 @@ record PatternObservationDays(List<Day> days, Split causeSplit, Split effectSpli
     }
 
     /**
-     * The days worth telling, newest first. While there are fewer than {@code need}: the newest five.
+     * The days worth telling, newest first. While fewer than {@code need} can be compared: the newest five recorded.
      * After that up to three that speak for the pattern and two that speak against it.
      */
     List<Day> examples(int need) {
         List<Day> newest = counted().reversed();
         if (newest.size() < need) {
-            return newest.stream().limit(5).toList();
+            return paired().reversed().stream().limit(5).toList();
         }
         var picked = new ArrayList<Day>(newest.stream().filter(Day::supports).limit(3).toList());
         newest.stream().filter(d -> !d.supports()).limit(2).forEach(picked::add);

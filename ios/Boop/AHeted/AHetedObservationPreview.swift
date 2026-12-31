@@ -3,12 +3,13 @@ import Foundation
 import BoopCore
 
 /// Invented days behind the preview patterns of „A heted” (`-preview shell -previewAHeted page -pAHetedSheet p1…p6`):
-/// p1 megbízható, p2 still collecting, p3 alakul, p4 read from his entries, p5 out of reach, p6 loading. Never his own
-/// data.
+/// p1 megbízható, p2 still collecting, p3 alakul, p4 read from his entries, p5 out of reach, p6 loading; `-pAHetedFlat YES` shows
+/// enough days that are all alike. Never his own data.
 @MainActor enum AHetedObservationPreview {
     /// `nil` outside a preview launch.
     static func phase(_ ask: AHetedAsk, monday: String) -> PAHetedObservationPage.Phase? {
         guard UserDefaults.standard.string(forKey: "previewAHeted") != nil else { return nil }
+        if UserDefaults.standard.bool(forKey: "pAHetedFlat") { return .ready(alike(monday)) }
         switch ask.id {
         case "p1": return .ready(sleepAfterTraining(monday))
         case "p2": return .ready(lateDinner(monday))
@@ -79,6 +80,19 @@ import BoopCore
             method: ["Késői vacsora: az utolsó étkezés este kilenc után volt.",
                      "Reggeli energia: amit a reggeli bejelentkezésben jelölsz."],
             missing: "Az utolsó két hétből kilenc napról hiányzik a vacsora vagy a másnap reggeli bejelentkezés, ezért ezeket nem számolom.")
+    }
+
+    private static func alike(_ monday: String) -> AHetedObservation {
+        let rows = [".......", "......."]
+        return AHetedObservation(
+            paired: 9, effectWord: "rövidebb alvás", causeLabel: "Feszültebb nap után", otherLabel: "Nyugodtabb nap után",
+            examples: (0..<5).map { i in
+                AHetedObsExample(date: key(monday, row: 1, of: rows, day: 5 - i), lines: [
+                    .init(symbol: "brain", text: "Stressz: 4/10"), .init(symbol: "bed.double.fill", text: "Alvás másnap: \(6 + i % 3) óra")])
+            },
+            since: key(monday, row: 0, of: rows, day: 0),
+            method: ["A másodikat mindig a következő napon nézem."],
+            missing: "Stressz: a számolható napokon eddig mindig ugyanaz volt, ezért még nincs mit összevetnem.")
     }
 
     private static func stressAndSnacks(_ monday: String) -> AHetedObservation {

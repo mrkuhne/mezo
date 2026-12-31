@@ -58,31 +58,34 @@ public class PatternObservationService {
                 .reasoning(row.getMechanism() == null || row.getMechanism().isBlank() ? null : row.getMechanism().strip());
         TestPlanEnvelope plan = row.getTestPlan();
         if (plan == null) {
-            return response.basis("notes").need(0).strong(false).days(List.of()).trend(List.of()).method(List.of())
+            return response.basis("notes").need(0).paired(0).strong(false).days(List.of()).trend(List.of()).method(List.of())
                     .examples(notes.of(userId, references)).build();
         }
 
         LocalDate to = LocalDate.now().minusDays(1);
         LocalDate from = to.minusDays(plan.windowDays() - 1L);
+        // Today is not over: the engine reads it at dawn, when it is empty, he opens the page at noon.
+        // So nothing of it counts, and a cause whose later day has not passed yet is neither a day nor a gap.
+        LocalDate lastCause = to.minusDays(plan.lagDays());
         Map<LocalDate, Double> a = derivedSeriesService.series(userId, plan.seriesA(), from, to);
-        Map<LocalDate, Double> b = derivedSeriesService.series(userId, plan.seriesB(), from, to.plusDays(plan.lagDays()));
+        Map<LocalDate, Double> b = derivedSeriesService.series(userId, plan.seriesB(), from, to);
         boolean claimHigh = !TestPlanEnvelope.DIRECTION_NEGATIVE.equals(plan.expectedDirection());
         PatternObservationDays days = PatternObservationDays.of(a, b, plan.lagDays(), binary(plan.seriesA()),
-                binary(plan.seriesB()), claimHigh, from, to);
+                binary(plan.seriesB()), claimHigh, from, lastCause);
         PatternObservationWords cause = PatternObservationWords.of(plan.seriesA());
         PatternObservationWords effect = PatternObservationWords.of(plan.seriesB());
 
         List<PatternObservationExample> examples = days.examples(plan.minN()).stream()
                 .map(d -> example(d, cause, effect, plan.lagDays())).toList();
-        boolean nothingPaired = days.days().stream().noneMatch(Day::paired);
-        return response.basis("days").need(plan.minN()).strong(strong(plan, a, b))
+        return response.basis("days").need(plan.minN()).paired(days.paired().size())
+                .strong(strong(plan, a, b))
                 .effectWord(claimHigh ? effect.high() : effect.low())
                 .causeLabel(PatternObservationWords.dayLabel(cause.high(), plan.lagDays()))
                 .otherLabel(PatternObservationWords.dayLabel(cause.low(), plan.lagDays()))
                 .days(days.days().stream().map(d -> PatternObservationDay.builder()
                         .date(d.date()).cause(d.cause()).effect(d.effect()).build()).toList())
                 // before the first whole day, the entries the pattern came from are all there is to show
-                .examples(nothingPaired ? notes.of(userId, references) : examples)
+                .examples(days.paired().isEmpty() ? notes.of(userId, references) : examples)
                 .trend(days.trend(plan.minN()))
                 .method(method(plan, days, cause, effect))
                 .missing(missing(plan, days, cause, effect))
@@ -132,7 +135,7 @@ public class PatternObservationService {
             return; // a yes/no day needs no threshold, an unchanging series has none
         }
         String usual = words.value().apply(split.at());
-        String side = words.clock() ? (split.high() ? "később" : "korábban") : (split.high() ? "nagyobb" : "kisebb");
+        String side = words.clock() ? (split.high() ? "későbbi" : "korábbi") : (split.high() ? "nagyobb" : "kisebb");
         String word = split.high() ? words.high() : words.low();
         out.add(PatternObservationWords.capital(word) + ": a szokásos értéked " + usual + ", "
                 + (split.inclusive() ? "ide tartozik ez és ami ennél " + side + "." : "ide az tartozik, ami ennél " + side + "."));
@@ -141,29 +144,29 @@ public class PatternObservationService {
     private static String missing(TestPlanEnvelope plan, PatternObservationDays days,
                                   PatternObservationWords cause, PatternObservationWords effect) {
         var out = new ArrayList<String>();
-        long paired = days.days().stream().filter(Day::paired).count();
-        long gone = plan.windowDays() - paired;
-        if (gone > 0) {
-            long noCause = plan.windowDays() - days.days().stream().filter(d -> d.causeValue() != null).count();
-            long noEffect = plan.windowDays() - days.days().stream().filter(d -> d.effectValue() != null).count();
+        int paired = days.paired().size();
+        long due = plan.windowDays() - plan.lagDays();
+        if (due > paired) {
             var why = new ArrayList<String>();
-            if (noCause > 0) {
-                why.add(cause.label() + " " + noCause + " napon");
-            }
-            if (noEffect > 0) {
-                why.add(effect.label() + " " + noEffect + " napon");
-            }
-            out.add("Az utolsó " + plan.windowDays() + " napból " + gone + " napot nem tudok számolni. Hiányzó adat: "
+            absent(plan.seriesA(), due - days.days().stream().filter(d -> d.causeValue() != null).count(), why);
+            absent(plan.seriesB(), due - days.days().stream().filter(d -> d.effectValue() != null).count(), why);
+            out.add((due - paired) + " napot nem tudok számolni az utolsó " + plan.windowDays() + " napból: "
                     + String.join(", ", why) + ".");
         }
-        if (paired > 0) {
+        if (paired > 1) {
             for (var side : List.of(Map.entry(cause, days.causeSplit()), Map.entry(effect, days.effectSplit()))) {
                 if (side.getValue().constant()) {
                     out.add(PatternObservationWords.capital(side.getKey().label())
-                            + ": eddig minden nap ugyanaz volt, ezért még nincs mit összevetnem.");
+                            + ": a számolható napokon eddig mindig ugyanaz volt, ezért még nincs mit összevetnem.");
                 }
             }
         }
         return out.isEmpty() ? null : String.join(" ", out);
+    }
+
+    private static void absent(String key, long days, List<String> out) {
+        if (days > 0) {
+            out.add(days + " napon " + PatternObservationWords.absence(key));
+        }
     }
 }

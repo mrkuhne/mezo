@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.companion.reflection.service.PatternObservationDays.Day;
 import io.mrkuhne.mezo.feature.companion.service.MetricKey;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -75,7 +77,9 @@ class PatternObservationDaysTest {
 
         assertThat(days.causeSplit().constant()).isTrue();
         assertThat(days.counted()).isEmpty();
-        assertThat(days.examples(2)).isEmpty();
+        assertThat(days.paired()).hasSize(4);
+        assertThat(days.examples(2)).as("the recorded days still show, unmarked").hasSize(4)
+                .allMatch(d -> d.supports() == null);
     }
 
     @Test
@@ -111,8 +115,30 @@ class PatternObservationDaysTest {
             PatternObservationWords words = PatternObservationWords.of(key.wireKey());
             assertThat(words.high()).as(key.wireKey()).isNotBlank().isNotEqualTo(words.low());
             assertThat(words.label()).as(key.wireKey()).isNotEqualTo("érték");
-            assertThat(words.line(1, 1)).as(key.wireKey()).contains("másnap").doesNotContain("null");
+            assertThat(words.line(1, 1)).as(key.wireKey()).containsIgnoringCase("másnap").doesNotContain("null");
+            assertThat(PatternObservationWords.absence(key.wireKey())).as(key.wireKey()).isNotBlank().doesNotContain("null");
         });
+    }
+
+    /** „Több lépés után" has to stay a sentence for every side: no phrase that ends in a case or in „után" itself. */
+    @Test
+    void words_shouldReadWellBeforeUtan() {
+        var keys = new ArrayList<>(Arrays.stream(MetricKey.values()).map(MetricKey::wireKey).toList());
+        keys.addAll(List.of("people:Anna", "topic:munka"));
+        for (String key : keys) {
+            PatternObservationWords words = PatternObservationWords.of(key);
+            for (String side : List.of(words.high(), words.low())) {
+                assertThat(side).as(key).doesNotEndWith("után").doesNotEndWith("nélkül").doesNotEndWith("óta")
+                        .doesNotEndWith("képest").doesNotEndWith("szövegeidben").doesNotContain("megszokottnál");
+            }
+        }
+    }
+
+    @Test
+    void words_shouldSayWhatAMissingDayMeans() {
+        assertThat(PatternObservationWords.absence("gym-volume-kg")).isEqualTo("nem volt kondiedzés");
+        assertThat(PatternObservationWords.absence("people:Anna")).isEqualTo("nincs tőled elég szöveg");
+        assertThat(PatternObservationWords.absence("checkin-stress")).isEqualTo("nincs adat erről: stressz");
     }
 
     @Test
@@ -122,7 +148,9 @@ class PatternObservationDaysTest {
         assertThat(PatternObservationWords.of("bedtime-hour").line(25.5, 0)).isEqualTo("Lefekvés: 1:30");
         assertThat(PatternObservationWords.of("checkin-mood").line(6.5, 0)).isEqualTo("Hangulat: 6,5/10");
         assertThat(PatternObservationWords.of("weight-delta-kg").line(-0.35, 0)).isEqualTo("Reggeli súlyváltozás: -0,35\u00a0kg");
-        assertThat(PatternObservationWords.of("people:Anna").line(0, 0)).isEqualTo("Nap „Anna” említése nélkül");
+        assertThat(PatternObservationWords.of("people:Anna").line(0, 0)).isEqualTo("„Anna” említése nélküli nap");
+        assertThat(PatternObservationWords.of("people:Anna").line(1, 1)).isEqualTo("Másnap: „Anna” említése");
+        assertThat(PatternObservationWords.of("weekend").line(1, 2)).isEqualTo("2 nappal később: hétvége");
         assertThat(PatternObservationWords.dayLabel("„Anna” említése", 1)).isEqualTo("„Anna” említése után");
     }
 }

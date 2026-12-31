@@ -69,6 +69,9 @@ public struct AHetedObservation: Equatable, Sendable {
     public let basis: Basis
     /// Days with both sides known that the rule asks for before Atlas says more than „sejtés".
     public let need: Int
+    /// Days with both sides recorded, comparable or not: while a side never changes the days are there, but carry no
+    /// marks.
+    public let paired: Int
     /// The server's own test held: enough days, a clear link, the claimed direction. The share of days alone never
     /// makes a pattern reliable: 6 days of 8 is still easily chance.
     public let strong: Bool
@@ -82,14 +85,14 @@ public struct AHetedObservation: Equatable, Sendable {
     public let examples: [AHetedObsExample]
     /// `yyyy-MM-dd`: the first day Atlas noticed it.
     public let since: String?
-    /// How strong the link was week by week, oldest first.
+    /// The share of days that spoke for it, the earlier half and then the later half.
     public let trend: [Double?]
     public let reasoning: String?
     public let alternative: String?
     public let method: [String]
     public let missing: String?
 
-    public init(basis: Basis = .days, need: Int = 8, strong: Bool = false, effectWord: String = "", causeLabel: String = "",
+    public init(basis: Basis = .days, need: Int = 8, paired: Int = 0, strong: Bool = false, effectWord: String = "", causeLabel: String = "",
                 otherLabel: String = "", days: [AHetedObsDay] = [], examples: [AHetedObsExample] = [], since: String? = nil,
                 trend: [Double?] = [], reasoning: String? = nil, alternative: String? = nil, method: [String] = [],
                 missing: String? = nil) {
@@ -97,6 +100,7 @@ public struct AHetedObservation: Equatable, Sendable {
         self.basis = basis; self.need = max(1, need); self.strong = strong; self.effectWord = effectWord
         self.causeLabel = causeLabel; self.otherLabel = otherLabel
         self.days = days.filter { aHetedObsDate($0.date, calendar: .current) != nil && seen.insert($0.date).inserted }
+        self.paired = max(paired, self.days.filter { $0.supports != nil }.count)
         self.examples = examples.filter { shown.insert($0.date).inserted }
         self.since = since; self.trend = trend
         self.reasoning = reasoning; self.alternative = alternative; self.method = method; self.missing = missing
@@ -108,6 +112,8 @@ public struct AHetedObservation: Equatable, Sendable {
     public var supporting: Int { days.filter { $0.supports == true }.count }
     /// Too few days yet to weigh them for or against.
     public var collecting: Bool { basis == .days && counted < need }
+    /// The days are there, but one side has been the same on all of them: there is nothing to compare yet.
+    public var flat: Bool { collecting && paired >= need }
     /// Enough days: the grid, the comparison and the example marks may speak.
     public var weighed: Bool { basis == .days && counted >= need }
 
@@ -134,7 +140,14 @@ public struct AHetedObservation: Equatable, Sendable {
         return strong ? .reliable : .forming
     }
 
-    public var hasDoors: Bool { reasoning != nil || alternative != nil || !method.isEmpty || missing != nil }
+    /// The pattern's own argument, unless the card he came from already said it word for word.
+    public func argument(beyond card: String?) -> String? {
+        reasoning == card?.trimmingCharacters(in: .whitespacesAndNewlines) ? nil : reasoning
+    }
+
+    public func hasDoors(beyond card: String?) -> Bool {
+        argument(beyond: card) != nil || alternative != nil || !method.isEmpty || missing != nil
+    }
 }
 
 // MARK: The days as weeks
@@ -187,12 +200,14 @@ public func aHetedObsDayLabel(_ iso: String, weekday: Bool = false, calendar: Ca
     return weekday ? "\(short), \(aHetedObsWeekdays[aHetedObsWeekday(d, calendar: calendar)])" : short
 }
 
-/// Which way the link moved between its first and last known week; `nil` with fewer than two.
-public func aHetedObsTrendWord(_ trend: [Double?]) -> String? {
+/// Which way the link moved between its first and last known part; `nil` with fewer than two. With few `days` one day
+/// moves the share a lot, so a move counts only from about two days on.
+public func aHetedObsTrendWord(_ trend: [Double?], days: Int = .max) -> String? {
     let known = trend.compactMap { $0 }
     guard known.count > 1, let first = known.first, let last = known.last else { return nil }
-    if last - first > 0.08 { return "erősödik" }
-    if first - last > 0.08 { return "gyengül" }
+    let least = max(0.08, 1.9 / Double(max(1, days / 2)))
+    if last - first > least { return "erősödik" }
+    if first - last > least { return "gyengül" }
     return "nem változik"
 }
 
@@ -201,6 +216,6 @@ public func aHetedObsSinceLine(_ obs: AHetedObservation, calendar: Calendar = .c
     guard let since = obs.since, aHetedObsDate(since, calendar: calendar) != nil else { return nil }
     let day = aHetedObsDayLabel(since, calendar: calendar)
     let start = day.prefix(1).uppercased() + day.dropFirst() + " óta figyelem"
-    guard obs.weighed, let word = aHetedObsTrendWord(obs.trend) else { return start + "." }
+    guard obs.weighed, let word = aHetedObsTrendWord(obs.trend, days: obs.counted) else { return start + "." }
     return start + ", és \(word)."
 }

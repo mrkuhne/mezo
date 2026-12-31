@@ -95,7 +95,7 @@ class PatternObservationApiIT extends ApiIntegrationTest {
         assertThat(texts(r, 0)).containsExactly("Stressz: 9/10", "Alvás másnap: 6\u00a0óra");
         assertThat(r.getSince()).isEqualTo(LocalDate.now());
         assertThat(r.getReasoning()).isEqualTo("Reflexió S2 teszt-terv.");
-        assertThat(r.getMissing()).contains("50 napot nem tudok számolni");
+        assertThat(r.getMissing()).contains("49 napot nem tudok számolni az utolsó 60 napból: 49 napon nincs adat erről: stressz");
         assertThat(events.findByCreatedByAndPatternIdAndDeletedFalseOrderByOccurredAtAsc(owner, row.getId())).isEmpty();
     }
 
@@ -139,7 +139,52 @@ class PatternObservationApiIT extends ApiIntegrationTest {
 
         assertThat(r.getDays()).hasSize(9).allMatch(d -> d.getCause() == null);
         assertThat(r.getStrong()).isFalse();
-        assertThat(r.getMissing()).contains("Stressz: eddig minden nap ugyanaz volt");
+        assertThat(r.getPaired()).isEqualTo(9);
+        assertThat(r.getExamples()).as("the recorded days, unmarked").hasSize(5);
+        assertThat(r.getMissing()).contains("Stressz: a számolható napokon eddig mindig ugyanaz volt");
+    }
+
+    @Test
+    void getPatternObservation_shouldLeaveTodayOut_whenTheEffectIsReadOnTheNextDay() {
+        UUID owner = owner();
+        stressThenSleep(owner, 10);
+        // yesterday's cause meets today's still unfinished day: neither a counted day nor a missing one
+        checkIns.createCheckIn(owner, daysAgo(1), "08:00", 3, 9, null);
+        sleepLogs.createSleepLog(owner, daysAgo(0), new BigDecimal("1.0"), 6);
+        PatternObservationResponse r = read(patterns.reflection(owner, STRESS_SLEEP, PatternEntity.STATUS_PROPOSED).getId());
+
+        assertThat(r.getDays()).hasSize(10);
+        assertThat(r.getDays().getLast().getDate()).isEqualTo(daysAgo(2));
+        assertThat(r.getExamples().getFirst().getDate()).isEqualTo(daysAgo(2));
+        assertThat(r.getMissing()).contains("49 napot nem tudok számolni");
+    }
+
+    @Test
+    void getPatternObservation_shouldShowTheOneDay_whenOnlyOneHasBothSides() {
+        UUID owner = owner();
+        stressThenSleep(owner, 1);
+        checkIns.createCheckIn(owner, daysAgo(20), "08:00", 3, 5, null);
+        PatternObservationResponse r = read(patterns.reflection(owner, STRESS_SLEEP, PatternEntity.STATUS_PROPOSED).getId());
+
+        assertThat(r.getPaired()).isEqualTo(1);
+        assertThat(r.getExamples()).hasSize(1);
+        assertThat(texts(r, 0)).first().isEqualTo("Stressz: 9/10");
+        assertThat(r.getMissing()).doesNotContain("ugyanaz volt");
+    }
+
+    @Test
+    void getPatternObservation_shouldFallBackToTheEntries_whenNoDayHasBothSides() {
+        UUID owner = owner();
+        UUID weight = weights.createWeightLog(owner, daysAgo(5), new BigDecimal("82.40")).getId();
+        PatternEntity row = patterns.reflection(owner, STRESS_SLEEP, PatternEntity.STATUS_PROPOSED);
+        row.setEvidence(new PatternEvidenceEnvelope(List.of("weight_log:" + weight)));
+        patterns.save(row);
+
+        PatternObservationResponse r = read(row.getId());
+
+        assertThat(r.getBasis()).isEqualTo("days");
+        assertThat(r.getPaired()).isZero();
+        assertThat(r.getExamples()).extracting(e -> e.getDate()).containsExactly(daysAgo(5));
     }
 
     @Test
@@ -169,7 +214,9 @@ class PatternObservationApiIT extends ApiIntegrationTest {
     void getPatternObservation_shouldStillAnswer_whenTheOwnerRejectedThePattern() {
         PatternEntity row = patterns.reflection(owner(), STRESS_SLEEP, PatternEntity.STATUS_REJECTED);
 
-        assertThat(read(row.getId()).getBasis()).isEqualTo("days");
+        PatternObservationResponse r = read(row.getId());
+        assertThat(r.getBasis()).isEqualTo("days");
+        assertThat(r.getNeed()).isEqualTo(8);
     }
 
     @Test

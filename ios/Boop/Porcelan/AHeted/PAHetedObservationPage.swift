@@ -20,13 +20,16 @@ struct PAHetedObservationPage: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
+    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var phase: Phase = .loading
     @State private var door: Door?
     @State private var attempt = 0
 
     /// Read live from the store: the week can close and the connection can drop while the page is open.
-    private var canAnswer: Bool { isReviewed && !store.offline && !store.isDone }
+    private var canAnswer: Bool { isReviewed && !offline && !store.isDone }
+    /// The phone has no network, or the last answer or weekly read could not get through.
+    private var offline: Bool { store.offline || !(ritmus?.online ?? true) }
     private var pinned: Bool { typeSize <= .xLarge }
 
     enum Phase: Equatable { case loading, ready(AHetedObservation), failed }
@@ -50,7 +53,8 @@ struct PAHetedObservationPage: View {
         .task(id: attempt) { await load() }
         // back in the app, or the connection is back: read again behind what is on screen
         .onChange(of: scenePhase) { _, p in if p == .active { attempt += 1 } }
-        .onChange(of: store.offline) { _, off in if !off { attempt += 1 } }
+        .onChange(of: offline) { _, off in if !off, phase == .failed { attempt += 1 } }
+        .onChange(of: ritmus?.online) { _, on in if on == true { attempt += 1 } }
     }
 
     private var page: some View {
@@ -80,8 +84,7 @@ struct PAHetedObservationPage: View {
         #endif
         if phase == .loading, let known = await store.cachedObservation(ask.id) { phase = .ready(known) }
         let fresh = await store.observation(ask.id)
-        guard !Task.isCancelled else { return }
-        if let fresh { phase = .ready(fresh) } else if phase == .loading { phase = .failed }
+        if let fresh { phase = .ready(fresh) } else if phase == .loading, !Task.isCancelled { phase = .failed }
     }
 
     @ViewBuilder private func evidence(_ obs: AHetedObservation) -> some View {
@@ -91,7 +94,7 @@ struct PAHetedObservationPage: View {
         let compare = obs.compare
         if !compare.isEmpty && !obs.effectWord.isEmpty { compareCard(obs, compare) }
         if !obs.examples.isEmpty { examples(obs) }
-        if obs.hasDoors { doors(obs) }
+        if obs.hasDoors(beyond: ask.detail) { doors(obs) }
     }
 
     // MARK: Before the days are here
@@ -113,14 +116,18 @@ struct PAHetedObservationPage: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Most nem érem el a mögötte lévő napokat.").font(PCFont.body).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Button { phase = .loading; attempt += 1 } label: {
-                    Text("Újra").font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
-                        .padding(.horizontal, 20).padding(.vertical, 8).frame(minHeight: 44).background { PCRaised(radius: 22) }.contentShape(Capsule())
-                }
-                .buttonStyle(PCPress())
+                again
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var again: some View {
+        Button { if phase == .failed { phase = .loading }; attempt += 1 } label: {
+            Text("Újra").font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
+                .padding(.horizontal, 20).padding(.vertical, 8).frame(minHeight: 44).background { PCRaised(radius: 22) }.contentShape(Capsule())
+        }
+        .buttonStyle(PCPress())
     }
 
     // MARK: Lead: how sure Atlas is
@@ -128,6 +135,7 @@ struct PAHetedObservationPage: View {
     private func stageLine(_ obs: AHetedObservation) -> String {
         if obs.basis == .notes { return "A bejegyzéseidből olvastam ki, napról napra még nem mértem." }
         switch obs.stage {
+        case .guess where obs.flat: return "Megvan elég nap, de még túl egyformák ahhoz, hogy összevessem őket."
         case .guess: return "\(waitNumberWord(obs.need)) napnyi adat után mondom meg, mennyire biztos ez."
         case .forming: return "Ennyi nap utal erre. Ez még véletlen is lehet, ezért nem építek rá."
         case .reliable: return "Ennyi nap utal erre. Ez már elég ahhoz, hogy építsek rá."
@@ -137,7 +145,7 @@ struct PAHetedObservationPage: View {
     private func lead(_ obs: AHetedObservation) -> some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
                                                   : AnyLayout(HStackLayout(alignment: .center, spacing: 18))
-        let have = obs.weighed ? obs.supporting : obs.counted, of = obs.weighed ? obs.counted : obs.need
+        let have = obs.weighed ? obs.supporting : obs.paired, of = obs.weighed ? obs.counted : max(obs.need, obs.paired)
         let since = aHetedObsSinceLine(obs)
         return PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue, lead: true) {
             layout {
@@ -167,7 +175,8 @@ struct PAHetedObservationPage: View {
 
     private func leadSpoken(_ obs: AHetedObservation) -> String {
         if obs.basis == .notes { return stageLine(obs) }
-        if obs.collecting { return "\(obs.counted) nap van meg, \(obs.need) kell. " + stageLine(obs) }
+        if obs.flat { return "\(obs.paired) nap van meg. " + stageLine(obs) }
+        if obs.collecting { return "\(obs.paired) nap van meg, \(obs.need) kell. " + stageLine(obs) }
         return "\(obs.counted) napból \(obs.supporting) utal erre. "
             + (obs.stage == .reliable ? "Ez már elég ahhoz, hogy építsek rá." : "Ez még véletlen is lehet, ezért nem építek rá.")
     }
@@ -269,7 +278,7 @@ struct PAHetedObservationPage: View {
 
     private func examplesTitle(_ obs: AHetedObservation) -> String {
         // before the first whole day the entries it came from stand in for the days
-        if obs.basis == .notes || obs.counted == 0 { return "Ezekből gondolom" }
+        if obs.basis == .notes || obs.paired == 0 { return "Ezekből gondolom" }
         return obs.collecting ? "Az eddigi napok" : "Példanapok"
     }
 
@@ -301,7 +310,7 @@ struct PAHetedObservationPage: View {
 
     private func doors(_ obs: AHetedObservation) -> some View {
         PCTray {
-            if obs.reasoning != nil || obs.alternative != nil {
+            if obs.argument(beyond: ask.detail) != nil || obs.alternative != nil {
                 doorRow(.thinking, symbol: "sparkles", title: "Az érveim")
             }
             if !obs.method.isEmpty { doorRow(.method, symbol: "list.clipboard.fill", title: "Hogyan számolok") }
@@ -319,7 +328,7 @@ struct PAHetedObservationPage: View {
             switch d {
             case .thinking:
                 PCSheetPage("Az érveim", onClose: { door = nil }) {
-                    if let r = obs.reasoning { doorText(nil, r) }
+                    if let r = obs.argument(beyond: ask.detail) { doorText(nil, r) }
                     if let a = obs.alternative { doorText("Mi lehet más magyarázat", a) }
                 }
             case .method:
@@ -365,14 +374,18 @@ struct PAHetedObservationPage: View {
     /// Why there is nothing to answer, or `nil` while the answers are open.
     private var shut: String? {
         if canAnswer || store.verdicts[ask.id] != nil { return nil }
-        if store.offline { return "Nincs kapcsolat. Ha újra lesz, itt válaszolhatsz." }
+        if offline { return "Nincs kapcsolat. Ha újra lesz, itt válaszolhatsz." }
         return "Ezt a hetet már lezártad, itt nem tudsz válaszolni."
     }
     private var closed: Bool { shut != nil }
 
     @ViewBuilder private var decision: some View {
         if let shut {
-            Text(shut).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 12) {
+                Text(shut).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                // the failed state has its own
+                if offline && phase != .failed { again }
+            }
         } else {
             VStack(alignment: .leading, spacing: 14) {
                 if store.verdicts[ask.id] == nil { PCAtlasNote(title: "Ha igaznak jelölöd", text: Self.ifTrue) }

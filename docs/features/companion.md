@@ -7095,21 +7095,26 @@ value, never the renamed one.
 
 `PatternObservationService.observation` is read-only: no event, no tally, no model call, nothing stored. It reads the
 row's own `test_plan` over the same window (`windowDays`, ending yesterday) and the same `DerivedSeriesService` series
-as the nightly `HypothesisEvaluationService`, so a day on the page is a day the engine counted.
+as the nightly `HypothesisEvaluationService`, so a day on the page is a day the engine counted. Nothing of today counts:
+with a lag, a cause whose later day has not passed yet is neither a day nor a gap (the nightly run reads today at dawn,
+when it is empty; the page is opened at noon).
 
 - **A day** (`PatternObservationDays`, pure): each side is split at its own median over the days where both sides are
   known (a yes/no series at yes/no). `cause` = the plan's first series was on its high side; `effect` = the **claimed**
   side of the second series showed, `lagDays` later (a negative plan claims the low side). Both or neither → the day
   speaks for the pattern; one alone → a counterexample. „More than usual" is strict; only when nothing lies beyond the
-  median does the usual value join the named side. A series that never changed yields no marks and says so in `missing`.
+  median does the usual value join the named side. A series that never changed yields no marks and says so in `missing`;
+  `paired` still counts those days, so the page can tell „too few days" from „days too alike to compare".
 - **`strong`** = the nightly verdict on today's data: `PatternGate` LIVE, `HypothesisLifecycle.strong` (the shared r / p
   bar) and the claimed direction. The share of supporting days alone never makes a pattern strong.
-- **`examples`**: with fewer than `minN` counted days the newest five; after that three supporting and two
+- **`examples`**: with fewer than `minN` counted days the newest five recorded; after that three supporting and two
   counterexamples, newest first. Before the first whole day, and for a row without a test plan (`basis: notes`), they
   are the dated entries the pattern was read from (`PatternObservationNotes` over `ObservationContextService.fetch`,
   owner-scoped and deletion-checked, one card a day, at most five days of four lines).
 - **Words** (`PatternObservationWords`): one Hungarian table per `MetricKey` (name, the two sides, unit, an open `icon`
-  kind); people, topics and text signals have their own. A new `MetricKey` needs a row there
+  kind); people, topics and text signals have their own. Every side must read well before „után" and stay true for a
+  split at his own median (no „megszokottnál nagyobb" for a ratio, no „növő súly" for a delta). `absence` says why a day
+  has no value: a rest day „nem volt kondiedzés", not missing data. A new `MetricKey` needs a row there
   (`PatternObservationDaysTest.words_shouldNameBothSidesOfEveryFollowedSeries` fails without it).
 - **`reasoning`** is the row's owner-facing `mechanism`. The stored critique is the judge's working note, full of field
   names, and is never served; `alternative` stays empty until something owner-facing is stored.

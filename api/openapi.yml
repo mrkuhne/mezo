@@ -35867,6 +35867,7 @@ components:
       required:
         - basis
         - need
+        - paired
         - strong
         - days
         - examples
@@ -35884,6 +35885,11 @@ components:
           description: >-
             Days with both sides known that the test asks for (the plan's minN);
             0 on notes.
+        paired:
+          type: integer
+          description: >-
+            Days with both sides recorded, comparable or not; days where a
+            series never changes count here and carry no marks.
         strong:
           type: boolean
           description: >-

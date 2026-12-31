@@ -22,15 +22,17 @@ record PatternObservationWords(String label, String high, String low, String ico
 
     private static final Locale HU = Locale.forLanguageTag("hu-HU");
     private static final String NBSP = "\u00a0";
+    /** A day's text is read only where he left enough of it to be sure. */
+    private static final String NO_TEXT = "nincs tőled elég szöveg";
 
     static PatternObservationWords of(String key) {
         if (key.startsWith(DerivedSeriesService.PEOPLE_PREFIX)) {
             String name = "„" + key.substring(DerivedSeriesService.PEOPLE_PREFIX.length()).strip() + "”";
-            return yesNo(name + " említése", name + " említése", "nap " + name + " említése nélkül", "text");
+            return yesNo(name + " említése", name + " említése", name + " említése nélküli nap", "text");
         }
         if (key.startsWith(DerivedSeriesService.TOPIC_PREFIX)) {
             String topic = "„" + key.substring(DerivedSeriesService.TOPIC_PREFIX.length()).strip() + "”";
-            return yesNo(topic + " téma", topic + " téma", "nap " + topic + " téma nélkül", "text");
+            return yesNo(topic + " téma", topic + " téma", topic + " téma nélküli nap", "text");
         }
         Optional<MetricKey> metric = DerivedSeriesService.metricKey(key);
         return metric.map(PatternObservationWords::of)
@@ -55,8 +57,8 @@ record PatternObservationWords(String label, String high, String low, String ico
                     "enyhébb ízületi fájdalom", "training", "");
             case RUN_HR_RECOVERY_S -> number("pulzus megnyugvása futás után", "lassabban megnyugvó pulzus",
                     "gyorsabban megnyugvó pulzus", "training", " mp");
-            case ACWR -> number("mostani terhelés a megszokotthoz képest", "megszokottnál nagyobb terhelés",
-                    "megszokottnál kisebb terhelés", "training", "×");
+            case ACWR -> number("mostani terhelés a megszokotthoz képest", "magasabb terhelési arány",
+                    "alacsonyabb terhelési arány", "training", "×");
             case TRAINING_MONOTONY -> number("edzések egyformasága", "egyformább edzésnapok", "változatosabb edzésnapok", "training", "");
             case SHOULDER_STRAIN -> number("váll terhelése", "nagyobb vállterhelés", "kisebb vállterhelés", "training", "");
             case COMBINED_LOAD_MIN -> number("összes edzés", "több edzés", "kevesebb edzés", "training", " perc");
@@ -75,16 +77,16 @@ record PatternObservationWords(String label, String high, String low, String ico
                     "food", false, v -> plain(v * 100, 0) + "/100");
             case NOVA4_KCAL_PCT -> number("ultrafeldolgozott ételek aránya", "több ultrafeldolgozott étel",
                     "kevesebb ultrafeldolgozott étel", "food", "%");
-            case MEDICATION_CYCLE_DAY -> number("nap a gyógyszer óta", "később a gyógyszer után", "hamar a gyógyszer után", "other", "");
+            case MEDICATION_CYCLE_DAY -> number("nap a gyógyszer óta", "gyógyszertől távolabbi nap", "gyógyszerhez közelebbi nap", "other", "");
             case MEDICATION_DOSE_MG -> number("gyógyszeradag", "nagyobb gyógyszeradag", "kisebb gyógyszeradag", "other", " mg");
             case DAILY_WATER_ML -> number("vízbevitel", "több víz", "kevesebb víz", "water", " ml");
-            case WEIGHT_DELTA_KG -> new PatternObservationWords("reggeli súlyváltozás", "reggelre nagyobb súly",
-                    "reggelre kisebb súly", "weight", false, v -> (v > 0 ? "+" : "") + plain(v, 2) + NBSP + "kg");
-            case WEIGHT_TREND_PCT_WK -> number("heti súlyváltozás", "gyorsabban növő súly", "gyorsabban csökkenő súly", "weight", "%");
+            case WEIGHT_DELTA_KG -> new PatternObservationWords("reggeli súlyváltozás", "magasabb reggeli súlyváltozás",
+                    "alacsonyabb reggeli súlyváltozás", "weight", false, v -> (v > 0 ? "+" : "") + plain(v, 2) + NBSP + "kg");
+            case WEIGHT_TREND_PCT_WK -> number("heti súlyváltozás", "magasabb heti súlyváltozás", "alacsonyabb heti súlyváltozás", "weight", "%");
             case CHECKIN_STRESS -> outOf10("stressz", "feszültebb nap", "nyugodtabb nap", "mind");
             case CHECKIN_ENERGY -> outOf10("energia", "több energia", "kevesebb energia", "mind");
             case CHECKIN_BODY -> outOf10("testérzet", "jobb testérzet", "rosszabb testérzet", "body");
-            case CHECKIN_MENTAL -> outOf10("fejben", "tisztább fej", "fáradtabb fej", "mind");
+            case CHECKIN_MENTAL -> outOf10("fejtisztaság", "tisztább fej", "fáradtabb fej", "mind");
             case CHECKIN_MOOD -> outOf10("hangulat", "jobb hangulat", "rosszabb hangulat", "mind");
             case CHECKIN_RESTED -> outOf10("kipihentség", "kipihentebb reggel", "fáradtabb reggel", "sleep");
             case CHECKIN_SORENESS -> outOf10("izomláz", "erősebb izomláz", "enyhébb izomláz", "body");
@@ -100,10 +102,10 @@ record PatternObservationWords(String label, String high, String low, String ico
             case DAILY_XP -> number("szokáspontok", "több szokáspont", "kevesebb szokáspont", "habit", "");
             case SOCIAL_MENTIONS -> number("említett emberek", "több említett ember", "kevesebb említett ember", "text", "");
             case WEEKEND -> yesNo("a hét napja", "hétvége", "hétköznap", "calendar");
-            case TEXT_MOOD -> outOf5("hangulat a szövegeidben", "jobb hangulat a szövegeidben", "rosszabb hangulat a szövegeidben");
-            case TEXT_ENERGY -> outOf5("energia a szövegeidben", "több energia a szövegeidben", "kevesebb energia a szövegeidben");
-            case TEXT_STRESS -> outOf5("feszültség a szövegeidben", "több feszültség a szövegeidben",
-                    "kevesebb feszültség a szövegeidben");
+            case TEXT_MOOD -> outOf5("hangulat a szövegeidben", "jobb hangulatú szöveg", "rosszabb hangulatú szöveg");
+            case TEXT_ENERGY -> outOf5("energia a szövegeidben", "energikusabb szöveg", "fáradtabb szöveg");
+            case TEXT_STRESS -> outOf5("feszültség a szövegeidben", "feszültebb szöveg",
+                    "nyugodtabb szöveg");
             case TEXT_SOCIAL_CONTACT -> yesNo("társaság", "társas nap", "egyedül töltött nap", "text");
             case DAY_SCORE -> number("napi pontszám", "jobb nap", "gyengébb nap", "other", "");
             case STEPS -> number("lépések", "több lépés", "kevesebb lépés", "steps", " lépés");
@@ -122,7 +124,8 @@ record PatternObservationWords(String label, String high, String low, String ico
             default -> " " + lagDays + " nappal később";
         };
         if (value == null) {
-            return capital(v > 0 ? high : low) + when;
+            String word = v > 0 ? high : low;
+            return when.isEmpty() ? capital(word) : capital(when.strip()) + ": " + word;
         }
         return capital(label) + when + ": " + value.apply(v);
     }
@@ -130,6 +133,26 @@ record PatternObservationWords(String label, String high, String low, String ico
     /** „Több lépés”, or „Több lépés után” when the effect is read on a later day. */
     static String dayLabel(String word, int lagDays) {
         return capital(word) + (lagDays == 0 ? "" : " után");
+    }
+
+    /**
+     * Why a day has no value, after „12 napon …”. For many series no row means that nothing happened,
+     * not that something got lost: a rest day has no gym volume, and that is no gap in his data.
+     */
+    static String absence(String key) {
+        if (key.startsWith(DerivedSeriesService.PEOPLE_PREFIX) || key.startsWith(DerivedSeriesService.TOPIC_PREFIX)) {
+            return NO_TEXT;
+        }
+        return DerivedSeriesService.metricKey(key).map(metric -> switch (metric) {
+            case SPORT_LOAD_MIN -> "nem volt sport";
+            case GYM_VOLUME_KG -> "nem volt kondiedzés";
+            case GYM_WORKLOAD, GYM_JOINT_PAIN -> "nincs kondiedzés utáni visszajelzés";
+            case TRAINING_RPE -> "nincs edzés megadott erősséggel";
+            case RUN_HR_RECOVERY_S -> "nincs futás mért pulzussal";
+            case LATE_MEAL_HOUR, DAILY_KCAL, DAILY_PROTEIN_G, DAILY_CARBS_G, DAILY_FAT_G -> "nincs rögzített étkezés";
+            case TEXT_MOOD, TEXT_ENERGY, TEXT_STRESS, TEXT_SOCIAL_CONTACT -> NO_TEXT;
+            default -> null;
+        }).orElseGet(() -> "nincs adat erről: " + of(key).label());
     }
 
     static String capital(String s) {
