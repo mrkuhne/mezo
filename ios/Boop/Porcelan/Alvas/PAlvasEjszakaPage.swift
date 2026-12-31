@@ -44,6 +44,7 @@ struct PAlvasEjszakaPage: View {
         } content: {
             PCPageLead("Alvás", scene: "alvas", height: 128)
             lead
+            if missing { nightsMissing }
             evaluation
             if let night = page?.night, let before = page?.before { PAlvasElotteCard(before: before, night: night) }
             history
@@ -69,13 +70,15 @@ struct PAlvasEjszakaPage: View {
             PCTile(padding: PCCalm.padding, tint: .sleep, lead: true) {
                 PAlvasNightView(night: night, pulse: page?.night == nil ? nil : nights?.pulse)
             }
-        } else if brief == nil, page == nil, morning?.problem == nil, nights?.failed != true {
+        } else if brief == nil, page == nil, nights?.loading == true || (morning?.problem == nil && nights?.failed != true) {
             PCBone(height: 420, radius: PC.tileRadius).accessibilityLabel("Betöltöm az éjszakádat")
         } else if brief == nil, page == nil {
             PCTile(padding: PCCalm.padding, tint: .sleep, lead: true) {
                 VStack(alignment: .leading, spacing: 16) {
                     says("Most nem érem el az éjszakádat.")
-                    PCQuietButton(title: "Újra") { Task { await morning?.load(date: BoopClock.now()); await nights?.load(day: day) } }
+                    PCQuietButton(title: "Újra") {
+                        Task { async let m: Void? = morning?.load(date: BoopClock.now()); await nights?.load(day: day); _ = await m }
+                    }
                 }
             }
         } else {
@@ -85,9 +88,27 @@ struct PAlvasEjszakaPage: View {
                     Text("Ha nem volt rajtad a gyűrű vagy az óra, magad is beírhatod, mettől meddig aludtál.")
                         .font(.body).foregroundStyle(PC.ink2).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                     PCQuietButton(title: "Beírom az alvásomat") { openPick(.quick(.sleep)) }
+                    talk(nil)
                 }
             }
         }
+    }
+
+    private func talk(_ about: Night?) -> some View {
+        PCQuietButton(title: "Beszéljük meg", symbol: "bubble.left.and.text.bubble.right.fill") {
+            onChat(PAlvasText.question(about, targetMin: brief?.regeneracio?.sleepTargetMin))
+        }
+    }
+
+    /// Last night stands from the brief, but the other nights and the evening did not come.
+    private var missing: Bool { nights?.failed == true && page == nil && night != nil }
+    private var nightsMissing: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("A korábbi éjszakáidat és az estédet most nem érem el.")
+                .font(.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+            PCQuietButton(title: "Újra") { Task { await nights?.load(day: day) } }
+        }
+        .padding(.horizontal, 4)
     }
 
     private func says(_ text: String) -> some View {
@@ -101,7 +122,8 @@ struct PAlvasEjszakaPage: View {
     private var review: NightReview? {
         if let r = page?.review { return r }
         guard let m = brief?.metric(.alvas), !m.sentence.isEmpty else { return nil }
-        return NightReview(headline: PScoreText.readingTitle(m.headline) ?? "Így aludtál", paragraphs: [m.sentence])
+        return NightReview(headline: PScoreText.readingTitle(m.headline) ?? "Így aludtál", paragraphs: [unparted(m.sentence)],
+                           tonight: brief?.day.bedtimeTarget.map { "Feküdj le \($0)-kor." })
     }
 
     @ViewBuilder private var evaluation: some View {
@@ -116,9 +138,7 @@ struct PAlvasEjszakaPage: View {
                         if nights?.waiting == true { writing }
                     }
                     if let tonight = review.tonight, !tonight.isEmpty { tonightPart(tonight) }
-                    PCQuietButton(title: "Beszéljük meg", symbol: "bubble.left.and.text.bubble.right.fill") {
-                        onChat(PAlvasText.question(night, targetMin: brief?.regeneracio?.sleepTargetMin))
-                    }
+                    talk(night)
                 }
             }
         }
@@ -230,11 +250,13 @@ struct PAlvasEjszakaPage: View {
 
     // MARK: - Trends
 
+    private static let beats = "\u{a0}ütés percenként"
+
     private func trendList(_ month: [NightDay]) -> [PAlvasText.Trend] {
         var out = [
-            PAlvasText.trend("deep", icon: "moon.zzz.fill", name: "Mély alvás", days: month, value: \.deepMin, says: PAlvasText.length),
-            PAlvasText.trend("rem", icon: "sparkles", name: "REM alvás", days: month, value: \.remMin, says: PAlvasText.length),
-            PAlvasText.trend("hr", icon: "waveform.path.ecg", name: "Éjszakai pulzus", days: month, value: \.sleepingHr, says: { "\($0)" }),
+            PAlvasText.trend("deep", icon: "moon.zzz.fill", name: "Mély alvás", days: month, value: { PAlvasText.stage($0.deepMin, of: $0) }, says: PAlvasText.length),
+            PAlvasText.trend("rem", icon: "sparkles", name: "REM alvás", days: month, value: { PAlvasText.stage($0.remMin, of: $0) }, says: PAlvasText.length),
+            PAlvasText.trend("hr", icon: "waveform.path.ecg", name: "Éjszakai pulzus", days: month, value: \.sleepingHr, says: { "\($0)" }, unit: Self.beats),
         ].compactMap { $0 }
         // a ring's resting pulse is the night's own: one of the two is enough
         if let r = vitals?.readings[.restingHr], r.series.compactMap({ $0 }).count >= 5, !(r.name == "Éjszakai pulzus" && out.contains { $0.id == "hr" }) {
@@ -244,7 +266,7 @@ struct PAlvasEjszakaPage: View {
             case .worse: "eltér a szokásostól"
             default: nil
             }
-            let today = r.today.map { "Ma \(VitalKind.restingHr.format($0))" + (status.map { ", \($0)." } ?? ".") }
+            let today = r.today.map { "Ma \(VitalKind.restingHr.format($0))\(Self.beats)" + (status.map { ", \($0)." } ?? ".") }
             out.append(.init(id: "resting", icon: "heart.fill", name: r.name, state: today ?? "Ma még nincs mérés.", values: r.series))
         }
         return out

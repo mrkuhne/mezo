@@ -42,7 +42,7 @@ struct NightBeforeTests {
         let out = b.addingDusk(night, place: budapest, calendar: calendar)
         #expect(out.items.map(\.kind) == ["load", "alcohol", "meal", "dusk", "training", "pulse", "bedtime"])
         let dusk = try #require(out.items.first { $0.kind == "dusk" })
-        #expect(dusk.text == "Ekkor lett sötét nálad, körülbelül 8 órával lefekvés előtt.")
+        #expect(dusk.text == "Ekkor lett sötét nálad, körülbelül 8\u{a0}órával lefekvés előtt.")
         #expect(!dusk.notable)
         #expect(out.notableCount == 0)
     }
@@ -72,6 +72,7 @@ struct NightBeforeTests {
     }
 
     @Test func lengthsAreSaidInHungarian() {
+        #expect(unparted("5 ütéssel, 23:30-kor, 0,7 litert és 1 óra 20 perc 3.") == "5\u{a0}ütéssel, 23:30-kor, 0,7\u{a0}litert és 1\u{a0}óra 20\u{a0}perc 3.")
         #expect(NightBefore.by(510) == "8 óra 30 perccel" && NightBefore.by(180) == "3 órával" && NightBefore.by(40) == "40 perccel")
         #expect(NightBefore.about(477) == "körülbelül 8 órával" && NightBefore.about(200) == "körülbelül 3 óra 30 perccel" && NightBefore.about(47) == "47 perccel")
     }

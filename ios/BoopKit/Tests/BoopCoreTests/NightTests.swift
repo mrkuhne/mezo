@@ -21,6 +21,8 @@ private func nightJSON(date: String = "2026-11-10", state: String = "ready", hea
 
 private final class PulseReader: HealthReader, @unchecked Sendable {
     var asked: [DateInterval] = []
+    /// How many reads bring nothing first (Health is locked, the page was left).
+    var empty = 0
     func sleepSamples(from: Date, to: Date) async throws -> [SleepSample] { [] }
     func sleepChanges(anchor: Data?, from: Date) async throws -> HealthChange<SleepSample> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
     func dayTotals(from: Date, to: Date, calendar: Calendar) async throws -> [DayTotals] { [] }
@@ -30,6 +32,7 @@ private final class PulseReader: HealthReader, @unchecked Sendable {
     func readSamples(_ metric: HealthMetric, from: Date, to: Date) async throws -> [HealthSampleValue] { [] }
     func heartRateBuckets(from: Date, to: Date) async throws -> [HeartRateBucket] {
         asked.append(DateInterval(start: from, end: to))
+        if asked.count <= empty { return [] }
         return (0..<60).map { i in
             let s = from.addingTimeInterval(Double(i) * 300)
             return HeartRateBucket(start: s, end: s.addingTimeInterval(300), avg: i == 30 ? 46 : 54, min: 44, max: 60)
@@ -91,6 +94,37 @@ struct NightStoreTests {
         #expect(stub.ops.count == NightStore.waits.count + 1)
         #expect(s.page?.review?.headline == "Rövid szavak")
         #expect(!s.waiting && !s.loading)
+    }
+
+    @Test func oneLostRequestDoesNotEndTheAsking() async {
+        stub.on("getBoopNight", .json(200, nightJSON(state: "writing", headline: "Rövid szavak")))
+        stub.on("getBoopNight", .fail(URLError(.networkConnectionLost)))
+        stub.on("getBoopNight", .json(200, nightJSON(headline: "Hosszú értékelés")))
+        let s = store()
+        await s.load(day: "2026-11-10")
+        #expect(s.page?.review?.headline == "Hosszú értékelés")
+        #expect(!s.failed && !s.waiting)
+    }
+
+    @Test func aPulseThatDidNotComeIsAskedForAgain() async {
+        reader.empty = 1
+        stub.on("getBoopNight", .json(200, nightJSON()))
+        stub.on("getBoopNight", .json(200, nightJSON()))
+        let s = store()
+        await s.load(day: "2026-11-10")
+        #expect(s.pulse == nil)
+        await s.load(day: "2026-11-10")
+        #expect(s.pulse?.lowest?.bpm == 46)
+    }
+
+    @Test func aNewLoadForgetsTheLastFailure() async {
+        stub.on("getBoopNight", .fail(URLError(.notConnectedToInternet)))
+        let s = store()
+        await s.load(day: "2026-11-10")
+        #expect(s.failed)
+        stub.on("getBoopNight", .json(200, nightJSON()))
+        await s.load(day: "2026-11-10")
+        #expect(!s.failed && s.page != nil)
     }
 
     @Test func anUnknownStateIsReadAsReady() async {
@@ -155,6 +189,22 @@ struct NightChartTests {
         // a night written in by hand has none, even when the awake minutes are known
         #expect(Night(date: "d", totalMin: 400).stageMinutes == nil)
         #expect(Night(date: "d", totalMin: 400, awakeMin: 12).stageMinutes == nil)
+        // „asleep" alone, which a device without stages sends as light sleep, is no stage
+        #expect(Night(date: "d", totalMin: 400, deepMin: 0, remMin: 0, lightMin: 400, awakeMin: 12).stageMinutes == nil)
+        #expect(Night(date: "d", totalMin: 100, hypnogram: [.init(stage: 2, minutes: 60), .init(stage: 0, minutes: 5), .init(stage: 2, minutes: 40)]).stageMinutes == nil)
+    }
+
+    @Test func theNightsRealLengthCountsTheClockChange() throws {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Budapest")!
+        func hours(_ date: String, _ bed: String, _ wake: String) throws -> Double {
+            try #require(nightInterval(night(date, bed, wake), calendar: c)).duration / 3600
+        }
+        #expect(try hours("2026-10-25", "23:00", "07:00") == 9)    // the clock went back
+        #expect(try hours("2026-03-29", "23:00", "07:00") == 7)    // and forward
+        #expect(try hours("2026-11-01", "23:00", "07:00") == 8)    // over the end of a month
+        #expect(try hours("2026-11-10", "00:35", "07:05") == 6.5)
+        #expect(nightInterval(night("2026-11-10", nil, "07:05"), calendar: c) == nil)
     }
 
     @Test func theAxisLeavesRoomForTheBedAndWakeTimes() {

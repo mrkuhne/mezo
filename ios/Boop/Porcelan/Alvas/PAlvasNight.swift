@@ -15,7 +15,7 @@ struct PAlvasNightView: View {
     }
 
     var body: some View {
-        let rows = PAlvasText.stageRows(night)
+        let rows = PAlvasText.stageRows(night), steps = !rows.isEmpty && !night.hypnogram.isEmpty
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 4) {
                 length
@@ -24,10 +24,10 @@ struct PAlvasNightView: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            if !night.hypnogram.isEmpty || pulse != nil { charts }
+            if steps || pulse != nil { charts(steps) }
             if rows.isEmpty {
-                // no chart carries the two clock times here
-                Text([PAlvasText.times(night), "Az alvásszakaszaidat erről az éjszakáról nem látom."].compactMap { $0 }.joined(separator: " "))
+                // the two clock times stand here where no chart carries them
+                Text([pulse == nil ? PAlvasText.times(night) : nil, "Az alvásszakaszaidat erről az éjszakáról nem látom."].compactMap { $0 }.joined(separator: " "))
                     .font(.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             } else {
                 PCStageLegend(rows: rows)
@@ -53,15 +53,15 @@ struct PAlvasNightView: View {
         .accessibilityElement(children: .ignore).accessibilityLabel(PAlvasText.spoken(night))
     }
 
-    private var charts: some View {
+    private func charts(_ steps: Bool) -> some View {
         let marks = ticks.map(\.at)
         return VStack(alignment: .leading, spacing: 0) {
-            if !night.hypnogram.isEmpty {
+            if steps {
                 PCHypnogram(segments: night.hypnogram.map { (stage: $0.stage, minutes: Double($0.minutes)) }, marks: marks)
                     .frame(height: 150)
             }
             if let pulse {
-                pulseHead(pulse).padding(.top, night.hypnogram.isEmpty ? 0 : 16).padding(.bottom, 6)
+                pulseHead(pulse).padding(.top, steps ? 16 : 0).padding(.bottom, 6)
                 PCNightPulse(points: pulse.points.map { (at: $0.at, bpm: $0.bpm) }, marks: marks).frame(height: 84)
                     .pChartTextCap()
             }
@@ -69,15 +69,17 @@ struct PAlvasNightView: View {
         }
     }
 
+    /// The night has one average: the device's own where it sent one, the curve's otherwise.
     private func pulseHead(_ p: NightPulse) -> some View {
-        let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        return line {
-            Text("Pulzusod éjjel").font(.system(.subheadline, design: .rounded).weight(.medium)).foregroundStyle(PC.ink)
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-            Text("átlagosan \(p.average)").font(PCFont.number(14, .regular, relativeTo: .footnote)).foregroundStyle(PC.ink2)
+        let average = "átlagosan \(night.sleepingHr ?? p.average)\u{a0}ütés percenként"
+        let name = Text("Pulzusod éjjel").font(.system(.subheadline, design: .rounded).weight(.medium)).foregroundStyle(PC.ink)
+        let says = Text(average).font(PCFont.number(14, .regular, relativeTo: .footnote)).foregroundStyle(PC.ink2)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) { name.fixedSize(); Spacer(minLength: 8); says.fixedSize() }
+            VStack(alignment: .leading, spacing: 2) { name; says }.fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Pulzusod éjjel átlagosan \(p.average)" + (p.lowest.map { ", a legalacsonyabb \(Int($0.bpm.rounded())) ütés percenként" } ?? ""))
+        .accessibilityLabel("Pulzusod éjjel \(average)" + (p.lowest.map { ", a legalacsonyabb \(Int($0.bpm.rounded()))" } ?? ""))
     }
 
     /// The bed and wake times as two pills at the ends, whole hours between them.

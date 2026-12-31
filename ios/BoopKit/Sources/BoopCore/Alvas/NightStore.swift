@@ -39,17 +39,18 @@ public final class NightStore {
     /// Loads the page of `day` and stays until the evaluation is there or the asking ends. Leaving the page cancels it.
     public func load(day: String) async {
         generation += 1; let mine = generation
-        loading = true
+        loading = true; failed = false
         defer { if mine == generation { loading = false; waiting = false } }
         if page?.date != day { page = nil; pulse = nil; pulseOf = nil }
         await showSaved(day, mine)
-        guard await read(day, mine) else { return }
+        guard await read(day, mine) != .stop else { return }
         loading = false
         for wait in Self.waits {
             guard mine == generation, page?.writing == true else { return }
             waiting = true
             do { try await pause(wait) } catch { return }
-            guard mine == generation, await read(day, mine) else { return }
+            // one request lost on the way does not end the asking
+            guard mine == generation, await read(day, mine) != .stop else { return }
         }
     }
 
@@ -62,29 +63,32 @@ public final class NightStore {
         await readPulse(mine)
     }
 
-    /// False when nothing more is worth asking: a failed read, or a newer load took over.
-    private func read(_ day: String, _ mine: Int) async -> Bool {
+    /// `stop`: nothing more is worth asking, he is signed out or a newer load took over.
+    private enum Answer { case came, missed, stop }
+
+    private func read(_ day: String, _ mine: Int) async -> Answer {
         do {
             switch try await client.getBoopNight(query: .init(date: day)) {
             case .ok(let ok):
                 let payload = try ok.body.json
-                guard mine == generation else { return false }
+                guard mine == generation else { return .stop }
                 page = NightPage(payload); failed = false
                 try? await cache?.put(payload, endpoint: Self.cacheEndpoint, date: day)
                 await readPulse(mine)
-                return mine == generation
+                return mine == generation ? .came : .stop
             case .unauthorized:
                 if mine == generation { onUnauthorized() }
-                return false
+                return .stop
             case .badRequest, .undocumented:
                 if mine == generation { failed = true }
-                return false
+                return .missed
             }
         } catch {
-            guard mine == generation, !Task.isCancelled else { return false }
+            guard mine == generation, !Task.isCancelled else { return .stop }
             // an expired sign-in can answer without a body, which the generated client reports as a decoding error
-            if (error as? ClientError)?.response?.status.code == 401 { onUnauthorized() } else { failed = true }
-            return false
+            if (error as? ClientError)?.response?.status.code == 401 { onUnauthorized(); return .stop }
+            failed = true
+            return .missed
         }
     }
 
@@ -101,6 +105,7 @@ public final class NightStore {
         let found = await pulse(of: night)
         guard mine == generation else { return }
         pulse = found
-        pulseOf = night
+        // a read that brought nothing (Health was locked, the page was left) is tried again the next time
+        pulseOf = found == nil ? nil : night
     }
 }

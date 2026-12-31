@@ -37,7 +37,7 @@ public struct NightBefore: Sendable, Equatable {
         let before = Int((bed.timeIntervalSince(dusk) / 60).rounded())
         let c = calendar.dateComponents([.hour, .minute], from: dusk)
         let text = before < 0 ? "Lefekvéskor még világos volt." : "Ekkor lett sötét nálad, \(Self.about(before)) lefekvés előtt."
-        let item = Item(kind: "dusk", time: String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0), title: "Sötétedés", text: text)
+        let item = Item(kind: "dusk", time: String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0), title: "Sötétedés", text: unparted(text))
 
         // clock times carry no day: every timed item but the dusk is before the bedtime
         let bedtime = night.bedtime.flatMap(clockMinutes) ?? 0
@@ -89,6 +89,11 @@ public enum SunTimes {
         guard abs(hour) <= 1 else { return nil }
         return Date(timeIntervalSince1970: 946_728_000 + (transit + acos(hour) / rad / 360) * 86_400)
     }
+}
+
+/// The same words with every number held to the one after it („8 óra", „5 ütéssel"): a line never ends between the two.
+public func unparted(_ words: String) -> String {
+    words.replacingOccurrences(of: #"(\d) (?=\p{L})"#, with: "$1\u{a0}", options: .regularExpression)
 }
 
 /// The calendar day before the night's own (the day he woke on).

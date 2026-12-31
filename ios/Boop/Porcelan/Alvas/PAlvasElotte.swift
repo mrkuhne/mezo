@@ -9,7 +9,8 @@ struct PAlvasElotteCard: View {
     let night: Night
 
     @State private var open = PAlvasElotteCard.startsOpen
-    @State private var place = PAlvasPlace()
+    /// Made when the card first opens: a page nobody opens it on asks the system nothing.
+    @State private var place: PAlvasPlace?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static var startsOpen: Bool {
@@ -21,16 +22,27 @@ struct PAlvasElotteCard: View {
     }
 
     private var evening: NightBefore {
-        guard let p = place.place else { return before }
+        guard let p = place?.place else { return before }
         return before.addingDusk(night, place: p, calendar: .current)
     }
+
+    private var darkness: PAlvasText.Darkness {
+        switch place?.permission {
+        case nil: .told
+        case .notAsked: .notAsked
+        case .refused: .refused
+        case .granted: place?.place != nil ? (evening == before ? .never : .told) : place?.lost == true ? .noPlace : .told
+        }
+    }
+    /// Open with nothing to point at, the first sentence says what the line under the name did.
+    private var status: String? { open && before.notableCount == 0 ? nil : PAlvasText.beforeStatus(before) }
 
     var body: some View {
         PCTile(padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 Button { withAnimation(reduceMotion ? nil : PCMotion.component) { open.toggle() } } label: {
                     PCCardHead(fallback: "sunset.fill", hue: .sleep, name: "Mi történt lefekvés előtt?",
-                               status: PAlvasText.beforeStatus(before), stateColor: before.notableCount > 0 ? PCHue.food.text : PC.ink2,
+                               status: status, stateColor: before.notableCount > 0 ? PCHue.food.text : PC.ink2,
                                end: .symbol(open ? "chevron.up" : "chevron.down"))
                         .padding(.horizontal, PCCalm.rowInset).padding(.vertical, 16)
                         .contentShape(.rect)
@@ -45,7 +57,11 @@ struct PAlvasElotteCard: View {
                 }
             }
         }
-        .task(id: open) { if open { place.refresh() } }
+        .task(id: open) {
+            guard open else { return }
+            if place == nil { place = PAlvasPlace() }
+            place?.refresh()
+        }
     }
 
     private var details: some View {
@@ -55,11 +71,11 @@ struct PAlvasElotteCard: View {
                 let items = evening.items
                 ForEach(items) { i in PAlvasElotteRow(item: i, last: i.id == items.last?.id) }
             }
-            if let left = PAlvasText.leftOut(before.notSeen, darknessRefused: place.permission == .refused) {
+            if let left = PAlvasText.leftOut(before.notSeen, darkness: darkness) {
                 Text(left).font(.subheadline).foregroundStyle(PC.ink2).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             }
-            if place.permission == .notAsked {
-                PCQuietButton(title: "Mikor sötétedett be nálam?") { place.ask() }
+            if darkness == .notAsked {
+                PCQuietButton(title: "Mikor sötétedett be nálam?") { place?.ask() }
                     .accessibilityHint("A hozzávetőleges helyzetedre van szükség hozzá")
             }
         }

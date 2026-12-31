@@ -121,16 +121,19 @@ public struct NightPulse: Sendable, Equatable {
     }
 }
 
-/// When the night began and ended on the phone's clock; nil without both times.
+/// When the night began and ended on the phone's clock, each on its own day (the night of a clock change is an hour
+/// longer or shorter than its two clock times say); nil without both times.
 public func nightInterval(_ night: Night, calendar: Calendar) -> DateInterval? {
-    guard let wake = night.wakeup.flatMap(clockMinutes), let span = night.spanMin else { return nil }
+    guard let bed = night.bedtime.flatMap(clockMinutes), let wake = night.wakeup.flatMap(clockMinutes), bed != wake else { return nil }
     let p = night.date.split(separator: "-").compactMap { Int($0) }
     guard p.count == 3 else { return nil }
     var greg = Calendar(identifier: .gregorian)
     greg.timeZone = calendar.timeZone
-    guard let end = greg.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: wake / 60, minute: wake % 60))
-    else { return nil }
-    return DateInterval(start: end.addingTimeInterval(-Double(span) * 60), end: end)
+    func at(_ day: Int, _ minutes: Int) -> Date? {
+        greg.date(from: DateComponents(year: p[0], month: p[1], day: day, hour: minutes / 60, minute: minutes % 60))
+    }
+    guard let start = at(bed > wake ? p[2] - 1 : p[2], bed), let end = at(p[2], wake), start < end else { return nil }
+    return DateInterval(start: start, end: end)
 }
 
 private let nightCalendar: Calendar = {

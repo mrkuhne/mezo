@@ -6,14 +6,14 @@ import BoopDesign
 enum PAlvasText {
     static let stageNames = ["Ébren", "REM", "Könnyű", "Mély"]
 
-    /// „6 óra 11 perc", „7 óra", „45 perc".
+    /// „6 óra 11 perc", „7 óra", „45 perc"; a number stays on the line of its unit.
     static func length(_ minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
-        return h == 0 ? "\(m) perc" : m == 0 ? "\(h) óra" : "\(h) óra \(m) perc"
+        return unparted(h == 0 ? "\(m) perc" : m == 0 ? "\(h) óra" : "\(h) óra \(m) perc")
     }
     /// The same as an object: „6 óra 11 percet", „7 órát".
     static func lengthObject(_ minutes: Int) -> String {
-        minutes >= 60 && minutes % 60 == 0 ? "\(minutes / 60) órát" : length(minutes) + "et"
+        minutes >= 60 && minutes % 60 == 0 ? unparted("\(minutes / 60) órát") : length(minutes) + "et"
     }
 
     /// Time in bed, only when it says more than the sleep itself.
@@ -48,7 +48,7 @@ enum PAlvasText {
     /// „December 30., szerda", for a night of the chart.
     static func day(_ date: String) -> String {
         guard let d = parsed(date) else { return date }
-        let s = formatter("MMMM d., EEEE").string(from: d)
+        let s = dayNames.string(from: d)
         return s.prefix(1).uppercased() + s.dropFirst()
     }
     /// One letter or two under a bar.
@@ -82,14 +82,19 @@ enum PAlvasText {
         let id: String, icon: String, name: String, state: String, values: [Double?]
         var spoken: String { "\(name). \(state)" }
     }
-    static func trend(_ id: String, icon: String, name: String, days: [NightDay], value: (Night) -> Int?, says: (Int) -> String) -> Trend? {
+    /// `unit` closes the sentence where the values are bare numbers.
+    static func trend(_ id: String, icon: String, name: String, days: [NightDay], value: (Night) -> Int?, says: (Int) -> String,
+                      unit: String = "") -> Trend? {
         let values = days.map { $0.night.flatMap(value) }
         let known = values.compactMap { $0 }
         guard known.count >= 5 else { return nil }
         let average = Int((Double(known.reduce(0, +)) / Double(known.count)).rounded())
-        let last = values.last.flatMap { $0 }.map { "Ma \(says($0)), átlagosan \(says(average))." }
-        return Trend(id: id, icon: icon, name: name, state: last ?? "Átlagosan \(says(average)).", values: values.map { $0.map(Double.init) })
+        let last = values.last.flatMap { $0 }.map { "Ma \(says($0)), átlagosan \(says(average))\(unit)." }
+        return Trend(id: id, icon: icon, name: name, state: last ?? "Átlagosan \(says(average))\(unit).", values: values.map { $0.map(Double.init) })
     }
+
+    /// A stage's minutes; nil for a night whose stages nobody measured, so that it draws no zero.
+    static func stage(_ minutes: Int?, of n: Night) -> Int? { n.stageMinutes == nil ? nil : minutes }
 
     // MARK: - What he would ask Atlas
 
@@ -99,14 +104,17 @@ enum PAlvasText {
         var s = "Beszéljük meg a mai alvásomat! \(lengthObject(n.totalMin)) aludtam"
         if let b = n.bedtime, let w = n.wakeup { s += ", \(b)-kor feküdtem le és \(w)-kor keltem" }
         s += "."
-        let short = targetMin.map { Double(n.totalMin) < Double($0) * 0.9 } ?? false
-        return s + (short ? " Miért lett ilyen rövid, és mit tegyek ma este?" : " Mi segített, és mire figyeljek ma este?")
+        // eight hours where his own need is not known yet
+        let short = Double(n.totalMin) < Double(targetMin ?? 480) * 0.9
+        return s.replacingOccurrences(of: "\u{a0}", with: " ") + (short ? " Miért lett ilyen rövid, és mit tegyek ma este?" : " Mi segített, és mire figyeljek ma este?")
     }
 
     // MARK: - The hours before the night
 
     static func beforeStatus(_ b: NightBefore) -> String {
-        b.notableCount == 0 ? "Nem látok semmi feltűnőt" : "\(b.notableCount) dolog számíthatott"
+        if b.notableCount > 0 { return "\(b.notableCount) dolog számíthatott" }
+        // a bedtime alone is no evening one could judge
+        return b.items.allSatisfy { $0.kind == "bedtime" } ? "Keveset tudok róla" : "Nem látok semmi feltűnőt"
     }
 
     static func symbol(_ i: NightBefore.Item) -> String {
@@ -129,18 +137,28 @@ enum PAlvasText {
         [i.notable ? "Számíthatott." : nil, i.title + (i.time.map { ", \($0)." } ?? "."), i.text].compactMap { $0 }.joined(separator: " ")
     }
 
+    /// How it stands with the hour of darkness, which only the phone can tell.
+    enum Darkness { case told, notAsked, refused, noPlace, never }
+
     /// What is missing from the evening, in one place.
-    static func leftOut(_ notSeen: String?, darknessRefused: Bool) -> String? {
-        let parts = [notSeen, darknessRefused ? "Azt, hogy mikor sötétedett be, a helyzeted nélkül nem tudom." : nil].compactMap { $0 }
+    static func leftOut(_ notSeen: String?, darkness: Darkness) -> String? {
+        let dark: String? = switch darkness {
+        case .told, .notAsked: nil
+        case .refused: "Azt, hogy mikor sötétedett be, a helyzeted nélkül nem tudom."
+        case .noPlace: "Most nem látom, merre vagy, ezért azt sem tudom, mikor sötétedett be."
+        case .never: "Ahol vagy, ilyenkor nem sötétedik be teljesen."
+        }
+        let parts = [notSeen, dark].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
     private static let calendar: Calendar = {
         var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC") ?? .gmt; return c
     }()
+    private static let dayNames = formatter("MMMM d., EEEE"), dayKeys = formatter("yyyy-MM-dd")
     private static func formatter(_ f: String) -> DateFormatter {
         let d = DateFormatter(); d.calendar = calendar; d.timeZone = calendar.timeZone; d.locale = Locale(identifier: "hu_HU"); d.dateFormat = f
         return d
     }
-    private static func parsed(_ ymd: String) -> Date? { formatter("yyyy-MM-dd").date(from: ymd) }
+    private static func parsed(_ ymd: String) -> Date? { dayKeys.date(from: ymd) }
 }

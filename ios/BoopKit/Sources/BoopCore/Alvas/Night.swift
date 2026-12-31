@@ -39,12 +39,12 @@ public struct Night: Sendable, Equatable, Identifiable {
     }
 
     /// Minutes in each stage (awake, REM, light, deep): the device's own sums, or the steps' where it sent none.
-    /// Nil when the night has no stages at all.
+    /// Nil when the night has no stages at all, or only „asleep", which a device without stages sends as light sleep.
     public var stageMinutes: [Int]? {
         let own = [awakeMin, remMin, lightMin, deepMin]
         // a night's awake minutes alone say nothing about its stages
-        if own[1...].contains(where: { ($0 ?? 0) > 0 }) { return own.map { $0 ?? 0 } }
-        guard hypnogram.contains(where: { $0.stage > 0 && $0.minutes > 0 }) else { return nil }
+        if (deepMin ?? 0) > 0 || (remMin ?? 0) > 0 { return own.map { $0 ?? 0 } }
+        guard hypnogram.contains(where: { ($0.stage == 1 || $0.stage == 3) && $0.minutes > 0 }) else { return nil }
         let sums = Dictionary(grouping: hypnogram, by: \.stage).mapValues { $0.map(\.minutes).reduce(0, +) }
         return (0..<4).map { sums[$0] ?? 0 }
     }
@@ -90,11 +90,11 @@ extension NightPage {
                             hypnogram: n.hypnogram.map { Brief.Segment(stage: $0.stage, minutes: $0.minutes) })
                   },
                   review: p.review.map { r in
-                      NightReview(headline: r.value1.headline, paragraphs: r.value1.paragraphs, tonight: r.value1.tonight)
+                      NightReview(headline: unparted(r.value1.headline), paragraphs: r.value1.paragraphs.map(unparted), tonight: r.value1.tonight.map(unparted))
                   },
                   before: p.before.map { b in
-                      NightBefore(says: b.value1.says, items: b.value1.items.map {
-                          .init(kind: $0.kind, time: $0.time, title: $0.title, text: $0.text, notable: $0.notable)
+                      NightBefore(says: unparted(b.value1.says), items: b.value1.items.map {
+                          .init(kind: $0.kind, time: $0.time, title: $0.title, text: unparted($0.text), notable: $0.notable)
                       }, notSeen: b.value1.notSeen)
                   },
                   // an unknown state reads as ready: what there is, is shown

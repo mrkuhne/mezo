@@ -9,6 +9,8 @@ final class PAlvasPlace: NSObject {
     enum Permission: Equatable { case notAsked, granted, refused }
     private(set) var permission: Permission
     private(set) var place: NightPlace?
+    /// The phone could not tell where he is, and no earlier place is kept.
+    private(set) var lost = false
 
     @ObservationIgnored private let manager = CLLocationManager()
     @ObservationIgnored private let defaults: UserDefaults
@@ -18,13 +20,14 @@ final class PAlvasPlace: NSObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         #if DEBUG
-        // review launches never raise the system's question: `-previewPlace ask|refused`, otherwise a known place
+        // review launches never raise the system's question: `-previewPlace ask|refused|lost`, otherwise a known place
         if defaults.string(forKey: "preview") != nil {
             fixed = true
             let mode = defaults.string(forKey: "previewPlace")
             permission = mode == "ask" ? .notAsked : mode == "refused" ? .refused : .granted
             super.init()
             place = mode == nil ? Self.preview : nil
+            lost = mode == "lost"
             return
         }
         #endif
@@ -62,6 +65,7 @@ final class PAlvasPlace: NSObject {
     }
 
     private func keep(_ new: NightPlace) {
+        lost = false
         guard new != place else { return }
         place = new
         defaults.set(try? JSONEncoder().encode(new), forKey: Self.key)
@@ -88,6 +92,8 @@ extension PAlvasPlace: CLLocationManagerDelegate {
         Task { @MainActor in keep(new) }
     }
 
-    /// Without a place the row stays away; the kept one is still good.
-    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+    /// The kept place is still good; without one the card says why the hour is missing.
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        Task { @MainActor in lost = place == nil }
+    }
 }
