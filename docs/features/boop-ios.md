@@ -2541,6 +2541,7 @@ by `maSections`, the order is the page's own.
   ([companion.md](companion.md) §4), `cachedObservation(_:)` first (`ServerCache` `aheted-observation`, one entry per
   pattern), read again on return to the app and when `RitmusEnvironment.online` turns true. No network (or an answer that could not get through) closes the answers
   and offers „Újra"; a slow or failed observation read never does.
+  An answer goes back to the card and the deck steps 1.4 s later, unless he took the answer back meanwhile.
   Icon kinds map in `aHetedObsSymbol`, an unknown one gets a plain mark. The three answers stay pinned up to `xLarge`,
   then they close the page. Samples: `AHetedObservationPreview` (p1 reliable … p6 loading).
 - Review: `-preview shell -previewAHeted page|reward|empty|offline|naplo|ma [-hetedAnswered N]
