@@ -68,7 +68,7 @@ struct PMealListPage: View {
                         let points = etelPoints(r.fit)
                         PMealFoodCard(name: r.name, tag: "1 adag", kcal: kcal, p: per.p, c: per.c, f: per.f,
                                       action: { Task { await model.useRecipe(r) } }) {
-                            if let points { PEtelScoreSeal(score: points, size: 48) } else { PCGlyphSeat(PMealDoorRow.recipe, hue: .food, size: 48) }
+                            if let points { PEtelScoreSeal(score: points, size: 48) } else { PCGlyphSeat(PMealDoorRow.recipe, hue: .food, size: 48, centered: true) }
                         }
                         .modifier(Spoken("\(r.name), adagonként " + PMealMacroTiles.spoken(kcal: kcal, p: per.p, c: per.c, f: per.f)
                                          + (points.map { ", pontszám \($0)" } ?? "")))
@@ -118,7 +118,7 @@ struct PMealListPage: View {
                     let t = Self.total(u)
                     PMealFoodCard(name: u.title, tag: usualMealLine(u), kcal: t.kcal, p: t.p, c: t.c, f: t.f,
                                   action: { Task { await model.chooseUsual(u) } }) {
-                        PCGlyphSeat(Self.slotSymbol(u.slot), hue: .food, size: 48)
+                        PCGlyphSeat(Self.slotSymbol(u.slot), hue: .food, size: 48, centered: true)
                     }
                     .modifier(Spoken("\(u.title), \(usualMealLine(u)), " + PMealMacroTiles.spoken(kcal: t.kcal, p: t.p, c: t.c, f: t.f)))
                 }

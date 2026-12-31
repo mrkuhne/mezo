@@ -55,7 +55,7 @@ struct PNaploEveningSummary: View {
         let quote = PNaploEvening.quote(for: close, in: day)
         PNaploWellList {
             ForEach(Array(rows.enumerated()), id: \.element.label) { k, r in
-                if k > 0 { PCRule(inset: 66) }
+                if k > 0 { PCRule(inset: 56) }
                 PNaploRow(symbol: r.symbol, hue: .sky, title: r.label, value: r.value, valueColor: r.value == "–" ? PC.ink3 : PC.ink)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(r.label): \(r.value == "–" ? "nincs adat" : r.value)")

@@ -102,7 +102,7 @@ struct PSzkFace: View {
         if expert == .boop {
             PCAtlasMark(size: size * 0.86).frame(width: size, height: size)
         } else {
-            PCGlyphSeat(PSzk.symbol(expert), hue: PSzk.hue(expert), size: size)
+            PCGlyphSeat(PSzk.symbol(expert), hue: PSzk.hue(expert), size: size, centered: true)
         }
     }
 }

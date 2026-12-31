@@ -38,16 +38,23 @@ struct PMaRutinCard: View {
         case .ended: "Jöhet a következő Rutin"
         }
     }
-    /// The shipping sentence — now spoken only, except the two kcal figures that are drawn.
+    /// What the tap gives, while no Rutin runs; a planned or running one speaks for itself.
+    private var about: String? {
+        switch state {
+        case .none: PAbout.rutin
+        case .halfDone: PAbout.rutinHalfDone
+        case .ended: PAbout.rutinEnded
+        case .planned, .active: nil
+        }
+    }
+    /// The spoken detail: `about`, or what a planned or running Rutin holds (the two kcal figures are drawn).
     private var spoken: String {
         switch state {
-        case .none: "Kb. 10 perc, és mindent beállítok: kalóriát, edzést, menüt, alvást."
-        case .halfDone: "Ott folytatod, ahol abbahagytad."
+        case .none, .halfDone, .ended: about ?? ""
         case .planned: [overview?.season.title, overview?.pillars.block.title].compactMap { $0 }.joined(separator: " · ")
         case .active:
             [overview?.pillars.food.trainDayKcal.map { "edzésnapon \($0) kcal" }, overview?.pillars.food.restDayKcal.map { "pihenőnapon \($0) kcal" }]
                 .compactMap { $0 }.joined(separator: " · ")
-        case .ended: "Az előzőből kitöltöm az újat, csak át kell nézned."
         }
     }
 
@@ -55,7 +62,7 @@ struct PMaRutinCard: View {
         Button(action: tap) {
             PCTile(padding: PCCalm.padding, tint: .recovery) {
                 VStack(alignment: .leading, spacing: 16) {
-                    PCCardHead(icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery, name: title, status: status)
+                    PCCardHead(icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery, name: title, status: status, about: about)
                     if case .active = state, let f = overview?.pillars.food, f.trainDayKcal != nil || f.restDayKcal != nil {
                         HStack(spacing: 12) {
                             if let k = f.trainDayKcal { kcal("figure.strengthtraining.traditional", k) }
@@ -67,7 +74,7 @@ struct PMaRutinCard: View {
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(["Rutin", state == .none ? nil : status, title, spoken].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
+        .accessibilityLabel(["Rutin", status, title, spoken].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
         .accessibilityHint(opensPage ? "Megnyitja a Rutint" : "Elindítja a Rutin felépítését")
         .accessibilityAddTraits(.isButton)
     }
@@ -169,14 +176,14 @@ struct PMaSzakertokCard: View {
         Button(action: onOpenPage) {
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 10) {
-                    PCCardHead(icon: "pc-ico-szakertok", fallback: "person.3.fill", hue: .sky, name: "Szakértők", status: line)
+                    PCCardHead(icon: "pc-ico-szakertok", fallback: "person.3.fill", hue: .sky, name: "Szakértők", status: line, about: PAbout.experts)
                     if let errorLine { Text(errorLine).font(PCFont.footnote).foregroundStyle(PC.ink2) }
                 }
             }
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(["Szakértők", line, errorLine].compactMap { $0 }.joined(separator: ". "))
+        .accessibilityLabel(["Szakértők", line, PAbout.experts, errorLine].compactMap { $0 }.joined(separator: ". "))
         .accessibilityHint("Megnyitja a szakértők oldalát")
         .accessibilityAddTraits(.isButton)
     }

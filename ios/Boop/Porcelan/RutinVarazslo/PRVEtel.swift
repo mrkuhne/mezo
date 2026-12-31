@@ -379,7 +379,7 @@ struct PRVEtkezes: View {
                 PRVGroupHead(title: "Egy edzésnapod, étkezésenként \(rtNum(d.protein / Double(max(d.meals, 1))))\u{00A0}g fehérjével")
                 VStack(spacing: 0) {
                     ForEach(Array(d.mealPlan.enumerated()), id: \.element.id) { i, m in
-                        if i > 0 { PCRule(inset: 66) }
+                        if i > 0 { PCRule(inset: 56) }
                         meal(m)
                     }
                 }

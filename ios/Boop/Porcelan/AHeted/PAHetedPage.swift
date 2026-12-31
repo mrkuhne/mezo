@@ -285,7 +285,7 @@ struct PAHetedPage: View {
             PCCalmCard("Tanulságok", icon: "book.pages.fill", hue: .sky, pressed: true) {
                 VStack(spacing: 0) {
                     if let w = r.wentWell { lesson("star.fill", "Ami jól ment", w) }
-                    if r.wentWell != nil && r.watchOut != nil { PCRule(inset: 66) }
+                    if r.wentWell != nil && r.watchOut != nil { PCRule(inset: 56) }
                     if let w = r.watchOut { lesson("target", "Erre figyelj", w) }
                 }
             }
@@ -293,8 +293,8 @@ struct PAHetedPage: View {
     }
 
     private func lesson(_ symbol: String, _ head: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            PCSymbol(symbol).font(.title2).frame(width: 36)
+        HStack(alignment: .top, spacing: 12) {
+            PCLeadIcon(fallback: symbol, hue: .sky).frame(width: 28, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
                 Text(head).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                 Text(text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)

@@ -228,7 +228,7 @@ struct PEOGlucoseSheet: View {
             Text(title).font(PCFont.tile).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
             PCTray {
                 ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
-                    if i > 0 { PCRule(inset: 62) }
+                    if i > 0 { PCRule(inset: 51) }
                     HStack(alignment: .top, spacing: 12) {
                         PCGlyphSeat(row.0, hue: .food, size: 34)
                         VStack(alignment: .leading, spacing: 3) {

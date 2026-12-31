@@ -22,16 +22,16 @@ struct PAtlasEmlekeztetoiSheet: View {
         PCSheetPage("Atlas emlékeztetői", scene: "naptar", onClose: onClose) {
             PCTray {
                 slot("Reggeli kitöltés", "sunrise.fill", b.morning) { s in set { $0.morning = s } }
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 slot("Déli kitöltés", "sun.max.fill", b.noon) { s in set { $0.noon = s } }
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 slot("Délutáni kitöltés", "sun.haze.fill", b.afternoon) { s in set { $0.afternoon = s } }
             }
             PCTray {
                 lead("Zárjuk le a napot", "moon.fill", stepper: "Perc lefekvés előtt", on: b.closeEnabled,
                      minutes: b.closeMinutesBeforeBed, range: 15...180, step: 5,
                      setOn: { on in set { $0.closeEnabled = on } }, setMinutes: { m in set { $0.closeMinutesBeforeBed = m } })
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 lead("Lefekvés", "bed.double.fill", stepper: "Perc a célidő előtt", on: b.bedtimeEnabled,
                      minutes: b.bedtimeMinutesBefore, range: 5...120, step: 5,
                      setOn: { on in set { $0.bedtimeEnabled = on } }, setMinutes: { m in set { $0.bedtimeMinutesBefore = m } })
@@ -58,7 +58,7 @@ struct PAtlasEmlekeztetoiSheet: View {
                 var n = slot; n.hour = c.hour ?? n.hour; n.minute = c.minute ?? n.minute; change(n)
             }).haptic(), displayedComponents: .hourAndMinute)
                 .labelsHidden().pcOpenTap().tint(PC.action).environment(\.locale, Locale(identifier: "hu_HU"))
-                .padding(.leading, 50)
+                .padding(.leading, 40)
                 .opacity(slot.enabled ? 1 : 0.5)
                 .accessibilityLabel("\(title) ideje")
         }
@@ -112,7 +112,7 @@ struct PEmlekeztetoInfoSheet: View {
             PCWell(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(footer.lines.enumerated()), id: \.offset) { i, line in
-                        if i > 0 { PCRule(inset: 62) }
+                        if i > 0 { PCRule(inset: 53) }
                         HStack(spacing: 12) {
                             PCGlyphSeat(Self.symbol(line), hue: PEml.lead ?? .action, size: 36)
                             Text(Self.sentence(line)).font(PCFont.body).foregroundStyle(PC.ink)

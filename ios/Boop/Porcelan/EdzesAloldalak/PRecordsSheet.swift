@@ -193,9 +193,9 @@ struct PRecordsFace: View {
     private var loadingRows: some View {
         VStack(spacing: 0) {
             numberRow("bolt.fill", "Becsült egyismétléses maximum", "—", spoken: "betöltés")
-            PCRule(inset: 66)
+            PCRule(inset: 56)
             numberRow("chart.bar.fill", "A legtöbb egy edzésen", "—", spoken: "betöltés")
-            PCRule(inset: 66)
+            PCRule(inset: 56)
             numberRow("calendar", "Eddig összesen", "—", spoken: "betöltés")
         }
     }
@@ -204,11 +204,11 @@ struct PRecordsFace: View {
         VStack(spacing: 0) {
             if let e1rm = r.bestE1rm {
                 numberRow("bolt.fill", "Becsült egyismétléses maximum", nkKg(e1rm), date: r.bestE1rmSet.map { evesDate($0.date) })
-                PCRule(inset: 66)
+                PCRule(inset: 56)
             }
             if let volume = r.bestSessionVolumeKg {
                 numberRow("chart.bar.fill", "A legtöbb egy edzésen", nkKg(volume), date: r.bestSessionVolumeDate.map(evesDate))
-                PCRule(inset: 66)
+                PCRule(inset: 56)
             }
             numberRow("calendar", "Eddig összesen", "\(r.sessionCount) alkalom · \(r.totalSets) szett")
         }
@@ -250,7 +250,7 @@ struct PRecordsFace: View {
                         numberRow("medal.fill", "A legnehezebb szett",
                                   [best.weightKg.map(nkKg), "\(best.reps) ismétlés"].compactMap { $0 }.joined(separator: " × "),
                                   date: evesDate(best.date), showsDate: true, gold: true)
-                        PCRule(inset: 66)
+                        PCRule(inset: 56)
                     }
                     rows(r)
                 }

@@ -71,7 +71,7 @@ struct PSzChainTile: View {
         let full = chain.habits.count >= HabitChains.cap
         Button(action: action) {
             VStack(spacing: 10) {
-                PCGlyphSeat(PSz.symbol(chain.hue), hue: hue, size: 56)
+                PCGlyphSeat(PSz.symbol(chain.hue), hue: hue, size: 56, centered: true)
                 Text(chain.title).font(PCFont.tile).foregroundStyle(PC.ink).multilineTextAlignment(.center)
                 HStack(spacing: 4) {
                     ForEach(0..<min(chain.habits.count, 6), id: \.self) { _ in Circle().fill(hue.strong).frame(width: 8, height: 8) }

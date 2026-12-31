@@ -53,7 +53,7 @@ struct PEdzesView: View {
             PEdzesFree(actions: actions)
             PEdzesHeted(loads: model.loads)
             PEdzesWeekPlan(days: model.week, open: $weekListOpen, onPick: actions.pickDay, onSport: actions.openSport)
-            PEdzesMuscles(muscles: model.muscles, sex: sex)
+            PEdzesMuscles(muscles: model.muscles, fromRecovery: model.musclesFromRecovery, sex: sex)
         }
         .task(id: chrome?.day) { pull() }
         .onChange(of: selectedYmd) { _, new in push(new) }

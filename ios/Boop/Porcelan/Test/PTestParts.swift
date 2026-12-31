@@ -143,7 +143,7 @@ struct PTMetricGroup: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead(group.title)
+            PCGroupHead(group.title, line: group.metrics.contains(where: \.measured) ? PAbout.metrics(group.id) : nil)
             if let wait = group.wait {
                 // its own well above the cards: a carousel is never inside a card
                 PCWell(padding: 14) {
