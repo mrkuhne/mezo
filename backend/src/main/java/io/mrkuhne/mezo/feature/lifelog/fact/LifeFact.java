@@ -24,9 +24,11 @@ import org.springframework.http.HttpStatus;
  *                   planning helpers leave out the words, not the fact
  * @param measures   its numbers, only the known ones
  * @param recordedAt when it was logged (a late log is later than its day)
+ * @param kind       the code of what it was where one type holds several (the sport's), for whoever counts facts; ""
+ *                   without one. The texts already say it in words
  */
 public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at, FactStatus status, String headline,
-                       String detail, String note, Map<Measure, Double> measures, Instant recordedAt) {
+                       String detail, String note, Map<Measure, Double> measures, Instant recordedAt, String kind) {
 
     public LifeFact {
         if (type == null || day == null || headline == null || headline.isBlank()) {
@@ -37,13 +39,15 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
         headline = headline.strip();
         detail = detail == null ? "" : detail.strip();
         note = note == null ? "" : note.strip();
+        kind = kind == null ? "" : kind.strip();
         measures = measures == null || measures.isEmpty() ? Map.of()
             : Collections.unmodifiableMap(new EnumMap<>(measures));
     }
 
     /** The same fact told with these words: a reader may keep some of the owner's own words closed. */
     public LifeFact withWords(String shownHeadline, String shownNote) {
-        return new LifeFact(type, sourceId, day, at, status, shownHeadline, detail, shownNote, measures, recordedAt);
+        return new LifeFact(type, sourceId, day, at, status, shownHeadline, detail, shownNote, measures, recordedAt,
+            kind);
     }
 
     public static Builder of(FactType type, UUID sourceId, LocalDate day) {
@@ -53,7 +57,7 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
     /** The same fact for a reader the owner's own words are not for. */
     public LifeFact withoutNote() {
         return note.isEmpty() ? this
-            : new LifeFact(type, sourceId, day, at, status, headline, detail, "", measures, recordedAt);
+            : new LifeFact(type, sourceId, day, at, status, headline, detail, "", measures, recordedAt, kind);
     }
 
     /** Fills a fact step by step; an unknown (null) value is simply left out. */
@@ -68,6 +72,7 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
         private String detail;
         private String note;
         private Instant recordedAt;
+        private String kind;
 
         private Builder(FactType type, UUID sourceId, LocalDate day) {
             this.type = type;
@@ -112,8 +117,13 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
             return this;
         }
 
+        public Builder kind(String value) {
+            kind = value;
+            return this;
+        }
+
         public LifeFact build() {
-            return new LifeFact(type, sourceId, day, at, status, headline, detail, note, measures, recordedAt);
+            return new LifeFact(type, sourceId, day, at, status, headline, detail, note, measures, recordedAt, kind);
         }
     }
 }

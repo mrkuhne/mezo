@@ -69,7 +69,7 @@ public class LifeContext {
                                     UnaryOperator<List<LifeFact>> told) {
         Facts read = readFacts(user, profile, anchorDay, profile::shows);
         List<String> unavailable = new ArrayList<>(read.unavailable());
-        List<String> standing = readStanding(user, profile, anchorDay, unavailable);
+        List<String> standing = readStanding(user, profile::shows, anchorDay, unavailable);
         ContextRenderer.Result result = new ContextRenderer(profile, anchorDay, standing,
             told.apply(read.shown()), unavailable,
             emptyDays(profile, anchorDay, read)).render();
@@ -96,6 +96,16 @@ public class LifeContext {
     public List<LifeFact> facts(UUID user, Set<FactType> types, LocalDate from, LocalDate to) {
         return types.stream().map(factReaders::get).filter(Objects::nonNull)
             .flatMap(reader -> reader.read(user, from, to).stream()).sorted(ORDER).toList();
+    }
+
+    /** Only what holds for longer than a day, one „- címke: …” line each; "" when nothing of these does. */
+    public String standing(UUID user, Set<StandingType> types, LocalDate asOf) {
+        List<String> unavailable = new ArrayList<>();
+        List<String> lines = readStanding(user, types::contains, asOf, unavailable);
+        if (!unavailable.isEmpty()) {
+            lines.add("Nem elérhető most: " + String.join(", ", unavailable) + ".");
+        }
+        return String.join("\n", lines);
     }
 
     private Facts readFacts(UUID user, ContextProfile profile, LocalDate anchorDay, Predicate<FactType> wanted) {
@@ -134,10 +144,11 @@ public class LifeContext {
         return new Facts(byPause.get(false), hidden, unavailable);
     }
 
-    private List<String> readStanding(UUID user, ContextProfile profile, LocalDate asOf, List<String> unavailable) {
+    private List<String> readStanding(UUID user, Predicate<StandingType> wanted, LocalDate asOf,
+                                      List<String> unavailable) {
         List<String> lines = new ArrayList<>();
         standingReaders.forEach((type, reader) -> {
-            if (!profile.shows(type)) {
+            if (!wanted.test(type)) {
                 return;
             }
             try {
@@ -145,7 +156,7 @@ public class LifeContext {
                     lines.add(ContextRenderer.line(type.label() + ": " + fact.headline(), fact.detail()));
                 }
             } catch (RuntimeException e) {
-                log.warn("Reading standing {} for context {} failed", type, profile.name(), e);
+                log.warn("Reading standing {} failed", type, e);
                 unavailable.add(type.label());
             }
         });

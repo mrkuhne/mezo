@@ -1503,8 +1503,8 @@ mezo:
             A múlt hétről szóló számokat és állításokat A LEZÁRT HÉT soraiból és az összesítésből vedd. Mielőtt
             dátumokat sorolsz fel, nézd meg mindegyik sorát, és csak azt írd róla, ami ott áll; napszakot vagy szokást
             (reggel, este, nassolás) csak akkor, ha a sor vagy a felhasználó saját mondata tartalmazza. Amit ő régebben
-            mondott magáról, azt így vezesd be: „ahogy mondtad”, az ő szavával. Két nap még nem minta. A [Profil] heti
-            súlyüteme az összes eddigi mérés átlaga, nem a lezárt hété. Ami nincs beírva, az nincs beírva: ne írd,
+            mondott magáról, azt így vezesd be: „ahogy mondtad”, az ő szavával. Két nap még nem minta. A „súlytrend” heti
+            üteme az összes eddigi mérés átlaga, nem a lezárt hété. Ami nincs beírva, az nincs beírva: ne írd,
             hogy nem történt meg. Rossz alvás vagy gyenge hét okát csak akkor nevezd meg, ha a hét egyik sora
             kimondja. Ha a héten betegséget vagy fájdalmat írt, az első javaslat ahhoz igazodjon. Adj pontosan két vagy három javaslatot, a
             hétre.
@@ -1646,24 +1646,11 @@ mezo:
       # Auto-title = first user message truncated to this many characters (DB column caps at 120)
       title-max-chars: 80
     snapshot:
-      # How many days back the context-snapshot train digest looks (including today)
+      # How many days back the "last N days" training line counts (including today)
       digest-days: 7
-      # The latest check-in note is included verbatim, truncated to this many characters
-      checkin-note-max-chars: 200
-      # The workout closing note is included verbatim, truncated to this many characters
-      # (mezo-d20.13). Never summarized — truncation is honestly lossy, rewriting fabricates.
-      workout-note-max-chars: 180
-      # mezo-x6oa: how many active people the [Emberek] chat-snapshot block lists (newest mention
-      # first; name · relationship · this week's count · mood direction). 0 = the block is omitted
-      # entirely — note that ChatService.SYSTEM_PROMPT's "[Mit szabad állítani]" grounding
-      # paragraph still refers to [Emberek] unconditionally in that case, i.e. the prompt then
-      # names a block that is not actually rendered (deliberate: the prompt is not made
-      # conditional on this value).
+      # mezo-x6oa: how many active people the [Emberek] block of the chat lists (newest mention first; name ·
+      # relationship · this week's count · mood direction). 0 = the block is left out; the system prompt still names it.
       people-max-persons: 12
-      # mezo-iizd.10: how many active life goals the [Célok] snapshot block lists (chat AND the
-      # morning variant — user decision: the morning reminder is a wanted, supportive nudge).
-      # 0 = the block is omitted entirely.
-      lifegoal-max-goals: 3
     tools:
       # V0.5 tool calling — per-turn call budget + result-window clamps (spec §5 discipline)
       max-calls-per-turn: 15

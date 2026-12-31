@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
-import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.CompanionMessageRepository;
 import io.mrkuhne.mezo.feature.proactive.repository.ProactiveMemoryUseRepository;
@@ -126,9 +125,8 @@ class CompanionMessageGeneratorIT extends AbstractIntegrationTest {
 
     /**
      * mezo-4jux: the defect that shipped — the card's body said no medication was recorded while
-     * its "Amire épült" row still showed a "Gyógyszer ×1" chip. The snapshot's honest absence and
-     * the candidate list are asserted TOGETHER: the payload must state {@code [Gyógyszer] nincs
-     * adat} and, precisely because it does, must not offer {@code [Medication]} as a candidate.
+     * its "Amire épült" row still showed a "Gyógyszer ×1" chip. The snapshot and the candidate list are
+     * asserted TOGETHER: no medication is told, so {@code [Medication]} must not be offered as a candidate.
      * The four out-of-range indexes also exercise the second belt ({@code resolveRefs}) — a model
      * answering a stale index must resolve to nothing, not to a neighbouring candidate.
      */
@@ -144,7 +142,7 @@ class CompanionMessageGeneratorIT extends AbstractIntegrationTest {
         CompanionMessageEntity message = companionMessageGenerator.generateMorning(user, DAY);
 
         assertThat(fakeLlm.lastUserMessage())
-                .contains("[Gyógyszer] " + ToolText.NO_DATA)
+                .doesNotContain("- gyógyszer: ")
                 .doesNotContain("[Medication]")
                 .doesNotContain("[Goal]")
                 .doesNotContain("[Workout]");

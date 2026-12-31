@@ -102,7 +102,7 @@ public class GoalTools {
         // week derived from startDate (the snapshot's idiom) — the stored week can lag
         long week = ChronoUnit.DAYS.between(goal.getStartDate(), today) / 7 + 1;
         StringBuilder b = new StringBuilder("Cél: ").append(goal.getTitle())
-                // mezo-padz: the SAME raw cut|bulk|maintain the context snapshot's [Cél] block
+                // mezo-padz: the SAME raw cut|bulk|maintain the shared context's goal line
                 // renders, so it goes through the SAME translator — emitting it verbatim here left
                 // the model to invent its own Hungarian for it, and "maintain" is recomp, not idleness.
                 .append(" (").append(ToolText.huTrajectory(goal.getTrajectory())).append("), ")

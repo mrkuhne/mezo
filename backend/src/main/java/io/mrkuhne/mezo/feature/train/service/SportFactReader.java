@@ -50,6 +50,7 @@ public class SportFactReader implements FactReader {
             .measure(estimated ? Measure.KCAL_ESTIMATE : Measure.KCAL, s.getKcal())
             .measure(Measure.COUNT, 1)
             .recordedAt(s.getCreatedAt())
+            .kind(s.getSport())
             .build();
     }
 

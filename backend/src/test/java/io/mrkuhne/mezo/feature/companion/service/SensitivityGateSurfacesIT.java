@@ -296,7 +296,7 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
         turn(opened, "Megint veszekedtem Zselykével.");
 
         assertThat(contextTools.personalContext("today", context(closed)))
-                .contains("megjegyzés: ", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
+                .contains("Bejelentkezés: energia 3/10", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
         assertThat(contextTools.personalContext("today", context(opened))).contains(CHECKIN_NOTE);
         assertThat(snapshots.renderWithoutBiometrics(user, ownerToday.today())).doesNotContain("veszekedtünk");
     }

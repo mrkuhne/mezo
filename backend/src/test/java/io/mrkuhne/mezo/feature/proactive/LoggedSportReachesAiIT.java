@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.proactive;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.companion.service.ChatDay;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
@@ -80,9 +81,8 @@ class LoggedSportReachesAiIT extends AbstractIntegrationTest {
 
     @Test
     void theSnapshotNamesTodaysMovement_andNeverTheRawKind() {
-        assertThat(snapshot.render(owner("skiing"), DAY))
-            .contains("sport: 1 alkalom (" + SKIING + ")")
-            .contains("sport és futás napra: " + DAY + " Sze " + SKIING)
+        assertThat(snapshot.render(AiFeature.MESSAGE, owner("skiing"), DAY))
+            .contains("sport: 1 alkalom;", "Mozgás: síelés, 70 perc")
             .doesNotContain("skiing");
     }
 

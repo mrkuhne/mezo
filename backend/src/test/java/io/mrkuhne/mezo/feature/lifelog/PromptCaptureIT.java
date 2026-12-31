@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm.InlineAudio;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.InlineImage;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.Role;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.Turn;
+import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
 import io.mrkuhne.mezo.feature.companion.service.ConversationService;
 import io.mrkuhne.mezo.feature.dayclose.service.DayCloseService;
@@ -20,9 +21,15 @@ import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import io.mrkuhne.mezo.feature.proactive.service.ChallengeGenerator;
+import io.mrkuhne.mezo.feature.proactive.service.CompanionMessageGenerator;
+import io.mrkuhne.mezo.feature.proactive.service.ExperimentProposalGenerator;
+import io.mrkuhne.mezo.feature.proactive.service.PredictionGenerator;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.RecordingCompanionLlm;
 import io.mrkuhne.mezo.support.RecordingCompanionLlm.Call;
+import io.mrkuhne.mezo.support.populator.PatternPopulator;
+import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -55,14 +62,20 @@ import org.springframework.transaction.annotation.Transactional;
 class PromptCaptureIT extends AbstractIntegrationTest {
 
     /** Features whose prompt is the shared context; {@link #scenarios} proves each. */
-    private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT, AiFeature.BRIEF);
+    private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT, AiFeature.BRIEF, AiFeature.MESSAGE,
+        AiFeature.PREDICTION, AiFeature.CHALLENGE, AiFeature.EXPERIMENT);
+
+    /** An advice reads only the kinds its own suggestion is about, so there is no one text to look for here. */
+    private static final Map<AiFeature, String> CHECKED_ELSEWHERE =
+        Map.of(AiFeature.ADVICE, "FeedContextAssemblerIT and AdviceAreasTest");
 
     /** Features that still collect the owner's day themselves (Tasks 14–21 of the plan empty it). */
     private static final Set<AiFeature> STILL_TO_MOVE = EnumSet.copyOf(
-        Arrays.stream(AiFeature.values()).filter(AiFeature::personal).filter(f -> !MOVED.contains(f)).toList());
+        Arrays.stream(AiFeature.values()).filter(AiFeature::personal).filter(f -> !MOVED.contains(f))
+            .filter(f -> !CHECKED_ELSEWHERE.containsKey(f)).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 44;
+    private static final int STILL_TO_MOVE_AT_MOST = 39;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
@@ -74,6 +87,12 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     @Autowired private ConversationService conversations;
     @Autowired private BoopBriefService briefs;
     @Autowired private DayCloseService dayCloses;
+    @Autowired private CompanionMessageGenerator messages;
+    @Autowired private PredictionGenerator predictions;
+    @Autowired private ChallengeGenerator challenges;
+    @Autowired private ExperimentProposalGenerator experiments;
+    @Autowired private PatternPopulator patterns;
+    @Autowired private TrainPopulator train;
 
     private final LocalDate today = LocalDate.now(FactSamples.ZONE);
     private final Map<AiFeature, Consumer<UUID>> scenarios = new EnumMap<>(AiFeature.class);
@@ -86,6 +105,27 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             SendMessageRequest.builder().content("Milyen napom van ma?").build()));
         scenarios.put(AiFeature.BRIEF, o -> briefs.get(o, today));
         scenarios.put(AiFeature.DAY_CLOSE_LINE, o -> dayCloses.dayLine(o, today));
+        scenarios.put(AiFeature.MESSAGE, o -> messages.generateSleepReaction(o, today));
+        scenarios.put(AiFeature.PREDICTION, o -> {
+            confirmedPattern(o);
+            predictions.generate(o, today);
+        });
+        scenarios.put(AiFeature.CHALLENGE, o -> challenges.generate(o, workoutWithHistory(o), today));
+        scenarios.put(AiFeature.EXPERIMENT, o -> {
+            confirmedPattern(o);
+            experiments.propose(o);
+        });
+    }
+
+    private void confirmedPattern(UUID owner) {
+        patterns.statistical(owner, "sleep~rpe", PatternEntity.STATUS_CONFIRMED);
+    }
+
+    private UUID workoutWithHistory(UUID owner) {
+        UUID session = train.createWorkoutSession(owner, train.createMesocycle(owner, "Régi", "archived").getId(),
+            "Pull", "pull", 0, "planned").getId();
+        train.createExerciseSet(owner, train.createExercise(owner, session, "Evezés", 0).getId(), 0);
+        return session;
     }
 
     @TestFactory
@@ -95,11 +135,12 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             UUID owner = samples.owner();
             samples.facts(today).values().forEach(sample -> sample.accept(owner));
             em.flush();
-            RenderedContext expected = context.assemble(owner, feature.profile().orElseThrow(), today);
             recorder.forget();
 
             s.getValue().accept(owner);
+            em.flush();
 
+            RenderedContext expected = context.assemble(owner, feature.profile().orElseThrow(), today);
             List<Call> calls = recorder.calls().stream().filter(c -> feature.feature().equals(c.label().feature())
                 && feature.operations().contains(c.label().operation())).toList();
             assertThat(calls).as("the scenario makes " + feature + " write; recorded: " + recorder.calls().stream()
@@ -119,6 +160,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             Arrays.stream(AiFeature.values()).filter(AiFeature::personal).toList());
         unchecked.removeAll(STILL_TO_MOVE);
         unchecked.removeAll(scenarios.keySet());
+        unchecked.removeAll(CHECKED_ELSEWHERE.keySet());
 
         assertThat(unchecked).as("features without a scenario").isEmpty();
         assertThat(STILL_TO_MOVE).hasSizeLessThanOrEqualTo(STILL_TO_MOVE_AT_MOST);

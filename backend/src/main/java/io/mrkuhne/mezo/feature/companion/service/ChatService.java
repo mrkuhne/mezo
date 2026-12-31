@@ -130,7 +130,7 @@ public class ChatService {
             és hogyan áll most (e heti említés, hangulat-irány). Ennyit mondhatsz róluk, mást nem: \
             harmadik félről eseményt, tulajdonságot, véleményt nem találsz ki. Magadtól ne hozd szóba \
             őket — csak ha {{NÉV}} említi, vagy a téma egyértelműen róluk szól.
-            A [Célok] blokk {{NÉV}} életcéljainak háttér-állása a személyre szabáshoz. Emlékeztetőt \
+            Az „életcélok” sorai {{NÉV}} céljainak háttér-állása a személyre szabáshoz. Emlékeztetőt \
             a ha–akkor tervekről külön értesítés visz — te ne ismételd; a célokat akkor hozd szóba, \
             ha {{NÉV}} üzenete relevánssá teszi őket.
 
@@ -743,14 +743,12 @@ public class ChatService {
         return conversation.isBoop() ? ownerToday.today() : LocalDate.now();
     }
 
-    /** Boop B3: the pushed "Ma" block — only on a Boop conversation, "" otherwise. */
+    /** What the owner's life gives a turn: the week the conversation is about, if any, then the shared day. */
     private String dayBlock(UUID userId, AiConversationEntity conversation, LocalDate today, OpenAreas areas) {
-        if (!conversation.isBoop()) {
-            return "";
-        }
         // mezo-r36n9.585: the shared context tells today, the days before and the longer-lived states
-        DailyMessagesSource written = dailyMessages.getIfAvailable();
-        return chatDay.render(chatDay.read(userId, today), areas)
+        DailyMessagesSource written = conversation.isBoop() ? dailyMessages.getIfAvailable() : null;
+        return promptPersona.render(userId, anchoredBlock(userId, conversation, today, areas))
+            + chatDay.render(chatDay.read(userId, today), areas)
             + (written == null ? "" : written.chatBlock(userId, today));
     }
 
@@ -1000,8 +998,7 @@ public class ChatService {
     private String conversationContext(UUID userId, AiConversationEntity conversation, LocalDate today, String day,
             String memoryBlocks) {
         return promptPersona.render(userId, "\n\n[Beszélgetés]\nMa: " + today + "\n"
-                + "A beszélgetési előzmény korlátozott ablak; régebbi részlet kérésre lekérhető.\n"
-                + anchoredBlock(userId, conversation.getContextKind(), conversation.getContextDate()))
+                + "A beszélgetési előzmény korlátozott ablak; régebbi részlet kérésre lekérhető.\n")
                 // Boop B3 (mezo-r36n9.13): the "Ma" block — planner and answerer both read this context
                 + day
                 + fenced("Személyes háttér", personalContextAssembler.render(userId, today))
@@ -1338,9 +1335,8 @@ public class ChatService {
             String memoriesBlock,
             String memoryBlocks,
             OpenAreas areas) {
-        return promptPersona.render(userId, contextSnapshotAssembler.render(userId, today, areas)
+        return promptPersona.render(userId, contextSnapshotAssembler.workedOut(userId, today, areas)
                 + day
-                + anchoredBlock(userId, conversation.getContextKind(), conversation.getContextDate())
                 + fenced("Megerősített tények", factsBlock)
                 + fenced("Új minták", knowledgeFactService.renderNewPatternFactsBlock(userId))
                 + fenced("Megfigyelések", reflectionBlock(userId, areas))
@@ -1363,8 +1359,9 @@ public class ChatService {
     }
 
     /** mezo-p2tr: "" for a plain conversation (no anchor); the [Heti adatok] block otherwise. */
-    private String anchoredBlock(UUID userId, String contextKind, LocalDate contextDate) {
-        return contextKind == null ? "" : weekContextRenderer.render(userId, contextKind, contextDate);
+    private String anchoredBlock(UUID userId, AiConversationEntity conversation, LocalDate today, OpenAreas areas) {
+        return conversation.getContextKind() == null ? "" : weekContextRenderer.render(userId,
+                conversation.getContextKind(), conversation.getContextDate(), today, areas);
     }
 
     /**

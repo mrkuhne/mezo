@@ -153,13 +153,13 @@ public class WeeklySuggestionGenerator {
         // Budapest snapshot day put the snapshot OUTSIDE the selected week across Sunday->Monday.
         LocalDate ownerToday = LocalDate.now(MedicationCycleService.MEDICATION_ZONE);
         // no today blocks: today's empty diary and plan read as the week's pattern (mezo-r36n9.573)
-        return contextSnapshotAssembler.renderStanding(userId, ownerToday)
+        return "\n\nAMI MOST ÉRVÉNYES:\n" + contextSnapshotAssembler.standing(userId, ownerToday)
                 + facts
                 + mem.block()
                 + "\n\nA LEZÁRT HÉT: " + from + " (" + FeedDays.weekday(from) + ") – " + to + " ("
                 + FeedDays.weekday(to) + "), időrendben:\n" + narratives
                 + "\n\n" + closedWeekTotals.render(userId, from, to)
-                + "A [Cél] és az [Edzés] sorában álló hétszám a most kezdődő hété, nem a lezárté.\n"
+                + "A „testsúlycél” és az „edzésblokk” sorában álló hétszám a most kezdődő hété, nem a lezárté.\n"
                 + (patterns.isBlank() ? "" : "\n\nMINTÁK:\n" + patterns);
     }
 

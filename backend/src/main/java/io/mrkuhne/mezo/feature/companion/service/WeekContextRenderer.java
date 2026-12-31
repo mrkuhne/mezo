@@ -5,9 +5,16 @@ import io.mrkuhne.mezo.api.dto.MeWeekDay;
 import io.mrkuhne.mezo.api.dto.MeWeekResponse;
 import io.mrkuhne.mezo.feature.companion.WeekReviewSource;
 import io.mrkuhne.mezo.feature.companion.WeekReviewSource.ReviewText;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
+import io.mrkuhne.mezo.feature.lifelog.context.Detail;
+import io.mrkuhne.mezo.feature.lifelog.context.Window;
+import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
+import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Optional;
 import java.util.UUID;
@@ -41,12 +48,21 @@ public class WeekContextRenderer {
 
     static final String HEADER = "\n\n[Heti adatok]\n";
 
+    /** How far back the conversation's own day block tells what happened. */
+    private static final int TOLD_FROM = AiFeature.CHAT.profile().orElseThrow().firstDay().orElseThrow();
+    private static final ContextProfile HAPPENED = happened();
+
     private final MeWeekService meWeekService;
+    private final LifeContext lifeContext;
+    private final SensitivityGate gate;
     /** Present only when the proactive switch is also on — absent renders no review section. */
     private final ObjectProvider<WeekReviewSource> weekReviewSource;
 
-    /** The block for one anchored conversation's turn. Never throws — degrades to {@code ""}. */
-    public String render(UUID userId, String contextKind, LocalDate contextDate) {
+    /**
+     * The block for one anchored conversation's turn, on {@code today}; {@code areas} are the sensitive parts this
+     * conversation opened. Never throws — degrades to {@code ""}.
+     */
+    public String render(UUID userId, String contextKind, LocalDate contextDate, LocalDate today, OpenAreas areas) {
         try {
             boolean day = "day".equals(contextKind);
             LocalDate weekStart = contextDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
@@ -67,12 +83,35 @@ public class WeekContextRenderer {
                         .findFirst()
                         .ifPresent(weekDay -> b.append(MeWeekService.renderDayLine(weekDay)).append('\n'));
             }
-            return b.toString();
+            return b.append(happened(userId, weekStart, day ? contextDate : null, today, areas)).toString();
         } catch (RuntimeException e) {
             log.warn("Week context skipped for user {} (kind={}, date={}) — the turn continues"
                     + " without [Heti adatok]", userId, contextKind, contextDate, e);
             return "";
         }
+    }
+
+    /** What was logged then (mezo-r36n9.585), without the days the conversation holds anyway; the chosen day whole. */
+    private String happened(UUID userId, LocalDate monday, LocalDate chosen, LocalDate today, OpenAreas areas) {
+        int lastOld = (int) Math.min(6, ChronoUnit.DAYS.between(monday, today) + TOLD_FROM - 1);
+        ContextProfile profile = lastOld < 0 ? HAPPENED : HAPPENED.window(new Window(0, lastOld), Detail.HEADLINE);
+        if (chosen != null && chosen.isBefore(today)) {
+            int offset = (int) ChronoUnit.DAYS.between(monday, chosen);
+            profile = profile.window(new Window(offset, offset), Detail.FULL);
+        }
+        if (profile.firstDay().isEmpty()) {
+            return "";
+        }
+        return "\nMi történt akkor:\n" + lifeContext.assemble(userId, profile, monday, facts ->
+            gate.shown(userId, SensitivityGate.measurements(areas), SensitivityGate.CLOSED_PART, facts)).text() + "\n";
+    }
+
+    private static ContextProfile happened() {
+        ContextProfile profile = ContextProfile.of("chat_week");
+        for (StandingType type : StandingType.values()) {
+            profile = profile.exclude(type, "it holds now, not then; the conversation's day tells it");
+        }
+        return profile;
     }
 
     private static String renderAggregates(MeWeekAggregates weekly) {

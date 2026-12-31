@@ -82,8 +82,8 @@ public final class ToolText {
      * weight while strength and muscle go UP. Rendered as a bare "súlytartás" it reads as "do
      * nothing", the opposite of the prescription.
      *
-     * <p>Lives HERE, not privately in one renderer, because two of them need it — the context
-     * snapshot's {@code [Cél]} block and {@code GoalTools}' goal line — and a second copy is
+     * <p>Lives HERE, not privately in one renderer, because two of them need it — the shared
+     * context's goal line and {@code GoalTools}' — and a second copy is
      * exactly how the wording would drift apart. (Deliberately NOT the wording of
      * {@code goal.service.GoalSuggestionTriggerService#huTrajectory}, whose bare "tartás" for
      * {@code maintain} is precisely the reading these blocks must not produce; that one serves a

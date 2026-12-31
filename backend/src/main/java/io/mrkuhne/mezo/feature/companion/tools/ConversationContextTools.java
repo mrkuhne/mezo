@@ -71,7 +71,7 @@ public class ConversationContextTools {
             case "people" -> people.render(user, LocalDate.now(), areas);
             case "character" -> character.getIfAvailable() == null ? "" : character.getObject().render(user, areas);
             case "reflections" -> reflection.getIfAvailable() == null ? "" : reflection.getObject().render(user, areas);
-            case "today" -> snapshot.render(user, ownerToday.today(), areas);
+            case "today" -> snapshot.render(AiFeature.CHAT, user, ownerToday.today(), areas);
             default -> "Ismeretlen scope. Használható: facts, people, character, reflections, today.";
         };
         // Atlas 1.4 (trust-fence): stored memory returned by a tool is fenced like the prompt's blocks

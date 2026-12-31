@@ -106,7 +106,7 @@ import org.springframework.stereotype.Service;
  * however, lives in {@code feature/proactive}, which already reads journal/medication/people
  * directly (above), and {@code lifegoal} imports NO proactive class — so {@code proactive →
  * lifegoal} is one-directional and precedent-following. No port/adapter is introduced here; the
- * companion-side {@code [Célok]} block, whose direction genuinely IS cycle-closing, gets its
+ * companion-side reading, whose direction genuinely IS cycle-closing, gets its
  * {@code LifeGoalSource} port in mezo-iizd.10.
  */
 @Service

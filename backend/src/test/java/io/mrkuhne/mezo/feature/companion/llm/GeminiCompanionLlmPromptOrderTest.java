@@ -216,7 +216,7 @@ class GeminiCompanionLlmPromptOrderTest {
                         tier("gpt-5.6-luna", "gpt-5.6-terra"),
                         tier("claude-haiku-5-5", "claude-sonnet-5-5"), Map.of()),
                 new Chat(20, 80),
-                new Snapshot(7, 200, 180, 12, 3),
+                new Snapshot(7, 12),
                 new Tools(15, 30, 26, 10),
                 new Facts(10, 3),
                 new Extraction(true, 3),

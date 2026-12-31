@@ -71,7 +71,7 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
                         + " (vasárnap), időrendben:")
                 .contains("A HÉT ÖSSZESÍTVE", "edzés: egy sincs beírva",
                         "súly: a héten nincs mérés", "alvás: nincs adat", "étkezés: nincs beírt nap")
-                .contains("[Profil]", "[Cél]")
+                .contains("AMI MOST ÉRVÉNYES:", "napi étkezési cél: 3 100 kcal")
                 .doesNotContain("AKTUÁLIS ÁLLAPOT", "[Mai üzemanyag]", "[Regeneráció]", "Ma (terv)");
     }
 
@@ -168,6 +168,6 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
         recoveryPeriodPopulator.open(user, io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity.Reason.ILLNESS,
                 WEEK_START.minusDays(3), io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity.Estimate.UNKNOWN);
 
-        assertThat(generator.gather(user, WEEK_START)).contains("Kímélő mód");
+        assertThat(generator.gather(user, WEEK_START)).contains("- kímélő mód: most is tart: beteg");
     }
 }

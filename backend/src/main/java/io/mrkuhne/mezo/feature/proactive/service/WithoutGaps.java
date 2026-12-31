@@ -10,11 +10,10 @@ import java.util.stream.Collectors;
  */
 final class WithoutGaps {
 
-    private static final Pattern EMPTY_LINE = Pattern.compile(
-        "^\\[[^\\]]+\\] nincs adat$|^\\[Mai üzemanyag\\] 0/.*, víz 0/.*"
-            + "|^\\[Napi gyakorlat\\].*mai fókusz: nincs adat; napzárás: (nyitva|nincs adat)$");
-    /** Ends its line: the last check-in of another day, with its values. */
-    private static final Pattern NO_CHECK_IN = Pattern.compile(";? ?check-in: (MA MÉG NINCS.*|nincs adat)$");
+    /** Whole lines that only say what is missing, or how long ago something was last there. */
+    private static final Pattern GAP = Pattern.compile("^\\[Mai üzemanyag\\] 0/.*, víz 0/.*"
+        + "|^\\[Regeneráció\\] check-in: MA MÉG NINCS$|^Utoljára: .*"
+        + "|^Nincs (ide tartozó )?bejegyzés (erre a napra|ezeken a napokon): .*");
     private static final Pattern NOTHING_MOVED = Pattern.compile(
         "Ma eddig naplózva: gym: nincs elvégzett edzés; sport: 0 alkalom; futás: 0 alkalom(; )?");
     private static final Pattern NO_WATER = Pattern.compile(", víz 0/[\\d ]+ ml");
@@ -23,11 +22,9 @@ final class WithoutGaps {
 
     static String of(String snapshot) {
         return snapshot.lines()
-            .filter(line -> !EMPTY_LINE.matcher(line).matches())
-            .map(line -> NO_CHECK_IN.matcher(line).replaceFirst(""))
+            .filter(line -> !GAP.matcher(line).matches())
             .map(line -> NOTHING_MOVED.matcher(line).replaceFirst(""))
             .map(line -> NO_WATER.matcher(line).replaceFirst(""))
-            .filter(line -> !line.equals("[Regeneráció]"))
             .collect(Collectors.joining("\n"));
     }
 }

@@ -211,7 +211,7 @@ class ChatServiceIT extends AbstractIntegrationTest {
         int snapshot = echoed.indexOf("AKTUÁLIS ÁLLAPOT");
         assertThat(voice).isPositive();
         assertThat(snapshot).isGreaterThan(voice);
-        assertThat(echoed).contains("[Profil]").contains("[Regeneráció]");
+        assertThat(echoed).contains("[Edzés]", "Ami most érvényes:");
         // the snapshot renders today's date
         assertThat(echoed).contains("pillanatkép — " + java.time.LocalDate.now());
     }

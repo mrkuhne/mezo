@@ -74,20 +74,20 @@ public enum AiFeature {
         .watchOnly(Set.of(FactType.MEAL), "the verdict of a meal is about that meal"), "verdict"),
 
     // ---- messages, predictions, offers
-    MESSAGE("proactive_feed", new Snapshot("a message stays as it was sent"), talk("message"), "morning", "midday",
+    MESSAGE("proactive_feed", new Snapshot("a message stays as it was sent"), begun(talk("message")), "morning", "midday",
         "evening", "sleep", "weight", "people", "hydration", "advice", "intervention", "setup"),
-    ADVICE("proactive_advice", new Snapshot("an advice stays as it was sent"), talk("advice"), "sustained_stress",
+    ADVICE("proactive_advice", new Snapshot("an advice stays as it was sent"), begun(talk("advice")), "sustained_stress",
         "sleep_debt", "momentum_at_risk", "recovery_needed", "all_healthy", "logging_gap", "missed_workouts",
         "acute_bad_day", "load_fuel_mismatch", "rapid_weight_loss", "joint_overuse", "ignored_nudge", "late_eating",
         "protocol_lapse", "meal_rhythm_drift", "energy_dip_meal_timing", "persistent_pain", "poor_restedness",
         "craving_streak", "motivation_slump", "missing_sleep_goal", "plan_feasibility", "question_feature_abandonment",
         "question_flat_feedback"),
     PREDICTION("proactive_prediction", new Snapshot("a prediction is measured against what it said"),
-        weeks("prediction", 2), "generate"),
+        begun(weeks("prediction", 2)), "generate"),
     CHALLENGE("proactive_challenge", new Snapshot("what he accepted does not change under him"),
-        weeks("challenge", 2), "generate"),
+        begun(weeks("challenge", 2)), "generate"),
     EXPERIMENT("proactive_experiment", new Snapshot("what he accepted does not change under him"),
-        weeks("experiment", 2), "generate"),
+        begun(weeks("experiment", 2)), "generate"),
     DIAGNOSIS("proactive_diagnosis", new OnDemand(), weeks("diagnosis", 2), "generate"),
     QUARTERLY("companion_quarterly", new Snapshot("a finished quarter is told once"),
         closed("quarterly", 31, Detail.HEADLINE).learns(), "season_candidates"),
@@ -106,7 +106,7 @@ public enum AiFeature {
         weeks("expert_prediction", 2), "szakertok-prediction"),
     TEAM_EDITION("character_edition", reads("the posts already chosen for the evening, to give them a voice"), null,
         "voice"),
-    TEAM_CHAT("team_chat", new Snapshot("what an expert said in the chat stays said"), talk("team_chat"), "open",
+    TEAM_CHAT("team_chat", new Snapshot("what an expert said in the chat stays said"), begun(talk("team_chat")), "open",
         "resolve"),
     TEAM_CHAT_REPLY("team_chat", new Live(), talk("team_chat_reply"), "reply"),
 
@@ -236,10 +236,15 @@ public enum AiFeature {
         return new Extraction("it reads " + what);
     }
 
-    /** Talks with him about now: today in full, the week behind in short, tomorrow's plans. */
+    /** Talks with him about now: today and tomorrow's plans in full, the week behind in short. */
     private static ContextProfile talk(String name) {
         return ContextProfile.of(name).window(Window.lastDays(7), Detail.HEADLINE).window(Window.TODAY, Detail.FULL)
-            .window(Window.nextDays(1), Detail.HEADLINE);
+            .window(Window.nextDays(1), Detail.FULL);
+    }
+
+    /** A text Atlas begins: people come up only when he brings them up. */
+    private static ContextProfile begun(ContextProfile profile) {
+        return profile.exclude(FactType.MENTION, "Atlas never brings up a person first");
     }
 
     /** The day it is about and what is planned for the next one. */
@@ -271,7 +276,8 @@ public enum AiFeature {
 
     private static ContextProfile weeks(String name, int weeks) {
         return ContextProfile.of(name).window(Window.lastDays(7 * weeks), Detail.HEADLINE)
-            .window(Window.TODAY, Detail.FULL).window(Window.nextDays(7), Detail.HEADLINE);
+            .window(Window.TODAY, Detail.FULL).window(Window.nextDays(7), Detail.HEADLINE)
+            .window(Window.nextDays(1), Detail.FULL);
     }
 
     /** Draws conclusions about him, so a pause of learning hides those days from it. */

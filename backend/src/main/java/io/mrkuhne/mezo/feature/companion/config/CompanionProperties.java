@@ -243,31 +243,16 @@ public record CompanionProperties(
         @Min(10) @Max(120) int titleMaxChars
     ) {}
 
-    /** Context-snapshot (V0.3) windows — how much of "today" the system prompt carries. */
+    /** What the worked-out lines of the snapshot look back on; the days themselves come from the common source. */
     public record Snapshot(
         /** How many days back the train digest (gym/sport/run counts) looks, including today. */
         @Min(1) @Max(30) int digestDays,
-        /** The latest check-in note is included verbatim, truncated to this many characters. */
-        @Min(0) @Max(1000) int checkinNoteMaxChars,
-        /**
-         * The workout-level closing note (mezo-d20.13) is included VERBATIM, truncated to this
-         * many characters — never summarized. The note is the user's own sentence about how the
-         * session went, and summarizing it is what destroys the numbers, hedges and specifics
-         * that make it worth carrying at all; truncation is honestly lossy, rewriting fabricates.
-         * 0 turns the injection off. Applies per note, and the snapshot rides EVERY chat turn.
-         */
-        @Min(0) @Max(1000) int workoutNoteMaxChars,
         /**
          * mezo-x6oa: how many ACTIVE people (newest mention first) the [Emberek] block of the chat
          * snapshot lists — name, relationship, this week's mention count and mood direction, one
          * line each, never quotes. 0 turns the block off entirely (it is omitted, not "nincs adat").
          */
-        @Min(0) @Max(30) int peopleMaxPersons,
-        /**
-         * mezo-iizd.10: hány aktív életcél-sort mutat a [Célok] blokk (chat ÉS reggeli variáns).
-         * 0 = a blokk teljesen elmarad (omit, nem "nincs adat").
-         */
-        @Min(0) @Max(10) int lifegoalMaxGoals
+        @Min(0) @Max(30) int peopleMaxPersons
     ) {}
 
     /** V1.1→facts-always (mezo-d6ivw.8): EVERY enabled fact rides in every prompt; the cap is a

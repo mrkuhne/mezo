@@ -81,9 +81,9 @@ class PredictionGeneratorIT extends AbstractIntegrationTest {
         }
     }
 
-    /** Plants the fake model answer (a JSON array of prediction objects) on today's check-in note. */
+    /** Plants the fake model answer (a JSON array of prediction objects) on the check-in note of the day it is made for. */
     private void answer(UUID user, String predictionsJson) {
-        checkInPopulator.createCheckIn(user, LocalDate.now(), "20:00", 3, 2,
+        checkInPopulator.createCheckIn(user, WEEK_START, "20:00", 3, 2,
                 "[fake-prediction:{\"predictions\":" + predictionsJson + "}]");
     }
 

@@ -216,7 +216,7 @@ public class ChallengeGenerator {
         List<ChallengeRefsEnvelope.Ref> refCandidates = new ArrayList<>();
         // mezo-ned9: the caller's owner-local workout day — the SAME date the challenge is stamped
         // with, so the snapshot describes exactly that session (see this method's javadoc).
-        StringBuilder payload = new StringBuilder(contextSnapshotAssembler.render(userId, date));
+        StringBuilder payload = new StringBuilder(contextSnapshotAssembler.render(AiFeature.CHALLENGE, userId, date));
         payload.append(knowledgeFactService.renderPromptBlock(userId));
         // Memória mindenhol S9 (mezo-eq85.9): the CONFIRMED-pattern candidates' own titles ARE the
         // memory query — same shape as PredictionGenerator's/ExperimentProposalGenerator's.

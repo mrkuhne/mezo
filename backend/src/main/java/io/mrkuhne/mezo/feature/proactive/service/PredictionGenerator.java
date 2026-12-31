@@ -194,7 +194,8 @@ public class PredictionGenerator {
         if (confirmed.isEmpty()) {
             return null;
         }
-        StringBuilder payload = new StringBuilder(contextSnapshotAssembler.render(userId, weekStart));
+        StringBuilder payload = new StringBuilder(contextSnapshotAssembler.render(AiFeature.PREDICTION, userId,
+                weekStart));
         payload.append(knowledgeFactService.renderPromptBlock(userId));
         // Memória mindenhol S9 (mezo-eq85.9): the CONFIRMED-pattern candidates' own titles ARE the
         // memory query — the same shape as WeeklySuggestionGenerator's query, applied to this

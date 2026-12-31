@@ -104,9 +104,8 @@ class AnchoredConversationIT extends AbstractIntegrationTest {
     void openingTurnFailureLeavesEmptyConversation() {
         UUID userId = databasePopulator.populateUser("anchor-fail@test.local");
         LocalDate seededDay = LocalDate.now();
-        // FAIL_COMPLETE reaches the fake through the [Regeneráció] check-in note — the opening
-        // turn's userMessage is the fixed KICKOFF_PROMPT, so the failure has to ride the dynamic
-        // snapshot block instead (see FakeCompanionLlm.complete's systemPrompt check).
+        // FAIL_COMPLETE reaches the fake through today's check-in note — the opening turn's userMessage is the fixed
+        // KICKOFF_PROMPT, so the failure has to ride the shared day (see FakeCompanionLlm.complete's systemPrompt check).
         checkInPopulator.createCheckIn(userId, seededDay, "06:30", 5, 5, FakeCompanionLlm.FAIL_COMPLETE);
 
         ConversationResponse conversation = conversationService.create(userId, dayRequest(seededDay));

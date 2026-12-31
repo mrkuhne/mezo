@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.tools;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.feature.companion.port.CapacityContextPort;
@@ -97,7 +98,7 @@ class CapacityToolsIT extends AbstractIntegrationTest {
         UUID owner = databasePopulator.populateUser("cap-snap@test.local");
         LocalDate today = LocalDate.now();
 
-        assertThat(assembler.render(owner, today)).contains("[Kapacitás] ma: ");
-        assertThat(assembler.renderWithoutBiometrics(owner, today)).contains("[Kapacitás] ma: ");
+        assertThat(assembler.render(AiFeature.MESSAGE, owner, today)).contains("- napi teherbírás: ");
+        assertThat(assembler.renderWithoutBiometrics(owner, today)).contains("- napi teherbírás: ");
     }
 }

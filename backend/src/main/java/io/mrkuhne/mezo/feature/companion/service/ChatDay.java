@@ -70,16 +70,12 @@ public class ChatDay {
     private static final int MAX_QUESTIONS = 3;
     /** HRV counts as "below usual" only this far under the 14-day mean (day-to-day noise is a few %). */
     static final double LOW_HRV_RATIO = 0.95;
-    /** A last value older than this is left out: it says nothing about the days now (mezo-r36n9.468). */
-    static final int LAST_VALUE_MAX_DAYS = 14;
     private static final int MINUTES_PER_HOUR = 60;
     private static final Locale HU = Locale.of("hu");
     private static final String NO_SESSION = "pihenőnap";
     private static final ContextProfile PROFILE = AiFeature.CHAT.profile().orElseThrow();
     private static final Set<FactType> READ = EnumSet.of(FactType.SLEEP, FactType.DAILY_METRIC, FactType.CHECK_IN,
         FactType.MEAL, FactType.WEIGHT, FactType.INTENTION, FactType.CALENDAR_EVENT);
-    private static final List<FactType> LAST_VALUES = List.of(FactType.SLEEP, FactType.WEIGHT, FactType.MEAL,
-        FactType.CHECK_IN);
 
     private final LifeContext lifeContext;
     private final SensitivityGate gate;
@@ -120,7 +116,7 @@ public class ChatDay {
         LocalDateTime localNow = LocalDateTime.ofInstant(now, ownerToday.zone());
         LocalTime nowTime = localNow.toLocalDate().equals(date) ? localNow.toLocalTime() : null;
         boolean past = localNow.toLocalDate().isAfter(date);
-        List<LifeFact> facts = lifeContext.facts(owner, READ, date.minusDays(LAST_VALUE_MAX_DAYS), date);
+        List<LifeFact> facts = lifeContext.facts(owner, READ, date.minusDays(LastValues.MAX_DAYS), date);
 
         List<Session> today = sessions(owner, date);
         List<Session> upcoming = past ? List.of() : today.stream()
@@ -140,7 +136,7 @@ public class ChatDay {
             DayFigures.roundOrZero(targets == null ? null : targets.getKcal()),
             sum(facts, date, Measure.PROTEIN_G), DayFigures.roundOrZero(targets == null ? null : targets.getP()),
             past ? List.of() : ahead(facts, date, nowTime),
-            sleepAnchor.resolve(owner).bed(), lastValues(facts, date));
+            sleepAnchor.resolve(owner).bed(), LastValues.of(facts, PROFILE, date));
     }
 
     /**
@@ -188,8 +184,7 @@ public class ChatDay {
             lines.add("Lefekvési cél: " + DayFigures.hhmm(d.bedtimeTarget()));
         }
         if (!d.lastValues().isEmpty()) {
-            lines.add("Utoljára: " + d.lastValues().stream().map(f -> f.day() + ": " + f.headline())
-                .collect(Collectors.joining("; ")));
+            lines.add(LastValues.line(d.lastValues()));
         }
         return String.join("\n", lines);
     }
@@ -312,14 +307,6 @@ public class ChatDay {
     /** Counted in minutes, not as a clock time: an event over midnight must not end „before” it began. */
     private static int minuteOfDay(LocalTime time) {
         return time.getHour() * MINUTES_PER_HOUR + time.getMinute();
-    }
-
-    /** The last night, weight, meal and check-in, when the days the shared context shows have none. */
-    private static List<LifeFact> lastValues(List<LifeFact> facts, LocalDate date) {
-        LocalDate shownFrom = date.plusDays(PROFILE.firstDay().orElse(0));
-        return LAST_VALUES.stream()
-            .filter(type -> facts.stream().noneMatch(f -> f.type() == type && !f.day().isBefore(shownFrom)))
-            .flatMap(type -> facts.stream().filter(f -> f.type() == type).reduce((a, b) -> b).stream()).toList();
     }
 
     /**
