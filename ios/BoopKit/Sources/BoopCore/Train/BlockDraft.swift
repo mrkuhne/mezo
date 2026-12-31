@@ -167,6 +167,11 @@ public struct DraftExercise: Identifiable, Equatable, Sendable {
     public let ownStyle: BlockStyle?
     /// The row as the server sent it (a synthetic one for an added row) — what the day save carries over by omission.
     public let wire: WireExercise
+    /// In an A–B block: the same row on the first day of its workout; nil on that day and in a one-week block.
+    var link: String? = nil
+
+    /// The row whatever day it stands on: the days of one workout hold the same rows, each under an id of its own.
+    public var rowKey: String { link ?? id }
 
     /// Added in this draft, not yet on the server.
     public var isNew: Bool { id.hasPrefix("new-") }
@@ -179,14 +184,14 @@ public struct DraftExercise: Identifiable, Equatable, Sendable {
     var identity: String { "\(catalogId?.lowercased() ?? "")|\(name.lowercased())" }
 
     /// The same row with another key — a server read after a save re-mints the ids.
-    func withId(_ newId: String) -> DraftExercise {
+    func withId(_ newId: String, link: String? = nil) -> DraftExercise {
         DraftExercise(id: newId, name: name, muscle: muscle, muscleKey: muscleKey, catalogId: catalogId, type: type,
                       sets: sets, repMin: repMin, repMax: repMax, targetRIR: targetRIR, warmups: warmups,
                       anchorWeightKg: anchorWeightKg, restSec: restSec, overrides: overrides, counts: counts,
                       isolation: isolation, stable: stable, lengthened: lengthened,
                       catalogAllowedTechniques: catalogAllowedTechniques,
                       challengeAllowed: challengeAllowed, technique: technique,
-                      challenge: challenge, ownStyle: ownStyle, wire: wire)
+                      challenge: challenge, ownStyle: ownStyle, wire: wire, link: link == newId ? nil : link)
     }
 
     /// Every field he can edit is the same (the line-up itself is compared by key).
@@ -277,6 +282,9 @@ public struct DraftDay: Identifiable, Equatable, Sendable {
     public var title: String
     public let wire: WireDay
     public var exercises: [DraftExercise]
+    /// The week it belongs to and its workout's key in an A–B block; nil in a one-week block (`BlockWeeks.swift`).
+    public var week: BlockWeek? = nil
+    public var workoutKey: String? = nil
 
     /// „Hétfő" — the day the way he says it.
     public var name: String { Self.longName(weekday) }
@@ -310,6 +318,8 @@ public struct BlockDraft: Equatable, Sendable {
     /// the live calendar week while running (the stored `currentWeek` lags the weekly rollover), 0 otherwise.
     public let startedWeek: Int
     public var phaseCurve: [String]
+    /// The one-week curve he had before he turned the alternating weeks on; turning them off brings it back.
+    var curveBefore: [String]? = nil
     public var days: [DraftDay]
     /// Coarse muscle → tier; absent = Építés.
     public var tiers: [String: MuscleTier]
@@ -352,8 +362,9 @@ public struct BlockDraft: Equatable, Sendable {
                                      challengeAllowed: DraftExercise.challengeAllowed(item: cat, type: e.type ?? "compound"),
                                      technique: SetTechnique(wire: e.technique), challenge: e.challenge ?? false,
                                      ownStyle: e.trainingStyle.flatMap(BlockStyle.init(rawValue:)), wire: e)
-            })
+            }, week: d.weekVariant.flatMap(BlockWeek.init(rawValue:)), workoutKey: d.workoutKey)
         }
+        linkRows()
     }
 
     // MARK: edits
@@ -519,7 +530,7 @@ public struct BlockDraft: Equatable, Sendable {
             stable: item?.stability == "stable", lengthened: item?.lengthenedFriendly ?? false,
             catalogAllowedTechniques: item?.allowedTechniques?.compactMap { SetTechnique(rawValue: $0) },
             challengeAllowed: DraftExercise.challengeAllowed(item: item, type: catalog.type.rawValue, gear: catalog.gear),
-            technique: .none, challenge: false, ownStyle: old.ownStyle, wire: old.wire)
+            technique: .none, challenge: false, ownStyle: old.ownStyle, wire: old.wire, link: old.link)
         if row.allowedTechniques.contains(old.technique) { row.technique = old.technique }
         if old.challenge, row.canTakeChallenge { row.challenge = true }
         days[day].exercises[index] = row
@@ -569,10 +580,12 @@ public struct BlockDraft: Equatable, Sendable {
 
     // MARK: what is sent
 
-    public func evaluateRequest() -> WireEvaluateRequest {
+    /// `week`: whose muscles, days and budget are asked for in an A–B block; the plan always goes out whole.
+    public func evaluateRequest(week: BlockWeek? = nil) -> WireEvaluateRequest {
         WireEvaluateRequest(weeks: weeks, phaseCurve: phaseCurve, days: days.map { dayInput($0, forSave: false) },
                             musclePriorities: prioritiesWire, sportGroups: sportGroups,
-                            trainingStyle: style?.rawValue, techniquesEnabled: techniquesEnabled)
+                            trainingStyle: style?.rawValue, techniquesEnabled: techniquesEnabled,
+                            weekVariant: alternates ? (week ?? .a).rawValue : nil)
     }
 
     /// The sparse tier map the server takes (Építés is the absence of a key).
@@ -584,18 +597,22 @@ public struct BlockDraft: Equatable, Sendable {
     /// except when the set count of a styled exercise changed, where `workingSets` must join its overrides or the
     /// server would stamp the style's own count back. The technique trio is always sent as the draft has it (the
     /// evaluator weighs a technique set against the caps).
-    public func dayInput(_ day: DraftDay, forSave: Bool) -> WireDayInput {
+    ///
+    /// `whole`: the server has no row of this day to carry anything over from (a workout put on another day, a new
+    /// week), so every field goes out.
+    public func dayInput(_ day: DraftDay, forSave: Bool, whole: Bool = false) -> WireDayInput {
         WireDayInput(day: day.weekday, type: day.title, muscle: day.wire.muscle ?? "", muscleAccent: day.wire.muscleAccent ?? false,
-                     note: day.wire.note, exercises: day.exercises.map { exerciseInput($0, forSave: forSave) })
+                     note: day.wire.note, exercises: day.exercises.map { exerciseInput($0, forSave: forSave, whole: whole) },
+                     weekVariant: day.week?.rawValue, workoutKey: day.week == nil ? nil : day.workoutKey)
     }
 
-    func exerciseInput(_ e: DraftExercise, forSave: Bool) -> WireExerciseInput {
+    func exerciseInput(_ e: DraftExercise, forSave: Bool, whole: Bool = false) -> WireExerciseInput {
         let w = e.wire
-        let fresh = e.identityChanged
+        let fresh = whole || e.identityChanged
         var input = WireExerciseInput(
             name: e.name, muscle: e.muscleKey, warmupSets: e.warmups, workingSets: e.sets,
             repMin: e.repMin, repMax: e.repMax, targetRIR: e.targetRIR, anchorWeightKg: e.anchorWeightKg,
-            type: e.type, warning: fresh ? nil : w.warning, catalogId: e.catalogId, countsTowardVolume: e.counts,
+            type: e.type, warning: e.identityChanged ? nil : w.warning, catalogId: e.catalogId, countsTowardVolume: e.counts,
             trainingStyle: nil, restSec: nil, overrides: nil, technique: nil, techniqueSource: nil, challenge: nil)
         // The style trio is carried over by omission — unless his keys changed (a set count, a rep range, a reset), or
         // the row is a new identity the server has nothing to carry over to.
@@ -627,7 +644,7 @@ public struct BlockDraft: Equatable, Sendable {
             input.techniqueSource = w.techniqueSource
         } else if e.technique != .none || e.challenge {
             // A new identity is his choice: a carried-over planner pick becomes his.
-            input.techniqueSource = samePick && !fresh ? (w.techniqueSource ?? "owner") : "owner"
+            input.techniqueSource = samePick && !e.identityChanged ? (w.techniqueSource ?? "owner") : "owner"
         }
         return input
     }
@@ -646,17 +663,26 @@ public struct BlockDraft: Equatable, Sendable {
         public var names: [Int] = []
         /// Weeks or the light week changed.
         public var weeks = false
+        /// A–B: indexes of days that hold another workout than before (another one of the block's, a separate copy, a
+        /// new one, a rest day). They go out whole, so they are neither in `days` nor in `names`.
+        public var moved: [Int] = []
+        /// The alternating weeks were turned on or off: the plan's days are new ones, and only this says so.
+        public var shape = false
         public var isEmpty: Bool {
             days.isEmpty && !tiers && !sportGroups && !style && !techniquesEnabled && !reviewMode && names.isEmpty && !weeks
+                && moved.isEmpty && !shape
         }
         public var settings: Bool { style || techniquesEnabled || reviewMode }
     }
 
     public func changes(since original: BlockDraft) -> Changes {
         var c = Changes()
-        for (i, day) in days.enumerated() where original.days.indices.contains(i) {
-            let before = original.days[i].exercises
-            if day.exercises.map(\.id) != before.map(\.id)
+        c.shape = alternates != original.alternates
+        let same = c.shape ? [] : days.indices.filter { original.days.indices.contains($0) }
+        c.moved = same.filter { days[$0].workoutKey != original.days[$0].workoutKey }
+        for i in same where !c.moved.contains(i) {
+            let day = days[i], before = original.days[i].exercises
+            if day.exercises.map(\.rowKey) != before.map(\.rowKey)
                 || zip(day.exercises, before).contains(where: { !$0.sameEdits(as: $1) }) { c.days.append(i) }
         }
         c.tiers = prioritiesWire != original.prioritiesWire
@@ -664,7 +690,7 @@ public struct BlockDraft: Equatable, Sendable {
         c.style = style != original.style
         c.techniquesEnabled = techniquesEnabled != original.techniquesEnabled
         c.reviewMode = reviewMode != original.reviewMode
-        c.names = days.indices.filter { original.days.indices.contains($0) && days[$0].title != original.days[$0].title }
+        c.names = same.filter { !c.moved.contains($0) && days[$0].title != original.days[$0].title }
         c.weeks = weeks != original.weeks || phaseCurve != original.phaseCurve
         return c
     }
@@ -679,10 +705,43 @@ public struct BlockDraft: Equatable, Sendable {
     /// the server has it, never re-applied.
     public func carryEdits(onto fresh: BlockDraft, original: BlockDraft) -> BlockDraft {
         var out = fresh
+        if alternates != original.alternates || fresh.alternates != original.alternates {
+            // He turned the weeks on or off. The server still has the old plan: his days win. It has the new one: it took them.
+            if fresh.alternates == original.alternates { out.days = days; out.curveBefore = curveBefore }
+        } else {
+            carryDays(onto: &out, original: original)
+        }
+        if prioritiesWire != original.prioritiesWire, fresh.prioritiesWire == original.prioritiesWire { out.tiers = tiers }
+        if sportGroups != original.sportGroups, fresh.sportGroups == original.sportGroups { out.sportGroups = sportGroups }
+        if style != original.style, fresh.style == original.style { out.style = style }
+        if techniquesEnabled != original.techniquesEnabled, fresh.techniquesEnabled == original.techniquesEnabled {
+            out.techniquesEnabled = techniquesEnabled
+        }
+        if reviewMode != original.reviewMode, fresh.reviewMode == original.reviewMode { out.reviewMode = reviewMode }
+        if weeks != original.weeks || phaseCurve != original.phaseCurve,
+           fresh.weeks == original.weeks, fresh.phaseCurve == original.phaseCurve {
+            out.weeks = weeks
+            out.phaseCurve = phaseCurve
+        }
+        return out
+    }
+
+    /// The day part of `carryEdits`: the plan keeps its weeks.
+    private func carryDays(onto out: inout BlockDraft, original: BlockDraft) {
         let mine = Dictionary(days.flatMap(\.exercises).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let before = Dictionary(original.days.flatMap(\.exercises).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         for d in out.days.indices {
             let server = out.days[d]
+            // Another workout on the day: his, unless the server already moved it.
+            if let myDay = Self.day(matching: server, in: days), let origDay = Self.day(matching: server, in: original.days),
+               myDay.workoutKey != origDay.workoutKey {
+                if server.workoutKey == origDay.workoutKey {
+                    out.days[d].workoutKey = myDay.workoutKey
+                    out.days[d].title = myDay.title
+                    out.days[d].exercises = myDay.exercises
+                }
+                continue
+            }
             if let myDay = Self.day(matching: server, in: days), let origDay = Self.day(matching: server, in: original.days),
                Self.lineUpChanged(myDay.exercises, from: origDay.exercises) {
                 // The same line-up as the server's means it took the day — unless a removed-then-re-added row (`isNew`)
@@ -704,23 +763,11 @@ public struct BlockDraft: Equatable, Sendable {
                 out.days[d].exercises[e] = Self.mergeRow(mine: edit, orig: orig, server: out.days[d].exercises[e])
             }
         }
-        if prioritiesWire != original.prioritiesWire, fresh.prioritiesWire == original.prioritiesWire { out.tiers = tiers }
-        if sportGroups != original.sportGroups, fresh.sportGroups == original.sportGroups { out.sportGroups = sportGroups }
-        if style != original.style, fresh.style == original.style { out.style = style }
-        if techniquesEnabled != original.techniquesEnabled, fresh.techniquesEnabled == original.techniquesEnabled {
-            out.techniquesEnabled = techniquesEnabled
-        }
-        if reviewMode != original.reviewMode, fresh.reviewMode == original.reviewMode { out.reviewMode = reviewMode }
         for d in out.days.indices {
             if let mine = Self.day(matching: out.days[d], in: days), let orig = Self.day(matching: out.days[d], in: original.days),
                mine.title != orig.title, out.days[d].title == orig.title { out.days[d].title = mine.title }
         }
-        if weeks != original.weeks || phaseCurve != original.phaseCurve,
-           fresh.weeks == original.weeks, fresh.phaseCurve == original.phaseCurve {
-            out.weeks = weeks
-            out.phaseCurve = phaseCurve
-        }
-        return out
+        out.linkRows()
     }
 
     // MARK: name and weeks (mezo-r36n9.288.28)
@@ -755,6 +802,7 @@ public struct BlockDraft: Equatable, Sendable {
     /// The weeks he may choose: never cutting a week already started (`started + 1` at least), within 4–8 (1–3 for a
     /// consolidation block: a ramp of only MEV, a light week on it or not).
     public func weekRange(started: Int) -> ClosedRange<Int> {
+        if alternates { return roundRange(started: started) }
         let ramp = phaseCurve.filter { $0 != "Deload" }
         let consolidation = !ramp.isEmpty && ramp.allSatisfy { $0 == "MEV" }
         let bounds = consolidation ? 1...3 : 4...8
@@ -766,6 +814,11 @@ public struct BlockDraft: Equatable, Sendable {
     /// then, so the editor can say so before saving.
     @discardableResult
     public mutating func setWeeks(_ newWeeks: Int, lightWeek light: Int?, started: Int) -> Bool {
+        if alternates {
+            phaseCurve = roundCurve(newWeeks, started: started)
+            weeks = newWeeks
+            return false
+        }
         // a light week already under way (a started week holds it) is spent: never a second one
         let spent = phaseCurve.prefix(started).contains("Deload")
         let light = spent ? nil : light
@@ -791,9 +844,9 @@ public struct BlockDraft: Equatable, Sendable {
         return moved
     }
 
-    /// The same template day in another read: by id, else by weekday.
+    /// The same template day in another read: by id, else by weekday (and week, in an A–B block).
     private static func day(matching day: DraftDay, in list: [DraftDay]) -> DraftDay? {
-        list.first { $0.id == day.id } ?? list.first { $0.weekday == day.weekday }
+        list.first { $0.id == day.id } ?? list.first { $0.weekday == day.weekday && $0.week == day.week }
     }
 
     private static func sameValues(_ a: DraftExercise, _ b: DraftExercise) -> Bool {

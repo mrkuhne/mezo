@@ -1505,6 +1505,9 @@ paths:
       summary: >-
         Replace the exercise list of one template day (full-list, order = array
         order)
+      description: >-
+        In a block that alternates two weeks a workout can stand on several
+        days: the list is saved on all of them, unless separate is true.
       parameters:
         - name: id
           in: path
@@ -1518,6 +1521,15 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: separate
+          in: query
+          required: false
+          description: >-
+            True: the day becomes a workout of its own first, so this list is
+            only this day's. No effect in a block whose weeks are the same.
+          schema:
+            type: boolean
+            default: false
       requestBody:
         required: true
         content:
@@ -22799,6 +22811,14 @@ components:
           minimum: 10
           maximum: 300
           description: Target session length; per-day overTarget is null when absent
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: >-
+            Which of two alternating weeks the muscles, days, recommendations
+            and budget are of; the path is always the whole block's. Absent = A.
+            No effect in a plan whose weeks are the same.
     VolumeBandView:
       type: object
       required:
