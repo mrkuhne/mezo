@@ -35,7 +35,7 @@ struct PScoreDetailPage: View {
         let c = content
         // the shared page frame: the pinned header gets its shelf once content runs under it (it overlapped the
         // header's buttons in the prototype)
-        PCPage(tab: .ma, lean: lean, shelfAfter: 14) {
+        PCPage(tab: .ma, lean: lean, shelfAfter: landscape == nil ? 6 : 14) {
             HStack(spacing: 8) {
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack)
                 Spacer(minLength: 8)

@@ -14,19 +14,21 @@ import SwiftUI
 
     /// The scatter is the drawing's own: the same stars and reeds at every painting, and always inside the picture.
     @Test func theScatterIsFixedAndInside() {
+        // the approved drawing's own values
+        #expect(abs(PCLandscapeDrawing.scatter(0, 1) - 0.182916) < 0.0001)
+        #expect(abs(PCLandscapeDrawing.scatter(13, 14) - 0.100350) < 0.0001)
         for i in 0..<60 {
             for k in 1...18 {
                 let v = PCLandscapeDrawing.scatter(i, k)
                 #expect(v >= 0 && v < 1)
-                #expect(v == PCLandscapeDrawing.scatter(i, k))
             }
         }
     }
 
-    /// Ma's house stands left of the figure on the narrowest phone (the figure's picture is 128 wide at the right edge).
+    /// Ma's house stands left of the figure on the narrowest phone (measured on the six figures' opaque pixels).
     @Test func theHouseIsNotBehindTheFigure() throws {
         let house = try #require(PCLandscapeDrawing.dusk.ridges.compactMap(\.house).first)
-        let raisedArms = 375.0 - 16 - 96
-        #expect(house * 375 + 9.5 < raisedArms)
+        let nearestArm = 256.0
+        #expect(house * 375 + 9.5 < nearestArm)
     }
 }

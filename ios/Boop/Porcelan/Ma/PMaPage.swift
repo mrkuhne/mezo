@@ -296,7 +296,7 @@ struct PMaPage: View {
 
     // MARK: - The three readings
 
-    /// Terhelés · Regeneráció · Alvás: three bare rings on one card, rows under each other at the largest sizes.
+    /// Terhelés · Regeneráció · Alvás: three bare rings side by side, rows under each other at the largest sizes.
     private var readings: some View {
         let rings = dailyScores(brief)
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
@@ -310,7 +310,7 @@ struct PMaPage: View {
         // the three rings stand in the landscape without a card (owner, 2026-12-31), pressed-in on a past day, where they
         // open nothing; without the landscape („Reduce Transparency") they are on a card
         return Group {
-            if pastDay == nil, !solid { row } else if pastDay == nil { PCTile(padding: 0) { row } } else { PCWell(padding: 0, radius: PC.tileRadius) { row } }
+            if pastDay == nil, !solid { row.pcNarrow() } else if pastDay == nil { PCTile(padding: 0) { row } } else { PCWell(padding: 0, radius: PC.tileRadius) { row } }
         }
     }
 
@@ -332,11 +332,11 @@ struct PMaPage: View {
                         Spacer(minLength: 0)
                     }
                 } else {
-                    VStack(spacing: 0) { dial; name.lineLimit(1).minimumScaleFactor(0.8) }
+                    VStack(spacing: 0) { dial; name.lineLimit(1).minimumScaleFactor(0.7) }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.vertical, 10).padding(.horizontal, big ? 14 : 6)
+            .padding(.vertical, 10).padding(.horizontal, big ? (pastDay == nil && !solid ? 0 : 14) : 2)
         }
     }
 

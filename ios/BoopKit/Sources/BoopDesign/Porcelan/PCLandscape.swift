@@ -29,12 +29,14 @@ public struct PCLandscape: View, Equatable {
     public static let rise: CGFloat = 186
 
     let scene: PCLandscapeScene
-    public init(_ scene: PCLandscapeScene) { self.scene = scene }
+    /// Without its house: at the largest text sizes the words take the whole width and would run over it.
+    let houses: Bool
+    public init(_ scene: PCLandscapeScene, houses: Bool = true) { self.scene = scene; self.houses = houses }
 
     public var body: some View {
         let drawing = scene.drawing
         let height = CGFloat(drawing.height)
-        Canvas { ctx, size in drawing.paint(&ctx, size) }
+        Canvas { ctx, size in drawing.paint(&ctx, size, houses: houses) }
             .frame(height: height)
             .mask {
                 LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 54 / height),
@@ -55,10 +57,11 @@ public extension View {
 private struct PCLandscapeBack: ViewModifier {
     let scene: PCLandscapeScene?
     @Environment(\.accessibilityReduceTransparency) private var solid
+    @Environment(\.dynamicTypeSize) private var typeSize
     func body(content: Content) -> some View {
         content.background(alignment: .top) {
             if let scene, !solid {
-                PCLandscape(scene).equatable()
+                PCLandscape(scene, houses: !typeSize.isAccessibilitySize).equatable()
                     .padding(.horizontal, -PC.margin)
                     .offset(y: -PCLandscape.rise)
             }
@@ -141,12 +144,12 @@ struct PCLandscapeDrawing: Sendable {
 // MARK: - Painting
 
 extension PCLandscapeDrawing {
-    func paint(_ ctx: inout GraphicsContext, _ size: CGSize) {
+    func paint(_ ctx: inout GraphicsContext, _ size: CGSize, houses: Bool) {
         let w = Double(size.width)
         paintSky(&ctx, w)
-        for ridge in ridges { paintRidge(&ctx, ridge, w) }
+        for ridge in ridges { paintRidge(&ctx, ridge, w, houses: houses) }
         if let water { paintWater(&ctx, water, w) }
-        for ridge in near { paintRidge(&ctx, ridge, w) }
+        for ridge in near { paintRidge(&ctx, ridge, w, houses: houses) }
         if reeds, let shore = near.first { paintReeds(&ctx, shore, w) }
         paintFireflies(&ctx, w)
     }
@@ -229,7 +232,7 @@ extension PCLandscapeDrawing {
 
     // MARK: Hills
 
-    private func paintRidge(_ ctx: inout GraphicsContext, _ ridge: Ridge, _ w: Double) {
+    private func paintRidge(_ ctx: inout GraphicsContext, _ ridge: Ridge, _ w: Double, houses: Bool) {
         var edge = Path()
         for k in 0...160 {
             let x = Double(k) / 160, p = CGPoint(x: x * w, y: ridge.top(x))
@@ -255,7 +258,7 @@ extension PCLandscapeDrawing {
         if let rim = ridge.rim {
             ctx.stroke(edge, with: .linearGradient(Self.rimLight(PC.hex(rim), at: ridge.rimAt), startPoint: .zero, endPoint: across), lineWidth: 1)
         }
-        if let house = ridge.house { paintHouse(&ctx, ridge, x: house * w, foot: ridge.top(house) + 4) }
+        if houses, let house = ridge.house { paintHouse(&ctx, ridge, x: house * w, foot: ridge.top(house) + 4) }
         for p in ridge.pines { paintPine(&ctx, x: p.x * w, foot: ridge.top(p.x) + 3, h: p.h, PC.hex(ridge.pine)) }
     }
 
@@ -313,7 +316,11 @@ extension PCLandscapeDrawing {
         if ridge.smoke {
             for i in 0..<11 {
                 let t = Double(i) / 10
-                let puff = CGPoint(x: x + 5.2 + sin(t * 4.4) * 3.2 * t + t * 9, y: y - 19 - t * 31), r = 1.5 + t * 4.6
+                let sway: Double = sin(t * 4.4) * 3.2 * t
+                let px: Double = x + 5.2 + sway + t * 9
+                let py: Double = y - 19 - t * 31
+                let r: Double = 1.5 + t * 4.6
+                let puff = CGPoint(x: px, y: py)
                 ctx.fill(Self.disc(puff.x, puff.y, r), with: Self.glow(PC.hex(0xE8DEEC), [(0, 0.42 * (1 - t * 0.82)), (1, 0)], at: puff, radius: r))
             }
             ctx.fill(Path(CGRect(x: x + 3.6, y: y - 18, width: 3.2, height: 8)), with: .color(PC.hex(0x3A2C48)))
@@ -343,15 +350,21 @@ extension PCLandscapeDrawing {
         ctx.fill(Path(CGRect(x: 0, y: water.from, width: w, height: height - water.from)),
                  with: .linearGradient(gradient, startPoint: CGPoint(x: 0, y: water.from), endPoint: CGPoint(x: 0, y: water.to)))
         for i in 0..<14 {
-            let y = water.from + 4 + Self.scatter(i, 5) * (water.to - water.from - 10), long = 14 + Self.scatter(i, 6) * 40
-            let line = CGRect(x: Self.scatter(i, 8) * w - long / 2, y: y, width: long, height: 1.2)
+            let y: Double = water.from + 4 + Self.scatter(i, 5) * (water.to - water.from - 10)
+            let long: Double = 14 + Self.scatter(i, 6) * 40
+            let left: Double = Self.scatter(i, 8) * w - long / 2
+            let line = CGRect(x: left, y: y, width: long, height: 1.2)
             ctx.fill(Path(roundedRect: line, cornerRadius: 0.6), with: .color(PC.hex(0xD6F0EC, 0.05 + 0.07 * Self.scatter(i, 7))))
         }
         // the sun on the water
         for i in 0..<16 {
-            let long = (5 + Double(i) * 1.5) * (0.6 + 0.8 * Self.scatter(i, 12)), aside = (Self.scatter(i, 13) - 0.5) * 8
-            let line = CGRect(x: water.glint * w - long / 2 + aside, y: water.from + 3 + Double(i) * 4.2, width: long, height: 1.4)
-            ctx.fill(Path(roundedRect: line, cornerRadius: 0.7), with: .color(PC.hex(0xFFE4BA, 0.34 - 0.014 * Double(i))))
+            let step = Double(i)
+            let long: Double = (5 + step * 1.5) * (0.6 + 0.8 * Self.scatter(i, 12))
+            let aside: Double = (Self.scatter(i, 13) - 0.5) * 8
+            let left: Double = water.glint * w - long / 2 + aside
+            let y: Double = water.from + 3 + step * 4.2
+            let line = CGRect(x: left, y: y, width: long, height: 1.4)
+            ctx.fill(Path(roundedRect: line, cornerRadius: 0.7), with: .color(PC.hex(0xFFE4BA, 0.34 - 0.014 * step)))
         }
     }
 
@@ -376,7 +389,7 @@ extension PCLandscapeDrawing {
             let at = Self.scatter(i, 17)
             if abs(at - 0.44) < 0.27 { continue }   // clear of the dial and the words under it
             let c = CGPoint(x: at * w, y: 398 + Self.scatter(i, 18) * 66)
-            ctx.fill(Self.disc(c.x, c.y, 5), with: Self.glow(PC.hex(0xFFDC8C), [(0, 0.85), (0.3, 0.3), (1, 0)], at: c, radius: 5))
+            ctx.fill(Self.disc(c.x, c.y, 5), with: Self.glow(PC.hex(0xFFE296), [(0, 0.85), (0.3, 0.3), (1, 0)], at: c, radius: 5))
         }
     }
 }
