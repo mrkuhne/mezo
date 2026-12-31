@@ -142,6 +142,21 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         assertThat(daily.calls).isEmpty();
     }
 
+    /** The day is read, the model writes for half a minute, and he logs a glass of water meanwhile. */
+    @Test
+    void aLogDuringTheFirstWritingIsNotMissed() {
+        RenderedContext read = daily.context(owner, yesterday);
+        samples.facts(yesterday).get(FactType.WATER).accept(owner);
+        changed(FactType.WATER, yesterday);
+        daily.texts.put(yesterday, read.text());
+        states.written(owner, AiFeature.DAY_REVIEW, yesterday, read.fingerprint());
+        waited(Duration.ofMinutes(11));
+
+        gate().rewriteDue();
+
+        assertThat(daily.texts.get(yesterday)).contains("Víz: 0,7 l");
+    }
+
     @Test
     void unwatchedFactNothing() {
         written(daily, yesterday);
@@ -434,6 +449,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         UUID other = users.createUser().getId();
         daily.texts.put(yesterday, "theirs");
         states.written(other, AiFeature.DAY_REVIEW, yesterday, "print");
+        jdbc.update("update ai_output_state set changed_at = null");
 
         changed(FactType.WATER, yesterday);
 
@@ -452,6 +468,8 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         RenderedContext facts = text.context(owner, period);
         text.texts.put(period, facts.text());
         states.written(owner, text.feature(), period, facts.fingerprint());
+        jdbc.update("update ai_output_state set changed_at = null where ai_feature = ? and period_start = ?"
+            + " and fingerprint is not null", text.feature().name(), period);
     }
 
     /** A late log, long enough ago for the wait to be over. */

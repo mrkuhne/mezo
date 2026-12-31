@@ -39,17 +39,17 @@ public interface AiOutputStateRepository extends JpaRepository<AiOutputStateEnti
 
     /**
      * What the text was just written from. A mark stays: the change may be newer than the facts the text was given, and
-     * looking again costs no AI call. Without a fingerprint the text is looked at again on its own.
+     * looking again costs no AI call. The first text of a period is always looked at once more: a log that came while
+     * the model was writing had no row to mark. So is one without a fingerprint.
      */
     @Modifying
     @Transactional
     @Query(value = """
         insert into ai_output_state (created_by, ai_feature, period_start, fingerprint, form, changed_at)
-        values (:owner, :feature, :periodStart, cast(:fingerprint as varchar), :form,
-                case when cast(:fingerprint as varchar) is null then now() end)
+        values (:owner, :feature, :periodStart, cast(:fingerprint as varchar), :form, now())
         on conflict on constraint uq_ai_output_state_text do update
            set fingerprint = excluded.fingerprint, form = excluded.form, written_at = now(), failures = 0,
-               changed_at = coalesce(excluded.changed_at, ai_output_state.changed_at)
+               changed_at = case when excluded.fingerprint is null then now() else ai_output_state.changed_at end
         """, nativeQuery = true)
     void written(UUID owner, String feature, LocalDate periodStart, String fingerprint, String form);
 
