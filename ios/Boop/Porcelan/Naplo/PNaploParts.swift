@@ -68,9 +68,11 @@ struct PNaploHero: View {
         moments.filter { if case .missed(let catchUp) = $0.state { catchUp } else { false } }
     }
 
-    /// One row: the catch-up arrow on the left, the open moment's check-in beside it.
+    /// One row: the catch-up arrow on the left, the open moment's check-in beside it (under it at the largest text, where
+    /// the button's words need the whole width).
     private var actions: some View {
-        HStack(spacing: 10) {
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return row {
             if !missed.isEmpty { catchUp }
             if let open {
                 PCPrimaryButton("Check-in \(open.title.lowercased())", symbol: "pencil") { onNow(open.slot) }

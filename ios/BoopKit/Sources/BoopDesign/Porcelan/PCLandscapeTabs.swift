@@ -10,18 +10,18 @@ extension PCLandscapeDrawing {
     static let fields = PCLandscapeDrawing(
         height: 640,
         sky: [(0, 0x131A2A), (80, 0x2A2C3E), (118, 0x574340), (150, 0x8A6240), (178, 0xB98A4C), (240, 0x6A5A3C), (640, 0x16262A)],
-        light: Light(x: 0.14, y: 176, radius: 170, color: 0xFFD48A, strength: 0.5),
-        sun: Light(x: 0.13, y: 172, radius: 17, color: 0xFFEBB4, strength: 0.9),
-        clouds: [Cloud(x: 0.44, y: 118, width: 78, height: 4, strength: 0.2),
+        light: Light(x: 0.42, y: 174, radius: 170, color: 0xFFD48A, strength: 0.5),
+        sun: Light(x: 0.42, y: 176, radius: 19, color: 0xFFEBB4, strength: 0.9),
+        clouds: [Cloud(x: 0.20, y: 122, width: 78, height: 4, strength: 0.2),
                  Cloud(x: 0.86, y: 134, width: 58, height: 4, strength: 0.18)], cloud: 0xFFD7A0,
-        birds: [(0.52, 142, 5), (0.565, 134, 4), (0.495, 132, 3.5)],
+        birds: [(0.53, 142, 5), (0.565, 134, 4), (0.505, 132, 3.5)],
         haze: 0xF0D29A,
         ridges: [
             Ridge(y: 178, waves: [Wave(height: 12, turns: 4.6, from: 1.4), Wave(height: 5, turns: 10.4, from: 0.2)],
-                  color: 0x6B6A44, mist: 0.10, rim: 0xFFE2A4, rimAt: 0.24,
-                  pines: [(0.30, 9), (0.315, 12), (0.33, 8)], pine: 0x4D5238),
+                  color: 0x6B6A44, mist: 0.10, rim: 0xFFE2A4, rimAt: 0.42,
+                  pines: [(0.115, 9), (0.13, 12), (0.147, 8)], pine: 0x4D5238),
             Ridge(y: 212, waves: [Wave(height: 14, turns: 3.4, from: 3.6), Wave(height: 4, turns: 9.2, from: 1.1)],
-                  color: 0x5D6B3A, mist: 0.05, rim: 0xF4E3A0, rimAt: 0.3, furrows: 0xD9C86A,
+                  color: 0x5D6B3A, mist: 0.05, rim: 0xF4E3A0, rimAt: 0.42, furrows: 0xD9C86A,
                   trees: [(0.50, 17), (0.545, 20), (0.59, 17), (0.94, 19), (0.985, 22)], crown: 0x3F5A34, house: 0.40),
             Ridge(y: 268, waves: [Wave(height: 18, turns: 3.0, from: 0.7), Wave(height: 5, turns: 8.6, from: 2.4)],
                   color: 0x3C5A3A, mist: 0.03, rim: 0xCFE0A0, furrows: 0x9CC07A,
@@ -30,12 +30,12 @@ extension PCLandscapeDrawing {
                   color: 0x22433A, mist: 0.03, rim: 0xA6D0A8),
         ])
 
-    // MARK: Napló — a path through blue hills, with the first stars and a young moon
+    // MARK: Napló — blue hills after sunset, with the first stars and a young moon
     static let valley = PCLandscapeDrawing(
         height: 760,
         sky: [(0, 0x101828), (70, 0x17284A), (120, 0x274A78), (165, 0x4A7CA6), (195, 0x86B0C4), (260, 0x35597A), (760, 0x142A3C)],
-        light: Light(x: 0.72, y: 190, radius: 150, color: 0xD8ECFF, strength: 0.34),
-        moon: (0.86, 116, 12),
+        light: Light(x: 0.35, y: 170, radius: 150, color: 0xD8ECFF, strength: 0.34),
+        moon: (0.305, 146, 11),
         stars: 26, starsTo: 140,
         clouds: [Cloud(x: 0.24, y: 146, width: 80, height: 4, strength: 0.16),
                  Cloud(x: 0.60, y: 160, width: 60, height: 3.5, strength: 0.16)], cloud: 0xC8E2F4,
@@ -46,7 +46,7 @@ extension PCLandscapeDrawing {
             Ridge(y: 232, waves: [Wave(height: 20, turns: 3.9, from: 0.3), Wave(height: 6, turns: 9.6, from: 2.0)],
                   color: 0x30587F, mist: 0.08, pines: [(0.02, 13), (0.045, 17), (0.07, 12), (0.93, 14), (0.955, 18), (0.985, 15)], pine: 0x284B70),
             Ridge(y: 312, waves: [Wave(height: 22, turns: 3.3, from: 3.9), Wave(height: 6, turns: 10.2, from: 0.9)],
-                  color: 0x214667, mist: 0.06, rim: 0xA8D0E8, trail: Trail(from: 0.52, to: 0.30, color: 0xA9C8D8, wide: 26)),
+                  color: 0x214667, mist: 0.06, rim: 0xA8D0E8),
             Ridge(y: 420, waves: [Wave(height: 16, turns: 3.0, from: 1.0), Wave(height: 5, turns: 9.4, from: 2.7)],
                   color: 0x183852, mist: 0.04, rim: 0x90BCD4,
                   pines: [(0.02, 34), (0.06, 26), (0.97, 36)], pine: 0x102A40),
@@ -82,10 +82,10 @@ extension PCLandscapeDrawing {
         light: Light(x: 0.30, y: 180, radius: 190, color: 0x9C8CFF, strength: 0.26),
         stars: 34, starsTo: 150,
         haze: 0xC4BCF4,
-        curtains: [Curtain(from: 0.02, to: 0.62, y: 128, tall: 88, color: 0x6FE8C4, strength: 0.42, seed: 1.1),
-                   Curtain(from: 0.36, to: 1.04, y: 104, tall: 92, color: 0xB58CFF, strength: 0.42, seed: 3.0)],
+        curtains: [Curtain(from: 0.02, to: 0.62, y: 146, tall: 96, color: 0x6FE8C4, strength: 0.42, seed: 1.1),
+                   Curtain(from: 0.36, to: 1.04, y: 118, tall: 96, color: 0xB58CFF, strength: 0.42, seed: 3.0)],
         ridges: [
-            Ridge(y: 184, waves: [Wave(height: 22, turns: 5.8, from: 0.9), Wave(height: 9, turns: 13, from: 2.3)],
+            Ridge(y: 168, waves: [Wave(height: 18, turns: 11.5, from: 0.4), Wave(height: 10, turns: 25, from: 1.6), Wave(height: 4, turns: 57, from: 0.3)],
                   color: 0x544F8C, mist: 0.10, sharp: true, slope: 0xE4E0FF),
             Ridge(y: 254, waves: [Wave(height: 20, turns: 3.8, from: 2.4), Wave(height: 6, turns: 10, from: 0.7)],
                   color: 0x413F76, mist: 0.07, rim: 0xD8D2FF,
@@ -102,8 +102,6 @@ extension PCLandscapeDrawing {
 extension PCLandscapeDrawing {
     /// A flat-topped mountain; `x` is its middle, `width` a share of the page.
     struct Table: Sendable { let x, width, height: Double }
-    /// A path from the ridge's line (`from`) down towards the reader (`to`), `wide` points at its near end.
-    struct Trail: Sendable { let from, to: Double; let color: UInt32; let wide: Double }
     /// One curtain of northern light; `y` is its lower edge.
     struct Curtain: Sendable { let from, to, y, tall: Double; let color: UInt32; let strength, seed: Double }
 
@@ -178,27 +176,5 @@ extension PCLandscapeDrawing {
         lit.clip(to: round)
         lit.fill(round, with: .radialGradient(Gradient(colors: [PC.hex(0xFFE09A, 0.42), PC.hex(0xFFE09A, 0)]),
                                               center: CGPoint(x: x + side * h * 0.24, y: foot - h * 0.86), startRadius: 0, endRadius: h * 0.55))
-    }
-
-    /// The path winds down the hill and widens towards the reader.
-    func paintTrail(_ ctx: inout GraphicsContext, _ trail: Trail, _ ridge: Ridge, _ hill: Path, _ w: Double) {
-        let top = ridge.top(trail.from), long = 190.0, n = 40
-        var left: [CGPoint] = [], right: [CGPoint] = []
-        for i in 0...n {
-            let t = Double(i) / Double(n)
-            let x = (trail.from + (trail.to - trail.from) * t) * w + sin(t * t * 7.4) * w * 0.11 * (0.25 + t)
-            let half = (1.2 + trail.wide * t * t) / 2
-            left.append(CGPoint(x: x - half, y: top + long * t))
-            right.append(CGPoint(x: x + half, y: top + long * t))
-        }
-        var road = Path()
-        road.addLines(left + right.reversed())
-        road.closeSubpath()
-        var on = ctx
-        on.clip(to: hill)
-        let c = PC.hex(trail.color)
-        on.fill(road, with: .linearGradient(Gradient(stops: [.init(color: c.opacity(0.62), location: 0), .init(color: c.opacity(0.26), location: 0.5),
-                                                              .init(color: c.opacity(0), location: 1)]),
-                                            startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: top + long)))
     }
 }

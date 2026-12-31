@@ -323,22 +323,28 @@ struct PEtelStateFace: View {
 struct PEtelSkeleton: View {
     var body: some View {
         VStack(spacing: PC.gap) {
-            VStack(spacing: 14) {
-                PCBone(width: 168, height: 168, radius: 84)
-                PCBone(width: 130, height: 18)
-                PCBone(width: 220, height: 12)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(PC.tilePadding)
-            .pcCard { PCRaised(tint: .food) }
-            HStack(spacing: PC.gap) {
-                PCBone(height: 96, radius: PC.tileRadius)
-                PCBone(height: 96, radius: PC.tileRadius)
-            }
-            PCBone(height: 68, radius: PC.tileRadius)
+            PEtelLeadBones().pcLandscape(.fields)
+            PCBone(height: 104, radius: PC.tileRadius)
             PCBone(height: 150, radius: PC.tileRadius)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("A nap betöltése folyamatban")
+    }
+}
+
+/// The day's energy while it loads, in its own shape: the number on the hills, the panel with the bar under it.
+private struct PEtelLeadBones: View {
+    @Environment(\.pcOnLandscape) private var bare
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                PCBone(width: 150, height: 44)
+                PCBone(width: 104, height: 16)
+            }
+            .padding(.leading, bare ? PC.tilePadding : 0)
+            .frame(maxWidth: .infinity, minHeight: 178, alignment: .leading)
+            PCBone(height: 150, radius: PC.tileRadius)
+        }
+        .pcCard(padding: bare ? 0 : PC.tilePadding) { if bare { Color.clear } else { PCRaised(tint: .food) } }
     }
 }

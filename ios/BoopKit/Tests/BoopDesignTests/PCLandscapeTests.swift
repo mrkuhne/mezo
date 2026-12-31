@@ -30,7 +30,8 @@ import SwiftUI
     /// Ma's house stands left of the figure on the narrowest phone (measured on the six figures' opaque pixels).
     @Test func theHouseIsNotBehindTheFigure() throws {
         let house = try #require(PCLandscapeDrawing.dusk.ridges.compactMap(\.house).first)
-        let nearestArm = 256.0
+        // este, male: the picture that reaches furthest left, unmirrored since mezo-r36n9.610
+        let nearestArm = 232.0
         #expect(house * 375 + 9.5 < nearestArm)
     }
 }

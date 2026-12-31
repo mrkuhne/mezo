@@ -136,8 +136,9 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
                 .padding(.top, max(0, room - h))
                 .frame(width: g.size.width, height: g.size.height + rise, alignment: .top)
                 .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: hasFoot || bare ? 0 : PC.tileRadius, style: .continuous))
-                // with no edge to end on, a cut figure melts into the hill
-                .mask(LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: bare && !hasFoot && !whole ? .clear : .black, location: 1)],
+                // with no edge to end on, a cut figure melts into the hill, or behind the see-through panel in front of it
+                .mask(LinearGradient(stops: [.init(color: .black, location: hasFoot ? 1 - 16 / max(16, g.size.height + rise) : 0.8),
+                                             .init(color: bare && !whole ? .clear : .black, location: 1)],
                                      startPoint: .top, endPoint: .bottom))
                 .offset(y: -rise)
         }

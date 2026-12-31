@@ -114,7 +114,6 @@ struct PCLandscapeDrawing: Sendable {
         /// Round trees: place and height.
         var trees: [(x: Double, h: Double)] = []
         var crown: UInt32 = 0
-        var trail: Trail? = nil
         var house: Double? = nil
         var smoke = false
 
@@ -274,7 +273,6 @@ extension PCLandscapeDrawing {
                                     .init(color: mist.opacity(ridge.mist), location: 0.6), .init(color: mist.opacity(0), location: 1)])
         ctx.fill(hill, with: .linearGradient(veil, startPoint: CGPoint(x: 0, y: ridge.y - 34), endPoint: CGPoint(x: 0, y: ridge.y + 130)))
         if let furrows = ridge.furrows { paintFurrows(&ctx, ridge, hill, w, furrows) }
-        if let trail = ridge.trail { paintTrail(&ctx, trail, ridge, hill, w) }
         let across = CGPoint(x: w, y: 0)
         if let slope = ridge.slope {
             paintSlopes(&ctx, ridge, PC.hex(slope), hill, w)
