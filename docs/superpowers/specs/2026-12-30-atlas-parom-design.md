@@ -1,9 +1,10 @@
 # Atlas: „Párom” — cycle tracking and tips for the partner — design spec
 
-Date: 2026-12-30 · Epic: `mezo-r36n9` · Issue: to be filed (`bd` was not available in the cloud session) · Decision:
-#TBD · Size: large (several screens, new data, two accounts). OKs: **this spec, given 2026-12-31** („Jó így”,
+Date: 2026-12-30 · Epic: `mezo-r36n9` · Issue: `mezo-r36n9.607` (step 1 `.607.1` with the AI trap
+`.607.1.1`, step 2 `.607.2`, step 3 `.607.3`) · Decision: #TBD · Size: large (several screens, new data, two accounts). OKs: **this spec, given 2026-12-31** („Jó így”,
 with her detailed entries staying on her phone, §5), then per step the look together with the plan. Nothing is built.
-Work continues on the owner's Mac with step 1.
+Step 1's look and plan:
+[`2026-12-31-atlas-parom-1-par-kartya.md`](../plans/2026-12-31-atlas-parom-1-par-kartya.md), waiting for its one OK.
 
 ## 1. What and why
 

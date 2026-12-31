@@ -1,0 +1,146 @@
+# Atlas Párom 1 — Pár-kártya (solo) — plan
+
+Date: 2026-12-31 · Issue: `mezo-r36n9.607.1` (feature `mezo-r36n9.607`, AI trap `mezo-r36n9.607.1.1`) · Spec:
+[`2026-12-30-atlas-parom-design.md`](../specs/2026-12-30-atlas-parom-design.md) §3a, §3b, §4, §5, §7, §9 · Decision: #TBD
+· Branch: `feat/parom-kartya` (look: `spike/parom-kartya`, thrown away) · **Waits for one owner OK: the look and this
+plan together. Nothing below is built before it.**
+
+**Goal:** he turns on „Párom” in the account sheet, enters his partner's start days, and gets one hand-written idea a
+day, the rough stage and the rough date of the next period, on a Ma card and on the Párom page.
+
+**Shape:** the server only stores (his rows: the setting, the start days, the feedback). The stage, the range and the
+day's idea are computed on the phone by pure functions in `BoopCore/Parom`. Every screen draws from one small summary
+value (`ParomSummary`: state, stage, range, source `solo`), which is the same value step 3 will fill from the linked
+partner's shared summary, so the screens do not change then.
+
+## 1. What is in front, behind a door, left out (from spec §3a, §3b; the look shows it)
+
+| | In front | Behind a door | Left out |
+|---|---|---|---|
+| Ma card | the day's idea (lead) · the stage in everyday words · the whole card opens the page | — | day number |
+| Párom page | the day's idea with „Bejött” · „Nem jött be” · another idea (lead) · the ring with today · next period as a range · „Ma jött meg neki” | what worked · what Atlas knows about the partner (the existing person page) · earlier start days · how the estimate works („i”) · settings with „Mindent törlök” | symptoms, mood, notes, fertile days, „late” |
+
+Not in this step (spec §8): the partner's message, linking, the partner's own page, AI-written tips.
+
+## 2. Assumptions, in one place
+
+The numbers of the estimate are **starting proposals, not measured**. They live in one value, `CycleAssumptions`
+(`BoopCore/Parom/CycleEstimator.swift`), and nowhere else; a change there needs no other edit.
+
+| Assumption | Start value |
+|---|---|
+| Cycles the length is taken from | the last 6 (median) |
+| Length while fewer than 2 own cycles are known (fewer than 3 start days) | 28 days |
+| Range of the next start | the person's own spread, at least ±2 days; ±3 days while the 28 is used |
+| A gap that is not a cycle (a missed entry) | shorter than 15 or longer than 60 days: skipped |
+| Stages on one cycle | menstruáció: days 1–5 · a ciklus közepe: 4 days centred 14 days before the expected start · between them „az azt követő napok” · after it „a menstruáció előtti napok” |
+| Range passed with no new start | „Most nem tudom, hol tart”, no stage, no notification |
+| Notification | 09:00 on the first day of a stage, queued at most 3 days ahead |
+| Tips | at most one a day · the same one not within 14 days · „Nem jött be” halves that kind's weight in that stage, „Bejött” doubles it |
+| The partner's name in a tip | only as it stands or with -nak/-nek (a tested function); a name it cannot inflect falls back to „a párod” |
+
+## 3. Tasks (each: failing test first where there is logic, then code, then commit)
+
+1. **Estimator** — `BoopCore/Parom/{CycleAssumptions,CycleEstimator,ParomSummary}.swift`. Pure:
+   `(startDays, regular, today) → ParomSummary` and the next stage changes. Tests: 0, 1, 2, 3 and 6+ start days,
+   irregular spread, a skipped gap, a passed range, „no regular cycle”, a start entered today, midnight and DST edges.
+2. **Tips** — `BoopCore/Parom/{ParomTips,TipPicker,NameForms}.swift`: the hand-written Hungarian set (about 60: every
+   stage × every kind, plus a no-regular-cycle group and one „tanult” sentence per kind), and the picker as a pure
+   function of (day, stage, feedback, shown today). Tests: one a day and stable through the day, no repeat in 14 days,
+   weights move with feedback, „another idea” never returns the same, the set has no day number / mood claim / gendered
+   word (a word-list test), name forms for vowel- and consonant-final names.
+3. **Server** — new package `feature/partner` (controller · service · entity · repository · mapper), contract
+   `api/feature/partner/partner.yml`: `GET /api/partner`, `PUT /api/partner` (person id or a new name, consent
+   required), `POST` · `DELETE /api/partner/starts`, `POST` · `DELETE /api/partner/feedback`, `DELETE /api/partner`
+   (everything). Three **new, empty** tables through Liquibase (`1.1.0/script/`): `partner_profile` (one per user:
+   person, consent time, regular cycle, the two switches, mode `solo`), `partner_cycle_start` (date, `client_ref`),
+   `partner_tip_feedback` (tip, stage, kind, verdict, day, `client_ref`); all owned rows, removed with the account.
+   No change to any existing table or row; a new person is created only when he types a new name, through the
+   existing people service. Tests: `PartnerControllerIT` (set-up, consent refusal, idempotent repeats, future date
+   refused, another user sees nothing, delete leaves no row and keeps the person), `ArchitectureTest`.
+4. **App data** — `BoopCore/Parom/{ParomClient,ParomWire,ParomStore}.swift`: a hand-written lenient client (as
+   `Testadatok`), cached in `ServerCache` (`parom/state`), writes through the shared `Outbox` (new kinds: start day,
+   start day removed, feedback) so marking works offline. Tests with `StubTransport`: cache first, queue and replay,
+   a refused write is shown and rolled back.
+5. **Screens** — `ios/Boop/Porcelan/Parom/`: `PParomPage` (+ idea card, cycle card with the ring, doors), the sheets
+   (how it estimates · settings · „Mikor jött meg?”), the two door pages, `PParomSetup` (five steps), `PParomMaCard`;
+   one row in `Keret/PAccountSheet.swift`; the card in `Ma/PMaPage.swift` after the weekly-learning card; „Amit Atlas
+   tud” pushes the existing person page. Every state of the look: not enough data, unknown, no regular cycle,
+   loading, error, offline. A DEBUG preview root (`-previewParom`) replaces the spike; the three spike files and
+   the `-paromMa` hook are deleted.
+6. **Notification** — `ios/Boop/Parom/ParomNotifier.swift`: local, one per stage change, 08:00–21:00, counted in the
+   same daily cap as the wall's rings (`Nap/WallNotifier.swift`), text „Van egy ötletem mára.”, the tap opens the
+   Párom page; rescheduled at app open and after every start day; switching off or „Mindent törlök” removes the queue.
+   Tests: the planner as a pure function (what is queued for which day, nothing when unknown or off).
+7. **Icons** — two new clay icons (Párom, the cycle) by `kepek.md` §5.3, about 2 cents from the picture budget
+   (11.64 of 13 USD spent); set beside five existing ones before keeping.
+8. **Own walk + review** — every changed screen on the smallest iPhone at the largest text, VoiceOver, swipe-back,
+   empty state, reduced motion; then the fresh-context review on the most capable model, Critical and Important fixed.
+9. **Docs** — `docs/features/partner.md` (new), `docs/features/boop-ios.md`, the feature index row, roadmap row and
+   milestone entry, `atlas` skill §6, the decisions log, `docs/CODEMAP.md`, `lint-docs`.
+10. **AI trap (last, after a fresh `git fetch` and rebase)** — `mezo-r36n9.607.1.1`, starts with a failing test.
+    (a) `feature/partner` registers no source with the companion: no day source, no note source, no graph edge, no
+    tool; a test proves a set-up partner leaves the chat context byte-identical. (b) A narrow rule in the companion's
+    fact gate (`companion/service/StructuredFactGate.java` and its word list): cycle words said about another person
+    never become a `self` health fact; they stay on that person as a `special` fact. Cases: Hungarian and English,
+    self vs another person, the false friend „mezociklus”, and one retrieval case (a training question does not tell
+    it back as his). `OpenAreas` and `QueryIntent` are read, not changed.
+11. **Ship** — gates, merge, deploy, install, live check (§6).
+
+## 4. Shared one-writer files this plan needs, and who has them now (2026-12-31)
+
+| File | Why | Now |
+|---|---|---|
+| `api/generate/merge.yml`, `api/openapi.yml`, the app's synced contract (`BoopAPI`) | the new contract file | only `mezo-r36n9.216` lists them, untouched since 2026-12-02: free in practice; regenerate right before the merge |
+| Liquibase `1.1.0_master.yml` | one include line | nobody |
+| `ResetDatabase.java` | three tables in the truncate list | `mezo-r36n9.216`, as above |
+| `BoopCore/Ritmus/Outbox.swift`, `RitmusClient.swift` | three new kinds | nobody |
+| `Porcelan/Ma/PMaPage.swift` | the card | `mezo-r36n9.603` („mire való” lines) is writing it: the card goes in as one separate block, added last, after a rebase |
+| `Porcelan/Keret/PAccountSheet.swift` | one row | nobody |
+| `ios/Boop/RootView.swift` | the DEBUG preview root, the notification tap | `mezo-r36n9.495` lists it, untouched since 2026-12-18 |
+| `companion/service/StructuredFactGate.java` + word list | task 10 | the „AI egy forrás” work (`mezo-r36n9.585`) and the Atlas memória programme; „A heted” (`.599`, `.606`) owns other companion files |
+
+**The two AI sessions were told on 2026-12-31** what task 10 changes and in which files. *AI egy forrás*: the message
+is queued, no answer yet. *Atlas memória*: delivered, no answer yet. Until one answers, task 10 stays the last task
+and is done on a freshly rebased main; an answer that arrives is written here and followed.
+
+`ios/Boop.xcodeproj` and `BoopKit/Package.swift` are not touched (new Swift files need no project edit).
+
+## 5. Kész, ha…
+
+- [ ] The estimate's tests pass for 0, 1, 2, 3 and 6+ start days, irregular cycles, a skipped gap and a passed range;
+      the numbers of §2 stand in one value.
+- [ ] One idea a day, stable through the day, never the same within two weeks; „Bejött” and „Nem jött be” move the
+      next choices (test); „Visszavonom” takes the answer back.
+- [ ] The setup does not start without „Tud róla, és rendben van vele” (the app and the server both refuse).
+- [ ] Every screen of the approved look, with: not enough data, „Most nem tudom, hol tart”, no regular cycle, empty
+      doors, loading, error, offline (marking offline is sent later).
+- [ ] No day number, fertile day, „late” or mood claim in any text; no emoji, no „Mezo”/„Boop”; the lock screen says
+      only „Van egy ötletem mára.”; at most one notification per stage change, inside the daily cap.
+- [ ] „Mindent törlök” leaves no row in the three tables and no queued notification; the person and what Atlas knows
+      about them stay.
+- [ ] Another account can read nothing of it (isolation test).
+- [ ] The AI trap: the failing test of task 10 is green; a set-up partner changes nothing in the chat context; nothing
+      about the cycle appears in prompts or logs.
+- [ ] Smallest iPhone at the largest text, VoiceOver on every control, swipe-back from every pushed page, reduced
+      motion; cached content shows at once, fresh data loads behind it; nothing heavy at app launch.
+- [ ] Parity: every control, row and route of Ma and of the account sheet works as before.
+- [ ] Gates: focused ITs + `ArchitectureTest` with Testcontainers; `xcodebuild test` for BoopKit and Boop;
+      `gen-codemap`; `lint-docs` 0 errors / 0 stale.
+- [ ] Docs of task 9.
+- [ ] Shipped: merged to main, `deploy` green and the version live, the production database shows the three new
+      tables with 0 rows right after the deploy, the app installed on the phone; the final report states merged ·
+      deployed · installed separately.
+
+## 6. Amire most adsz engedélyt
+
+1. **Beolvasztás** a fő ágba (app, szerver, leírások).
+2. **Szerverkiadás.** Vele három **új, üres** tábla jön létre: a Párom beállítása, a kezdőnapok, a tippekre adott
+   visszajelzések. **Meglévő éles adathoz nem nyúl:** egyetlen meglévő tábla vagy sor sem változik. Új személy csak
+   akkor keletkezik, ha a beállításnál te írsz be új nevet.
+3. **Telepítés a telefonodra.**
+4. **A közös fájlok** módosítása a 4. pont szerint, köztük a Ma oldal, a fiók lap és az AI ténykapuja (utolsó
+   feladatként, friss fő ágon).
+5. **Két új agyag ikon**, nagyjából 2 cent a meglévő képkeretből.
+
+Nem része: a telefonodon és a szerveren lévő adataid módosítása. Az első valódi kezdőnapot te írod be az appban.
