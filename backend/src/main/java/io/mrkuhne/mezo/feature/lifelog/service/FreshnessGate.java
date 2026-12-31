@@ -178,18 +178,24 @@ public class FreshnessGate implements FactChangeListener {
             return false;
         }
         LocalDate anchor = texts.get(state.feature()).lastDay(state.periodStart());
-        LocalDate from = anchor.plusDays(profile.firstDay().getAsInt());
+        LocalDate from = firstDay(state, anchor);
         LocalDate to = anchor.plusDays(profile.lastDay().getAsInt());
         return !event.from().isAfter(to) && (event.to() == null || !event.to().isBefore(from));
+    }
+
+    /** The first day a text tells about; it need not be the start of its period. */
+    private static LocalDate firstDay(AiOutputState state, LocalDate anchor) {
+        return anchor.plusDays(profile(state.feature()).firstDay().orElse(0));
     }
 
     private static ContextProfile profile(AiFeature feature) {
         return feature.profile().orElseThrow();
     }
 
+    /** Every day it tells about is one nothing may be learned from. */
     private boolean paused(AiOutputState state, LocalDate lastDay) {
-        long days = ChronoUnit.DAYS.between(state.periodStart(), lastDay) + 1;
-        return pauses.pausedDays(state.owner(), state.periodStart(), lastDay).size() >= days;
+        LocalDate first = firstDay(state, lastDay);
+        return pauses.pausedDays(state.owner(), first, lastDay).size() > ChronoUnit.DAYS.between(first, lastDay);
     }
 
     private LocalDate oldest() {

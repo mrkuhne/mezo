@@ -66,6 +66,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
     private LocalDate yesterday;
     private Text daily;
     private Text weekly;
+    private Text aboutTheWeekBefore;
 
     @BeforeEach
     void anOwner() {
@@ -74,6 +75,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         yesterday = today.minusDays(1);
         daily = new Text(AiFeature.DAY_REVIEW, 0);
         weekly = new Text(AiFeature.WEEKLY_REVIEW, 6);
+        aboutTheWeekBefore = new Text(AiFeature.WEEKLY_SUGGESTION, -1);
     }
 
     @Test
@@ -170,6 +172,32 @@ class FreshnessGateIT extends AbstractIntegrationTest {
 
         assertThat(weekly.calls).containsExactly(monday);
         assertThat(weekly.texts.get(monday)).contains("Víz: 0,7 l");
+    }
+
+    /** The suggestion of a week is written from the days before its Monday; those are the days it has to follow. */
+    @Test
+    void aTextAboutTheDaysBeforeItsOwnPeriodFollowsThoseDays() {
+        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        written(aboutTheWeekBefore, monday);
+        log(FactType.WATER, monday.minusDays(2));
+
+        gate().rewriteDue();
+
+        assertThat(aboutTheWeekBefore.calls).containsExactly(monday);
+        assertThat(aboutTheWeekBefore.texts.get(monday)).contains("Víz: 0,7 l");
+    }
+
+    @Test
+    void aTextIsLeftAloneWhenTheDaysItTellsAboutArePaused() {
+        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        written(aboutTheWeekBefore, monday);
+        log(FactType.WATER, monday.minusDays(2));
+        paused(monday.minusDays(8), monday);
+
+        gate().rewriteDue();
+
+        assertThat(aboutTheWeekBefore.calls).isEmpty();
+        assertThat(marked()).isZero();
     }
 
     @Test
@@ -392,9 +420,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
     void pausedDayIsLeftAlone() {
         written(daily, yesterday);
         log(FactType.WATER, yesterday);
-        jdbc.update("insert into learning_pause (created_by, started_at, ended_at, duration_choice)"
-            + " values (?, ?, ?, 'UNTIL_RESUMED')", owner,
-            java.sql.Timestamp.from(clock.startOf(yesterday.minusDays(1))), java.sql.Timestamp.from(clock.startOf(today)));
+        paused(yesterday.minusDays(1), today);
         assertThat(pauses.pausedDays(owner, yesterday, yesterday)).containsExactly(yesterday);
 
         gate().rewriteDue();
@@ -412,6 +438,13 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         changed(FactType.WATER, yesterday);
 
         assertThat(marked()).isZero();
+    }
+
+    /** Nothing is learned from the start of one day until the start of another. */
+    private void paused(LocalDate from, LocalDate until) {
+        jdbc.update("insert into learning_pause (created_by, started_at, ended_at, duration_choice)"
+            + " values (?, ?, ?, 'UNTIL_RESUMED')", owner,
+            java.sql.Timestamp.from(clock.startOf(from)), java.sql.Timestamp.from(clock.startOf(until)));
     }
 
     /** What the feature does when it writes the text for the first time. */
@@ -455,7 +488,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
     }
 
     private FreshnessGate gate(int aDay) {
-        return new FreshnessGate(List.of(daily, weekly), states, repository, pauses, credit, clock,
+        return new FreshnessGate(List.of(daily, weekly, aboutTheWeekBefore), states, repository, pauses, credit, clock,
             new FreshnessProperties(Duration.ofMinutes(10), aDay), transactions);
     }
 
