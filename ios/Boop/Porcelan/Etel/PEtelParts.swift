@@ -216,6 +216,7 @@ struct PEtelFactorRow: View {
 struct PEtelWeekDoors: View {
     let menu: EvadMenuStore
     let onOpen: (KajaRoot.Week) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PCTray {
@@ -223,6 +224,7 @@ struct PEtelWeekDoors: View {
                 row("calendar", "Heti menü", PAbout.weekMenu) {
                     PCSymbol(statusSymbol).font(.system(.subheadline, design: .rounded).weight(.bold))
                         .foregroundStyle(statusHue.text).accessibilityHidden(true)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // a glyph, not a word: it stays smaller than the name
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Heti menü, \(menuLine). \(PAbout.weekMenu)")
@@ -250,19 +252,25 @@ struct PEtelWeekDoors: View {
     /// on the icon's left edge.
     private func row<Trailing: View>(_ symbol: String, _ title: String, _ line: String, @ViewBuilder trailing: () -> Trailing) -> some View {
         VStack(alignment: .leading, spacing: 8) {
+            let big = typeSize.isAccessibilitySize      // the name gets the row's full width, as in `PCCardHead`
             HStack(spacing: 10) {
                 PCLeadIcon(fallback: symbol, hue: .food)
-                Text(title).font(PCCalm.says).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it a long word would break (as `PCCardHead`)
+                if !big { name(title) }
                 Spacer(minLength: 8)
                 trailing()
                 PCQuietChevron()
             }
+            if big { name(title) }
             PCAbout(line)
         }
         .padding(PCCalm.rowInset)
         .contentShape(Rectangle())
+    }
+
+    private func name(_ title: String) -> some View {
+        Text(title).font(PCCalm.says).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it a long word would break
     }
 
     /// The menu's state as one glyph: approved, waiting for a look, still empty, loading or failed.

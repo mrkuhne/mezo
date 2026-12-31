@@ -121,7 +121,7 @@ struct PLancSzerkesztoPage: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
                 ViewThatFits(in: .horizontal) {
-                    tools(h, i, c, spacing: 6).padding(.leading, 44)
+                    tools(h, i, c, spacing: 6).padding(.leading, 34)
                     tools(h, i, c, spacing: 2)               // the narrowest phone: the five start at the tray's edge
                 }
             }
@@ -164,7 +164,7 @@ struct PLancSzerkesztoPage: View {
                             PCSecondaryButton("Visszakapcsolom") { send(h) { await store.wake(h, in: c) } }
                                 .accessibilityLabel("Visszakapcsolom: \(h.title)")
                                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)      // one word: it cannot break
-                                .padding(.leading, size.isAccessibilitySize ? 0 : 50)
+                                .padding(.leading, size.isAccessibilitySize ? 0 : 40)
                         }
                         if tapped == h.key { failure.padding(.leading, 40) }
                     }

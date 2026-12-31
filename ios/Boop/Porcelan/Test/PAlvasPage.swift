@@ -196,7 +196,7 @@ struct PAlvasPage: View {
                                 line: ctx.reminder.isOn ? (ctx.reminder.time.map { reminderPillTitle($0) } ?? "Bekapcsolva") : "Kikapcsolva",
                                 symbol: ctx.reminder.isOn ? "bell.fill" : "bell.slash.fill",
                                 isOn: Binding(get: { ctx.reminder.isOn }, set: { if $0 != ctx.reminder.isOn { ctx.toggleReminder() } }))
-                        .padding(.horizontal, 18).padding(.vertical, 6)
+                        .padding(.vertical, 6)
                 }
             }
         }

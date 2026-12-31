@@ -160,7 +160,7 @@ struct PKMItemPage: View {
     private func reader(_ symbol: String, _ title: String, _ label: String, _ route: PantryAddRoute) -> some View {
         Button { onRefine(route) } label: {
             VStack(spacing: 8) {
-                PCGlyphSeat(symbol, hue: .food, size: 44)
+                PCGlyphSeat(symbol, hue: .food, size: 44, centered: true)
                 Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
             }
             .padding(.vertical, 14).padding(.horizontal, 6).frame(maxWidth: .infinity)

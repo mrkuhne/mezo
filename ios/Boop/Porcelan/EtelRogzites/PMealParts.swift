@@ -94,7 +94,7 @@ extension PMealStepPage where Foot == EmptyView {
     }
 }
 
-/// One door of a capture row: its clay icon on a raised disc and its name under it (the „+" panel's door, `PCapturePanel`).
+/// One door of a capture row: its bare clay icon and its name on one line, what is behind it under them (the „+" panel's door, `PCapturePanel`).
 struct PMealDoor: Identifiable {
     let symbol: String
     let title: String
@@ -109,19 +109,21 @@ struct PMealDoor: Identifiable {
 }
 
 /// **The ways in that need no describing** (a recipe, a shelf food, a barcode, a usual meal; on a draft also a photo):
-/// each its own raised card, two a row (one a row at the accessibility sizes): the clay icon and the name on one line,
+/// each its own raised card, two a row (one a row from xxLarge, where a name no longer fits beside its icon on the smallest phone): the clay icon and the name on one line,
 /// what is behind it under them on the same left edge, as in `PCCardHead`.
 struct PMealDoorRow: View {
     let doors: [PMealDoor]
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private var oneColumn: Bool { typeSize >= .xxLarge }
+
     var body: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: PC.gap), count: typeSize.isAccessibilitySize ? 1 : 2)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: PC.gap), count: oneColumn ? 1 : 2)
         LazyVGrid(columns: columns, spacing: PC.gap) {
             ForEach(doors) { door in
                 Button(action: door.action) {
                     VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 10) {
+                        HStack(spacing: 8) {
                             PCLeadIcon(door.icon, fallback: door.symbol, hue: door.hue)
                             Text(door.title).font(PCCalm.says).foregroundStyle(PC.ink)
                                 .lineLimit(1).minimumScaleFactor(0.75)
@@ -130,7 +132,7 @@ struct PMealDoorRow: View {
                         // side by side both keep room for two lines: the pair stays one height
                         if let line = door.line {
                             Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
-                                .lineLimit(2, reservesSpace: !typeSize.isAccessibilitySize).minimumScaleFactor(0.75)
+                                .lineLimit(2, reservesSpace: !oneColumn).minimumScaleFactor(0.75)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
