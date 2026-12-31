@@ -2,12 +2,15 @@ package io.mrkuhne.mezo.feature.lifelog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.capacity.service.CapacityDayService;
 import io.mrkuhne.mezo.feature.fuel.entity.ProtocolItemEntity;
 import io.mrkuhne.mezo.feature.goal.entity.GoalEntity;
 import io.mrkuhne.mezo.feature.goal.entity.GoalPrescriptionJson;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingFact;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.feature.lifelog.port.StandingReader;
+import io.mrkuhne.mezo.feature.meal.service.FuelDayService;
+import io.mrkuhne.mezo.feature.nutrition.service.DailyTargets;
 import io.mrkuhne.mezo.feature.nutrition.service.NovaRule;
 import io.mrkuhne.mezo.feature.nutrition.service.Sensitivity;
 import io.mrkuhne.mezo.feature.nutrition.service.SensitivityLevel;
@@ -20,6 +23,7 @@ import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.BiometricProfilePopulator;
+import io.mrkuhne.mezo.support.populator.CalendarEventPopulator;
 import io.mrkuhne.mezo.support.populator.GoalPopulator;
 import io.mrkuhne.mezo.support.populator.IntentionPopulator;
 import io.mrkuhne.mezo.support.populator.LifeGoalPopulator;
@@ -36,6 +40,7 @@ import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -43,6 +48,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** What holds for longer than a day, one reader per {@link StandingType} (mezo-r36n9.585, spec §5.1). */
@@ -71,6 +77,9 @@ class StandingReadersIT extends AbstractIntegrationTest {
     @Autowired private RecoveryPeriodPopulator recoveries;
     @Autowired private SeasonFixture seasons;
     @Autowired private SeasonService seasonService;
+    @Autowired private FuelDayService fuelDays;
+    @Autowired private CapacityDayService capacityDays;
+    @Autowired private CalendarEventPopulator calendar;
 
     private UUID user;
 
@@ -198,10 +207,14 @@ class StandingReadersIT extends AbstractIntegrationTest {
 
     @Test
     void targetsAreTheDaysOwnNumbers() {
+        DailyTargets day = fuelDays.dailyTargets(user, DAY);
+
         StandingFact fact = only(StandingType.TARGETS);
 
         assertThat(fact.headline())
-            .matches("[0-9 ]+ kcal, \\d+ g fehérje, \\d+ g szénhidrát, \\d+ g zsír");
+            .matches("[0-9 ]+ kcal, \\d+ g fehérje, \\d+ g szénhidrát, \\d+ g zsír")
+            .endsWith(" kcal, %d g fehérje, %d g szénhidrát, %d g zsír".formatted(day.p(), day.c(), day.f()));
+        assertThat(day.c()).as("a swapped number would show").isNotEqualTo(day.f());
     }
 
     @Test
@@ -279,25 +292,40 @@ class StandingReadersIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void emptiedCreedIsNotQuoted() {
+        intentions.creed(user, "   ");
+
+        assertThat(read(StandingType.CREED, DAY)).isEmpty();
+    }
+
+    @Test
     void lifeGoalsSayTheirDirectionAndThePillarsOfTheDay() {
         lifeGoals.goal(user, "archived");
-        lifeGoals.sleepPillar(lifeGoals.goal(user, "active"));
+        lifeGoals.pillarDay(lifeGoals.sleepPillar(lifeGoals.goal(user, "active")), DAY.minusDays(1), "miss");
 
         List<StandingFact> facts = read(StandingType.LIFE_GOALS, DAY);
 
         assertThat(facts.getFirst().headline())
             .matches("Kockahas \\(Egészség\\), [^,]+, aznap 0/1 pillér teljesült");
         assertThat(facts).filteredOn(f -> f.headline().startsWith("Kockahas")).hasSize(1);
+        assertThat(facts).extracting(StandingFact::headline).anyMatch(h -> h.startsWith("leggyengébb pillér: Alvás"));
     }
 
+    /** The reader reads outside the caller's transaction, so the day has to be saved for real. */
     @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void capacitySaysHowMuchTheDayTakes() {
         train.createGymSlot(user, DAY.getDayOfWeek().getValue() - 1, "17:30");
+        calendar.createEvent(user, DAY, "Megbeszélés", DAY.atTime(8, 0).toInstant(ZoneOffset.UTC),
+            DAY.atTime(16, 0).toInstant(ZoneOffset.UTC));
 
         List<StandingFact> facts = read(StandingType.CAPACITY, DAY);
 
         assertThat(facts).hasSize(1);
-        assertThat(facts.getFirst().headline()).isNotBlank().doesNotContain("[", "ma:");
+        assertThat(facts.getFirst().headline()).isNotBlank().doesNotContain("[", "ma:")
+            .startsWith(capacityDays.history(user, DAY, DAY).getFirst().day().verdict());
+        assertThat(facts.getFirst().headline()).as("the day before was empty")
+            .isNotEqualTo(read(StandingType.CAPACITY, DAY.minusDays(1)).getFirst().headline());
     }
 
     private StandingReader reader(StandingType type) {

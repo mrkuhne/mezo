@@ -20,6 +20,7 @@ import io.mrkuhne.mezo.feature.train.entity.ReadinessChoiceEntity;
 import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity;
 import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
+import io.mrkuhne.mezo.feature.train.entity.RunSessionLogEntity;
 import io.mrkuhne.mezo.feature.wearable.entity.DailyMetricEntity;
 import io.mrkuhne.mezo.feature.wearable.entity.WearableWorkoutEntity;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -371,6 +372,19 @@ class FactReadersIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void estimatedCaloriesOfARunAreNotToldAsMeasured() {
+        UUID block = running.createBlock(user, "Őszi blokk", "active").getId();
+        RunSessionLogEntity run = running.createRunLog(user, block, 1, "w1-sprint", DAY, 6, 8, 60, null, 30);
+        run.setKcal(280);
+        run.setKcalIsEstimate(true);
+
+        LifeFact fact = only(FactType.RUN);
+
+        assertThat(fact.headline()).doesNotContain("280");
+        assertThat(fact.measures()).containsEntry(Measure.KCAL_ESTIMATE, 280.0).doesNotContainKey(Measure.KCAL);
+    }
+
+    @Test
     void watchWorkoutIsToldAsAMeasurement() {
         WearableWorkoutEntity w = watchWorkouts.createWorkout(user, "hk-1", DAY, "Running", at(7, 0), at(7, 32));
         w.setKcal(310);
@@ -421,6 +435,17 @@ class FactReadersIT extends AbstractIntegrationTest {
         assertThat(fact.toString()).doesNotContain("Titkos");
         assertThat(fact.measures()).containsEntry(Measure.DURATION_MIN, 90.0);
         staysOutWhenItShould(FactType.CALENDAR_EVENT);
+    }
+
+    @Test
+    void allDayCalendarEventHasNoTimeAndNoLength() {
+        calendar.createEvent(user, DAY, "Szabadság", at(0, 0), at(23, 59)).setAllDay(true);
+
+        LifeFact fact = only(FactType.CALENDAR_EVENT);
+
+        assertThat(fact.at()).isNull();
+        assertThat(fact.headline()).isEqualTo("Naptári elfoglaltság, egész nap");
+        assertThat(fact.measures()).doesNotContainKey(Measure.DURATION_MIN);
     }
 
     @Test
