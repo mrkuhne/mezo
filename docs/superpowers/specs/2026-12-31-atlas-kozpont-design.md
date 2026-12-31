@@ -210,12 +210,12 @@ The page of `mezo-r36n9.595` is the one sleep page. It gains what only the Test 
 | Hely | Mi | Változás |
 |---|---|---|
 | **Kiemelt** | a nap négy bejelentkezése a fő gombbal, a pótlással és az új bejelentkezéssel; a kész pillanat részletei | nincs |
-| Elöl | a napló mezője és a nap sorai; múlt napon az esti zárás | nincs |
+| Elöl | a napló mezője és a nap sorai; múlt napon az esti zárás; a napod átlagai lapozható sorban | nincs |
 | Elöl | **Tested** (új csoport), két kártya: **Súly** (trend, heti tempó, görbe, „Még X kg a célig”, „Mérés rögzítése”) · **Testadatok és célok** (napi alap kalória, cél; a kártya saját, halk gombja „Kitöltöm lépésről lépésre”, csak ha hiányzik adat; az egyszeri emlékeztető) | a Testről jön, a kártyák változatlanok |
 | Ajtó mögött | **Testösszetétel** (testzsír és izomtömeg, 90 nap) | a Súly oldalon: a „Testzsír” kártya és a „Testösszetétel” lap ma is mutatja mindkettőt |
 | Elhagynám | a Test oldal vezető tömbje: a figura öt értékkel (Súly, Alvás, Testzsír, Pulzus, HRV) | mind az öt érték ott van a saját kártyáján vagy oldalán; a figura a Súly oldalon áll |
 | Elöl | **Amit rögzítesz**: Víz, Koffein, Alkohol, Kiegészítők, Sport | nincs |
-| Elöl | **Amit a nap hozott**: Lépés, Kardió, Kaja-pontszám, Stressz, és a napod átlagai lapozható sorban | nincs |
+| Elöl | **Amit a nap hozott**: Lépés, Kardió, Kaja-pontszám, Stressz | nincs |
 | Elköltözik | „A heted” ajtó | az Atlas oldalra (5.1) |
 
 The Súly, Testadatok and Heti tanulás pages open from here exactly as they do from Test. The calendar marks a day
