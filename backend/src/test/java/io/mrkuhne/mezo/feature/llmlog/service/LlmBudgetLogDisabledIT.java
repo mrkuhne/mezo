@@ -2,8 +2,8 @@ package io.mrkuhne.mezo.feature.llmlog.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmBudgetLevel;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -47,7 +47,7 @@ class LlmBudgetLogDisabledIT extends AbstractIntegrationTest {
         LlmActorContext.runAs(user, () -> {
             assertThat(llmBudgetService.levelFor("companion_chat")).isEqualTo(LlmBudgetLevel.OK);
             assertThat(llmCallContextHolder.runWith(
-                new LlmCallContext("companion_chat", "turn", null, null), () -> "answered"))
+                CallLabels.label("companion_chat", "turn", null, null), () -> "answered"))
                 .isEqualTo("answered");
         });
     }

@@ -11,5 +11,8 @@ public interface ExperimentDayRepository extends JpaRepository<ExperimentDayEnti
 
     List<ExperimentDayEntity> findByExperimentIdOrderByDay(UUID experimentId);
 
+    List<ExperimentDayEntity> findByCreatedByAndDayBetweenAndDeletedFalseOrderByDayAsc(
+        UUID createdBy, LocalDate from, LocalDate to);
+
     Optional<ExperimentDayEntity> findByExperimentIdAndDay(UUID experimentId, LocalDate day);
 }

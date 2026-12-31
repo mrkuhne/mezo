@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.boop.service;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
@@ -89,8 +90,8 @@ public class NightReviewWriter {
             String ask = refused == null ? userMessage
                 : userMessage + "\n\nAz előző válaszod nem volt használható: " + refused + " Írd meg újra.";
             try {
-                String raw = llmCallContextHolder.runWith(new LlmCallContext(BoopVerdictWriter.LLM_FEATURE, "night", null,
-                    null), () -> llm.completeSmart(SYSTEM_PROMPT, ask));
+                String raw = llmCallContextHolder.runWith(LlmCallContext.of(AiFeature.NIGHT_REVIEW, "night"),
+                    () -> llm.completeSmart(SYSTEM_PROMPT, ask));
                 NightReview r = parse(raw);
                 refused = r == null ? "nem a kért JSON volt." : problem(r, userMessage, facts.hasEvening());
                 if (refused == null) {

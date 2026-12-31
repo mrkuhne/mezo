@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
@@ -151,7 +152,7 @@ public class DailySummaryService {
             return null;
         }
         String narrative = llmCallContextHolder.runWith(
-                new LlmCallContext("companion_daily_summary", "narrative", null, null),
+                LlmCallContext.of(AiFeature.DAILY_SUMMARY),
                 () -> companionLlm.complete(promptPersona.render(userId, NARRATIVE_PROMPT), digest));
         if (atlas.backgroundSynthesis() && (narrative == null || narrative.isBlank())) {
             // Atlas 3.2 residual (mezo-r36n9.485.31): a blank answer is not a summary — storing it with a matching

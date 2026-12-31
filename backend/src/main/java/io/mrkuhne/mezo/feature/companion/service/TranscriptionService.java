@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 import io.mrkuhne.mezo.api.dto.TranscriptionResponse;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -49,7 +50,7 @@ public class TranscriptionService {
     public TranscriptionResponse transcribe(UUID userId, MultipartFile audio) {
         Clip clip = validated(audio);
         String answer = llmCallContextHolder.runWith(
-            new LlmCallContext("companion", "transcribe", null, null),
+            LlmCallContext.of(AiFeature.TRANSCRIPTION),
             () -> companionLlm.complete(SYSTEM_PROMPT, "", new CompanionLlm.InlineAudio(clip.bytes(), clip.mime())));
         String text = normalize(answer);
         log.info("Voice note transcribed for {}: {} bytes ({}) -> {} chars",

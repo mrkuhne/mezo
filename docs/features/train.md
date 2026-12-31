@@ -2,7 +2,7 @@
 title: Train
 type: feature-domain
 status: done
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [train, season, running, sport, frontend, backend, data-layer, progression, hypertrophy]
 key_files:
   - api/feature/train/train.yml
@@ -15,6 +15,12 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/train
 related: [season, _platform-data-layer, _platform-design-system, today, fuel, me, companion, ../research/concepts/personalized-exercise-selection.md]
 ---
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Gym sessions, sports, runs,
+> one-off events, skips and recovery days have one reader each for the common source; the block, the running block and
+> the way back after an illness (`RecoveryStandingReader`) are longer-lived states there. A recovery period that still
+> lasts is told until today, not for the days ahead; a one-off event says that it is a plan. Details:
+> [`lifelog.md`](lifelog.md).
 
 > **2026-12-28 — A logged sport is one thing everywhere (`mezo-r36n9.581`).** `LoggedMovements` (`day`, `dayUntil`, `days`, `line`) is the one written form of a `sport_session` row for the AI texts („síelés 12:25, 70 perc, intenzitás 6/10, 480 kcal”; walks and unplanned sport too, planning rules do not apply) and `SportKindNames` the one Hungarian name map (the chat actions use it too); an estimated kcal is written as an estimate. `WorkoutWindowQueryService`: a log closes a planned slot only when it is the plan's own sport, or another sport within two hours of it; a ski trip at noon no longer ticks the evening volleyball.
 

@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.service.merge;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.service.FactCardWording;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -92,7 +93,7 @@ public class FactMergeJudge {
         try {
             String list = buildList(facts);
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_fact_merge", "judge", null, null),
+                    LlmCallContext.of(AiFeature.FACT_MERGE),
                     () -> companionLlm.completeSmart(PROMPT, USER_MESSAGE.formatted(list)));
         } catch (Exception e) {
             log.warn("Fact merge judge LLM call failed for user {}", userId, e);

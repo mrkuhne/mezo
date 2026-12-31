@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import java.util.Set;
 
@@ -20,9 +21,9 @@ public final class OutputLanguageDirective {
      * constants the call sites tag with, so a renamed slug cannot silently drop out of this set.
      */
     static final Set<String> EXEMPT_SLUGS = Set.of(
-        LlmCallContext.FEATURE_EMBED_MEMORY,
-        LlmCallContext.FEATURE_COMPANION_RECALL,
-        LlmCallContext.FEATURE_ADMIN_REPLAY);
+        AiFeature.MEMORY_EMBEDDING.feature(),
+        AiFeature.RECALL.feature(),
+        AiFeature.ADMIN_REPLAY.feature());
 
     static final String EN = """
 

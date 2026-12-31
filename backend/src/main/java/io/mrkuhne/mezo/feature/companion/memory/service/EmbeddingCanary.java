@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.memory.service;
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryHealthSignalQuery;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -33,7 +34,7 @@ public class EmbeddingCanary {
     public static final String SENTENCE = "Atlas memória próba";
 
     private static final LlmCallContext CALL_CONTEXT =
-            new LlmCallContext(MemoryHealthSignalQuery.CANARY_FEATURE, "canary_embed", null, null);
+            LlmCallContext.of(AiFeature.MEMORY_HEALTH);
 
     /** Returns at most one id; the answer is not looked at, only that the index path answers. */
     private static final String NEAREST = """

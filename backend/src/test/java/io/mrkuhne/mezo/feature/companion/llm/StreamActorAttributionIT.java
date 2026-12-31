@@ -10,12 +10,15 @@ import static org.awaitility.Awaitility.await;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.repository.LlmLogRepository;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import java.time.Duration;
 import java.util.List;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +40,12 @@ class StreamActorAttributionIT extends AbstractIntegrationTest {
     @Autowired CompanionLlm llm;
     @Autowired DatabasePopulator users;
     @Autowired LlmLogRepository logs;
+    @Autowired LlmCallContextHolder callContext;
+
+    /** The label is bound where the stream is built; the subscription may run anywhere. */
+    private <V> V named(Supplier<V> call) {
+        return callContext.runWith(CallLabels.direct(), call);
+    }
 
     private void stubStream() {
         server.stubFor(post(urlPathEqualTo("/v1/chat/completions")).willReturn(aResponse()
@@ -51,7 +60,7 @@ class StreamActorAttributionIT extends AbstractIntegrationTest {
         stubStream();
         var owner = users.populateUser("stream-actor@test.local");
         var stream = LlmActorContext.runAsCaptured(owner,
-                () -> llm.streamSmart("Magyarul válaszolj", "", List.of(), "Szia"));
+                () -> named(() -> llm.streamSmart("Magyarul válaszolj", "", List.of(), "Szia")));
         assertThat(stream.subscribeOn(Schedulers.boundedElastic()).collectList().block(Duration.ofSeconds(20)))
                 .contains("Szia");
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
@@ -65,8 +74,8 @@ class StreamActorAttributionIT extends AbstractIntegrationTest {
         stubStream();
         var first = users.populateUser("stream-first@test.local");
         var second = users.populateUser("stream-second@test.local");
-        var a = LlmActorContext.runAsCaptured(first, () -> llm.streamSmart("Válaszolj", "", List.of(), "első"));
-        var b = LlmActorContext.runAsCaptured(second, () -> llm.streamSmart("Válaszolj", "", List.of(), "második"));
+        var a = LlmActorContext.runAsCaptured(first, () -> named(() -> llm.streamSmart("Válaszolj", "", List.of(), "első")));
+        var b = LlmActorContext.runAsCaptured(second, () -> named(() -> llm.streamSmart("Válaszolj", "", List.of(), "második")));
         reactor.core.publisher.Flux.merge(a.subscribeOn(Schedulers.boundedElastic()), b.subscribeOn(Schedulers.boundedElastic()))
                 .collectList().block(Duration.ofSeconds(20));
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
@@ -78,7 +87,7 @@ class StreamActorAttributionIT extends AbstractIntegrationTest {
     void testStream_shouldPersistCapturedOwner_whenSubscriberCancelsAfterFirstChunk() {
         stubStream();
         var owner = users.populateUser("stream-cancel@test.local");
-        var stream = LlmActorContext.runAsCaptured(owner, () -> llm.streamSmart("Válaszolj", "", List.of(), "Szia"));
+        var stream = LlmActorContext.runAsCaptured(owner, () -> named(() -> llm.streamSmart("Válaszolj", "", List.of(), "Szia")));
         stream.subscribeOn(Schedulers.boundedElastic()).take(1).collectList().block(Duration.ofSeconds(20));
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
             assertThat(logs.findAll()).hasSize(1);
@@ -93,7 +102,7 @@ class StreamActorAttributionIT extends AbstractIntegrationTest {
                 .withStatus(400).withHeader("Content-Type", "application/json")
                 .withBody("{\"error\":{\"message\":\"invalid test request\",\"type\":\"invalid_request_error\"}}")));
         var owner = users.populateUser("stream-error@test.local");
-        var stream = LlmActorContext.runAsCaptured(owner, () -> llm.streamSmart("Válaszolj", "", List.of(), "Szia"));
+        var stream = LlmActorContext.runAsCaptured(owner, () -> named(() -> llm.streamSmart("Válaszolj", "", List.of(), "Szia")));
         assertThatThrownBy(() -> stream.subscribeOn(Schedulers.boundedElastic()).collectList().block(Duration.ofSeconds(20)))
                 .isInstanceOf(RuntimeException.class);
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {

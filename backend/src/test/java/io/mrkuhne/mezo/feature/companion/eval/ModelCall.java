@@ -14,7 +14,7 @@ public record ModelCall(String feature, String operation, String model, String s
                         String response, String status, String callKind, long latencyMs) {
 
     static ModelCall of(LlmCallRecord record) {
-        LlmCallContext context = record.context() == null ? LlmCallContext.UNKNOWN : record.context();
+        LlmCallContext context = record.context() == null ? LlmCallContext.UNBOUND : record.context();
         return new ModelCall(context.feature(), context.operation(),
             record.servedModel() != null ? record.servedModel() : record.requestedModel(),
             record.systemPrompt(), record.conversationHistory(), record.userMessage(), record.responseText(),

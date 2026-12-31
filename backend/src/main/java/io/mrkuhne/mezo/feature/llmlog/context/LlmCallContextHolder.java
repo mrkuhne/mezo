@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.llmlog.context;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.util.function.Supplier;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Component;
  * calls passes through with the feature slug already known and the provider not yet called, so a
  * refusal costs nothing and a degradation can still change which model answers.
  */
+@Slf4j
 @Component
 public class LlmCallContextHolder {
 
@@ -43,10 +45,24 @@ public class LlmCallContextHolder {
         CONTEXT.set(context);
     }
 
-    /** Never null: an unset thread reports {@link LlmCallContext#UNKNOWN}. */
+    /** Never null: an unset thread reports {@link LlmCallContext#UNBOUND}. */
     public LlmCallContext get() {
         LlmCallContext context = CONTEXT.get();
-        return context != null ? context : LlmCallContext.UNKNOWN;
+        return context != null ? context : LlmCallContext.UNBOUND;
+    }
+
+    /**
+     * The label for a call that is about to reach the provider. A call nobody named still goes out (the owner is
+     * waiting for it) but is an error in the log: the suite fails on that line (mezo-r36n9.585), so a new AI
+     * feature cannot ship without a constant of its own in {@code AiFeature}.
+     */
+    public LlmCallContext forCall(String what) {
+        LlmCallContext context = get();
+        if (!context.bound()) {
+            log.error("{} is about to run without a label: bind an AiFeature with runWith", what,
+                new Throwable("called from"));
+        }
+        return context;
     }
 
     /**

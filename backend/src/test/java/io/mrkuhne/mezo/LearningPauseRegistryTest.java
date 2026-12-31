@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import io.mrkuhne.mezo.feature.lifelog.port.FactChangeListener;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -50,6 +51,7 @@ class LearningPauseRegistryTest {
 
     /** Fully qualified class name to classification. */
     static final Map<String, Entry> REGISTRY = Map.ofEntries(
+            Map.entry("io.mrkuhne.mezo.feature.lifelog.service.FactChangeJob", neutral()), // says which day changed, keeps no content
             // ---- online learners, gated in B1
             Map.entry("io.mrkuhne.mezo.feature.companion.service.FactExtractionListener", Entry.learns("LearningPauseChatIT")),
             Map.entry("io.mrkuhne.mezo.feature.companion.service.PersonFactExtractionListener", Entry.learns("LearningPauseChatIT")),
@@ -174,6 +176,8 @@ class LearningPauseRegistryTest {
         Set<String> found = new TreeSet<>(annotated(Scheduled.class));
         found.addAll(annotated(TransactionalEventListener.class));
         found.addAll(annotated(EventListener.class));
+        APP.stream().filter(c -> !c.isInterface() && c.isAssignableTo(FactChangeListener.class)).map(JavaClass::getName)
+                .forEach(found::add);
         return found;
     }
 

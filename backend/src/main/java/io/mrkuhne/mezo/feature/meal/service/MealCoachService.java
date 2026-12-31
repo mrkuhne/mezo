@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.meal.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.api.dto.FuelDayResponse;
 import io.mrkuhne.mezo.api.dto.MealCoachVerdict;
@@ -301,7 +302,7 @@ public class MealCoachService {
             UUID subject = blocks.size() == 1 ? blocks.keySet().iterator().next() : null;
             String systemPrompt = "hu".equals(messages.language()) ? SYSTEM_PROMPT : SYSTEM_PROMPT_NEUTRAL;
             String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("meal_coach", "verdict", "meal", subject),
+                LlmCallContext.of(AiFeature.MEAL_VERDICT, "verdict", "meal", subject),
                 () -> port.complete(systemPrompt, userMessage));
             String json = answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);
             ExtractedAnswer parsed = ModelJson.readValue(objectMapper, json, ExtractedAnswer.class);

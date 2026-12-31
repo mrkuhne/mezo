@@ -12,6 +12,10 @@ import org.springframework.data.repository.query.Param;
 
 public interface WaterLogRepository extends JpaRepository<WaterLogEntity, UUID> {
 
+    /** The rows of a day range, for the common fact source (mezo-r36n9.585). */
+    java.util.List<WaterLogEntity> findByCreatedByAndLogDateBetweenAndDeletedFalseOrderByLogDateAscCreatedAtAsc(
+        UUID createdBy, LocalDate from, LocalDate to);
+
     Optional<WaterLogEntity> findByIdAndCreatedByAndDeletedFalse(UUID id, UUID createdBy);
 
     @Query("select coalesce(sum(w.amountMl), 0) from WaterLogEntity w "

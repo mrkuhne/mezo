@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.train.MesoReviewGate;
@@ -62,7 +63,6 @@ public class MesoReviewGenerator {
     public static final String MESO_REVIEW_MARKER = "[MESO_REVIEW]";
 
     /** Grouping axes of the cost report (mezo-2zyu) for this call site. */
-    private static final String LLM_FEATURE = "meso_review";
     private static final String LLM_ENTITY_KIND = "mesocycle";
 
     private static final String SYSTEM_PROMPT = MESO_REVIEW_MARKER + "\n"
@@ -127,7 +127,7 @@ public class MesoReviewGenerator {
                 return;
             }
             String answer = llmCallContextHolder.runWith(
-                new LlmCallContext(LLM_FEATURE, "generate", LLM_ENTITY_KIND, mesocycleId),
+                LlmCallContext.of(AiFeature.TRAINING_REVIEW, "generate", LLM_ENTITY_KIND, mesocycleId),
                 () -> companionLlm.completeSmart(promptPersona.render(userId, SYSTEM_PROMPT), payload(run, windowEnd, stored)));
             if (answer == null || answer.isBlank()) {
                 // An unusable answer is a degrade, not an app error (the MemoirGenerator precedent):

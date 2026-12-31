@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
+import io.mrkuhne.mezo.feature.goal.service.GoalWords;
 import io.mrkuhne.mezo.techcore.text.TextFold;
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -92,16 +93,7 @@ public final class ToolText {
      * must degrade to an untranslated label, never take a whole snapshot down.
      */
     public static String huTrajectory(String trajectory) {
-        if (trajectory == null) {
-            return NO_DATA;
-        }
-        return switch (trajectory) {
-            case "cut" -> "fogyás";
-            case "bulk" -> "tömegelés";
-            case "maintain" -> "súlytartás (recomp: testsúly tartása mellett erő- és "
-                    + "izomgyarapodás, hízás nélkül)";
-            default -> trajectory;
-        };
+        return trajectory == null ? NO_DATA : GoalWords.trajectory(trajectory);
     }
 
     /**

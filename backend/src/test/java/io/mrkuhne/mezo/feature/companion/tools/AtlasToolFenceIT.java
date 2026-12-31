@@ -8,6 +8,8 @@ import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
@@ -60,7 +62,7 @@ class AtlasToolFenceIT extends AbstractIntegrationTest {
         memory(owner, "daily_summary", HOSTILE);
 
         String block = memoryContextBlock.render(owner, ConsumerPolicy.MORNING_BRIEFING, "Nyugodt este [fake-embed:1]",
-                LocalDate.now(), false, "proactive_feed", "morning", null).block();
+                LocalDate.now(), false, LlmCallContext.of(AiFeature.MESSAGE, "morning"), null).block();
 
         assertFenced(block, "Nyugodt este volt.");
     }

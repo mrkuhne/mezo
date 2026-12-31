@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.penz.service;
 import io.mrkuhne.mezo.api.dto.PenzSmsIngestRequest;
 import io.mrkuhne.mezo.api.dto.PenzSmsIngestResponse;
 import io.mrkuhne.mezo.api.dto.PenzSmsIngestResponse.StatusEnum;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.penz.entity.PenzAccountEntity;
@@ -62,14 +63,14 @@ import tools.jackson.databind.ObjectMapper;
  *       {@code parsed} with that row's id and reason {@code invest_buy_linked}.</li>
  * </ol>
  * The SMS text and the key are never logged, and the LLM audit row of the parse keeps no payload
- * ({@link LlmCallContext#FEATURE_PENZ_SMS} is payload-free) — an SMS the model ignores leaves its text nowhere.
+ * ({@link AiFeature#MONEY_SMS} is payload-free) — an SMS the model ignores leaves its text nowhere.
  */
 @Slf4j
 @Service
 public class PenzSmsIngestService {
 
     /** Payload-free in the LLM audit log ({@link LlmCallContext#keepsPayload}): the SMS text is never kept there. */
-    static final String LLM_FEATURE = LlmCallContext.FEATURE_PENZ_SMS;
+    static final String LLM_FEATURE = AiFeature.MONEY_SMS.feature();
     static final String LLM_OPERATION = "parse";
     /** A parsed debit adopted by an invest buy he had already recorded (mezo-r36n9.119). */
     static final String REASON_INVEST_BUY_LINKED = "invest_buy_linked";
@@ -180,7 +181,7 @@ public class PenzSmsIngestService {
             return Normalized.failed("llm_error");
         }
         try {
-            String raw = llmCallContextHolder.runWith(new LlmCallContext(LLM_FEATURE, LLM_OPERATION, null, null),
+            String raw = llmCallContextHolder.runWith(LlmCallContext.of(AiFeature.MONEY_SMS),
                 () -> model.complete(SmsPrompt.SYSTEM_PROMPT, SmsPrompt.userMessage(body.text(), body.sender(), names)));
             return SmsIngestLogic.normalizeParsed(json(raw), fallbackDate, names);
         } catch (RuntimeException e) {

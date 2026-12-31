@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
 import io.mrkuhne.mezo.feature.companion.config.ModelTier;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -38,7 +38,7 @@ class ClaudeProviderWiringIT extends AbstractIntegrationTest {
     }
 
     private String model(String feature, String operation, ModelTier tier) {
-        return context.runWith(new LlmCallContext(feature, operation, null, null),
+        return context.runWith(CallLabels.label(feature, operation, null, null),
             () -> router.modelFor(LlmProvider.CLAUDE, tier, tier == ModelTier.SMART ? CallKind.SMART : CallKind.CHAT));
     }
 

@@ -1,9 +1,11 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -29,6 +31,25 @@ import java.util.regex.Pattern;
 @Profile("companion-fake")
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class FakeEmbeddingAdapter implements EmbeddingPort {
+
+    /** Null when a test builds the fake by hand: such a fake does not look at the caller's label. */
+    private final LlmCallContextHolder llmCallContextHolder;
+
+    @Autowired
+    public FakeEmbeddingAdapter(LlmCallContextHolder llmCallContextHolder) {
+        this.llmCallContextHolder = llmCallContextHolder;
+    }
+
+    public FakeEmbeddingAdapter() {
+        this(null);
+    }
+
+    /** The real adapters report a call nobody named; so does this one, which is how the suite notices. */
+    private void named(String what) {
+        if (llmCallContextHolder != null) {
+            llmCallContextHolder.forCall(what);
+        }
+    }
 
     private final AtomicInteger queryCallCount = new AtomicInteger();
 
@@ -71,11 +92,13 @@ public class FakeEmbeddingAdapter implements EmbeddingPort {
 
     @Override
     public List<float[]> embedDocuments(List<String> texts) {
+        named("An embedding");
         return texts.stream().map(this::vectorFor).toList();
     }
 
     @Override
     public float[] embedQuery(String text) {
+        named("An embedding");
         queryCallCount.incrementAndGet();
         return vectorFor(text);
     }

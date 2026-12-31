@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
@@ -71,7 +73,7 @@ public class FeedContextAssembler {
         var block = memory.getIfAvailable();
         var recalled = block == null ? MemoryContextBlock.Rendered.EMPTY
                 : block.render(userId, ConsumerPolicy.MORNING_BRIEFING, query, date, false,
-                        "proactive_feed", kind, null);
+                        LlmCallContext.of(AiFeature.MESSAGE, kind), null);
         var refs = new ArrayList<>(prior.refs());
         refs.addAll(recalled.refs());
         return new FeedContext(evidence + "\n" + prior.text() + "\n" + fence.wrap("Személyes háttér", personal.render(userId, date))

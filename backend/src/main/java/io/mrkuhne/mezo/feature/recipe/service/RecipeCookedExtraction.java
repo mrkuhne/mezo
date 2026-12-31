@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.recipe.service;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
@@ -90,7 +91,7 @@ public class RecipeCookedExtraction {
         String answer;
         try {
             answer = llmCallContextHolder.runWith(
-                new LlmCallContext("recipe_cooked", "extract", null, null),
+                LlmCallContext.of(AiFeature.RECIPE_COOKED, "extract"),
                 () -> photos.isEmpty()
                     ? port.complete(SYSTEM_PROMPT, user)
                     : port.complete(SYSTEM_PROMPT, user, photos));

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -112,7 +113,7 @@ public class PeriodSummaryService {
             return null;
         }
         return persist(userId, PeriodSummaryEntity.GRANULARITY_WEEK, weekStart,
-                complete(userId, WEEKLY_PROMPT, payload, "weekly"), payload);
+                complete(userId, WEEKLY_PROMPT, payload, AiFeature.WEEKLY_SUMMARY), payload);
     }
 
     /**
@@ -129,7 +130,7 @@ public class PeriodSummaryService {
         if (payload == null) {
             return null;
         }
-        String text = complete(userId, month ? MONTHLY_PROMPT : WEEKLY_PROMPT, payload, month ? "monthly" : "weekly");
+        String text = complete(userId, month ? MONTHLY_PROMPT : WEEKLY_PROMPT, payload, month ? AiFeature.MONTHLY_SUMMARY : AiFeature.WEEKLY_SUMMARY);
         if (text == null || text.isBlank()) {
             log.warn("Unusable {} consolidation answer for {} period {} — the old rung stays", granularity, userId, start);
             return null;
@@ -179,7 +180,7 @@ public class PeriodSummaryService {
             return null;
         }
         return persist(userId, PeriodSummaryEntity.GRANULARITY_MONTH, monthStart,
-                complete(userId, MONTHLY_PROMPT, payload, "monthly"), payload);
+                complete(userId, MONTHLY_PROMPT, payload, AiFeature.MONTHLY_SUMMARY), payload);
     }
 
     /** What the month rung is condensed from (the week rungs whose Monday falls in it), or null when there are none. */
@@ -195,11 +196,11 @@ public class PeriodSummaryService {
         return lines.isEmpty() ? null : "Hónap: " + monthStart + " – " + monthEnd + "\n" + String.join("\n", lines);
     }
 
-    private String complete(UUID userId, String prompt, String payload, String operation) {
+    private String complete(UUID userId, String prompt, String payload, AiFeature feature) {
         boolean weekByWeek = MONTHLY_PROMPT.equals(prompt) && properties.llm().claudeAnswers();
         String instructions = weekByWeek ? monthlyPrompt(payload) : prompt;
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("companion_consolidation", operation, null, null),
+                LlmCallContext.of(feature),
                 () -> companionLlm.complete(promptPersona.render(userId, instructions), payload));
         return weekByWeek ? dropClosingSummary(answer, payload) : answer;
     }

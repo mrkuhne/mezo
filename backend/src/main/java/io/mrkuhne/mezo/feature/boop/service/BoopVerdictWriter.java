@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.boop.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.boop.config.BoopProperties;
 import io.mrkuhne.mezo.feature.boop.port.BoopCapacityPort;
@@ -136,7 +137,7 @@ public class BoopVerdictWriter {
         UUID actor = LlmActorContext.capture();
         try {
             return CompletableFuture.supplyAsync(() -> LlmActorContext.runAsCaptured(actor,
-                    () -> llmCallContextHolder.runWith(new LlmCallContext(LLM_FEATURE, "verdicts", null, null),
+                    () -> llmCallContextHolder.runWith(LlmCallContext.of(AiFeature.BRIEF),
                         () -> llm.complete(BoopPrompts.SYSTEM_PROMPT, userMessage))), executor)
                 .handle((raw, error) -> {
                     if (error != null) {

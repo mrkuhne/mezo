@@ -21,6 +21,7 @@ import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.PatternEventAppender;
 import io.mrkuhne.mezo.feature.journal.repository.GratitudeEntryRepository;
 import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -226,7 +227,7 @@ public class QuickNoticeService {
                     String.join(", ", testPlanValidator.availableSeries(userId))));
             String payload = payload(userId, entryText, trigger, open);
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_reflection", "quick_notice", null, null),
+                    LlmCallContext.of(AiFeature.REFLECTION, "quick_notice"),
                     () -> companionLlm.complete(prompt, payload));
         } catch (Exception e) {
             log.warn("Quick notice LLM call failed for user {}", userId, e);

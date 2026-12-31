@@ -2,6 +2,8 @@ package io.mrkuhne.mezo.feature.companion.reflection.service;
 
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -33,11 +35,13 @@ import org.springframework.stereotype.Service;
         havingValue = "true")
 public class ReflectionMemoryGateway {
 
+    private static final LlmCallContext CALLER = LlmCallContext.of(AiFeature.REFLECTION, "reflection");
+
     private final MemoryContextBlock memoryContextBlock;
 
     /** The rendered {@code [Hosszú távú memória]} block for one reflection query, or {@code ""}. */
     public String contextFor(UUID userId, String query, boolean deep) {
         return memoryContextBlock.render(userId, ConsumerPolicy.REFLECTION, query, LocalDate.now(),
-                deep, "companion_reflection", "reflection", null).block();
+                deep, CALLER, null).block();
     }
 }

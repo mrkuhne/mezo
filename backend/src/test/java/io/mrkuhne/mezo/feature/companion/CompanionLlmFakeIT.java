@@ -5,11 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
 import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
@@ -27,6 +30,11 @@ import org.springframework.test.context.TestPropertySource;
 class CompanionLlmFakeIT extends AbstractIntegrationTest {
 
     @Autowired private CompanionLlm companionLlm;
+    @Autowired private LlmCallContextHolder callContext;
+
+    private <V> V named(Supplier<V> call) {
+        return callContext.runWith(CallLabels.direct(), call);
+    }
 
     @Test
     void testWiring_shouldPickFakeAdapter_whenFakeProfileActive() {
@@ -35,7 +43,7 @@ class CompanionLlmFakeIT extends AbstractIntegrationTest {
 
     @Test
     void testComplete_shouldEchoBothPromptHalves_whenCalled() {
-        String result = companionLlm.complete("rendszer-prompt", "szia mezo");
+        String result = named(() -> companionLlm.complete("rendszer-prompt", "szia mezo"));
 
         assertThat(result)
             .startsWith(FakeCompanionLlm.PREFIX)
@@ -45,9 +53,9 @@ class CompanionLlmFakeIT extends AbstractIntegrationTest {
 
     @Test
     void testStream_shouldEmitDeterministicChunksInOrder_whenCalled() {
-        List<String> chunks = companionLlm.stream("rendszer-prompt", "szia mezo")
+        List<String> chunks = named(() -> companionLlm.stream("rendszer-prompt", "szia mezo")
             .collectList()
-            .block();
+            .block());
 
         assertThat(chunks).containsExactly(
             FakeCompanionLlm.PREFIX,
@@ -78,9 +86,9 @@ class CompanionLlmFakeIT extends AbstractIntegrationTest {
 
     @Test
     void testComplete_shouldExecuteScriptedToolAndEchoResult_whenSentinelPresent() {
-        String out = companionLlm.complete("SYS", "kérdés [fake-tool:get_recovery {\"scope\":\"sleep\",\"days\":3}]",
+        String out = named(() -> companionLlm.complete("SYS", "kérdés [fake-tool:get_recovery {\"scope\":\"sleep\",\"days\":3}]",
             List.of(stubTool("get_recovery")),
-            Map.of(ToolContexts.USER_ID, UUID.randomUUID(), ToolContexts.AUDIT, new ToolCallAudit(6, 10)));
+            Map.of(ToolContexts.USER_ID, UUID.randomUUID(), ToolContexts.AUDIT, new ToolCallAudit(6, 10))));
 
         assertThat(out)
             .contains("system=[SYS]")
@@ -89,18 +97,18 @@ class CompanionLlmFakeIT extends AbstractIntegrationTest {
 
     @Test
     void testStream_shouldEmitToolResultChunk_whenSentinelPresent() {
-        List<String> chunks = companionLlm.stream("SYS", "[fake-tool:get_recovery {\"scope\":\"sleep\"}]",
+        List<String> chunks = named(() -> companionLlm.stream("SYS", "[fake-tool:get_recovery {\"scope\":\"sleep\"}]",
                 List.of(stubTool("get_recovery")),
                 Map.of(ToolContexts.USER_ID, UUID.randomUUID(), ToolContexts.AUDIT, new ToolCallAudit(6, 10)))
             .collectList()
-            .block();
+            .block());
 
         assertThat(chunks).last().asString().isEqualTo(" tool:get_recovery=[ALVAS-OK args={\"scope\":\"sleep\"}]");
     }
 
     @Test
     void testComplete_shouldEchoUnknown_whenSentinelNamesMissingTool() {
-        String out = companionLlm.complete("SYS", "[fake-tool:get_medication]", List.of(), Map.of());
+        String out = named(() -> companionLlm.complete("SYS", "[fake-tool:get_medication]", List.of(), Map.of()));
 
         assertThat(out).contains("tool:get_medication=[UNKNOWN]");
     }
@@ -108,7 +116,7 @@ class CompanionLlmFakeIT extends AbstractIntegrationTest {
     @Test
     void testComplete_shouldReturnMealSentinelJson_whenUserTextCarriesIt() {
         String json = "{\"slot\":\"lunch\",\"items\":[]}";
-        String answer = companionLlm.complete("SYS", "ettem valamit [fake-meal:" + json + "]");
+        String answer = named(() -> companionLlm.complete("SYS", "ettem valamit [fake-meal:" + json + "]"));
         assertThat(answer).isEqualTo(json);
     }
 
@@ -116,13 +124,13 @@ class CompanionLlmFakeIT extends AbstractIntegrationTest {
     void testCompleteMultimodal_shouldReturnMealSentinelJson_whenImageBytesCarryIt() {
         String json = "{\"slot\":\"dinner\",\"items\":[]}";
         byte[] fakePhoto = ("[fake-meal:" + json + "]").getBytes(StandardCharsets.UTF_8);
-        String answer = companionLlm.complete("SYS", "", fakePhoto, "image/jpeg");
+        String answer = named(() -> companionLlm.complete("SYS", "", fakePhoto, "image/jpeg"));
         assertThat(answer).isEqualTo(json);
     }
 
     @Test
     void testCompleteMultimodal_shouldFallBackToEcho_whenNoSentinel() {
-        String answer = companionLlm.complete("SYS", "user text", new byte[] {1, 2, 3}, "image/jpeg");
+        String answer = named(() -> companionLlm.complete("SYS", "user text", new byte[] {1, 2, 3}, "image/jpeg"));
         assertThat(answer).startsWith("FAKE-LLM");
     }
 
@@ -131,11 +139,11 @@ class CompanionLlmFakeIT extends AbstractIntegrationTest {
         // nested object inside items[] — the non-greedy sentinel would truncate at the first }]
         String json = "{\"slot\":\"lunch\",\"items\":[{\"name\":\"Latte\",\"kcal\":120}]}";
 
-        String textPath = companionLlm.complete("SYS", "ebéd volt [fake-meal:" + json + "]");
+        String textPath = named(() -> companionLlm.complete("SYS", "ebéd volt [fake-meal:" + json + "]"));
         assertThat(textPath).isEqualTo(json);
 
         byte[] fakePhoto = ("[fake-meal:" + json + "]").getBytes(StandardCharsets.UTF_8);
-        String imagePath = companionLlm.complete("SYS", "", fakePhoto, "image/jpeg");
+        String imagePath = named(() -> companionLlm.complete("SYS", "", fakePhoto, "image/jpeg"));
         assertThat(imagePath).isEqualTo(json);
     }
 }

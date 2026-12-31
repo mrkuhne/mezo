@@ -2,7 +2,7 @@
 title: Life goals
 type: feature-domain
 status: in-progress
-updated: 2026-11-19
+updated: 2026-12-31
 tags: [me, growth, companion, backend, data-layer, frontend]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/lifegoal
@@ -11,6 +11,9 @@ key_files:
   - api/feature/lifegoal/lifegoal.yml
 related: [goal-engine, growth, companion, me, today, train, ../research/entities/exist-io.md, ../research/concepts/goal-type-taxonomies.md, ../research/concepts/perma-and-wellbeing-taxonomies.md, ../research/concepts/goal-conflict.md, ../research/concepts/goal-pursuit-evidence.md]
 ---
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `LifeGoalStandingReader`
+> offers the active life goals and their weakest pillar to the common source. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-09-28 — Check-in 2.0 (`mezo-ck2`).** The signal catalog grew from 28 to **32** entries: `checkin_mental` is relabelled „Check-in fejtisztaság" (it measures clarity, not mood), and `checkin_mood` („Check-in hangulat", Elme), `checkin_motivation` („Motiváció", Elme), `checkin_rested` („Kipihentség", new group **Test**, 3D `t-muscle` on Jelek) and `checkin_connection` („Kapcsolódás", Emberek) are new. Two new ha–akkor trigger sources fire right after a check-in save: `checkin_motivation_lte` („ha alacsony a kedvem") and `checkin_mood_lte` („ha rossz a hangulatom"), default threshold 4. `LifeGoalTemplateProposer`'s „Hangulat" pillar (positive-emotion and default templates) now points at `checkin_mood`. Spec [`2026-09-27-checkin-2-design.md`](../superpowers/specs/2026-09-27-checkin-2-design.md) §3.9.
 

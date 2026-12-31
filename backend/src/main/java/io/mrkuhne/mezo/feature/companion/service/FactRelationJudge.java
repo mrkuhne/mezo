@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -65,7 +66,7 @@ public class FactRelationJudge {
         }
         String raw;
         try {
-            raw = llmCallContextHolder.runWith(new LlmCallContext("companion_fact_relation", "relation", null, null),
+            raw = llmCallContextHolder.runWith(LlmCallContext.of(AiFeature.FACT_RELATION),
                     () -> companionLlm.complete(RELATION_PROMPT, message(pairs)));
         } catch (Exception e) {
             log.warn("Fact relation call failed for user {} — the ambiguous candidates ask the owner", userId, e);

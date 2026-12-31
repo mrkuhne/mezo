@@ -18,6 +18,12 @@ related: [boop-ios, companion, _platform-language, train]
 
 > **2026-12-31 — reviewed after `mezo-r36n9.595` (no capacity change).** The `boop` package and `boop.yml` gained `GET /api/boop/night` (the sleep page, [`boop-ios.md`](boop-ios.md)); a night longer than its own bed-to-wake span is cut when it is stored.
 
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `DayAdjustmentFactReader`
+> and `CapacityStandingReader` offer the day's adjustment and carrying capacity to the common source; the scoring
+> calls are named by `AiFeature`. The calendar events capacity scores are read for the texts by `CalendarEventFactReader`.
+> No capacity behaviour changed, and the night's evaluation beside the brief does not read capacity. Details:
+> [`lifelog.md`](lifelog.md).
+
 > **2026-12-28 — reviewed after `mezo-r36n9.581` (no capacity change).** The `boop` package's morning brief is told the logged movements ([`boop-ios.md`](boop-ios.md)).
 
 > **2026-12-28 — the model's `[Kapacitás]` line (`mezo-r36n9.573`).** `CapacityContextRenderer` words „kevés evés tegnap" as „tegnap a tervnél kevesebb étel van beírva"; an unknown calendar is said („a naptárról nincs adat"); the on-screen reason is unchanged. The `boop` package change in the same work only reshapes the morning brief's model input ([`boop-ios.md`](boop-ios.md)).

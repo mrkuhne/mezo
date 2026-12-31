@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CharacterPromptSource;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
@@ -109,7 +110,7 @@ public class PredictionGenerator {
      *  for the memory-retrieval audit row in {@link #memoryBlock} — the Task-8 single-constant
      *  guard (see {@code MemoirGenerator#CONTEXT}), so the two labels cannot drift apart.
      *  {@code proactive_prediction} sits on {@code mezo.llm-log.budget.throttled-features}. */
-    private static final LlmCallContext CONTEXT = new LlmCallContext("proactive_prediction", "generate", null, null);
+    private static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.PREDICTION);
 
     public record PredictionGather(String payload, List<PatternEntity> candidates) {
     }
@@ -327,7 +328,7 @@ public class PredictionGenerator {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.PREDICTION_EVIDENCE, query, asOf, false,
-                CONTEXT.feature(), operation, entityId);
+                CONTEXT, entityId);
     }
 
     /** mezo-1gim.8: the [Karakter] dossier's contribution — "" when the bean is absent (either

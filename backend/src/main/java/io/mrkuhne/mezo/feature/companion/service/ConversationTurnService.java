@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.ConversationContextTools;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -155,8 +156,7 @@ public class ConversationTurnService {
             String current = PlannerContext.trimMemories(context, PlannerContext.MEMORY_CHARS) + "\n\n" + digest(outcomes);
             java.util.Optional<ValidatedPlan> plan;
             try {
-                plan = callContext.runWith(new LlmCallContext("companion_chat", "conversation_plan",
-                        "conversation", conversation), () -> planner.planConversation(stable, current, history, message, callbacks));
+                plan = callContext.runWith(LlmCallContext.of(AiFeature.CHAT_PLAN, "conversation_plan", "conversation", conversation), () -> planner.planConversation(stable, current, history, message, callbacks));
             } catch (SystemRuntimeErrorException e) {
                 throw e; // Budget/account failures must retain their existing refusal semantics.
             } catch (RuntimeException e) {

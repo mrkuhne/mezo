@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-28
+updated: 2026-12-31
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -13,6 +13,12 @@ key_files:
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
 
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `feature/lifelog` is a new
+> slice that imports no other feature: domains implement its reader ports, AI features call it. `techcore/text/HuText`
+> holds the Hungarian number and duration wording the readers share; new message keys `LIFELOG_*`; new frozen ArchUnit
+> rule `ai_features_read_facts_from_the_common_source` (its list may only get shorter). Details:
+> [`lifelog.md`](lifelog.md).
 
 > **2026-12-28 — `GET /api/proactive/daily-messages` (`mezo-r36n9.574`, additive).** Three switch constants: `FEED_JOB_SWITCH` now stands for Atlas's three messages of the day only and is on; the hydration card and the people sentence got `mezo.techcore.cron.{hydration-checkpoint-job,people-observation-job}.enabled`, both off ([`proactive.md`](proactive.md)).
 

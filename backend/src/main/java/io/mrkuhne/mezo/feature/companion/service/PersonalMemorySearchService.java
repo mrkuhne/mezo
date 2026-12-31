@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.memory.service.ChatMemoryContextAdapter;
 import io.mrkuhne.mezo.feature.companion.memory.service.ChatMemoryContextAdapter.ChatMemoryPayload;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -21,10 +22,8 @@ public class PersonalMemorySearchService {
     private final LlmCallContextHolder callContext;
 
     public ChatMemoryPayload search(UUID userId, UUID conversationId, String query,
-            List<CompanionLlm.Turn> history, LocalDate asOf, String feature, String operation,
-            OpenAreas areas) {
-        return callContext.runWith(new LlmCallContext(feature, operation,
-                conversationId == null ? null : "conversation", conversationId),
+            List<CompanionLlm.Turn> history, LocalDate asOf, LlmCallContext caller, OpenAreas areas) {
+        return callContext.runWith(caller.about(conversationId == null ? null : "conversation", conversationId),
                 () -> memory.search(userId, conversationId, query, history, asOf, areas));
     }
 }

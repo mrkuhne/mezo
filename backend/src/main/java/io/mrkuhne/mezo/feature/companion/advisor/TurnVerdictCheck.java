@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm.Turn;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.service.ToolOutcomeDigest;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit.ToolOutcome;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -82,7 +83,7 @@ public class TurnVerdictCheck {
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_advisor", "verdict_check", null, null),
+                    LlmCallContext.of(AiFeature.CHAT_CHECK),
                     () -> companionLlm.complete(VERDICT_PROMPT, payload));
         } catch (Exception e) {
             log.warn("Advisor verdict LLM call failed — failing open", e);

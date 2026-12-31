@@ -8,6 +8,7 @@ import com.google.genai.types.GenerateContentResponseUsageMetadata;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
@@ -71,7 +72,7 @@ class GeminiCompanionLlmRecordingTest {
         assertThat(record.systemPrompt()).isEqualTo("sys");
         assertThat(record.userMessage()).isEqualTo("hi");
         assertThat(record.responseText()).isEqualTo("hello");
-        assertThat(record.context()).isEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(record.context()).isEqualTo(LlmCallContext.UNBOUND);
     }
 
     @Test
@@ -327,11 +328,11 @@ class GeminiCompanionLlmRecordingTest {
         GeminiCompanionLlm llm = adapter(chatModel(cannedResponse("hello")));
         UUID mealId = UUID.randomUUID();
 
-        contextHolder.runWith(new LlmCallContext("fuel_meal_ai", "draft", "meal", mealId),
+        contextHolder.runWith(CallLabels.label("fuel_meal_ai", "draft", "meal", mealId),
             () -> llm.complete("sys", "hi"));
 
         assertThat(recorder.last().context())
-            .isEqualTo(new LlmCallContext("fuel_meal_ai", "draft", "meal", mealId));
+            .isEqualTo(CallLabels.label("fuel_meal_ai", "draft", "meal", mealId));
     }
 
     /**
@@ -344,7 +345,7 @@ class GeminiCompanionLlmRecordingTest {
         GeminiCompanionLlm llm = adapter(chatModel(cannedResponse("hello")),
             tier(CHAT_MODEL, SMART_MODEL, Map.of("companion_weekly_review", SMART_MODEL), Map.of()));
 
-        contextHolder.runWith(new LlmCallContext("companion_weekly_review", null, null, null),
+        contextHolder.runWith(CallLabels.label("companion_weekly_review", null, null, null),
             () -> llm.complete("sys", "hi"));
 
         assertThat(recorder.last().requestedModel()).isEqualTo(SMART_MODEL);

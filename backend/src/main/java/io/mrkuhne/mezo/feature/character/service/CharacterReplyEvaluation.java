@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.character.config.CharacterReplyProperties;
 import io.mrkuhne.mezo.feature.character.entity.CharacterReplyEntity;
 import io.mrkuhne.mezo.feature.character.entity.CharacterReplyDiscussionEnvelope;
 import io.mrkuhne.mezo.feature.character.entity.ConferenceDeliberationEnvelope;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import io.mrkuhne.mezo.feature.character.repository.CharacterClaimRepository;
@@ -163,7 +164,7 @@ annak szakterületén, Mezóként összegezz, ne találj ki más szakértők rea
         String verdictInput = mapper.writeValueAsString(finalInput);
         String raw =
                 audit.runWith(
-                        new LlmCallContext("character", "reply", "character_reply", reply.getId()),
+                        LlmCallContext.of(AiFeature.CHARACTER_REPLY, "reply", "character_reply", reply.getId()),
                         current != null && Boolean.TRUE.equals(current.getSensitive()),
                         () -> current != null && Boolean.TRUE.equals(current.getSensitive())
                                 ? llm.completeSmart(instructions, verdictInput)
@@ -220,7 +221,7 @@ annak szakterületén, Mezóként összegezz, ne találj ki más szakértők rea
                     + "Csak JSON objektum: {\"stance\":\"SUPPORT|CHALLENGE|NUANCE\",\"argument\":\"legfeljebb 1000 karakter\"}.");
             String user = mapper.writeValueAsString(Map.of("sourceContext", mapper.readTree(input), "priorComments", comments));
             try {
-                String raw = audit.runWith(new LlmCallContext("character", "reply-discussion", "character_reply", reply.getId()),
+                String raw = audit.runWith(LlmCallContext.of(AiFeature.CHARACTER_REPLY, "reply-discussion", "character_reply", reply.getId()),
                         () -> llm.complete(system, user, evidence.callbacks(), evidence.context()));
                 if (raw == null || raw.length() > 2000) continue;
                 var draft = mapper.readValue(raw.strip().replaceFirst("^```(?:json)?\\s*", "")

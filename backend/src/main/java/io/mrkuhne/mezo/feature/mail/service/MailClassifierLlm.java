@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.mail.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import java.util.Optional;
 
@@ -12,9 +13,9 @@ import java.util.Optional;
  */
 public interface MailClassifierLlm {
 
-    String FEATURE_CLASSIFY = LlmCallContext.FEATURE_MAIL_CLASSIFY;
-    String FEATURE_SCORE = LlmCallContext.FEATURE_MAIL_SCORE;
-    String FEATURE_SCREEN = LlmCallContext.FEATURE_MAIL_SCREEN;
+    String FEATURE_CLASSIFY = AiFeature.MAIL_CLASSIFY.feature();
+    String FEATURE_SCORE = AiFeature.MAIL_SCORE.feature();
+    String FEATURE_SCREEN = AiFeature.MAIL_SCREEN.feature();
 
     /** Classify + extract one mail. */
     Optional<String> classify(String systemPrompt, String userMessage);

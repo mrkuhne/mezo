@@ -2,7 +2,7 @@ package io.mrkuhne.mezo.feature.companion.llm;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -42,17 +42,17 @@ class OutputLanguageDirectiveTest {
     @Test
     void testApply_shouldAddNothing_whenSlugIsTheAdminReplay() {
         assertThat(OutputLanguageDirective.apply(P, "en", "admin_replay")).isSameAs(P);
-        assertThat(OutputLanguageDirective.apply(P, "en", LlmCallContext.FEATURE_ADMIN_REPLAY)).isSameAs(P);
+        assertThat(OutputLanguageDirective.apply(P, "en", AiFeature.ADMIN_REPLAY.feature())).isSameAs(P);
     }
 
     @Test
     void testExemptSlugs_shouldBeTheSharedConstants_theCallSitesTagWith() {
         assertThat(OutputLanguageDirective.EXEMPT_SLUGS).containsExactlyInAnyOrder(
-            LlmCallContext.FEATURE_EMBED_MEMORY, LlmCallContext.FEATURE_COMPANION_RECALL,
-            LlmCallContext.FEATURE_ADMIN_REPLAY);
+            AiFeature.MEMORY_EMBEDDING.feature(), AiFeature.RECALL.feature(),
+            AiFeature.ADMIN_REPLAY.feature());
         // the wire values are stored in llm_log.feature and read by the cost reports: pinned
-        assertThat(LlmCallContext.FEATURE_EMBED_MEMORY).isEqualTo("embed_memory");
-        assertThat(LlmCallContext.FEATURE_COMPANION_RECALL).isEqualTo("companion_recall");
+        assertThat(AiFeature.MEMORY_EMBEDDING.feature()).isEqualTo("embed_memory");
+        assertThat(AiFeature.RECALL.feature()).isEqualTo("companion_recall");
     }
 
     @Test

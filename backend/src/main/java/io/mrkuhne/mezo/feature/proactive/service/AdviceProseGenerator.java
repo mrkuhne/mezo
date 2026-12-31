@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.proactive.service;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -114,7 +115,7 @@ public class AdviceProseGenerator {
         String answer;
         try {
             answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_advice", candidate.adviceKey(), null, null),
+                LlmCallContext.of(AiFeature.ADVICE, candidate.adviceKey()),
                 () -> companionLlm.complete(promptPersona.render(userId, ADVICE_PROMPT), gate.startedByAtlas(grounding)));
         } catch (Exception e) {
             log.warn("Advice prose call failed for user {} ({}) — template fallback",

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.chat;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -118,7 +119,7 @@ public class TeamChatVoiceWriter {
             String system = promptPersona.render(owner, SYSTEM_PROMPT);
             String user = userMessage(ownerCharacter, guest, open, facts, taskText, background, askSkeptic);
             String raw = llmCallContextHolder.runWith(
-                    new LlmCallContext(TeamChatBudget.FEATURE, kind.toLowerCase(Locale.ROOT), "team_chat_thread",
+                    LlmCallContext.of(AiFeature.TEAM_CHAT, kind.toLowerCase(Locale.ROOT), "team_chat_thread",
                             thread.getId()),
                     () -> companionLlm.complete(system, user));
             draft = ModelJson.readValue(objectMapper, stripFences(raw), Draft.class);

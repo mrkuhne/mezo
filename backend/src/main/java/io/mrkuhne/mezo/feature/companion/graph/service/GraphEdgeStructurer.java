@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.companion.graph.entity.GraphEdgeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphEdgeEvidence;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.repository.GraphNodeRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -124,7 +125,7 @@ public class GraphEdgeStructurer {
         List<GraphEdgeSuggestion> accepted;
         try {
             String raw = llmCallContextHolder.runWith(
-                new LlmCallContext("companion_graph", "structure_edges", evidenceSourceKind, evidenceSourceId),
+                LlmCallContext.of(AiFeature.GRAPH_EDGES, "structure_edges", evidenceSourceKind, evidenceSourceId),
                 () -> companionLlm.complete(SYSTEM_PROMPT, buildUserMessage(newNode, candidates)));
             accepted = parse(raw).stream()
                 .filter(s -> s.index() != null && s.index() >= 0 && s.index() < candidates.size()

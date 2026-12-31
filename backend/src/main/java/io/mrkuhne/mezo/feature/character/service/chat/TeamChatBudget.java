@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.character.service.chat;
 
 import io.mrkuhne.mezo.feature.character.config.TeamChatProperties;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.repository.LlmLogRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.math.BigDecimal;
@@ -33,7 +34,7 @@ import org.springframework.stereotype.Component;
         havingValue = "true")
 public class TeamChatBudget {
 
-    static final String FEATURE = "team_chat";
+    static final String FEATURE = AiFeature.TEAM_CHAT.feature();
     private static final Duration WINDOW = Duration.ofDays(30);
 
     private final LlmLogRepository llmLogRepository;

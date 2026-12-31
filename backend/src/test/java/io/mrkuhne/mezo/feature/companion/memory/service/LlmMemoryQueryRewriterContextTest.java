@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import java.util.List;
@@ -37,7 +39,7 @@ class LlmMemoryQueryRewriterContextTest {
 
     @Test
     void testRewrite_shouldStayCompanionRecall_whenAmbientContextIsAChatTurn() {
-        holder.runWith(new LlmCallContext("companion_chat", "turn", null, null),
+        holder.runWith(CallLabels.label("companion_chat", "turn", null, null),
                 () -> rewriter.rewrite("arról mit tudsz?", List.of()));
 
         assertThat(seen.get().feature()).isEqualTo("companion_recall");
@@ -46,10 +48,10 @@ class LlmMemoryQueryRewriterContextTest {
     @Test
     void testRewrite_shouldReLabel_whenAmbientContextIsTheAdminReplay() {
         holder.runWith(
-                new LlmCallContext(LlmCallContext.FEATURE_ADMIN_REPLAY, "memory_retrieval", null, null),
+                CallLabels.label(AiFeature.ADMIN_REPLAY.feature(), "memory_retrieval", null, null),
                 () -> rewriter.rewrite("arról mit tudsz?", List.of()));
 
-        assertThat(seen.get().feature()).isEqualTo(LlmCallContext.FEATURE_ADMIN_REPLAY);
+        assertThat(seen.get().feature()).isEqualTo(AiFeature.ADMIN_REPLAY.feature());
         assertThat(seen.get().operation()).isEqualTo("query_rewrite");
     }
 

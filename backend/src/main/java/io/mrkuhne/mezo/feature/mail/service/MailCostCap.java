@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.mail.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.repository.LlmLogRepository;
 import io.mrkuhne.mezo.feature.mail.config.MailProperties;
@@ -25,8 +26,8 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = FeaturesConfiguration.MAIL_SWITCH, havingValue = "true")
 public class MailCostCap {
 
-    private static final List<String> SLUGS = List.of(LlmCallContext.FEATURE_MAIL_CLASSIFY,
-        LlmCallContext.FEATURE_MAIL_SCORE, LlmCallContext.FEATURE_MAIL_SCREEN);
+    private static final List<String> SLUGS = List.of(AiFeature.MAIL_CLASSIFY.feature(),
+        AiFeature.MAIL_SCORE.feature(), AiFeature.MAIL_SCREEN.feature());
 
     private final LlmLogRepository llmLogRepository;
     private final MailProperties properties;

@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.feature.auth.repository.AppUserRepository;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgePortraitRepository;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
@@ -116,7 +117,7 @@ class KnowledgePortraitApiIT extends ApiIntegrationTest {
 
         read();
 
-        assertThat(captured.get()).isEqualTo(new LlmCallContext("companion_portrait", "generate", null, null));
+        assertThat(captured.get()).isEqualTo(CallLabels.label("companion_portrait", "generate", null, null));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.PatternMonitorResponse;
@@ -770,7 +771,7 @@ public class HypothesisPipelineService {
                     maxCandidates,
                     String.join(", ", availableSeries(userId))));
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_hypothesis", "propose", null, null),
+                    LlmCallContext.of(AiFeature.HYPOTHESIS, "propose"),
                     () -> companionLlm.completeSmart(prompt, context));
         } catch (Exception e) {
             log.warn("Hypothesis proposal LLM call failed for user {}", userId, e);
@@ -868,7 +869,7 @@ public class HypothesisPipelineService {
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_hypothesis", "critique", null, null),
+                    LlmCallContext.of(AiFeature.HYPOTHESIS, "critique"),
                     () -> companionLlm.completeSmart(CRITIQUE_PROMPT, sharedContext(context), List.of(),
                             critiqueQuestion(hypothesis)));
         } catch (RuntimeException failure) {
@@ -881,7 +882,7 @@ public class HypothesisPipelineService {
     private Hypothesis revise(UUID userId, String context, Hypothesis hypothesis, Critique critique) {
         String prompt = promptPersona.render(userId, REVISE_PROMPT);
         String raw = llmCallContextHolder.runWith(
-                new LlmCallContext("companion_hypothesis", "revise", null, null),
+                LlmCallContext.of(AiFeature.HYPOTHESIS, "revise"),
                 () -> companionLlm.completeSmart(prompt, sharedContext(context), List.of(),
                         reviseQuestion(hypothesis, critique)));
         Hypothesis revised = parseObject(raw, new TypeReference<Hypothesis>() {});

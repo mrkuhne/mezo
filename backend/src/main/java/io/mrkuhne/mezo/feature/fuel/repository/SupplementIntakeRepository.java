@@ -18,6 +18,10 @@ import org.springframework.data.repository.query.Param;
  */
 public interface SupplementIntakeRepository extends JpaRepository<SupplementIntakeEntity, UUID> {
 
+    /** The intakes of a day range, for the common fact source (mezo-r36n9.585). */
+    List<SupplementIntakeEntity> findByCreatedByAndTakenDateBetweenAndDeletedFalseOrderByTakenDateAscTakenAtAsc(
+        UUID createdBy, LocalDate from, LocalDate to);
+
     List<SupplementIntakeEntity> findByCreatedByAndTakenDateAndDeletedFalseOrderByTakenAtAsc(
         UUID createdBy, LocalDate takenDate);
 

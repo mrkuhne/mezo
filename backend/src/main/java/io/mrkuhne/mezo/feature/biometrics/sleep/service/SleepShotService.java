@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.SleepShotDraftResponse;
 import io.mrkuhne.mezo.feature.biometrics.sleep.config.SleepShotProperties;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepShotDraftValidator.Extracted;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepShotDraftValidator.Score;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -57,7 +58,7 @@ public class SleepShotService {
         Photo p = validated(photo);
         SleepShotLlm port = requireAvailable();
         String answer = llmCallContextHolder.runWith(
-            new LlmCallContext("sleep_shot", "extract", null, null),
+            LlmCallContext.of(AiFeature.SLEEP_SHOT),
             () -> port.complete(SYSTEM_PROMPT, "", p.bytes(), p.mime()));
         Extracted e = normalize(parse(answer));
         Score score = validator.score(e, props.confidenceThreshold());

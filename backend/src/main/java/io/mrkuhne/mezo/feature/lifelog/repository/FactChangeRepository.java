@@ -1,0 +1,33 @@
+package io.mrkuhne.mezo.feature.lifelog.repository;
+
+import io.mrkuhne.mezo.feature.lifelog.entity.FactChangeEntity;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
+
+public interface FactChangeRepository extends JpaRepository<FactChangeEntity, Long> {
+
+    /** Not "after the last seen id": two saves may commit in the other order than they started. */
+    List<FactChangeEntity> findTop1000ByProcessedAtIsNullOrderById();
+
+    @Modifying
+    @Transactional
+    @Query(value = "update fact_change set processed_at = :at where id in (:ids)", nativeQuery = true)
+    int markProcessed(Collection<Long> ids, Instant at);
+
+    /** Keeps the newest entry of each day and type, and everything newer than {@code before}. */
+    @Modifying
+    @Transactional
+    @Query(value = """
+        delete from fact_change old using fact_change newer
+         where old.processed_at < :before and newer.processed_at is not null
+           and newer.created_by = old.created_by and newer.fact_type = old.fact_type
+           and newer.day_from is not distinct from old.day_from and newer.day_to is not distinct from old.day_to
+           and (newer.changed_at, newer.id) > (old.changed_at, old.id)
+        """, nativeQuery = true)
+    int compactBefore(Instant before);
+}

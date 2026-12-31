@@ -62,11 +62,16 @@ public class SeasonContextRenderer {
     /** The season's rules; {@code ""} without an active season. */
     public String render(UUID owner, LocalDate today) {
         try {
-            return seasonRepository.findActive(owner).map(s -> rules(owner, s, today)).orElse("");
+            return lines(owner, today).stream().map(l -> PREFIX + l).collect(Collectors.joining("\n"));
         } catch (RuntimeException e) {
             log.warn("Season context: rules unavailable for {}", owner, e);
             return "";
         }
+    }
+
+    /** The same rules without a prefix; a failure reaches the caller. */
+    List<String> lines(UUID owner, LocalDate today) {
+        return seasonRepository.findActive(owner).map(s -> rules(owner, s, today)).orElse(List.of());
     }
 
     /** Where the season stands; {@code ""} without an active season. */
@@ -89,7 +94,7 @@ public class SeasonContextRenderer {
         }
     }
 
-    private String rules(UUID owner, SeasonEntity s, LocalDate today) {
+    private List<String> rules(UUID owner, SeasonEntity s, LocalDate today) {
         SeasonDraftJson draft = previewService.currentDraft(owner, s);
         Optional<SeasonPreviewService.Computed> computed = compute(owner, s, draft);
         List<String> lines = new ArrayList<>();
@@ -107,7 +112,7 @@ public class SeasonContextRenderer {
         }
         sleep(s, computed).ifPresent(lines::add);
         lines.addAll(experiments(owner, s, today));
-        return lines.stream().map(l -> PREFIX + l).collect(Collectors.joining("\n"));
+        return lines;
     }
 
     /** Évad S4: each kept experiment as a habit rule, and the running one with its day (never throws: a failure

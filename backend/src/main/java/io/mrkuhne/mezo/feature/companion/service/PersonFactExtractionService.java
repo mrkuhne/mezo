@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -162,7 +163,7 @@ public class PersonFactExtractionService {
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_person_fact_extract", "extract", null, null),
+                    LlmCallContext.of(AiFeature.PERSON_FACT_EXTRACTION),
                     () -> companionLlm.complete(promptPersona.render(userId,
                             structured ? EXTRACTION_PROMPT + STRUCTURED_ADDENDUM : EXTRACTION_PROMPT),
                             transcript.toString()));

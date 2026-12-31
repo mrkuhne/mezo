@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -60,19 +61,39 @@ public class LoggedMovements {
         if (s.getTime() != null && !s.getTime().isBlank()) {
             b.append(' ').append(s.getTime().strip());
         }
-        if (s.getDurationMin() != null) {
-            b.append(", ").append(s.getDurationMin()).append(" perc");
-        }
-        String effort = effort(s);
-        if (effort != null) {
-            b.append(", ").append(effort);
-        }
+        b.append(lengthAndEffort(s));
         if (s.getKcal() != null) {
             // an estimate is never told as a measurement
             b.append(Boolean.TRUE.equals(s.getKcalIsEstimate()) ? ", kb. " + s.getKcal() + " kcal (becslés)"
                 : ", " + s.getKcal() + " kcal");
         }
         return b.toString();
+    }
+
+    /** "röplabda, 90 perc, intenzitás 6,8/10": what was done, without its clock time and energy. */
+    static String summary(SportSessionEntity s) {
+        return SportKindNames.of(s.getSport()) + lengthAndEffort(s);
+    }
+
+    /** "30 perc, 6 kör, intenzitás 8/10": the logged run's own figures; "naplózva" without any. */
+    static String summary(RunSessionLogEntity r) {
+        List<String> parts = new ArrayList<>();
+        if (r.getDurationMin() != null) {
+            parts.add(r.getDurationMin() + " perc");
+        }
+        if (r.getCompletedRounds() != null) {
+            parts.add(r.getCompletedRounds() + " kör");
+        }
+        if (r.getRpeActual() != null) {
+            parts.add("intenzitás " + r.getRpeActual() + "/10");
+        }
+        return parts.isEmpty() ? "naplózva" : String.join(", ", parts);
+    }
+
+    private static String lengthAndEffort(SportSessionEntity s) {
+        String effort = effort(s);
+        return (s.getDurationMin() == null ? "" : ", " + s.getDurationMin() + " perc")
+            + (effort == null ? "" : ", " + effort);
     }
 
     /** "futás, 30 perc, intenzitás 8/10": a run log in the same written form (it has no clock time). */
@@ -92,7 +113,7 @@ public class LoggedMovements {
             : "intenzitás " + effort.stripTrailingZeros().toPlainString().replace('.', ',') + "/10";
     }
 
-    private static List<SportSessionEntity> sorted(List<SportSessionEntity> rows) {
+    static List<SportSessionEntity> sorted(List<SportSessionEntity> rows) {
         return rows.stream().sorted(Comparator.comparing(SportSessionEntity::getDate)
             .thenComparing(s -> clock(s.getTime()), Comparator.nullsLast(Comparator.naturalOrder()))
             // a tie must not flip the order: the lines are part of cache keys

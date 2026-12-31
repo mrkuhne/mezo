@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm.Turn;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
 import io.mrkuhne.mezo.feature.companion.config.ModelTier;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.service.LlmCallRecord;
@@ -49,7 +50,7 @@ class SpringAiCompanionLlmFeatureStyleTest {
     private static final String STYLE = "[Szabály]\nSzámolj pontosan.";
     private static final String BLOCK = "\n" + STYLE + "\n";
     private static final String EN = OutputLanguageDirective.EN;
-    private static final LlmCallContext NARRATE = new LlmCallContext("day_review", "narrate", null, null);
+    private static final LlmCallContext NARRATE = CallLabels.label("day_review", "narrate", null, null);
     private static final Map<String, String> STYLED = Map.of("day_review/narrate", STYLE);
     private static final List<Turn> HISTORY = List.of(new Turn(Role.USER, "előbb"), new Turn(Role.ASSISTANT, "igen"));
     private static final List<CompanionLlm.InlineImage> IMAGES =
@@ -219,7 +220,7 @@ class SpringAiCompanionLlmFeatureStyleTest {
             assertSent(() -> adapter(LlmProvider.OPENAI, Map.of()).complete(SYS, Q), SYS);
             return null;
         });
-        contextHolder.runWith(new LlmCallContext("day_review", "other", null, null), () -> {
+        contextHolder.runWith(CallLabels.label("day_review", "other", null, null), () -> {
             assertSent(() -> llm.complete(SYS, Q), SYS);
             return null;
         });

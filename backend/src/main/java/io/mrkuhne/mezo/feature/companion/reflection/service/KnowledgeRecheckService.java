@@ -15,6 +15,7 @@ import io.mrkuhne.mezo.feature.companion.reflection.config.ReflectionProperties;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.PatternEventAppender;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -266,7 +267,7 @@ public class KnowledgeRecheckService {
             String prompt = promptPersona.render(userId, RECHECK_PROMPT.formatted(fact.getFactText()));
             ObservationContextService.Context context = observationContextService.collect(userId, LocalDate.now());
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_recheck", "drift", null, null),
+                    LlmCallContext.of(AiFeature.RECHECK),
                     () -> companionLlm.completeSmart(prompt, context.text()));
         } catch (Exception e) {
             log.warn("Knowledge recheck LLM call failed for user {} pattern {}", userId, row.getId(), e);

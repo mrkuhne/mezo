@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.pantry.service;
 import io.mrkuhne.mezo.api.dto.PantryScrapeResponse;
 import io.mrkuhne.mezo.api.dto.PantryScrapeResult;
 import io.mrkuhne.mezo.api.dto.PantrySource;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.pantry.config.PantryPhotoProperties;
@@ -74,7 +75,7 @@ public class PantryPhotoService {
             images.add(toImage(photo2));
         }
         String answer = llmCallContextHolder.runWith(
-            new LlmCallContext("pantry_photo", "extract", null, null),
+            LlmCallContext.of(AiFeature.PANTRY_PHOTO),
             () -> port.complete(SYSTEM_PROMPT, "", images));
         ExtractedDraft d = parse(answer);
         if (d.kcal() == null) {

@@ -16,12 +16,12 @@ import org.junit.jupiter.api.Test;
  *
  * <p>The interesting case is NESTING: {@link LlmCallContextHolder#runWith} must SAVE and RESTORE the
  * previous binding, not blanket-clear it, or an inner tagged call would strip the outer feature and
- * every later call in the outer scope would record under {@code unknown}.
+ * every later call in the outer scope would record without a name.
  */
 class LlmCallContextHolderTest {
 
-    private static final LlmCallContext OUTER = new LlmCallContext("outer_feature", "outer_op", null, null);
-    private static final LlmCallContext INNER = new LlmCallContext("inner_feature", "inner_op", null, null);
+    private static final LlmCallContext OUTER = CallLabels.label("outer_feature", "outer_op", null, null);
+    private static final LlmCallContext INNER = CallLabels.label("inner_feature", "inner_op", null, null);
 
     private final LlmCallContextHolder holder = new LlmCallContextHolder();
 
@@ -32,7 +32,29 @@ class LlmCallContextHolderTest {
 
     @Test
     void testGet_shouldReportUnknown_whenNothingBound() {
-        assertThat(holder.get()).isEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(holder.get()).isEqualTo(LlmCallContext.UNBOUND);
+    }
+
+    /** A nameless call is not refused (the owner is waiting for it), but it is an error in the log (mezo-r36n9.585). */
+    @Test
+    void testForCall_shouldReportOnlyTheCallNobodyNamed() {
+        ch.qos.logback.classic.Logger logger =
+            (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(LlmCallContextHolder.class);
+        var lines = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        lines.start();
+        logger.addAppender(lines);
+        try {
+            assertThat(holder.runWith(OUTER, () -> holder.forCall("a named call"))).isEqualTo(OUTER);
+            assertThat(lines.list).isEmpty();
+
+            assertThat(holder.forCall("a nameless call")).isEqualTo(LlmCallContext.UNBOUND);
+            assertThat(lines.list).singleElement().satisfies(line -> {
+                assertThat(line.getLevel()).isEqualTo(ch.qos.logback.classic.Level.ERROR);
+                assertThat(line.getFormattedMessage()).startsWith("a nameless call is about to run without a label");
+            });
+        } finally {
+            logger.detachAppender(lines);
+        }
     }
 
     @Test
@@ -47,7 +69,7 @@ class LlmCallContextHolderTest {
         });
 
         assertThat(duringInner).isEqualTo(INNER);
-        assertThat(holder.get()).isEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(holder.get()).isEqualTo(LlmCallContext.UNBOUND);
     }
 
     @Test
@@ -61,14 +83,14 @@ class LlmCallContextHolderTest {
             return null;
         });
 
-        assertThat(holder.get()).isEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(holder.get()).isEqualTo(LlmCallContext.UNBOUND);
     }
 
     @Test
     void testRunWith_shouldUnbindThread_whenTopLevelScopeEnds() {
         holder.runWith(OUTER, () -> null);
 
-        assertThat(holder.get()).isEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(holder.get()).isEqualTo(LlmCallContext.UNBOUND);
     }
 
     /**
@@ -91,7 +113,7 @@ class LlmCallContextHolderTest {
         })).isInstanceOf(SystemRuntimeErrorException.class);
 
         assertThat(bodyRuns.get()).isZero();                        // pre-flight: nothing was sent
-        assertThat(stopped.get()).isEqualTo(LlmCallContext.UNKNOWN); // and the thread is left clean
+        assertThat(stopped.get()).isEqualTo(LlmCallContext.UNBOUND); // and the thread is left clean
     }
 
     /** The throttle step suspends only the features config names — the user's own turn goes on. */

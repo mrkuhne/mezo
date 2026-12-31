@@ -209,7 +209,7 @@ class LlmMemoryCallContextIT extends AbstractIntegrationTest {
             List<LlmLogEntity> rows = llmLogRepository.findAll();
             assertThat(rows).extracting(LlmLogEntity::getFeature)
                     .as("every memory-platform LLM call must land under companion_recall, never unknown")
-                    .doesNotContain(LlmCallContext.UNKNOWN.feature())
+                    .doesNotContain(LlmCallContext.UNBOUND.feature())
                     .contains("companion_recall");
             assertThat(rows).extracting(LlmLogEntity::getOperation)
                     .contains("query_rewrite", "rerank", "recall_embed");

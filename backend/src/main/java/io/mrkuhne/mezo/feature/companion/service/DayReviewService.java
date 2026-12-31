@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepTargetPort;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.api.dto.DayDimensionFactsInner;
@@ -402,7 +403,7 @@ public class DayReviewService {
             String userMessage = userMessage(date, evaluation, signals, inputs,
                 sleepTarget.targetMinutes(userId), claude, movements);
             String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("day_review", "narrate", "day", null),
+                LlmCallContext.of(AiFeature.DAY_REVIEW, "narrate", "day", null),
                 () -> port.complete(claude ? CLAUDE_PROMPT : SYSTEM_PROMPT, userMessage));
             DayReviewJson envelope = parse(answer, signals, evaluation);
             if (envelope == null) {

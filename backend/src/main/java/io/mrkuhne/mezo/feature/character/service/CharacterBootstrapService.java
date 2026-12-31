@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.character.entity.ConferenceTranscriptEnvelope;
 import io.mrkuhne.mezo.feature.character.repository.CharacterConferenceRepository;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
@@ -48,7 +49,6 @@ public class CharacterBootstrapService {
 
     private static final String BOOTSTRAP = "BOOTSTRAP";
     private static final String PERIOD_LABEL = "Teljes eddigi történet";
-    private static final String AUDIT_OP = "bootstrap";
     /** The bootstrap transcript turn's honest evidence phrase (final-review Finding M4,
      *  mezo-1gim.6) — this konzílium reads the user's WHOLE history via
      *  {@link CharacterHistoryReads#gatherHistory} (daily-summary narratives, confirmed patterns,
@@ -62,7 +62,7 @@ public class CharacterBootstrapService {
      *  LlmCallContext("character", auditOp, ...)} call sites), never a newly invented one. Not
      *  itself passed to {@code companionLlm} — held here only so the retrieval's label is read off
      *  the same literal, not retyped. */
-    private static final LlmCallContext CONTEXT = new LlmCallContext("character", AUDIT_OP, null, null);
+    private static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.COUNCIL_BOOTSTRAP);
 
     private final CharacterCouncilBudget budget;
     private final CharacterMutationLock mutationLock;
@@ -146,7 +146,7 @@ public class CharacterBootstrapService {
         characterService.ensureCoreDimensions(owner);
 
         KonziliumProposalRound.Result proposalResult = proposalRound.runOnEvidence(
-                owner, PERIOD_LABEL, BOOTSTRAP_MARKER, AUDIT_OP, evidenceWithMemory, BOOTSTRAP_EVIDENCE_PHRASE);
+                owner, PERIOD_LABEL, BOOTSTRAP_MARKER, CONTEXT, evidenceWithMemory, BOOTSTRAP_EVIDENCE_PHRASE);
         var evidenceSession = evidenceTools.open(owner);
         var discussion = crossTalkRound.run(owner, null, proposalResult.proposals(), evidenceSession);
         KonziliumVerdictRound.Result verdictResult = verdictRound.run(owner, null, proposalResult.proposals(),
@@ -194,6 +194,6 @@ public class CharacterBootstrapService {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.CHARACTER_EVIDENCE, query, asOf, true,
-                CONTEXT.feature(), AUDIT_OP, null);
+                CONTEXT, null);
     }
 }

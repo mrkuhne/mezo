@@ -2,7 +2,7 @@
 title: Auth & Security
 type: feature-platform
 status: done
-updated: 2026-12-14
+updated: 2026-12-31
 tags: [platform, auth, backend, frontend]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth
@@ -13,6 +13,10 @@ related: [_platform-data-layer, _platform-api-backend, _platform-notifications, 
 ---
 
 # Auth & Security — Feature Documentation
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `LearningPauseFacts` answers
+> for the common source which days a learning pause covers, so a feature that learns never gets them. No change of
+> sign-in, roles or tokens. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-28 — `UserFanOut.isActive(userId)` (`mezo-r36n9.574`):** the same rule the cron fan-out uses (ACTIVE and onboarded), for work that an event starts for one user (`NightArrivedListener`). No endpoint or permission change.
 

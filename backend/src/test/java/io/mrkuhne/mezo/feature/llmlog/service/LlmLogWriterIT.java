@@ -2,7 +2,9 @@ package io.mrkuhne.mezo.feature.llmlog.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.config.LlmLogProperties;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallStatus;
@@ -51,7 +53,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
             .tokens(new TokenUsage(10_000, 1_000, 500, 0, 11_500))
             .systemPrompt("sys").userMessage("hi").responseText("hello")
             .finishReason("STOP")
-            .context(new LlmCallContext("companion_chat", "chat_turn", "meal", mealId))
+            .context(CallLabels.label("companion_chat", "chat_turn", "meal", mealId))
             .build();
 
         llmLogWriter.persist(new LlmCallEvent(rec, owner, Instant.parse("2026-07-28T10:00:00Z")));
@@ -86,7 +88,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
             .status(CallStatus.CANCELLED).latencyMs(120).streamed(true)
             .tokens(new TokenUsage(10_000, 1_000, 500, 0, 11_500))
             .systemPrompt("sys").userMessage("hi").responseText("partial ans")
-            .context(new LlmCallContext("companion_chat", "stream", "conversation", UUID.randomUUID()))
+            .context(CallLabels.label("companion_chat", "stream", "conversation", UUID.randomUUID()))
             .build();
 
         llmLogWriter.persist(new LlmCallEvent(rec, ownerId(), Instant.parse("2026-07-28T10:00:00Z")));
@@ -112,7 +114,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
         LlmCallRecord rec = LlmCallRecord.builder()
             .callKind(CallKind.CHAT).requestedModel("gemini-2.5-flash")
             .status(CallStatus.SUCCESS).latencyMs(1).userMessage(huge)
-            .context(LlmCallContext.UNKNOWN)
+            .context(LlmCallContext.UNBOUND)
             .build();
 
         llmLogWriter.persist(new LlmCallEvent(rec, ownerId(), Instant.now()));
@@ -121,7 +123,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
         assertThat(row.isTruncated()).isTrue();
         assertThat(row.getUserMessage()).hasSize(llmLogProperties.maxPayloadChars());
         assertThat(row.getPayloadBytes()).isGreaterThanOrEqualTo(70_000);
-        assertThat(row.getFeature()).isEqualTo("unknown");
+        assertThat(row.getFeature()).isEqualTo("unbound");
         assertThat(row.getPricingSnapshot()).isNull();
         assertThat(row.getCostUsd()).isNull();
     }
@@ -138,7 +140,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
             .callKind(CallKind.CHAT).requestedModel("gemini-2.5-flash").servedModel("gemini-2.5-flash")
             .status(CallStatus.SUCCESS).latencyMs(10)
             .systemPrompt("sys").conversationHistory("Daniel: korábbi kérdés\n").userMessage("és most?")
-            .context(new LlmCallContext("companion_chat", "chat_turn", null, null))
+            .context(CallLabels.label("companion_chat", "chat_turn", null, null))
             .build();
 
         llmLogWriter.persist(new LlmCallEvent(rec, ownerId(), Instant.parse("2026-07-28T10:00:00Z")));
@@ -160,7 +162,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
             .callKind(CallKind.CHAT).requestedModel("gemini-2.5-flash")
             .status(CallStatus.SUCCESS).latencyMs(1)
             .systemPrompt("sys").conversationHistory(huge).userMessage("hi")
-            .context(LlmCallContext.UNKNOWN)
+            .context(LlmCallContext.UNBOUND)
             .build();
 
         llmLogWriter.persist(new LlmCallEvent(rec, ownerId(), Instant.now()));
@@ -184,7 +186,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
             .tokens(new TokenUsage(1_000, 100, 0, 0, 1_100))
             .systemPrompt("sys").conversationHistory("").userMessage("Kod: 482913, vasarlas 15 500 HUF")
             .responseText("{\"is_transaction\":false}")
-            .context(new LlmCallContext(LlmCallContext.FEATURE_PENZ_SMS, "parse", null, null))
+            .context(CallLabels.label(AiFeature.MONEY_SMS.feature(), "parse", null, null))
             .build();
 
         llmLogWriter.persist(new LlmCallEvent(rec, ownerId(), Instant.parse("2026-11-19T10:00:00Z")));
@@ -207,7 +209,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
         LlmCallRecord rec = LlmCallRecord.builder()
             .callKind(CallKind.SMART).requestedModel("gemini-2.5-pro")
             .status(CallStatus.SUCCESS).latencyMs(1).userMessage("hi")
-            .context(LlmCallContext.UNKNOWN)
+            .context(LlmCallContext.UNBOUND)
             .build();
 
         llmLogWriter.persist(new LlmCallEvent(rec, ownerId(), Instant.now()));
@@ -228,7 +230,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
             .requestedModel("gemini-2.5-flash").servedModel("gemini-2.5-flash")
             .status(CallStatus.SUCCESS).latencyMs(42)
             .tokens(null)
-            .context(new LlmCallContext("companion_chat", "chat_turn", null, null))
+            .context(CallLabels.label("companion_chat", "chat_turn", null, null))
             .build();
 
         llmLogWriter.persist(new LlmCallEvent(rec, ownerId(), Instant.parse("2026-07-28T10:00:00Z")));
@@ -252,7 +254,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
             .requestedModel("gemini-2.5-flash").servedModel("gemini-2.5-flash-preview-09-2025")
             .status(CallStatus.SUCCESS).latencyMs(7)
             .tokens(new TokenUsage(100, 20, 0, 0, 120))
-            .context(new LlmCallContext("companion_chat", "chat_turn", null, null))
+            .context(CallLabels.label("companion_chat", "chat_turn", null, null))
             .build();
 
         llmLogWriter.persist(new LlmCallEvent(rec, ownerId(), Instant.parse("2026-07-28T10:00:00Z")));

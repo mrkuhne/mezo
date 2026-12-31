@@ -17,6 +17,7 @@ import io.mrkuhne.mezo.feature.companion.repository.MemoryEmbeddingRepository;
 import io.mrkuhne.mezo.feature.journal.entity.DecisionEntryEntity;
 import io.mrkuhne.mezo.feature.journal.entity.GratitudeEntryEntity;
 import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.ritual.entity.RitualDayEntity;
@@ -402,7 +403,7 @@ public class MemoryEmbeddingWriter {
                 .ifPresentOrElse(existing -> {
                     String capped = cap(content);
                     float[] vector = llmCallContextHolder.runWith(
-                            new LlmCallContext(LlmCallContext.FEATURE_EMBED_MEMORY, "document", kind, refId),
+                            LlmCallContext.of(AiFeature.MEMORY_EMBEDDING, "document", kind, refId),
                             () -> embeddingPort.embedDocuments(List.of(capped))).getFirst();
                     existing.setContent(capped);
                     existing.setEmbedding(vector);
@@ -428,7 +429,7 @@ public class MemoryEmbeddingWriter {
         }
         String capped = cap(content);
         float[] vector = llmCallContextHolder.runWith(
-                new LlmCallContext(LlmCallContext.FEATURE_EMBED_MEMORY, "document", kind, refId),
+                LlmCallContext.of(AiFeature.MEMORY_EMBEDDING, "document", kind, refId),
                 () -> embeddingPort.embedDocuments(List.of(capped))).getFirst();
         MemoryEmbeddingEntity entity = new MemoryEmbeddingEntity();
         entity.setCreatedBy(createdBy);

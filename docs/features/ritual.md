@@ -2,7 +2,7 @@
 title: Ritual — Napzárás Sleep-Anchored Daily Closing
 type: feature-domain
 status: done
-updated: 2026-12-12
+updated: 2026-12-31
 tags: [today, habit, growth, intention, proactive, companion, backend, frontend, data-layer, progression, needs, phase-5]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/ritual
@@ -12,6 +12,9 @@ related: [dayclose, today, habit, growth, intention, proactive, _platform-design
 ---
 
 # Ritual — Napzárás Sleep-Anchored Daily Closing
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `RitualFactReader` offers
+> the evening ritual to the common source. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-11-12 — Boop B3 Napi ritmus (`mezo-r36n9.13`).** `RitualService.closeOn(owner, date, closedAt)` closes a **past** day (today − 7 … today + 1) for the native app's evening close, which writes `ritual_day.closed_at` through it as part of the day-close dual-write ([`dayclose.md`](dayclose.md)); the web's `reflection_text` is never touched by it (the evening text is a `source = boop` journal entry), and `listClosed` feeds the day close's web-closed fallback. `RitualClosedEvent` listeners (people mentions, reflection embedding) do not assume "today". The six-act web ritual is unchanged.
 

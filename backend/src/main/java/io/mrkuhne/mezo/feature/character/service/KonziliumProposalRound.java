@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
@@ -181,7 +182,7 @@ public class KonziliumProposalRound {
             }
         }
         Result evidenceResult =
-                runOnEvidence(owner, periodLabel, PROPOSAL_MARKER, "propose", evidence, true, evidencePhrase);
+                runOnEvidence(owner, periodLabel, PROPOSAL_MARKER, LlmCallContext.of(AiFeature.COUNCIL, "propose"), evidence, true, evidencePhrase);
 
         List<UUID> observationIds = weekObservations.stream().map(CharacterObservationEntity::getId).toList();
         return new Result(evidenceResult.proposals(), evidenceResult.turns(), observationIds, evidence);
@@ -199,9 +200,9 @@ public class KonziliumProposalRound {
      * always say what it actually read.
      */
     @Transactional
-    public Result runOnEvidence(UUID owner, String periodLabel, String marker, String auditOp,
+    public Result runOnEvidence(UUID owner, String periodLabel, String marker, LlmCallContext caller,
                                  List<ExpertEvidence> evidence, String evidencePhraseTemplate) {
-        return runOnEvidence(owner, periodLabel, marker, auditOp, evidence, true, evidencePhraseTemplate);
+        return runOnEvidence(owner, periodLabel, marker, caller, evidence, true, evidencePhraseTemplate);
     }
 
     /**
@@ -221,7 +222,7 @@ public class KonziliumProposalRound {
      * that caller — fix round 1, mezo-1gim.6.
      */
     @Transactional
-    public Result runOnEvidence(UUID owner, String periodLabel, String marker, String auditOp,
+    public Result runOnEvidence(UUID owner, String periodLabel, String marker, LlmCallContext caller,
                                  List<ExpertEvidence> evidence, boolean includeActiveClaimsTrailer,
                                  String evidencePhraseTemplate) {
         List<CharacterDimensionEntity> ownerDimensions = dimensionRepository.findByCreatedBy(owner);
@@ -240,7 +241,7 @@ public class KonziliumProposalRound {
         List<ConferenceTranscriptEnvelope.Turn> turns = new ArrayList<>();
 
         for (ExpertEvidence block : evidence) {
-            ExpertOutcome outcome = runExpert(owner, periodLabel, marker, auditOp, block, knownDimensionKeys,
+            ExpertOutcome outcome = runExpert(owner, periodLabel, marker, caller, block, knownDimensionKeys,
                     activeClaims, dimensionsById, activeConfidences, includeActiveClaimsTrailer, evidencePhraseTemplate);
             if (outcome == null) {
                 continue;
@@ -259,7 +260,7 @@ public class KonziliumProposalRound {
      *  expert's persona, parsed/validated against the owner's known dimensions and active claims.
      *  Per-expert isolation: any failure here (unknown expert key, LLM error, blank/unparseable
      *  answer) returns null and skips only this expert — never the whole round. */
-    private ExpertOutcome runExpert(UUID owner, String periodLabel, String marker, String auditOp,
+    private ExpertOutcome runExpert(UUID owner, String periodLabel, String marker, LlmCallContext caller,
                                      ExpertEvidence evidence, Set<String> knownDimensionKeys,
                                      List<CharacterClaimEntity> activeClaims,
                                      Map<UUID, CharacterDimensionEntity> dimensionsById,
@@ -283,7 +284,7 @@ public class KonziliumProposalRound {
             String systemPrompt = promptPersona.render(owner, marker + "\n" + expert.systemPersona() + "\n" + outputContract());
             String userMessage = promptPersona.render(owner, userMessage(periodLabel, evidence.lines(), expertActiveClaims, expert));
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("character", auditOp, "expert", null),
+                    caller.about("expert", null),
                     () -> companionLlm.complete(systemPrompt, userMessage));
         } catch (Exception e) {
             log.warn("Proposal generation failed for owner {} expert {} period {}", owner, expertKey, periodLabel, e);

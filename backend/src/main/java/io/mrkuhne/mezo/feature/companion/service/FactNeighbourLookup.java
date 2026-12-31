@@ -2,6 +2,9 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
 import io.mrkuhne.mezo.feature.companion.service.MemoryDecisionEngine.Neighbour;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -62,6 +65,7 @@ public class FactNeighbourLookup {
             Map.entry("thirty", "30"));
 
     private final EmbeddingPort embeddingPort;
+    private final LlmCallContextHolder llmCallContextHolder;
 
     /**
      * One text a candidate may relate to: a live fact or a pending proposal of the same owner — or, kind
@@ -125,7 +129,9 @@ public class FactNeighbourLookup {
             List<float[]> vectors = new ArrayList<>(texts.size());
             for (int from = 0; from < texts.size(); from += EMBED_CHUNK) {
                 List<String> chunk = texts.subList(from, Math.min(from + EMBED_CHUNK, texts.size()));
-                List<float[]> part = embeddingPort.embedDocuments(chunk);
+                List<float[]> part = llmCallContextHolder.runWith(
+                        LlmCallContext.of(AiFeature.MEMORY_EMBEDDING, "neighbour_check"),
+                        () -> embeddingPort.embedDocuments(chunk));
                 if (part == null || part.size() != chunk.size()) {
                     log.warn("Decision-engine neighbour embedding returned {} vectors for {} texts (user {}) — exact "
                             + "+ lexical only", part == null ? 0 : part.size(), chunk.size(), userId);

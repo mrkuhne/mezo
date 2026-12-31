@@ -16,6 +16,8 @@ import io.mrkuhne.mezo.feature.companion.service.ConversationHistory;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
 import io.mrkuhne.mezo.feature.companion.service.PeopleSnapshotBlock;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
 import java.util.List;
@@ -89,7 +91,7 @@ public class ConversationContextTools {
         UUID conversation = (UUID)ctx.getContext().get(CONVERSATION_ID);
         List<CompanionLlm.Turn> history = (List<CompanionLlm.Turn>)ctx.getContext().getOrDefault(HISTORY, List.of());
         var payload = memory.search(ToolContexts.userId(ctx), conversation, query, history,
-                LocalDate.now(), "companion_chat", "memory_read", gate.forTool(ctx, query));
+                LocalDate.now(), LlmCallContext.of(AiFeature.CHAT, "memory_read"), gate.forTool(ctx, query));
         var audit = ToolContexts.audit(ctx);
         payload.refs().forEach(ref -> audit.addRef(ref.kind(), ref.id(), ref.label()));
         audit.addRecalled(payload.recalled());

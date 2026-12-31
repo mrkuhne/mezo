@@ -2,7 +2,7 @@
 title: Journal — Free-Prose Notes + Narrative Memory Embedding
 type: feature-domain
 status: done
-updated: 2026-12-28
+updated: 2026-12-31
 tags: [me, companion, backend, frontend, data-layer, phase-5]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/journal
@@ -13,6 +13,10 @@ related: [dayclose, day-markers, boop-ios, me, companion, ritual, _platform-data
 ---
 
 # Journal — Free-Prose Notes + Narrative Memory Embedding
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Journal entries, gratitude
+> and reviewed decisions have one reader each for the common source; journal and gratitude are `INTIMATE` there: the
+> planning helpers do not get them. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-23 — reviewed after Atlas 4.2 (`mezo-r36n9.485.13`, no journal change).** Entries projected into `memory_item` can get a sensitivity and a topic label there; the entry itself is not touched.
 

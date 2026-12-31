@@ -8,7 +8,7 @@ import io.mrkuhne.mezo.feature.companion.config.CompanionProperties.Llm;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties.Llm.Tier;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
 import io.mrkuhne.mezo.feature.companion.config.ModelTier;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.service.LlmActorResolver;
 import java.time.Duration;
@@ -95,7 +95,7 @@ class OpenAiCompanionLlmOptionsTest {
         OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium", null)), actor);
 
         OpenAiChatOptions options = contextHolder.runWith(
-            new LlmCallContext("companion_chat", "send", "conversation", UUID.randomUUID()),
+            CallLabels.label("companion_chat", "send", "conversation", UUID.randomUUID()),
             () -> (OpenAiChatOptions) llm.optionsFor("gpt-5.6-luna", ModelTier.CHEAP, true).build());
 
         assertThat(options.getPromptCacheKey()).isEqualTo("companion_chat:" + actor);
@@ -107,7 +107,7 @@ class OpenAiCompanionLlmOptionsTest {
         OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium", null)), null);
 
         OpenAiChatOptions options = contextHolder.runWith(
-            new LlmCallContext("companion_chat", "send", null, null),
+            CallLabels.label("companion_chat", "send", null, null),
             () -> (OpenAiChatOptions) llm.optionsFor("gpt-5.6-luna", ModelTier.CHEAP, true).build());
 
         assertThat(options.getPromptCacheKey()).isEqualTo("companion_chat");
@@ -173,13 +173,13 @@ class OpenAiCompanionLlmOptionsTest {
     }
 
     private Duration timeoutFor(OpenAiCompanionLlm llm, String feature) {
-        return contextHolder.runWith(new LlmCallContext(feature, null, null, null),
+        return contextHolder.runWith(CallLabels.label(feature, null, null, null),
             () -> ((OpenAiChatOptions) llm.optionsFor("gpt-5.6-luna", ModelTier.CHEAP, false).build())
                 .getTimeout());
     }
 
     private OpenAiChatModel.ResponseFormat formatFor(OpenAiCompanionLlm llm, String feature, boolean tools) {
-        return contextHolder.runWith(new LlmCallContext(feature, null, null, null),
+        return contextHolder.runWith(CallLabels.label(feature, null, null, null),
             () -> ((OpenAiChatOptions) llm.optionsFor("gpt-5.6-luna", ModelTier.CHEAP, tools).build())
                 .getResponseFormat());
     }
@@ -204,7 +204,7 @@ class OpenAiCompanionLlmOptionsTest {
 
     private String cacheHeader(PromptCacheProperties promptCache, String feature) {
         OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium", null)), null, null, promptCache);
-        OpenAiChatOptions options = contextHolder.runWith(new LlmCallContext(feature, null, null, null),
+        OpenAiChatOptions options = contextHolder.runWith(CallLabels.label(feature, null, null, null),
             () -> (OpenAiChatOptions) llm.optionsFor("gpt-5.6-terra", ModelTier.SMART, false).build());
         Map<String, String> headers = options.getCustomHeaders();
         return headers == null ? null : headers.get(PromptCacheInterceptor.HEADER);

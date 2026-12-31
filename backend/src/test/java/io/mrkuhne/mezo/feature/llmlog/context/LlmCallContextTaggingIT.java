@@ -46,7 +46,7 @@ import reactor.core.publisher.Flux;
 /**
  * Caller-side tagging (mezo-2zyu, task 6): every LLM entry point wraps its port call in
  * {@link LlmCallContextHolder#runWith}, so the ambient {@link LlmCallContext} the adapter reads at
- * call time carries the feature/operation/entity attribution instead of {@link LlmCallContext#UNKNOWN}.
+ * call time carries the feature/operation/entity attribution instead of {@link LlmCallContext#UNBOUND}.
  *
  * <p>The assertion is made where it belongs — at the {@link CompanionLlm} port, on the SAME thread
  * and the SAME instant the real {@code GeminiCompanionLlm} reads the holder. A {@code @Primary}
@@ -210,7 +210,7 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
         mealCoachService.generateForMeal(owner, meal.getId());
 
         LlmCallContext captured = capturingCompanionLlm.captured();
-        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNBOUND);
         assertThat(captured.feature()).isEqualTo("meal_coach");
         assertThat(captured.operation()).isEqualTo("verdict");
         assertThat(captured.entityKind()).isEqualTo("meal");
@@ -227,7 +227,7 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
         companionMessageGenerator.generateWindow(user, day, CompanionMessageEntity.KIND_MIDDAY);
 
         LlmCallContext captured = capturingCompanionLlm.captured();
-        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNBOUND);
         assertThat(captured.feature()).isEqualTo("proactive_feed");
         assertThat(captured.operation()).isEqualTo(CompanionMessageEntity.KIND_MIDDAY);
         assertThat(captured.entityKind()).isNull();
@@ -242,7 +242,7 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
             new CompanionLlm.Turn(CompanionLlm.Role.USER, "Mennyit aludtam tegnap?")));
 
         LlmCallContext captured = capturingCompanionLlm.captured();
-        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNBOUND);
         assertThat(captured.feature()).isEqualTo("companion_recall");
         assertThat(captured.operation()).isEqualTo("query_rewrite");
         assertThat(captured.entityKind()).isNull();
@@ -261,7 +261,7 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
         llmMemoryReranker.rerank(List.of(first, second));
 
         LlmCallContext captured = capturingCompanionLlm.captured();
-        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNBOUND);
         assertThat(captured.feature()).isEqualTo("companion_recall");
         assertThat(captured.operation()).isEqualTo("rerank");
     }
@@ -284,7 +284,7 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
                 .build());
 
         LlmCallContext captured = capturingCompanionLlm.captured();
-        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNBOUND);
         assertThat(captured.feature()).isEqualTo("companion_chat");
         assertThat(captured.operation()).isEqualTo("opening_turn");
         assertThat(captured.entityKind()).isEqualTo("conversation");
@@ -300,7 +300,7 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
 
     /**
      * mezo-1qfzu: the query-embedding hop is a PAID provider call and must be attributable. It used
-     * to land as {@link LlmCallContext#UNKNOWN} — observed live on 2026-09-17, where the platform's own
+     * to land as {@link LlmCallContext#UNBOUND} — observed live on 2026-09-17, where the platform's own
      * embed logged {@code unknown}, so chat attribution got worse, not better.
      */
     @Test
@@ -308,7 +308,7 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
         memoryQueryEmbedder.embed("Mennyit aludtam a héten?");
 
         LlmCallContext captured = capturingEmbeddingPort.captured();
-        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(captured).isNotNull().isNotEqualTo(LlmCallContext.UNBOUND);
         assertThat(captured.feature()).isEqualTo("companion_recall");
         assertThat(captured.operation()).isEqualTo("recall_embed");
     }
@@ -331,7 +331,7 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
     @Test
     void testEmbed_shouldKeepTheRecallFeature_whenAChatTurnsAmbientContextIsLive() {
         taggingContextHolder.runWith(
-                new LlmCallContext("companion_chat", "answer", null, null),
+                CallLabels.label("companion_chat", "answer", null, null),
                 () -> memoryQueryEmbedder.embed("Mennyit aludtam a héten?"));
 
         LlmCallContext captured = capturingEmbeddingPort.captured();

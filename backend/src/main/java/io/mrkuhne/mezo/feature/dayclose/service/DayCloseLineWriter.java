@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.CheckInSnapshot;
 import io.mrkuhne.mezo.api.dto.DayClosePlanGoal;
 import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInText;
 import io.mrkuhne.mezo.feature.dayclose.config.DayCloseProperties;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import java.nio.charset.StandardCharsets;
@@ -69,7 +70,7 @@ public class DayCloseLineWriter {
                             String goalOutcome, List<DayClosePlanGoal> planGoals, List<String> movements) {}
 
     /** One prompt and the hash of all of it — the cache key. */
-    public record Prompt(String systemPrompt, String userMessage, String hash, String operation) {}
+    public record Prompt(String systemPrompt, String userMessage, String hash, AiFeature feature) {}
 
     private final ObjectProvider<DayCloseLlm> llm;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -109,7 +110,7 @@ public class DayCloseLineWriter {
             }
         }
         appendMovements(sb, "Elvégzett sport és mozgás ezen a napon", in.movements());
-        return prompt(DAY_SYSTEM_PROMPT, sb.toString(), "day_line");
+        return prompt(DAY_SYSTEM_PROMPT, sb.toString(), AiFeature.DAY_CLOSE_LINE);
     }
 
     /** Only when there is any, so a day without movement keeps its prompt and its stored sentence (mezo-r36n9.581). */
@@ -181,7 +182,7 @@ public class DayCloseLineWriter {
             }
             sb.append('\n');
         }
-        return prompt(CHECKIN_SYSTEM_PROMPT, sb.toString(), "checkin_line");
+        return prompt(CHECKIN_SYSTEM_PROMPT, sb.toString(), AiFeature.CHECK_IN_LINE);
     }
 
     private static void appendWeek(StringBuilder sb, CheckInResponse current, List<CheckInResponse> week) {
@@ -228,11 +229,11 @@ public class DayCloseLineWriter {
         }
         try {
             String raw = llmCallContextHolder.runWith(
-                new LlmCallContext(LLM_FEATURE, prompt.operation(), null, null),
+                LlmCallContext.of(prompt.feature()),
                 () -> model.complete(prompt.systemPrompt(), prompt.userMessage()));
             return clean(raw);
         } catch (RuntimeException e) {
-            log.warn("Boop day-close line LLM call failed ({}): {}", prompt.operation(), e.getMessage());
+            log.warn("Boop day-close line LLM call failed ({}): {}", prompt.feature(), e.getMessage());
             return Optional.empty();
         }
     }
@@ -251,8 +252,8 @@ public class DayCloseLineWriter {
             ? line.substring(0, properties.lineMaxChars()).strip() : line);
     }
 
-    private static Prompt prompt(String system, String user, String operation) {
-        return new Prompt(system, user, sha256(system + "\n\n" + user), operation);
+    private static Prompt prompt(String system, String user, AiFeature feature) {
+        return new Prompt(system, user, sha256(system + "\n\n" + user), feature);
     }
 
 

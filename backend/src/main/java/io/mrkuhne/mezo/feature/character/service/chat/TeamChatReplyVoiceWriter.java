@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.character.service.edition.EditionVoiceGuard;
 import io.mrkuhne.mezo.feature.character.service.edition.TeamCharacter;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.flags.service.FlagCatalog;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -95,7 +96,7 @@ public class TeamChatReplyVoiceWriter {
             String system = promptPersona.render(owner, SYSTEM_PROMPT);
             String user = userMessage(who, thread, userTexts, threadFacts, offerNote, background);
             String raw = llmCallContextHolder.runWith(
-                    new LlmCallContext(TeamChatBudget.FEATURE, "reply", "team_chat_thread", thread.getId()),
+                    LlmCallContext.of(AiFeature.TEAM_CHAT_REPLY, "reply", "team_chat_thread", thread.getId()),
                     () -> companionLlm.complete(system, user));
             a = objectMapper.readValue(TeamChatVoiceWriter.stripFences(raw), Answer.class);
         } catch (RuntimeException e) {

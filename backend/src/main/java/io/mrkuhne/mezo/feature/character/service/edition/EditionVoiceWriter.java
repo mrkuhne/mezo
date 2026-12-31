@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.character.service.edition;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.service.CharacterCouncilBudget;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -51,7 +52,7 @@ public class EditionVoiceWriter {
     public static final String EDITION_MARKER = "CSAPATFAL-ESTI-KIADAS";
 
     /** Az {@code LlmCallContext} feature-slugja; a {@code throttled-features} listán is ez szerepel. */
-    public static final String FEATURE = "character_edition";
+    public static final String FEATURE = AiFeature.TEAM_EDITION.feature();
 
     private static final String RULES = """
             Egy öttagú csapat esti posztjait írod át a karakterek saját hangján. Minden poszt EGY forrás-rekord
@@ -115,7 +116,7 @@ public class EditionVoiceWriter {
             String system = promptPersona.render(owner, SYSTEM_PROMPT);
             String user = userMessage(ranked);
             String raw = budget.run(owner, false, () -> llmCallContextHolder.runWith(
-                    new LlmCallContext(FEATURE, "voice", "team_edition", null),
+                    LlmCallContext.of(AiFeature.TEAM_EDITION, "voice", "team_edition", null),
                     () -> companionLlm.complete(system, user)));
             drafts = parse(raw, owner);
         } catch (RuntimeException e) {

@@ -17,6 +17,7 @@ import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
 import io.mrkuhne.mezo.feature.companion.service.FactCardWording;
 import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
 import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.ritual.repository.RitualDayRepository;
@@ -92,7 +93,7 @@ public class LifeEventExtractionService {
      *  audit row in {@link #memoryBlock} — the S8/S9 idiom. Reuses the EXISTING
      *  {@code companion_graph} slug already passed at the call site below. */
     private static final LlmCallContext CONTEXT =
-        new LlmCallContext("companion_graph", "extract_life_events", "day", null);
+        LlmCallContext.of(AiFeature.LIFE_EVENTS, "extract_life_events", "day", null);
 
     /** Same bound as the W2.2 structurer: the model sees a small multiple of top-K existing
      *  nodes, newest first, so prompt size stays flat as the graph grows. */
@@ -261,7 +262,7 @@ public class LifeEventExtractionService {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.EXTRACTION, query, day, false,
-                CONTEXT.feature(), "extract_life_events", null);
+                CONTEXT, null);
     }
 
     /** {@code {proposedEdges: [...], cardSentence}} — the spec's LIFE_EVENT meta envelope. Suggestions with an

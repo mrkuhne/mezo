@@ -590,6 +590,11 @@ mezo:
       # mezo.character.team-chat.expiry-cron); off = the TeamChatExpiryJob bean does not exist
       team-chat-expiry-job:
         enabled: true
+      # What was logged, edited or deleted, told to every listener (mezo-r36n9.585)
+      fact-change-job:
+        enabled: true
+        delay: PT5S
+        compact-cron: "0 50 3 * * *"
       # "Most ne tanulj" (mezo-rrjxe): stamps expired learning pauses, sends "Újra figyelek" and the 3-day
       # reminder of an open-ended pause; off = the LearningPauseExpiryJob bean does not exist
       learning-pause-expiry-job:
@@ -884,7 +889,7 @@ mezo:
       tier-fuse-enabled: ${MEZO_LLM_BUDGET_TIER_FUSE_ENABLED:false}
       # Suspended from the throttle step up: the expensive generators nobody is sitting and waiting
       # for. Each is an idempotent catch-up inside UserFanOut's per-user try/catch, so a refusal just
-      # skips one run. Slugs must match the first argument of a real `new LlmCallContext(...)` — a
+      # skips one run. Slugs must match the feature label of a constant in `AiFeature` (AiFeatureRegistryTest checks it) — a
       # slug that matches nothing is a silent no-op, the worst failure mode this list has.
       throttled-features:
         - proactive_memoir

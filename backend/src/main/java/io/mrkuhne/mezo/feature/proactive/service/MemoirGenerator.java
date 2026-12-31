@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CharacterPromptSource;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.api.dto.ExerciseRecordResponse;
@@ -138,7 +139,7 @@ public class MemoirGenerator {
      *  #testGenerate_shouldThrowAndSkipRetrieval_whenTheAccountIsThrottled} (seeds the account
      *  past the 90% line, asserts the {@code LLM_BUDGET_THROTTLED} refusal AND that no {@code
      *  memory_retrieval_run} row was written for that user). */
-    private static final LlmCallContext CONTEXT = new LlmCallContext("proactive_memoir", "generate", null, null);
+    private static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.MEMOIR);
 
     private final MemoirRepository memoirRepository;
     /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
@@ -340,7 +341,7 @@ public class MemoirGenerator {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.WEEKLY_MEMOIR, query, asOf, true,
-                CONTEXT.feature(), operation, entityId);
+                CONTEXT, entityId);
     }
 
     /** {@link MemoryContextBlock.Rendered#refs()} mapped to this class' two-component {@link
