@@ -37,7 +37,7 @@
 >   `ai_message.recalled_memories`. Now `forgetFact` blocks the source message(s) (and forgets their people
 >   mentions), and the tool hides those three sources (`ForgetV2IT`, `AtlasToolParityIT`). **Still open:** an earlier
 >   answer in which Atlas itself restated the fact, and a turn that only *reinforced* the fact (no proposal row links
->   it), stay recallable — `mezo-r36n9.485.24`.
+>   it), stay recallable. Closed by `mezo-r36n9.485.24` behind `forget-complete` (off until the owner says so).
 > - *Not learned again — not a paraphrase:* true only for near-verbatim restatements. Real paraphrases score cosine
 >   0.65–0.90 against the 0.88 veto: they are never auto-learned (the 0.65 guard) but can come back as a proposal.
 >   Threshold retune: `mezo-r36n9.485.22`. A rejected proposal, an owner-muted fact and a forget whose embedding
