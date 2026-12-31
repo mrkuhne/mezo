@@ -140,6 +140,22 @@ public class MentionDetectionService {
                 .toList();
     }
 
+    /**
+     * mezo-r36n9.485.24: which of the owner's persons a text names, by the same name/alias rule, whatever their status.
+     * The persons are read once, for many texts. Read-only.
+     */
+    public java.util.function.Function<String, java.util.Set<UUID>> personMatcher(UUID userId) {
+        Map<UUID, List<String>> needles = new LinkedHashMap<>();
+        personRepository.findAllByCreatedByAndDeletedFalseOrderByNameAsc(userId)
+                .forEach(person -> needles.put(person.getId(), List.copyOf(PersonNeedles.of(person))));
+        return text -> {
+            String folded = TextFold.fold(text);
+            return needles.entrySet().stream()
+                    .filter(e -> e.getValue().stream().anyMatch(n -> PersonNeedles.indexAtWordStart(folded, n) >= 0))
+                    .map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet());
+        };
+    }
+
     /** Mondathatár: záró írásjel vagy sortörés után vágunk; a delimiter a mondatnál marad. */
     private static List<String> splitSentences(String text) {
         return java.util.Arrays.stream(text.split("(?<=[.!?\\n])"))

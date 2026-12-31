@@ -207,8 +207,9 @@ public class PersonFactService {
      *  fact came from (mezo-r36n9.485.24). The companion's own forgets call {@link #undo} and do that themselves. */
     @Transactional
     public void undoByOwner(UUID userId, UUID personId, UUID factId) {
-        undo(userId, personId, factId);
+        // announced first: the companion takes its owner lock before this row is locked (its lock order)
         eventPublisher.publishEvent(new PersonFactUndoneByOwnerEvent(userId, factId));
+        undo(userId, personId, factId);
     }
 
     /** mezo-d6ivw.13 („Rólam is"): the user's own ACTIVE person fact by id alone — foreign,
@@ -321,6 +322,16 @@ public class PersonFactService {
         return personFactRepository.findByIdAndCreatedByAndPersonIdAndDeletedFalse(factId, userId, personId)
             .orElseThrow(() -> new SystemRuntimeErrorException(
                 SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
+    }
+
+    /** {@code texts} (normalized) without the ones that are a taken-back fact of someone else than {@code personId}:
+     *  his „jegyezd meg” about one person says nothing about another (mezo-r36n9.485.24). */
+    @Transactional(readOnly = true)
+    public List<String> withoutTextsOfOthers(UUID userId, UUID personId, List<String> texts) {
+        java.util.Set<String> ofOthers = personFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
+            .filter(f -> !f.isActive() && !f.getPersonId().equals(personId))
+            .map(f -> normalize(f.getFactText())).collect(java.util.stream.Collectors.toSet());
+        return texts.stream().filter(t -> !ofOthers.contains(t)).toList();
     }
 
     private static String normalize(String text) {

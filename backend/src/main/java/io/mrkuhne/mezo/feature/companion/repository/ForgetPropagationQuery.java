@@ -139,9 +139,11 @@ public class ForgetPropagationQuery {
 
     /**
      * mezo-r36n9.485.24: the owner's turns that are not forgotten, the ones whose stored memory is closest to any of the
-     * vetoes {@code vetoIds} first. A turn without a memory vector goes before them: nothing says how close it is.
+     * vetoes {@code vetoIds} first. Only what he said until {@code before}, the moment of the forget: a later „jegyezd
+     * meg” must not be taken for the forgotten turn. A turn without a memory vector goes before them: nothing says how close it is.
      */
-    public List<Turn> visibleTurnsClosestTo(UUID owner, Collection<UUID> vetoIds, String version, int limit) {
+    public List<Turn> visibleTurnsClosestTo(UUID owner, Collection<UUID> vetoIds, String version,
+                                            java.time.Instant before, int limit) {
         if (vetoIds.isEmpty()) {
             return List.of();
         }
@@ -165,10 +167,11 @@ public class ForgetPropagationQuery {
                       and n.role = 'user' and not n.is_deleted and n.created_at > u.created_at
                       and n.created_at <= a.created_at)) r on true
                 where u.created_by = :owner and u.role = 'user' and not u.is_deleted and not u.extraction_blocked
+                  and u.created_at <= :before
                 order by r.similarity desc nulls first, u.created_at desc
                 limit :limit
                 """, new MapSqlParameterSource("owner", owner).addValue("vetoes", vetoIds).addValue("version", version)
-                        .addValue("limit", limit),
+                        .addValue("limit", limit).addValue("before", java.sql.Timestamp.from(before)),
                 (rs, row) -> new Turn(rs.getObject("id", UUID.class), rs.getTimestamp("created_at").toInstant(),
                         rs.getString("content"), rs.getString("answered")));
     }
@@ -184,20 +187,45 @@ public class ForgetPropagationQuery {
                         .addValue("ids", ids), String.class);
     }
 
-    /** Days whose summary was hidden and never written again, newest first: a rewrite is owed (or the day is empty). */
+    /** A hidden summary is given up after its rewrite failed on this many different days: nothing else would end it. */
+    public static final int MAX_REWRITE_FAILURES = 7;
+
+    /**
+     * Days whose summary was hidden and never written again: a rewrite is owed (or the day is empty). The ones that
+     * failed least often first, then the newest, so a day that cannot be written never holds up the others.
+     */
     public List<LocalDate> hiddenDays(UUID owner) {
-        return jdbc.queryForList("select distinct d.summary_date from daily_summary d where d.created_by = :owner"
-                        + " and d.is_deleted and not exists (select 1 from daily_summary l where l.created_by = :owner"
-                        + " and l.summary_date = d.summary_date and not l.is_deleted) order by d.summary_date desc",
-                new MapSqlParameterSource("owner", owner), LocalDate.class);
+        return jdbc.queryForList("select summary_date from (select distinct on (summary_date) summary_date, is_deleted,"
+                        + " rewrite_failures from daily_summary where created_by = :owner"
+                        + " order by summary_date, is_deleted, created_at desc) d"
+                        + " where is_deleted and rewrite_failures < :max order by rewrite_failures, summary_date desc",
+                new MapSqlParameterSource("owner", owner).addValue("max", MAX_REWRITE_FAILURES), LocalDate.class);
     }
 
-    /** Hidden week and month rungs with no successor (the row is replaced only by one), weeks first, newest first. */
+    /** Hidden week and month rungs with no successor (the row is replaced only by one), weeks first; as {@link #hiddenDays}. */
     public List<Period> hiddenPeriods(UUID owner) {
         return jdbc.query("select granularity, period_start from period_summary where created_by = :owner and is_deleted"
-                        + " order by (granularity = 'week') desc, period_start desc",
-                new MapSqlParameterSource("owner", owner),
+                        + " and rewrite_failures < :max"
+                        + " order by (granularity = 'week') desc, rewrite_failures, period_start desc",
+                new MapSqlParameterSource("owner", owner).addValue("max", MAX_REWRITE_FAILURES),
                 (rs, row) -> new Period(rs.getString("granularity"), rs.getObject("period_start", LocalDate.class)));
+    }
+
+    /** The rewrite of a hidden day failed; counted once a day, so an outage of some hours never gives a day up. */
+    public void dayRewriteFailed(UUID owner, LocalDate day, LocalDate today) {
+        jdbc.update("update daily_summary set rewrite_failures = rewrite_failures + 1, rewrite_failed_on = :today"
+                        + " where id = (select id from daily_summary where created_by = :owner and summary_date = :day"
+                        + " and is_deleted order by created_at desc limit 1) and rewrite_failed_on is distinct from :today",
+                new MapSqlParameterSource("owner", owner).addValue("day", day).addValue("today", today));
+    }
+
+    /** {@link #dayRewriteFailed} for a week or month rung. */
+    public void periodRewriteFailed(UUID owner, Period period, LocalDate today) {
+        jdbc.update("update period_summary set rewrite_failures = rewrite_failures + 1, rewrite_failed_on = :today"
+                        + " where created_by = :owner and granularity = :granularity and period_start = :start and is_deleted"
+                        + " and rewrite_failed_on is distinct from :today",
+                new MapSqlParameterSource("owner", owner).addValue("granularity", period.granularity())
+                        .addValue("start", period.periodStart()).addValue("today", today));
     }
 
     /** Stores the embedding of the {@code fact_text} veto with {@code vetoKey}; returns whether a row took it. */
