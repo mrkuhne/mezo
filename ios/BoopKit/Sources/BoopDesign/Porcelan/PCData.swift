@@ -55,15 +55,15 @@ public struct PCDial: View {
             Circle().stroke(groove ?? skin.well, lineWidth: line)
             Circle().stroke(PC.shade(0.10), lineWidth: 1).padding(-line / 2 + 0.5)
             Circle().stroke(PC.rim.opacity(0.8), lineWidth: 1).padding(line / 2 - 0.5)
-            // the target band, outside the groove
+            // the woven bands, as far as the value
+            if value != nil { PCWovenRing(bands: bands, shown: shown, line: line).padding(-line / 2) }
+            // the target band, outside the groove, over the ring's light
             if let band, max > 0 {
                 Circle().trim(from: Swift.max(0, band.lowerBound / max), to: Swift.min(1, band.upperBound / max))
                     .stroke(hue.text.opacity(0.55), style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .padding(-line / 2 - 5)
             }
-            // the woven bands, as far as the value
-            if value != nil { PCWovenRing(bands: bands, shown: shown, line: line).padding(-line / 2) }
             // the reading
             VStack(spacing: -2) {
                 Text(value == nil ? "–" : (valueText ?? "\(Int((value ?? 0).rounded()))"))

@@ -79,7 +79,7 @@ struct PCWovenTests {
     }
 
     @Test func theMacroCutsGlide() {
-        var ring = PCShareRing(first: 0.2, second: 0.3, colors: [.red, .blue, .green], line: 10)
+        var ring = PCShareBands(first: 0.2, second: 0.3, colors: [.red, .blue, .green], line: 10)
         ring.animatableData = AnimatablePair(0.4, 0.1)
         #expect(ring.first == 0.4)
         #expect(ring.second == 0.1)

@@ -66,7 +66,7 @@ struct PMaPage: View {
     private var unread: Bool { brief == nil && !waiting }
 
     var body: some View {
-        PCPage(tab: .ma, lean: lean) {
+        PCPage(tab: .ma, lean: lean, shelfAfter: 14) {   // the shelf waits for the lead's first line: the sky is behind the header
             PCHeader(isToday: pastDay == nil, day: pastDay, onCalendar: { calendarOpen = true }, onSettings: openAccount,
                      onToday: { pick(nil) })
         } content: {

@@ -10,8 +10,9 @@ import SwiftUI
 /// It is laid out from the lead's own top edge (`rise` points above it reach behind the header and the status bar), so
 /// words that start there always stand on the dark hills, never on the bright sky.
 public struct PCLandscape: View, Equatable {
-    /// How far it reaches above the lead: the header and the tallest status bar.
-    public static let rise: CGFloat = 140
+    /// How far it reaches above the lead: past the header and the tallest status bar, and far enough that the farthest
+    /// ridge is above the lead's first line at every length of the headline and every text size.
+    public static let rise: CGFloat = 186
     public static let height: CGFloat = 540
 
     public init() {}
@@ -36,7 +37,11 @@ public struct PCLandscape: View, Equatable {
         let color: Color
         /// The haze lying on it, which parts it from the next one.
         let mist: Double
-        func top(_ x: Double) -> Double { y - waves.reduce(0) { $0 + $1.height * sin(x * $1.turns + $1.from) } }
+        func top(_ x: Double) -> Double {
+            var top = y
+            for wave in waves { top -= wave.height * sin(x * wave.turns + wave.from) }
+            return top
+        }
     }
 
     /// From the farthest to the nearest.
@@ -61,14 +66,15 @@ public struct PCLandscape: View, Equatable {
         .init(color: PC.hex(0x4A5262), location: 0.44), .init(color: PC.hex(0x182E3B), location: 1)])
 
     private static func paint(_ ctx: inout GraphicsContext, _ size: CGSize) {
-        let w = size.width, h = size.height, whole = Path(CGRect(origin: .zero, size: size))
+        let w = Double(size.width), h = Double(size.height), whole = Path(CGRect(origin: .zero, size: size))
         ctx.fill(whole, with: .linearGradient(sky, startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
         let last = PC.hex(0xF2B08C)
         ctx.fill(whole, with: .radialGradient(Gradient(stops: [.init(color: last.opacity(0.34), location: 0), .init(color: last.opacity(0.15), location: 0.4),
                                                                .init(color: last.opacity(0), location: 1)]),
                                               center: CGPoint(x: w * 0.8, y: 166), startRadius: 0, endRadius: 130))
         for s in stars {
-            ctx.fill(Path(ellipseIn: CGRect(x: s.x * w - s.r, y: s.y - s.r, width: 2 * s.r, height: 2 * s.r)), with: .color(PC.ink.opacity(0.42)))
+            let dot = CGRect(x: s.x * w - s.r, y: s.y - s.r, width: 2 * s.r, height: 2 * s.r)
+            ctx.fill(Path(ellipseIn: dot), with: .color(PC.ink.opacity(0.42)))
         }
         for (i, ridge) in ridges.enumerated() {
             var hill = Path()
