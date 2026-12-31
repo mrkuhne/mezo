@@ -21,6 +21,7 @@ struct PNaploHero: View {
     /// Today with the open moment already done: a fresh check-in overwrites it (nil on other days).
     var onNew: (() -> Void)? = nil
     @State private var selected: String?
+    @Environment(\.pcOnLandscape) private var bare
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -39,23 +40,27 @@ struct PNaploHero: View {
 
     var body: some View {
         // the lead card wears the page's own hue: the four beads and one row of actions (owner, 2026-12-17: no count, no object)
-        PCTile(padding: 16, tint: .sky) {
-            VStack(spacing: 16) {
-                let columns = typeSize.isAccessibilitySize
-                    ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
-                    : Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: 4)
-                LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
-                    ForEach(moments) { moment($0) }
-                }
-                if let slot = selected, let c = checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
-                    detail(c).transition(.opacity)
-                }
-                if open != nil || onNew != nil || !missed.isEmpty { actions }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("A nap négy bejelentkezéséből \(done) kész")
+        Group {
+            if bare { beads.padding(.vertical, 6) } else { PCTile(padding: 16, tint: .sky) { beads } }
         }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: selected)
+    }
+
+    private var beads: some View {
+        VStack(spacing: 16) {
+            let columns = typeSize.isAccessibilitySize
+                ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
+                : Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: 4)
+            LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
+                ForEach(moments) { moment($0) }
+            }
+            if let slot = selected, let c = checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
+                detail(c).transition(.opacity)
+            }
+            if open != nil || onNew != nil || !missed.isEmpty { actions }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("A nap négy bejelentkezéséből \(done) kész")
     }
 
     /// The missed moments that can still be caught up.

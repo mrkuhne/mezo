@@ -47,7 +47,7 @@ struct PEdzesView: View {
                 PCRoundButton("slider.horizontal.3", label: "Mi van a termemben", size: 40, weight: .regular, action: actions.openSettings)
             }
         } content: {
-            deck
+            deck.pcLandscape(.canyon)
             PEdzesBlock(mezo: model.mezo, hasPrimary: model.today.primary != .none, onOpen: actions.openMezo,
                         onBuild: actions.buildOrStart)
             PEdzesFree(actions: actions)
@@ -293,6 +293,7 @@ private struct PEdzesSportCard: View {
 
 /// Today's workout is on its way: quiet bones in the hero's shape, never a made-up number.
 private struct PEdzesHeroSkeleton: View {
+    @Environment(\.pcOnLandscape) private var bare
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             PCBone(width: 200, height: 28)
@@ -301,7 +302,8 @@ private struct PEdzesHeroSkeleton: View {
         }
         .padding(PC.tilePadding + 2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .pcCard(padding: PC.tilePadding + 2) { PCRaised() }
+        .frame(minHeight: bare ? 188 : nil)
+        .pcCard(padding: PC.tilePadding + 2) { if bare { Color.clear } else { PCRaised() } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Töltöm a mai edzésedet")
     }

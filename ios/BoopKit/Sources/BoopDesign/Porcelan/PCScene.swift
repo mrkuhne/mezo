@@ -64,6 +64,8 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
     @ViewBuilder var foot: Foot
     @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// In a drawn landscape the card has no pane: the words and the figure stand in the picture, only `foot` keeps its panel.
+    @Environment(\.pcOnLandscape) private var bare
 
     public init(hue: PCHue, scene: String, object: String, fallback: String, height: CGFloat = 178, share: CGFloat = 0.44,
                 zoom: CGFloat = 1.32, rise: CGFloat = 22, objectSize: CGFloat = 112, figureShown: Bool = true, footShown: Bool = true,
@@ -80,13 +82,17 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
         let named = PCFigure.name(scene, sex: sex)
         let picture = besides ? named : nil
         PCWideCard {
-            PCRaised(tint: hue)
-                .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
-            // the light the figure stands in: the area's hue gathering behind it
-            RadialGradient(colors: [hue.strong.opacity(0.34), hue.strong.opacity(0)], center: .init(x: 0.80, y: 0.30),
-                           startRadius: 0, endRadius: 210)
-                .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
-                .allowsHitTesting(false)
+            if bare {
+                Color.clear.contentShape(Rectangle())
+            } else {
+                PCRaised(tint: hue)
+                    .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+                // the light the figure stands in: the area's hue gathering behind it
+                RadialGradient(colors: [hue.strong.opacity(0.34), hue.strong.opacity(0)], center: .init(x: 0.80, y: 0.30),
+                               startRadius: 0, endRadius: 210)
+                    .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+                    .allowsHitTesting(false)
+            }
         } content: {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
@@ -107,9 +113,9 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
                 if hasFoot {
                     foot
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(PC.tilePadding - 2)
-                        .background { PCRaised(radius: PC.tileRadius - 6) }
-                        .padding(6)
+                        .padding(bare ? PC.tilePadding : PC.tilePadding - 2)
+                        .background { PCRaised(radius: bare ? PC.tileRadius : PC.tileRadius - 6) }
+                        .padding(bare ? 0 : 6)
                 }
             }
             .environment(\.pcGroove, PC.shade(0.11))
@@ -129,7 +135,10 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
                 // … and always down to the floor: a shorter figure moves down, a taller one is cut at the bottom only
                 .padding(.top, max(0, room - h))
                 .frame(width: g.size.width, height: g.size.height + rise, alignment: .top)
-                .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: hasFoot ? 0 : PC.tileRadius, style: .continuous))
+                .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: hasFoot || bare ? 0 : PC.tileRadius, style: .continuous))
+                // with no edge to end on, a cut figure melts into the hill
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: bare && !hasFoot && !whole ? .clear : .black, location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
                 .offset(y: -rise)
         }
         .containerRelativeFrame(.horizontal) { w, _ in (w - 2 * PC.margin) * share }

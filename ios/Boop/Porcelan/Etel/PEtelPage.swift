@@ -46,7 +46,7 @@ struct PEtelPage: View {
             }
             // what he ate first, then what the app thinks of it (owner, 2026-12-17)
             VStack(spacing: PC.gap) {
-                energy
+                energy.pcLandscape(.fields)
                 macros
             }
             if !pending.isEmpty { PEtelJobCards(cards: pending, online: online, onAction: onCard) }

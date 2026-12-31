@@ -33,7 +33,7 @@ struct PTestPage: View {
         PCPage(tab: .test, lean: nil) {
             PCHeader(isToday: isToday, day: day, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday)
         } content: {
-            hero
+            hero.pcLandscape(.aurora)
             summary
             sleepGroup
             weightGroup
