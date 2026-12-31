@@ -7063,6 +7063,7 @@ an empty list that reads as "nothing happened today". Every non-2xx returns `Sys
 | Method + path | Returns | Status | Notes |
 |---|---|---|---|
 | `GET /api/companion/observation?date=` | `ObservationResponse[]` | 200 · 401 | Current shared inbox when date is absent/today; a historical date reads only its own events. Includes older unanswered cards and monitored statistical rows; one question card per thread. Canonical source ownership/deletion is rechecked. |
+| `GET /api/companion/pattern/{patternId}/observation` | `PatternObservationResponse` | 200 · 401 · 404 | „Mire alapozom" on its own page (`mezo-r36n9.599`): the days behind one pattern, computed on read — §Everything behind one pattern below. 404 `COMPANION_PATTERN_NOT_FOUND` for a missing, foreign or forgotten row. |
 | `POST /api/companion/pattern/{patternId}/reply` | `PatternReplyResponse` | 200 · 400 · 401 · 404 | The chip answer — `PatternReplyRequest {choice: watch\|reject\|talk, text? ≤500}` (`ReflectionReplyService.reply`). `watch` on a `proposed` row ⇒ `monitoring`; the SECOND `reject` ⇒ `refuted`; `talk` ⇒ a `seedPatternId` conversation whose id rides back in `conversationId`. 404 `COMPANION_PATTERN_NOT_FOUND` for a missing, foreign **or** statistical row (no existence leak, no 403). |
 
 | `POST /api/companion/observation/recovery` | `ObservationRecoveryResponse` | 200 · 400 · 401 · 403 | OWNER-only `mode=preview` or `mode=apply, planId`. Preview has no pattern/event writes; apply consumes exactly the server-held candidates and never pushes. Expired/unknown plan: `OBSERVATION_RECOVERY_EXPIRED`. |
@@ -7089,6 +7090,36 @@ replacedByPatternId?, topicKey?, evidence: ObservationEvidenceItem[]}** — the 
 BEFORE `mapEvidence` renames it to a display label (e.g. `check_in` → "Check-in") — anything keyed
 on the catalogue source, like the hub's topic grouping (`logic/hubTopics.ts`), must read that raw
 value, never the renamed one.
+
+### Everything behind one pattern (`GET /api/companion/pattern/{patternId}/observation`, `mezo-r36n9.599`)
+
+`PatternObservationService.observation` is read-only: no event, no tally, no model call, nothing stored. It reads the
+row's own `test_plan` over the same window (`windowDays`, ending yesterday) and the same `DerivedSeriesService` series
+as the nightly `HypothesisEvaluationService`, so a day on the page is a day the engine counted. Nothing of today counts:
+with a lag, a cause whose later day has not passed yet is neither a day nor a gap (the nightly run reads today at dawn,
+when it is empty; the page is opened at noon).
+
+- **A day** (`PatternObservationDays`, pure): each side is split at its own median over the days where both sides are
+  known (a yes/no series at yes/no). `cause` = the plan's first series was on its high side; `effect` = the **claimed**
+  side of the second series showed, `lagDays` later (a negative plan claims the low side). Both or neither → the day
+  speaks for the pattern; one alone → a counterexample. „More than usual" is strict; only when nothing lies beyond the
+  median does the usual value join the named side. A series that never changed yields no marks and says so in `missing`;
+  `paired` still counts those days, so the page can tell „too few days" from „days too alike to compare".
+- **`strong`** = the nightly verdict on today's data: `PatternGate` LIVE, `HypothesisLifecycle.strong` (the shared r / p
+  bar) and the claimed direction. The share of supporting days alone never makes a pattern strong.
+- **`examples`**: with fewer than `minN` counted days the newest five recorded; after that three supporting and two
+  counterexamples, newest first. Before the first whole day, and for a row without a test plan (`basis: notes`), they
+  are the dated entries the pattern was read from (`PatternObservationNotes` over `ObservationContextService.fetch`,
+  owner-scoped and deletion-checked, one card a day, at most five days of four lines).
+- **Words** (`PatternObservationWords`): one Hungarian table per `MetricKey` (name, the two sides, unit, an open `icon`
+  kind); people, topics and text signals have their own. Every side must read well before „után" and stay true for a
+  split at his own median (no „megszokottnál nagyobb" for a ratio, no „növő súly" for a delta). `absence` says why a day
+  has no value: a rest day „nem volt kondiedzés", not missing data. A new `MetricKey` needs a row there
+  (`PatternObservationDaysTest.words_shouldNameBothSidesOfEveryFollowedSeries` fails without it).
+- **`reasoning`** is the row's owner-facing `mechanism`. The stored critique is the judge's working note, full of field
+  names, and is never served; `alternative` stays empty until something owner-facing is stored.
+
+Tests: `PatternObservationDaysTest`, `PatternObservationApiIT`. Consumer: [boop-ios.md](boop-ios.md) *A heted*.
 
 ### Companion read-tool catalog (ownership-scoped, audited)
 
@@ -10312,6 +10343,7 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/KnowledgeBackfillRunner.java` — the startup re-promotion of stuck pre-S2 confirmed observations (bd `mezo-4rh4r`).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/controller/CompanionEffectsController.java` — now also `PUT`/`DELETE .../effects/{subjectKind}/{subjectKey}/mute` (§4 above).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/controller/CompanionObservationController.java` — `GET .../observation/knowledge`, `DELETE .../observation/{patternId}`, `GET .../fact/{factId}/evidence` (§4 above).
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/reflection/service/PatternObservation{Service,Days,Words,Notes}.java` — the days behind one pattern (§4 *Everything behind one pattern*, `mezo-r36n9.599`).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/graph/service/GraphPromotionService.java` — `syncPatternOfFact`/`patternQualifies`: a muted/forgotten fact silences (and a re-enabled one revives) its source pattern's graph node.
 - The Tudástár hub FE lives in `insights` (frontend consumer), not here — [`insights.md`](insights.md) §2.4/§10: `components/hub/*`, `logic/{hubCopy,hubSearch,hubTopics,hubCounts}.ts`, `hooks/useForgetUndo.ts`, `data/insights/knowledgeHub*.ts`.
 

@@ -352,7 +352,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **mappers:** `ChatActionMapper`
   - **config:** `ChatActionProperties`, `ChatActionsEnabled`
   - **other:** `ActionDrafter`, `ChatActionStatus`, `ProposeTools`
-- **Contract** `api/feature/companion/companion.yml` — 59 operations
+- **Contract** `api/feature/companion/companion.yml` — 60 operations
   - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
     GET /api/companion/personal-context · GET /api/companion/user-model · GET /api/companion/flags/trace ·
     GET /api/companion/day-context · GET /api/companion/conversation · POST /api/companion/conversation ·
@@ -377,12 +377,13 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     PUT /api/companion/effects/{subjectKind}/{subjectKey}/mute ·
     DELETE /api/companion/effects/{subjectKind}/{subjectKey}/mute · GET /api/companion/observation ·
     POST /api/companion/pattern/{patternId}/reply · GET /api/companion/observation/knowledge ·
-    DELETE /api/companion/observation/{patternId} · GET /api/companion/fact/{factId}/evidence ·
-    POST /api/companion/conversation/{conversationId}/message/stream · POST /api/companion/transcribe ·
-    GET /api/companion/memory/overview · GET /api/companion/memory/summary · GET /api/companion/memory/period-summary ·
-    GET /api/companion/memory/similar-days · GET /api/companion/memory/llm-usage ·
-    POST /api/companion/actions/{actionId}/confirm · POST /api/companion/actions/{actionId}/undo ·
-    GET /api/companion/actions/today-workout · POST /api/companion/actions/{actionId}/dismiss
+    GET /api/companion/pattern/{patternId}/observation · DELETE /api/companion/observation/{patternId} ·
+    GET /api/companion/fact/{factId}/evidence · POST /api/companion/conversation/{conversationId}/message/stream ·
+    POST /api/companion/transcribe · GET /api/companion/memory/overview · GET /api/companion/memory/summary ·
+    GET /api/companion/memory/period-summary · GET /api/companion/memory/similar-days ·
+    GET /api/companion/memory/llm-usage · POST /api/companion/actions/{actionId}/confirm ·
+    POST /api/companion/actions/{actionId}/undo · GET /api/companion/actions/today-workout ·
+    POST /api/companion/actions/{actionId}/dismiss
 - **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/chataction` — 8 IT + 1 unit
   - **ITs:** `AbstractChatActionIT`, `ChatActionApiIT`, `ChatActionBigPlansIT`, `ChatActionCustomWorkoutIT`,
     `ChatActionDailyIT`, `ChatActionLogsIT`, `ChatActionPlanIT`, `ChatActionWaterIT`
@@ -477,6 +478,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `ObservationOwnerLock`, `ObservationRecoveryService`, `ObservationSourceIcon`, `OpenAreas`, `OwnerToday`,
     `PairCheckInNeedSource`, `PairCounts`, `PastRecall`, `PatternConfirmedEvent`, `PatternDetectionJob`,
     `PatternDetectionService`, `PatternEventAppender`, `PatternGate`, `PatternImpactSource`, `PatternMonitorService`,
+    `PatternObservationDays`, `PatternObservationNotes`, `PatternObservationService`, `PatternObservationWords`,
     `PatternPairDetailService`, `PatternRetractedEvent`, `PatternService`, `PatternWording`,
     `PatternWordingBackfillService`, `PearsonCorrelation`, `PeopleRecall`, `PeopleSnapshotBlock`,
     `PeriodSummaryService`, `PersonExtractionResult`, `PersonExtractionService`, `PersonFactExtractionListener`,
@@ -555,7 +557,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/companion-feedback/companion-feedback.yml` — 3 operations
   - **endpoints:** GET /api/companion/feedback · PUT /api/companion/feedback ·
     DELETE /api/companion/feedback/{artifactKind}/{artifactId}
-- **Contract** `api/feature/companion/companion.yml` — 59 operations
+- **Contract** `api/feature/companion/companion.yml` — 60 operations
   - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
     GET /api/companion/personal-context · GET /api/companion/user-model · GET /api/companion/flags/trace ·
     GET /api/companion/day-context · GET /api/companion/conversation · POST /api/companion/conversation ·
@@ -580,12 +582,13 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     PUT /api/companion/effects/{subjectKind}/{subjectKey}/mute ·
     DELETE /api/companion/effects/{subjectKind}/{subjectKey}/mute · GET /api/companion/observation ·
     POST /api/companion/pattern/{patternId}/reply · GET /api/companion/observation/knowledge ·
-    DELETE /api/companion/observation/{patternId} · GET /api/companion/fact/{factId}/evidence ·
-    POST /api/companion/conversation/{conversationId}/message/stream · POST /api/companion/transcribe ·
-    GET /api/companion/memory/overview · GET /api/companion/memory/summary · GET /api/companion/memory/period-summary ·
-    GET /api/companion/memory/similar-days · GET /api/companion/memory/llm-usage ·
-    POST /api/companion/actions/{actionId}/confirm · POST /api/companion/actions/{actionId}/undo ·
-    GET /api/companion/actions/today-workout · POST /api/companion/actions/{actionId}/dismiss
+    GET /api/companion/pattern/{patternId}/observation · DELETE /api/companion/observation/{patternId} ·
+    GET /api/companion/fact/{factId}/evidence · POST /api/companion/conversation/{conversationId}/message/stream ·
+    POST /api/companion/transcribe · GET /api/companion/memory/overview · GET /api/companion/memory/summary ·
+    GET /api/companion/memory/period-summary · GET /api/companion/memory/similar-days ·
+    GET /api/companion/memory/llm-usage · POST /api/companion/actions/{actionId}/confirm ·
+    POST /api/companion/actions/{actionId}/undo · GET /api/companion/actions/today-workout ·
+    POST /api/companion/actions/{actionId}/dismiss
 - **Contract** `api/feature/knowledge-graph/knowledge-graph.yml` — 7 operations
   - **endpoints:** GET /api/companion/graph/node · POST /api/companion/graph/node/{id}/archive ·
     POST /api/companion/graph/node/{id}/restore · GET /api/companion/graph/node/archived ·
@@ -598,7 +601,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 424 IT + 226 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 425 IT + 227 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AnchoredConversationIT`, `AnswerAttributionIT`,
     `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`, `AtlasEndedFactLegacyIT`, `AtlasFactBookkeepingIT`,
     `AtlasMemoryGuardsIT`, `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`,
@@ -693,9 +696,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `NoteEmbeddingWriterIT`, `NoteMentionCatchUpIT`, `NoteVectorLifecycleBudgetIT`, `NoteVectorLifecycleIT`,
     `ObservationContextServiceIT`, `ObservationRecoveryApiIT`, `ObservationRecoveryBatchApiIT`,
     `OpenAiEmbeddingWiringIT`, `OpenAiProviderWiringIT`, `PatternDetectionJobSwitchOffIT`, `PatternDetectionServiceIT`,
-    `PatternServiceConfirmIT`, `PatternWordingBackfillServiceIT`, `PeopleRecallFailOpenIT`, `PeopleRecallIT`,
-    `PeopleRecallStreamIT`, `PeopleRecallSwitchOffIT`, `PeriodSummaryPersistenceIT`, `PeriodSummaryServiceIT`,
-    `PersistentPainRuleIT`, `PersonExtractionMemoryDisabledIT`, `PersonExtractionMemoryIT`,
+    `PatternObservationApiIT`, `PatternServiceConfirmIT`, `PatternWordingBackfillServiceIT`, `PeopleRecallFailOpenIT`,
+    `PeopleRecallIT`, `PeopleRecallStreamIT`, `PeopleRecallSwitchOffIT`, `PeriodSummaryPersistenceIT`,
+    `PeriodSummaryServiceIT`, `PersistentPainRuleIT`, `PersonExtractionMemoryDisabledIT`, `PersonExtractionMemoryIT`,
     `PersonExtractionServiceIT`, `PersonFactExtractionServiceIT`, `PersonFactLinkedContextIT`,
     `PersonFactStructuredOffIT`, `PersonGraphEdgeAdapterIT`, `PersonalBaselineContextIT`, `PersonalContextAssemblerIT`,
     `PersonalContextConversationIT`, `PersonalRecordIT`, `PersonalRecordLimitsIT`, `PoorRestednessRuleIT`,

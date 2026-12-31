@@ -2531,11 +2531,22 @@ by `maSections`, the order is the page's own.
 - **Screens** (`ios/Boop/Porcelan/AHeted/`): `PAHetedPage` (week pager, `PCSceneCard` lead `naptar`, numbers well — one
   column at accessibility sizes, month and story as `PCAtlasNote`, lessons, the decks `PAHetedDeck` with the answer
   `PAHetedStamp`, more patterns, kept / watched, the Heti tanulás tile with one short VoiceOver label, the floating
-  `PAHetedDock` that stacks when narrow), `PAHetedEvidenceSheet` (`tervez`) and `PAHetedRefineSheet` (`beszelget`),
+  `PAHetedDock` that stacks when narrow), `PAHetedObservationPage` („Mire alapozom", pushed) and `PAHetedRefineSheet` (`beszelget`),
   `PAHetedRewardPage` (`siker`, three `PCDial`s, no confetti). Hue `PAHeted.hue` = `.sky`, skin `.naplo` (#281).
+- **„Mire alapozom"** (`PAHetedObservationPage`, `mezo-r36n9.599`): the lead dial counts days (supporting / counted, or
+  recorded / needed while collecting, and „Megvan elég nap, de még túl egyformák" when a side never changed) with the stage word Sejtés · Alakul · Megbízható; under it the day grid, the two
+  kinds of day side by side, example days, and three rows (Az érveim, left out when it only repeats the card's own sentence; Hogyan számolok; Hiányzó napok). Every number
+  comes from the one day list in `AHetedObservation`; „Megbízható" needs the server's own `strong`. Data:
+  `AHetedStore.observation(_:)` → `GET /api/companion/pattern/{id}/observation`
+  ([companion.md](companion.md) §4), `cachedObservation(_:)` first (`ServerCache` `aheted-observation`, one entry per
+  pattern), read again on return to the app and when `RitmusEnvironment.online` turns true. No network (or an answer that could not get through) closes the answers
+  and offers „Újra"; a slow or failed observation read never does.
+  An answer goes back to the card and the deck steps 1.4 s later, unless he took the answer back meanwhile.
+  Icon kinds map in `aHetedObsSymbol`, an unknown one gets a plain mark. The three answers stay pinned up to `xLarge`,
+  then they close the page. Samples: `AHetedObservationPreview` (p1 reliable … p6 loading).
 - Review: `-preview shell -previewAHeted page|reward|empty|offline|naplo|ma [-hetedAnswered N]
   [-hetedHetiDone YES] [-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti] [-pAHetedSheet <askId>]`
-  (`p…` ids open the evidence sheet, others the refine sheet). Tests: `BoopTests/PAHetedTests`. Plan and parity (54
+  (`p…` ids open the pattern's page, others the refine sheet). Tests: `BoopTests/PAHetedTests`. Plan and parity (54
   rows): [`2026-12-19-atepites-5-a-heted`](../superpowers/plans/2026-12-19-atepites-5-a-heted.md).
 ### Porcelán Szokások (row 29, `mezo-r36n9.421.25`, 2026-12-19)
 

@@ -17,13 +17,8 @@ public struct AHetedAsk: Codable, Equatable, Hashable, Identifiable, Sendable {
     public let eyebrow: String
     public let title: String
     public let detail: String?
-    public let hits: Int
-    public let misses: Int
-    public let evidence: [String]
-    public init(id: String, kind: Kind, eyebrow: String, title: String, detail: String? = nil, hits: Int = 0,
-                misses: Int = 0, evidence: [String] = []) {
+    public init(id: String, kind: Kind, eyebrow: String, title: String, detail: String? = nil) {
         self.id = id; self.kind = kind; self.eyebrow = eyebrow; self.title = title; self.detail = detail
-        self.hits = hits; self.misses = misses; self.evidence = evidence
     }
     public var isPattern: Bool { kind == .pattern }
 }
@@ -116,7 +111,7 @@ public func aHetedPatternPool(_ patterns: [AHetedPattern], now: Date) -> [AHeted
             return (a.lastDetectedAt ?? .distantPast) > (b.lastDetectedAt ?? .distantPast)
         }
         .map { AHetedAsk(id: $0.id, kind: .pattern, eyebrow: $0.categoryLabel ?? "Minta", title: $0.title,
-                         detail: $0.mechanism, hits: $0.hits, misses: $0.misses, evidence: aHetedReadableEvidence($0.evidence)) }
+                         detail: $0.mechanism) }
 }
 
 /// The deck itself: the first three of the pool (more only when he asks for them — `AHetedStore.morePatterns`).
@@ -127,17 +122,6 @@ public func aHetedPatternAsks(_ patterns: [AHetedPattern], now: Date) -> [AHeted
 /// „Figyelem”: the patterns he said „Figyeljük” to (or Boop already saw hold once), the most proven first.
 public func aHetedWatched(_ patterns: [AHetedPattern]) -> [AHetedPattern] {
     Array(patterns.filter { $0.status == "monitoring" }.sorted { $0.hits > $1.hits }.prefix(6))
-}
-
-/// Only the evidence a person can read: the server also lists internal references („observation-topic:…”,
-/// „exercise:<id>”) that mean nothing on screen.
-public func aHetedReadableEvidence(_ raw: [String]) -> [String] {
-    raw.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { e in
-        guard !e.isEmpty else { return false }
-        if e.range(of: #"^[A-Za-z0-9_\-]+:\S"#, options: .regularExpression) != nil { return false }
-        if e.range(of: #"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-"#, options: .regularExpression) != nil { return false }
-        return e.contains(" ")
-    }
 }
 
 /// „Ezt váltja: …” — what accepting a proposal would replace; the same words on every surface that shows one.
