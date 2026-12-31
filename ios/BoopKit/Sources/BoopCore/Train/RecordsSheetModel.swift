@@ -64,11 +64,11 @@ public struct RecordsSheetModel: Equatable, Sendable {
             hero = .best(title: recordTitle(level: .allTime), set: allTimeBest)
             return
         }
-        let title = recordTitle(level: .day, dayLabel: current.dayLabel)
+        let title = recordTitle(level: .day, dayLabel: current.dayLabel, workout: current.workout)
         hero = Self.better(current.best, todaysBest).map { .best(title: title, set: $0) } ?? .firstTime(title: title)
         allTime = allTimeBest
         days = baseline.days.map {
-            DayRow(id: $0.templateSessionId, name: Self.name($0.dayLabel),
+            DayRow(id: $0.templateSessionId, name: $0.workout ?? Self.name($0.dayLabel),
                    best: $0.isCurrent ? Self.better($0.best, todaysBest) : $0.best, isCurrent: $0.isCurrent)
         }
     }

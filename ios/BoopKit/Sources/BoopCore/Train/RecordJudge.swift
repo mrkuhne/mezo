@@ -12,8 +12,11 @@ public struct RecordMark: Codable, Equatable, Sendable {
     public var previousReps: Int
     /// The template day's label („Hét"); only a day record has one.
     public var dayLabel: String?
-    public init(level: RecordLevel, previousKg: Double, previousReps: Int, dayLabel: String? = nil) {
+    /// The workout the record belongs to, where one stands on many days (`RecordDay.workout`).
+    public var workout: String?
+    public init(level: RecordLevel, previousKg: Double, previousReps: Int, dayLabel: String? = nil, workout: String? = nil) {
         self.level = level; self.previousKg = previousKg; self.previousReps = previousReps; self.dayLabel = dayLabel
+        self.workout = workout
     }
 }
 
@@ -35,7 +38,8 @@ public enum RecordJudge {
             let dayBar = own.reduce(dayBest, max)
             guard new > dayBar else { return nil }
             guard new > allTime else {
-                return RecordMark(level: .day, previousKg: dayBar.kg, previousReps: dayBar.reps, dayLabel: day.dayLabel)
+                return RecordMark(level: .day, previousKg: dayBar.kg, previousReps: dayBar.reps, dayLabel: day.dayLabel,
+                                  workout: day.workout)
             }
         }
         guard new > allTime else { return nil }
@@ -55,22 +59,25 @@ public enum RecordJudge {
     }
 }
 
-/// „Hétfői rekord", „Összesített csúcs"; „Napi rekord" when the day's label names no weekday.
-public func recordTitle(_ mark: RecordMark) -> String { recordTitle(level: mark.level, dayLabel: mark.dayLabel) }
+/// „Hétfői rekord", „Összesített csúcs"; „Napi rekord" when the day's label names no weekday, „Edzésrekord" where a
+/// workout stands on many days.
+public func recordTitle(_ mark: RecordMark) -> String { recordTitle(level: mark.level, dayLabel: mark.dayLabel, workout: mark.workout) }
 
 /// The same title without a mark, for the Rekordok sheet.
-func recordTitle(level: RecordLevel, dayLabel: String? = nil) -> String {
+func recordTitle(level: RecordLevel, dayLabel: String? = nil, workout: String? = nil) -> String {
     guard level == .day else { return "Összesített csúcs" }
+    if workout != nil { return "Edzésrekord" }
     let day = dayAdjective(dayLabel)
     return day.prefix(1).uppercased() + day.dropFirst() + " rekord"
 }
 
 /// „Az eddigi hétfői legjobb 80 × 8 volt."
 public func recordLine(_ mark: RecordMark) -> String {
-    let day = mark.level == .day ? dayAdjective(mark.dayLabel) + " " : ""
+    let byWorkout = mark.level == .day && mark.workout != nil
+    let day = mark.level == .day && !byWorkout ? dayAdjective(mark.dayLabel) + " " : ""
     // „80 × 8": the same number as everywhere, without its unit.
     let kg = formatKg(mark.previousKg).replacingOccurrences(of: " kg", with: "")
-    return "Az eddigi \(day)legjobb \(kg) × \(mark.previousReps) volt."
+    return "Az eddigi \(day)legjobb \(byWorkout ? "ezen az edzésen " : "")\(kg) × \(mark.previousReps) volt."
 }
 
 private func dayAdjective(_ label: String?) -> String {

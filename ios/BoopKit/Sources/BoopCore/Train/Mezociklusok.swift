@@ -33,14 +33,14 @@ public struct MezoCard: Identifiable, Equatable, Sendable {
     /// The phase names in his words (Alap / Építés / Csúcs / Pihenőhét).
     public let phases: [String]
     /// Working sets per muscle over the whole week, relative to the most-worked muscle (0…1).
-    public let heat: [String: Double]
+    public var heat: [String: Double]
     public let runCount: Int
     public let hasReport: Bool
     /// Share of planned sessions done (0…1), once the closed run's report is loaded.
     public var adherence: Double?
     public let templateId: String?
     public let blockId: String?
-    public let days: [MezoDayPeek]
+    public var days: [MezoDayPeek]
     /// yyyy-MM-dd; nil for a template.
     public var startDate: String? = nil
     /// yyyy-MM-dd the run was paused and the meso-week it stopped in; nil unless `paused`.
@@ -48,6 +48,35 @@ public struct MezoCard: Identifiable, Equatable, Sendable {
     public var pausedWeek: Int? = nil
     /// yyyy-MM-dd the run ends (the day after its last day); nil for a template.
     public var endDate: String? = nil
+    /// A–B weeks (mezo-r36n9.593): each week's own days; empty for a one-week block. `days` and `heat` are then the week
+    /// he is in, or A.
+    public var weekDays: [BlockWeek: [MezoDayPeek]] = [:]
+    /// The week he is in; nil before the start, after the end, in the light week and in a template.
+    public var currentLetter: BlockWeek? {
+        guard !weekDays.isEmpty, kind == .running || kind == .paused else { return nil }
+        return letter(of: pausedWeek ?? currentWeek)
+    }
+
+    /// A week's letter as he reads it; the light week stands outside the rounds and has none.
+    public func letter(of week: Int) -> BlockWeek? {
+        weekDays.isEmpty || phases.indices.contains(week - 1) && phases[week - 1] == "Pihenőhét" ? nil : .of(week)
+    }
+
+    /// The card as one of its two weeks shows it.
+    public func only(_ week: BlockWeek?) -> MezoCard {
+        guard let week, let list = weekDays[week] else { return self }
+        var c = self
+        c.days = list
+        c.heat = mezoHeat(list.flatMap { $0.loads.map { (muscle: $0.muscle, sets: $0.sets) } })
+        return c
+    }
+
+    fileprivate func splitting(_ letters: [String?]) -> MezoCard {
+        guard letters.contains(where: { $0 != nil }), letters.count == days.count else { return self }
+        var c = self
+        for w in BlockWeek.allCases { c.weekDays[w] = zip(days, letters).filter { $0.1 == w.rawValue }.map(\.0) }
+        return c.only(c.currentLetter ?? .a)
+    }
 }
 
 /// What the Mezociklus home leads with (mezo-r36n9.288.28, spec 2026-12-08 §5).
@@ -115,6 +144,7 @@ public func mezoCards(blocks: [WireBlock], templates: [WireTemplate]) -> MezoGro
                         templateId: id, blockId: nil,
                         days: days.map { MezoDayPeek(name: $0.name, focus: $0.focus, exerciseCount: $0.sets.count,
                                                      loads: $0.sets.map { .init(muscle: $0.muscle, sets: $0.sets) }) })
+            .splitting((t.json["days"]?.array ?? []).map { $0["weekVariant"]?.string })
     }
     return MezoGroups(running: running, upcoming: upcoming, closed: closed, templates: cards)
 }
@@ -132,6 +162,7 @@ private func card(block b: WireBlock, kind: MezoCard.Kind) -> MezoCard {
                     days: days.map { MezoDayPeek(name: $0.day, focus: $0.type, exerciseCount: $0.exercises.count,
                                                  loads: $0.exercises.map { .init(muscle: $0.muscle, sets: $0.workingSets) }) },
                     startDate: b.startDate, pausedOn: b.pausedOn, pausedWeek: b.pausedWeek, endDate: b.endDate)
+        .splitting(days.map(\.weekVariant))
 }
 
 func mezoLoads(_ curve: [String]) -> [Double] {

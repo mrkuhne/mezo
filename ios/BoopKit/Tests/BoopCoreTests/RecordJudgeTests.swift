@@ -163,4 +163,14 @@ struct RecordJudgeTests {
             #expect(recordLine(mark) == "Az eddigi napi legjobb 80 × 8 volt.")
         }
     }
+
+    /// In a block with two alternating weeks a workout stands on many days, so its record has no weekday (mezo-r36n9.593).
+    @Test func aWorkoutOnManyDaysHasAWorkoutRecord() {
+        var base = monday
+        base.days = base.days.map { var d = $0; d.workout = d.isCurrent ? "Kar 1" : "Kar 2"; return d }
+        let gold = mark(82, 8, base)
+        #expect(gold == RecordMark(level: .day, previousKg: 80, previousReps: 8, dayLabel: "Hét", workout: "Kar 1"))
+        #expect(gold.map(recordTitle) == "Edzésrekord")
+        #expect(gold.map(recordLine) == "Az eddigi legjobb ezen az edzésen 80 × 8 volt.")
+    }
 }

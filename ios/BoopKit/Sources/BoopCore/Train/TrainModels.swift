@@ -454,10 +454,13 @@ public struct BlockDay: Codable, Equatable, Sendable, Identifiable {
     public var exerciseCount: Int
     public var note: String?
     public var isCurrent: Bool
+    /// „A" or „B" in a block with two alternating weeks (mezo-r36n9.593); nil in a one-week block.
+    public var weekVariant: String?
     public init(id: UUID? = nil, day: String, type: String, muscle: String, exerciseCount: Int,
-                note: String? = nil, isCurrent: Bool = false) {
+                note: String? = nil, isCurrent: Bool = false, weekVariant: String? = nil) {
         self.id = id; self.day = day; self.type = type; self.muscle = muscle
         self.exerciseCount = exerciseCount; self.note = note; self.isCurrent = isCurrent
+        self.weekVariant = weekVariant
     }
 }
 
@@ -489,6 +492,15 @@ public struct BlockPlan: Codable, Equatable, Sendable, Identifiable {
         self.startDate = startDate; self.endDate = endDate; self.weeks = weeks; self.currentWeek = currentWeek
         self.split = split; self.style = style; self.goal = goal; self.phaseCurve = phaseCurve
         self.musclePriorities = musclePriorities; self.muscles = muscles; self.days = days; self.hasReport = hasReport
+    }
+
+    /// The days of the week he is in, and of the one after it: a block with two alternating weeks has different ones
+    /// (mezo-r36n9.593).
+    public var thisWeek: [BlockDay] { days(ofWeek: currentWeek) }
+    public var nextWeek: [BlockDay] { days(ofWeek: currentWeek + 1) }
+
+    private func days(ofWeek week: Int) -> [BlockDay] {
+        days.filter { $0.weekVariant == nil || $0.weekVariant == BlockWeek.of(week).rawValue }
     }
 
     /// The phase of the week he is in, when the curve reaches that far.

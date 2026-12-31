@@ -171,4 +171,13 @@ struct RecordsSheetModelTests {
         #expect(!m.isEmpty)
         #expect(model(exercise(nil), .loading).totals == .loading)
     }
+
+    /// In a block with two alternating weeks a workout stands on many days, so the rows are workouts (mezo-r36n9.593).
+    @Test func alternatingWeeksListTheWorkoutsNotTheWeekdays() {
+        func named(_ workout: String, _ d: RecordDay) -> RecordDay { var d = d; d.workout = workout; return d }
+        let m = model(exercise(perDay([named("A edzés", day("Hét", best(82.5, 8), current: true)), named("B edzés", day("Hét"))],
+                                      allTime: best(87.5, 6))))
+        #expect(m.hero == .best(title: "Edzésrekord", set: best(82.5, 8)))
+        #expect(m.days.map(\.name) == ["A edzés", "B edzés"])
+    }
 }

@@ -28,9 +28,13 @@ public struct RecordDay: Codable, Equatable, Sendable {
     public var dayLabel: String?
     public var isCurrent: Bool
     public var best: RecordSet?
-    public init(templateSessionId: UUID, dayLabel: String? = nil, isCurrent: Bool, best: RecordSet? = nil) {
+    /// The workout's name in a block with two alternating weeks, where one workout stands on many days
+    /// (mezo-r36n9.593); nil when the record is a weekday's.
+    public var workout: String?
+    public init(templateSessionId: UUID, dayLabel: String? = nil, isCurrent: Bool, best: RecordSet? = nil,
+                workout: String? = nil) {
         self.templateSessionId = templateSessionId; self.dayLabel = dayLabel
-        self.isCurrent = isCurrent; self.best = best
+        self.isCurrent = isCurrent; self.best = best; self.workout = workout
     }
 }
 

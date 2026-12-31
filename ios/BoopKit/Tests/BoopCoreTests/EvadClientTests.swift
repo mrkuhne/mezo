@@ -138,6 +138,8 @@ struct EvadClientTests {
     @Test func seasonRefusalsSayWhatToDo() {
         #expect(evadErrorText(.conflict("SEASON_PROFILE_REQUIRED"))
                 == "A Rutin számaihoz előbb a testadataid kellenek (magasság, születési dátum, nem).")
+        #expect(evadErrorText(.conflict("SEASON_BLOCK_ALTERNATES"))
+                == "A mezociklusod két hete váltakozik, ezért a napjait innen nem tudom átrakni. Az edzésnapok a következő mezociklussal változhatnak.")
         #expect(evadErrorText(.conflict("SEASON_BLOCK_NEEDS_GYM_DAY"))
                 == "Amíg fut a mezociklus, legalább egy edzésnap kell.")
     }

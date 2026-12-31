@@ -61,6 +61,47 @@ struct MezociklusokModelTests {
         #expect(card.weeks == 4)
     }
 
+    // MARK: two alternating weeks (mezo-r36n9.593)
+
+    private func ab(status: String = "active") -> MezoGroups {
+        mezoCards(blocks: try! JSONDecoder().decode([WireBlock].self, from: Data(AbFixtures.blocksJSON(status: status).utf8)), templates: [])
+    }
+
+    @Test func aBlockWithTwoWeeksKeepsThemApartAndShowsTheOneHeIsIn() throws {
+        let card = try #require(ab().running)
+        #expect(card.currentWeek == 2)
+        #expect(card.weekDays[.a]?.map(\.focus) == AbFixtures.weekA)
+        #expect(card.weekDays[.b]?.map(\.focus) == AbFixtures.weekB)
+        #expect(card.currentLetter == .b)
+        #expect(card.days.map(\.focus) == AbFixtures.weekB, "five days a week, not ten")
+        #expect(card.only(.a).days.map(\.focus) == AbFixtures.weekA)
+        #expect(card.only(nil).days == card.days)
+        #expect(card.only(.a).heat != card.only(.b).heat, "the muscles are of the shown week")
+    }
+
+    @Test func aPlannedBlockShowsItsAWeekAndSaysNoCurrentOne() throws {
+        let card = try #require(ab(status: "planned").upcoming.first)
+        #expect(card.currentLetter == nil)
+        #expect(card.days.map(\.focus) == AbFixtures.weekA)
+    }
+
+    @Test func everyWeekHasALetterButTheLightOne() throws {
+        let card = try #require(ab().running)
+        #expect((1...7).map(card.letter(of:)) == [.a, .b, .a, .b, .a, .b, nil])
+        let one = try #require(mezoCards(blocks: blocks, templates: templates).running)
+        #expect(one.letter(of: 1) == nil)
+        #expect(one.weekDays.isEmpty)
+        #expect(one.only(.b) == one)
+    }
+
+    @Test func aTemplateWithTwoWeeksKeepsThemApart() throws {
+        let t = try JSONDecoder().decode([WireTemplate].self, from: Data(AbFixtures.templatesJSON(alternating: true).utf8))
+        let card = try #require(mezoCards(blocks: [], templates: t).templates.first)
+        #expect(card.days.map(\.focus) == AbFixtures.weekA)
+        #expect(card.weekDays[.b]?.map(\.focus) == AbFixtures.weekB)
+        #expect(card.currentLetter == nil)
+    }
+
     @Test func dateTextHungarian() {
         let g = mezoCards(blocks: blocks, templates: templates)
         #expect(g.closed[0].dateText == "júl. 7. – aug. 17.")
