@@ -41,11 +41,19 @@ week: B · Kar 1 · A · Kar 2 · B. Weekend rest.
   block with variants (length by a round, light week last, nothing after it, started weeks keep their phase); one-week
   blocks keep 4–8. `train.yml` maximum 8 → 9 at the four places; the service, not the contract, refuses 9 for a one-week
   block. The template write computes the curve itself, so the phone cannot store a broken one.
+- **The other places that stop at 8** (found by the review, checked in the code): `SeasonApiService.RUTIN_MAX_WEEKS` (the
+  approve answers 400 for 9; allow 5/7/9 when the picked template has variants); `RutinActionHandler.MAX_WEEKS` (a chat
+  change of a Rutin with an A–B block goes by the same rule, otherwise its sentence says why not); the check
+  `ck_training_year_block_weeks` (1–8 → 1–9 in this migration, because `MesocycleWeeksService` writes the run's length onto
+  a linked year block); `YearPlanService:446` cuts an adopted run at 8 and must take its real length. What the yearly plan
+  itself offers stays 8. `MesoPlanCandidatesService` stays at 8: a new programme has one kind of week.
+- `CapacityTrainAdapter.deloadMondays` leaves an A–B block out, so the advice „előrébb a könnyű hét” never names one.
 - Carry both fields through `TrainService.stampRun`, `MesoTemplateService.daysOf`, rerun, restart, save as template. New
   runs get fresh keys, mapped one to one.
 - Tests first: `WeekVariantTest` (odd/even, before the start, last week, whole-week shift), a template round-trip IT, and
   a golden test that an existing block's today, list and volume answers are byte-identical; `RoundsTest` (5, 7, 9; even
-  lengths; extend and shorten with weeks started; 9 weeks without variants refused).
+  lengths; extend and shorten with weeks started; 9 weeks without variants refused); ITs for `POST /api/seasons/rutin`
+  with a 9-week A–B template and with a 9-week one-week template (refused), and for 7 → 9 on a run linked to a year block.
 
 ## Step 2 — server: the right day on every date
 
@@ -88,7 +96,11 @@ This is the riskiest step: run the full backend suite before its commit.
 - `OtherDay`, `TrainClient:282`, `Mezociklusok:123`, `EdzesRoom` weekday lookups: only the asked week.
 - Rounds: `turnOnWeeks(length:)`, `roundLengths`, the round curve, −/+ by two weeks; the wizard writes the new length into
   the Rutin draft and keeps the picked programme fresh (`blockKey`), otherwise the next step throws his plan away. The
-  Rutin draft's own limit is 8 on the *Cél* step and 9 only through the switch.
+  *Program* step keeps asking with the length from before the switch, so the same pick is the same block; another pick
+  brings that length back. The *Cél* step's −/+ goes by a round while the block alternates (5–9), else 4–8. A running
+  Rutin's edit needs to know that its block alternates before the builder opens: one field on the Rutin response.
+- The chart names a phase once per round, under both columns; in the largest text the light week's word is left out (the
+  sentence under the chart says it). In the light week no switch says „itt tartasz”.
 - The approved screens in `Porcelan/Blokkepito`, `PMcDetail`, Edzés. Save and evaluate must keep the new fields
   (`PlanWire` merges stored JSON).
 - Tests in BoopCoreTests first: rounds and lengths, the length coming back when the switch goes off, switch on and off, linked edit, separate copy, save payload, „Másik nap” in a B week.
@@ -144,8 +156,8 @@ part of the gates.
 
 ## Amire most adsz engedélyt (shown with the look)
 
-Merge, deploy, phone install; one new template with the five-day plan above in his own account, not started (rollback:
-delete the template). He starts the block himself, because that closes the running one. No new spending.
+Merge, deploy, phone install; one new 7-week template with the five-day plan above in his own account, not started
+(rollback: delete the template). He starts the block himself, because that closes the running one. No new spending.
 
 ## Traps
 

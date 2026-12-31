@@ -41,8 +41,12 @@ number is odd, so the one rule above already gives it A's days; there is no seco
   ramp counts rounds instead of weeks. A and B get the same steps.
 - *Turning it on* at an odd length keeps the length. At an even one he picks the neighbour: 8 → 7 or 9, 6 → 5 or 7, 4 → 5.
   In the Rutin wizard the Rutin's own length (end date, goal, preview) follows. Turning it off before saving brings the old
-  length back; a saved 9-week block becomes 8.
-- *Changing the length* later goes by a round (two weeks) and never cuts a started week. In the light week it is closed.
+  length back; a saved 9-week block becomes 8 and every block turned off after saving gets the usual one-week climb.
+- *Changing the length* later goes by a round (two weeks), in the builder and on the wizard's *Cél* step alike, and never
+  cuts a started week. In the light week it is closed. A round he has begun keeps its phase, so a started block that is
+  shortened may end without a peak round (7 weeks cut to 5 in week 3: base, building, light).
+- *Another programme* picked after the switch is a new one-week block again, with the length from before the switch. The
+  same programme stays the same block: going back a step never drops the B week.
 - A one-week block keeps 4–8 weeks and every rule it has today. A closing block (1–3 weeks) cannot alternate.
 
 **One workout, many days.** A workout is built once and can stand on several days. An edit applies to every day that holds
@@ -75,7 +79,7 @@ own plan.
 | Builder · Izmok | amounts for the chosen week | elöl |
 | Builder · Mezociklus | „Váltott hetek” on/off | elöl |
 | Both · at the switch | „7 vagy 9 hét legyen?”, only when the length is even | ajtó mögött (the question) |
-| Both · Mezociklus | the weeks as columns, light week without a letter; length by a round (the wizard only shows it) | elöl |
+| Both · Mezociklus | the weeks as columns, the step's name once per round, light week without a letter; length by a round (the wizard only shows it) | elöl |
 | Rutin wizard · Mezociklus step | the same „Váltott hetek” on/off, off by default (2026-12-31: the wizard is the only way to a new block) | elöl |
 | Edzés | „A hét” next to the week number | elöl |
 | Mezociklus detail | the other week's days | ajtó mögött |
@@ -99,8 +103,9 @@ own plan.
 - History (`SlotHistoryResolver`) tracks by `workout_key` where there is one, by day row otherwise.
 - Contract: optional fields on `MesoDay` and `MesoDayInput`; no new values in existing enums.
 
-- Contract: the block length may be 9, for an A–B block only (`MesoWeeksGuard`, `MesocycleWeeksService`, `train.yml`; the
-  season already allows 4–24).
+- The block length may be 9, for an A–B block only. Every place that says 8 today: `MesoWeeksGuard`,
+  `MesocycleWeeksService`, `train.yml`, the Rutin approve (`SeasonApiService.RUTIN_MAX_WEEKS`), the chat's Rutin change
+  (`RutinActionHandler`) and the yearly plan's block row (a database check, 1–8). The season's own table allows 4–24.
 
 *Rejected for the rhythm (2026-12-31):* 8 weeks with a light A and a light B week (a quarter of the block is light, with
 no more hard weeks than 7 weeks give); 8 weeks where A comes once more and is alone at the peak. A light week in the middle
