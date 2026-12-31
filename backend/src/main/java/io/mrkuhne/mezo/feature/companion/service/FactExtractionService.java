@@ -333,6 +333,8 @@ public class FactExtractionService {
         private int autoLearned;
         /** A guard that keeps forgotten or known facts out could not run (embedding outage): nothing AUTO this turn. */
         private boolean blind;
+        /** What he asked for could not be compared with the forgotten texts: even that waits for his yes. */
+        private boolean unchecked;
 
         Learning(String rememberScope, boolean auto, boolean fresh) {
             this.rememberScope = rememberScope;
@@ -356,6 +358,9 @@ public class FactExtractionService {
             if (verdict == AutoLearnPolicy.Verdict.AUTO && (!auto || blind || !novel)) {
                 return AutoLearnPolicy.Verdict.PROPOSE; // auto-learning off, or its guards could not look
             }
+            if (verdict == AutoLearnPolicy.Verdict.REMEMBER && unchecked) {
+                return AutoLearnPolicy.Verdict.PROPOSE; // stored now, it would live next to a refusal that still stands
+            }
             if (verdict == AutoLearnPolicy.Verdict.AUTO) {
                 autoLearned++;
             }
@@ -366,7 +371,7 @@ public class FactExtractionService {
             blind = true;
         }
 
-        /** The forgotten texts {@code text} restates; an outage lifts the word-for-word one only and blinds the turn. */
+        /** The forgotten texts {@code text} restates; in an outage the word-for-word one only, and the turn proposes. */
         List<String> lifts(ForgetVetoVectors guard, UUID userId, String text) {
             try {
                 if (guard != null) {
@@ -376,6 +381,7 @@ public class FactExtractionService {
                 log.warn("Forgotten texts could not be compared for user {} — only the exact one is lifted", userId, e);
             }
             blind = true;
+            unchecked = true;
             return List.of(MemoryForgetVetoEntity.factTextVetoKey(text));
         }
 
@@ -681,10 +687,12 @@ public class FactExtractionService {
                     tally.dropped++; // forgotten before (word for word or paraphrased): nothing happens
                     continue;
                 }
-                forgetService.liftVetoes(userId, lift);
                 if (bornMeanwhile.contains(normalize(fact.fact()))) {
                     tally.known++;
                     continue;
+                }
+                if (d.action() == MemoryAction.REINFORCE || d.action() == MemoryAction.MERGE) {
+                    forgetService.liftVetoes(userId, lift);
                 }
                 switch (d.action()) {
                     case IGNORE -> tally.known++;
@@ -707,6 +715,7 @@ public class FactExtractionService {
                             tally.dropped++; // past the per-turn cap
                             continue;
                         }
+                        forgetService.liftVetoes(userId, lift); // only for what is written: a dropped item stays refused
                         LearnedFactEntity candidate = newCandidate(userId, userMessageId, fact, labels.get(fact));
                         candidate.setDecision(d.action().name());
                         candidate.setDecisionReason(d.reason());

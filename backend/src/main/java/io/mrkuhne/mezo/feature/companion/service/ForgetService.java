@@ -460,11 +460,11 @@ public class ForgetService {
         if (!atlas.forgetCompleteActive() || people == null) {
             return;
         }
+        ownerLock.lock(userId); // before the person fact's own row lock, as the chat forget takes them
         var origin = people.ownedFact(userId, personFactId).orElse(null);
         if (origin == null) {
             return;
         }
-        ownerLock.lock(userId);
         List<String> texts = new java.util.ArrayList<>(List.of(origin.getFactText()));
         factRepository.findByCreatedByAndSourcePersonFactIdInAndDeletedFalse(userId, List.of(personFactId))
                 .forEach(copy -> texts.add(copy.getFactText()));

@@ -8,19 +8,29 @@ import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery;
 import io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery.Turn;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
+import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
+import io.mrkuhne.mezo.feature.people.entity.PersonFactEntity;
+import io.mrkuhne.mezo.feature.people.repository.MentionRepository;
+import io.mrkuhne.mezo.feature.people.repository.PersonFactRepository;
+import io.mrkuhne.mezo.feature.people.service.MentionDetectionService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -30,9 +40,11 @@ import org.springframework.stereotype.Component;
  * it — so the turns are read. Each message and answer is cut into sentences and clauses: a whole answer is about many
  * things, and one sentence of it would never come near the forgotten text's vector.
  *
- * <p>A piece counts when it contains the forgotten text word for word or is close to it ({@link #restates}) — unless a
- * fact he still wants known is at least as close to it: then it is that fact's sentence. Reads only; throws when the
- * embedding provider is down (the propagation job is retried).
+ * <p>A piece counts when it contains the forgotten text word for word or is close to it ({@link #restates}) — unless
+ * something he still wants known (a current fact, a living detail about a person the turn names, an open proposal) is at
+ * least as close to it: then it is that one's sentence. A forgotten detail about a person is stored without the name, so
+ * it counts only in a turn that names that person. Reads only; throws when the embedding provider is down (the
+ * propagation job is retried).
  */
 @Slf4j
 @Component
@@ -48,9 +60,8 @@ public class RestatingTurns {
      * one takes an old turn out of the memory search, and a rewording left behind brings the forgotten thing back.
      */
     public static final double SIMILARITY = 0.70;
-    /** Texts per embedding request. */
-    private static final int BATCH = 256;
     private static final int MIN_WORDS = 2;
+    private static final Set<String> DENIAL = Set.of("nem", "sem", "ne", "se", "sosem", "soha");
 
     /** A clause ends at a comma, semicolon, colon or dash that is followed by a space („2,5 liter” is one number). */
     private static final Pattern CLAUSE = Pattern.compile("[,;:]\\s+|\\s+[–—-]\\s+");
@@ -60,95 +71,144 @@ public class RestatingTurns {
     private final ForgetPropagationQuery query;
     private final EmbeddingPort embeddingPort;
     private final KnowledgeFactRepository facts;
+    private final LearnedFactRepository proposals;
+    private final PersonFactRepository personFacts;
+    private final MentionRepository mentions;
+    private final ObjectProvider<MentionDetectionService> mentionDetection;
     private final OwnerToday ownerToday;
     private final MemoryPlatformProperties platform;
     private final AtlasMemoryProperties atlas;
 
-    /** The user messages whose turn restates a forgotten text of {@code vetoIds}, and the days they were said on. */
+    /**
+     * The user messages whose turn restates a forgotten text of {@code vetoIds}, and the days whose summary quotes one of
+     * them: a day's summary knows a chat turn only through the people mentions found in it.
+     */
     public record Found(List<UUID> userMessageIds, Set<LocalDate> days) {
         static final Found NONE = new Found(List.of(), Set.of());
     }
 
-    public Found find(UUID userId, Collection<UUID> vetoIds) {
+    /** Something he still wants known; {@code person} null = about himself. */
+    private record Living(String text, UUID person) {
+    }
+
+    /** @param before the moment of the forget: what he says later is no earlier turn */
+    public Found find(UUID userId, Collection<UUID> vetoIds, Instant before) {
         List<String> forgotten = query.vetoKeys(userId, vetoIds);
         if (!atlas.forgetCompleteActive() || forgotten.isEmpty()) {
             return Found.NONE;
         }
-        List<Turn> turns = query.visibleTurnsClosestTo(userId, vetoIds, platform.servingEmbeddingVersion(), MAX_TURNS);
+        List<Turn> turns = query.visibleTurnsClosestTo(userId, vetoIds, platform.servingEmbeddingVersion(), before,
+                MAX_TURNS);
         if (turns.size() == MAX_TURNS) {
             log.info("Forget sweep of user {} read the {} closest turns only", userId, MAX_TURNS);
         }
-        List<UUID> hits = new ArrayList<>();
-        Set<LocalDate> days = new LinkedHashSet<>();
-        List<Turn> open = new ArrayList<>();
-        Map<UUID, List<String>> pieces = new HashMap<>();
-        for (Turn turn : turns) {
-            if (forgotten.stream().anyMatch(text -> contains(turn.said(), text) || contains(turn.answered(), text))) {
-                hit(turn, hits, days);
-                continue;
+        List<PersonFactEntity> details = personFacts.findByCreatedByAndDeletedFalse(userId);
+        Map<String, Set<UUID>> about = new HashMap<>(); // the forgotten texts that are a taken-back detail of someone
+        details.stream().filter(f -> !f.isActive()).forEach(f -> {
+            String key = MemoryForgetVetoEntity.factTextVetoKey(f.getFactText());
+            if (forgotten.contains(key)) {
+                about.computeIfAbsent(key, k -> new HashSet<>()).add(f.getPersonId());
             }
+        });
+        MentionDetectionService names = details.isEmpty() ? null : mentionDetection.getIfAvailable();
+        Function<String, Set<UUID>> matcher = names == null ? text -> Set.of() : names.personMatcher(userId);
+
+        Map<UUID, List<String>> pieces = new HashMap<>();
+        Map<UUID, Set<UUID>> named = new HashMap<>();
+        for (Turn turn : turns) {
+            named.put(turn.messageId(), matcher.apply(turn.said() + "\n" + turn.answered()));
             Set<String> own = new LinkedHashSet<>(pieces(turn.said()));
             own.addAll(pieces(turn.answered()));
             pieces.put(turn.messageId(), List.copyOf(own));
-            open.add(turn);
         }
-        Map<String, float[]> vectors = embed(forgotten, open.stream().flatMap(t -> pieces.get(t.messageId()).stream()).toList());
-        Set<String> close = closeTo(userId, forgotten, vectors);
-        for (Turn turn : open) {
-            if (pieces.get(turn.messageId()).stream().anyMatch(close::contains)) {
-                hit(turn, hits, days);
+        Map<String, float[]> vectors = embed(forgotten, pieces.values().stream().flatMap(List::stream).toList());
+        Map<UUID, Map<String, Double>> close = new LinkedHashMap<>(); // turn -> its pieces that say a forgotten text
+        for (Turn turn : turns) {
+            Set<UUID> who = named.get(turn.messageId());
+            List<String> asked = forgotten.stream()
+                    .filter(f -> !about.containsKey(f) || about.get(f).stream().anyMatch(who::contains)).toList();
+            // a forgotten text of several sentences lies in no single piece: the whole message or answer is looked at
+            asked.stream().filter(f -> contains(turn.said(), f) || contains(turn.answered(), f))
+                    .filter(f -> pieces.get(turn.messageId()).stream().noneMatch(piece -> contains(piece, f)))
+                    .forEach(f -> close.computeIfAbsent(turn.messageId(), id -> new HashMap<>()).put(f, 1.0));
+            for (String piece : pieces.get(turn.messageId())) {
+                double best = asked.stream().mapToDouble(f -> score(f, piece, vectors)).max().orElse(-1);
+                if (best >= 0) {
+                    close.computeIfAbsent(turn.messageId(), id -> new HashMap<>()).put(piece, best);
+                }
             }
         }
-        if (!hits.isEmpty()) {
-            log.info("Forget sweep of user {}: {} of {} earlier turn(s) restate it", userId, hits.size(), turns.size());
+        List<UUID> hits = close.isEmpty() ? List.of() : notLiving(userId, forgotten, details, named, close, vectors);
+        if (hits.isEmpty()) {
+            return Found.NONE;
         }
+        log.info("Forget sweep of user {}: {} of {} earlier turn(s) restate it", userId, hits.size(), turns.size());
+        Set<LocalDate> days = new LinkedHashSet<>();
+        mentions.findByCreatedByAndSourceRefKindAndSourceRefIdInAndDeletedFalse(userId, ChatMentionListener.SOURCE_REF_KIND,
+                hits).forEach(m -> days.add(m.getTs().atZone(ownerToday.zone()).toLocalDate()));
         return new Found(hits, days);
     }
 
-    private void hit(Turn turn, List<UUID> hits, Set<LocalDate> days) {
-        hits.add(turn.messageId());
-        days.add(turn.at().atZone(ownerToday.zone()).toLocalDate());
+    /** How much {@code piece} says {@code forgotten}: 1 word for word, its cosine when close enough, else -1. */
+    private double score(String forgotten, String piece, Map<String, float[]> vectors) {
+        if (contains(piece, forgotten)) {
+            return 1;
+        }
+        double cosine = FactNeighbourLookup.dot(vectors.get(piece), vectors.get(forgotten));
+        return restates(forgotten, piece, cosine, atlas.forgetVetoSimilarity()) ? cosine : -1;
     }
 
-    /** The pieces that say a forgotten text, and no living fact better. */
-    private Set<String> closeTo(UUID userId, List<String> forgotten, Map<String, float[]> vectors) {
-        Map<String, Double> close = new HashMap<>();
-        vectors.forEach((piece, vector) -> {
-            double best = forgotten.contains(piece) ? -1 : forgotten.stream().mapToDouble(text -> {
-                double cosine = FactNeighbourLookup.dot(vector, vectors.get(text));
-                return restates(text, piece, cosine, atlas.forgetVetoSimilarity()) ? cosine : -1;
-            }).max().orElse(-1);
-            if (best > 0) {
-                close.put(piece, best);
-            }
-        });
-        if (close.isEmpty()) {
-            return Set.of();
-        }
+    /** The turns of {@code close} with a piece that nothing he still wants known says as well. */
+    private List<UUID> notLiving(UUID userId, List<String> forgotten, List<PersonFactEntity> details,
+                                 Map<UUID, Set<UUID>> named, Map<UUID, Map<String, Double>> close,
+                                 Map<String, float[]> vectors) {
         LocalDate today = ownerToday.today();
-        List<String> living = facts.findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId)
-                .stream().filter(KnowledgeFactEntity::isIncludeInPrompt).filter(f -> CurrentFactRule.isCurrent(f, today))
-                .map(f -> MemoryForgetVetoEntity.factTextVetoKey(f.getFactText())).distinct().toList();
-        Map<String, float[]> livingVectors = embed(living, List.of());
-        Set<String> out = new LinkedHashSet<>();
-        close.forEach((piece, similarity) -> {
-            if (best(vectors.get(piece), living, livingVectors) < similarity) {
-                out.add(piece);
+        List<Living> living = new ArrayList<>();
+        facts.findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId).stream()
+                .filter(KnowledgeFactEntity::isIncludeInPrompt).filter(f -> CurrentFactRule.isCurrent(f, today))
+                .forEach(f -> living.add(new Living(MemoryForgetVetoEntity.factTextVetoKey(f.getFactText()), null)));
+        details.stream().filter(PersonFactEntity::isActive).forEach(f ->
+                living.add(new Living(MemoryForgetVetoEntity.factTextVetoKey(f.getFactText()), f.getPersonId())));
+        List<String> open = proposals.findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(userId)
+                .stream().map(p -> MemoryForgetVetoEntity.factTextVetoKey(p.getCandidateText())).distinct().toList();
+        Map<String, float[]> livingVectors = embed(living.stream().map(Living::text).toList(), open);
+        livingVectors.putAll(vectors);
+        // an open proposal that itself says the forgotten thing protects nothing
+        open.stream().filter(p -> forgotten.stream().allMatch(f -> score(f, p, livingVectors) < 0))
+                .forEach(p -> living.add(new Living(p, null)));
+        List<UUID> hits = new ArrayList<>();
+        close.forEach((turn, said) -> {
+            List<String> wanted = living.stream().filter(l -> l.person() == null || named.get(turn).contains(l.person()))
+                    .map(Living::text).toList();
+            if (said.entrySet().stream().anyMatch(e -> wanted.stream()
+                    .noneMatch(w -> saysAsWell(w, e.getKey(), e.getValue(), forgotten, livingVectors)))) {
+                hits.add(turn);
             }
         });
-        return out;
+        return hits;
+    }
+
+    /**
+     * Whether {@code wanted} is said by {@code piece} at least as well as the forgotten text. A piece that holds the
+     * forgotten text word for word is the wanted one's only when it holds that too, and that one includes the other
+     * („reggelente futsz” / „reggelente futsz 5 km-t”).
+     */
+    private boolean saysAsWell(String wanted, String piece, double similarity, List<String> forgotten,
+                               Map<String, float[]> vectors) {
+        if (similarity < 1) {
+            return FactNeighbourLookup.dot(vectors.get(piece), vectors.get(wanted)) >= similarity;
+        }
+        return contains(piece, wanted) && forgotten.stream().filter(f -> contains(piece, f))
+                .allMatch(f -> contains(wanted, f));
     }
 
     /**
      * Whether {@code piece} at {@code cosine} says the {@code forgotten} text again. Under the relearn veto a piece whose
-     * numbers or negation differ is another statement („napi 3 kávé” / „napi 2 kávé”).
+     * numbers or negation differ is another statement („napi 3 kávé” / „napi 2 kávé”); its opposite is one at any value.
      */
     public static boolean restates(String forgotten, String piece, double cosine, double veto) {
-        return cosine >= veto || cosine >= SIMILARITY && !FactNeighbourLookup.saidDiffers(forgotten, piece);
-    }
-
-    private static double best(float[] vector, List<String> texts, Map<String, float[]> vectors) {
-        return texts.stream().mapToDouble(t -> FactNeighbourLookup.dot(vector, vectors.get(t))).max().orElse(-1);
+        return cosine >= veto && !FactNeighbourLookup.negationDiffers(forgotten, piece)
+                || cosine >= SIMILARITY && !FactNeighbourLookup.saidDiffers(forgotten, piece);
     }
 
     private Map<String, float[]> embed(List<String> first, List<String> rest) {
@@ -156,8 +216,8 @@ public class RestatingTurns {
         distinct.addAll(rest);
         List<String> texts = List.copyOf(distinct);
         Map<String, float[]> out = new HashMap<>();
-        for (int from = 0; from < texts.size(); from += BATCH) {
-            List<String> batch = texts.subList(from, Math.min(from + BATCH, texts.size()));
+        for (int from = 0; from < texts.size(); from += FactNeighbourLookup.EMBED_CHUNK) {
+            List<String> batch = texts.subList(from, Math.min(from + FactNeighbourLookup.EMBED_CHUNK, texts.size()));
             List<float[]> vectors = embeddingPort.embedDocuments(batch);
             for (int i = 0; i < batch.size(); i++) {
                 out.put(batch.get(i), vectors.get(i));
@@ -187,10 +247,23 @@ public class RestatingTurns {
         }
     }
 
-    /** Whether {@code text} holds the forgotten text's words in a row (a one-word one is never matched this way). */
+    /**
+     * Whether {@code text} holds the forgotten text's words in a row (a one-word one is never matched this way), not
+     * denied right before them („nem szereted a sajtot”).
+     */
     static boolean contains(String text, String forgotten) {
-        String needle = words(forgotten);
-        return needle.contains(" ") && (" " + words(text) + " ").contains(" " + needle + " ");
+        String needle = " " + words(forgotten) + " ";
+        if (!needle.strip().contains(" ")) {
+            return false;
+        }
+        String in = " " + words(text) + " ";
+        for (int at = in.indexOf(needle); at >= 0; at = in.indexOf(needle, at + 1)) {
+            String before = in.substring(0, at).strip();
+            if (!DENIAL.contains(before.substring(before.lastIndexOf(' ') + 1))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String words(String text) {

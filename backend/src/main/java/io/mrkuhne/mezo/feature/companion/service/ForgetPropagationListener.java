@@ -42,6 +42,8 @@ public class ForgetPropagationListener {
 
     /** Items suppressed per forget; the nightly repair takes any remainder. */
     static final int SUPPRESS_BUDGET = 500;
+    /** forget-complete: days, and rungs, written again by one propagation; the nightly run pays the rest. */
+    private static final int REWRITES_PER_RUN = 15;
 
     private final AtlasMemoryProperties atlas;
     private final ForgetPropagationQuery query;
@@ -74,7 +76,7 @@ public class ForgetPropagationListener {
         try {
             if (memoryJobs.runFresh(MemoryJobs.FORGET_PROPAGATION, event.forgetId(),
                     () -> query.underOwnerLock(user, () -> propagate(user, event.days(), event.vetoTexts(),
-                            vetoIds(event), true)))) {
+                            vetoIds(event), event.at(), true)))) {
                 return;
             }
         } catch (RuntimeException e) {
@@ -82,7 +84,8 @@ public class ForgetPropagationListener {
             return;
         }
         try {
-            query.underOwnerLock(user, () -> propagate(user, event.days(), event.vetoTexts(), vetoIds(event), false));
+            query.underOwnerLock(user, () -> propagate(user, event.days(), event.vetoTexts(), vetoIds(event),
+                    event.at(), false));
         } catch (RuntimeException e) {
             log.warn("Forget propagation could not run for user {} — the nightly job heals it", user, e);
         }
@@ -93,12 +96,12 @@ public class ForgetPropagationListener {
      * days and the forget's veto ids come from the job (never the texts); the vetoes among them still without a vector
      * of the serving generation are embedded. Every step is idempotent.
      */
-    void replay(UUID user, Set<LocalDate> forgottenDays, List<UUID> vetoIds) {
+    void replay(UUID user, Set<LocalDate> forgottenDays, List<UUID> vetoIds, java.time.Instant at) {
         if (!atlas.forgetV2()) {
             return;
         }
         query.underOwnerLock(user, () -> propagate(user, forgottenDays,
-                query.vetoKeysWithoutVector(user, vetoIds, platform.servingEmbeddingVersion()), vetoIds, true));
+                query.vetoKeysWithoutVector(user, vetoIds, platform.servingEmbeddingVersion()), vetoIds, at, true));
     }
 
     private List<UUID> vetoIds(MemoryForgottenEvent event) {
@@ -113,7 +116,8 @@ public class ForgetPropagationListener {
      */
     public void payOwedSummaries(UUID user) {
         if (atlas.forgetCompleteActive()) {
-            query.underOwnerLock(user, () -> rewriteHidden(user, atlas.synthesisBudget().refreshPerNight()));
+            query.underOwnerLock(user, () -> rewriteHidden(user,
+                    atlas.synthesisBudget().refreshPerNight(), Set.of()));
         }
     }
 
@@ -123,7 +127,7 @@ public class ForgetPropagationListener {
      *     (Atlas memória review A5). Not strict (no job): swallow and log as before.
      */
     private void propagate(UUID user, Set<LocalDate> forgottenDays, List<String> vetoTexts, List<UUID> vetoIds,
-                           boolean strict) {
+                           java.time.Instant at, boolean strict) {
         boolean complete = atlas.forgetCompleteActive();
         RuntimeException vetoFailure = null;
         try {
@@ -137,7 +141,7 @@ public class ForgetPropagationListener {
         RestatingTurns.Found restating = RestatingTurns.Found.NONE;
         if (complete) {
             try {
-                restating = restatingTurns.find(user, vetoIds);
+                restating = restatingTurns.find(user, vetoIds, at);
             } catch (RuntimeException e) {
                 log.warn("Forget propagation step 'restating turns' failed for user {}", user, e);
                 vetoFailure = vetoFailure == null ? e : vetoFailure;
@@ -169,7 +173,7 @@ public class ForgetPropagationListener {
         }
         step(user, "context manifests", () -> contextManifests.removeGone(user)); // Atlas 4.1: after the suppression
         if (complete) {
-            RuntimeException owed = rewriteHidden(user, Integer.MAX_VALUE);
+            RuntimeException owed = rewriteHidden(user, REWRITES_PER_RUN, staleDays);
             vetoFailure = vetoFailure == null ? owed : vetoFailure;
         }
         for (LocalDate day : complete ? List.<LocalDate>of() : days) {
@@ -204,12 +208,14 @@ public class ForgetPropagationListener {
     /**
      * Writes again every hidden daily summary, week and month of the owner that has no living one, at most {@code budget}
      * of each — whichever run hid them. A rung waits while a day (or week) of it could not be written: condensed without
-     * it, it would look finished. A day with nothing left, or a paused one, needs none. Returns the first failure (a
-     * blank answer counts), or null.
+     * it, it would look finished — until that day is given up ({@link ForgetPropagationQuery#MAX_REWRITE_FAILURES}). A
+     * day with nothing left, or a paused one, needs none. Returns the first failure (a blank answer counts) that touches
+     * {@code mine}, the days this forget hid, or null: what an earlier forget still owes never fails this one's job.
      */
-    private RuntimeException rewriteHidden(UUID user, int budget) {
+    private RuntimeException rewriteHidden(UUID user, int budget, Set<LocalDate> mine) {
         RuntimeException failure = null;
         Set<LocalDate> unwritten = new java.util.HashSet<>();
+        LocalDate today = ownerToday.today();
         int left = budget;
         for (LocalDate day : query.hiddenDays(user)) {
             try {
@@ -228,7 +234,8 @@ public class ForgetPropagationListener {
             } catch (RuntimeException e) {
                 log.warn("Rewriting the hidden summary of {} failed for user {} — still owed", day, user, e);
                 unwritten.add(day);
-                failure = failure == null ? e : failure;
+                query.dayRewriteFailed(user, day, today);
+                failure = failure == null && mine.contains(day) ? e : failure;
             }
         }
         left = budget;
@@ -257,7 +264,9 @@ public class ForgetPropagationListener {
             } catch (RuntimeException e) {
                 log.warn("Rewriting the hidden {} {} failed for user {} — still owed", period.granularity(), start, user, e);
                 unwritten.add(start);
-                failure = failure == null ? e : failure;
+                query.periodRewriteFailed(user, period, today);
+                failure = failure == null && mine.stream().anyMatch(day -> !day.isBefore(start) && !day.isAfter(end))
+                        ? e : failure;
             }
         }
         return failure;

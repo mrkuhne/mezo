@@ -101,6 +101,7 @@ public class PersonFactExtractionService {
     /** Atlas 1.3 (forget-v2): a person fact that paraphrases a forgotten one is dropped silently. */
     private final ObjectProvider<ForgetVetoVectors> vetoVectors;
     private final ForgetService forgetService;
+    private final FactOwnerLock ownerLock;
     /** Atlas 1.4 (user-only-evidence): Boop's reply out of the transcript, instructions refused in code. */
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
     /** Atlas 2.4 (durable-jobs): the save transaction marks the turn's job done — a replay never saves twice. */
@@ -189,19 +190,28 @@ public class PersonFactExtractionService {
             recordOutcome(userMessageId, new MemoryTurnOutcome(parsed.size(), 0, 0, 0, parsed.size()));
             return 0;
         }
-        List<String> lifts = captures.stream().filter(PersonFactService.PersonFactCapture::remembered)
-                .flatMap(c -> restated(relearnGuard, userId, c.text()).stream()).distinct().toList();
+        Map<PersonFactService.PersonFactCapture, List<String>> lifts = new java.util.HashMap<>();
+        captures.stream().filter(PersonFactService.PersonFactCapture::remembered)
+                .forEach(c -> lifts.put(c, restated(relearnGuard, userId, c.text())));
         // S8 (mezo-d6ivw.12): gate + save in ONE transaction — the gate's FOR SHARE must be held
         // until the capture commits, or a forget could slip in between.
         // Atlas 2.4: and an earlier run of this turn's job that already saved makes a replay save nothing
         Integer saved = transactionTemplate.execute(status -> {
+            if (!lifts.isEmpty()) {
+                ownerLock.lock(userId); // before the message's and the refusals' row locks (see FactOwnerLock)
+            }
             if (extractionGate.isBlocked(userMessageId)
                     || !memoryJobs.firstWrite(MemoryJobs.PERSON_FACT_EXTRACTION, userMessageId)) {
                 return 0;
             }
-            forgetService.liftVetoes(userId, lifts);
-            int stored = facts.capture(userId, PersonFactEntity.SOURCE_CHAT_TURN, userMessageId.toString(), captures,
-                    structured).size();
+            List<PersonFactEntity> written = facts.capture(userId, PersonFactEntity.SOURCE_CHAT_TURN,
+                    userMessageId.toString(), captures, structured);
+            lifts.forEach((c, keys) -> {
+                if (written.stream().anyMatch(f -> f.getPersonId().equals(c.personId()) && sameText(f, c.text()))) {
+                    forgetService.liftVetoes(userId, facts.withoutTextsOfOthers(userId, c.personId(), keys));
+                }
+            });
+            int stored = written.size();
             // what was not stored was already known, vetoed, or a named retraction — the request did something
             recordOutcome(userMessageId, new MemoryTurnOutcome(parsed.size(), stored, 0, captures.size() - stored,
                     parsed.size() - captures.size()));
@@ -219,6 +229,11 @@ public class PersonFactExtractionService {
             log.warn("Person-fact outcome of message {} could not be recorded: {}", userMessageId, e.toString());
         }
         log.info("Person-fact extraction outcome for message {}: {}", userMessageId, outcome.describe());
+    }
+
+    private static boolean sameText(PersonFactEntity fact, String text) {
+        return io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity.factTextVetoKey(fact.getFactText())
+                .equals(io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity.factTextVetoKey(text));
     }
 
     /** The forgotten texts a detail he asked for restates; when they cannot be compared, the word-for-word one. */
