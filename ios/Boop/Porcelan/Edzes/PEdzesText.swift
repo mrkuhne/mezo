@@ -14,8 +14,9 @@ enum PEdzesText {
     // One short, quiet line per card whose name alone does not say what it gives him. Never a state, a number or a
     // repeat of the name: those stay where they are.
 
-    /// The build card, while no block runs.
-    static let rutinAbout = "Egy terv a célodhoz: edzés, étel és alvás egyben. Az edzésblokkod is ezzel indul."
+    /// The build card, while no block runs: what he gives, what he gets and for how long (the wizard's 4–8 weeks).
+    /// Facts, no slogan (owner, 2026-12-31: the first one „kicsit marketinges szövegnek hangzik").
+    static let rutinAbout = "Megadod a célod, és 4–8 hétre összerakom hozzá az edzéseidet, a napi kalóriádat és az alvásodat."
     /// The two doors; also their VoiceOver hints. Short: side by side each has two lines on the smallest iPhone.
     static let customWorkoutAbout = "Saját edzés a terveden kívül"
     static let customSportAbout = "Futás, röplabda, bármi más"
