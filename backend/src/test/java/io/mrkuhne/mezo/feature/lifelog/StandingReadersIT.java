@@ -15,18 +15,24 @@ import io.mrkuhne.mezo.feature.nutrition.service.SensitivityProfile;
 import io.mrkuhne.mezo.feature.nutrition.service.SensitivityService;
 import io.mrkuhne.mezo.feature.season.SeasonFixture;
 import io.mrkuhne.mezo.feature.season.service.SeasonService;
+import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity;
+import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity;
+import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.BiometricProfilePopulator;
 import io.mrkuhne.mezo.support.populator.GoalPopulator;
+import io.mrkuhne.mezo.support.populator.IntentionPopulator;
 import io.mrkuhne.mezo.support.populator.LifeGoalPopulator;
 import io.mrkuhne.mezo.support.populator.MedicationDosePopulator;
 import io.mrkuhne.mezo.support.populator.MedicationPopulator;
 import io.mrkuhne.mezo.support.populator.PantryItemPopulator;
 import io.mrkuhne.mezo.support.populator.ProtocolPopulator;
+import io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator;
 import io.mrkuhne.mezo.support.populator.RunningPopulator;
 import io.mrkuhne.mezo.support.populator.SleepGoalPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
+import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -60,6 +66,9 @@ class StandingReadersIT extends AbstractIntegrationTest {
     @Autowired private MedicationDosePopulator doses;
     @Autowired private SleepGoalPopulator sleepGoals;
     @Autowired private LifeGoalPopulator lifeGoals;
+    @Autowired private IntentionPopulator intentions;
+    @Autowired private WeightLogPopulator weights;
+    @Autowired private RecoveryPeriodPopulator recoveries;
     @Autowired private SeasonFixture seasons;
     @Autowired private SeasonService seasonService;
 
@@ -97,6 +106,68 @@ class StandingReadersIT extends AbstractIntegrationTest {
             .containsExactly("180 cm, 35 év, férfi", "ételérzékenység: laktóz (intolerancia)",
                 "ételérzékenység: mogyoró (allergia)");
         assertThat(facts.get(1).detail()).isEqualTo("kis adag mehet");
+    }
+
+    @Test
+    void weightTrendIsTheOneOfTheDayAsked() {
+        weights.createWeightLog(user, DAY.minusDays(21), new BigDecimal("84.0"));
+        weights.createWeightLog(user, DAY.minusDays(14), new BigDecimal("83.0"));
+        weights.createWeightLog(user, DAY.minusDays(9), new BigDecimal("82.4"));
+        weights.createWeightLog(user, DAY.plusDays(3), new BigDecimal("60.0")); // the day asked knows nothing of it
+
+        StandingFact fact = only(StandingType.WEIGHT_TREND);
+
+        assertThat(fact.headline()).matches("8[23],\\d kg, heti -0,\\d+ kg "
+            + "\\(az összes eddigi mérésből számolt átlagos ütem, -0,\\d+%/hét\\)");
+        assertThat(fact.detail()).contains("az utolsó 4 hétben heti -0,", "utolsó mérés 2026-06-01: 82,4 kg");
+    }
+
+    @Test
+    void oneWeighInHasNoPaceYet() {
+        weights.createWeightLog(user, DAY.minusDays(2), new BigDecimal("81.5"));
+
+        StandingFact fact = only(StandingType.WEIGHT_TREND);
+
+        assertThat(fact.headline()).isEqualTo("81,5 kg, ütem még nincs");
+        assertThat(fact.detail()).isEqualTo("utolsó mérés 2026-06-08: 81,5 kg");
+    }
+
+    @Test
+    void runningRecoverySaysTheDayAndAsksForPatience() {
+        recoveries.open(user, PlannedSkipEntity.Reason.ILLNESS, DAY.minusDays(2),
+            RecoveryPeriodEntity.Estimate.FEW_DAYS);
+
+        StandingFact fact = only(StandingType.RECOVERY);
+
+        assertThat(fact.headline()).startsWith("most is tart: beteg, 3. nap");
+        assertThat(fact.detail()).contains("ne sürgesd az edzést", "elmaradást ne említs");
+    }
+
+    @Test
+    void releasedDayOfARecoveryMayHaveTraining() {
+        recoveries.release(recoveries.open(user, PlannedSkipEntity.Reason.INJURY, DAY.minusDays(1),
+            RecoveryPeriodEntity.Estimate.FEW_DAYS), DAY, true);
+
+        assertThat(only(StandingType.RECOVERY).detail()).contains("erre a napra feloldotta")
+            .doesNotContain("ne sürgesd");
+    }
+
+    @Test
+    void endedRecoveryCountsTheLighterWorkoutsBack() {
+        recoveries.ended(user, PlannedSkipEntity.Reason.ILLNESS, DAY.minusDays(6), DAY.minusDays(2));
+        WorkoutSessionEntity template = train.createTemplateDay(user,
+            train.createMesocycle(user, "Blokk", "archived").getId(), "Push A");
+
+        assertThat(only(StandingType.RECOVERY).headline())
+            .isEqualTo("visszatérés a kímélő mód után: 0/2 könnyített edzés kész");
+        assertThat(read(StandingType.RECOVERY, DAY.minusDays(20))).as("long before it began").isEmpty();
+
+        train.createWorkoutInstance(user, template, DAY.minusDays(1), "completed");
+        assertThat(only(StandingType.RECOVERY).headline())
+            .isEqualTo("visszatérés a kímélő mód után: 1/2 könnyített edzés kész");
+
+        train.createWorkoutInstance(user, template, DAY, "completed");
+        assertThat(read(StandingType.RECOVERY, DAY)).as("back to normal").isEmpty();
     }
 
     @Test
@@ -198,6 +269,13 @@ class StandingReadersIT extends AbstractIntegrationTest {
         sleepGoals.goal(user, 450, "WAKE", "06:45", 15);
 
         assertThat(only(StandingType.SLEEP_GOAL).headline()).isEqualTo("7,5 óra, lefekvés 23:15, ébredés 06:45");
+    }
+
+    @Test
+    void creedIsToldInHisOwnWords() {
+        intentions.creed(user, "  Lassan, de minden nap. ");
+
+        assertThat(only(StandingType.CREED).headline()).isEqualTo("„Lassan, de minden nap.”");
     }
 
     @Test

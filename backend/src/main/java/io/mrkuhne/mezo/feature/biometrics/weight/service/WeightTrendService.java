@@ -18,6 +18,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The engine's weight-trend "spine": computes the EWMA-smoothed weight series and its
@@ -77,8 +78,18 @@ public class WeightTrendService implements WeightTrendQuery {
      */
     @Override
     public WeightTrendResponse computeTrend(UUID userId) {
+        return trendOf(repository.findAllOwned(userId));
+    }
+
+    /** The trend as it stood on {@code asOf}: a later weigh-in must not rewrite what was known that day. */
+    @Transactional(readOnly = true)
+    public WeightTrendResponse computeTrend(UUID userId, LocalDate asOf) {
+        return trendOf(repository.findAllOwned(userId).stream().filter(w -> !w.getDate().isAfter(asOf)).toList());
+    }
+
+    private WeightTrendResponse trendOf(List<WeightLogEntity> weighIns) {
         // 1. Collapse to one observation per calendar day (averaging same-day weigh-ins), date-asc.
-        Map<LocalDate, BigDecimal> dailyMean = collapseToDailyMean(repository.findAllOwned(userId));
+        Map<LocalDate, BigDecimal> dailyMean = collapseToDailyMean(weighIns);
 
         if (dailyMean.isEmpty()) {
             return empty();

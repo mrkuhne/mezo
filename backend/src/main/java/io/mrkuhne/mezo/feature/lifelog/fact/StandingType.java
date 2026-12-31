@@ -20,6 +20,11 @@ public enum StandingType {
     MEDICATION("gyógyszer", "medication"),
     SLEEP_GOAL("alváscél", "sleep_goal"),
     LIFE_GOALS("életcélok", "life_goal", "life_goal_pillar"),
+    CREED("hitvallás", "intention_creed"),
+    /** Worked out from the weigh-ins, so it has no table of its own. */
+    WEIGHT_TREND("súlytrend"),
+    /** A running recovery period, or the way back after one: worked out from its days and the workouts since. */
+    RECOVERY("kímélő mód"),
     /** How much the day can take: worked out from the facts, so it has no table of its own. */
     CAPACITY("napi teherbírás");
 

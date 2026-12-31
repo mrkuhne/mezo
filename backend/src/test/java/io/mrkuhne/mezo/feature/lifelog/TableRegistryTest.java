@@ -67,7 +67,7 @@ class TableRegistryTest extends AbstractIntegrationTest {
             "team_chat_line", "team_chat_thread", "team_edition", "team_edition_post", "meso_week_proposal",
             "capacity_proposal", "goal_suggestion", "mesocycle_report", "challenge");
         put(Kind.SETTING, "how the owner set the app up; the facts name what was used",
-            "companion_preferences", "gym_profile", "intention_creed", "habit_chain", "habit_chain_pause", "habit_def",
+            "companion_preferences", "gym_profile", "habit_chain", "habit_chain_pause", "habit_def",
             "learning_pause", "meal_slot_template", "meso_template", "notification_pref", "notification_schedule",
             "effect_mute", "team_chat_exception", "training_year_plan", "training_year_block", "workout_timing_profile",
             "exercise_weight_gap", "invite");

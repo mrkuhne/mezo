@@ -70,6 +70,7 @@ begin
     perform fact_change_attach('protocol_item', 'standing.PROTOCOL', 'select null::date, null::date');
     perform fact_change_attach('medication', 'standing.MEDICATION', 'select null::date, null::date');
     perform fact_change_attach('sleep_goal', 'standing.SLEEP_GOAL', 'select null::date, null::date');
+    perform fact_change_attach('intention_creed', 'standing.CREED', 'select null::date, null::date');
     perform fact_change_attach('life_goal', 'standing.LIFE_GOALS', 'select null::date, null::date');
     perform fact_change_attach('life_goal_pillar', 'standing.LIFE_GOALS', 'select null::date, null::date');
 end
