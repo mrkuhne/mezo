@@ -36,6 +36,7 @@ struct PAlvasElotteCard: View {
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Mi történt lefekvés előtt? \(PAlvasText.beforeStatus(before)).")
                 .accessibilityValue(open ? "Kinyitva" : "Összecsukva")
                 .accessibilityHint(open ? "Összecsukja" : "Megmutatja az estédet")
                 if open {
