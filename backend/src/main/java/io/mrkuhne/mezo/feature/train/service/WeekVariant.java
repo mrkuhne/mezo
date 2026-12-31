@@ -33,8 +33,13 @@ public final class WeekVariant {
         return rows.stream().anyMatch(r -> r.getWeekVariant() != null);
     }
 
+    /** True when a day with this letter stands in a week with that one; a day or a week without a letter: always. */
+    static boolean standsIn(String day, String week) {
+        return day == null || week == null || day.equals(week);
+    }
+
     /** The rows that count in a week with this letter: its own ones and every row without a letter, in order. */
     public static List<WorkoutSessionEntity> rowsFor(List<WorkoutSessionEntity> rows, String variant) {
-        return rows.stream().filter(r -> r.getWeekVariant() == null || r.getWeekVariant().equals(variant)).toList();
+        return rows.stream().filter(r -> standsIn(r.getWeekVariant(), variant)).toList();
     }
 }

@@ -87,7 +87,7 @@ public final class PlanEvaluator {
 
         /** True for the days the asked week trains: all of them in a one-week plan. */
         boolean asked(PlanDay day) {
-            return week == null || day.week() == null || week.equals(day.week());
+            return WeekVariant.standsIn(day.week(), week);
         }
     }
 

@@ -176,7 +176,7 @@ public class MesoPlanEvaluateService {
             List<PlanEvaluator.PlanExercise> list = new ArrayList<>();
             List<ExerciseEntity> rows = bySession.getOrDefault(s.getId(), List.of());
             int dayIndex = s.getOrderIndex() == null ? 0 : s.getOrderIndex();   // as TemplatePlan
-            boolean now = week == null || s.getWeekVariant() == null || week.equals(s.getWeekVariant());
+            boolean now = WeekVariant.standsIn(s.getWeekVariant(), week);
             for (int i = 0; i < rows.size(); i++) {
                 ExerciseEntity e = rows.get(i);
                 if (optsIn && now) {

@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -40,7 +41,9 @@ import org.springframework.transaction.annotation.Transactional;
  * are not touched.
  *
  * <p>The evaluator sees the run's counting template rows only (no warmups, no exempt rows), so its session
- * cap counts counting working sets per group and day — the same slots the weekly proposal uses.
+ * cap counts counting working sets per group and day — the same slots the weekly proposal uses. In a block that
+ * alternates two weeks the calendar week's own workouts are judged and moved, one line per exercise, and a raise
+ * stops where the other week would pass its band (mezo-r36n9.593).
  *
  * <p>Only with the volume-progression gate on, on an active amount-model (v2) run; the caller holds the run's
  * row lock (the weekly generation's lock order: run row, then plan rows and proposals).
@@ -108,17 +111,19 @@ public class TierChangeProposalService {
         }
 
         // The run's plan as the evaluator reads it: one day per template day (day order), position → row.
+        TemplatePlan.WeekPlan plan = templatePlan.week(createdBy, run, calWeek);
         Map<Integer, List<TemplatePlan.Row>> byDay = new TreeMap<>();
-        templatePlan.rows(createdBy, run.getId())
-            .forEach(r -> byDay.computeIfAbsent(r.dayIndex(), k -> new ArrayList<>()).add(r));
-        List<List<TemplatePlan.Row>> dayRows = new ArrayList<>(byDay.values());
-        List<PlanEvaluator.PlanDay> days = dayRows.stream().map(rows -> new PlanEvaluator.PlanDay(
-            rows.get(0).dayName(),
-            rows.stream().map(r -> new PlanEvaluator.PlanExercise(r.group(), sets(r), 0, true)).toList())).toList();
+        plan.all().forEach(r -> byDay.computeIfAbsent(r.dayIndex(), k -> new ArrayList<>()).add(r));
+        List<List<TemplatePlan.Row>> dayRows = new ArrayList<>();
+        List<PlanEvaluator.PlanDay> days = new ArrayList<>();
+        byDay.values().forEach(rows -> asEvaluated(rows, plan.alternates(), calWeek).forEach(day -> {
+            dayRows.add(rows);
+            days.add(day);
+        }));
         PlanEvaluator.Result evaluation = PlanEvaluator.evaluate(new PlanEvaluator.Input(run.getWeeks(),
             run.getPhaseCurve() == null ? List.of() : run.getPhaseCurve(), days, run.getMusclePriorities(),
             run.getSportGroups() == null ? Set.of() : new HashSet<>(run.getSportGroups()), false, null, Set.of(),
-            props, false));
+            props, false, plan.alternates() ? WeekVariant.ofWeek(calWeek) : null));
 
         List<WeekProposalLineJson> lines = new ArrayList<>();
         List<WeekProposalGroupJson> groups = new ArrayList<>();
@@ -135,7 +140,7 @@ public class TierChangeProposalService {
                 lines.add(new WeekProposalLineJson(UUID.randomUUID().toString(), row.exercise().getId(),
                     row.exercise().getName(), row.dayIndex(), row.group(), WeekProposalLineJson.KIND_SETS,
                     from, from + edit.delta(), reasons, null, row.dayName(), null, null, null, null, null, null, null, null, null));
-                after += edit.delta();
+                after += edit.delta() * row.times();
             }
             List<String> groupReasons = new ArrayList<>(reasons);
             if (m.proposal().isEmpty()) {
@@ -161,9 +166,26 @@ public class TierChangeProposalService {
         if (MODE_AUTO.equals(props.weeklyReview().modeFor(run.getWeeklyReviewMode()))) {
             weekProposalService.apply(proposal);
             volumeLedger.sync(createdBy, run.getId());
-            appendAdjustments(createdBy, run, proposal, bandsBefore, bandsAfter);
+            appendAdjustments(createdBy, run, proposal, plan, bandsBefore, bandsAfter);
         }
         return Optional.of(proposal);
+    }
+
+    /**
+     * One template day as the evaluator's days. In a block that alternates two weeks {@code rows} stand for a whole
+     * workout: once for each of its days in the running week, then once for each in the other one.
+     */
+    private static List<PlanEvaluator.PlanDay> asEvaluated(List<TemplatePlan.Row> rows, boolean alternates, int week) {
+        TemplatePlan.Row first = rows.get(0);
+        List<PlanEvaluator.PlanExercise> exercises = rows.stream()
+            .map(r -> new PlanEvaluator.PlanExercise(r.group(), sets(r), 0, true)).toList();
+        if (!alternates) {
+            return List.of(new PlanEvaluator.PlanDay(first.dayName(), exercises));
+        }
+        String workout = String.valueOf(first.linked().workoutKey());
+        return IntStream.range(0, first.times() + first.otherTimes())
+            .mapToObj(i -> new PlanEvaluator.PlanDay(first.dayName(), exercises, null,
+                WeekVariant.ofWeek(i < first.times() ? week : week + 1), workout)).toList();
     }
 
     /**
@@ -171,11 +193,14 @@ public class TierChangeProposalService {
      * 11 → 14"}, or {@code "sport-terhelés: 12 → 10"} when only the sport flag moved the band.
      */
     private void appendAdjustments(UUID createdBy, MesocycleEntity run, MesoWeekProposalEntity proposal,
-                                   Map<String, Band> before, Map<String, Band> after) {
+                                   TemplatePlan.WeekPlan plan, Map<String, Band> before, Map<String, Band> after) {
+        Map<UUID, Integer> times = new HashMap<>();
+        plan.rows().forEach(r -> times.put(r.exercise().getId(), r.times()));
         Map<String, Integer> delta = new HashMap<>();
         proposal.getLines().stream()
             .filter(l -> WeekProposalLineJson.DECISION_ACCEPTED.equals(l.decision()))
-            .forEach(l -> delta.merge(l.muscleGroup(), l.to() - l.from(), Integer::sum));
+            .forEach(l -> delta.merge(l.muscleGroup(),
+                (l.to() - l.from()) * times.getOrDefault(l.exerciseId(), 1), Integer::sum));
         Map<String, Integer> setsBefore = new HashMap<>();
         proposal.getGroups().forEach(g -> setsBefore.put(g.muscle(), g.setsBefore()));
         List<MuscleGroupVolumeLogEntity> touched = new ArrayList<>();

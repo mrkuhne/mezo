@@ -172,7 +172,7 @@ public class TechniquePlanService {
 
         private List<Day> in(int week) {
             String letter = WeekVariant.ofWeek(week);
-            return days.stream().filter(d -> d.letter() == null || d.letter().equals(letter)).toList();
+            return days.stream().filter(d -> WeekVariant.standsIn(d.letter(), letter)).toList();
         }
 
         /** The week's days; of a workout that comes more than once in it only the first. */

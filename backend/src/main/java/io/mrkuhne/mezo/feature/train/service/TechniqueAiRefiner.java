@@ -128,7 +128,8 @@ public class TechniqueAiRefiner {
             return null;
         }
         List<WeekProposalLineJson> lines = proposal.getLines();
-        List<TemplatePlan.Row> plan = templatePlan.rows(createdBy, run.getId());
+        TemplatePlan.WeekPlan weekPlan = templatePlan.week(createdBy, run, week);
+        List<TemplatePlan.Row> plan = weekPlan.rows();
         Map<UUID, Integer> working = new HashMap<>();
         plan.forEach(r -> working.put(r.exercise().getId(), r.exercise().getWorkingSets()));
         lines.stream().filter(l -> WeekProposalLineJson.KIND_SETS.equals(l.kind()) && l.to() != null)
@@ -137,7 +138,7 @@ public class TechniqueAiRefiner {
         TechniquePlanner.Week proposed = proposedWeek(input, lines);
         Set<String> techniqueLineIds = lines.stream().filter(TechniqueAiRefiner::techniqueLine)
             .map(WeekProposalLineJson::id).collect(Collectors.toSet());
-        TechniqueLlm.Request request = request(createdBy, run, week, plan, input, proposed);
+        TechniqueLlm.Request request = request(createdBy, run, week, weekPlan, input, proposed);
         return new Prepared(proposalId, run.getId(), plan, input, proposed, Map.copyOf(working), techniqueLineIds, request);
     }
 
@@ -201,15 +202,18 @@ public class TechniqueAiRefiner {
         return l.reasons() == null || l.reasons().isEmpty() ? null : l.reasons().get(0);
     }
 
-    private TechniqueLlm.Request request(UUID createdBy, MesocycleEntity run, int week, List<TemplatePlan.Row> plan,
+    private TechniqueLlm.Request request(UUID createdBy, MesocycleEntity run, int week, TemplatePlan.WeekPlan plan,
                                          TechniquePlanner.Input input, TechniquePlanner.Week proposed) {
         Map<UUID, TemplatePlan.Row> planById = new HashMap<>();
-        plan.forEach(r -> planById.put(r.exercise().getId(), r));
+        plan.rows().forEach(r -> planById.put(r.exercise().getId(), r));
         Map<UUID, Technique> plannedTechnique = new HashMap<>();
         proposed.techniques().forEach(p -> plannedTechnique.put(p.id(), p.technique()));
         Set<UUID> plannedChallenge = new HashSet<>();
         proposed.challenges().forEach(p -> plannedChallenge.add(p.id()));
-        Map<String, String> lastWeek = lastWeekLogs(createdBy, run, week - 1);
+        Map<String, String> lastWeek = new HashMap<>(lastWeekLogs(createdBy, run, week - 1));
+        if (plan.alternates()) {   // a workout of one of the two weeks was last done two weeks ago
+            lastWeekLogs(createdBy, run, week - 2).forEach(lastWeek::putIfAbsent);
+        }
 
         List<TechniqueLlm.DayView> days = new ArrayList<>();
         for (TechniquePlanner.PlanDay day : input.days()) {
@@ -370,7 +374,7 @@ public class TechniqueAiRefiner {
             next.addAll(fresh);
         }
         proposal.setLines(List.copyOf(next));
-        proposal.setGroups(adjustGroups(proposal.getGroups(), lines, next));
+        proposal.setGroups(adjustGroups(proposal.getGroups(), lines, next, prep.plan()));
         proposalRepository.save(proposal);
         log.info("technique AI refined proposal {}: {} row(s) changed", prep.proposalId(), merged.notes().size());
     }
@@ -383,23 +387,33 @@ public class TechniqueAiRefiner {
             && Objects.equals(a.from(), b.from()) && Objects.equals(a.to(), b.to());
     }
 
-    /** The muscles' sets-after follow the technique lines' set changes (a technique gives one straight set back). */
+    /**
+     * The muscles' sets-after follow the technique lines' set changes (a technique gives one straight set back), as
+     * often as the exercise comes in the week.
+     */
     private static List<WeekProposalGroupJson> adjustGroups(List<WeekProposalGroupJson> groups,
                                                             List<WeekProposalLineJson> before,
-                                                            List<WeekProposalLineJson> after) {
+                                                            List<WeekProposalLineJson> after,
+                                                            List<TemplatePlan.Row> plan) {
         if (groups == null) {
             return null;
         }
+        Map<UUID, Integer> times = new HashMap<>();
+        plan.forEach(r -> times.put(r.exercise().getId(), r.times()));
         Map<String, Integer> delta = new HashMap<>();
         before.stream().filter(TechniqueAiRefiner::techniqueLine)
-            .forEach(l -> delta.merge(l.muscleGroup(), -(nz(l.to()) - nz(l.from())), Integer::sum));
+            .forEach(l -> delta.merge(l.muscleGroup(), -moved(l, times), Integer::sum));
         after.stream().filter(TechniqueAiRefiner::techniqueLine)
-            .forEach(l -> delta.merge(l.muscleGroup(), nz(l.to()) - nz(l.from()), Integer::sum));
+            .forEach(l -> delta.merge(l.muscleGroup(), moved(l, times), Integer::sum));
         return groups.stream().map(g -> {
             int d = delta.getOrDefault(g.muscle(), 0);
             return d == 0 ? g : new WeekProposalGroupJson(g.muscle(), g.tier(), g.bandLow(), g.bandHigh(),
                 g.sportAdjusted(), g.setsBefore(), g.setsAfter() + d, g.reasons());
         }).toList();
+    }
+
+    private static int moved(WeekProposalLineJson l, Map<UUID, Integer> times) {
+        return (nz(l.to()) - nz(l.from())) * times.getOrDefault(l.exerciseId(), 1);
     }
 
     private static int nz(Integer v) {

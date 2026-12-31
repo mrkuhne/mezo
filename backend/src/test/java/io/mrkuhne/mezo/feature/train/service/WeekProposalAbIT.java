@@ -39,6 +39,7 @@ class WeekProposalAbIT extends AbstractIntegrationTest {
     @Autowired MesocycleRepository mesocycleRepository;
     @Autowired ExerciseRepository exerciseRepository;
     @Autowired WorkoutSessionRepository sessions;
+    @Autowired TrainService trainService;
     @Autowired MesoWeekProposalRepository proposalRepository;
     @Autowired MuscleGroupVolumeLogRepository volumeRepo;
 
@@ -252,6 +253,40 @@ class WeekProposalAbIT extends AbstractIntegrationTest {
 
         assertThat(arcs.plannedPath(owner, mesocycleRepository.findById(run.getId()).orElseThrow(), 3).get("back"))
             .startsWith(6, 3, 8);
+    }
+
+    // ── a priority he changes ────────────────────────────────────────────────────────────────────
+
+    /** Week 3 is an A week with 9 sets of back; the raise is of that week, and both weeks stay within the new band. */
+    @Test
+    void aRaisedPriorityLiftsTheRunningWeeksWorkouts() {
+        MesocycleEntity run = run(3);
+        Workout twice = new Workout(run, "A1 A5 B3", "Evezés", "back-mid", 3);
+        Workout once = new Workout(run, "A3 B1 B5", "Húzódzkodás", "back-wide", 3);
+        Workout onlyB = new Workout(run, "B6", "Lehúzás", "back-wide", 3);
+
+        trainService.updateMusclePriorities(owner, run.getId(), Map.of("back", "emphasize"), null);
+
+        int a = twice.sets(0).get(0);
+        int b = once.sets(0).get(0);
+        assertThat(2 * a + b).isBetween(14, 22);
+        assertThat(a + 2 * b + 3).isBetween(14, 22);
+        assertThat(twice.sets(0)).containsOnly(a);
+        assertThat(once.sets(0)).containsOnly(b);
+        assertThat(onlyB.sets(0)).containsExactly(3);
+        MesoWeekProposalEntity change = proposalRepository.findAll().stream()
+            .filter(p -> run.getId().equals(p.getMesocycleId())).findFirst().orElseThrow();
+        assertThat(change.getKind()).isEqualTo(MesoWeekProposalEntity.KIND_TIER_CHANGE);
+        assertThat(change.getLines()).extracting(WeekProposalLineJson::exerciseName).doesNotHaveDuplicates()
+            .isSubsetOf("Evezés", "Húzódzkodás");
+        assertThat(change.getGroups()).singleElement().satisfies(g -> {
+            assertThat(g.setsBefore()).isEqualTo(9);
+            assertThat(g.setsAfter()).isEqualTo(2 * a + b);
+        });
+        assertThat(volumeRepo.findByCreatedByAndMesocycleIdInOrderByMuscleAsc(owner, List.of(run.getId())))
+            .filteredOn(r -> "back".equals(r.getMuscle())).singleElement()
+            .satisfies(r -> assertThat(r.getSource().adjustments()).last()
+                .satisfies(x -> assertThat(x.label()).isEqualTo("prioritás-váltás: 9 → " + (2 * a + b))));
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────────────────────────

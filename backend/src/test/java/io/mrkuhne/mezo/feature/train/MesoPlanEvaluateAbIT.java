@@ -48,8 +48,9 @@ class MesoPlanEvaluateAbIT extends ApiIntegrationTest {
         assertThat(sets(b, "quad")).isEqualTo(4);
         assertThat(a.getDays()).extracting(DayEvaluation::getDayIndex).containsExactly(0, 1);
         assertThat(b.getDays()).extracting(DayEvaluation::getDayIndex).containsExactly(2, 3);
-        assertThat(a.getBudget().getUsedSets()).isEqualTo(6);
-        assertThat(b.getBudget().getUsedSets()).isEqualTo(7);
+        // the budget is the fullest of the asked week's turns
+        assertThat(a.getBudget().getUsedSets()).isEqualTo(total(a, 3)).isGreaterThan(total(a, 1));
+        assertThat(b.getBudget().getUsedSets()).isEqualTo(total(b, 4));
 
         // the path is the block's: every week with its own workouts, whichever week he looks at
         assertThat(a.getPath()).isEqualTo(b.getPath());
@@ -108,6 +109,10 @@ class MesoPlanEvaluateAbIT extends ApiIntegrationTest {
     private static int sets(MesoPlanEvaluation e, String muscle) {
         return e.getMuscles().stream().filter(m -> muscle.equals(m.getMuscle())).findFirst()
             .map(MuscleEvaluation::getWeeklySets).orElse(0);
+    }
+
+    private static int total(MesoPlanEvaluation e, int week) {
+        return e.getPath().get(week - 1).getTotal();
     }
 
     private MesocycleResponse startedWeeksAgo(int weeksAgo) {

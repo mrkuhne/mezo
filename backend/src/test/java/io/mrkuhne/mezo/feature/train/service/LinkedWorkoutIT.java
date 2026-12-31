@@ -217,6 +217,8 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
     @Test
     void aKeptWeightHoldsOnBothDaysOfTheWeek() {
         MesocycleEntity run = run(2);
+        run.setWeeklyReviewMode("manual");
+        run = mesocycleRepository.saveAndFlush(run);
         Workout a = new Workout(run, "A1 B1 B5", ROW, "back", 3);
         a.done(run, 1);
         workoutService.getToday(owner, a.days.get(1).getId());
