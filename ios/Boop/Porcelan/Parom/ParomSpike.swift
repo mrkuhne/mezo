@@ -1,5 +1,6 @@
 #if DEBUG
 import SwiftUI
+import UserNotifications
 import BoopDesign
 
 // ATLAS · Párom — THROWAWAY look spike of step 1 (mezo-r36n9.607.1, spec 2026-12-30-atlas-parom-design.md).
@@ -125,6 +126,17 @@ struct ParomSpikeRoot: View {
         }
         .pcWidePage()
         .preferredColorScheme(.dark)
+        .task {
+            // `-paromNotify YES`: the stage notification as the Lock Screen shows it (neutral: no name, no cycle word)
+            guard UserDefaults.standard.bool(forKey: "paromNotify") else { return }
+            let center = UNUserNotificationCenter.current()
+            guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
+            let content = UNMutableNotificationContent()
+            content.body = "Van egy ötletem mára."
+            let request = UNNotificationRequest(identifier: "parom-spike", content: content,
+                                                trigger: UNTimeIntervalNotificationTrigger(timeInterval: 12, repeats: false))
+            try? await center.add(request)
+        }
     }
 
     @ViewBuilder private var start: some View {

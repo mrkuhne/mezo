@@ -55,6 +55,7 @@ struct ParomSpikePage: View {
                 case .when: PSWhenSheet { sheet = nil }
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it the sheet's long words break mid-word
             .pcSheetStyle(s == .when ? [.medium] : [.medium, .large])
         }
         .onAppear {
@@ -142,6 +143,7 @@ private struct PSIdeaCard: View {
                 .accessibilityAddTraits(.isHeader)
                 Text(tip.text).font(PCFont.display(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it a long word would break
                 if let answer { stamp(answer) } else { answers }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -220,6 +222,7 @@ private struct PSCycleCard: View {
                     }
                     VStack(alignment: .leading, spacing: 10) {
                         Text(sentence).font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                         if state == .keves {
                             PCWaitLine([PCWaitCount(have: 1, need: 2, unit: "kezdőnap")],
                                        sentence: "A második után \(PSFix.name) saját ciklushosszával számolok.", hue: .recovery)
@@ -312,14 +315,14 @@ private struct PSSettingsSheet: View {
             PCTray {
                 PCSwitchRow("Értesítés, ha új szakasz kezdődik",
                             line: "Szakaszonként legfeljebb egy. A zárolt képernyőn csak ennyi áll: „Van egy ötletem mára.”",
-                            symbol: "bell.fill", isOn: $notify)
+                            isOn: $notify)
                 PCRule()
                 PCSwitchRow("Rendszeres a ciklusa",
-                            line: "Ha nem, szakasz és becslés nélkül adok ötleteket.", symbol: "calendar", isOn: $regular)
+                            line: "Ha nem, szakasz és becslés nélkül adok ötleteket.", isOn: $regular)
                 PCRule()
                 PCSwitchRow("Kártya a Ma oldalon",
                             line: "Kikapcsolva a kártya és az értesítés eltűnik, az adatok megmaradnak.",
-                            symbol: "heart.fill", isOn: $shown)
+                            isOn: $shown)
             }
             HStack {
                 Spacer()
@@ -428,7 +431,7 @@ struct PSStartDaysPage: View {
             }
         }
         .sheet(item: Binding(get: { editing.map(PSDay.init) }, set: { editing = $0?.id })) { d in
-            PSDaySheet(day: d.id) { editing = nil }.pcSheetStyle([.large])
+            PSDaySheet(day: d.id) { editing = nil }.dynamicTypeSize(...DynamicTypeSize.accessibility3).pcSheetStyle([.large])
         }
     }
 }
