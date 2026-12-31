@@ -146,6 +146,11 @@ public class FactCandidateService {
     private FactCandidateResponse toResponse(UUID userId, LearnedFactEntity candidate) {
         if (!LearnedFactEntity.SOURCE_MERGE.equals(candidate.getSource()) || candidate.getMergeMemberIds() == null) {
             FactCandidateResponse response = mapper.toFactCandidateResponse(candidate);
+            // mezo-r36n9.606: a chat fact rests on his own words
+            if (response.getEvidence() == null && candidate.getEvidenceQuote() != null
+                    && !candidate.getEvidenceQuote().isBlank()) {
+                response.setEvidence("Ezt írtad: „" + candidate.getEvidenceQuote().strip() + "”");
+            }
             response.setReplacesText(candidateReplacement.replacesText(userId, candidate));
             response.setRelationLine(candidateReplacement.relationLine(userId, candidate));
             return response;

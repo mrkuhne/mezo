@@ -66,6 +66,21 @@ class FactCandidateServiceIT extends AbstractIntegrationTest {
                 .containsExactly("új tény", "régi tény");
     }
 
+    /** mezo-r36n9.606: his own words are what a chat fact rests on, so the card can show them. */
+    @Test
+    void testListPending_shouldShowHisOwnWordsUnderAChatFact_whenAQuoteWasStored() {
+        UUID owner = databasePopulator.populateUser("candidate-quote@test.local");
+        LearnedFactEntity quoted = learnedFactPopulator.candidate(owner, "Laktózérzékeny vagyok.", "health", null);
+        quoted.setEvidenceQuote("a tejtől mindig megfájdul a hasam");
+        learnedFactRepository.saveAndFlush(quoted);
+        learnedFactPopulator.candidate(owner, "Szeretek futni.", "train", null);
+
+        List<FactCandidateResponse> pending = factCandidateService.listPending(owner);
+
+        assertThat(pending).extracting(FactCandidateResponse::getEvidence)
+                .containsExactlyInAnyOrder("Ezt írtad: „a tejtől mindig megfájdul a hasam”", null);
+    }
+
     @Test
     void testDecide_shouldPromoteIntoKnowledgeFact_whenAccepted() {
         UUID userId = databasePopulator.populateUser("candidate-accept@test.local");

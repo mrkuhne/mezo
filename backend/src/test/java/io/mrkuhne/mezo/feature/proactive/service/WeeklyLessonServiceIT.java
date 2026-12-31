@@ -103,6 +103,24 @@ class WeeklyLessonServiceIT extends AbstractIntegrationTest {
         assertThat(learnedFactRepository.findByCreatedByAndDeletedFalse(user)).isEmpty();
     }
 
+    /** mezo-r36n9.606: he answers the card with yes or no, so machine wording never reaches it. */
+    @Test
+    void aTextHeCannotAnswerIsNotProposed_andInternalEvidenceIsNulled() {
+        UUID user = userPopulator.createUser("wl-wording@test.local").getId();
+
+        int written = service.propose(user, WEEK_START, List.of(
+                lesson("A héten három napon rögzítettél étkezést.", "fuel", "3 nap"),
+                lesson("Alvás ↔ energia.", "health", "5 nap"),
+                lesson("Edzésnapokon korábban fekszem le.", "train", "A hét minta-eseménye: Alvás ↔ Edzés")));
+
+        assertThat(written).isEqualTo(1);
+        assertThat(learnedFactRepository.findByCreatedByAndDeletedFalse(user)).singleElement()
+                .satisfies(c -> {
+                    assertThat(c.getCandidateText()).isEqualTo("Edzésnapokon korábban fekszem le.");
+                    assertThat(c.getEvidence()).isNull();
+                });
+    }
+
     @Test
     void anOverLongEvidenceLineIsNulledRatherThanTruncated() {
         UUID user = userPopulator.createUser("wl-evidence@test.local").getId();

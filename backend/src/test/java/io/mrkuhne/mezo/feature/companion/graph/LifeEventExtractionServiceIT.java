@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.auth.OwnerProperties;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphProposedEdge;
+import io.mrkuhne.mezo.feature.companion.graph.entity.LifeEventCard;
 import io.mrkuhne.mezo.feature.companion.graph.repository.GraphEdgeRepository;
 import io.mrkuhne.mezo.feature.companion.graph.repository.GraphNodeRepository;
 import io.mrkuhne.mezo.feature.companion.graph.service.LifeEventExtractionService;
@@ -112,6 +113,23 @@ class LifeEventExtractionServiceIT extends AbstractIntegrationTest {
         });
         // extraction NEVER writes edges — proposals stay in meta until the user confirms
         assertThat(edgeRepository.findAll()).isEmpty();
+    }
+
+    /** mezo-r36n9.606: the node keeps its short label, the card gets a sentence of its own. */
+    @Test
+    void testExtractFor_shouldKeepTheCardSentenceBesideTheTitle_andDropAnUnanswerableOne() {
+        UUID owner = ownerId();
+        createEntry(owner, DAY, scripted(
+            "[{\"title\":\"Új munkahely\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":null,\"edges\":[]},"
+                + "{\"title\":\"Költözés\",\"sentence\":\"Költözés → új lakás\",\"summary\":null,\"edges\":[]}]"));
+
+        assertThat(extractionService.extractFor(owner, DAY)).isEqualTo(2);
+
+        assertThat(nodeRepository.findAll()).filteredOn(n -> "Új munkahely".equals(n.getTitle())).singleElement()
+            .satisfies(n -> assertThat(n.getMeta())
+                .containsEntry(LifeEventCard.META_KEY, "Új munkahelyen kezdtem."));
+        assertThat(nodeRepository.findAll()).filteredOn(n -> "Költözés".equals(n.getTitle())).singleElement()
+            .satisfies(n -> assertThat(n.getMeta()).doesNotContainKey(LifeEventCard.META_KEY));
     }
 
     @Test

@@ -10,6 +10,7 @@ import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.MemoryForgetVetoRepository;
+import io.mrkuhne.mezo.feature.companion.service.FactCardWording;
 import io.mrkuhne.mezo.feature.proactive.mapper.ProactiveMapper;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
@@ -58,13 +59,6 @@ public class WeeklyLessonService {
 
     /** Mirrors ck_learned_fact_category / ck_knowledge_fact_category. */
     private static final Set<String> CATEGORIES = Set.of("train", "fuel", "health", "life");
-
-    /** A lesson longer than this is prose, not a fact — dropped, never truncated into a half-claim. */
-    private static final int MAX_TEXT_LENGTH = 500;
-
-    /** The evidence line is a UI chip row; an essay in that slot is dropped to null (the field is
-     *  nullable BECAUSE unknown provenance stays unknown — the candidate itself still stands). */
-    private static final int MAX_EVIDENCE_LENGTH = 300;
 
     private final LearnedFactRepository learnedFactRepository;
     private final KnowledgeFactRepository knowledgeFactRepository;
@@ -122,8 +116,9 @@ public class WeeklyLessonService {
                 continue;
             }
             String text = proposal.text().trim();
-            if (text.length() > MAX_TEXT_LENGTH) {
-                log.debug("Weekly lesson dropped — {} chars is prose, not a fact", text.length());
+            if (!FactCardWording.answerable(text)) {
+                // mezo-r36n9.606: dropped, never truncated or shown as a card he cannot answer
+                log.info("Weekly lesson dropped - not a statement he can answer ({} chars)", text.length());
                 continue;
             }
             if (vetoed.contains(MemoryForgetVetoEntity.factTextVetoKey(text)) || !known.add(normalize(text))) {
@@ -136,7 +131,7 @@ public class WeeklyLessonService {
             candidate.setOwner(FactOwner.resolve(proposal.owner(), proposal.category()));
             candidate.setSource(LearnedFactEntity.SOURCE_WEEKLY_REVIEW);
             candidate.setWeekStart(weekStart);
-            candidate.setEvidence(evidenceOrNull(proposal.evidence()));
+            candidate.setEvidence(FactCardWording.basisOrNull(proposal.evidence()));
             learnedFactRepository.saveAndFlush(candidate);
             persisted++;
         }
@@ -155,13 +150,6 @@ public class WeeklyLessonService {
                 .findByCreatedByAndWeekStartAndUserDecisionIsNullAndDeletedFalse(userId, weekStart);
         open.forEach(learnedFactRepository::delete); // @SQLDelete — soft, like the review row
         return open.size();
-    }
-
-    private static String evidenceOrNull(String evidence) {
-        if (evidence == null || evidence.isBlank() || evidence.trim().length() > MAX_EVIDENCE_LENGTH) {
-            return null;
-        }
-        return evidence.trim();
     }
 
     private static String normalize(String text) {

@@ -34723,8 +34723,10 @@ components:
           type: string
           nullable: true
           description: >-
-            What the candidate rests on, in the proposer's own words (weekly
-            candidates only — chat extraction does not produce one).
+            What the candidate rests on, as one line for the card: the observed
+            days of a weekly candidate, or his own quoted words („Ezt írtad: …”)
+            for a chat candidate with a verified quote (mezo-r36n9.606). Null
+            when unknown and for a merge, which carries mergeSources.
         weekStart:
           type: string
           format: date
@@ -39787,6 +39789,13 @@ components:
         summary:
           type: string
           nullable: true
+        cardSentence:
+          type: string
+          nullable: true
+          description: >-
+            LIFE_EVENT only (mezo-r36n9.606): the event as one first-person
+            sentence he can answer on a card; null on older candidates, which
+            show the title.
         status:
           type: string
           enum:

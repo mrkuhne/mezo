@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphEdgeEvidence;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphProposedEdge;
+import io.mrkuhne.mezo.feature.companion.graph.entity.LifeEventCard;
 import io.mrkuhne.mezo.feature.companion.graph.mapper.GraphMapper;
 import io.mrkuhne.mezo.feature.companion.graph.repository.GraphNodeRepository;
 import io.mrkuhne.mezo.feature.companion.service.CandidateSnooze;
@@ -15,6 +16,7 @@ import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -52,6 +54,9 @@ public class LifeEventCandidateService {
     /** {@code knowledge_edge.evidence[].sourceKind} for an edge born from a confirmed candidate. */
     public static final String EVIDENCE_SOURCE = "extractor";
 
+    /** {@code knowledge_node.title} is varchar(120). */
+    private static final int TITLE_MAX = 120;
+
     private final GraphService graphService;
     private final GraphNodeRepository nodeRepository;
     private final GraphMapper graphMapper;
@@ -82,7 +87,12 @@ public class LifeEventCandidateService {
             return graphMapper.toResponse(nodeRepository.saveAndFlush(node));
         }
         if (request.getRefinedTitle() != null) {
-            node.setTitle(request.getRefinedTitle());
+            // mezo-r36n9.606: he edits the card's sentence, which may be longer than the title column.
+            String his = request.getRefinedTitle();
+            node.setTitle(his.length() <= TITLE_MAX ? his : his.substring(0, TITLE_MAX - 1).stripTrailing() + "…");
+            Map<String, Object> meta = new LinkedHashMap<>(node.getMeta() == null ? Map.of() : node.getMeta());
+            meta.put(LifeEventCard.META_KEY, his);
+            node.setMeta(meta);
         }
         if (request.getRefinedSummary() != null) {
             node.setSummary(request.getRefinedSummary());

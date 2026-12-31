@@ -56,6 +56,19 @@ class FactMergeJudgeTest {
         assertThat(result.get(1).sentence()).isEqualTo("Késő esti evés után nálad gyakran nehezebb az elalvás.");
     }
 
+    /** mezo-r36n9.606: the merged sentence becomes a card he answers and then a stored fact. */
+    @Test
+    void aCombineSentenceThatIsMachineWordingIsDropped() {
+        when(companionLlm.completeSmart(anyString(), anyString())).thenReturn(
+                """
+                {"groups":[{"verdict":"combine","members":[1,3],"sentence":"Az Owner késő este eszik és rosszabbul alszik."},
+                {"verdict":"combine","members":[2,4],"sentence":"Késői vacsora után nehezebben alszom el."}]}
+                """);
+
+        assertThat(judge.judge(userId, facts(4))).singleElement()
+                .satisfies(g -> assertThat(g.members()).containsExactly(2, 4));
+    }
+
     @Test
     void garbageAnswerReturnsEmptyList() {
         when(companionLlm.completeSmart(anyString(), anyString())).thenReturn("nem tudom");
