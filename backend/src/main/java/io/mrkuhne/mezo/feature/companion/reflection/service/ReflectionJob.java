@@ -25,6 +25,8 @@ import org.springframework.stereotype.Component;
  *   <li>evaluate — re-run every open hypothesis's test plan (pure code, no LLM);</li>
  *   <li>effects — Emlékezet S4 (mezo-d6ivw.4): recompute the named person/event effect rows
  *       (pure code), so tonight's proposal already sees tonight's strong findings;</li>
+ *   <li>wording — reword open hypothesis cards whose title is still a topic label (mezo-r36n9,
+ *       {@link PatternWordingService}); no model call once none is left;</li>
  *   <li>propose — the smart-tier hypothesis loop, capped by {@code reflection.propose.max-per-night}. The costly
  *       step: it runs only on the tier's search nights (PRO Thursday and Sunday, mezo-r36n9.576) or a bought one,
  *       while the steps above follow the tier's upkeep nights.</li>
@@ -54,6 +56,7 @@ public class ReflectionJob {
     private final HypothesisEvaluationService evaluationService;
     private final EffectLinkService effectLinkService;
     private final HypothesisPipelineService hypothesisPipelineService;
+    private final PatternWordingService patternWordingService;
 
     @Scheduled(cron = "${mezo.companion.reflection.cron}")
     public void run() {
@@ -72,6 +75,7 @@ public class ReflectionJob {
             step("chat-day", userId, () -> chatDaySignalService.extractDay(userId, today.minusDays(1)));
             step("evaluate", userId, () -> evaluationService.evaluate(userId, today));
             step("effects", userId, () -> effectLinkService.recompute(userId, today));
+            step("wording", userId, () -> patternWordingService.reword(userId));
             if (creditGate.allowsBackground(userId, CreditFeature.NIGHT_SEARCH, today)) {
                 step("propose", userId, () -> hypothesisPipelineService.run(userId, null));
             }

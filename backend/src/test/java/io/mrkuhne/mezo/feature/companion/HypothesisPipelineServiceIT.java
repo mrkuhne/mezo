@@ -42,6 +42,7 @@ class HypothesisPipelineServiceIT extends AbstractIntegrationTest {
     @Autowired private DailySummaryPopulator dailySummaryPopulator;
     @Autowired private PatternPopulator patternPopulator;
     @Autowired private UserPopulator userPopulator;
+    @Autowired private io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm fakeLlm;
 
     private void seedContext(UUID owner, String hypothesesJson) {
         dailySummaryPopulator.summary(owner, DAY,
@@ -87,6 +88,35 @@ class HypothesisPipelineServiceIT extends AbstractIntegrationTest {
 
         assertThat(pipeline.run(owner, null)).isZero();
         assertThat(patternRepository.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)).isEmpty();
+    }
+
+    @Test
+    void testRun_shouldDiscard_whenTheCritiqueSaysItIsAboutTheSystem() {
+        UUID owner = userPopulator.createUser().getId();
+        // scores that would keep it (0.8 each): a note about how the system counts is still no card
+        seedContext(owner, """
+                [{"title":"Állandó egy kész szokás [fake-critique:{\\"statistical\\":0.8,\\"confounders\\":0.8,\\"l3align\\":0.8,\\"actionability\\":0.8,\\"reasoning\\":\\"meres\\",\\"aboutPerson\\":false}]",\
+                "mechanism":"M","category":"response"}]""");
+
+        assertThat(pipeline.run(owner, null)).isZero();
+        assertThat(patternRepository.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)).isEmpty();
+    }
+
+    @Test
+    void testRun_shouldTellTheModelHowACardReads_whenProposing() {
+        UUID owner = userPopulator.createUser().getId();
+        seedContext(owner, "[]");
+        int before = fakeLlm.systemPrompts().size();
+
+        pipeline.run(owner, null);
+
+        java.util.List<String> prompts = fakeLlm.systemPrompts();
+        assertThat(prompts.subList(before, prompts.size())).anySatisfy(prompt -> assertThat(prompt)
+                .startsWith(HypothesisPipelineService.HYPOTHESIS_MARKER)
+                .contains("EGYETLEN teljes állító mondat")
+                .contains("Nem témacímke")
+                .contains("hogyan mér,")
+                .doesNotContain("{{NÉV}}"));
     }
 
     @Test

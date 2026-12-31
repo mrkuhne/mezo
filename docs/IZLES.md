@@ -57,6 +57,9 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - Magyar, emberi, rövid. Statisztika helyett egész mondat arról, mit jelent neki (#237).
 - „Rutin” a neve, nem „Évad” (2026-12-11, `mezo-r36n9.317`); „Regeneráció”, nem „Forma” (2026-12-07).
 - A kísérő egyetlen hang, a neve Atlas; a szakértőket ő nevezi meg (#234).
+- Egy kártya, amire válaszolnia kell, egy róla szóló, megválaszolható mondattal kezd, alatta az, amit Atlas nála látott.
+  Témacímke („X és Y”), általános „Ha…, akkor…” elmélet és a rendszer saját mérési megjegyzése nem kártya
+  („A szövegekből nem értem, hogy mi a következtetés … mi a megfigyelés vagy mi a kérdés”, 2026-12-31, #TBD).
 
 ## A végleges arculat: Atlas · Porcelán (2026-12-18, #263)
 - **Eldőlt:** „megvan az elfogadott prototípus. a mostni Atlas Porcelán, ez lesz a végleges UI megoldás”. Az öt főoldal, a színek, a karakter, a rajzok, az ikonvilág és a szövegelrendezés végleges; a szabályai: [`kanon.md`](../.claude/skills/atepites/kanon.md). A többi terv (Kavics, Zúzmara, Harmat és társaik) lezárva.

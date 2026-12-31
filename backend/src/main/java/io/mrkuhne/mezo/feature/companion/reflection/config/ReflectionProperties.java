@@ -34,7 +34,9 @@ public record ReflectionProperties(
         /** Nightly pattern-proposal cap. */
         @NotNull @Valid Propose propose,
         /** Pattern lifecycle thresholds. */
-        @NotNull @Valid Lifecycle lifecycle) {
+        @NotNull @Valid Lifecycle lifecycle,
+        /** Nightly rewording of label-titled hypothesis cards. */
+        @NotNull @Valid Wording wording) {
 
     public record Notice(
             /**
@@ -57,6 +59,10 @@ public record ReflectionProperties(
             @Min(0) @Max(5) int maxPerNight,
             /** How many finished days of text signals the search reads: the longest gap between two search nights. */
             @Min(1) @Max(7) int signalDays) {}
+
+    public record Wording(
+            /** Hard cap on cards reworded per nightly run, one smart-model call each; 0 = off. */
+            @Min(0) @Max(50) int maxPerNight) {}
 
     public record Lifecycle(
             /** Consecutive confirming nights before a pattern is believed. */

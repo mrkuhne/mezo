@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -13,6 +13,12 @@ key_files:
   - docs/decisions/0008-companion-llm-spring-ai-2-gemini.md
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
+
+> **2026-12-31 — a hypothesis card reads as a sentence about the user (`mezo-r36n9`, decision #TBD; no schema, API or app change).** The weekly „Igaz ez rád?” card of A heted shows a row's `title` over its `mechanism`; the `observation` and `question` only reach the daily card. Left unspecified, the model wrote a topic label over a general „Ha…, akkor…” theory, and proposed notes about how the system measures.
+> - **New rows:** `HypothesisPipelineService.CARD_WORDING_RULES` is part of the proposal and the revision prompt (and of the rewording one): `title` is one statement about the user that „Igaz” / „Nem rólam szól” can answer, `mechanism` is what was seen and why, and the hypothesis is about the user's life, not about measuring or logging. The revision prompt is now rendered through `PromptPersona` too.
+> - **The critique answers `aboutPerson`.** An explicit `false` drops the proposal on both paths (`judgeAndPersist`, `vetted`); unanswered never drops.
+> - **Open rows:** `ReflectionJob`'s new `wording` step (upkeep nights, after `effects`) runs `PatternWordingService.reword`: a `proposed`/`monitoring` row of the hypothesis loop (reflection-owned, not a drift, not a quick notice) whose title does not end like a sentence is said again by the smart model from its title, mechanism and newest `observation` event, at most `reflection.wording.max-per-night` (30) a night, call kind `companion_hypothesis`/`reword`. A reworded title always ends like a sentence, so the step is idempotent and silent once nothing is left. `pair_key`/`hypothesis_key` do not change.
+> - **About the system, unanswered:** a `proposed` row the model marks `aboutPerson: false` turns `trivial` with a `trivial` event (the publication gate run late); a `monitoring` row is only reworded, and answered rows are never touched.
 
 > **2026-12-30 — the word search has a bounded cost (`mezo-r36n9.485.50`, switch `mezo.companion.atlas.bounded-word-search`
 > / `MEZO_ATLAS_BOUNDED_WORD_SEARCH`, on in production since 2026-12-30, decision #342).** On 2026-12-29 the chat's word search ran out of its 200 ms twice.
@@ -1673,7 +1679,7 @@ the nightly **`ReflectionJob`** at 03:40.
   `PatternConfirmedEvent` graph sync can never drift between the two.
 - **`ReflectionJob` (03:40) replaces `HypothesisJob` (Sunday 03:00).** Ordered steps per user —
   catch-up → chat-day → evaluate → **effects** (Mezo emlékezete S4, `mezo-d6ivw.4` — see below) →
-  propose — each wrapped in its own try/catch on top of `UserFanOut`'s per-user isolation, because
+  **wording** (`PatternWordingService`, `mezo-r36n9`, 2026-12-31) → propose — each wrapped in its own try/catch on top of `UserFanOut`'s per-user isolation, because
   a failing LLM extraction must not cost that user tonight's evaluation, which needs no LLM at
   all. The steps are ordered, not independent: the evaluation reads the series the catch-up just
   healed, and `propose` reads the effect rows `effects` just recomputed (its double-gated prompt

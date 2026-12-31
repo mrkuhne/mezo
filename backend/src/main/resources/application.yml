@@ -1810,6 +1810,9 @@ mezo:
         max-per-night: 2
         # Days of text signals the search reads; the gap Sunday -> Thursday (tiers.PRO.night-search-days) is four.
         signal-days: 4
+      wording:
+        # Open hypothesis cards whose title is a topic label, reworded per night (one smart call each).
+        max-per-night: 30
       lifecycle:
         confirm-streak: 3
         refute-streak: 3
