@@ -69,6 +69,9 @@ struct RootView: View {
                 // The launch and the no-server page in Porcelán (Zárás Z3): `-previewLaunch splash|offline`.
                 Group { if what == "offline" { POffline() } else { PSplash() } }
                     .environment(\.pcFigureSex, UserDefaults.standard.string(forKey: "pcSex"))
+            } else if let what = UserDefaults.standard.string(forKey: "previewParom") {
+                // THROWAWAY spike of the Párom card (mezo-r36n9.607.1): `-previewParom hub|oldal|beallitas|tippek|ma`.
+                ParomSpikeRoot(what: what)
             } else if UserDefaults.standard.bool(forKey: "previewWait") {
                 // The shared waiting tile in every state (mezo-r36n9.526).
                 PWaitGallery()
