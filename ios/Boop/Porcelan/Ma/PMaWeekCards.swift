@@ -5,30 +5,34 @@ import BoopDesign
 // The weekly review card of Ma, one design for both of its sources (Heti tanulás and A heted): the shared head
 // and, on Heti tanulás, the dismiss. The numbers live on the page it opens.
 
-/// The shared face. The head opens the week; `trailing` is the card's own action beside it.
+/// The shared face. The card opens the week; `trailing` is its own action, on the head's row beside the chevron, so
+/// the line under the head keeps the card's full width.
 private struct PMaWeekFace<Trailing: View>: View {
     let line: String
     let about: String
     let hint: String
+    /// The width the head leaves free for `trailing`.
+    var trailingRoom: CGFloat = 0
     let onOpen: () -> Void
     @ViewBuilder var trailing: Trailing
-    @Environment(\.dynamicTypeSize) private var typeSize
     private static var title: String { "Nézd át a múlt heted" }
 
     var body: some View {
         PCTile(padding: PCCalm.padding, tint: .sky) {
-            HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
-                Button(action: onOpen) {
-                    PCCardHead(icon: "pc-obj-naplo", fallback: "book.closed", hue: .sky, name: Self.title, status: line, about: about)
-                    .contentShape(Rectangle())
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: 10) {
+                    PCCardHead(icon: "pc-obj-naplo", fallback: "book.closed", hue: .sky, name: Self.title, status: line)
+                        .padding(.trailing, trailingRoom)
+                    PCAbout(about)
                 }
-                .buttonStyle(PCPress())
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(Self.title). \(line). \(about)")
-                .accessibilityHint(hint)
-                .accessibilityAddTraits(.isButton)
-                trailing
+                .contentShape(Rectangle())
             }
+            .buttonStyle(PCPress())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(Self.title). \(line). \(about)")
+            .accessibilityHint(hint)
+            .accessibilityAddTraits(.isButton)
+            .overlay(alignment: .topTrailing) { trailing }
         }
     }
 }
@@ -40,7 +44,7 @@ struct PMaTanulasCard: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        PMaWeekFace(line: tdWeekRange(card.weekStart), about: PAbout.weeklyLearning, hint: "Megnyitja a heti tanulást", onOpen: onOpen) {
+        PMaWeekFace(line: tdWeekRange(card.weekStart), about: PAbout.weeklyLearning, hint: "Megnyitja a heti tanulást", trailingRoom: 44, onOpen: onOpen) {
             Button(action: onDismiss) {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .medium)).foregroundStyle(PC.ink3)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
