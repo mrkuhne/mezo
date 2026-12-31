@@ -16098,5 +16098,1197 @@
     },
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-porc-b-m-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: identity picture porc-b-m",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Keep image 1 exactly: the same man, face shape, hairstyle, build, pose, bowl and framing. Change only the material. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The clothes are sculpted from the same porcelain: the top in a very pale matte slate-blue tint, the trousers cream-white. The bowl of salad stays in colour. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Keep image 1 exactly: the same man, face shape, hairstyle, build, pose, bowl and framing. Change only the material. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The clothes are sculpted from the same porcelain: the top in a very pale matte slate-blue tint, the trousers cream-white. The bowl of salad stays in colour. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda3-4a49-7c33-b5a8-d2b7ea23bc59",
+    "generated_at": "2026-12-31T19:46:10.496Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-porc-b-m-p1.webp",
+    "bytes": 1073973,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-robot-a-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: identity picture robot-a",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Replace the man in image 1 with a friendly humanoid robot of adult human proportions in the same pose, holding the same bowl of salad in both hands, the same framing. Its body is a smooth rounded cream-white matte porcelain shell with soft slate-blue joints at the neck, shoulders, elbows and wrists and a slate-blue panel across the torso. In the middle of the chest sits one small flat ring emblem, woven from five soft pastel bands: turquoise, honey yellow, blue, coral and lavender. The head is a soft rounded porcelain shape with a dark glossy oval face screen showing two warm softly glowing oval eyes that look down at the bowl with a gentle, curious expression. Two complete hands with five rounded fingers each. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Replace the man in image 1 with a friendly humanoid robot of adult human proportions in the same pose, holding the same bowl of salad in both hands, the same framing. Its body is a smooth rounded cream-white matte porcelain shell with soft slate-blue joints at the neck, shoulders, elbows and wrists and a slate-blue panel across the torso. In the middle of the chest sits one small flat ring emblem, woven from five soft pastel bands: turquoise, honey yellow, blue, coral and lavender. The head is a soft rounded porcelain shape with a dark glossy oval face screen showing two warm softly glowing oval eyes that look down at the bowl with a gentle, curious expression. Two complete hands with five rounded fingers each. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda3-4c1c-7c72-9015-f91dde23f793",
+    "generated_at": "2026-12-31T19:46:13.243Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-robot-a-p1.webp",
+    "bytes": 1073442,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-porc-a-m-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: identity picture porc-a-m",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Keep image 1 exactly: the same man, face shape, hairstyle, build, pose, bowl and framing. Change only the material. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The clothes stay matte slate blue and off-white, the bowl of salad stays in colour. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Keep image 1 exactly: the same man, face shape, hairstyle, build, pose, bowl and framing. Change only the material. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The clothes stay matte slate blue and off-white, the bowl of salad stays in colour. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda3-4bb0-7a32-bf8c-d7faff75e73b",
+    "generated_at": "2026-12-31T19:46:15.461Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-porc-a-m-p1.webp",
+    "bytes": 1035007,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-porc-a-f-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: identity picture porc-a-f",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Keep image 1 exactly: the same woman, face shape, hairstyle, build, pose, bowl and framing. Change only the material. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The clothes stay matte slate blue and off-white, the bowl of salad stays in colour. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Keep image 1 exactly: the same woman, face shape, hairstyle, build, pose, bowl and framing. Change only the material. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The clothes stay matte slate blue and off-white, the bowl of salad stays in colour. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda3-4d92-7e92-bbbf-75adb3f9d011",
+    "generated_at": "2026-12-31T19:46:15.535Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-porc-a-f-p1.webp",
+    "bytes": 1084677,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-robot-c-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: identity picture robot-c",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Replace the man in image 1 with a small friendly companion robot, compact and softly rounded, standing in the same place and holding the same bowl of salad in both hands, the same framing from the hips up. A large rounded cream-white matte porcelain head with a wide dark glossy visor showing two big warm softly glowing round eyes that look down at the bowl happily; a short rounded cream-white body with slate-blue arms and a slate-blue belt. In the middle of the chest sits one small flat ring emblem, woven from five soft pastel bands: turquoise, honey yellow, blue, coral and lavender. Two complete rounded hands with four soft fingers each. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Replace the man in image 1 with a small friendly companion robot, compact and softly rounded, standing in the same place and holding the same bowl of salad in both hands, the same framing from the hips up. A large rounded cream-white matte porcelain head with a wide dark glossy visor showing two big warm softly glowing round eyes that look down at the bowl happily; a short rounded cream-white body with slate-blue arms and a slate-blue belt. In the middle of the chest sits one small flat ring emblem, woven from five soft pastel bands: turquoise, honey yellow, blue, coral and lavender. Two complete rounded hands with four soft fingers each. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda3-7ead-7002-8dfe-3dd7e8c41d9d",
+    "generated_at": "2026-12-31T19:46:45.633Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-robot-c-p1.webp",
+    "bytes": 1052753,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-robot-b-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: identity picture robot-b",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Replace the man in image 1 with a calm, elegant android of adult human proportions in the same pose, holding the same bowl of salad in both hands, the same framing. It has a sculpted cream-white porcelain face with gentle human features, fine seam lines along the jaw and the temples, and no hair: a smooth porcelain head with a slate-blue band running over the crown. Its eyes are glass with slate-grey irises and a bright catchlight, looking down at the bowl with a small warm smile. The body is a cream-white porcelain shell with slate-blue soft panels at the torso and the joints. In the middle of the chest sits one small flat ring emblem, woven from five soft pastel bands: turquoise, honey yellow, blue, coral and lavender. Two complete hands with five fingers each. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Replace the man in image 1 with a calm, elegant android of adult human proportions in the same pose, holding the same bowl of salad in both hands, the same framing. It has a sculpted cream-white porcelain face with gentle human features, fine seam lines along the jaw and the temples, and no hair: a smooth porcelain head with a slate-blue band running over the crown. Its eyes are glass with slate-grey irises and a bright catchlight, looking down at the bowl with a small warm smile. The body is a cream-white porcelain shell with slate-blue soft panels at the torso and the joints. In the middle of the chest sits one small flat ring emblem, woven from five soft pastel bands: turquoise, honey yellow, blue, coral and lavender. Two complete hands with five fingers each. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda3-7484-7462-b5db-b01509a96704",
+    "generated_at": "2026-12-31T19:46:45.715Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-robot-b-p1.webp",
+    "bytes": 1192522,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-suly-porc-a-m-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: suly with porc-a-m",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure does a barbell deadlift with correct form, the steel bar at knee height, back flat, both hands gripping the bar, one slate-grey plate on each end, looking ahead and slightly down. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure does a barbell deadlift with correct form, the steel bar at knee height, back flat, both hands gripping the bar, one slate-grey plate on each end, looking ahead and slightly down. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda4-ca8b-7850-8f17-3e1dc026d829",
+    "generated_at": "2026-12-31T19:47:51.229Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-suly-porc-a-m-p1.webp",
+    "bytes": 948910,
+    "references": [
+      "raw/p1/ref-suly-m.webp",
+      "raw/p1/pc-fig-porc-a-m-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-suly-m.webp",
+        "raw/p1/pc-fig-porc-a-m-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-etel-porc-a-m-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: etel with porc-a-m",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda4-cac1-7c13-a091-2ab387f9c5da",
+    "generated_at": "2026-12-31T19:47:51.757Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-etel-porc-a-m-p1.webp",
+    "bytes": 1041007,
+    "references": [
+      "raw/p1/ref-etel-m.webp",
+      "raw/p1/pc-fig-porc-a-m-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-etel-m.webp",
+        "raw/p1/pc-fig-porc-a-m-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-iras-porc-a-m-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: iras with porc-a-m",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda4-cce2-78f2-be3c-23ba1420b416",
+    "generated_at": "2026-12-31T19:47:53.344Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/p1/pc-fig-iras-porc-a-m-p1.webp",
+    "bytes": 1021414,
+    "references": [
+      "raw/p1/ref-iras-m.webp",
+      "raw/p1/pc-fig-porc-a-m-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-iras-m.webp",
+        "raw/p1/pc-fig-porc-a-m-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-reggel-porc-a-m-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: reggel with porc-a-m",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda4-cf9c-7732-ac85-98d714dea608",
+    "generated_at": "2026-12-31T19:47:54.003Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-reggel-porc-a-m-p1.webp",
+    "bytes": 975233,
+    "references": [
+      "raw/p1/ref-reggel-m.webp",
+      "raw/p1/pc-fig-porc-a-m-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-reggel-m.webp",
+        "raw/p1/pc-fig-porc-a-m-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-reggel-porc-a-f-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: reggel with porc-a-f",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda5-6a5c-7153-ad47-0dcd4d841ae3",
+    "generated_at": "2026-12-31T19:48:30.125Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-reggel-porc-a-f-p1.webp",
+    "bytes": 605818,
+    "references": [
+      "raw/p1/ref-reggel-f.webp",
+      "raw/p1/pc-fig-porc-a-f-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-reggel-f.webp",
+        "raw/p1/pc-fig-porc-a-f-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-iras-porc-a-f-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: iras with porc-a-f",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda5-7404-7f50-ac54-4d87bf52a810",
+    "generated_at": "2026-12-31T19:48:32.076Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/p1/pc-fig-iras-porc-a-f-p1.webp",
+    "bytes": 1039039,
+    "references": [
+      "raw/p1/ref-iras-f.webp",
+      "raw/p1/pc-fig-porc-a-f-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-iras-f.webp",
+        "raw/p1/pc-fig-porc-a-f-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-suly-porc-a-f-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: suly with porc-a-f",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure does a barbell deadlift with correct form, the steel bar at knee height, back flat, both hands gripping the bar, one slate-grey plate on each end, looking ahead and slightly down. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure does a barbell deadlift with correct form, the steel bar at knee height, back flat, both hands gripping the bar, one slate-grey plate on each end, looking ahead and slightly down. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda5-6d59-7fa1-972d-e3a0b1edb878",
+    "generated_at": "2026-12-31T19:48:32.489Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-suly-porc-a-f-p1.webp",
+    "bytes": 965480,
+    "references": [
+      "raw/p1/ref-suly-f.webp",
+      "raw/p1/pc-fig-porc-a-f-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-suly-f.webp",
+        "raw/p1/pc-fig-porc-a-f-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-etel-porc-a-f-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: etel with porc-a-f",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda5-7b38-78e1-978b-2bbee61abd97",
+    "generated_at": "2026-12-31T19:48:38.797Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-etel-porc-a-f-p1.webp",
+    "bytes": 1084840,
+    "references": [
+      "raw/p1/ref-etel-f.webp",
+      "raw/p1/pc-fig-porc-a-f-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-etel-f.webp",
+        "raw/p1/pc-fig-porc-a-f-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-reggel-robot-c-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: reggel with robot-c",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda6-138d-7073-9406-1fe025048836",
+    "generated_at": "2026-12-31T19:49:13.225Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-reggel-robot-c-p1.webp",
+    "bytes": 955321,
+    "references": [
+      "raw/p1/ref-reggel-m.webp",
+      "raw/p1/pc-fig-robot-c-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-reggel-m.webp",
+        "raw/p1/pc-fig-robot-c-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-etel-robot-c-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: etel with robot-c",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda6-1479-7ab1-9603-90b1d82c5f13",
+    "generated_at": "2026-12-31T19:49:14.008Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-etel-robot-c-p1.webp",
+    "bytes": 1040768,
+    "references": [
+      "raw/p1/ref-etel-m.webp",
+      "raw/p1/pc-fig-robot-c-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-etel-m.webp",
+        "raw/p1/pc-fig-robot-c-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-iras-robot-c-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: iras with robot-c",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda6-15c2-7a53-8948-b8e4a0cf8a59",
+    "generated_at": "2026-12-31T19:49:15.760Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/p1/pc-fig-iras-robot-c-p1.webp",
+    "bytes": 1059231,
+    "references": [
+      "raw/p1/ref-iras-m.webp",
+      "raw/p1/pc-fig-robot-c-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-iras-m.webp",
+        "raw/p1/pc-fig-robot-c-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-suly-robot-c-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: suly with robot-c",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot does a barbell deadlift with correct form, the steel bar at knee height, back flat, both hands gripping the bar, one slate-grey plate on each end, looking ahead and slightly down. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot does a barbell deadlift with correct form, the steel bar at knee height, back flat, both hands gripping the bar, one slate-grey plate on each end, looking ahead and slightly down. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda6-18cf-7f41-a083-50b8d480d526",
+    "generated_at": "2026-12-31T19:49:16.497Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-suly-robot-c-p1.webp",
+    "bytes": 592134,
+    "references": [
+      "raw/p1/ref-suly-m.webp",
+      "raw/p1/pc-fig-robot-c-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-suly-m.webp",
+        "raw/p1/pc-fig-robot-c-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-reggel-robot-a-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: reggel with robot-a",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda6-b26a-7fe2-9db2-d061848694cf",
+    "generated_at": "2026-12-31T19:49:51.796Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-reggel-robot-a-p1.webp",
+    "bytes": 919056,
+    "references": [
+      "raw/p1/ref-reggel-m.webp",
+      "raw/p1/pc-fig-robot-a-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-reggel-m.webp",
+        "raw/p1/pc-fig-robot-a-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-suly-robot-a-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: suly with robot-a",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot does a barbell deadlift with correct form, the steel bar at knee height, back flat, both hands gripping the bar, one slate-grey plate on each end, looking ahead and slightly down. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot does a barbell deadlift with correct form, the steel bar at knee height, back flat, both hands gripping the bar, one slate-grey plate on each end, looking ahead and slightly down. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda6-af55-7b42-af3b-c82546963e69",
+    "generated_at": "2026-12-31T19:49:52.574Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-suly-robot-a-p1.webp",
+    "bytes": 1028203,
+    "references": [
+      "raw/p1/ref-suly-m.webp",
+      "raw/p1/pc-fig-robot-a-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-suly-m.webp",
+        "raw/p1/pc-fig-robot-a-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-etel-robot-a-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: etel with robot-a",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda6-b264-7c22-bf6c-54e3beac51cd",
+    "generated_at": "2026-12-31T19:49:55.053Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-etel-robot-a-p1.webp",
+    "bytes": 737371,
+    "references": [
+      "raw/p1/ref-etel-m.webp",
+      "raw/p1/pc-fig-robot-a-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-etel-m.webp",
+        "raw/p1/pc-fig-robot-a-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-iras-robot-a-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: iras with robot-a",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. Its eyes are alive and look at what it is doing. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda6-b036-72d2-863a-aa7917194dc2",
+    "generated_at": "2026-12-31T19:49:55.332Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/p1/pc-fig-iras-robot-a-p1.webp",
+    "bytes": 1044819,
+    "references": [
+      "raw/p1/ref-iras-m.webp",
+      "raw/p1/pc-fig-robot-a-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-iras-m.webp",
+        "raw/p1/pc-fig-robot-a-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-iras-robot-c-2-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: iras with robot-c",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda7-ce2b-7cb3-8635-c39733c927b5",
+    "generated_at": "2026-12-31T19:51:07.266Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/p1/pc-fig-iras-robot-c-2-p1.webp",
+    "bytes": 1057907,
+    "references": [
+      "raw/p1/ref-iras-m.webp",
+      "raw/p1/pc-fig-robot-c-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-iras-m.webp",
+        "raw/p1/pc-fig-robot-c-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-etel-robot-c-2-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: etel with robot-c",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda7-d32d-7412-89a4-f6eb51c210d0",
+    "generated_at": "2026-12-31T19:51:07.763Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-etel-robot-c-2-p1.webp",
+    "bytes": 592215,
+    "references": [
+      "raw/p1/ref-etel-m.webp",
+      "raw/p1/pc-fig-robot-c-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-etel-m.webp",
+        "raw/p1/pc-fig-robot-c-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-iras-robot-a-2-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: iras with robot-a",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda8-5bf4-7541-8f00-c7327f49eb4a",
+    "generated_at": "2026-12-31T19:51:42.775Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/p1/pc-fig-iras-robot-a-2-p1.webp",
+    "bytes": 1067367,
+    "references": [
+      "raw/p1/ref-iras-m.webp",
+      "raw/p1/pc-fig-robot-a-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-iras-m.webp",
+        "raw/p1/pc-fig-robot-a-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-reggel-robot-a-2-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: reggel with robot-a",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda8-5cdb-7943-95dd-63360afa8a0d",
+    "generated_at": "2026-12-31T19:51:42.788Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-reggel-robot-a-2-p1.webp",
+    "bytes": 988522,
+    "references": [
+      "raw/p1/ref-reggel-m.webp",
+      "raw/p1/pc-fig-robot-a-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-reggel-m.webp",
+        "raw/p1/pc-fig-robot-a-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-suly-robot-a-2-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: suly with robot-a",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot does a barbell deadlift with correct form, the steel bar at knee height, back flat, both hands gripping the bar, one slate-grey plate on each end, looking ahead and slightly down. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot does a barbell deadlift with correct form, the steel bar at knee height, back flat, both hands gripping the bar, one slate-grey plate on each end, looking ahead and slightly down. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda8-5bf3-79d1-b109-8e52af840f1a",
+    "generated_at": "2026-12-31T19:51:44.944Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-suly-robot-a-2-p1.webp",
+    "bytes": 961933,
+    "references": [
+      "raw/p1/ref-suly-m.webp",
+      "raw/p1/pc-fig-robot-a-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-suly-m.webp",
+        "raw/p1/pc-fig-robot-a-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-reggel-porc-a-m-2-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Proof round: reggel with porc-a-m",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The top is matte slate blue and the trousers are off-white, in every scene. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "input": {
+      "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the porcelain figure from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The porcelain figure stretches both arms above the head in the morning, hands meeting above the head, eyes softly closed with a content smile. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The top is matte slate blue and the trousers are off-white, in every scene. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2cda8-f637-7dd0-b8e8-1c8bb1461827",
+    "generated_at": "2026-12-31T19:52:25.652Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-reggel-porc-a-m-2-p1.webp",
+    "bytes": 961247,
+    "references": [
+      "raw/p1/ref-reggel-m.webp",
+      "raw/p1/pc-fig-porc-a-m-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/ref-reggel-m.webp",
+        "raw/p1/pc-fig-porc-a-m-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]
