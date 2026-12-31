@@ -58,7 +58,7 @@ struct PRVJovahagy: View {
             VStack(spacing: 0) {
                 let rows = rows
                 ForEach(Array(rows.enumerated()), id: \.element.id) { i, r in
-                    if i > 0 { PCRule(inset: 66) }
+                    if i > 0 { PCRule(inset: 56) }
                     Button { move.go(r.step) } label: {
                         PCShelfRow(symbol: r.symbol, hue: r.hue, title: r.title, line: r.line.isEmpty ? nil : r.line, opens: true)
                     }
@@ -145,7 +145,7 @@ struct PRVBuilding: View {
                 ForEach(Array(phases.enumerated()), id: \.offset) { i, p in
                     let done = pct >= Double(i + 1) / Double(phases.count)
                     let active = !done && pct >= Double(i) / Double(phases.count)
-                    if i > 0 { PCRule(inset: 66) }
+                    if i > 0 { PCRule(inset: 56) }
                     PCShelfRow(symbol: p.symbol, hue: done || active ? p.hue : .neutral, title: p.title, line: p.line) {
                         if done {
                             PCSymbol("checkmark").font(.caption.weight(.bold)).foregroundStyle(PC.onAction)

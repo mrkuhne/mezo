@@ -301,7 +301,7 @@ struct PSzokasokPage: View {
         VStack(alignment: .leading, spacing: 14) {
             PCCalmCard("Emlékeztetők", icon: "bell.fill", hue: .food) {
                 reminderRow(evening: false)
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 reminderRow(evening: true)
             }
         }
@@ -353,7 +353,7 @@ struct PSzokasokPage: View {
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(.leading, 50)
+                .padding(.leading, 40)
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)

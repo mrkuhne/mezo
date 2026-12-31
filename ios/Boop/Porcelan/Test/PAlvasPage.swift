@@ -207,12 +207,12 @@ struct PAlvasPage: View {
         case "sleep-night":
             if let s = brief.day.sleep, !roomShowsHypnogram(s) {
                 Text("Az alvásszakaszaidat erről az éjszakáról nem látom.").font(PText.small).foregroundStyle(PC.ink2)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 66).padding(.trailing, 18).padding(.bottom, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 56).padding(.trailing, 18).padding(.bottom, 12)
             }
         case "bedtime", "wind-down":
             if !brief.tonightTip.isEmpty {
                 Text(brief.tonightTip).font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 66).padding(.trailing, 18).padding(.bottom, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 56).padding(.trailing, 18).padding(.bottom, 12)
             }
         default:
             EmptyView()

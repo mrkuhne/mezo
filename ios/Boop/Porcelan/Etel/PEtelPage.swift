@@ -72,19 +72,13 @@ struct PEtelPage: View {
     private var readings: some View {
         VStack(alignment: .leading, spacing: 10) {
             PCTile(padding: 12) {
-                VStack(spacing: 6) {
-                    HStack(alignment: .top, spacing: 4) {
-                        reading("Napi pontszám", value: model.locked ? nil : model.score.map(Double.init), hue: .food,
-                                spoken: model.score.map { "\($0) pont, \(model.dayWord ?? ""). \(model.summary)" }, .score)
-                        reading("Minőség", value: model.locked || model.qualityWord == nil ? nil : (model.qualityFraction * 100).rounded(),
-                                unit: "%", hue: .recovery, spoken: model.qualityWord.map { "\(Int((model.qualityFraction * 100).rounded())) százalék, \($0)" }, .quality)
-                        reading("Vércukorhatás", value: model.locked || model.glucoseWord == nil ? nil : PEtelGlucosePage.ring(model.spikes),
-                                valueText: "\(model.spikes)", unit: "kiugrás", hue: .sky, spoken: model.glucoseWord, .glucose)
-                    }
-                    // with a score to read, how the three differ; until then the note below says what is missing
-                    if let about = PAbout.withScore(PAbout.foodReadings, locked: model.locked, score: model.score) {
-                        PCAbout(about).padding(.horizontal, 8).padding(.bottom, 8)
-                    }
+                HStack(alignment: .top, spacing: 4) {
+                    reading("Napi pontszám", value: model.locked ? nil : model.score.map(Double.init), hue: .food,
+                            spoken: model.score.map { "\($0) pont, \(model.dayWord ?? ""). \(model.summary)" }, .score)
+                    reading("Minőség", value: model.locked || model.qualityWord == nil ? nil : (model.qualityFraction * 100).rounded(),
+                            unit: "%", hue: .recovery, spoken: model.qualityWord.map { "\(Int((model.qualityFraction * 100).rounded())) százalék, \($0)" }, .quality)
+                    reading("Vércukorhatás", value: model.locked || model.glucoseWord == nil ? nil : PEtelGlucosePage.ring(model.spikes),
+                            valueText: "\(model.spikes)", unit: "kiugrás", hue: .sky, spoken: model.glucoseWord, .glucose)
                 }
             }
             if let note = readingsNote {
@@ -139,7 +133,7 @@ struct PEtelPage: View {
 
     private var searchDoor: some View {
         Button { onOpen(.search) } label: {
-            PCTile(padding: PCCalm.rowInset) {
+            PCTile(padding: PCCalm.padding) {
                 PCCardHead(fallback: "magnifyingglass", hue: .action, name: "Keresés", about: PAbout.foodSearch)
             }
         }

@@ -133,7 +133,7 @@ struct PSportHet: View {
                 } else {
                     PCTray {
                         ForEach(Array(slots.enumerated()), id: \.element.listID) { k, sl in
-                            if k > 0 { PCRule(inset: 66) }
+                            if k > 0 { PCRule(inset: 56) }
                             Button { open(.slot(sl)) } label: {
                                 PCShelfRow(symbol: kindSymbol(sl.sportKind), hue: PSport.sport, title: sportSlotTitle(sl),
                                            line: sportSlotLine(sl), opens: true)

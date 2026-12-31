@@ -175,11 +175,11 @@ struct PRVHowSheet: View {
         PCSheetPage("Hogyan számoltam?", onClose: { dismiss() }) {
             VStack(spacing: 0) {
                 part("bed.double.fill", .lavender, "A tested nyugalomban", restLine, start: 0, amount: d.bmr, top: top, sign: "")
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 part("figure.walk", .recovery, "A napod",
                      "\(["Ülő", "Vegyes", "Fizikai"][d.activity]) munka és napi \(rtNum(d.steps)) lépés.",
                      start: d.bmr, amount: d.move, top: top, sign: "+")
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 part("target", .load, "A célod", d.goal == 1 ? "Tartás: nincs többlet és nincs hiány." : "\(prvGoals[d.goal].title): heti \(pace) kg.",
                      start: d.bmr + d.move, amount: d.balance, top: top, sign: d.balance < 0 ? "−" : "+")
             }
@@ -197,7 +197,7 @@ struct PRVHowSheet: View {
             VStack(spacing: 0) {
                 part("dumbbell.fill", .load, "Edzésnapon", "Egy \([45, 60, 75, 90][d.minutes]) perces edzés, szénhidrátként visszaadva.",
                      start: d.base, amount: d.gymKcal, top: top, sign: "+")
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 part("figure.volleyball", .sky, "Sportnapon", "A sportod, a nehézsége szerint.", start: d.base, amount: d.sportKcal, top: top, sign: "+")
             }
             .padding(.vertical, 4)
@@ -232,7 +232,7 @@ struct PRVHowSheet: View {
                 }
             }
             .frame(height: 8)
-            .padding(.leading, 50)
+            .padding(.leading, 40)
             .accessibilityHidden(true)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)

@@ -101,12 +101,16 @@ struct PMealDoor: Identifiable {
     var label: String?
     /// What is behind it, in a few words (the Étel page's doors); the capture's own ways in need none.
     var line: String?
+    /// A picture of the catalog in place of the symbol's clay one (the Edzés page's doors).
+    var icon: String?
+    var hue = PCHue.food
     let action: () -> Void
     var id: String { title }
 }
 
 /// **The ways in that need no describing** (a recipe, a shelf food, a barcode, a usual meal; on a draft also a photo):
-/// each its own raised card with its clay icon and name, two a row; one a row at the accessibility sizes.
+/// each its own raised card, two a row (one a row at the accessibility sizes): the clay icon and the name on one line,
+/// what is behind it under them on the same left edge, as in `PCCardHead`.
 struct PMealDoorRow: View {
     let doors: [PMealDoor]
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -116,21 +120,21 @@ struct PMealDoorRow: View {
         LazyVGrid(columns: columns, spacing: PC.gap) {
             ForEach(doors) { door in
                 Button(action: door.action) {
-                    HStack(spacing: 12) {
-                        PCSymbol(door.symbol, size: 26).foregroundStyle(PCHue.food.text)
-                            .frame(width: 42, height: 42)
-                        VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 10) {
+                            PCLeadIcon(door.icon, fallback: door.symbol, hue: door.hue)
                             Text(door.title).font(PCCalm.says).foregroundStyle(PC.ink)
                                 .lineLimit(1).minimumScaleFactor(0.75)
-                            // side by side both keep room for two lines: the pair stays one height
-                            if let line = door.line {
-                                Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
-                                    .lineLimit(2, reservesSpace: !typeSize.isAccessibilitySize).minimumScaleFactor(0.75)
-                            }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(minHeight: 28)
+                        // side by side both keep room for two lines: the pair stays one height
+                        if let line = door.line {
+                            Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+                                .lineLimit(2, reservesSpace: !typeSize.isAccessibilitySize).minimumScaleFactor(0.75)
+                        }
                     }
-                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
                     .background { PCRaised(radius: PC.tileRadius) }
                     .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
                 }

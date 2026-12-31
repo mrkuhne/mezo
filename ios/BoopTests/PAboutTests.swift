@@ -5,9 +5,9 @@ import BoopCore
 /// The quiet lines on what a card is for (`PAbout`): the owner's rules, held for every line.
 @Suite struct PAboutTests {
     private static let sentences: [String] = [
-        PAbout.scores(isToday: true), PAbout.scores(isToday: false), PAbout.habitsEmpty, PAbout.week(asks: true), PAbout.week(asks: false),
+        PAbout.habitsEmpty, PAbout.week(asks: true), PAbout.week(asks: false),
         PAbout.weeklyLearning, PAbout.experts, PAbout.rutin, PAbout.rutinHalfDone, PAbout.rutinEnded,
-        PAbout.foodReadings, PAbout.foodSearch, PAbout.foodGoals, PAbout.foodFactors,
+        PAbout.foodSearch, PAbout.foodGoals, PAbout.foodFactors,
         PAbout.checkIns, PAbout.dayAverages, PAbout.weekDoor, PAbout.collected,
         PAbout.weekLoad, PAbout.muscles,
         PAbout.health, PAbout.sleep(band: true), PAbout.sleep(band: false), PAbout.weight, PAbout.bodyData,
@@ -50,7 +50,7 @@ import BoopCore
         #expect(PAbout.musclesCard(fromRecovery: true, hasRows: false) == nil)
     }
 
-    @Test func theScoreLinesNeedAScore() {
+    @Test func theScoreLineNeedsAScore() {
         #expect(PAbout.withScore(PAbout.foodFactors, locked: false, score: 74) == PAbout.foodFactors)
         #expect(PAbout.withScore(PAbout.foodFactors, locked: true, score: 74) == nil)
         #expect(PAbout.withScore(PAbout.foodFactors, locked: false, score: nil) == nil)

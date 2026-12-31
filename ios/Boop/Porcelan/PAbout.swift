@@ -3,13 +3,11 @@
 /// mindenhol, ahol releváns lehet"). Every line of the app stands here, so they read as one voice.
 ///
 /// The rules (`docs/IZLES.md`): Atlas says it, in one sentence, two only where the data needs explaining; a fact, not a
-/// slogan; never a state, a number of his or the card's name again. A card that already says it all gets no line.
+/// slogan; never a state, a number of his or the card's name again. A card that already says it all gets no line, and the
+/// rings of Ma and Étel get none (owner, 2026-12-31: „a progress ringek alá szerintem nem kell magyarázat").
 enum PAbout {
     // MARK: Ma
 
-    static func scores(isToday: Bool) -> String {
-        "Mennyi terhelést kapott \(isToday ? "ma" : "aznap") a tested, mennyire pihented ki magad, és milyen volt az éjszakád."
-    }
     static let habitsEmpty = "Három pici lépés egymás után. Kb. 3 perc alatt összerakjuk."
     /// A heted on Ma: with questions waiting it also says what his answer is for.
     static func week(asks: Bool) -> String {
@@ -24,15 +22,13 @@ enum PAbout {
 
     // MARK: Étel
 
-    /// The three readings differ in what they count (`PEtelScorePage.how`, `PEtelQualityPage`, `PEtelGlucosePage.how`).
-    static let foodReadings = "A pontszám az egész napodat értékeli, a minőség csak a jó dolgokat számolja. A vércukorhatás becslés az ételeidből."
     static let foodSearch = "Receptek, ételek és a kamrád egy helyen. Amit megtalálsz, egy érintéssel rögzíted."
     /// The two small doors: two lines each on the smallest iPhone.
     static let recipes = "Amiket főzni szoktál"
     static let pantry = "Az elmentett ételeid"
     static let foodGoals = "Miből kell még, és miből volt már elég: a korodhoz, a súlyodhoz és az edzésnapjaidhoz igazítva."
     static let foodFactors = "Innen látod, mi emelte és mi rontotta a nap pontszámát."
-    /// The two lines that speak of the day's score stand only when there is one.
+    /// The line that speaks of the day's score stands only when there is one.
     static func withScore(_ line: String, locked: Bool, score: Int?) -> String? { !locked && score != nil ? line : nil }
     static let weekMenu = "A receptjeidből, a napi kalóriádhoz igazítva"
     static let shoppingList = "Az összeadott hozzávalók, a bolt polcai szerint"

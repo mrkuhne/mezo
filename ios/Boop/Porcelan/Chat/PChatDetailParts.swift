@@ -31,7 +31,7 @@ struct PChatNumberedSeat: View {
     let number: Int
     var size: CGFloat = 44
     var body: some View {
-        PCGlyphSeat(symbol, hue: hue, size: size)
+        PCGlyphSeat(symbol, hue: hue, size: size, centered: true)
             .overlay(alignment: .topLeading) {
                 Text("\(number)").font(.caption2.weight(.bold)).monospacedDigit().foregroundStyle(hue.text)
                     .frame(minWidth: 18, minHeight: 18)

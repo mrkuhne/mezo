@@ -98,7 +98,7 @@ struct PRVDaySheet: View {
             }
             VStack(spacing: 0) {
                 ForEach(Array(l.enumerated()), id: \.element.id) { i, m in
-                    if i > 0 { PCRule(inset: 66) }
+                    if i > 0 { PCRule(inset: 56) }
                     HStack(spacing: 12) {
                         PCGlyphSeat(m.symbol, hue: m.hue, size: 38)
                         Text(m.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink)

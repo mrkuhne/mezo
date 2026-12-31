@@ -90,7 +90,7 @@ struct PWelcomePage: View {
         HStack(spacing: 0) {
             ForEach(Array(Self.seats.enumerated()), id: \.offset) { i, seat in
                 if i > 0 { Capsule().fill(PC.hairline).frame(height: 2).frame(maxWidth: .infinity) }
-                PCGlyphSeat(seat.symbol, hue: seat.hue, size: 50)
+                PCGlyphSeat(seat.symbol, hue: seat.hue, size: 50, centered: true)
             }
         }
         .padding(.horizontal, 6)

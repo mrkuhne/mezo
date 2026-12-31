@@ -22,11 +22,11 @@ struct PChatAttachSheet: View {
     var body: some View {
         PCSheetPage("Mit küldenél?", onClose: { dismiss() }) {
             PCTray {
-                if let onCamera { door("camera.fill", "Fotó", onCamera); PCRule(inset: 66) }
+                if let onCamera { door("camera.fill", "Fotó", onCamera); PCRule(inset: 56) }
                 door(PChatSymbols.gallery, "Galéria", onGallery)
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 door(PChatSymbols.file, "Fájl", onFile)
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 door("fork.knife", "Étel rögzítése", onMeal, hue: .food)
             }
         }

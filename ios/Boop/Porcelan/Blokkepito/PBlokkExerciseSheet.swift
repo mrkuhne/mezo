@@ -224,7 +224,7 @@ struct PBlokkTechniqueSheet: View {
                 }
                 if showInfo {
                     Text(about).font(PCFont.footnote).foregroundStyle(reason == nil ? PC.ink2 : PC.ink3).multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true).padding(.leading, 52).transition(.opacity)
+                        .fixedSize(horizontal: false, vertical: true).padding(.leading, 42).transition(.opacity)
                 }
             }
             .padding(12).frame(maxWidth: .infinity, alignment: .leading)

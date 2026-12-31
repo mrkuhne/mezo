@@ -216,7 +216,6 @@ struct PEtelFactorRow: View {
 struct PEtelWeekDoors: View {
     let menu: EvadMenuStore
     let onOpen: (KajaRoot.Week) -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PCTray {
@@ -231,7 +230,7 @@ struct PEtelWeekDoors: View {
             .buttonStyle(PCPress())
             if let l = menu.list {
                 let live = l.items.filter { !$0.removed }
-                PCRule(inset: 66)
+                PCRule(inset: PCCalm.rowInset)
                 Button { onOpen(.list) } label: {
                     row("cart.fill", "Bevásárlólista", PAbout.shoppingList) {
                         if !live.isEmpty {
@@ -247,14 +246,22 @@ struct PEtelWeekDoors: View {
         }
     }
 
-    /// A door's row. At the largest sizes its line stands under the row at full width: between the seat and the state a
-    /// long word would break.
+    /// A door's row, built like a card's head: the icon, the name and the state on one line, what is behind it under them
+    /// on the icon's left edge.
     private func row<Trailing: View>(_ symbol: String, _ title: String, _ line: String, @ViewBuilder trailing: () -> Trailing) -> some View {
-        let big = typeSize.isAccessibilitySize
-        return VStack(alignment: .leading, spacing: 0) {
-            PCShelfRow(symbol: symbol, hue: .food, title: title, line: big ? nil : line, opens: true, trailing: trailing)
-            if big { PCAbout(line).padding(.horizontal, 16).padding(.bottom, 12) }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                PCLeadIcon(fallback: symbol, hue: .food)
+                Text(title).font(PCCalm.says).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it a long word would break (as `PCCardHead`)
+                Spacer(minLength: 8)
+                trailing()
+                PCQuietChevron()
+            }
+            PCAbout(line)
         }
+        .padding(PCCalm.rowInset)
         .contentShape(Rectangle())
     }
 

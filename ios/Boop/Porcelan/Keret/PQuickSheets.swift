@@ -216,9 +216,9 @@ struct PSupplementsSheet: View {
             if !store.groupsLoaded {
                 PCTray {
                     ForEach(0..<3, id: \.self) { i in
-                        if i > 0 { PCRule(inset: 66) }
+                        if i > 0 { PCRule(inset: 56) }
                         HStack(spacing: 12) {
-                            PCBone(width: 38, height: 38, radius: 19)
+                            PCBone(width: 22, height: 22, radius: 8).frame(width: 28, height: 38, alignment: .leading)
                             VStack(alignment: .leading, spacing: 6) { PCBone(width: 110, height: 12); PCBone(width: 60, height: 10) }
                             Spacer()
                         }
@@ -239,7 +239,7 @@ struct PSupplementsSheet: View {
             } else {
                 PCTray {
                     ForEach(Array(store.groups.enumerated()), id: \.element.key) { i, group in
-                        if i > 0 { PCRule(inset: 66) }
+                        if i > 0 { PCRule(inset: 56) }
                         row(group)
                     }
                 }

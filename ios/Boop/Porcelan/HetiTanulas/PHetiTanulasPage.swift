@@ -248,7 +248,7 @@ struct PHetiTanulasPage: View {
             PCWell(padding: 0, radius: PC.wellRadius) {
                 VStack(spacing: 0) {
                     ForEach(Array(why.rows.enumerated()), id: \.offset) { i, r in
-                        if i > 0 { PCRule(inset: 66) }
+                        if i > 0 { PCRule(inset: 56) }
                         PHTWhyRow(row: r, hue: hue)
                     }
                 }

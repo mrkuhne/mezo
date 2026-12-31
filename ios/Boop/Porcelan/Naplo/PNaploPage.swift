@@ -263,19 +263,19 @@ struct PNaploPage: View {
                     Button("Két deci víz hozzáadása") { PCHaptics.play(.tap); Task { markNote = await etel.addWater(200) } }
                 }
             }
-            PCRule(inset: 66)
+            PCRule(inset: 56)
             markRow(env, .caffeine, day: d, count: counts[.caffeine], canWrite: canWrite)
-            PCRule(inset: 66)
+            PCRule(inset: 56)
             markRow(env, .alcohol, day: d, count: counts[.alcohol], canWrite: canWrite)
             if isToday {
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 Button { openPick(.quick(.supplements)) } label: {
                     PNaploRow(symbol: "pills.fill", hue: .recovery, title: "Kiegészítők", value: nil, opens: true)
                 }
                 .buttonStyle(PCPress())
                 .accessibilityLabel("Kiegészítők. Megnyitja a mai adagokat.")
             }
-            PCRule(inset: 66)
+            PCRule(inset: 56)
             Button { openPick(.quick(.sport)) } label: {
                 PNaploRow(symbol: "figure.run", hue: .recovery, title: "Sport", value: sports.isEmpty ? nil : sports, opens: true)
             }
@@ -330,14 +330,14 @@ struct PNaploPage: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? "Lépés: nincs adat")
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 PNaploRow(symbol: "heart.fill", hue: .recovery, title: "Kardió", value: n.kardio.map { "\($0) perc" } ?? "0 perc",
                           valueColor: n.kardio == nil ? PC.ink3 : PC.ink2)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Kardió: \(n.kardio ?? 0) perc")
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 stressRow(n.stress)
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 PNaploRow(symbol: "fork.knife", hue: .food, title: "Kaja-pontszám",
                           value: n.kaja.map { "\($0) / 100" }
                             ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),

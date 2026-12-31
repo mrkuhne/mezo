@@ -141,7 +141,7 @@ struct PSzokasHabitPage: View {
         return PCWell(padding: 0, radius: PC.tileRadius) {
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { k, r in
-                    if k > 0 { PCRule(inset: 66) }
+                    if k > 0 { PCRule(inset: 56) }
                     HStack(spacing: 12) {
                         PCGlyphSeat(r.symbol, hue: h, size: 38)
                         Text(r.text).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)

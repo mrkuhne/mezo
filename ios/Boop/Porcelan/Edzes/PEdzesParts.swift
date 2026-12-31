@@ -98,52 +98,18 @@ private struct PEdzesWeekBars: View {
 
 // MARK: - Free cards (Egyedi edzés, Egyedi sport)
 
-/// Two equal doors: an object, a name and one short line on what it is for (owner, 2026-12-31); the plus says they
-/// add something outside the plan.
+/// Two equal doors to something outside the plan: a small picture with the name beside it, one short line on what it is for
+/// under them (owner, 2026-12-31).
 struct PEdzesFree: View {
     let actions: EdzesFulActions
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(spacing: PC.gap))
-        layout {
-            door("Egyedi edzés", "pc-obj-edzes", "dumbbell.fill", PEdzes.gym, about: PAbout.customWorkout, actions.customWorkout)
-            door("Egyedi sport", "pc-obj-futas", "figure.run", PEdzes.sport, about: PAbout.customSport, actions.customSport)
-        }
-    }
-
-    /// The door's line. Side by side both keep room for two lines, so the pair stays one height whichever wraps; at the
-    /// largest sizes the doors stand under each other and the line takes what it needs.
-    @ViewBuilder private func aboutLine(_ text: String) -> some View {
-        let line = Text(text).font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
-        if typeSize.isAccessibilitySize {
-            line.fixedSize(horizontal: false, vertical: true)
-        } else {
-            line.lineLimit(2, reservesSpace: true).minimumScaleFactor(0.8)
-        }
-    }
-
-    private func door(_ title: String, _ object: String, _ fallback: String, _ hue: PCHue, about: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            PCTile(padding: 18) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        PCObject(object, fallback: fallback, hue: hue, size: 26, plinth: false)
-                        Spacer(minLength: 0)
-                        PCQuietChevron("plus")
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(title).font(PCCalm.says).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
-                        aboutLine(about)
-                    }
-                }
-            }
-        }
-        .buttonStyle(PCPress())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityHint(about)
-        .accessibilityAddTraits(.isButton)
+        PMealDoorRow(doors: [
+            PMealDoor(symbol: "dumbbell.fill", title: "Egyedi edzés", line: PAbout.customWorkout, icon: "pc-obj-edzes", hue: PEdzes.gym,
+                      action: actions.customWorkout),
+            PMealDoor(symbol: "figure.run", title: "Egyedi sport", line: PAbout.customSport, icon: "pc-obj-futas", hue: PEdzes.sport,
+                      action: actions.customSport),
+        ])
     }
 }
 
