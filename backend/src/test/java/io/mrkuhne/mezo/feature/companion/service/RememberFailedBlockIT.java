@@ -217,6 +217,10 @@ class RememberFailedBlockIT extends AbstractIntegrationTest {
                 io.mrkuhne.mezo.api.dto.SendMessageRequest.builder().content(ASKED).build());
         assertThat(first.getContent()).doesNotContain(ChatMemoryBlocks.REMEMBER_FAILED_HEADER);
         UUID asked = first.getTurnUserMessageId();
+        // the turn's own fact and person jobs run on another thread; the line stays out while either is unfinished
+        org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(10)).until(() -> Integer.valueOf(0).equals(
+                jdbc.queryForObject("select count(*) from memory_job where source_id = ? and status <> 'done'",
+                        Integer.class, asked)));
         jobs.insert(user, MemoryJobs.FACT_EXTRACTION, asked, null, null);
         jobs.recordOutcome(MemoryJobs.FACT_EXTRACTION, asked, NOTHING);
         jobs.markWritten(MemoryJobs.FACT_EXTRACTION, asked, Instant.now());
