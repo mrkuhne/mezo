@@ -134,3 +134,21 @@ stay calm: the bar sits over the top, the title and text over the bottom.
 
 Trap: a style sentence that starts with a noun phrase („A small icon object …”) is drawn as one more object. Say what the subject
 is first, then „It is rendered as …”.
+
+## Round p1 — proof round: a porcelain figure and a robot in place of the man and woman (2026-12-31, `mezo-r36n9.611`)
+
+Throwaway, on `spike/atlas-alak-proba` only; nothing of it is in the app on main. Why: a per-user character builder
+would mean 91 regenerated pictures per look, so two casts that need no builder were tried in the same four scenes
+(`reggel`, `etel`, `iras`, `suly`), with today's picture as the pose reference (image 1) and an identity picture (image 2).
+
+| Cast | Identity picture | Scenes kept | Note |
+|---|---|---|---|
+| Porcelain figure, man / woman (`porc-a-m`, `porc-a-f`) | today's candidate-2 person, skin and hair as one cream-white bisque porcelain, painted eyes, clothes kept slate blue and off-white | `pc-fig-<scene>-porc-a-<m\|f>` (8 cuts) | the face holds across the four scenes; the man's `reggel` was redone once (the top came out cream) |
+| Robot, small companion (`robot-c`) | rounded cream porcelain shell, slate-blue arms, dark visor with two glowing eyes, the woven ring on the chest | `pc-fig-<scene>-robot-c` (4 cuts) | `iras` redone once (it wore the reference's trousers); the visor of `etel` and `iras` carries a small reflection |
+| Robot, adult build (`robot-a`) | humanoid shell, oval face screen | not cut, overview sheet only | wore the reference's clothes until told not to; reads cold |
+| `porc-b-m`, `robot-b` | whole statue with porcelain clothes; android with a human face | not continued | paler and broader smile; uncanny |
+
+Runner: `scripts/proba.py sheets | scenes <cast> [<scene>#2]`, flux-3.1 edit at 1K, 0.03 USD a picture, 28 pictures,
+**0.84 USD of the 1.50 the owner approved** („Mindkettőt mutasd — Porcelánalak és robot ugyanabban a négy jelenetben,
+kb. 1,5 dollár”); ledger 11.943 → 12.783. Raw pictures are stored as WebP in `raw/p1/`. Shown in the app with the DEBUG
+switch `-pcCast porc|robot` (`PCFigure.name`). Stills: `../screens/p1/`.
