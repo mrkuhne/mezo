@@ -62,7 +62,7 @@ import BoopCore
     }
 
     /// A renamed group would silently lose its line.
-    @Test func everyMetricGroupOfTheTestTabHasItsLine() {
+    @MainActor @Test func everyMetricGroupOfTheTestTabHasItsLine() {
         let groups = testState(TestTabTests.inputs(), load: .ready, brief: nil, today: "2026-12-07", sulyProblem: false, sulyAge: nil).groups
         #expect(!groups.isEmpty)
         for group in groups { #expect(PAbout.metrics(group.id) != nil, "\(group.id)") }
