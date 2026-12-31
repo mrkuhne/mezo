@@ -349,6 +349,7 @@ struct PNaploPage: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(n.kaja.map { "Kaja-pontszám: \($0) a százból" } ?? "Kaja-pontszám: nincs még")
         }
+        PCAbout(PAbout.collected).padding(.horizontal, 4)
     }
 
     private func stressRow(_ s: NaploNumbers.Stress?) -> some View {

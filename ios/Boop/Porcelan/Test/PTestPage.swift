@@ -109,7 +109,8 @@ struct PTestPage: View {
                                                               : AnyLayout(HStackLayout(spacing: 16))
                     VStack(alignment: .leading, spacing: 18) {
                         PCCardHead(fallback: "heart.fill", hue: allIn ? .recovery : .load, name: "Egészségfigyelő",
-                                   status: h.dial == nil ? nil : allIn ? "Rendben" : "Van, ami eltér", end: .none)
+                                   status: h.dial == nil ? nil : allIn ? "Rendben" : "Van, ami eltér",
+                                   about: h.dial == nil ? nil : PAbout.health, end: .none)
                         layout { dial(h); line }
                     }
                 }
@@ -142,13 +143,15 @@ struct PTestPage: View {
     private var sleepGroup: some View {
         let s = state.sleep
         let spoken = ["Alvás", s.lastNight ?? "nincs éjszaka", s.times, s.status?.text, s.score.map { "\($0) pont" }].compactMap { $0 }.joined(separator: ", ")
+        // it explains the bars, so it stands only with them
+        let about = s.nights.contains { $0 != nil } ? PAbout.sleep(band: s.band != nil) : nil
         let state = [s.score.map { "\($0) pont" }, s.status?.text].compactMap { $0 }.joined(separator: " · ")
         return PCTile(padding: PCCalm.padding, tint: .sleep) {
             VStack(alignment: .leading, spacing: PCCalm.padding) {
                 Button(action: onSleep) {
                     VStack(alignment: .leading, spacing: 14) {
                         PCCardHead(fallback: "moon.fill", hue: .sleep, name: "Alvás", status: state.isEmpty ? nil : state,
-                                   stateColor: s.status.flatMap { ptHue($0) == .load ? PCHue.load.text : nil })
+                                   stateColor: s.status.flatMap { ptHue($0) == .load ? PCHue.load.text : nil }, about: about)
                         Text(s.lastNight ?? "–").font(PCFont.number(36, .semibold, relativeTo: .largeTitle))
                             .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
                         if s.nights.contains(where: { $0 != nil }) {
@@ -177,12 +180,13 @@ struct PTestPage: View {
         let w = state.weight
         let spoken = ["Súly", w.kg.map { "\($0) kg" }, w.pace, w.goal,
                       w.latestKg.map { "\(w.latestWhen ?? "Utolsó mérés"): \($0) kg" + (w.latestDelta.map { ", \($0)" } ?? "") },
-                      w.toGoal, w.note].compactMap { $0 }.joined(separator: ". ")
+                      w.toGoal, w.note, w.kg == nil ? nil : PAbout.weight].compactMap { $0 }.joined(separator: ". ")
         return PCTile(padding: PCCalm.padding, tint: .recovery) {
             VStack(alignment: .leading, spacing: PCCalm.padding) {
                 Button(action: onWeight) {
                     VStack(alignment: .leading, spacing: 14) {
-                        PCCardHead(fallback: "scalemass.fill", hue: .recovery, name: "Súly", status: w.pace, stateColor: paceColor(w))
+                        PCCardHead(fallback: "scalemass.fill", hue: .recovery, name: "Súly", status: w.pace, stateColor: paceColor(w),
+                                   about: w.kg == nil ? nil : PAbout.weight)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(w.kg ?? "–").font(PCFont.number(36, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                                 .lineLimit(1).minimumScaleFactor(0.6)
@@ -237,13 +241,14 @@ struct PTestPage: View {
                               learned: learned, hasGoal: goal != nil, missing: missing.count,
                               needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         let spoken = hasData
-            ? (["Testadatok és célok", "Napi alap: \(m.base)" + (m.base == "–" ? "" : " kalória"), goal?.pill, m.sourceLine, m.footnote].compactMap { $0 }.joined(separator: ". "))
+            ? (["Testadatok és célok", "Napi alap: \(m.base)" + (m.base == "–" ? "" : " kalória"), goal?.pill, m.sourceLine, m.footnote, PAbout.bodyData].compactMap { $0 }.joined(separator: ". "))
             : "Testadatok és célok. Add meg a testadataidat és a célod."
         return VStack(alignment: .leading, spacing: PC.gap) {
             Button(action: onTestadatok) {
                 PCTile(padding: PCCalm.padding, tint: .food) {
                     VStack(alignment: .leading, spacing: 14) {
-                        PCCardHead(fallback: "flame.fill", hue: .food, name: "Testadatok és célok", status: hasData ? goal?.pill : nil)
+                        PCCardHead(fallback: "flame.fill", hue: .food, name: "Testadatok és célok", status: hasData ? goal?.pill : nil,
+                                   about: hasData ? PAbout.bodyData : nil)
                         if hasData {
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
                                 Text(m.base).font(PCFont.number(36, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)

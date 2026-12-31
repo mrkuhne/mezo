@@ -39,10 +39,7 @@ struct PEdzesBlock: View {
         PCTile(padding: PCCalm.padding) {
             VStack(alignment: .leading, spacing: 18) {
                 PCCardHead(fallback: "calendar.badge.plus", hue: PEdzes.gym, name: "Építsd fel a Rutinod",
-                           status: "Most nincs futó blokkod", end: .none)
-                // what the Rutin is for, on the card again (owner, 2026-12-31: „hiányoznak a feliratok a kártyákról")
-                Text(PEdzesText.rutinAbout).font(PCCalm.says).foregroundStyle(PC.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+                           status: "Most nincs futó blokkod", about: PAbout.rutin, end: .none)
                 if hasPrimary {
                     PCQuietButton(title: "Rutin építése", action: onBuild)
                 } else {
@@ -110,8 +107,8 @@ struct PEdzesFree: View {
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(spacing: PC.gap))
         layout {
-            door("Egyedi edzés", "pc-obj-edzes", "dumbbell.fill", PEdzes.gym, about: PEdzesText.customWorkoutAbout, actions.customWorkout)
-            door("Egyedi sport", "pc-obj-futas", "figure.run", PEdzes.sport, about: PEdzesText.customSportAbout, actions.customSport)
+            door("Egyedi edzés", "pc-obj-edzes", "dumbbell.fill", PEdzes.gym, about: PAbout.customWorkout, actions.customWorkout)
+            door("Egyedi sport", "pc-obj-futas", "figure.run", PEdzes.sport, about: PAbout.customSport, actions.customSport)
         }
     }
 
@@ -163,12 +160,9 @@ struct PEdzesHeted: View {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 18) {
-                    PCCardHead(fallback: "bolt.fill", hue: PEdzes.gym, name: "A heted terhelése", end: .none)
+                    PCCardHead(fallback: "bolt.fill", hue: PEdzes.gym, name: "A heted terhelése", about: PAbout.weekLoad, end: .none)
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isHeader)
-                    // two sentences: under the head at the card's full width, not beside the icon
-                    Text(PEdzesText.loadAbout).font(PCFont.footnote).foregroundStyle(PC.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
                     layout { ForEach(loads) { dial($0) } }
                     if loads.contains(where: { $0.status == .calibrating }) {
                         // once for both dials: what the weeks are counted for (mezo-r36n9.526)
@@ -303,10 +297,8 @@ struct PEdzesMuscles: View {
     var body: some View {
         PCTile(padding: PCCalm.padding) {
             VStack(alignment: .leading, spacing: 18) {
-                // empty: the state in the card's colour; with rows: the quiet line on what they are for
                 PCCardHead(fallback: "figure.arms.open", hue: PEdzes.gym, name: "Izmok terhelése",
-                           status: muscles.isEmpty ? "Ezen a héten még nincs terhelés" : PEdzesText.musclesAbout,
-                           quiet: !muscles.isEmpty, end: .none)
+                           status: muscles.isEmpty ? "Ezen a héten még nincs terhelés" : nil, about: PAbout.muscles, end: .none)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                 if !muscles.isEmpty {

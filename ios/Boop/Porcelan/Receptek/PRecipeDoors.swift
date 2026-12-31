@@ -12,7 +12,13 @@ struct PRecipeDoor: View {
             PCTile(padding: 14) {
                 HStack(spacing: 12) {
                     PCGlyphSeat(door.symbol, hue: .food, size: 40)
-                    Text(door.title).font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(door.title).font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                        if let line = door.line {
+                            Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
                     PCQuietChevron()
                 }
@@ -20,6 +26,7 @@ struct PRecipeDoor: View {
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore).accessibilityLabel(door.label ?? door.title).accessibilityAddTraits(.isButton)
+        .accessibilityHint(door.line ?? "")
     }
 }
 

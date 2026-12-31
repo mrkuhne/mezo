@@ -301,9 +301,17 @@ struct PMaPage: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 8)
+        // with a score to read, one line on what the three measure
+        let card = VStack(spacing: 0) {
+            row
+            if brief != nil {
+                PCAbout(PAbout.scores(isToday: pastDay == nil))
+                    .padding(.horizontal, PCCalm.rowInset).padding(.bottom, PCCalm.padding)
+            }
+        }
         // one card, the three rings bare on it: raised on the live day (each opens its page), pressed-in on a past one
         return Group {
-            if pastDay == nil { PCTile(padding: 0) { row } } else { PCWell(padding: 0, radius: PC.tileRadius) { row } }
+            if pastDay == nil { PCTile(padding: 0) { card } } else { PCWell(padding: 0, radius: PC.tileRadius) { card } }
         }
     }
 

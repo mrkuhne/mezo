@@ -99,6 +99,8 @@ struct PMealDoor: Identifiable {
     let symbol: String
     let title: String
     var label: String?
+    /// What is behind it, in a few words (the Étel page's doors); the capture's own ways in need none.
+    var line: String?
     let action: () -> Void
     var id: String { title }
 }
@@ -117,9 +119,16 @@ struct PMealDoorRow: View {
                     HStack(spacing: 12) {
                         PCSymbol(door.symbol, size: 26).foregroundStyle(PCHue.food.text)
                             .frame(width: 42, height: 42)
-                        Text(door.title).font(PCCalm.says).foregroundStyle(PC.ink)
-                            .lineLimit(1).minimumScaleFactor(0.75)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(door.title).font(PCCalm.says).foregroundStyle(PC.ink)
+                                .lineLimit(1).minimumScaleFactor(0.75)
+                            // side by side both keep room for two lines: the pair stays one height
+                            if let line = door.line {
+                                Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+                                    .lineLimit(2, reservesSpace: !typeSize.isAccessibilitySize).minimumScaleFactor(0.8)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(12)
                     .background { PCRaised(radius: PC.tileRadius) }
@@ -127,6 +136,7 @@ struct PMealDoorRow: View {
                 }
                 .buttonStyle(PCPress())
                 .accessibilityLabel(door.label ?? door.title)
+                .accessibilityHint(door.line ?? "")
             }
         }
     }

@@ -220,26 +220,26 @@ struct PEtelWeekDoors: View {
     var body: some View {
         PCTray {
             Button { onOpen(.menu) } label: {
-                PCShelfRow(symbol: "calendar", hue: .food, title: "Heti menü", opens: true) {
+                PCShelfRow(symbol: "calendar", hue: .food, title: "Heti menü", line: PAbout.weekMenu, opens: true) {
                     PCSymbol(statusSymbol).font(.system(.subheadline, design: .rounded).weight(.bold))
                         .foregroundStyle(statusHue.text).accessibilityHidden(true)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Heti menü, \(menuLine)")
+                .accessibilityLabel("Heti menü, \(menuLine). \(PAbout.weekMenu)")
             }
             .buttonStyle(PCPress())
             if let l = menu.list {
                 let live = l.items.filter { !$0.removed }
                 PCRule(inset: 66)
                 Button { onOpen(.list) } label: {
-                    PCShelfRow(symbol: "cart.fill", hue: .food, title: "Bevásárlólista", opens: true) {
+                    PCShelfRow(symbol: "cart.fill", hue: .food, title: "Bevásárlólista", line: PAbout.shoppingList, opens: true) {
                         if !live.isEmpty {
                             Text("\(live.count(where: \.checked)) / \(live.count)").font(PCFont.number(16, .semibold, relativeTo: .subheadline))
                                 .foregroundStyle(PC.ink).lineLimit(1).fixedSize()
                         }
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Bevásárlólista, " + (live.isEmpty ? "még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban"))
+                    .accessibilityLabel("Bevásárlólista, " + (live.isEmpty ? "még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban") + ". \(PAbout.shoppingList)")
                 }
                 .buttonStyle(PCPress())
             }

@@ -68,7 +68,8 @@ public struct PCQuietButton: View {
 /// The head of a card (owner, 2026-12-30, after the Oura cards: „kisebb ikonok, a címszóval egy sorban, a címszó alatt
 /// pedig színnel jelölve van a rövid kis status jelző"): a small clay icon, the name, under it the short state in the
 /// card's colour. The icon stands bare in a 42 pt seat, centred on the two lines („csak a kicsi ikon legyen az agyag").
-/// The state is the only coloured text of the card.
+/// The state is the only coloured text of the card. `about` is the quiet line on what the card is for (owner, 2026-12-31):
+/// under the head at the card's full width, so it never stands squeezed beside the icon.
 public struct PCCardHead: View {
     public enum End: Equatable { case chevron, none, symbol(String) }
     let icon: String?
@@ -79,6 +80,7 @@ public struct PCCardHead: View {
     let stateColor: Color?
     let oneLine: Bool
     let quiet: Bool
+    let about: String?
     let end: End
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -86,9 +88,9 @@ public struct PCCardHead: View {
     /// `oneLine` keeps the name on one line and shrinks it: a narrow card in a carousel (at the largest sizes „név · 30 nap"
     /// takes a line for each part). `quiet`: the status explains instead of stating, in plain grey.
     public init(icon: String? = nil, fallback: String, hue: PCHue, name: String, status: String? = nil,
-                stateColor: Color? = nil, oneLine: Bool = false, quiet: Bool = false, end: End = .chevron) {
+                stateColor: Color? = nil, oneLine: Bool = false, quiet: Bool = false, about: String? = nil, end: End = .chevron) {
         self.icon = icon; self.fallback = fallback; self.hue = hue; self.name = name; self.status = status
-        self.stateColor = stateColor; self.oneLine = oneLine; self.quiet = quiet; self.end = end
+        self.stateColor = stateColor; self.oneLine = oneLine; self.quiet = quiet; self.about = about; self.end = end
     }
 
     @ViewBuilder private var picture: some View {
@@ -126,6 +128,14 @@ public struct PCCardHead: View {
     }
 
     public var body: some View {
+        if let about {
+            VStack(alignment: .leading, spacing: 10) { head; PCAbout(about) }
+        } else {
+            head
+        }
+    }
+
+    @ViewBuilder private var head: some View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 10) {
                 HStack { seat; Spacer(minLength: 8); mark }
@@ -134,6 +144,18 @@ public struct PCCardHead: View {
         } else {
             HStack(spacing: 12) { seat; words; mark }
         }
+    }
+}
+
+/// The quiet line that says what a card is for; `PCCardHead(about:)` draws it, a card without a head places it itself.
+public struct PCAbout: View {
+    let text: String
+    public init(_ text: String) { self.text = text }
+    public var body: some View {
+        Text(text).font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it a long word would break
     }
 }
 

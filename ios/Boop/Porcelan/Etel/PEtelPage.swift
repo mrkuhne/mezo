@@ -71,14 +71,20 @@ struct PEtelPage: View {
     /// The day's score, its quality and its glucose effect in one row; each opens its own page with the why.
     private var readings: some View {
         VStack(alignment: .leading, spacing: 10) {
-            PCTile(padding: 12) { HStack(alignment: .top, spacing: 4) {
-                reading("Napi pontszám", value: model.locked ? nil : model.score.map(Double.init), hue: .food,
-                        spoken: model.score.map { "\($0) pont, \(model.dayWord ?? ""). \(model.summary)" }, .score)
-                reading("Minőség", value: model.locked || model.qualityWord == nil ? nil : (model.qualityFraction * 100).rounded(),
-                        unit: "%", hue: .recovery, spoken: model.qualityWord.map { "\(Int((model.qualityFraction * 100).rounded())) százalék, \($0)" }, .quality)
-                reading("Vércukorhatás", value: model.locked || model.glucoseWord == nil ? nil : PEtelGlucosePage.ring(model.spikes),
-                        valueText: "\(model.spikes)", unit: "kiugrás", hue: .sky, spoken: model.glucoseWord, .glucose)
-            } }
+            PCTile(padding: 12) {
+                VStack(spacing: 6) {
+                    HStack(alignment: .top, spacing: 4) {
+                        reading("Napi pontszám", value: model.locked ? nil : model.score.map(Double.init), hue: .food,
+                                spoken: model.score.map { "\($0) pont, \(model.dayWord ?? ""). \(model.summary)" }, .score)
+                        reading("Minőség", value: model.locked || model.qualityWord == nil ? nil : (model.qualityFraction * 100).rounded(),
+                                unit: "%", hue: .recovery, spoken: model.qualityWord.map { "\(Int((model.qualityFraction * 100).rounded())) százalék, \($0)" }, .quality)
+                        reading("Vércukorhatás", value: model.locked || model.glucoseWord == nil ? nil : PEtelGlucosePage.ring(model.spikes),
+                                valueText: "\(model.spikes)", unit: "kiugrás", hue: .sky, spoken: model.glucoseWord, .glucose)
+                    }
+                    // with a score to read, how the three differ; until then the note below says what is missing
+                    if !model.locked, model.score != nil { PCAbout(PAbout.foodReadings).padding(.horizontal, 8).padding(.bottom, 8) }
+                }
+            }
             if let note = readingsNote {
                 Text(note).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 4)
@@ -120,8 +126,8 @@ struct PEtelPage: View {
     // MARK: - Search door
 
     private var shelfDoors: [PMealDoor] {
-        [onRecipes.map { PMealDoor(symbol: PMealDoorRow.recipe, title: "Receptek", action: $0) },
-         onPantry.map { PMealDoor(symbol: PMealDoorRow.pantry, title: "Kamra", action: $0) }].compactMap { $0 }
+        [onRecipes.map { PMealDoor(symbol: PMealDoorRow.recipe, title: "Receptek", line: PAbout.recipes, action: $0) },
+         onPantry.map { PMealDoor(symbol: PMealDoorRow.pantry, title: "Kamra", line: PAbout.pantry, action: $0) }].compactMap { $0 }
     }
 
     /// Two doors stand side by side; one alone is a full row like the search above it.
@@ -132,12 +138,12 @@ struct PEtelPage: View {
     private var searchDoor: some View {
         Button { onOpen(.search) } label: {
             PCTile(padding: PCCalm.rowInset) {
-                PCCardHead(fallback: "magnifyingglass", hue: .action, name: "Keresés")
+                PCCardHead(fallback: "magnifyingglass", hue: .action, name: "Keresés", about: PAbout.foodSearch)
             }
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore).accessibilityLabel("Keresés: receptek, ételek, kamra").accessibilityAddTraits(.isButton)
-        .accessibilityHint("Keress, és egy érintéssel rögzítsd. Megnyitja a kereső oldalt")
+        .accessibilityHint("\(PAbout.foodSearch) Megnyitja a kereső oldalt")
     }
 
     // MARK: - Energy
@@ -224,7 +230,7 @@ struct PEtelPage: View {
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 18) {
                     PCCardHead(fallback: "target", hue: focus.shown.isEmpty ? .recovery : .load, name: "Étel-célok", status: focus.state,
-                               stateColor: focus.total == 0 ? PC.ink2 : nil)
+                               stateColor: focus.total == 0 ? PC.ink2 : nil, about: PAbout.foodGoals)
                     ForEach(focus.shown) { PEtelGoalRow(goal: $0) }
                 }
             }
@@ -246,12 +252,12 @@ struct PEtelPage: View {
         return PCTile(padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 Button { onOpen(.factors) } label: {
-                    PCCardHead(fallback: "sparkles", hue: .recovery, name: "Minőségi tényezők", status: state)
+                    PCCardHead(fallback: "sparkles", hue: .recovery, name: "Minőségi tényezők", status: state, about: PAbout.foodFactors)
                         .padding(.horizontal, PCCalm.rowInset).padding(.top, PCCalm.padding).padding(.bottom, 8)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
-                .accessibilityLabel(["Minőségi tényezők", state, "Mind a \(all.count) tényező"].compactMap { $0 }.joined(separator: ". "))
+                .accessibilityLabel(["Minőségi tényezők", state, PAbout.foodFactors, "Mind a \(all.count) tényező"].compactMap { $0 }.joined(separator: ". "))
                 .accessibilityAddTraits(.isHeader)
                 factorGroup("Legtöbbet adta", focus.gave)
                 factorGroup("Legtöbbet elvitt", focus.took)

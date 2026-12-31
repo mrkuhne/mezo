@@ -8,6 +8,7 @@ import BoopDesign
 /// The shared face. The head opens the week; `trailing` is the card's own action beside it.
 private struct PMaWeekFace<Trailing: View>: View {
     let line: String
+    let about: String
     let hint: String
     let onOpen: () -> Void
     @ViewBuilder var trailing: Trailing
@@ -18,12 +19,12 @@ private struct PMaWeekFace<Trailing: View>: View {
         PCTile(padding: PCCalm.padding, tint: .sky) {
             HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
                 Button(action: onOpen) {
-                    PCCardHead(icon: "pc-obj-naplo", fallback: "book.closed", hue: .sky, name: Self.title, status: line)
+                    PCCardHead(icon: "pc-obj-naplo", fallback: "book.closed", hue: .sky, name: Self.title, status: line, about: about)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(Self.title). \(line)")
+                .accessibilityLabel("\(Self.title). \(line). \(about)")
                 .accessibilityHint(hint)
                 .accessibilityAddTraits(.isButton)
                 trailing
@@ -39,7 +40,7 @@ struct PMaTanulasCard: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        PMaWeekFace(line: tdWeekRange(card.weekStart), hint: "Megnyitja a heti tanulást", onOpen: onOpen) {
+        PMaWeekFace(line: tdWeekRange(card.weekStart), about: PAbout.weeklyLearning, hint: "Megnyitja a heti tanulást", onOpen: onOpen) {
             Button(action: onDismiss) {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .medium)).foregroundStyle(PC.ink3)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
@@ -56,9 +57,10 @@ struct PMaHetedCard: View {
     let onOpen: () -> Void
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
 
+    private var week: AHetedWeek { store.current ?? AHetedWeek(monday: store.reviewed) }
+
     /// How many questions wait and how long they take, or how long the read is.
     private var line: String {
-        let week = store.current ?? AHetedWeek(monday: store.reviewed)
         guard !week.asks.isEmpty, let time = ahWaitingLine(week).components(separatedBy: " · ").last else {
             return "Elolvasod két perc alatt"
         }
@@ -66,7 +68,7 @@ struct PMaHetedCard: View {
     }
 
     var body: some View {
-        PMaWeekFace(line: line, hint: "Megnyitja a heted", onOpen: onOpen) { EmptyView() }
+        PMaWeekFace(line: line, about: PAbout.week(asks: !week.asks.isEmpty), hint: "Megnyitja a heted", onOpen: onOpen) { EmptyView() }
             .task { if ahHetiCard(store, testadatok) == nil { await testadatok?.loadExplanation() } }
     }
 }
