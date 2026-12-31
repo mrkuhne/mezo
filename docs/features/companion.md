@@ -14,6 +14,13 @@ key_files:
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
 
+> **2026-12-31 — the „Jól tudom?” cards: answerable texts and what they rest on (`mezo-r36n9.606`, decision #TBD; no schema change, one new response field).** The non-pattern asks of A heted (chat fact, weekly lesson, merge proposal, life event) store what he answers, so each must be one statement he can say yes or no to.
+> - **`FactCardWording`** (pure) holds the rule text the prompts share (`STATEMENT_RULES`: one short first-person sentence, about his life, no label, sign or jargon) and the cheap check behind it: `answerable` (≤ 200 characters, not a question, no sign / identifier / system vocabulary / English or „a felhasználó” wording) and `basisOrNull` for the line under it. Used by `WeeklyReviewGenerator` + `WeeklyLessonService`, `FactMergeJudge` and `LifeEventExtractionService`. A text that fails is not proposed; it is never cut or repaired.
+> - **Chat fact:** `FactCandidateService.toResponse` sends the verified quote (`learned_fact.evidence_quote`) as `evidence`: „Ezt írtad: „…””. The chat chip (`TurnMemoryService`) maps directly and is unchanged.
+> - **Life event:** the extractor also returns `sentence`; it is stored as `knowledge_node.meta.cardSentence` (`LifeEventCard`) and sent as `GraphNodeResponse.cardSentence`. The node `title` stays the short label every other reader uses. An unanswerable sentence is left out and the card falls back to the title.
+> - **Refining a life event:** the edited sentence may be longer than `knowledge_node.title` (varchar 120); the title is cut with „…”, his whole sentence stays in `cardSentence` (before, a longer text failed the request).
+> - Rows proposed before this keep their old wording.
+
 > **2026-12-31 — a hypothesis card reads as a sentence about the user (`mezo-r36n9`, decision #346; no schema, API or app change).** The weekly „Igaz ez rád?” card of A heted shows a row's `title` over its `mechanism`; the `observation` and `question` only reach the daily card. Left unspecified, the model wrote a topic label over a general „Ha…, akkor…” theory, and proposed notes about how the system measures.
 > - **New rows:** `HypothesisPipelineService.CARD_WORDING_RULES` is part of the proposal and the revision prompt (and of the rewording one): `title` is one statement about the user that „Igaz” / „Nem rólam szól” can answer, `mechanism` is what was seen and why, and the hypothesis is about the user's life, not about measuring or logging. The revision prompt is now rendered through `PromptPersona` too.
 > - **The critique answers `aboutPerson`.** An explicit `false` drops the proposal on both paths (`judgeAndPersist`, `vetted`); unanswered never drops.
@@ -5125,7 +5132,8 @@ Spec: [S9 delta](../superpowers/specs/2026-09-24-mezo-emlekezete-design.md).
   sweep. Named `FactMerge*` on purpose — `ConsolidationJob` is the period-summary ladder.
 - **Judge** — `FactMergeJudge`: ONE LLM call per category chunk (≤ 120 live facts), slug
   `companion_fact_merge` (admin label in `admin/lib/labels.ts`, `FakeCompanionLlm` marker branch).
-  It returns groups of 2–3 fact ids with a verdict `same` | `combine` (+ a proposed sentence);
+  It returns groups of 2–3 fact ids with a verdict `same` | `combine` (+ a proposed sentence, first
+  person whatever the members' voice; a sentence that fails `FactCardWording.answerable` drops the group);
   anything else is ignored (a change over time belongs to the quarterly recheck).
 - **Planner — code decides, the LLM never** (`FactMergePlanner`, pure). Live = not deleted, in the
   prompt, not superseded, and **not a member of an undecided merge proposal** (snoozed included —
@@ -5915,6 +5923,8 @@ idiom transplanted onto the graph.
     out-of-range confidence would compute a weight `ck_knowledge_edge_weight` rejects, and an
     unknown kind would violate `ck_knowledge_edge_kind`, either of which would otherwise turn an
     accept into a 500 that rolls back the whole decision.
+- **`meta.cardSentence`** (`mezo-r36n9.606`) — the event as one first-person sentence for the card of
+  A heted, beside the short `title`; see the 2026-12-31 note at the top.
 - **`GraphMapper.proposedEdgeCount`** — a new `GraphNodeResponse` field: the size of
   `meta.proposedEdges` for a candidate node, `0` for every non-candidate node and for a candidate
   whose meta carries no (or a malformed) list. Lets the FE render "accept → N new links" without a

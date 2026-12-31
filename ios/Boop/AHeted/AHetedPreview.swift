@@ -3,7 +3,8 @@ import Foundation
 import BoopCore
 
 /// Review launches for „A heted” (`-previewAHeted card|page|reward|empty|offline|naplo`, `-hetedAnswered N`,
-/// `-hetedHetiDone YES`, `-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti`). Invented content —
+/// `-hetedHetiDone YES`, `-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti`,
+/// `-hetedCard f1|m1|f2|e1|f4` = the „Jól tudom?” card in front). Invented content —
 /// never his own data.
 @MainActor enum AHetedPreview {
     static func store(flagsURL: URL?) -> AHetedStore {

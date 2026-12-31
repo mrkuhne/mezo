@@ -15,7 +15,7 @@ enum PAHeted {
 extension AHetedAsk {
     /// The kind's own mark: a pattern violet, what he told about himself teal, a life event rose — as on the old page.
     var pcHue: PCHue { switch kind { case .pattern: .lavender; case .fact: .recovery; case .lifeEvent: .load } }
-    var pcSymbol: String { switch kind { case .pattern: "chart.line.uptrend.xyaxis"; case .fact: isMerge ? "square.on.square" : "brain"; case .lifeEvent: "calendar" } }
+    var pcSymbol: String { switch kind { case .pattern: "chart.line.uptrend.xyaxis"; case .fact: "brain"; case .lifeEvent: "calendar" } }
 }
 
 extension AHetedNumber {

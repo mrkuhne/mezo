@@ -328,6 +328,9 @@ struct PAHetedPage: View {
                 }
             }
         }
+        #if DEBUG
+        .onAppear { if let c = UserDefaults.standard.string(forKey: "hetedCard") { factPos = c } }
+        #endif
     }
 
     private func deckHead(_ title: String, _ list: [AHetedAsk]) -> some View {
