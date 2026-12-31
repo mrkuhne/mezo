@@ -1332,7 +1332,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### proactive
 
 *BE + API* · read next: [docs/features/contextual-feed-evaluation.md](features/contextual-feed-evaluation.md) (updated 2026-09-24, complete) ·
-  [docs/features/proactive.md](features/proactive.md) (updated 2026-12-30, complete)
+  [docs/features/proactive.md](features/proactive.md) (updated 2026-12-31, complete)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/proactive`
   - **entities→tables:** `ChallengeEntity`→`challenge`, `CompanionMessageEntity`→`companion_message`,
