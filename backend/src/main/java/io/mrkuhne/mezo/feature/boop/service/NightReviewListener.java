@@ -7,6 +7,8 @@ import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -23,6 +25,9 @@ import org.springframework.transaction.event.TransactionalEventListener;
     havingValue = "true")
 public class NightReviewListener {
 
+    /** One sync sends the night first, then the workouts and the pulse: the words wait for the whole evening. */
+    private static final int REST_OF_THE_SYNC_SECONDS = 75;
+
     private final BoopNightService nights;
     private final UserFanOut users;
 
@@ -37,8 +42,13 @@ public class NightReviewListener {
     }
 
     private void prepare(UUID userId, LocalDate date) {
-        if (date.equals(LocalDate.now()) && users.isActive(userId)) {
-            nights.prepare(userId, date, Instant.now());
+        if (!date.equals(LocalDate.now())) {
+            return;
         }
+        CompletableFuture.delayedExecutor(REST_OF_THE_SYNC_SECONDS, TimeUnit.SECONDS).execute(() -> {
+            if (users.isActive(userId)) {
+                nights.prepare(userId, date, Instant.now());
+            }
+        });
     }
 }

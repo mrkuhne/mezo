@@ -1529,8 +1529,8 @@ struct PreviewTransport: ClientTransport {
             ? #"{"key":"forma","score":null,"display":"–","headline":"Ma még nincs elég adatom","sentence":"Nem látom a tegnapi éjszakádat, és pulzus sem jött ma az órádról. Ha beírod az alvásod, azonnal kiszámolom."}"#
             : formaKnown)
         let alvas = evening && !recovering
-            ? #"{"key":"alvas","score":78,"display":"7ó 12p","caption":"mély 1ó 28p","headline":"Hamarosan lassíts","sentence":"22:30-kor ágy: tíz órakor tedd le a telefont, és jöhet a levezetés."}"#
-            : #"{"key":"alvas","score":78,"display":"7ó 12p","caption":"mély 1ó 28p","headline":"Nyugodt éjszaka","sentence":"A mély alvásod a heti átlag fölött volt."}"#
+            ? #"{"key":"alvas","score":78,"display":"6ó 11p","caption":"mély 1ó 24p","headline":"Hamarosan lassíts","sentence":"22:30-kor ágy: tíz órakor tedd le a telefont, és jöhet a levezetés."}"#
+            : #"{"key":"alvas","score":78,"display":"6ó 11p","caption":"mély 1ó 24p","headline":"Rövid, de mély éjszaka","sentence":"A mély alvásod a heti átlag fölött volt."}"#
         let steps = evening ? 9200 : 3240
         let sessionTime = evening ? "18:30" : time
         // S6 (`mezo-r36n9.206`): `-previewDaySport both|done|sportonly|sieles` puts tonight's volleyball on the brief's day —

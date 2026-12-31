@@ -8,11 +8,12 @@ import BoopCore
 enum PAlvasPreview {
     static var mode: String? { UserDefaults.standard.string(forKey: "previewNight") }
 
-    /// The brief's own copy of last night (the figures every older still shows).
+    /// The brief's own copy of last night: the same night the page draws.
     static var briefSleep: String {
-        mode == "empty" ? "null" : #"{"bedtime":"23:05","wakeup":"06:17","totalMin":432,"deepMin":88,"remMin":96,"lightMin":238,"awakeMin":30,"sleepingHr":52,"#
-            + #""hypnogram":[{"stage":2,"minutes":40},{"stage":3,"minutes":50},{"stage":2,"minutes":60},{"stage":1,"minutes":45},{"stage":0,"minutes":10},{"stage":2,"minutes":90},{"stage":3,"minutes":38},{"stage":1,"minutes":51},{"stage":2,"minutes":48}]}"#
+        mode == "empty" ? "null" : #"{"bedtime":"00:35","wakeup":"07:10","totalMin":371,"deepMin":84,"remMin":87,"lightMin":200,"awakeMin":24,"sleepingHr":52,"hypnogram":[\#(steps(lastNight))]}"#
     }
+
+    private static func steps(_ list: [(Int, Int)]) -> String { list.map { #"{"stage":\#($0.0),"minutes":\#($0.1)}"# }.joined(separator: ",") }
 
     static func night(date: String) -> String {
         let count = mode == "partial" ? 3 : 30
@@ -43,24 +44,23 @@ enum PAlvasPreview {
         case "partial":
             #"{"headline":"Megvolt az alvásod","paragraphs":["7 óra 10 percet aludtál. Az éjszakát kézzel írtad be, ezért a szakaszait nem látom."],"tonight":"22:30 a lefekvési célod, ma ezt az egyet próbáld tartani.","aiWords":true}"#
         default:
-            #"{"headline":"Rövid, de mély éjszaka","paragraphs":["6 óra 11 percet aludtál, ez majdnem két órával kevesebb a célodnál. Nem az éjszaka volt nyugtalan: későn, 00:35-kor feküdtél le, a szokásosnál jó egy órával később.","Amit aludtál, az viszont jó minőségű volt. A mély alvásod 1 óra 24 perc, ez a heti átlagod fölött van, és a pulzusod hajnalra 47-ig lement. A REM lett rövidebb: az az éjszaka végén gyűlik össze, és abból vágtál le a legtöbbet.","A héten ez a harmadik rövid éjszakád egymás után, ezért délután hamarabb elfáradhatsz. A mai edzést megcsinálhatod, de ne ma próbálj csúcsot."],"tonight":"22:30-kor tedd le a telefont, és 23 órára legyél ágyban. Egyetlen hosszabb éjszaka sokat visszahoz a REM-ből.","aiWords":true}"#
+            #"{"headline":"Rövid, de mély éjszaka","paragraphs":["6 óra 11 percet aludtál, ez majdnem két órával kevesebb a célodnál. Nem az éjszaka volt nyugtalan: későn, 00:35-kor feküdtél le, a szokásosnál jó egy órával később.","Amit aludtál, az viszont jó minőségű volt. A mély alvásod 1 óra 24 perc, ez a heti átlagod fölött van, és a pulzusod hajnalra 47-ig lement. A REM lett rövidebb: ez főleg az éjszaka végén gyűlik össze, és onnan hiányzik most a legtöbb.","A héten ez a harmadik rövid éjszakád egymás után, ezért délután hamarabb elfáradhatsz. A mai edzést megcsinálhatod, de ne ma próbálj csúcsot."],"tonight":"22:30-kor tedd le a telefont, és 23 órára legyél ágyban. Egyetlen hosszabb éjszaka sokat visszahoz a REM-ből.","aiWords":true}"#
         }
     }
 
+    /// Follows the owner's own picture: short, late, with four rounds of deep and REM.
+    private static let lastNight = [(0, 6), (2, 14), (3, 38), (2, 22), (1, 9), (2, 31), (3, 27), (2, 24), (0, 4), (2, 18), (1, 21), (2, 36), (3, 19), (2, 27), (1, 26), (0, 8), (2, 23), (1, 31), (0, 6), (2, 5)]
+
     private static func row(_ date: String, back: Int, byHand: Bool) -> String {
         if byHand { return #"{"date":"\#(date)","bedtime":"23:10","wakeup":"06:45","totalMin":430,"hypnogram":[]}"# }
-        // last night follows the owner's own picture: short, late, with four rounds of deep and REM
-        let steps: [(Int, Int)] = back == 0
-            ? [(0, 6), (2, 14), (3, 38), (2, 22), (1, 9), (2, 31), (3, 27), (2, 24), (0, 4), (2, 18), (1, 21), (2, 36), (3, 19), (2, 27), (1, 26), (0, 8), (2, 23), (1, 31), (0, 6), (2, 5)]
-            : wave(back)
-        let sum = Dictionary(grouping: steps, by: \.0).mapValues { $0.map(\.1).reduce(0, +) }
-        let span = steps.map(\.1).reduce(0, +), awake = sum[0] ?? 0
+        let night = back == 0 ? lastNight : wave(back)
+        let sum = Dictionary(grouping: night, by: \.0).mapValues { $0.map(\.1).reduce(0, +) }
+        let span = night.map(\.1).reduce(0, +), awake = sum[0] ?? 0
         let bed = back == 0 ? 35 : (23 * 60 + 20 + Int(38 * sin(Double(back) * 1.7)) + (back % 7 < 2 ? 45 : 0)) % 1440
         let wake = (bed + span) % 1440
         func clock(_ m: Int) -> String { String(format: "%02d:%02d", m / 60, m % 60) }
-        let list = steps.map { #"{"stage":\#($0.0),"minutes":\#($0.1)}"# }.joined(separator: ",")
         let hr = 51 + Int((2.6 * sin(Double(back) * 0.9)).rounded())
-        return #"{"date":"\#(date)","bedtime":"\#(clock(bed))","wakeup":"\#(clock(wake))","totalMin":\#(span - awake),"inBedMin":\#(span),"deepMin":\#(sum[3] ?? 0),"remMin":\#(sum[1] ?? 0),"lightMin":\#(sum[2] ?? 0),"awakeMin":\#(awake),"sleepingHr":\#(hr),"hypnogram":[\#(list)]}"#
+        return #"{"date":"\#(date)","bedtime":"\#(clock(bed))","wakeup":"\#(clock(wake))","totalMin":\#(span - awake),"inBedMin":\#(span),"deepMin":\#(sum[3] ?? 0),"remMin":\#(sum[1] ?? 0),"lightMin":\#(sum[2] ?? 0),"awakeMin":\#(awake),"sleepingHr":\#(hr),"hypnogram":[\#(steps(night))]}"#
     }
 
     /// Four or five rounds of a night, a little different every day.

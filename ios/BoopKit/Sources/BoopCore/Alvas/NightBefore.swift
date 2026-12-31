@@ -36,7 +36,7 @@ public struct NightBefore: Sendable, Equatable {
               let dusk = SunTimes.dusk(year: eve.year, month: eve.month, day: eve.day, at: place) else { return self }
         let before = Int((bed.timeIntervalSince(dusk) / 60).rounded())
         let c = calendar.dateComponents([.hour, .minute], from: dusk)
-        let text = before < 0 ? "Lefekvéskor még világos volt." : "Ekkor lett sötét nálad, \(Self.by(before)) lefekvés előtt."
+        let text = before < 0 ? "Lefekvéskor még világos volt." : "Ekkor lett sötét nálad, \(Self.about(before)) lefekvés előtt."
         let item = Item(kind: "dusk", time: String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0), title: "Sötétedés", text: text)
 
         // clock times carry no day: every timed item but the dusk is before the bedtime
@@ -45,6 +45,11 @@ public struct NightBefore: Sendable, Equatable {
         var at = items.firstIndex { $0.time != nil || $0.kind == "pulse" } ?? items.count
         for (n, i) in items.enumerated() where (untilBed(i) ?? .min) >= before { at = max(at, n + 1) }
         return NightBefore(says: says, items: items[..<at] + [item] + items[at...], notSeen: notSeen)
+    }
+
+    /// Hours away the minutes mean nothing: to the half hour.
+    static func about(_ minutes: Int) -> String {
+        minutes < 120 ? by(minutes) : "körülbelül " + by(Int((Double(minutes) / 30).rounded()) * 30)
     }
 
     /// „8 óra 30 perccel", „3 órával", „40 perccel".
