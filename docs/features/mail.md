@@ -2,7 +2,7 @@
 title: Mail — Boop Levél, the morning post (his own Gmail → scored digest)
 type: feature-domain
 status: done
-updated: 2026-12-14
+updated: 2026-12-31
 tags: [backend, boop, level, mail, imap, google, gmail-api, oauth, llm, privacy]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/mail
@@ -16,6 +16,10 @@ related: [boop-ios, penz, companion, _platform-api-backend, _platform-auth-secur
 ---
 
 # Mail — Boop Levél, the morning post (L1 + L2) — Feature Documentation
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** The mail calls are named by
+> `AiFeature`. Mail stays private: its tables are marked so in the registry and never reach the common source.
+> Details: [`lifelog.md`](lifelog.md).
 
 > **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** classification counts MAIL_ITEM per tier; past it a mail goes rules-only (reason `cap`). See [credit](credit.md).
 

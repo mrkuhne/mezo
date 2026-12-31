@@ -2,7 +2,7 @@
 title: Pantry (Kamra)
 type: feature-domain
 status: done
-updated: 2026-12-17
+updated: 2026-12-31
 tags: [fuel, pantry, frontend, data-layer, backend, multi-user, allergens, barcode, sensitivities, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/pantry
@@ -12,6 +12,9 @@ related: [fuel, recipe, boop-ios, _platform-data-layer, _platform-auth-security]
 ---
 
 # Pantry (Kamra) — Feature Documentation
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** The photo and import calls
+> are named by `AiFeature`. No behaviour changed. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-12 — A food from the chat (`mezo-r36n9.417`).** `PantryQuickAddService` is split into `look` (writes nothing) and `save`; the quick-add endpoint is `look` + `save` as before. See [`companion.md`](companion.md) §Everyday cards.
 

@@ -2,7 +2,7 @@
 title: Habit — Morning & Evening Routine Engine
 type: feature-domain
 status: done
-updated: 2026-12-12
+updated: 2026-12-31
 tags: [today, nap, me, growth, fuel, train, backend, frontend, data-layer, progression]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/habit
@@ -12,6 +12,9 @@ related: [today, growth, me, fuel, train, intention, _platform-data-layer, _plat
 ---
 
 # Habit — Morning & Evening Routine Engine
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `HabitFactReader` offers the
+> ticks to the common source; the suggestion call is named by `AiFeature`. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-12 — A tick from the chat (`mezo-r36n9.417`).** `HabitService.takeBack / putBack` undo a card past the
 > backfill window, with the original moment ([`companion.md`](companion.md) §Everyday cards).

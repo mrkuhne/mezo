@@ -2,7 +2,7 @@
 title: Day close — the Boop evening close record
 type: feature-domain
 status: done
-updated: 2026-12-27
+updated: 2026-12-31
 tags: [backend, ios, boop, dayclose, biometrics, data-layer]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/dayclose
@@ -13,6 +13,10 @@ key_files:
   - ios/Boop/Ritmus/EsteFlow.swift
 related: [boop-ios, ritual, intention, journal, companion, today]
 ---
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `DayCloseFactReader` offers
+> the evening answers to the common source; the two one-line calls are named by `AiFeature`. Details:
+> [`lifelog.md`](lifelog.md).
 
 > **2026-12-27 — reviewed after the Zárás of the Porcelán rebuild (`mezo-r36n9.421.76`, no change).** `EsteFlow` lost `stepsDone`, the step ticks only the old evening screen drew; what is sent and when is untouched.
 

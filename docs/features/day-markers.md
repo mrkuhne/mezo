@@ -2,7 +2,7 @@
 title: Day markers — alcohol & caffeine counts per day
 type: feature-domain
 status: done
-updated: 2026-12-07
+updated: 2026-12-31
 tags: [boop, backend, ios, napló, outbox]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/daymarker
@@ -12,6 +12,9 @@ related: [boop-ios, journal, dayclose, habit, _platform-api-backend, _platform-d
 ---
 
 # Day markers — alcohol & caffeine counts per day
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `DayMarkerFactReader` offers
+> the markers to the common source, and the database notes the changed day. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-07 — new (`mezo-r36n9.288.5`, Világos S3 Napló).** The server half of the Napló tab's „Gyors jelölők”
 > Koffein and Alkohol tiles. No web client (the web app is retired); the only consumer is Boop. Look and the on-phone

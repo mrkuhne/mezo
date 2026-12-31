@@ -22,6 +22,12 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > - **Refining a life event:** `refinedTitle` takes up to 500 characters (the app's sheet stops there). The title is cut to 120 with „…”, his whole sentence stays in `cardSentence`. A corrected sentence replaces the short label on purpose: the old one may state exactly what he corrected. An unchanged one leaves it.
 > - Rows proposed before this keep their old wording.
 
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `LlmCallContext` can only be
+> built from an `AiFeature` constant and operation, so an unnamed model call does not compile; the stored label
+> strings (cost history, model, effort and style settings) are the same. A call nobody bound is stored as `unbound`
+> and fails the tests. New names: `companion_chat/gear` and the `neighbour_check` operation of the memory embedding.
+> Details: [`lifelog.md`](lifelog.md).
+
 > **2026-12-31 — a hypothesis card reads as a sentence about the user (`mezo-r36n9`, decision #346; no schema, API or app change).** The weekly „Igaz ez rád?” card of A heted shows a row's `title` over its `mechanism`; the `observation` and `question` only reach the daily card. Left unspecified, the model wrote a topic label over a general „Ha…, akkor…” theory, and proposed notes about how the system measures.
 > - **New rows:** `HypothesisPipelineService.CARD_WORDING_RULES` is part of the proposal and the revision prompt (and of the rewording one): `title` is one statement about the user that „Igaz” / „Nem rólam szól” can answer, `mechanism` is what was seen and why, and the hypothesis is about the user's life, not about measuring or logging. The revision prompt is now rendered through `PromptPersona` too.
 > - **The critique answers `aboutPerson`.** An explicit `false` drops the proposal on both paths (`judgeAndPersist`, `vetted`); unanswered never drops.

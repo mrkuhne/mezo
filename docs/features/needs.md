@@ -2,7 +2,7 @@
 title: Needs
 type: feature-domain
 status: done
-updated: 2026-11-19
+updated: 2026-12-31
 tags: [today, ritual, growth, gamification, frontend, data-layer, backend]
 key_files:
   - api/feature/needs/needs.yml
@@ -11,6 +11,10 @@ related: [today, ritual, _platform-data-layer, growth]
 ---
 
 # Needs — Életjel-ringek (Sims-style Needs)
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `NeedsFactReader` offers the
+> day's needs to the common source (`INTIMATE`: the planning helpers do not get them). Details:
+> [`lifelog.md`](lifelog.md).
 
 > **2026-11-19 — the XP world left the server (`mezo-r36n9.97.5`, #52).** Closing the day's rings no longer awards progression XP; the row still stamps its own `xp_awarded` and the streak logic is unchanged. See [`growth.md`](growth.md) §9.
 
