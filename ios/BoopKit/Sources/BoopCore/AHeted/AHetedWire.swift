@@ -112,23 +112,27 @@ public struct AHetedLifeEvent: Codable, Equatable, Sendable, Identifiable {
     public let id: String
     public let kind: String
     public let title: String
+    /// The event as one sentence he can answer; the title stays the short label (mezo-r36n9.606).
+    public let cardSentence: String?
     public let summary: String?
     public let occurredOn: String?
     public let createdAt: Date?
-    public init(id: String, kind: String = "LIFE_EVENT", title: String, summary: String? = nil, occurredOn: String? = nil,
-                createdAt: Date? = nil) {
-        self.id = id; self.kind = kind; self.title = title; self.summary = summary; self.occurredOn = occurredOn
+    public init(id: String, kind: String = "LIFE_EVENT", title: String, cardSentence: String? = nil, summary: String? = nil,
+                occurredOn: String? = nil, createdAt: Date? = nil) {
+        self.id = id; self.kind = kind; self.title = title; self.cardSentence = cardSentence; self.summary = summary; self.occurredOn = occurredOn
         self.createdAt = createdAt
     }
-    enum Keys: String, CodingKey { case id, kind, title, summary, occurredOn, createdAt }
+    enum Keys: String, CodingKey { case id, kind, title, cardSentence, summary, occurredOn, createdAt }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         id = try c.required(.id); kind = c.str(.kind) ?? ""; title = c.str(.title) ?? ""
+        cardSentence = c.str(.cardSentence).flatMap { $0.isEmpty ? nil : $0 }
         summary = c.str(.summary); occurredOn = c.str(.occurredOn); createdAt = c.date(.createdAt)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: Keys.self)
         try c.encode(id, forKey: .id); try c.encode(kind, forKey: .kind); try c.encode(title, forKey: .title)
+        try c.encodeIfPresent(cardSentence, forKey: .cardSentence)
         try c.encodeIfPresent(summary, forKey: .summary); try c.encodeIfPresent(occurredOn, forKey: .occurredOn)
         try c.encodeIfPresent(TudasDate.format(createdAt), forKey: .createdAt)
     }

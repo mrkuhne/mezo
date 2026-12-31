@@ -110,8 +110,11 @@ public class FactMergeService {
                 if (answered.isEmpty()) {
                     continue; // no answer: not recorded, asked again next week
                 }
-                verdicts = answered.get();
+                verdicts = answered.get().groups();
                 judged.put(scoped.getKey(), chunk);
+                if (answered.get().wordingDropped()) {
+                    unsettled.add(scoped.getKey());
+                }
             } else {
                 verdicts = judge.judge(userId, chunk);
             }

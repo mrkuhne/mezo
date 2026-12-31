@@ -48,7 +48,7 @@ class LifeEventExtractionMemoryDisabledIT extends AbstractIntegrationTest {
         UUID owner = userPopulator.createUser("life-event-memory-disabled@test.local").getId();
         journalPopulator.createEntry(owner, DAY,
                 "Ma elkezdtem az új munkahelyemen. [fake-life-events:"
-                        + "[{\"title\":\"Új munkahely első napja\",\"summary\":\"Elkezdtem az új helyen.\",\"edges\":[]}]]",
+                        + "[{\"title\":\"Új munkahely első napja\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":\"Elkezdtem az új helyen.\",\"edges\":[]}]]",
                 JournalEntryEntity.SOURCE_QUICKINPUT);
         MemoryItemEntity item = memoryPopulator.item(owner, "journal_entry", UUID.randomUUID(),
                 "Napló", "Tavaly is munkahelyet váltott ilyenkor.", DAY.minusDays(3),

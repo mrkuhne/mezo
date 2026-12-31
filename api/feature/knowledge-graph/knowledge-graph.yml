@@ -174,6 +174,7 @@ components:
         kind: { type: string, enum: [PATTERN, PREFERENCE, GOAL, LIFE_EVENT, SEASON, INSIGHT, PERSON] }
         title: { type: string }
         summary: { type: string, nullable: true }
+        cardSentence: { type: string, nullable: true, description: 'LIFE_EVENT only (mezo-r36n9.606): the event as one first-person sentence he can answer on a card; null on older candidates, which show the title.' }
         status: { type: string, enum: [candidate, active, archived] }
         sourceKind: { type: string, nullable: true }
         sourceId: { type: string, format: uuid, nullable: true }
@@ -194,7 +195,7 @@ components:
       required: [decision]
       properties:
         decision: { type: string, pattern: '^(accept|reject|snooze)$', description: 'snooze = „Most ne”: hidden for 14 days, then re-offered; stays a candidate' }
-        refinedTitle: { type: string, minLength: 1, maxLength: 160, nullable: true, description: 'User-edited title applied on accept (edit-then-approve).' }
+        refinedTitle: { type: string, minLength: 1, maxLength: 500, nullable: true, description: 'His own wording of the card sentence, applied on accept; the node title is cut from it' }
         refinedSummary: { type: string, minLength: 1, maxLength: 500, nullable: true, description: 'User-edited summary applied on accept.' }
     GraphEdgeCountResponse:
       type: object

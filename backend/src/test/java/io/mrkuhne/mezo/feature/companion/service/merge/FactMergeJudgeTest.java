@@ -43,7 +43,7 @@ class FactMergeJudgeTest {
         when(companionLlm.completeSmart(anyString(), anyString())).thenReturn(
                 """
                 {"groups":[{"verdict":"same","members":[1,3],"sentence":""},
-                {"verdict":"combine","members":[2,4],"sentence":"Késő esti evés után nálad gyakran nehezebb az elalvás."}]}
+                {"verdict":"combine","members":[2,4],"sentence":"Késő esti evés után gyakran nehezebben alszom el."}]}
                 """);
 
         List<JudgedGroup> result = judge.judge(userId, facts(4));
@@ -53,7 +53,32 @@ class FactMergeJudgeTest {
         assertThat(result.get(0).members()).containsExactly(1, 3);
         assertThat(result.get(1).verdict()).isEqualTo("combine");
         assertThat(result.get(1).members()).containsExactly(2, 4);
-        assertThat(result.get(1).sentence()).isEqualTo("Késő esti evés után nálad gyakran nehezebb az elalvás.");
+        assertThat(result.get(1).sentence()).isEqualTo("Késő esti evés után gyakran nehezebben alszom el.");
+    }
+
+    @Test
+    void aMergeLostOnlyToItsWordingIsReported_soTheGroupIsNotTakenAsSettled() {
+        when(companionLlm.completeSmart(anyString(), anyString())).thenReturn(
+                "{\"groups\":[{\"verdict\":\"combine\",\"members\":[1,2],\"sentence\":\"Alvás ↔ edzés\"}]}",
+                "{\"groups\":[{\"verdict\":\"combine\",\"members\":[1,9],\"sentence\":\"Későn eszem.\"}]}");
+
+        assertThat(judge.judgeAnswered(userId, facts(2)).orElseThrow())
+                .isEqualTo(new FactMergeJudge.Judgement(List.of(), true));
+        assertThat(judge.judgeAnswered(userId, facts(2)).orElseThrow())
+                .isEqualTo(new FactMergeJudge.Judgement(List.of(), false));
+    }
+
+    /** mezo-r36n9.606: the merged sentence becomes a card he answers and then a stored fact. */
+    @Test
+    void aCombineSentenceThatIsMachineWordingIsDropped() {
+        when(companionLlm.completeSmart(anyString(), anyString())).thenReturn(
+                """
+                {"groups":[{"verdict":"combine","members":[1,3],"sentence":"Az Owner késő este eszik és rosszabbul alszik."},
+                {"verdict":"combine","members":[2,4],"sentence":"Késői vacsora után nehezebben alszom el."}]}
+                """);
+
+        assertThat(judge.judge(userId, facts(4))).singleElement()
+                .satisfies(g -> assertThat(g.members()).containsExactly(2, 4));
     }
 
     @Test

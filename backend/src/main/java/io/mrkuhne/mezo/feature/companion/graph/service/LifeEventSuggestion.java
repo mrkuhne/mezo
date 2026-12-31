@@ -10,7 +10,7 @@ import java.util.List;
  * (the {@code GraphEdgeSuggestion} idiom).
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record LifeEventSuggestion(String title, String summary, List<EdgeSuggestion> edges) {
+public record LifeEventSuggestion(String title, String sentence, String summary, List<EdgeSuggestion> edges) {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record EdgeSuggestion(Integer index, String kind, Double confidence) {

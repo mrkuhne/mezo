@@ -241,6 +241,23 @@ class FactCandidateMergeDecisionIT extends AbstractIntegrationTest {
         assertThat(pending.getFirst().getMergeSources()).containsExactly("Szereti a kávét", "Szereti a teát");
     }
 
+    /** mezo-r36n9.606: „Igen” leaves a member he muted meanwhile alone, so the card does not list it either. */
+    @Test
+    void testListPending_shouldNotNameAMemberTheAnswerWouldNotTouch() {
+        UUID userId = databasePopulator.populateUser("merge-list-muted@test.local");
+        KnowledgeFactEntity a = knowledgeFactPopulator.fact(userId, "Szereti a teát", "fuel", 1);
+        KnowledgeFactEntity b = knowledgeFactPopulator.fact(userId, "Szereti a kávét", "fuel", 1);
+        KnowledgeFactEntity c = knowledgeFactPopulator.fact(userId, "Szereti a kakaót", "fuel", 1);
+        a.mute(KnowledgeFactEntity.MUTED_USER, Instant.now());
+        knowledgeFactRepository.saveAndFlush(a);
+        learnedFactPopulator.mergeCandidate(userId, "Szereti a forró italokat", "fuel",
+                List.of(b.getId(), a.getId(), c.getId()));
+        learnedFactPopulator.mergeCandidate(userId, "Szereti a teát és a kávét", "fuel", List.of(b.getId(), a.getId()));
+
+        assertThat(factCandidateService.listPending(userId)).as("with one member left it is no merge").singleElement()
+                .satisfies(m -> assertThat(m.getMergeSources()).containsExactly("Szereti a kávét", "Szereti a kakaót"));
+    }
+
     @Test
     void testExtractFromTurn_shouldReinforceSurvivor_whenExtractedTextMatchesMergedLoser() {
         UUID userId = databasePopulator.populateUser("merge-extract@test.local");

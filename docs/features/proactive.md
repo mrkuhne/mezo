@@ -797,7 +797,9 @@ Design of record: `.superpowers/sdd/2026-08-27-weekly-review/`. Companion, not p
   weekly pipeline **never wrote to knowledge** (the generator only read; its single write was the
   review row + the notification). Now the strict-JSON contract gains a fourth field
   **`candidateFacts: [{text, category, evidence}]`** (prompt rule: a candidate may be inferred ONLY
-  from the supplied day data / pattern events, and `evidence` must name what it rests on) — **since
+  from the supplied day data, and `evidence` must name what it rests on; since `mezo-r36n9.606`,
+  2026-12-31, the week's pattern events and new facts may not be handed back as lessons, `text` follows
+  `FactCardWording.STATEMENT_RULES`, and `evidence` is one plain sentence about the days seen) — **since
   U9b (`mezo-zpxv7`, 2026-09-26) a fifth field, `owner: "szunya|mocor|falat|deru|mezo"`** (the
   prompt gains a one-line team-role gloss for it), carried through `WeeklyLessonService.
   LessonProposal(text, category, evidence, owner)` and resolved via `FactOwner.resolve` at persist
@@ -812,7 +814,8 @@ Design of record: `.superpowers/sdd/2026-08-27-weekly-review/`. Companion, not p
   `on delete set null`), and `knowledge_fact` a **fourth** source constant `weekly_review`
   (drop + re-add of `ck_knowledge_fact_source`, the feedback-kind migration idiom), which
   `decide` INHERITS from the candidate — otherwise promotion would claim `chat`. The write carries
-  the chat extraction's discipline: bounds-check (blank/over-long text, unknown category),
+  the chat extraction's discipline: bounds-check (blank text, unknown category, a text that fails
+  `FactCardWording.answerable`; an `evidence` with internal names becomes null),
   normalised dedupe against confirmed facts + **every** existing candidate (a rejected lesson must
   not return next Monday) + the batch, and the `max-candidates-per-turn` ceiling reused as the
   per-round cap. **No usable lesson ⇒ no row** — never a placeholder, and an unknown `evidence`

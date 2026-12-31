@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.auth.OwnerProperties;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphProposedEdge;
+import io.mrkuhne.mezo.feature.companion.graph.entity.LifeEventCard;
 import io.mrkuhne.mezo.feature.companion.graph.repository.GraphEdgeRepository;
 import io.mrkuhne.mezo.feature.companion.graph.repository.GraphNodeRepository;
 import io.mrkuhne.mezo.feature.companion.graph.service.LifeEventExtractionService;
@@ -78,7 +79,7 @@ class LifeEventExtractionServiceIT extends AbstractIntegrationTest {
         UUID owner = ownerId();
         GraphNodeEntity existing = graphPopulator.createNode(owner, GraphNodeEntity.KIND_PATTERN, "Stressz rontja az alvást");
         createEntry(owner, DAY, scripted(
-            "[{\"title\":\"Új munkahely első napja\",\"summary\":\"Elkezdtem az új helyen.\","
+            "[{\"title\":\"Új munkahely első napja\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":\"Elkezdtem az új helyen.\","
                 + "\"edges\":[{\"index\":0,\"kind\":\"TRIGGERS\",\"confidence\":0.8}]}]"));
 
         assertThat(extractionService.extractFor(owner, DAY)).isEqualTo(1);
@@ -114,12 +115,29 @@ class LifeEventExtractionServiceIT extends AbstractIntegrationTest {
         assertThat(edgeRepository.findAll()).isEmpty();
     }
 
+    /** mezo-r36n9.606: the node keeps its short label, the card gets a sentence of its own. */
+    @Test
+    void testExtractFor_shouldKeepTheCardSentenceBesideTheTitle_andDropAnUnanswerableOne() {
+        UUID owner = ownerId();
+        createEntry(owner, DAY, scripted(
+            "[{\"title\":\"Új munkahely\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":null,\"edges\":[]},"
+                + "{\"title\":\"Költözés\",\"sentence\":\"Költözés → új lakás\",\"summary\":null,\"edges\":[]}]"));
+
+        assertThat(extractionService.extractFor(owner, DAY)).isEqualTo(1);
+
+        assertThat(nodeRepository.findAll()).filteredOn(n -> "Új munkahely".equals(n.getTitle())).singleElement()
+            .satisfies(n -> assertThat(n.getMeta())
+                .containsEntry(LifeEventCard.META_KEY, "Új munkahelyen kezdtem."));
+        assertThat(nodeRepository.findAll()).as("a bare label is not asked")
+            .noneMatch(n -> "Költözés".equals(n.getTitle()));
+    }
+
     @Test
     void testExtractFor_shouldDropProposedEdge_whenConfidenceIsBelowTheFloorOrKindIsNotAllowed() {
         UUID owner = ownerId();
         graphPopulator.createNode(owner, GraphNodeEntity.KIND_PATTERN, "Stressz rontja az alvást");
         createEntry(owner, DAY, scripted(
-            "[{\"title\":\"Csendes nap\",\"summary\":null,\"edges\":["
+            "[{\"title\":\"Csendes nap\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":null,\"edges\":["
                 + "{\"index\":0,\"kind\":\"TRIGGERS\",\"confidence\":0.05},"
                 + "{\"index\":0,\"kind\":\"SUPPORTS\",\"confidence\":0.9},"
                 + "{\"index\":9,\"kind\":\"TRIGGERS\",\"confidence\":0.9}]}]"));
@@ -136,7 +154,7 @@ class LifeEventExtractionServiceIT extends AbstractIntegrationTest {
         UUID owner = ownerId();
         graphPopulator.createNode(owner, GraphNodeEntity.KIND_PATTERN, "Stressz rontja az alvást");
         createEntry(owner, DAY, scripted(
-            "[{\"title\":\"Új munkahely első napja\",\"summary\":null,\"edges\":[]}]"));
+            "[{\"title\":\"Új munkahely első napja\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":null,\"edges\":[]}]"));
 
         assertThat(extractionService.extractFor(owner, DAY)).isEqualTo(1);
         int afterFirst = fakeCompanionLlm.completeCallCount();
@@ -150,7 +168,7 @@ class LifeEventExtractionServiceIT extends AbstractIntegrationTest {
     void testExtractFor_shouldNotResurrectRejectedCandidates_whenTheDayIsReprocessed() {
         UUID owner = ownerId();
         createEntry(owner, DAY, scripted(
-            "[{\"title\":\"Új munkahely első napja\",\"summary\":null,\"edges\":[]}]"));
+            "[{\"title\":\"Új munkahely első napja\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":null,\"edges\":[]}]"));
         assertThat(extractionService.extractFor(owner, DAY)).isEqualTo(1);
         GraphNodeEntity candidate = nodeRepository.findAll().stream()
             .filter(n -> GraphNodeEntity.KIND_LIFE_EVENT.equals(n.getKind())).findFirst().orElseThrow();
@@ -179,8 +197,8 @@ class LifeEventExtractionServiceIT extends AbstractIntegrationTest {
     void testExtractFor_shouldLeaveZeroCandidatesAndStayReprocessable_whenOneSuggestionFailsToPersist() {
         UUID owner = ownerId();
         createEntry(owner, DAY, scripted(
-            "[{\"title\":\"Elsőnek jó lenne\",\"summary\":\"Ez sikerülne.\",\"edges\":[]},"
-                + "{\"title\":\"Ez viszont nem\\u0000\",\"summary\":null,\"edges\":[]}]"));
+            "[{\"title\":\"Elsőnek jó lenne\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":\"Ez sikerülne.\",\"edges\":[]},"
+                + "{\"title\":\"Ez viszont nem\\u0000\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":null,\"edges\":[]}]"));
         int callsBefore = fakeCompanionLlm.completeCallCount();
 
         assertThat(extractionService.extractFor(owner, DAY)).isZero();

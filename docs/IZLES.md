@@ -60,6 +60,8 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - Egy kártya, amire válaszolnia kell, egy róla szóló, megválaszolható mondattal kezd, alatta az, amit Atlas nála látott.
   Témacímke („X és Y”), általános „Ha…, akkor…” elmélet és a rendszer saját mérési megjegyzése nem kártya
   („A szövegekből nem értem, hogy mi a következtetés … mi a megfigyelés vagy mi a kérdés”, 2026-12-31, #346).
+- A „Jól tudom?” kártya mondata az ő hangján szól („Később fekszem le.”), az alatta lévő sor hozzá beszél („Kedden este
+  hétig dolgoztál.”), így az „Igen” egyértelmű (2026-12-31, #355).
 
 ## A végleges arculat: Atlas · Porcelán (2026-12-18, #263)
 - **Eldőlt:** „megvan az elfogadott prototípus. a mostni Atlas Porcelán, ez lesz a végleges UI megoldás”. Az öt főoldal, a színek, a karakter, a rajzok, az ikonvilág és a szövegelrendezés végleges; a szabályai: [`kanon.md`](../.claude/skills/atepites/kanon.md). A többi terv (Kavics, Zúzmara, Harmat és társaik) lezárva.

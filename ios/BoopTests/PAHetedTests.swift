@@ -32,6 +32,9 @@ import BoopDesign
         #expect(PAHetedStamp.words(.yes, .fact).text == "Megjegyeztem")
         #expect(PAHetedStamp.words(.no, .pattern).text == "Nem rólad szól")
         #expect(PAHetedStamp.words(.no, .fact).text == "Elfelejtettem")
+        #expect(PAHetedStamp.words(.yes, .fact, merge: true).text == "Összevontam")
+        #expect(PAHetedStamp.words(.no, .fact, merge: true).text == "Külön hagyom őket")
+        #expect(PAHetedStamp.words(.refined("x"), .fact, merge: true).text == "Pontosítva megjegyeztem")
         #expect(PAHetedStamp.words(.watch, .pattern).good == nil)
     }
 }
