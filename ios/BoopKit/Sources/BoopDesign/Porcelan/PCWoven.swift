@@ -14,9 +14,10 @@ public struct PCWovenBand: Equatable, Sendable {
 public enum PCWoven {
     #if DEBUG
     /// How often the bands were painted: the tests watch that filling a ring does not paint them again (`mezo-r36n9.586`).
-    nonisolated(unsafe) public static var paintings = 0
+    /// Counted by the ring's line width: other rings of the app are on screen while a test watches its own.
+    nonisolated(unsafe) public static var paintings: [CGFloat: Int] = [:]
     /// The same for the light around them.
-    nonisolated(unsafe) public static var glowPaintings = 0
+    nonisolated(unsafe) public static var glowPaintings: [CGFloat: Int] = [:]
     #endif
     /// The mark's own number of bands.
     public static let whole = 5
@@ -140,7 +141,7 @@ struct PCWovenGlow: View, Equatable {
     var body: some View {
         Canvas { ctx, size in
             #if DEBUG
-            PCWoven.glowPaintings += 1
+            PCWoven.glowPaintings[line, default: 0] += 1
             #endif
             let s = min(size.width, size.height) - 2 * Self.reach(line), r = (s - line) / 2
             guard r > 0 else { return }
@@ -176,7 +177,7 @@ private struct PCWovenPaint: View, Equatable {
     var body: some View {
         Canvas { ctx, size in
             #if DEBUG
-            PCWoven.paintings += 1
+            PCWoven.paintings[line, default: 0] += 1
             #endif
             let s = min(size.width, size.height), c = CGPoint(x: size.width / 2, y: size.height / 2), r = (s - line) / 2
             var ring = Path(ellipseIn: CGRect(x: c.x - s / 2, y: c.y - s / 2, width: s, height: s))
