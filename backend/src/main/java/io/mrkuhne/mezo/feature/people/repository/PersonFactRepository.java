@@ -14,6 +14,9 @@ public interface PersonFactRepository extends JpaRepository<PersonFactEntity, UU
     List<PersonFactEntity> findByCreatedByAndPersonIdAndDeletedFalseOrderByCreatedAtDesc(
         UUID createdBy, UUID personId);
 
+    /** mezo-r36n9.485.24: every non-deleted fact of the owner (active and taken back). */
+    List<PersonFactEntity> findByCreatedByAndDeletedFalse(UUID createdBy);
+
     /** A chip-fetch: egy forrás (pl. egy chat-forduló) aktív tényei. */
     List<PersonFactEntity> findByCreatedByAndSourceRefKindAndSourceRefIdAndActiveTrueAndDeletedFalseOrderByCreatedAtAsc(
         UUID createdBy, String sourceRefKind, String sourceRefId);
