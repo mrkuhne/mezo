@@ -43589,6 +43589,62 @@ components:
           allOf:
             - $ref: '#/components/schemas/BoopNightReview'
           nullable: true
+        before:
+          allOf:
+            - $ref: '#/components/schemas/BoopNightBefore'
+          nullable: true
+          description: >-
+            What happened before he went to bed; null when the night has no
+            bedtime
+    BoopNightBefore:
+      type: object
+      required:
+        - says
+        - items
+      properties:
+        says:
+          type: string
+          description: >-
+            A few sentences on the hours before the night, the model's or the
+            rule words
+        items:
+          type: array
+          description: >-
+            What is known of the day and the evening, in time order; the things
+            of the whole day come first.
+          items:
+            $ref: '#/components/schemas/BoopNightBeforeItem'
+        notSeen:
+          type: string
+          nullable: true
+          description: >-
+            One sentence naming what he did not write down; null when nothing is
+            missing
+    BoopNightBeforeItem:
+      type: object
+      required:
+        - kind
+        - title
+        - text
+        - notable
+      properties:
+        kind:
+          type: string
+          description: >-
+            bedtime | training | load | meal | drink | water | caffeine |
+            alcohol | stress | pulse. An open string on purpose: a reader shows
+            a kind it does not know with a neutral icon.
+        time:
+          type: string
+          nullable: true
+          description: 'HH:mm; null for something of the whole day'
+        title:
+          type: string
+        text:
+          type: string
+        notable:
+          type: boolean
+          description: It may have played a part in how the night went
     BoopNightRow:
       type: object
       required:

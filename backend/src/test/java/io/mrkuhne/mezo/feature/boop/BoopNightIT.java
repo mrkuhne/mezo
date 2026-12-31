@@ -11,7 +11,9 @@ import io.mrkuhne.mezo.feature.boop.service.BoopNightService;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.HealthSamplePopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
+import io.mrkuhne.mezo.support.populator.WearableWorkoutPopulator;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -39,6 +41,8 @@ class BoopNightIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private SleepLogPopulator sleepLogs;
     @Autowired private SleepLogRepository sleepRepository;
+    @Autowired private HealthSamplePopulator samples;
+    @Autowired private WearableWorkoutPopulator workouts;
     @Autowired private JdbcTemplate jdbc;
 
     @AfterEach
@@ -109,6 +113,42 @@ class BoopNightIT extends AbstractIntegrationTest {
         assertThat(service.get(other, DAY, NOW.plusSeconds(11 * 60)).getReviewState()).isEqualTo("writing"); // tried again
     }
 
+    /** The evening before the night: what is known, what stands out, and new words when more of it arrives. */
+    @Test
+    void testGet_shouldTellWhatHappenedBeforeTheNight() {
+        fakeLlm.scriptBoopNight();
+        UUID user = user("evening");
+        for (int back = 7; back >= 1; back--) {
+            ring(user, DAY.minusDays(back), "7.00");
+            evening(user, DAY.minusDays(back), 62, 62, 62, 62, 62, 62, 62);
+        }
+        ring(user, DAY, "5.83");
+        evening(user, DAY, 62, 63, 95, 99, 97, 93, 62, 62);
+
+        BoopNight first = service.get(user, DAY, NOW);
+        assertThat(first.getBefore().getItems()).extracting(i -> i.getKind()).contains("pulse", "bedtime");
+        assertThat(first.getBefore().getItems()).filteredOn(i -> i.getKind().equals("pulse")).singleElement()
+            .satisfies(p -> {
+                assertThat(p.getNotable()).isTrue();
+                assertThat(p.getTime()).isEqualTo("22:10");
+                assertThat(p.getText()).contains("20 perc át 96 körül járt", "62 a szokásos");
+            });
+        assertThat(first.getBefore().getSays()).contains("magas"); // the rule words while the model writes
+        assertThat(first.getBefore().getNotSeen()).contains("étkezést");
+
+        service.prepare(user, DAY, NOW).join();
+        BoopNight written = service.get(user, DAY, NOW.plusSeconds(20));
+        assertThat(written.getReviewState()).isEqualTo("ready");
+        assertThat(written.getBefore().getSays()).startsWith("Későn, a szokásosnál később");
+
+        Instant start = DAY.minusDays(1).atTime(20, 0).atZone(ZoneId.of("Europe/Budapest")).toInstant();
+        workouts.createWorkout(user, "late-volleyball", DAY.minusDays(1), "volleyball", start, start.plusSeconds(7200));
+        BoopNight later = service.get(user, DAY, NOW.plusSeconds(60));
+        assertThat(later.getReviewState()).isEqualTo("writing");
+        assertThat(later.getBefore().getItems()).extracting(i -> i.getTitle()).contains("Röplabda");
+        assertThat(later.getBefore().getItems()).extracting(i -> i.getTitle()).doesNotContain("Magas pulzus"); // the match explains it
+    }
+
     /** No night, a past day nobody evaluated, a day that has not come. */
     @Test
     void testGet_shouldClaimNothing_whenThereIsNoNightToSpeakOf() {
@@ -135,6 +175,14 @@ class BoopNightIT extends AbstractIntegrationTest {
         e.setSourceApp("Oura");
         e.setSleepingHr(52);
         return sleepRepository.saveAndFlush(e);
+    }
+
+    /** Five-minute pulse buckets from 22:00 of the evening before the night. */
+    private void evening(UUID user, LocalDate night, int... bpm) {
+        Instant from = night.minusDays(1).atTime(22, 0).atZone(ZoneId.of("Europe/Budapest")).toInstant();
+        for (int i = 0; i < bpm.length; i++) {
+            samples.createSample(user, "hr-" + night + "-" + i, "heart_rate", from.plusSeconds(300L * i), bpm[i]);
+        }
     }
 
     private int rows(UUID user) {

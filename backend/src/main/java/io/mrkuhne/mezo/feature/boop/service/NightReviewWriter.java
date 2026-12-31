@@ -32,6 +32,8 @@ public class NightReviewWriter {
     /** Shorter than this is the stub he complained about. */
     private static final int MIN_PARAGRAPH_CHARS = 60;
     private static final int MAX_HEADLINE_CHARS = 90;
+    private static final int MIN_BEFORE_CHARS = 40;
+    private static final int MAX_BEFORE_CHARS = 600;
 
     static final String SYSTEM_PROMPT = MARKER + """
         : Te vagy Atlas, a felhasználó társa egy egészség-alkalmazásban. A felhasználó megnyitotta az alvása oldalát.
@@ -40,7 +42,7 @@ public class NightReviewWriter {
         ismerős beszél: tegezve, magyarul, egyszerű, egész mondatokkal.
 
         Válaszolj KIZÁRÓLAG egyetlen JSON objektummal, pontosan ebben a formában:
-        {"headline":"...","paragraphs":["...","...","..."],"tonight":"..."}
+        {"headline":"...","paragraphs":["...","...","..."],"tonight":"...","before":"..."}
 
         headline: egy rövid mondat, legfeljebb 8 szó, szám nélkül: milyen éjszaka volt ez.
         paragraphs: pontosan 3 bekezdés, mindegyik 2–4 egész mondat, összesen 110–170 szó.
@@ -52,6 +54,11 @@ public class NightReviewWriter {
              nincs ilyen, ne keress okot.
         tonight: egy vagy két mondat: az az egy dolog, amit ma este tehet, a lefekvési célja idejével, ha van.
         A „Ma este” felirat ott áll fölötte, ezért ne ezzel kezdd.
+        before: 2–4 egész mondat arról, ami a lefekvés előtt történt, a [Lefekvés előtt] sor alapján. Ez egy külön
+        kártyán áll, ahol az események listája az időpontokkal ott van alatta, ezért ne sorold fel őket. A „közrejátszhatott”
+        jelű dolgokból a legfontosabb egyet vagy kettőt kösd össze azzal, ami az éjszakán tényleg látszik, és csak
+        lehetőségként: együtt járhat, közrejátszhatott. Ha egyik mellett sincs ilyen jel, mondd ki, hogy nem látsz
+        feltűnőt. Ami nincs beírva, arról ne állíts semmit. A bekezdésekben ne ismételd meg ugyanezt a gondolatot.
 
         Szabályok:
         - Csak olyan számot írj le, ami a tények között szerepel, ugyanabban a formában. Ne számolj, ne kerekíts.
@@ -85,7 +92,7 @@ public class NightReviewWriter {
                 String raw = llmCallContextHolder.runWith(new LlmCallContext(BoopVerdictWriter.LLM_FEATURE, "night", null,
                     null), () -> llm.completeSmart(SYSTEM_PROMPT, ask));
                 NightReview r = parse(raw);
-                refused = r == null ? "nem a kért JSON volt." : problem(r, userMessage);
+                refused = r == null ? "nem a kért JSON volt." : problem(r, userMessage, facts.hasEvening());
                 if (refused == null) {
                     return r;
                 }
@@ -99,7 +106,7 @@ public class NightReviewWriter {
     }
 
     /** What is wrong with an answer, in words the model can act on; null = usable. */
-    static String problem(NightReview r, String facts) {
+    static String problem(NightReview r, String facts, boolean evening) {
         if (r.headline() == null || r.headline().isBlank() || r.headline().length() > MAX_HEADLINE_CHARS) {
             return "a headline hiányzik vagy túl hosszú.";
         }
@@ -107,7 +114,11 @@ public class NightReviewWriter {
             || r.paragraphs().stream().anyMatch(p -> p.length() < MIN_PARAGRAPH_CHARS)) {
             return "nem 3 teljes bekezdés volt.";
         }
-        String all = r.headline() + " " + String.join(" ", r.paragraphs()) + " " + (r.tonight() == null ? "" : r.tonight());
+        if (evening && (r.before() == null || r.before().length() < MIN_BEFORE_CHARS || r.before().length() > MAX_BEFORE_CHARS)) {
+            return "a before hiányzik, vagy nem 2–4 mondat.";
+        }
+        String all = r.headline() + " " + String.join(" ", r.paragraphs()) + " " + (r.tonight() == null ? "" : r.tonight())
+            + " " + (r.before() == null ? "" : r.before());
         return DigitGuard.onlyKnownDigits(all, facts) ? null : "olyan szám volt benne, ami nincs a tények között.";
     }
 
@@ -130,7 +141,8 @@ public class NightReviewWriter {
                     }
                 });
             }
-            return new NightReview(str(n.get("headline")), paragraphs, str(n.get("tonight")), true);
+            return new NightReview(str(n.get("headline")), paragraphs, str(n.get("tonight")),
+                str(n.get("before")), true);
         } catch (Exception e) {
             log.warn("Night evaluation unparseable: {}", AnswerLog.failure(e));
             return null;

@@ -877,7 +877,8 @@ public class FakeCompanionLlm implements CompanionLlm {
              "paragraphs":["Kevesebbet aludtál, mint amennyire szükséged van, és ez már nem az első ilyen éjszaka a héten.",
                            "Az éjszaka első felében jött a mély alvás java, utána keveset ébredtél, és a pulzusod nyugodt volt.",
                            "Lehet, hogy a késői lefekvés rövidítette meg az éjszakát. Délután hamarabb elfáradhatsz a szokásosnál."],
-             "tonight":"Ma este tedd le hamarabb a telefont, és feküdj le időben."}""";
+             "tonight":"Ma este tedd le hamarabb a telefont, és feküdj le időben.",
+             "before":"Későn, a szokásosnál később kerültél ágyba, ez közrejátszhatott abban, hogy rövid lett az éjszaka."}""";
 
     private final java.util.concurrent.ConcurrentLinkedDeque<String> boopNightScript =
         new java.util.concurrent.ConcurrentLinkedDeque<>();

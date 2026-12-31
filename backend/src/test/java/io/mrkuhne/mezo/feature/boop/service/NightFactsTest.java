@@ -62,6 +62,23 @@ class NightFactsTest {
     }
 
     /** A night he wrote in by hand has a length and maybe two times; nothing else may be claimed. */
+    /** The hours before the night are named to the model with what may have played a part, and carry their own words. */
+    @Test
+    void testText_shouldTellTheEveningBeforeTheNight() {
+        NightEvening evening = NightEvening.of(new NightEvening.Inputs(DAY.atTime(0, 35), LocalTime.of(23, 0),
+            List.of(new NightEvening.Activity("röplabda", DAY.minusDays(1).atTime(20, 0), DAY.minusDays(1).atTime(22, 10),
+                8.0, null, false, false)), null, List.of(), List.of(), null, null, null, null, List.of(), null));
+        NightFacts f = NightFacts.of(night(DAY, "Oura", 350, 65, 85, 200, 25, 52), earlier("Oura", 4), 480,
+            LocalTime.of(22, 45), BoopBriefFixtures.day(null, null, List.of()), null, evening);
+
+        assertThat(f.text()).contains("[Lefekvés előtt] Röplabda 22:10: Kemény volt, és 2 óra 25 perccel lefekvés előtt ért"
+            + " véget. (közrejátszhatott)", "Aznapra nem írtál be étkezést");
+        assertThat(f.ruleReview().before()).contains("a késői edzés");
+        NightReview without = new NightReview("Rövid éjszaka volt", f.ruleReview().paragraphs(), null, null, true);
+        assertThat(NightReviewWriter.problem(without, f.text(), true)).contains("before");
+        assertThat(NightReviewWriter.problem(without, f.text(), false)).isNull();
+    }
+
     @Test
     void testRuleReview_shouldSayWhatItCannotSee_whenTheNightHasNoStages() {
         Night manual = new Night(DAY, null, null, 480, null, null, null, null, null, null, "manual", List.of());
@@ -77,12 +94,12 @@ class NightFactsTest {
         BoopDay yesterday = BoopBriefFixtures.day(null, null, List.of())
             .withMovements(new BoopDay.Movements(List.of("Röplabda 20:00, 90 perc"), List.of()));
         String text = NightFacts.of(night(DAY, "Oura", 350, 65, 85, 200, 25, 52), List.of(), 480, LocalTime.of(22, 45),
-            BoopBriefFixtures.day(null, null, List.of()), yesterday).text();
+            BoopBriefFixtures.day(null, null, List.of()), yesterday, null).text();
         assertThat(text).contains("[Tegnap]", "Röplabda 20:00, 90 perc");
     }
 
     static NightFacts facts(Night night, List<Night> before) {
-        return NightFacts.of(night, before, 480, LocalTime.of(22, 45), BoopBriefFixtures.day(null, null, List.of()), null);
+        return NightFacts.of(night, before, 480, LocalTime.of(22, 45), BoopBriefFixtures.day(null, null, List.of()), null, null);
     }
 
     static Night night(LocalDate date, String device, int total, Integer deep, Integer rem, Integer light, Integer awake,

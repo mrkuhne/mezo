@@ -2,6 +2,8 @@ package io.mrkuhne.mezo.feature.boop.service;
 
 import io.mrkuhne.mezo.api.dto.BoopHypnogramSegment;
 import io.mrkuhne.mezo.api.dto.BoopNight;
+import io.mrkuhne.mezo.api.dto.BoopNightBefore;
+import io.mrkuhne.mezo.api.dto.BoopNightBeforeItem;
 import io.mrkuhne.mezo.api.dto.BoopNightReview;
 import io.mrkuhne.mezo.api.dto.BoopNightRow;
 import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepLogEntity;
@@ -58,6 +60,7 @@ public class BoopNightService {
     private final SleepTargetPort sleepTarget;
     private final BoopDayAdjustmentPort adjustments;
     private final BoopDayAssembler assembler;
+    private final NightEveningReader evenings;
     private final NightReviewWriter writer;
     private final BoopNightReviewRepository reviews;
     private final NightReviewStore store;
@@ -68,7 +71,8 @@ public class BoopNightService {
     private final Map<String, CompletableFuture<Void>> inFlight = new ConcurrentHashMap<>();
 
     public BoopNightService(SleepLogRepository sleepLogs, SleepAnchorPort sleepAnchor, SleepTargetPort sleepTarget,
-                            BoopDayAdjustmentPort adjustments, BoopDayAssembler assembler, NightReviewWriter writer,
+                            BoopDayAdjustmentPort adjustments, BoopDayAssembler assembler, NightEveningReader evenings,
+                            NightReviewWriter writer,
                             BoopNightReviewRepository reviews, NightReviewStore store, ObjectMapper objectMapper,
                             @Qualifier("applicationTaskExecutor") AsyncTaskExecutor executor,
                             WearableProperties wearableProperties) {
@@ -77,6 +81,7 @@ public class BoopNightService {
         this.sleepTarget = sleepTarget;
         this.adjustments = adjustments;
         this.assembler = assembler;
+        this.evenings = evenings;
         this.writer = writer;
         this.reviews = reviews;
         this.store = store;
@@ -106,14 +111,19 @@ public class BoopNightService {
             out.setReviewState(NONE);
             return out;
         }
-        if (date.isBefore(today) || isCurrent(stored, key(last, bedtime(owner, date)), now)) {
+        BoopDay day = assembler.assemble(owner, date);
+        NightEvening evening = evenings.read(owner, nights, last, day).orElse(null);
+        if (date.isBefore(today) || isCurrent(stored, key(last, bedtime(owner, date), evening), now)) {
+            NightReview words = objectMapper.readValue(stored.orElseThrow().getPayload(), NightReview.class);
             out.setReviewState(READY);
-            out.setReview(dto(objectMapper.readValue(stored.orElseThrow().getPayload(), NightReview.class)));
+            out.setReview(dto(words));
+            out.setBefore(before(evening, words.before()));
             return out;
         }
         out.setReviewState(writer.available() ? WRITING : READY);
-        out.setReview(dto(facts(owner, date, nights, last).ruleReview()));
-        prepare(owner, date, now);
+        out.setReview(dto(facts(owner, date, nights, last, day, evening).ruleReview()));
+        out.setBefore(before(evening, null));
+        prepare(owner, date, now, nights, last, day, evening);
         return out;
     }
 
@@ -127,7 +137,16 @@ public class BoopNightService {
         if (last == null || !writer.available()) {
             return CompletableFuture.completedFuture(null);
         }
-        String key = key(last, bedtime(owner, date));
+        BoopDay day = assembler.assemble(owner, date);
+        return prepare(owner, date, now, nights, last, day, evenings.read(owner, nights, last, day).orElse(null));
+    }
+
+    private CompletableFuture<Void> prepare(UUID owner, LocalDate date, Instant now, List<Night> nights, Night last,
+                                            BoopDay day, NightEvening evening) {
+        if (!writer.available()) {
+            return CompletableFuture.completedFuture(null);
+        }
+        String key = key(last, bedtime(owner, date), evening);
         if (isCurrent(reviews.findByCreatedByAndDate(owner, date), key, now)) {
             return CompletableFuture.completedFuture(null);
         }
@@ -141,7 +160,7 @@ public class BoopNightService {
             executor.execute(() -> {
                 try {
                     LlmActorContext.runAs(owner, () -> {
-                        NightReview r = writer.write(facts(owner, date, nights, last));
+                        NightReview r = writer.write(facts(owner, date, nights, last, day, evening));
                         store.save(owner, date, key, objectMapper.writeValueAsString(r), r.aiWords(), now);
                     });
                 } catch (RuntimeException e) {
@@ -165,10 +184,11 @@ public class BoopNightService {
             .isPresent();
     }
 
-    private NightFacts facts(UUID owner, LocalDate date, List<Night> nights, Night last) {
+    private NightFacts facts(UUID owner, LocalDate date, List<Night> nights, Night last, BoopDay day,
+                             NightEvening evening) {
         return NightFacts.of(last, nights.stream().filter(n -> n.date().isBefore(date)).toList(),
-            sleepTarget.targetMinutes(owner), bedtime(owner, date), assembler.assemble(owner, date),
-            assembler.assemble(owner, date.minusDays(1)));
+            sleepTarget.targetMinutes(owner), bedtime(owner, date), day,
+            assembler.assemble(owner, date.minusDays(1)), evening);
     }
 
     private LocalTime bedtime(UUID owner, LocalDate date) {
@@ -195,9 +215,12 @@ public class BoopNightService {
             s.hypnogram());
     }
 
-    /** What the evaluation was written about; the leading version makes every night be written again when it moves. */
-    static String key(Night n, LocalTime bedtimeTarget) {
-        String s = "v1|" + n + "|" + bedtimeTarget;
+    /**
+     * What the evaluation was written about; the leading version makes every night be written again when it moves. The
+     * evening is part of it: a meal or a workout that reaches the server after the night belongs into the words.
+     */
+    static String key(Night n, LocalTime bedtimeTarget, NightEvening evening) {
+        String s = "v1|" + n + "|" + bedtimeTarget + "|" + (evening == null ? "" : evening.text());
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {
@@ -219,6 +242,26 @@ public class BoopNightService {
         r.setSleepingHr(n.sleepingHr());
         r.setHypnogram(n.course().stream().map(s -> new BoopHypnogramSegment(s.stage(), s.minutes())).toList());
         return r;
+    }
+
+    /** {@code words}: the model's sentences; without them the rule's. */
+    private static BoopNightBefore before(NightEvening e, String words) {
+        if (e == null) {
+            return null;
+        }
+        BoopNightBefore out = new BoopNightBefore();
+        out.setSays(words == null ? e.says() : words);
+        out.setNotSeen(e.notSeen());
+        out.setItems(e.items().stream().map(i -> {
+            BoopNightBeforeItem dto = new BoopNightBeforeItem();
+            dto.setKind(i.kind());
+            dto.setTime(i.time());
+            dto.setTitle(i.title());
+            dto.setText(i.text());
+            dto.setNotable(i.notable());
+            return dto;
+        }).toList());
+        return out;
     }
 
     private static BoopNightReview dto(NightReview r) {

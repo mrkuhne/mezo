@@ -44,10 +44,11 @@ final class NightFacts {
     private final LocalTime tonight;
     private final BoopDay today;
     private final BoopDay yesterday;
+    private final NightEvening evening;
     private final Course course;
 
     private NightFacts(Night night, List<Night> before, int targetMin, LocalTime tonight, BoopDay today,
-                       BoopDay yesterday) {
+                       BoopDay yesterday, NightEvening evening) {
         this.night = night;
         this.before = before;
         this.sameDevice = before.stream().filter(n -> Objects.equals(n.device(), night.device())).toList();
@@ -55,13 +56,22 @@ final class NightFacts {
         this.tonight = tonight;
         this.today = today;
         this.yesterday = yesterday;
+        this.evening = evening;
         this.course = Course.of(night);
     }
 
-    /** {@code before}: his earlier nights, any order; {@code yesterday} null when that day could not be read. */
+    /**
+     * {@code before}: his earlier nights, any order; {@code yesterday} null when that day could not be read;
+     * {@code evening} null when the night has no bedtime.
+     */
     static NightFacts of(Night night, List<Night> before, int targetMin, LocalTime tonight, BoopDay today,
-                         BoopDay yesterday) {
-        return new NightFacts(night, List.copyOf(before), targetMin, tonight, today, yesterday);
+                         BoopDay yesterday, NightEvening evening) {
+        return new NightFacts(night, List.copyOf(before), targetMin, tonight, today, yesterday, evening);
+    }
+
+    /** The answer must then carry the sentences on the hours before the night. */
+    boolean hasEvening() {
+        return evening != null;
     }
 
     // ------------------------------------------------------------------ the facts for the model
@@ -119,6 +129,9 @@ final class NightFacts {
         String past = yesterdayText();
         if (!past.isEmpty()) {
             b.append("[Tegnap] ").append(past).append('\n');
+        }
+        if (evening != null) {
+            b.append("[Lefekvés előtt] ").append(evening.text()).append('\n');
         }
         String ahead = todayText();
         if (!ahead.isEmpty()) {
@@ -180,7 +193,7 @@ final class NightFacts {
                 + (s.doneMinutes() == null ? "" : ", " + s.doneMinutes() + " perc"));
         }
         parts.addAll(yesterday.movements().today());
-        if (yesterday.meals() != null) {
+        if (evening == null && yesterday.meals() != null) {
             yesterday.meals().stream().filter(m -> m.logged() && m.time() != null)
                 .max(Comparator.comparing(BoopDay.Meal::time))
                 .ifPresent(m -> parts.add("utolsó étkezés " + HH_MM.format(m.time()) + "-kor"));
@@ -223,7 +236,8 @@ final class NightFacts {
             out.add(pulseParagraph());
         }
         return new NightReview(headline(), out, tonight == null ? null
-            : HH_MM.format(tonight) + " a lefekvési célod, ma ezt az egyet próbáld tartani.", false);
+            : HH_MM.format(tonight) + " a lefekvési célod, ma ezt az egyet próbáld tartani.",
+            evening == null ? null : evening.says(), false);
     }
 
     private String headline() {
