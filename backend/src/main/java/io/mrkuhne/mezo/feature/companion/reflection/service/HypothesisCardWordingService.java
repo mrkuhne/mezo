@@ -11,6 +11,7 @@ import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.FactTextComposer;
 import io.mrkuhne.mezo.feature.companion.service.HypothesisPipelineService;
 import io.mrkuhne.mezo.feature.companion.service.PatternEventAppender;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -143,7 +144,7 @@ public class HypothesisCardWordingService {
     private boolean rewordRow(UUID userId, PatternEntity row, String prompt) {
         String seenTitle = row.getTitle();
         String raw = llmCallContextHolder.runWith(
-                new LlmCallContext("companion_hypothesis", "reword", null, null),
+                LlmCallContext.of(AiFeature.HYPOTHESIS_WORDING, "reword"),
                 () -> companionLlm.completeSmart(prompt, card(userId, row)));
         Wording wording = parse(raw);
         if (wording == null) return false;

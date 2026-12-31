@@ -41,6 +41,7 @@ public enum AiFeature {
     CHAT_ATTRIBUTION("companion_chat", reads("a finished answer and the sources it was given"), null,
         "answer_attribution", "council_attribution"),
     CHAT_FOLLOW_UPS("companion_chat", reads("a finished answer, to offer the next question"), null, "follow_ups"),
+    CHAT_GEAR("companion_chat", reads("one message: is it about his own data"), null, "gear"),
     CHAT_FAST_PATH("chat_fast_path", reads("one message: does it need the whole chain"), null, "classify"),
     /** The answer written again because a check failed; it gets the answer's own prompt. */
     CHAT_RETRY("companion_advisor", new Live(), talk("chat_retry"), "retry"),
@@ -109,6 +110,8 @@ public enum AiFeature {
 
     // ---- the engines that learn
     HYPOTHESIS("companion_hypothesis", new Recomputed(), learner("hypothesis", 14), "propose", "critique", "revise"),
+    /** A stored card said as a sentence. */
+    HYPOTHESIS_WORDING("companion_hypothesis", reads("one stored hypothesis card"), null, "reword"),
     REFLECTION("companion_reflection", new Recomputed(), learner("reflection", 7), "quick_notice", "reflection"),
     RECHECK("companion_recheck", new Recomputed(), learner("recheck", 31), "drift"),
     PROFILE("companion_profile", new Recomputed(), learner("profile", 14), "assemble"),
@@ -161,7 +164,7 @@ public enum AiFeature {
     RECALL("companion_recall", reads("one question, to look up memories with"), null, "recall_warm", "recall_embed",
         "recall_embed_background", "query_rewrite", "rerank"),
     MEMORY_EMBEDDING("embed_memory", reads("one memory, to make it searchable"), null, "document", "document_chunk",
-        "reembedding_batch", "forget_check"),
+        "reembedding_batch", "forget_check", "neighbour_check"),
     MEMORY_HEALTH("memory_health", reads("a fixed sentence that is about nobody"), null, "canary_embed"),
     /** Never a call's own label, only the name its settings go by: the call is billed to the text's writer. */
     SECOND_LOOK("second_look", reads("a finished text and the input it was written from"), null),

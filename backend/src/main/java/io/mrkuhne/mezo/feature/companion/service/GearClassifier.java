@@ -6,6 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
@@ -46,9 +49,11 @@ public class GearClassifier {
         this.completion = completion;
     }
 
+    /** Binds its own name: the streamed turn sorts the question before the conversation's label is bound. */
     @Autowired
-    public GearClassifier(CompanionLlm llm) {
-        this(llm::complete);
+    public GearClassifier(CompanionLlm llm, LlmCallContextHolder callContext) {
+        this((systemPrompt, userMessage) -> callContext.runWith(LlmCallContext.of(AiFeature.CHAT_GEAR),
+            () -> llm.complete(systemPrompt, userMessage)));
     }
 
     /** Empty when the provider failed or answered something that is not one of the three words. */

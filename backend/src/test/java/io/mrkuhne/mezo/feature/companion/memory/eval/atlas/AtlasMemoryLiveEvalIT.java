@@ -18,6 +18,8 @@ import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
 import io.mrkuhne.mezo.feature.companion.service.PersonalRecordService;
 import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.ConversationContextTools;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.AsyncQuiet;
 import io.mrkuhne.mezo.support.DatabasePopulator;
@@ -129,6 +131,7 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
     @Autowired private AtlasFixedClock clock;
     @Autowired private CompanionLlm llm;
     @Autowired private io.mrkuhne.mezo.feature.companion.EmbeddingPort embeddings;
+    @Autowired private LlmCallContextHolder callContext;
 
     @Test
     void testLive_shouldMeasureExtractionAndAnswersWithinTheCap() throws Exception {
@@ -279,8 +282,9 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
             String answer = chat.sendMessage(user, conversation, SendMessageRequest.builder().content(p.question())
                     .build()).getContent();
             runner.drain();
-            String judgement = llm.complete(AtlasAnswerJudge.SYSTEM, AtlasAnswerJudge.prompt(p.question(), answer,
-                    texts(s, p.expectCurrent()), texts(s, p.expectHistorical()), texts(s, p.forbidden())));
+            String judgement = callContext.runWith(CallLabels.direct(), () -> llm.complete(
+                    AtlasAnswerJudge.SYSTEM, AtlasAnswerJudge.prompt(p.question(), answer,
+                    texts(s, p.expectCurrent()), texts(s, p.expectHistorical()), texts(s, p.forbidden()))));
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("probe", ref);
             row.put("question", p.question());
@@ -374,7 +378,7 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
                     .factTextVetoKey(s.facts().get(k).text())).toList();
             List<float[]> vectors;
             try {
-                vectors = embeddings.embedDocuments(texts);
+                vectors = callContext.runWith(CallLabels.direct(), () -> embeddings.embedDocuments(texts));
             } catch (RuntimeException e) {
                 notes.add("embedding failed for " + s.id() + ": " + e.getClass().getSimpleName());
                 continue;

@@ -889,7 +889,7 @@ mezo:
       tier-fuse-enabled: ${MEZO_LLM_BUDGET_TIER_FUSE_ENABLED:false}
       # Suspended from the throttle step up: the expensive generators nobody is sitting and waiting
       # for. Each is an idempotent catch-up inside UserFanOut's per-user try/catch, so a refusal just
-      # skips one run. Slugs must match the first argument of a real `new LlmCallContext(...)` — a
+      # skips one run. Slugs must match the feature label of a constant in `AiFeature` (AiFeatureRegistryTest checks it) — a
       # slug that matches nothing is a silent no-op, the worst failure mode this list has.
       throttled-features:
         - proactive_memoir

@@ -44,6 +44,7 @@ companion_graph/structure_edges
 companion_hypothesis/critique
 companion_hypothesis/propose
 companion_hypothesis/revise
+companion_hypothesis/reword
 companion_person_fact_extract/extract
 companion_profile/assemble
 companion_quarterly/season_candidates

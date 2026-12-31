@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
 import io.mrkuhne.mezo.feature.companion.service.FactNeighbourLookup.PoolEntry;
 import io.mrkuhne.mezo.feature.companion.service.FactNeighbourLookup.Result;
 import io.mrkuhne.mezo.feature.companion.service.MemoryDecisionEngine.Neighbour;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -59,7 +60,7 @@ class FactNeighbourLookupTest {
         Stub embedding = new Stub();
         List<PoolEntry> pool = pool(80, 70, Neighbour.Kind.LIVE);
 
-        Result result = new FactNeighbourLookup(embedding).lookup(USER, List.of("Valami ROK mondat"), pool);
+        Result result = new FactNeighbourLookup(embedding, new LlmCallContextHolder()).lookup(USER, List.of("Valami ROK mondat"), pool);
 
         assertThat(result.vectors()).isTrue();
         assertThat(result.truncated()).isFalse();
@@ -73,7 +74,7 @@ class FactNeighbourLookupTest {
     void testLookup_shouldChunkTheEmbeddingCall_andStayWithinAProviderBatch() {
         Stub embedding = new Stub();
 
-        new FactNeighbourLookup(embedding).lookup(USER, List.of("Valami mondat"), pool(250, -1, Neighbour.Kind.LIVE));
+        new FactNeighbourLookup(embedding, new LlmCallContextHolder()).lookup(USER, List.of("Valami mondat"), pool(250, -1, Neighbour.Kind.LIVE));
 
         assertThat(embedding.batches).isNotEmpty().allSatisfy(size -> assertThat(size).isLessThanOrEqualTo(100));
         assertThat(embedding.batches.stream().mapToInt(Integer::intValue).sum()).isEqualTo(251);
@@ -81,7 +82,7 @@ class FactNeighbourLookupTest {
 
     @Test
     void testLookup_shouldReportTruncation_onlyWhenThePoolExceedsTheCap() {
-        FactNeighbourLookup lookup = new FactNeighbourLookup(new Stub());
+        FactNeighbourLookup lookup = new FactNeighbourLookup(new Stub(), new LlmCallContextHolder());
 
         assertThat(lookup.lookup(USER, List.of("Valami mondat"), pool(FactNeighbourLookup.MAX_POOL, -1,
                 Neighbour.Kind.LIVE)).truncated()).isFalse();
@@ -96,7 +97,7 @@ class FactNeighbourLookupTest {
         Stub embedding = new Stub();
         embedding.fail = true;
 
-        Result result = new FactNeighbourLookup(embedding).lookup(USER, List.of("Valami ROK mondat"),
+        Result result = new FactNeighbourLookup(embedding, new LlmCallContextHolder()).lookup(USER, List.of("Valami ROK mondat"),
                 pool(150, 3, Neighbour.Kind.LIVE));
 
         assertThat(result.vectors()).isFalse();
@@ -108,7 +109,7 @@ class FactNeighbourLookupTest {
         List<PoolEntry> pool = new ArrayList<>(pool(10, -1, Neighbour.Kind.LIVE));
         pool.add(new PoolEntry(Neighbour.Kind.BLOCKED, UUID.randomUUID(), "train", "Elvetett ROK tény"));
 
-        Result result = new FactNeighbourLookup(embedding).lookup(USER, List.of("Valami ROK mondat"), pool);
+        Result result = new FactNeighbourLookup(embedding, new LlmCallContextHolder()).lookup(USER, List.of("Valami ROK mondat"), pool);
 
         List<Neighbour> found = result.neighbours().getFirst();
         assertThat(found).hasSizeLessThanOrEqualTo(FactNeighbourLookup.TOP + 1);
@@ -127,7 +128,7 @@ class FactNeighbourLookupTest {
         }
         pool.add(new PoolEntry(Neighbour.Kind.LIVE, UUID.randomUUID(), "train", "Élő ismert tény"));
 
-        Result result = new FactNeighbourLookup(embedding).lookup(USER, List.of("Valami ROK mondat"), pool);
+        Result result = new FactNeighbourLookup(embedding, new LlmCallContextHolder()).lookup(USER, List.of("Valami ROK mondat"), pool);
 
         assertThat(result.neighbours().getFirst()).filteredOn(n -> n.kind() == Neighbour.Kind.LIVE).hasSize(1);
         assertThat(result.neighbours().getFirst()).filteredOn(n -> n.kind() == Neighbour.Kind.BLOCKED)
@@ -144,7 +145,7 @@ class FactNeighbourLookupTest {
         PoolEntry live = new PoolEntry(Neighbour.Kind.LIVE, UUID.randomUUID(), "train", "Kedvenc ROK élő tény");
         pool.add(live);
 
-        Result result = new FactNeighbourLookup(embedding).lookup(USER, List.of("Valami ROK mondat"), pool);
+        Result result = new FactNeighbourLookup(embedding, new LlmCallContextHolder()).lookup(USER, List.of("Valami ROK mondat"), pool);
 
         assertThat(result.truncated()).isTrue();
         assertThat(result.neighbours().getFirst()).anySatisfy(n -> assertThat(n.id()).isEqualTo(live.id()));

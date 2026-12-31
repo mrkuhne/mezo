@@ -123,7 +123,7 @@ class LlmLogWriterIT extends AbstractIntegrationTest {
         assertThat(row.isTruncated()).isTrue();
         assertThat(row.getUserMessage()).hasSize(llmLogProperties.maxPayloadChars());
         assertThat(row.getPayloadBytes()).isGreaterThanOrEqualTo(70_000);
-        assertThat(row.getFeature()).isEqualTo("unknown");
+        assertThat(row.getFeature()).isEqualTo("unbound");
         assertThat(row.getPricingSnapshot()).isNull();
         assertThat(row.getCostUsd()).isNull();
     }
