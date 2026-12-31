@@ -15,6 +15,8 @@ import io.mrkuhne.mezo.feature.train.entity.GymScheduleSlotEntity;
 import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity.Kind;
 import io.mrkuhne.mezo.feature.train.repository.GymScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.BlockDays;
+import io.mrkuhne.mezo.feature.train.service.BlockDaysReader;
 import io.mrkuhne.mezo.feature.train.service.PlannedSkipService;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -45,14 +47,16 @@ class MomentumAtRiskRuleTest {
     private final PlannedSkipService plannedSkips = mock(PlannedSkipService.class);
     private final io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort dayAdjustments =
         mock(io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort.class);
+    private final BlockDaysReader blockDays = mock(BlockDaysReader.class);
     private final MomentumAtRiskRule rule =
-        new MomentumAtRiskRule(metrics, properties, gymSlots, workouts, plannedSkips, dayAdjustments);
+        new MomentumAtRiskRule(metrics, properties, gymSlots, workouts, plannedSkips, dayAdjustments, blockDays);
 
     private final LocalDate recentTo = TODAY.minusDays(1);
     private final LocalDate recentFrom = recentTo.minusDays(WINDOW - 1L);
 
     @BeforeEach
     void habitsCollapsedAndEveryDayIsAGymDay() {
+        when(blockDays.active(USER)).thenReturn(BlockDays.NONE);
         when(properties.momentum()).thenReturn(new FlagProperties.Momentum(WINDOW, BASELINE, 0.5, 1.0));
         Map<LocalDate, Double> baseline = new HashMap<>();
         LocalDate baselineTo = recentFrom.minusDays(1);

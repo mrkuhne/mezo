@@ -22,6 +22,7 @@ import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.feature.train.GymWeekChanged;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
+import io.mrkuhne.mezo.feature.train.service.BlockDays;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
 import io.mrkuhne.mezo.feature.train.service.GymScheduleService;
 import io.mrkuhne.mezo.feature.train.service.MesocycleDiscardService;
@@ -274,7 +275,7 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
     }
 
     private Set<LocalDate> plannedGymDates(Integer... weekdays) {
-        return EffectivePlanService.plannedGymDates(Set.of(weekdays), trainLedger.effectiveSessions(owner, MON, SUN),
+        return EffectivePlanService.plannedGymDates(Set.of(weekdays), BlockDays.NONE, trainLedger.effectiveSessions(owner, MON, SUN),
             MON, SUN);
     }
 

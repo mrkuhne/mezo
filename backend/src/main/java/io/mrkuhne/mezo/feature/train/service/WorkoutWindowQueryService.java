@@ -151,7 +151,7 @@ public class WorkoutWindowQueryService {
         Map<LocalDate, Long> gymDoneCounts = workoutSessionRepository
             .findDoneInstancesBetween(userId, from, to).stream()
             .collect(Collectors.groupingBy(WorkoutSessionEntity::getDate, Collectors.counting()));
-        List<WorkoutSessionEntity> mesoSessions = workoutService.activeMesoSessions(userId);
+        BlockDays block = workoutService.activeMesoDays(userId);
         List<SportScheduleSlotEntity> sportSlots =
             sportRepo.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(userId);
         Map<LocalDate, List<SportEventEntity>> sportEventsByDate = sportEventRepo
@@ -181,7 +181,7 @@ public class WorkoutWindowQueryService {
 
         Map<LocalDate, List<Window>> result = new LinkedHashMap<>();
         for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
-            result.put(day, windowsForDay(day, gymSlots, gymDoneCounts, mesoSessions, sportSlots,
+            result.put(day, windowsForDay(day, gymSlots, gymDoneCounts, block, sportSlots,
                 sportEventsByDate.getOrDefault(day, List.of()),
                 sportSessionsByDate.getOrDefault(day, List.of()), skips, activeBlock,
                 gymSkipDates.contains(day), runSkips, runLoggedDates.contains(day), ledger.get(day)));
@@ -194,7 +194,7 @@ public class WorkoutWindowQueryService {
      *  LocalDate, LocalDate)} applies per date in its range ({@link #windowsFor(UUID, LocalDate)}
      *  is a one-day-range call into the same method, mezo-jcpt.6 F1). */
     private List<Window> windowsForDay(LocalDate date, List<GymScheduleSlotEntity> gymSlots,
-            Map<LocalDate, Long> gymDoneCounts, List<WorkoutSessionEntity> mesoSessions,
+            Map<LocalDate, Long> gymDoneCounts, BlockDays block,
             List<SportScheduleSlotEntity> sportSlots, List<SportEventEntity> dayEvents,
             List<SportSessionEntity> daySessions, SportSlotSkipService.SportSkips skips,
             RunningBlockEntity activeBlock, boolean gymSkipped,
@@ -203,7 +203,7 @@ public class WorkoutWindowQueryService {
         List<Window> windows = new ArrayList<>();
 
         long doneCount = gymDoneCounts.getOrDefault(date, 0L);
-        List<LocalTime> gymStarts = gymStartsOn(date, gymSlots, ledger, doneCount > 0);
+        List<LocalTime> gymStarts = gymStartsOn(date, gymSlots, block, ledger, doneCount > 0);
         boolean gymDone = !gymStarts.isEmpty() && doneCount >= gymStarts.size();
         // Kihagyás S1 (mezo-q4xt2.1): a skipped gym day carries no planned label — and, when the
         // gym was not actually done that day either, no gym window AT ALL (spec §8.1.9): a
@@ -211,7 +211,7 @@ public class WorkoutWindowQueryService {
         // like a skipped sport occurrence does, not just lose its label. A gym that WAS done
         // despite the skip (e.g. skip undone after logging, or logged before the skip) still
         // yields its window — never hide a real workout.
-        String gymLabel = gymSkipped ? null : WorkoutService.effectiveTemplate(mesoSessions, date, ledger)
+        String gymLabel = gymSkipped ? null : WorkoutService.effectiveTemplate(block, date, ledger)
             .map(WorkoutSessionEntity::getType)
             .orElse(null);
         if (!gymSkipped || gymDone) {
@@ -429,9 +429,10 @@ public class WorkoutWindowQueryService {
             }
         };
 
+        BlockDays block = workoutService.activeMesoDays(userId);
         Map<LocalDate, DayMovement> result = new LinkedHashMap<>();
         for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
-            result.put(day, movementForDay(day, gymSlots, doneByDate.getOrDefault(day, List.of()),
+            result.put(day, movementForDay(day, gymSlots, block, doneByDate.getOrDefault(day, List.of()),
                 sportSlots, eventsByDate.getOrDefault(day, List.of()),
                 sportSessionsByDate.getOrDefault(day, List.of()), skips, activeBlock,
                 runsByDate.getOrDefault(day, List.of()), restKcalPerHour,
@@ -456,7 +457,7 @@ public class WorkoutWindowQueryService {
 
     /** One date's movement from pre-fetched, range-batched data — no query in here except the lazy,
      *  range-memoized body lookup; the per-day rules are documented on {@link #movementOn}. */
-    private DayMovement movementForDay(LocalDate date, List<GymScheduleSlotEntity> gymSlots,
+    private DayMovement movementForDay(LocalDate date, List<GymScheduleSlotEntity> gymSlots, BlockDays block,
             List<WorkoutSessionEntity> doneInstances, List<SportScheduleSlotEntity> sportSlots,
             List<SportEventEntity> dayEvents, List<SportSessionEntity> daySessions,
             SportSlotSkipService.SportSkips skips, RunningBlockEntity activeBlock,
@@ -468,7 +469,7 @@ public class WorkoutWindowQueryService {
         int extraKcal = 0;
 
         // Gym — the ledger's moved session counts on its new day only (B7 K3).
-        long gymSlotCount = gymStartsOn(date, gymSlots, ledger, !doneInstances.isEmpty()).size();
+        long gymSlotCount = gymStartsOn(date, gymSlots, block, ledger, !doneInstances.isEmpty()).size();
         long plannedGymCount = 0;
         for (WorkoutSessionEntity instance : doneInstances) {
             boolean planned = "meso".equals(instance.getOrigin()) && plannedGymCount < gymSlotCount;
@@ -566,9 +567,10 @@ public class WorkoutWindowQueryService {
      * The date's gym start times with the day-adjustment ledger applied (Boop B7 K3, mezo-r36n9.17): a session moved
      * away leaves the date without a gym slot — unless a workout was logged that day anyway (never hide a real
      * workout); a session moved onto the date brings its plan day's slot times along; an accepted time shift moves the
-     * earliest start. Without a ledger change: the weekday's slots, exactly as before.
+     * earliest start. A weekday only the block's other week trains on has none in this week (mezo-r36n9.593), by the
+     * same "unless trained" rule. Without a ledger change: the weekday's slots, exactly as before.
      */
-    private static List<LocalTime> gymStartsOn(LocalDate date, List<GymScheduleSlotEntity> gymSlots,
+    private static List<LocalTime> gymStartsOn(LocalDate date, List<GymScheduleSlotEntity> gymSlots, BlockDays block,
             EffectiveSession ledger, boolean doneThatDay) {
         LocalDate planDay = date;
         if (ledger != null && ledger.movedIn()) {
@@ -576,7 +578,7 @@ public class WorkoutWindowQueryService {
             boolean ownSlot = ledger.newerBlockTrains() && gymSlots.stream()
                 .anyMatch(s -> s.getDayOfWeek() == date.getDayOfWeek().getValue() - 1);
             planDay = ownSlot ? date : ledger.movedInFrom();
-        } else if (ledger != null && ledger.movedAway() && !doneThatDay) {
+        } else if (!doneThatDay && (ledger != null && ledger.movedAway() || block.restsHere(date))) {
             return List.of();
         }
         int dow = planDay.getDayOfWeek().getValue() - 1;

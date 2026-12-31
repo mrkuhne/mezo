@@ -126,6 +126,10 @@ public class SeasonService {
         // the block to move is decided before any write: the live slots are the "current" side
         Optional<SeasonTrainPort.Block> moving = previewService.blockToMove(owner, s,
             previewService.currentDraft(owner, s), draft);
+        if (moving.isPresent() && previewService.alternates(owner, moving.get())) {
+            throw new SystemRuntimeErrorException(SystemMessage.error("SEASON_BLOCK_ALTERNATES").build(),
+                HttpStatus.CONFLICT);
+        }
         if (moving.isPresent() && draft.gymDaysOrEmpty().isEmpty()) {
             throw new SystemRuntimeErrorException(SystemMessage.error("SEASON_BLOCK_NEEDS_GYM_DAY").build(),
                 HttpStatus.CONFLICT);

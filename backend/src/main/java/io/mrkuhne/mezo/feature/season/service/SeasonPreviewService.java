@@ -73,7 +73,9 @@ public class SeasonPreviewService {
         List<Warning> warnings = new ArrayList<>(after.warnings());
         Optional<SeasonTrainPort.Block> moving = blockToMove(owner, season, current, draft);
         SeasonTrainPort.BlockWeek block = null;
-        if (moving.isPresent() && draft.gymDaysOrEmpty().isEmpty()) {
+        if (moving.isPresent() && alternates(owner, moving.get())) {
+            warnings.add(new Warning("block_ab", BLOCK_ALTERNATES));
+        } else if (moving.isPresent() && draft.gymDaysOrEmpty().isEmpty()) {
             warnings.add(new Warning("block_no_day", BLOCK_NO_DAY));
         } else if (moving.isPresent()) {
             block = trainPort.blockRearrangement(owner, moving.get().id(), draft.gymDaysOrEmpty(), sportDays(draft),
@@ -86,6 +88,14 @@ public class SeasonPreviewService {
 
     static final String BLOCK_NO_DAY = "Amíg fut az edzésblokk, legalább egy edzésnap kell: a blokk napjai ezekre"
         + " kerülnek.";
+
+    static final String BLOCK_ALTERNATES = "A futó edzésblokkod A és B hétből áll, ezért a napjait innen nem lehet"
+        + " átrakni. Az edzésnapok a következő blokkal változhatnak.";
+
+    /** The block goes by an A and a B week (mezo-r36n9.593): its days are never re-arranged from here. */
+    public boolean alternates(UUID owner, SeasonTrainPort.Block block) {
+        return trainPort.alternates(owner, new SeasonDraftJson.Block("adopt", block.id(), null));
+    }
 
     /**
      * Spec §5.12-1 (mezo-r36n9.122): the running block whose days must follow the draft — present when the season is

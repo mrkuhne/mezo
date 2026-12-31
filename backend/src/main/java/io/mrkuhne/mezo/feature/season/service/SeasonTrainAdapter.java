@@ -22,6 +22,8 @@ import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
 import io.mrkuhne.mezo.feature.train.repository.SportScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.service.BlockDayArrangeService;
 import io.mrkuhne.mezo.feature.train.service.BlockDayArrangement;
+import io.mrkuhne.mezo.feature.train.service.BlockDays;
+import io.mrkuhne.mezo.feature.train.service.BlockDaysReader;
 import io.mrkuhne.mezo.feature.train.service.GymScheduleService;
 import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
 import io.mrkuhne.mezo.feature.train.service.SportService;
@@ -70,6 +72,7 @@ public class SeasonTrainAdapter implements SeasonTrainPort {
     private final PlannedSkipService plannedSkipService;
     private final RecoveryPeriodRepository recoveryPeriodRepository;
     private final BlockDayArrangeService blockDayArrangeService;
+    private final BlockDaysReader blockDays;
 
     @Override
     public Optional<BlockWeek> blockRearrangement(UUID owner, UUID mesocycleId, List<Integer> gymDays,
@@ -247,10 +250,11 @@ public class SeasonTrainAdapter implements SeasonTrainPort {
         Set<Integer> sportDays = new HashSet<>();
         gymRepo.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(owner).forEach(g -> gymDays.add(g.getDayOfWeek()));
         sportRepo.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(owner).forEach(x -> sportDays.add(x.getDayOfWeek()));
+        BlockDays block = blockDays.active(owner);
         Map<LocalDate, Set<SessionKind>> days = new HashMap<>();
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
             int dow = d.getDayOfWeek().getValue() - 1;
-            if (gymDays.contains(dow)) {
+            if (gymDays.contains(dow) && !block.restsHere(d)) {
                 add(days, d, SessionKind.GYM);
             }
             if (sportDays.contains(dow)) {

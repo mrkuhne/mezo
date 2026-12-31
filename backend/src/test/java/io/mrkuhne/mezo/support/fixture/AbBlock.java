@@ -54,6 +54,13 @@ public final class AbBlock {
         return out;
     }
 
+    /** The same plan, but week B rests on Friday: five days in week A, four in week B. */
+    public static List<MesoDayInput> fridayOffInB() {
+        List<MesoDayInput> out = days();
+        out.set(11, MesoDayInput.builder().day("Pén").type("Pihenőnap").weekVariant("B").build());
+        return out;
+    }
+
     private static void week(String letter, List<Workout> plan, List<MesoDayInput> out) {
         for (int d = 0; d < 7; d++) {
             out.add(d < plan.size() ? day(letter, DAYS.get(d), plan.get(d))

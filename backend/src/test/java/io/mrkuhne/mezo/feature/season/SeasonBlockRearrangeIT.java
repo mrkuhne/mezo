@@ -250,4 +250,42 @@ class SeasonBlockRearrangeIT extends AbstractIntegrationTest {
             .isInstanceOfSatisfying(SystemRuntimeErrorException.class,
                 e -> assertThat(e.getMessage()).isEqualTo("SEASON_BLOCK_NEEDS_GYM_DAY"));
     }
+
+    /** A block that alternates an A and a B week keeps its days (mezo-r36n9.593): the season says why, nothing moves. */
+    @Test
+    void anAlternatingBlocksDaysStay_aWarningInThePreview_andRefusedOnApply() {
+        Setup st = setup("season-block-ab@test.local");
+        st.days().forEach((title, day) -> {
+            day.setWeekVariant(title.endsWith("A") ? "A" : "B");
+            em.merge(day);
+        });
+        em.flush();
+        SeasonDraftJson change = gym(List.of(0, 2, 4));
+
+        SeasonPreviewService.Preview p = previewService.preview(st.owner(), st.season().getId(), change);
+
+        assertThat(p.block()).isNull();
+        assertThat(p.warnings()).extracting(SeasonPreviewService.Warning::key).contains("block_ab");
+        assertThatThrownBy(() -> seasonService.apply(st.owner(), st.season().getId(), change, p.fingerprint()))
+            .isInstanceOfSatisfying(SystemRuntimeErrorException.class, e -> {
+                assertThat(e.getMessage()).isEqualTo("SEASON_BLOCK_ALTERNATES");
+                assertThat(e.getStatus().value()).isEqualTo(409);
+            });
+        assertThat(templateDays(st)).extracting(WorkoutSessionEntity::getDayLabel).containsExactly("Hét", "Kedd", "Csü", "Pén");
+    }
+
+    @Test
+    void anAlternatingBlocksDaysAreNeverRearranged() {
+        Setup st = setup("season-block-ab-guard@test.local");
+        st.days().forEach((title, day) -> {
+            day.setWeekVariant(title.endsWith("A") ? "A" : "B");
+            em.merge(day);
+        });
+        em.flush();
+
+        assertThatThrownBy(() -> trainPort.rearrangeBlock(st.owner(), st.meso().getId(), List.of(0, 2, 4), java.util.Set.of(), false))
+            .isInstanceOfSatisfying(SystemRuntimeErrorException.class,
+                e -> assertThat(e.getMessage()).isEqualTo("SEASON_BLOCK_ALTERNATES"));
+        assertThat(trainPort.blockState(st.owner(), st.meso().getId())).isNotBlank();
+    }
 }

@@ -10,9 +10,7 @@ import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity.Reason;
 import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity;
 import io.mrkuhne.mezo.feature.train.entity.SportSlotSkipEntity;
 import io.mrkuhne.mezo.feature.train.repository.GymScheduleSlotRepository;
-import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.PlannedSkipRepository;
-import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.feature.train.service.PlannedSkipPolicy.Row;
 import io.mrkuhne.mezo.feature.train.service.PlannedSkipPolicy.Source;
 import io.mrkuhne.mezo.feature.train.service.PlannedSkipPolicy.Verdict;
@@ -58,10 +56,9 @@ public class PlannedSkipService {
     // Kihagyás S2 (mezo-q4xt2.2): protected kímélő-mód dates overlay the union as virtual RECOVERY
     // verdicts. RecoveryPeriodService depends only on its repositories — no cycle.
     private final RecoveryPeriodService recoveryPeriodService;
-    // Planned-gym-weekday lookup for the virtual RECOVERY GYM rows (see plannedGymWeekdays).
+    // Planned-gym-weekday lookup for the virtual RECOVERY GYM rows (see plannedGymDay).
     private final GymScheduleSlotRepository gymScheduleSlotRepository;
-    private final MesocycleRepository mesocycleRepository;
-    private final WorkoutSessionRepository workoutSessionRepository;
+    private final BlockDaysReader blockDays;
     // Boop B7 K3 (mezo-r36n9.17): an accepted move re-dates a planned gym day (repository-only adapter, no cycle).
     private final io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort dayAdjustments;
 
@@ -224,7 +221,8 @@ public class PlannedSkipService {
             .collect(Collectors.toSet());
         Map<LocalDate, RecoveryPeriodEntity> protectedDays = recoveryPeriodService.protectedDays(user, weekFrom, weekTo);
         java.util.function.Predicate<LocalDate> plannedGym = protectedDays.isEmpty() ? d -> false
-            : plannedGymDay(plannedGymWeekdays(user), dayAdjustments.effectiveSessions(user, weekFrom, weekTo));
+            : plannedGymDay(gymSlotWeekdays(user), blockDays.active(user),
+                dayAdjustments.effectiveSessions(user, weekFrom, weekTo));
         List<Row> rows = new ArrayList<>();
         for (PlannedSkipEntity e : userRows) {
             // A MEAL skip is neutral (Kihagyás S3): never backed by advice or recovery — the policy
@@ -275,44 +273,28 @@ public class PlannedSkipService {
             .toList();
     }
 
-    /**
-     * Weekdays (0=Hét..6=Vas) that carry a planned gym session — loaded once per {@link
-     * #verdictsBetween} call, only when a protected date exists. A day is a planned gym day when
-     * the active meso has a template day with that HU label (the {@code
-     * WorkoutService#findPlannedTemplateForDate} rule the commitment, adherence and quest reads use)
-     * OR a {@code gym_schedule_slot} sits on it (the rule the missed-workouts / momentum flags and
-     * the workout windows use). Mirrored via repositories: injecting WorkoutService here would be a
-     * cycle (it depends on this service).
-     */
-    private Set<Integer> plannedGymWeekdays(UUID user) {
-        Set<Integer> dows = new HashSet<>();
-        gymScheduleSlotRepository.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(user)
-            .forEach(slot -> dows.add(slot.getDayOfWeek()));
-        mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(user, "active").stream().findFirst()
-            .ifPresent(meso -> workoutSessionRepository
-                .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(user, List.of(meso.getId())).stream()
-                .filter(s -> s.getTemplateSessionId() == null && s.getDayLabel() != null)
-                .forEach(s -> {
-                    int dow = WorkoutService.HU_DAY_LABELS.indexOf(s.getDayLabel());
-                    if (dow >= 0) {
-                        dows.add(dow);
-                    }
-                }));
-        return dows;
+    /** Weekdays (0=Hét..6=Vas) of the weekly gym times. */
+    private Set<Integer> gymSlotWeekdays(UUID user) {
+        return gymScheduleSlotRepository.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(user).stream()
+            .map(slot -> slot.getDayOfWeek()).collect(Collectors.toSet());
     }
 
     /**
-     * A planned gym day by date (B7 K3): the ledger's moves re-date the weekday rule — a moved-in day is planned (it
+     * A planned gym day by date: the active meso has a template day on it (the {@code
+     * WorkoutService#findPlannedTemplateForDate} rule the commitment, adherence and quest reads use, {@link BlockDays})
+     * OR a {@code gym_schedule_slot} sits on its weekday (the rule the missed-workouts / momentum flags and the workout
+     * windows use) — unless only the block's other week trains then. On top (B7 K3) the ledger's moves re-date the weekday rule — a moved-in day is planned (it
      * gets the virtual RECOVERY skip inside a kímélő period), a moved-away day is not.
      */
-    private static java.util.function.Predicate<LocalDate> plannedGymDay(Set<Integer> dows,
+    private static java.util.function.Predicate<LocalDate> plannedGymDay(Set<Integer> slots, BlockDays block,
             Map<LocalDate, io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort.EffectiveSession> ledger) {
         return date -> {
             var m = ledger.get(date);
             if (m != null && m.movedIn()) {
                 return true;
             }
-            return (m == null || !m.movedAway()) && dows.contains(date.getDayOfWeek().getValue() - 1);
+            return (m == null || !m.movedAway()) && (block.holds(date)
+                || slots.contains(date.getDayOfWeek().getValue() - 1) && !block.restsHere(date));
         };
     }
 
