@@ -32,6 +32,8 @@ enum PAbout {
     static let pantry = "Az elmentett ételeid"
     static let foodGoals = "Miből kell még, és miből volt már elég: a korodhoz, a súlyodhoz és az edzésnapjaidhoz igazítva."
     static let foodFactors = "Innen látod, mi emelte és mi rontotta a nap pontszámát."
+    /// The two lines that speak of the day's score stand only when there is one.
+    static func withScore(_ line: String, locked: Bool, score: Int?) -> String? { !locked && score != nil ? line : nil }
     static let weekMenu = "A receptjeidből, a napi kalóriádhoz igazítva"
     static let shoppingList = "Az összeadott hozzávalók, a bolt polcai szerint"
 
@@ -40,6 +42,8 @@ enum PAbout {
     /// The morning answers move Regeneráció by ten points at most (`ScoreInfoSheet`).
     static let checkIns = "Napi négy rövid bejelentkezés arról, hogy vagy. A reggeli a regenerációdba is beleszámít."
     static let dayAverages = "A bejelentkezéseidből. A nyíl az előző hét napodhoz hasonlít."
+    /// The line explains the arrow: without one to read (no check-ins in the week before) there is nothing to explain.
+    static func averages(hasTrend: Bool) -> String? { hasTrend ? dayAverages : nil }
     static let weekDoor = "Számok, tanulságok és pár kérdés a múlt hetedről."
     static let collected = "Ezeket nem kell beírnod: a méréseidből és a bejegyzéseidből gyűlnek."
 
@@ -52,12 +56,18 @@ enum PAbout {
     static let weekLoad = "Ennyi terhelést kaptak a héten az izmaid és a szervezeted a mozgásaidtól. "
         + "Segít megérteni, miért érzed magad frissnek vagy fáradtnak, és megtervezni a következő edzésed."
     static let muscles = "Így látod, melyik izmod pihent már ki, és melyik kér még időt."
+    /// Only over rows that know the recovery: without it they show the week's load, which says nothing of rest.
+    static func musclesCard(fromRecovery: Bool, hasRows: Bool) -> String? { fromRecovery && hasRows ? muscles : nil }
 
     // MARK: Test
 
     static let health = "A méréseidet a saját szokásos sávodhoz hasonlítom, így hamar kiderül, ha valami eltér."
     static func sleep(band: Bool) -> String {
         "Felül a legutóbbi éjszakád, alatta az elmúlt két hét." + (band ? " A halvány sáv a szokásos hosszod." : "")
+    }
+    /// It names last night above the bars, so it stands only when both are there, and only on today.
+    static func sleepCard(isToday: Bool, hasLastNight: Bool, hasBars: Bool, band: Bool) -> String? {
+        isToday && hasLastNight && hasBars ? sleep(band: band) : nil
     }
     static let weight = "Ez a trended: kiszűröm a napi ingadozást, hogy lásd, merre tartasz valójában."
     static let bodyData = "A napi alapodból számolom, mennyit ehetsz egy nap."

@@ -1,4 +1,5 @@
 import Testing
+import BoopCore
 @testable import Boop
 
 /// The quiet lines on what a card is for (`PAbout`): the owner's rules, held for every line.
@@ -32,5 +33,38 @@ import Testing
         #expect(PAbout.week(asks: true).hasPrefix(PAbout.week(asks: false)))
         #expect(!PAbout.sleep(band: false).contains("sáv"))
         #expect(PAbout.metrics("unknown") == nil)
+    }
+
+    // MARK: a line stands only where it is true
+
+    @Test func sleepSpeaksOnlyOfALastNightThatIsThere() {
+        #expect(PAbout.sleepCard(isToday: true, hasLastNight: true, hasBars: true, band: true) == PAbout.sleep(band: true))
+        #expect(PAbout.sleepCard(isToday: false, hasLastNight: true, hasBars: true, band: true) == nil)
+        #expect(PAbout.sleepCard(isToday: true, hasLastNight: false, hasBars: true, band: true) == nil)
+        #expect(PAbout.sleepCard(isToday: true, hasLastNight: true, hasBars: false, band: false) == nil)
+    }
+
+    @Test func musclesSpeakOfRestOnlyFromTheRecoveryAnswer() {
+        #expect(PAbout.musclesCard(fromRecovery: true, hasRows: true) == PAbout.muscles)
+        #expect(PAbout.musclesCard(fromRecovery: false, hasRows: true) == nil)
+        #expect(PAbout.musclesCard(fromRecovery: true, hasRows: false) == nil)
+    }
+
+    @Test func theScoreLinesNeedAScore() {
+        #expect(PAbout.withScore(PAbout.foodFactors, locked: false, score: 74) == PAbout.foodFactors)
+        #expect(PAbout.withScore(PAbout.foodFactors, locked: true, score: 74) == nil)
+        #expect(PAbout.withScore(PAbout.foodFactors, locked: false, score: nil) == nil)
+    }
+
+    @Test func theAveragesLineNeedsAnArrow() {
+        #expect(PAbout.averages(hasTrend: true) == PAbout.dayAverages)
+        #expect(PAbout.averages(hasTrend: false) == nil)
+    }
+
+    /// A renamed group would silently lose its line.
+    @Test func everyMetricGroupOfTheTestTabHasItsLine() {
+        let groups = testState(TestTabTests.inputs(), load: .ready, brief: nil, today: "2026-12-07", sulyProblem: false, sulyAge: nil).groups
+        #expect(!groups.isEmpty)
+        for group in groups { #expect(PAbout.metrics(group.id) != nil, "\(group.id)") }
     }
 }

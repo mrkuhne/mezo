@@ -76,6 +76,7 @@ enum EdzesFulFixture {
                 EdzesFulMuscle(name: m.0, tokens: m.4, level: m.1, gymShare: m.2, sportShare: m.3,
                                accessibility: "\(m.0): \(Int(m.1 * 100)) százalékos terhelés")
             },
+            musclesFromRecovery: true,
             sport: sportBlock, ageText: nil)
     }
 

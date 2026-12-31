@@ -120,7 +120,7 @@ struct PTestPage: View {
             // the dial's count is spoken here too: the card is one element, so the dial's own label is not read (old page parity)
             .accessibilityLabel(h.loading ? "Egészségfigyelő, betöltés"
                                 : h.wait.map { "Egészségfigyelő: \(h.headline). " + PCWaitWords.spoken(title: nil, state: .init($0), sentence: TestState.Hero.waitSentence) }
-                                ?? "Egészségfigyelő: \(h.headline). \(h.sentence)"
+                                ?? "Egészségfigyelő: \(h.headline). \(h.sentence)" + (h.dial == nil ? "" : " \(PAbout.health)")
                                 + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? "")
                                 + (h.off.isEmpty ? "" : " Eltér: \(h.off.joined(separator: ", "))."))
             if h.connect {
@@ -142,9 +142,9 @@ struct PTestPage: View {
     /// One hero number (the night), the score and the status in the head (rose when the night was off), the nights as bars.
     private var sleepGroup: some View {
         let s = state.sleep
+        let about = PAbout.sleepCard(isToday: isToday, hasLastNight: s.lastNight != nil, hasBars: s.nights.contains { $0 != nil }, band: s.band != nil)
         let spoken = ["Alvás", s.lastNight ?? "nincs éjszaka", s.times, s.status?.text, s.score.map { "\($0) pont" }].compactMap { $0 }.joined(separator: ", ")
-        // it explains the bars, so it stands only with them
-        let about = s.nights.contains { $0 != nil } ? PAbout.sleep(band: s.band != nil) : nil
+            + (about.map { ". \($0)" } ?? "")
         let state = [s.score.map { "\($0) pont" }, s.status?.text].compactMap { $0 }.joined(separator: " · ")
         return PCTile(padding: PCCalm.padding, tint: .sleep) {
             VStack(alignment: .leading, spacing: PCCalm.padding) {
@@ -240,15 +240,16 @@ struct PTestPage: View {
         let m = testBodyScene(baseKcal: store?.energy?.baseKcal, targetKcal: store?.energy?.targetKcal,
                               learned: learned, hasGoal: goal != nil, missing: missing.count,
                               needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
+        let about = hasData && m.base != "–" ? PAbout.bodyData : nil   // it speaks of the number, so it stands with it
         let spoken = hasData
-            ? (["Testadatok és célok", "Napi alap: \(m.base)" + (m.base == "–" ? "" : " kalória"), goal?.pill, m.sourceLine, m.footnote, PAbout.bodyData].compactMap { $0 }.joined(separator: ". "))
+            ? (["Testadatok és célok", "Napi alap: \(m.base)" + (m.base == "–" ? "" : " kalória"), goal?.pill, m.sourceLine, m.footnote, about].compactMap { $0 }.joined(separator: ". "))
             : "Testadatok és célok. Add meg a testadataidat és a célod."
         return VStack(alignment: .leading, spacing: PC.gap) {
             Button(action: onTestadatok) {
                 PCTile(padding: PCCalm.padding, tint: .food) {
                     VStack(alignment: .leading, spacing: 14) {
                         PCCardHead(fallback: "flame.fill", hue: .food, name: "Testadatok és célok", status: hasData ? goal?.pill : nil,
-                                   about: hasData ? PAbout.bodyData : nil)
+                                   about: about)
                         if hasData {
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
                                 Text(m.base).font(PCFont.number(36, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)

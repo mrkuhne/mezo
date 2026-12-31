@@ -270,7 +270,7 @@ struct PNaploAverageCarousel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("A napod átlaga", line: PAbout.dayAverages)
+            PCGroupHead("A napod átlaga", line: PAbout.averages(hasTrend: items.contains { $0.versusWeek != nil }))
             PCCarousel(items: items, pageWidthFraction: items.count == 1 ? 1 : 0.9) { card($0) }
         }
     }

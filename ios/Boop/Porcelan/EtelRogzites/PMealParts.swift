@@ -125,7 +125,7 @@ struct PMealDoorRow: View {
                             // side by side both keep room for two lines: the pair stays one height
                             if let line = door.line {
                                 Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
-                                    .lineLimit(2, reservesSpace: !typeSize.isAccessibilitySize).minimumScaleFactor(0.8)
+                                    .lineLimit(2, reservesSpace: !typeSize.isAccessibilitySize).minimumScaleFactor(0.75)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

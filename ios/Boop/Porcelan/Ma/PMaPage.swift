@@ -304,7 +304,7 @@ struct PMaPage: View {
         // with a score to read, one line on what the three measure
         let card = VStack(spacing: 0) {
             row
-            if brief != nil {
+            if rings.contains(where: { $0.percent != nil }) {
                 PCAbout(PAbout.scores(isToday: pastDay == nil))
                     .padding(.horizontal, PCCalm.rowInset).padding(.bottom, PCCalm.padding)
             }

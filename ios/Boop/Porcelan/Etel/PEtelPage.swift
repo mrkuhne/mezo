@@ -82,7 +82,9 @@ struct PEtelPage: View {
                                 valueText: "\(model.spikes)", unit: "kiugrás", hue: .sky, spoken: model.glucoseWord, .glucose)
                     }
                     // with a score to read, how the three differ; until then the note below says what is missing
-                    if !model.locked, model.score != nil { PCAbout(PAbout.foodReadings).padding(.horizontal, 8).padding(.bottom, 8) }
+                    if let about = PAbout.withScore(PAbout.foodReadings, locked: model.locked, score: model.score) {
+                        PCAbout(about).padding(.horizontal, 8).padding(.bottom, 8)
+                    }
                 }
             }
             if let note = readingsNote {
@@ -249,15 +251,16 @@ struct PEtelPage: View {
         let focus = KajaFocus.factors(all)
         let state = focus.took.isEmpty && !focus.gave.isEmpty
             ? (model.isToday ? "Ma semmi nem vitt el pontot" : "Aznap semmi nem vitt el pontot") : nil
+        let about = PAbout.withScore(PAbout.foodFactors, locked: model.locked, score: model.score)
         return PCTile(padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 Button { onOpen(.factors) } label: {
-                    PCCardHead(fallback: "sparkles", hue: .recovery, name: "Minőségi tényezők", status: state, about: PAbout.foodFactors)
+                    PCCardHead(fallback: "sparkles", hue: .recovery, name: "Minőségi tényezők", status: state, about: about)
                         .padding(.horizontal, PCCalm.rowInset).padding(.top, PCCalm.padding).padding(.bottom, 8)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
-                .accessibilityLabel(["Minőségi tényezők", state, PAbout.foodFactors, "Mind a \(all.count) tényező"].compactMap { $0 }.joined(separator: ". "))
+                .accessibilityLabel(["Minőségi tényezők", state, about, "Mind a \(all.count) tényező"].compactMap { $0 }.joined(separator: ". "))
                 .accessibilityAddTraits(.isHeader)
                 factorGroup("Legtöbbet adta", focus.gave)
                 factorGroup("Legtöbbet elvitt", focus.took)

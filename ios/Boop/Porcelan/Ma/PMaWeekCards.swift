@@ -42,6 +42,7 @@ struct PMaTanulasCard: View {
     let card: TDWeeklyCard
     let onOpen: () -> Void
     let onDismiss: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PMaWeekFace(line: tdWeekRange(card.weekStart), about: PAbout.weeklyLearning, hint: "Megnyitja a heti tanulást", trailingRoom: 44, onOpen: onOpen) {
@@ -50,6 +51,7 @@ struct PMaTanulasCard: View {
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(PCPress()).padding(.trailing, -14)
+            .offset(y: typeSize.isAccessibilitySize ? -9 : 0)   // there the chevron's row is lower than the 44 pt button
             .accessibilityLabel("Rendben, elrejtem")
         }
     }

@@ -15,6 +15,8 @@ struct EdzesFulModel: Equatable {
     /// Kardió and Izom terhelés this week against the band of the past weeks (owner round 4, the Bevel-style gauges).
     var loads: [EdzesFulLoad]
     var muscles: [EdzesFulMuscle]
+    /// Whether `muscles` come from the recovery answer; while it is missing they are the week's load only.
+    var musclesFromRecovery = false
     var sport: EdzesFulSport
     /// The age of a cached answer („2 órája"), nil when fresh.
     var ageText: String?

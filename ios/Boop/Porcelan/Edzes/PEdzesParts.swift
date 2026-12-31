@@ -291,6 +291,8 @@ struct PEdzesWeekPlan: View {
 /// "M" — for everyone else the same rows read as name, percentage and the two-colour bar.
 struct PEdzesMuscles: View {
     let muscles: [EdzesFulMuscle]
+    /// The rows say how rested each muscle is, not only this week's load.
+    let fromRecovery: Bool
     let sex: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -298,7 +300,8 @@ struct PEdzesMuscles: View {
         PCTile(padding: PCCalm.padding) {
             VStack(alignment: .leading, spacing: 18) {
                 PCCardHead(fallback: "figure.arms.open", hue: PEdzes.gym, name: "Izmok terhelése",
-                           status: muscles.isEmpty ? "Ezen a héten még nincs terhelés" : nil, about: PAbout.muscles, end: .none)
+                           status: muscles.isEmpty ? "Ezen a héten még nincs terhelés" : nil, 
+                           about: PAbout.musclesCard(fromRecovery: fromRecovery, hasRows: !muscles.isEmpty), end: .none)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                 if !muscles.isEmpty {
