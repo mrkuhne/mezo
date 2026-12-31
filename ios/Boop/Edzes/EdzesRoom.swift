@@ -484,7 +484,7 @@ struct EdzesRoom: View {
     private var fulMezo: EdzesFulMezo? {
         if let r = mezo?.groups.running {
             return EdzesFulMezo(title: r.title, split: r.split, week: r.currentWeek, weeks: r.weeks, loads: r.loads,
-                                phases: r.phases, dateText: r.dateText)
+                                phases: r.phases, dateText: r.dateText, letter: r.currentLetter.map { "most \($0.the)\u{00A0}hét" })
         }
         // The list has not arrived (or failed) but today's block is known: show it from the block, never „nincs".
         guard let b = block, b.weeks > 0 else { return nil }

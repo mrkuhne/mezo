@@ -25,7 +25,12 @@ struct BlockBuilderPage: View {
     #endif
 
     /// Rutin wizard (mezo-r36n9.317): one tab shown as a step of the Rutin wizard — its own head and button, no tabs.
-    struct WizardChrome { let step: Int, eyebrow: String, title: String, sub: String, weeks: Int; let back: () -> Void, next: () -> Void }
+    struct WizardChrome {
+        let step: Int, eyebrow: String, title: String, sub: String, weeks: Int
+        let back: () -> Void, next: () -> Void
+        /// The alternating weeks change the block's length, and the Rutin is as long as its block.
+        var setWeeks: (Int) -> Void = { _ in }
+    }
     var wizard: WizardChrome?
     /// The Egyedi edzés editor (mezo-r36n9.352): the model's one custom day, the head and summary on the hero panel, no
     /// tabs, no day pager, „Mentés" at the bottom. `onSaved` / `onDeleted` let the list re-read and say so.

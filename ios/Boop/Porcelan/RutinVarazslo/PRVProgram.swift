@@ -242,9 +242,15 @@ struct PRVProgram: View {
                 }
                 .onChange(of: model.phase, initial: true) { _, phase in
                     guard case .candidates(let c) = phase else { return }
-                    if shown?.candidates.map(\.splitKey) != c.candidates.map(\.splitKey) { chosen = c.candidates.firstIndex { $0.recommended } ?? 0 }
+                    if shown?.candidates.map(\.splitKey) != c.candidates.map(\.splitKey) {
+                        // back from a later step: the one he picked, not the recommended one again
+                        chosen = c.candidates.firstIndex { $0.splitKey == flow.picked?.splitKey } ?? c.candidates.firstIndex { $0.recommended } ?? 0
+                    }
                     shown = c
                     flow.picked = c.candidates.indices.contains(chosen) ? c.candidates[chosen] : nil
+                    #if DEBUG
+                    if UserDefaults.standard.integer(forKey: "rutinLap") > 0, flow.page == .program, flow.model.draft.blockTemplateId == nil { flow.makeTemplate() }
+                    #endif
                 }
                 .task { if model.phase == .editing { await model.refresh() } }
             }

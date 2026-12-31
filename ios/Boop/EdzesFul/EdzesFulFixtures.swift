@@ -79,10 +79,19 @@ enum EdzesFulFixture {
             sport: sportBlock, ageText: nil)
     }
 
-    static let fixtureMezo = EdzesFulMezo(title: "Erő és tömeg", split: "Felső / alsó", week: 3, weeks: 6,
-                                          loads: [0.45, 0.6, 0.72, 0.85, 1.0, 0.3],
-                                          phases: ["Alap", "Alap", "Építés", "Építés", "Csúcs", "Pihenőhét"],
-                                          dateText: "nov. 23 – jan. 3")
+    static let fixtureMezo: EdzesFulMezo = {
+        guard let ab = UserDefaults.standard.string(forKey: "previewBlokkAB") else {
+            return EdzesFulMezo(title: "Erő és tömeg", split: "Felső / alsó", week: 3, weeks: 6,
+                                loads: [0.45, 0.6, 0.72, 0.85, 1.0, 0.3],
+                                phases: ["Alap", "Alap", "Építés", "Építés", "Csúcs", "Pihenőhét"],
+                                dateText: "nov. 23 – jan. 3")
+        }
+        // SPIKE (mezo-r36n9.593): three full rounds and the light week
+        return EdzesFulMezo(title: "Egész test és kar", split: "Teljes test", week: ab == "konnyu" ? 7 : 3, weeks: 7,
+                            loads: [0.45, 0.45, 0.72, 0.72, 1.0, 1.0, 0.3],
+                            phases: ["Alap", "Alap", "Építés", "Építés", "Csúcs", "Csúcs", "Pihenőhét"],
+                            dateText: "dec. 14 – jan. 31", letter: ab == "konnyu" ? nil : "most az\u{00A0}A\u{00A0}hét")
+    }()
 
     static let customs: [EdzesFulCustomWorkout] = [
         .init(id: "c1", name: "Gyors felsőtest", detail: "5 gyakorlat · kb. 40 perc", muscles: "Mell, hát, váll"),

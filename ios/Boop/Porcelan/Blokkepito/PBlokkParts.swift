@@ -36,6 +36,48 @@ struct PBlokkTabs: View {
     }
 }
 
+/// The two alternating weeks (mezo-r36n9.593): which one the page shows, the picked one raised in a pressed tray; the week
+/// he is in says so in words. On the day strip's own tray it comes `bare`: the week and its days are one thing.
+struct PBlokkWeekSwitch: View {
+    let current: BlockWeek?
+    @Binding var week: BlockWeek
+    var bare = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
+        layout {
+            ForEach(BlockWeek.allCases) { w in
+                option(w)
+            }
+        }
+        .padding(bare ? 0 : 5)
+        .background { if !bare { PCPressed(radius: 23) } }
+    }
+
+    private func option(_ w: BlockWeek) -> some View {
+        let on = week == w
+        let traits: AccessibilityTraits = on ? [.isButton, .isSelected] : .isButton
+        return Button { withAnimation(reduceMotion ? nil : .snappy) { week = w } } label: { face(w, on: on) }
+            .buttonStyle(PCPress(.choice))
+            .accessibilityLabel(w == current ? "\(w.title), most ebben jársz" : w.title)
+            .accessibilityAddTraits(traits)
+    }
+
+    private func face(_ w: BlockWeek, on: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            Text(w.title).font(PCFont.bodyStrong).foregroundStyle(on ? PBlokk.hue.text : PC.ink2)
+            if w == current { Text("itt tartasz").font(PCFont.footnote).foregroundStyle(on ? PC.ink2 : PC.ink3) }
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background { if on { PCRaised(radius: 18) } }
+        .contentShape(Rectangle())
+    }
+}
+
 /// A short raised capsule with a word: the second-rank action on a card.
 struct PBlokkWordButton: View {
     let title: String
@@ -209,6 +251,7 @@ extension DayEditUI {
     func remove(_ id: String, from model: BlockBuilderModel) {
         guard let at = model.draft?.locate(id), let row = model.draft?.remove(day: at.day, at: at.index) else { return }
         deleted = (row, at.day, at.index)
+        deletedFrom = Self.basis(model.draft, at.day)
     }
 }
 
@@ -220,7 +263,7 @@ struct PBlokkUndo: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if let d = ui.deleted {
+        if let d = ui.deleted, ui.canUndo(model.draft) {
             HStack(spacing: 10) {
                 Text("\(d.row.name) törölve").font(PCFont.body).foregroundStyle(PC.ink2).lineLimit(2)
                 Spacer(minLength: 6)

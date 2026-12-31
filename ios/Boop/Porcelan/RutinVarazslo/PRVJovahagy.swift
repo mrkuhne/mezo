@@ -32,12 +32,13 @@ struct PRVJovahagy: View {
         let block = d.draft.gymDays.isEmpty ? "Még nincs edzésnap"
             : d.draft.needsProgramme ? "Válassz edzésprogramot, heti \(d.draft.gymDays.count) nap"
             : "\(d.draft.blockName ?? "Edzésblokk"), heti \(d.draft.gymDays.count) nap"
+        let weeks = !d.draft.needsProgramme && flow.builder.draft?.alternates == true ? ", váltott hetek" : ""
         var r = [
             Row(symbol: "flame.fill", hue: .food, title: PRVLines.kcalLine(kcals), line: "\(rtNum(d.protein)) g fehérje, \(mode)", step: .hatas),
             Row(symbol: "chart.bar.fill", hue: .food, title: "Arány: \(rtStyleName(d.macroStyle))",
                 line: "fehérje \(rtNum(g.p)) g, szénhidrát \(rtNum(g.c)) g, zsír \(rtNum(g.f)) g", step: .arany),
             Row(symbol: "dumbbell.fill", hue: .load, title: block,
-                line: "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]), \(d.draft.sessionMinutes) perc" + (d.volley > 0 ? ", mellette \(d.volley) sport" : ""),
+                line: "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]), \(d.draft.sessionMinutes) perc" + weeks + (d.volley > 0 ? ", mellette \(d.volley) sport" : ""),
                 step: d.draft.needsProgramme ? .hangsuly : .program),
             Row(symbol: "fork.knife", hue: .food, title: "\(d.meals) étkezés, heti menü",
                 line: ([d.pickedRecipes.isEmpty ? "Atlas választ receptet" : "\(d.pickedRecipes.count) recept"] + (avoid.isEmpty ? [] : ["kerülöd: " + avoid.joined(separator: ", ")])).joined(separator: ", "),

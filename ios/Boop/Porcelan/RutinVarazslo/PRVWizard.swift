@@ -97,7 +97,8 @@ struct PRVWizard: View {
         let move = PRVMove(next: { forward = true; flow.next(szokasok: szokasok) }, back: { forward = false; flow.back() }, go: { _ in })
         return BlockBuilderPage(model: flow.builder, initialMode: mode,
                                 wizard: .init(step: flow.page.step ?? 0, eyebrow: "Mezociklus", title: title, sub: sub,
-                                              weeks: Int(flow.model.weeks), back: move.back, next: move.next),
+                                              weeks: Int(flow.model.weeks), back: move.back, next: move.next,
+                                              setWeeks: { flow.setWeeks($0) }),
                                 onClose: move.back)
             .environment(videos)
             .task(id: flow.builder.phase == .ready) {

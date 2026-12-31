@@ -53,7 +53,9 @@ import BoopDesign
         let days = model.gymDays.keys.sorted()
         if intake == nil || intake?.days.count != days.count { intake = NewBlockModel(client: plan, seasonGymDays: days) }
         intake?.minutes = [45, 60, 75, 90][model.minutes]
-        intake?.weeks = Int(model.weeks)
+        // The A–B switch changes the length, not the programme: with the old length the same pick is still the same block
+        // (another length would make a new one, without his B week).
+        if !alternates { intake?.weeks = Int(model.weeks) }
     }
 
     func next(szokasok: HabitStore?) {
@@ -68,6 +70,22 @@ import BoopDesign
         problem = nil
         if index < rtFlow.count - 1 { index += 1 }
         if page == .lancaid, !lancaidOn(), index < rtFlow.count - 1 { index += 1 }
+    }
+
+    var alternates: Bool { model.draft.blockTemplateId != nil && builder.draft?.alternates == true }
+
+    /// The Cél step's minus and plus: a block with alternating weeks grows by a round and stays the same block.
+    func stepWeeks(_ by: Int) {
+        let n = Int(model.weeks) + (alternates ? 2 * by : by)
+        guard (alternates ? 5...9 : 4...8).contains(n) else { return }
+        if alternates { setWeeks(n) } else { model.weeks = Double(n) }
+    }
+
+    /// The alternating weeks run in full rounds, so turning them on may change the length; the programme stays his.
+    func setWeeks(_ n: Int) {
+        let fresh = model.draft.blockKey == model.draft.blockInputs
+        model.weeks = Double(n)
+        if fresh { model.draft.blockKey = model.draft.blockInputs }
     }
 
     func back() {
@@ -85,11 +103,16 @@ import BoopDesign
                 problem = intake.createError.map(evadErrorText) ?? "Nem sikerült elkészíteni a programot. Próbáld újra."
                 return
             }
+            if model.draft.blockTemplateId != id, alternates { model.weeks = Double(intake.weeks) }   // the new one has one kind of week
             if model.draft.blockTemplateId != id { builder = BlockBuilderModel(client: plan, source: .template(id: id)) }
             model.draft.blockTemplateId = id
             model.draft.blockName = picked.template.title
             model.draft.blockKey = model.draft.blockInputs
             index += 1
+            #if DEBUG
+            let lap = UserDefaults.standard.integer(forKey: "rutinLap")   // review stills: on to a later step
+            if lap > index { index = lap }
+            #endif
         }
     }
 
@@ -101,7 +124,12 @@ import BoopDesign
             ? LancaidProposal.plan(choice: model.draft.lancaid, goal: model.draft.goal, existing: szokasok?.chains ?? [],
                                    resting: szokasok?.restingMetrics ?? []) : nil
         Task {
-            if model.client == nil { approved = true }          // a review launch: nothing to send
+            if model.client == nil {          // a review launch: nothing to send
+                approved = true
+                #if DEBUG
+                PlanPreviewTransport.walkStarted = true
+                #endif
+            }
             else {
                 do throws(PlanFetchError) {
                     _ = try await model.approve(); approved = true

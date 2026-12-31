@@ -17,17 +17,21 @@ extension MezoDetailPage {
                     PMcWeekBars(card: card, now: pNow).padding(.vertical, PC.tilePadding)
                 }
             }
-            if !card.days.isEmpty {
-                PZarasSection("A hét napjai", icon: "dumbbell.fill") {
-                    ForEach(Array(card.days.enumerated()), id: \.offset) { i, d in
+            if !shown.days.isEmpty {
+                PZarasSection(card.weekDays.isEmpty ? "A hét napjai" : "Napok", icon: "dumbbell.fill") {
+                    if let week = pShownWeek {
+                        PBlokkWeekSwitch(current: card.currentLetter, week: Binding(get: { week }, set: { pickedWeek = $0 }))
+                            .padding(.top, 14).padding(.horizontal, -6)
+                    }
+                    ForEach(Array(shown.days.enumerated()), id: \.offset) { i, d in
                         if i > 0 { PCRule(inset: 0) }
                         pDay(d)
                     }
                 }
             }
-            if !card.heat.isEmpty {
-                PZarasSection("Mit kapnak az izmok", icon: "figure.stand", line: "Ennyi sorozatot egy héten, a legtöbbet dolgozó izmokkal az élen.") {
-                    PZarasMuscles(heat: mezoHeat(card), rows: PMc.weeklySets(card).map { .init(name: $0.name, value: "\($0.sets)", level: $0.level) })
+            if !shown.heat.isEmpty {
+                PZarasSection("Mit kapnak az izmok", icon: "figure.stand", line: "Ennyi sorozatot \(pShownWeek.map { "\($0.the)\u{00A0}héten" } ?? "egy héten"), a legtöbbet dolgozó izmokkal az élen.") {
+                    PZarasMuscles(heat: mezoHeat(shown), rows: PMc.weeklySets(shown).map { .init(name: $0.name, value: "\($0.sets)", level: $0.level) })
                 }
             }
         } foot: {
@@ -43,6 +47,10 @@ extension MezoDetailPage {
         case .template: "Sablon"
         }
     }
+
+    /// The week the days and the muscles show; nil in a one-week block.
+    private var pShownWeek: BlockWeek? { card.weekDays.isEmpty ? nil : (pickedWeek ?? card.currentLetter ?? .a) }
+    private var shown: MezoCard { card.only(pShownWeek) }
 
     private var pNow: Int { PMcWords.now(card, report: report) }
 
@@ -67,7 +75,7 @@ extension MezoDetailPage {
     private var pSentence: String {
         let training = PMc.training(card), days = training.count
         let per = days == 0 ? 0 : Int((Double(training.reduce(0) { $0 + $1.exerciseCount }) / Double(days)).rounded())
-        let size = days == 0 ? "\(card.weeks) hét." : "\(card.weeks) hét, hetente \(days) edzés" + (per > 0 ? ", alkalmanként \(per) gyakorlat." : ".")
+        let size = days == 0 ? "\(card.weeks)\u{00A0}hét." : "\(card.weeks)\u{00A0}hét\(card.weekDays.isEmpty ? "" : ", váltott hetekkel"), hetente \(days)\u{00A0}edzés" + (per > 0 ? ", alkalmanként \(per)\u{00A0}gyakorlat." : ".")
         switch card.kind {
         case .running: return "\(PMcWords.theWeek(card.currentWeek).capitalizedFirst) hétben jársz. \(size)"
         case .paused: return "Szünetel \(PMcWords.theWeek(card.pausedWeek ?? card.currentWeek)) hétnél. \(size)"
@@ -79,8 +87,9 @@ extension MezoDetailPage {
     }
 
     private var pWeeksLine: String? {
-        guard let i = card.phases.lastIndex(of: "Pihenőhét") else { return "Hétről hétre nő a terhelés." }
-        return "Hétről hétre nő a terhelés, \(PMcWords.theWeek(i + 1)) hét könnyítő."
+        let grows = "\(card.letter(of: 1) == nil ? "Hétről hétre" : "Kéthetente") nő a terhelés"
+        guard let i = card.phases.lastIndex(of: "Pihenőhét") else { return grows + "." }
+        return "\(grows), \(PMcWords.theWeek(i + 1))\u{00A0}hét könnyítő."
     }
 
     // MARK: the closed run's result
@@ -128,13 +137,13 @@ extension MezoDetailPage {
     // MARK: days
 
     private func pDay(_ d: MezoDayPeek) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        PMcNameAndCount {
             VStack(alignment: .leading, spacing: 2) {
                 Text(PMc.day(d.name)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                 Text(d.focus.isEmpty ? (d.exerciseCount > 0 ? "Edzésnap" : "Pihenőnap") : d.focus).font(PCFont.body).foregroundStyle(PC.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
+        } count: {
             if d.exerciseCount > 0 {
                 Text("\(d.exerciseCount) gyakorlat").font(PCFont.body).monospacedDigit().foregroundStyle(PC.ink2).fixedSize()
             }
@@ -149,9 +158,12 @@ extension MezoDetailPage {
         PMcFoot {
             if let error = model.lastError { PMcFootNote(text: error, problem: true) }
             else if model.offline { PMcFootNote(text: "Net kell hozzá, most csak nézni tudod.") }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { pButtons }
-                VStack(spacing: 10) { pButtons }
+            // „Szerkesztés" broke inside the word beside the other button at the largest sizes.
+            if typeSize.isAccessibilitySize { VStack(spacing: 10) { pButtons } } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { pButtons }
+                    VStack(spacing: 10) { pButtons }
+                }
             }
         }
     }

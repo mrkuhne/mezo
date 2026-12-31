@@ -71,7 +71,26 @@ enum PBlokkText {
     }
 
     /// The week the cards' sets stand for: the block's first, or the one running now (the server projects from there).
-    static func baseWeek(_ path: [WirePathWeek]?) -> String { (path?.first?.week ?? 1) > 1 ? "ezen a héten" : "az első héten" }
+    static func baseWeek(_ path: [WirePathWeek]?, letter: BlockWeek? = nil, current: BlockWeek? = nil) -> String {
+        guard let letter else { return (path?.first?.week ?? 1) > 1 ? "ezen a héten" : "az első héten" }
+        if letter == current { return "ezen a héten" }
+        return current == nil ? "az első \(letter.rawValue)\u{00A0}héten" : "a következő \(letter.rawValue)\u{00A0}héten"
+    }
+
+    /// „hétfő, péntek": the weekdays of some days, each once, in the week's order.
+    static func weekdays(_ indices: [Int], _ days: [DraftDay]) -> String {
+        indices.compactMap { days[safe: $0]?.name.lowercased() }.joined(separator: ", ")
+    }
+
+    /// „A hét: hétfő, péntek. B hét: szerda": where a workout stands.
+    static func places(_ w: DraftWorkout, _ days: [DraftDay]) -> String {
+        let named = BlockWeek.allCases.map { week in weekdays(w.days.filter { days[safe: $0]?.week == week }, days) }
+        if named[0] == named[1], !named[0].isEmpty { return "\(named[0].capitalizedFirst) mindkét héten" }
+        return BlockWeek.allCases.compactMap { week in
+            let list = w.days.filter { days[safe: $0]?.week == week }
+            return list.isEmpty ? nil : "\(week.title): \(weekdays(list, days))"
+        }.joined(separator: ". ")
+    }
 
     /// Where a muscle is trained: each day with its exercises for the muscle, in the week's order.
     static func trained(_ days: [DraftDay], muscle: String) -> [(day: Int, rows: [Int])] {

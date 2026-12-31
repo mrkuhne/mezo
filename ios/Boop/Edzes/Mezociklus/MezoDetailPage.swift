@@ -20,6 +20,9 @@ struct MezoDetailPage: View {
     @State private var editor: MezoEditorCover?
     @State var openingEditor = false
     @State var menu = false
+    /// The week of an A–B block on screen; nil = the one he is in, else A.
+    @State var pickedWeek: BlockWeek? = UserDefaults.standard.string(forKey: "previewBlokkHet").flatMap(BlockWeek.init(rawValue:))
+    @Environment(\.dynamicTypeSize) var typeSize
     @State var deleting: MezoDeleteRequest?
 
     var closed: Bool { card.kind == .closed }

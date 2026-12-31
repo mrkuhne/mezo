@@ -9,14 +9,23 @@ struct PBlokkMezo: View {
     let model: BlockBuilderModel
     /// The Rutin wizard: the length comes from the Cél step, so the weeks are only shown.
     let fixedWeeks: Int?
+    var onWeeks: ((Int) -> Void)?
     /// Leaving „Két sorozat bukásig" keeps every exercise at its two sets: he is asked before.
     @State private var leavingAllout: BlockStyle?
+    /// Turning the alternating weeks off drops the B week: he is asked before.
+    @State private var leavingWeeks = false
+    /// An even length has no full rounds and a light week: he picks the new one.
+    @State private var askingLength = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: PC.groupGap) {
             PBlokkWeeks(model: model, fixedWeeks: fixedWeeks)
+            // Only before the start: a running block keeps the weeks it began with. The Rutin wizard is where a new block
+            // is made and it starts it at the end, so the switch has to stand there as well.
+            // A closing block of one to three weeks has no round to alternate in.
+            if !model.started, (model.draft?.weeks ?? 0) >= 4 { alternating }
             style
             if fixedWeeks == nil { minutes }
             switches
@@ -28,6 +37,60 @@ struct PBlokkMezo: View {
         } message: {
             Text("A „Két sorozat bukásig” módban minden gyakorlat két sorozatos. Váltás után is kettőn maradnak; a Napok résznél vagy az „Igazítsd a sávba” gombbal emelheted vissza őket.")
         }
+    }
+
+    private var alternating: some View {
+        PCTray {
+            PCSwitchRow("Váltott hetek", line: alternatingLine, symbol: "calendar",
+                        isOn: Binding(get: { model.draft?.alternates ?? false }, set: { on in
+                            if on, model.draft?.roundLengths == [model.draft?.weeks ?? 0] { turn { $0.turnOnWeeks() } }
+                            else if on { askingLength = true }
+                            else if model.draft?.sameWeeks == true { turn { $0.turnOffWeeks() } }
+                            else { leavingWeeks = true }
+                        }))
+        }
+        .confirmationDialog(lengthTitle, isPresented: $askingLength, titleVisibility: .visible) {
+            ForEach(model.draft?.roundLengths ?? [], id: \.self) { n in
+                PCSystemButton("\(n) hét: \(n / 2) A, \(n / 2) B, 1 könnyű") { turn { $0.turnOnWeeks(length: n) } }
+            }
+            PCSystemButton("Mégsem", role: .cancel) {}
+        } message: { Text(lengthText) }
+        .confirmationDialog("Kikapcsolod a váltott heteket?", isPresented: $leavingWeeks, titleVisibility: .visible) {
+            PCSystemButton("Kikapcsolom", role: .destructive) { turn { $0.turnOffWeeks() } }
+            PCSystemButton("Mégsem", role: .cancel) {}
+        } message: { Text(leavingText) }
+    }
+
+    private var alternatingLine: String {
+        guard let d = model.draft, d.alternates else { return "Két külön heted lesz, és hétről hétre váltják egymást." }
+        guard d.sameWeeks else { return "Az A és a B hét felváltva jön, mindkettő ugyanannyiszor." }
+        return fixedWeeks == nil ? "Most mindkét hét egyforma. A Napok résznél írhatod át a B\u{00A0}hetet."
+            : "Most mindkét hét egyforma. A következő lépésben írhatod át a B\u{00A0}hetet."
+    }
+
+    /// 8 weeks → „7 vagy 9 hét legyen?": A and B come equally often only in full rounds.
+    private var lengthTitle: String {
+        let all = (model.draft?.roundLengths ?? []).map(String.init)
+        return "\(all.joined(separator: " vagy "))\u{00A0}hét legyen?"
+    }
+
+    private var lengthText: String {
+        guard let d = model.draft else { return "" }
+        return "\(d.weeks)\u{00A0}hétből \(d.weeks - 1) a kemény, így az A hét eggyel többször jönne, mint a B."
+            + (fixedWeeks == nil ? "" : " A Rutinod hossza is ehhez igazodik.")
+    }
+
+    private var leavingText: String {
+        let gone = model.draft?.onlyInB ?? []
+        let back = model.draft.map { $0.weeksAfterOff == $0.weeks ? "" : " A blokk újra \($0.weeksAfterOff) hetes lesz." } ?? ""
+        return (gone.isEmpty ? "Minden hét az A hét szerint megy tovább. Egyik edzésed sem tűnik el, csak a B hét beosztása."
+            : "Minden hét az A hét szerint megy tovább. Ami csak a B héten szerepelt, eltűnik: \(gone.joined(separator: ", ")).") + back
+    }
+
+    private func turn(_ change: (inout BlockDraft) -> Void) {
+        guard var d = model.draft else { return }
+        change(&d)
+        withAnimation(reduceMotion ? nil : .snappy) { model.draft = d; if fixedWeeks != nil { onWeeks?(d.weeks) } }
     }
 
     private var style: some View {
@@ -96,10 +159,13 @@ struct PBlokkWeeks: View {
     let fixedWeeks: Int?
     @State private var note: String?
     @State private var lightAsk: Int?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The weeks already started: they keep their phase and are never cut. 0 for a template and a planned run.
     private var started: Int { model.isTemplate ? 0 : (model.draft?.startedWeek ?? 0) }
+    /// An A–B block grows by a round.
+    private var step: Int { model.draft?.alternates == true ? 2 : 1 }
     /// A started week already holds the light week: no second one.
     private var lightSpent: Bool { model.draft.map { $0.phaseCurve.prefix(started).contains("Deload") } ?? false }
 
@@ -112,9 +178,9 @@ struct PBlokkWeeks: View {
                         .foregroundStyle(PC.ink).contentTransition(.numericText())
                     if fixedWeeks == nil {
                         HStack(spacing: 10) {
-                            PCRoundButton("minus", label: "Egy héttel kevesebb") { change(to: draft.weeks - 1, from: draft, range: range) }
+                            PCRoundButton("minus", label: step == 2 ? "Két héttel kevesebb" : "Egy héttel kevesebb") { change(to: draft.weeks - step, from: draft, range: range) }
                                 .opacity(draft.weeks > range.lowerBound ? 1 : 0.45)
-                            PCRoundButton("plus", label: "Egy héttel több") { change(to: draft.weeks + 1, from: draft, range: range) }
+                            PCRoundButton("plus", label: step == 2 ? "Két héttel több" : "Egy héttel több") { change(to: draft.weeks + step, from: draft, range: range) }
                                 .opacity(draft.weeks < range.upperBound ? 1 : 0.45)
                         }
                     }
@@ -139,7 +205,8 @@ struct PBlokkWeeks: View {
         let path = model.evaluation?.path ?? []
         let peak = CGFloat(max(1, path.map(\.total).max() ?? 1))
         let n = max(1, draft.weeks)
-        return HStack(alignment: .bottom, spacing: n > 8 ? 3 : 6) {
+        return Grid(alignment: .bottom, horizontalSpacing: n > 8 ? 3 : 6, verticalSpacing: 5) {
+            GridRow {
             ForEach(1...n, id: \.self) { w in
                 let p = path.first { $0.week == w }
                 let light = w == draft.lightWeek
@@ -147,6 +214,7 @@ struct PBlokkWeeks: View {
                 Button {
                     if locked { note = "A már elkezdett hetek nem változnak." }
                     else if lightSpent { note = "A könnyítő hét már megvolt vagy most tart, ebben a mezociklusban nem lehet másik." }
+                    else if draft.alternates { note = "Váltott heteknél a könnyű hét mindig a legvégén jön, az utolsó A és B hét után." }
                     else { lightAsk = w }
                 } label: {
                     VStack(spacing: 5) {
@@ -158,17 +226,35 @@ struct PBlokkWeeks: View {
                                 if locked { Image(systemName: "lock.fill").font(.system(size: 9, weight: .bold)).foregroundStyle(PC.tile).padding(.bottom, 6) }
                             }
                             .frame(height: max(22, 78 * CGFloat(p?.total ?? 0) / peak))
-                        Text("\(w).").font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(w == started ? PBlokk.hue.text : PC.ink2)
+                        Text(draft.alternates && !light ? "\(w). \(BlockWeek.of(w).rawValue)" : "\(w).").font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(w == started ? PBlokk.hue.text : PC.ink2)
                             .lineLimit(1).minimumScaleFactor(0.6)
-                        Text(light ? "Könnyű" : PBlokkText.phase(p?.phase ?? "")).font(.system(.caption2, design: .rounded)).foregroundStyle(PC.ink3)
-                            .lineLimit(1).minimumScaleFactor(0.55)
+                        if !draft.alternates { Text(light ? "Könnyű" : PBlokkText.phase(p?.phase ?? "")).font(.system(.caption2, design: .rounded)).foregroundStyle(PC.ink3)
+                            .lineLimit(1).minimumScaleFactor(0.55) }
                     }
+                    // Its own height, or the taller columns would shrink their words.
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity).contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
                 .disabled(fixedWeeks != nil)
                 .accessibilityLabel(label(w, p, light: light, locked: locked, techniques: draft.techniquesEnabled))
-                .accessibilityHint(locked || fixedWeeks != nil ? "" : "Koppints, hogy könnyítő hét legyen")
+                .accessibilityHint(locked || fixedWeeks != nil || draft.alternates ? "" : "Koppints, hogy könnyítő hét legyen")
+            }
+            }
+            // One word for a round: its A and B week are at the same step.
+            if draft.alternates {
+                GridRow {
+                    ForEach(0..<(n + 1) / 2, id: \.self) { r in
+                        // One column is too narrow for the light week's word in large type; the line under the chart says it.
+                        Text(r < n / 2 ? PBlokkText.phase(draft.phaseCurve[safe: 2 * r] ?? "") : typeSize.isAccessibilitySize ? " " : "Könnyű")
+                            .font(.system(.caption2, design: .rounded)).foregroundStyle(PC.ink3)
+                            .lineLimit(1).minimumScaleFactor(0.55)
+                            .padding(.top, 5).frame(maxWidth: .infinity)
+                            .overlay(alignment: .top) { Capsule().fill(PC.ink3.opacity(0.35)).frame(height: 1.5).padding(.horizontal, 5) }
+                            .gridCellColumns(r == n / 2 ? 1 : 2)
+                    }
+                }
+                .accessibilityHidden(true)
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -176,6 +262,7 @@ struct PBlokkWeeks: View {
 
     private func label(_ w: Int, _ p: WirePathWeek?, light: Bool, locked: Bool, techniques: Bool) -> String {
         var parts = ["\(w). hét"]
+        if model.draft?.alternates == true, !light { parts.append(BlockWeek.of(w).title) }
         if let p {
             parts += [light ? "könnyítő" : PBlokkText.phase(p.phase), "\(p.total) sorozat"]
             if PBlokkText.techniqueWeek(p, enabled: techniques) { parts.append("technikákkal") }
@@ -185,9 +272,13 @@ struct PBlokkWeeks: View {
     }
 
     private func hint(_ draft: BlockDraft, range: ClosedRange<Int>) -> String {
+        if draft.alternates {
+            let light = "A könnyű héten az A hét napjai jönnek, feleannyi sorozattal."
+            return fixedWeeks != nil ? "Pontosan addig tart, ameddig a Rutinod. \(light)" : light
+        }
         if fixedWeeks != nil { return "Pontosan addig tart, ameddig a Rutinod. A hosszát a Cél lépésnél állítod." }
         var lines = [started > 0 ? "Az elkezdett hetek zárva vannak. Koppints egy későbbire, ha az legyen a könnyű hét."
-                                 : "Koppints arra a hétre, amelyik könnyű legyen. A Hangsúly izmok addig hétről hétre nőnek."]
+                                 : "Koppints arra a hétre, amelyik könnyű legyen. A\u{00A0}Hangsúly izmok addig hétről hétre nőnek."]
         // Said before he saves: a longer block can run into the next planned one; the server decides.
         if !model.isTemplate, let original = model.original, draft.weeks > original.weeks {
             lines.append("Ha az új vég belecsúszik a következő tervezett mezociklusodba, a mentés nem engedi; akkor rövidíts, vagy told el azt.")
@@ -197,7 +288,8 @@ struct PBlokkWeeks: View {
 
     private func change(to weeks: Int, from draft: BlockDraft, range: ClosedRange<Int>) {
         guard range.contains(weeks) else {
-            note = weeks < range.lowerBound
+            note = draft.alternates && lightSpent ? "A könnyű hét már tart, ez a mezociklus vége."
+                : weeks < range.lowerBound
                 ? (started > 0 ? "Az elkezdett heteket nem lehet levágni: legalább \(range.lowerBound) hét marad."
                                : "Ennél rövidebb mezociklus nem lehet: legalább \(range.lowerBound) hét kell.")
                 : "Legfeljebb \(range.upperBound) hét lehet."

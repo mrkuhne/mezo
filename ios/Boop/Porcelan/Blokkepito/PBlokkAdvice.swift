@@ -26,8 +26,10 @@ extension BlockBuilderModel {
         let row = catalogList.first { $0.id == e.catalogId } ?? catalogList.first { $0.name == e.name }
         let item = row.flatMap(FinderItem.init)
         var seen: Set<String> = [e.muscle]
+        // An A–B block counts one week at a time: the week this row stands in.
+        let week = draft.indices(in: draft.days[at.day].week)
         return AdvisorContext(
-            exercise: e, dayIndex: at.day, days: draft.days, tier: draft.tier(e.muscle), style: e.ownStyle ?? draft.style,
+            exercise: e, dayIndex: week.firstIndex(of: at.day) ?? at.day, days: week.map { draft.days[$0] }, tier: draft.tier(e.muscle), style: e.ownStyle ?? draft.style,
             band: m.map { $0.band.low...max($0.band.low, $0.band.high) }, proposed: mine, proposedElsewhere: other,
             proposedOnLockedDay: m != nil && indicesFresh && proposalOnlyOnLockedDay(e.muscle),
             techniquesActive: draft.style != nil && draft.techniquesEnabled,

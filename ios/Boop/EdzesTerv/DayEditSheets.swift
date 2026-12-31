@@ -16,6 +16,9 @@ final class DayEditUI {
     var sheet: DayEditSheet?
     /// The row taken off last, where it was — the undo line puts it back.
     var deleted: (row: DraftExercise, day: Int, index: Int)?
+    /// SPIKE (mezo-r36n9.593): what the day held after the delete. Another workout there, or an edit on a linked day,
+    /// takes the undo line away.
+    var deletedFrom: [String] = []
     var confirm = false
     var dragging: String?
     var dragOffset: CGFloat = 0
@@ -23,6 +26,15 @@ final class DayEditUI {
     /// An add, swap or move on `day`: the undo line's index would point at another place there, so it goes. An edit on
     /// another day keeps it.
     func structuralEdit(day: Int) { if deleted?.day == day { deleted = nil } }
+
+    static func basis(_ draft: BlockDraft?, _ day: Int) -> [String] {
+        guard let d = draft?.days[safe: day] else { return [] }
+        return [d.workoutKey ?? ""] + (d.workoutKey == nil ? [] : d.exercises.map(\.rowKey))
+    }
+    func canUndo(_ draft: BlockDraft?) -> Bool {
+        guard let deleted, draft?.days.indices.contains(deleted.day) == true else { return false }
+        return draft?.alternates != true && deletedFrom.count <= 1 || Self.basis(draft, deleted.day) == deletedFrom
+    }
 }
 
 enum DayEditSheet: Identifiable, Equatable {

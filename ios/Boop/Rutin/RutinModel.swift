@@ -122,7 +122,7 @@ import BoopDesign
     }
     /// A pace he picks here replaces a target weight that came with the draft (it would win on the server).
     var pace: Int { get { draft.paceIndex } set { if newValue != draft.paceIndex { draft.targetWeightKg = nil }; draft.paceIndex = newValue } }
-    var weeks: Double { get { Double(draft.weeks) } set { draft.weeks = min(max(Int(newValue.rounded()), 4), 8) } }
+    var weeks: Double { get { Double(draft.weeks) } set { draft.weeks = min(max(Int(newValue.rounded()), 4), 9) } }
     var activity: Int { get { draft.activity } set { draft.activity = newValue } }
     var steps: Double {
         get { Double(draft.steps ?? [5000, 8000, 12000][draft.activity]) }

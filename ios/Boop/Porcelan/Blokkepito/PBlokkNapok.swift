@@ -19,17 +19,28 @@ struct PBlokkNapok: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var days: [DraftDay] { model.draft?.days ?? [] }
-    private var index: Int { min(day, max(0, days.count - 1)) }
+    /// The picked day in the week on screen: switching the week keeps the weekday.
+    private var index: Int {
+        let i = min(day, max(0, days.count - 1))
+        guard let week = model.shownWeek, days[safe: i]?.week != week else { return i }
+        return model.draft?.twin(of: i) ?? model.shownDays.first ?? i
+    }
+    @State private var sheet: PBlokkDaySheet?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             if !single {
-                PBlokkDayStrip(days: days, minutes: { model.day($0)?.minutesEstimate ?? 0 }, running: model.lockedDayIndex, selected: $day)
+                PBlokkDayStrip(days: days, shown: model.shownDays, minutes: { model.day($0)?.minutesEstimate ?? 0 }, running: model.lockedDayIndex,
+                               current: model.currentWeek,
+                               week: model.shownWeek.map { w in Binding(get: { w }, set: { model.shownWeek = $0 }) },
+                               selected: Binding(get: { index }, set: { day = $0 }))
             }
             if let d = days[safe: index] {
                 if !single { title(d) }
-                PBlokkDayCard(model: model, day: d, index: index, single: single, figure: figure)
-                PBlokkRows(model: model, ui: ui, index: index, pick: pick)
+                if model.shownWeek != nil, d.exercises.isEmpty, d.workoutKey == nil { put } else {
+                    PBlokkDayCard(model: model, day: d, index: index, single: single, figure: figure)
+                    PBlokkRows(model: model, ui: ui, index: index, pick: pick)
+                }
             }
         }
         .alert("A nap neve", isPresented: $renaming) {
@@ -37,12 +48,58 @@ struct PBlokkNapok: View {
             PCSystemButton("Mentés") { rename() }
             PCSystemButton("Mégsem", role: .cancel) { renameNote = nil }
         } message: { Text(renameNote ?? "Így látod a hét sávjában és az edzés indításakor.") }
+        .sheet(item: $sheet) { s in
+            Group {
+                switch s {
+                case .put(let i): PBlokkPutSheet(model: model, index: i) { sheet = nil }
+                case .linked(let i): PBlokkLinkedSheet(model: model, index: i) { sheet = nil }
+                }
+            }
+            .edzesSheetStyle(s.id.hasPrefix("p") ? [.large] : [.medium, .large])
+        }
+        #if DEBUG
+        .task {
+            switch UserDefaults.standard.string(forKey: "previewBlokkLap") {
+            case "masik": sheet = .put(index)
+            case "napok": sheet = .linked(index)
+            default: break
+            }
+        }
+        #endif
+    }
+
+    /// A rest day of an A–B block: one way in, an existing workout or a new one.
+    private var put: some View {
+        Button { sheet = .put(index) } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "plus").font(.headline.weight(.semibold)).dynamicTypeSize(...DynamicTypeSize.xxxLarge).foregroundStyle(PC.actionText).frame(width: 44, height: 44)
+                    .background { PCRaised(radius: 22) }
+                Text("Edzés erre a napra").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                Spacer(minLength: 0)
+            }
+            .padding(12).background { PCPressed(radius: 34) }.contentShape(Capsule())
+        }
+        .buttonStyle(PCPress())
+    }
+
+    /// Only in an A–B block: the days this workout stands on, and another workout for this day.
+    @ViewBuilder private func keys(_ d: DraftDay) -> some View {
+        if model.shownWeek != nil {
+            let linked = model.draft?.workout(at: index)?.days.count ?? 0
+            NKFlowRow(spacing: 10, rowSpacing: 10) {
+                if linked > 1 { PBlokkWordButton("\(linked) napon szerepel") { sheet = .linked(index) } }
+                if index != model.lockedDayIndex, d.workoutKey != nil {
+                    PBlokkWordButton("Edzés cseréje") { sheet = .put(index) }
+                }
+            }
+            .padding(.top, 8)
+        }
     }
 
     @ViewBuilder private func title(_ d: DraftDay) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(d.name).font(PCFont.label).foregroundStyle(PBlokk.hue.text)
-            if d.exercises.isEmpty {
+            if d.exercises.isEmpty, d.workoutKey == nil {
                 Text("Pihenőnap").font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(PC.ink).frame(minHeight: 44)
                     .accessibilityAddTraits(.isHeader)
             } else {
@@ -57,6 +114,7 @@ struct PBlokkNapok: View {
                 .buttonStyle(PCPress())
                 .accessibilityLabel("\(d.title), átnevezés")
             }
+            keys(d)
         }
     }
 
@@ -73,17 +131,31 @@ struct PBlokkNapok: View {
 /// The seven days as keys on one tray: the minutes as a bar, today's dot, the picked one raised.
 struct PBlokkDayStrip: View {
     let days: [DraftDay]
+    /// The day indices on the strip: one week of an A–B block.
+    let shown: [Int]
     let minutes: (Int) -> Int
     let running: Int?
+    /// The week he is in and the one on the strip; nil in a one-week block.
+    var current: BlockWeek?
+    var week: Binding<BlockWeek>?
     @Binding var selected: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var today: Int { (Calendar.current.component(.weekday, from: .now) + 5) % 7 }
+    private var today: Int { week != nil && week?.wrappedValue != current ? -1 : (Calendar.current.component(.weekday, from: .now) + 5) % 7 }
 
     var body: some View {
-        let top = CGFloat(max(60, days.indices.map(minutes).max() ?? 60))
-        HStack(alignment: .bottom, spacing: 3) {
-            ForEach(Array(days.enumerated()), id: \.element.id) { i, d in
+        VStack(spacing: 6) {
+            if let week { PBlokkWeekSwitch(current: current, week: week, bare: true) }
+            strip
+        }
+        .padding(5)
+        .background { PCPressed(radius: 23) }
+    }
+
+    private var strip: some View {
+        let top = CGFloat(max(60, shown.map(minutes).max() ?? 60))
+        return HStack(alignment: .bottom, spacing: 3) {
+            ForEach(shown.map { (i: $0, d: days[$0]) }, id: \.d.id) { i, d in
                 let on = i == selected
                 let m = d.exercises.isEmpty ? 0 : minutes(i)
                 let warned = !EditorRules.warnings(d).isEmpty
@@ -112,8 +184,6 @@ struct PBlokkDayStrip: View {
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .padding(5)
-        .background { PCPressed(radius: 23) }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
@@ -127,7 +197,7 @@ struct PBlokkDayCard: View {
     var figure = true
 
     var body: some View {
-        let locked = model.lockedDayIndex == index
+        let locked = model.isLocked(index)
         VStack(alignment: .leading, spacing: PC.gap) {
             if day.exercises.isEmpty {
                 PCWell(padding: 18) {
@@ -142,7 +212,7 @@ struct PBlokkDayCard: View {
                     HStack(alignment: .top, spacing: 12) {
                         PCGlyphSeat("timer", hue: PBlokk.hue, size: 34)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Ezen a napon most fut az edzésed").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                            Text(model.lockedDayIndex == index ? "Ezen a napon most fut az edzésed" : "Ez az edzés most fut").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                             Text("A sorrendet, a sorozatokat és a technikát most is átírhatod, a futó edzés követi. Hozzáadni, cserélni és törölni utána lehet.")
                                 .font(PCFont.footnote).foregroundStyle(PC.ink2)
                         }
@@ -209,7 +279,7 @@ struct PBlokkRows: View {
 
     var body: some View {
         if let draft = model.draft, let day = draft.days[safe: index] {
-            let locked = model.lockedDayIndex == index
+            let locked = model.isLocked(index)
             // Cap warnings address the evaluated line-up: hidden until the fresh evaluation after a move lands.
             let capped = model.indicesFresh ? Set((model.day(index)?.exerciseCapWarnings ?? []).map(\.exerciseIndex)) : []
             let warned = Dictionary(grouping: EditorRules.warnings(day).compactMap { w in w.exerciseId.map { ($0, w) } }, by: \.0)
@@ -237,7 +307,7 @@ struct PBlokkRows: View {
     private var add: some View {
         Button { ui.sheet = .add(index) } label: {
             HStack(spacing: 12) {
-                Image(systemName: "plus").font(.headline.weight(.semibold)).foregroundStyle(PC.actionText).frame(width: 44, height: 44)
+                Image(systemName: "plus").font(.headline.weight(.semibold)).dynamicTypeSize(...DynamicTypeSize.xxxLarge).foregroundStyle(PC.actionText).frame(width: 44, height: 44)
                     .background { PCRaised(radius: 22) }
                 Text("Gyakorlat hozzáadása").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                 Spacer(minLength: 0)
@@ -366,7 +436,7 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
                 .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(PCPress())
-        .accessibilityLabel("\(exercise.sets) sorozat, \(exercise.repMin)–\(exercise.repMax) ismétlés, \(exercise.targetRIR == 0 ? "bukásig" : "\(exercise.targetRIR) tartalék")\(PBlokkText.ownValues(exercise.overrides))")
+        .accessibilityLabel("\(exercise.sets) sorozat, \(exercise.repMin == exercise.repMax ? "\(exercise.repMin)" : "\(exercise.repMin)–\(exercise.repMax)") ismétlés, \(exercise.targetRIR == 0 ? "bukásig" : "\(exercise.targetRIR) tartalék")\(PBlokkText.ownValues(exercise.overrides))")
         .accessibilityHint("Koppints az átállításhoz")
     }
 

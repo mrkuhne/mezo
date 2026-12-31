@@ -103,6 +103,9 @@ struct PBlokkPage: View {
                     if custom != nil { customHead } else {
                         head
                         PBlokkTabs(mode: $mode.animation(reduceMotion ? nil : .smooth(duration: 0.25)))
+                        if mode == .izmok, let week = model.shownWeek {
+                            PBlokkWeekSwitch(current: model.currentWeek, week: Binding(get: { week }, set: { model.shownWeek = $0 }))
+                        }
                     }
                     content
                 }
@@ -113,6 +116,10 @@ struct PBlokkPage: View {
             .scrollDismissesKeyboard(.interactively)
             .scrollDisabled(ui.dragging != nil)
             .onChange(of: mode) { proxy.scrollTo("top", anchor: .top) }
+            // Back to one week: he stays on the same weekday.
+            .onChange(of: model.draft?.alternates) { _, on in
+                if on == false, let n = model.draft?.days.count, n > 0, day >= n { day %= n }
+            }
         }
         .background { PCGround().ignoresSafeArea() }
         .safeAreaInset(edge: .bottom, spacing: 0) { foot }
@@ -124,9 +131,16 @@ struct PBlokkPage: View {
         if model.evaluation == nil { evaluationMissing } else {
             Group {
                 switch mode {
-                case .izmok: PBlokkIzmok(model: model, ui: ui, budget: budget, figure: wizard == nil) { muscle = PBlokkMuscle(id: $0) }
+                case .izmok:
+                    VStack(alignment: .leading, spacing: 18) {
+                        // the wizard has no tab bar over its step, so the switch stands on top of the step itself
+                        if wizard != nil, let week = model.shownWeek {
+                            PBlokkWeekSwitch(current: model.currentWeek, week: Binding(get: { week }, set: { model.shownWeek = $0 }))
+                        }
+                        PBlokkIzmok(model: model, ui: ui, budget: budget, figure: wizard == nil) { muscle = PBlokkMuscle(id: $0) }
+                    }
                 case .napok: PBlokkNapok(model: model, ui: ui, day: $day, single: custom != nil, figure: wizard == nil) { picking = $0 }
-                case .blokk: PBlokkMezo(model: model, fixedWeeks: wizard?.weeks)
+                case .blokk: PBlokkMezo(model: model, fixedWeeks: wizard?.weeks, onWeeks: wizard?.setWeeks)
                 }
             }
             // Edits made while a save is on its way would be overwritten by the re-read after it.
@@ -151,8 +165,9 @@ struct PBlokkPage: View {
     private var budget: PlanBudget? {
         guard custom == nil, let draft = model.draft else { return nil }
         return PlanBudget(model.evaluation?.budget, evaluation: model.evaluation, tier: { draft.tier($0) },
-                          minutes: model.minutesTarget, days: draft.days.filter { !$0.exercises.isEmpty }.count,
-                          emphasized: draft.tiers.values.filter { $0 == .emphasize }.count)
+                          minutes: model.minutesTarget, days: model.shownDays.filter { !draft.days[$0].exercises.isEmpty }.count,
+                          emphasized: draft.tiers.values.filter { $0 == .emphasize }.count,
+                          path: model.shownPath, letter: model.shownWeek)
     }
 
     // MARK: heads
@@ -164,9 +179,11 @@ struct PBlokkPage: View {
                 Spacer(minLength: 0)
                 // On Izmok the lead card says this; the other two parts keep it in sight while he changes the sets.
                 if mode != .izmok, model.evaluation != nil {
-                    let out = model.outside.count
-                    PCStatusPill(model.evaluationStale ? "frissül…" : (out == 0 ? "minden a sávban" : "\(out) izom kilóg"),
-                                 hue: out == 0 ? .recovery : .load)
+                    // The week on screen first; when that one is fine, the other week still speaks.
+                    let out = model.outside.count, elsewhere = out == 0 ? model.otherWeekOutside : 0
+                    PCStatusPill(model.evaluationStale ? "frissül…" : out > 0 ? "\(out) izom kilóg"
+                                    : elsewhere > 0 ? "\(model.shownWeek?.other.title ?? ""): \(elsewhere) izom kilóg" : "minden a sávban",
+                                 hue: out + elsewhere == 0 ? .recovery : .load)
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -210,7 +227,7 @@ struct PBlokkPage: View {
 
     private var saving: Bool { model.saveState == .saving }
     private var footEmpty: Bool {
-        custom == nil && model.saveState == .idle && !model.hasChanges && !(mode == .napok && ui.deleted != nil)
+        custom == nil && model.saveState == .idle && !model.hasChanges && !(mode == .napok && ui.canUndo(model.draft))
             && !(model.justCreated && !model.isTemplate)
     }
 
@@ -275,7 +292,12 @@ struct PBlokkPage: View {
 
     /// The last deleted exercise can come back from wherever he scrolled to: the line stands over the save button.
     @ViewBuilder private var undo: some View {
-        if mode == .napok { PBlokkUndo(model: model, ui: ui) { day = $0 } }
+        if mode == .napok {
+            PBlokkUndo(model: model, ui: ui) { i in
+                // In an A–B block the row is back on every day of its workout: he stays where he is.
+                if model.shownWeek == nil { day = i }
+            }
+        }
     }
 
     private var discard: some View {
@@ -306,6 +328,11 @@ struct PBlokkPage: View {
         guard !previewApplied, model.evaluation != nil, let draft = model.draft else { return }
         previewApplied = true
         let d = UserDefaults.standard
+        if d.bool(forKey: "previewBlokkValtott"), !draft.alternates, !model.started { model.draft?.turnOnWeeks(); wizard?.setWeeks(model.draft?.weeks ?? 7) }
+        if let n = d.string(forKey: "previewBlokkHossz").flatMap(Int.init), model.draft?.weekRange(started: model.draft?.startedWeek ?? 0).contains(n) == true {
+            _ = model.draft?.setWeeks(n, lightWeek: n, started: model.draft?.startedWeek ?? 0); wizard?.setWeeks(n)
+        }
+        if let w = d.string(forKey: "previewBlokkHet").flatMap(BlockWeek.init(rawValue:)), model.shownWeek != nil { model.shownWeek = w }
         if let m = d.string(forKey: "previewBlokkWhy") { muscle = PBlokkMuscle(id: m) }
         if let v = d.string(forKey: "previewBlokkPicker") { picking = TechniquePick(day: 0, exercise: Int(v) ?? 1) }
         guard let state = d.string(forKey: "previewBlokkEdit") else {
