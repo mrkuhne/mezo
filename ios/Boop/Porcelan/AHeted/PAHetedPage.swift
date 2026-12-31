@@ -58,6 +58,10 @@ struct PAHetedPage: View {
                 .task {
                     if let to = UserDefaults.standard.string(forKey: "hetedScroll") {
                         try? await Task.sleep(for: .milliseconds(900)); proxy.scrollTo(to, anchor: .top)
+                        // the deck moves only after the page did: both at once left the page on top
+                        if let c = UserDefaults.standard.string(forKey: "hetedCard") {
+                            try? await Task.sleep(for: .milliseconds(900)); factPos = c
+                        }
                     }
                 }
                 #endif
@@ -145,7 +149,7 @@ struct PAHetedPage: View {
             Spacer(minLength: 8)
             pager("chevron.left", "Előző hét", target: older)
             Text(store.range(monday)).font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
-                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
+                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.5)
                 .accessibilityLabel("A heted, \(store.range(monday))").accessibilityAddTraits(.isHeader)
             pager("chevron.right", "Következő hét", target: newer)
         }
@@ -328,9 +332,6 @@ struct PAHetedPage: View {
                 }
             }
         }
-        #if DEBUG
-        .onAppear { if let c = UserDefaults.standard.string(forKey: "hetedCard") { factPos = c } }
-        #endif
     }
 
     private func deckHead(_ title: String, _ list: [AHetedAsk]) -> some View {
