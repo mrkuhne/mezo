@@ -62,6 +62,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -390,6 +391,23 @@ public class CompanionMessageGenerator {
         CompanionMessageEntity saved = companionMessageRepository.saveAndFlush(message);
         apropo.ifPresent(a -> proactiveMemoryBlock.recordUse(userId, date, CompanionMessageEntity.KIND_MORNING, a));
         return saved;
+    }
+
+    /**
+     * Writes the day's morning message again in place of the one there (mezo-r36n9.595); null, with the old one kept,
+     * when no new one could be made. The old one is gone before the call, so the model is not told it already said this.
+     */
+    @Transactional
+    public CompanionMessageEntity regenerateMorning(UUID userId, LocalDate date) {
+        companionMessageRepository
+            .findByCreatedByAndMessageDateAndKind(userId, date, CompanionMessageEntity.KIND_MORNING)
+            .ifPresent(companionMessageRepository::delete);
+        companionMessageRepository.flush();
+        CompanionMessageEntity made = generateMorning(userId, date);
+        if (made == null) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        }
+        return made;
     }
 
     /**

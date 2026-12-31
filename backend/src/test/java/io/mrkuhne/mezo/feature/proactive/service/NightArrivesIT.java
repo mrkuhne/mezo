@@ -4,14 +4,19 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
+import io.mrkuhne.mezo.api.dto.IngestResult;
 import io.mrkuhne.mezo.api.dto.LogSleepRequest;
 import io.mrkuhne.mezo.api.dto.SleepLogResponse;
+import io.mrkuhne.mezo.api.dto.SleepNightBatchRequest;
+import io.mrkuhne.mezo.api.dto.SleepNightIn;
 import io.mrkuhne.mezo.feature.auth.repository.AppUserRepository;
+import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.CompanionMessageRepository;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -61,6 +66,32 @@ class NightArrivesIT extends ApiIntegrationTest {
 
         await().atMost(10, SECONDS).untilAsserted(() -> assertThat(repository
             .findByCreatedByAndMessageDateAndKind(user.id(), LocalDate.now(), "morning")).isPresent());
+    }
+
+    private void ringSends(RegisteredUser user, String hours) {
+        LocalDate today = LocalDate.now();
+        postForBody("/api/wearable/sleep-nights", new SleepNightBatchRequest().nights(List.of(new SleepNightIn()
+            .externalId("hk-night-" + today).date(today).bedtime("00:35").wakeup("07:10")
+            .durationH(new BigDecimal(hours)))), user.headers(), HttpStatus.OK, IngestResult.class);
+    }
+
+    private CompanionMessageEntity morning(RegisteredUser user) {
+        return repository.findByCreatedByAndMessageDateAndKind(user.id(), LocalDate.now(), "morning").orElse(null);
+    }
+
+    /** The message was made from the ring's first, wrong version of the night (mezo-r36n9.595). */
+    @Test
+    void nightCorrected_shouldWriteTheMorningMessageAgain_onceAndInPlaceOfTheOldOne() {
+        RegisteredUser user = onboarded("Corrected Night");
+        ringSends(user, "4.10");
+        await().atMost(10, SECONDS).untilAsserted(() -> assertThat(morning(user)).isNotNull());
+        var first = morning(user).getId();
+
+        ringSends(user, "6.18");
+
+        await().atMost(10, SECONDS).untilAsserted(() -> assertThat(morning(user).getId()).isNotEqualTo(first));
+        assertThat(repository.findByCreatedByAndMessageDateOrderByGeneratedAtAsc(user.id(), LocalDate.now()))
+            .filteredOn(m -> "morning".equals(m.getKind())).hasSize(1);
     }
 
     @Test

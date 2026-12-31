@@ -10026,6 +10026,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  '/api/companion/pattern/{patternId}/observation':
+    get:
+      tags:
+        - CompanionObservation
+      operationId: getPatternObservation
+      summary: >-
+        Everything behind one pattern, day by day (mezo-r36n9.599): the days
+        that speak for it or against it, a few of them with their values, and
+        how the comparison is made. Computed on read from the row's own test
+        plan; nothing is stored and no language model is called.
+      parameters:
+        - name: patternId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The evidence behind the pattern
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatternObservationResponse'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: 'Not found, foreign, or forgotten'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   '/api/companion/observation/{patternId}':
     delete:
       tags:
@@ -10995,13 +11031,8 @@ paths:
         morning/sleep/weight/midday/evening
       description: >-
         Returns the day's persisted companion-feed messages in generation order.
-        For TODAY the cron-kind miss-recovery lazily generates: morning always
-        (its cron is dawn — by any read it has elapsed); midday/evening once
-        their fire-time (derived from the SAME cron the job runs on) has passed.
-        Event-triggered kinds (sleep/weight) are born from their events, never
-        from this miss-recovery. Past dates never generate. An empty array is
-        the honest empty state (never a 404 — this is a list endpoint, the P1
-        precedent).
+        A read never generates (mezo-r36n9.574). An empty array is the honest
+        empty state (never a 404 — this is a list endpoint, the P1 precedent).
       parameters:
         - name: date
           in: query
@@ -11023,6 +11054,39 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/FeedMessageResponse'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/proactive/daily-messages:
+    get:
+      tags:
+        - Proactive
+      operationId: getDailyMessages
+      summary: >-
+        Atlas's morning, midday and evening messages of one day, and the days
+        that have any (mezo-r36n9.574)
+      description: >-
+        What the app shows on Ma's lead card. Persisted messages only, a read
+        never generates; an empty list means there is none (yet). `days` is the
+        look-back index over the whole history.
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: The app's local date; defaults to the server's today.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The day's messages in the order of the day (possibly none)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyMessagesResponse'
         '401':
           description: Missing or invalid token
           content:
@@ -15830,6 +15894,45 @@ paths:
           description: >-
             BOOP_REGENERATE_LIMIT_REACHED; the daily regeneration limit is used
             up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/boop/night:
+    get:
+      tags:
+        - Boop
+      operationId: getBoopNight
+      summary: >-
+        The night the user woke from on that day, the nights before it, and
+        Atlas's written evaluation of it
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: >-
+            The client's local calendar date: today or a past day (a date after
+            today in the owner zone, or an impossible one, is a 400)
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        '200':
+          description: >-
+            The nights and the evaluation; answers at once, a missing evaluation
+            is written in the background
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoopNight'
+        '400':
+          description: Invalid date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
           content:
             application/json:
               schema:
@@ -35803,6 +35906,139 @@ components:
           type: string
           nullable: true
           description: observation / user_reply / revised szövege.
+    PatternObservationResponse:
+      type: object
+      required:
+        - basis
+        - need
+        - paired
+        - strong
+        - days
+        - examples
+        - trend
+        - method
+      properties:
+        basis:
+          type: string
+          pattern: ^(days|notes)$
+          description: >-
+            days = two series followed day by day (a test plan exists); notes =
+            read from his entries, there is nothing to count.
+        need:
+          type: integer
+          description: >-
+            Days with both sides known that the test asks for (the plan's minN);
+            0 on notes.
+        paired:
+          type: integer
+          description: >-
+            Days with both sides recorded, comparable or not; days where a
+            series never changes count here and carry no marks.
+        strong:
+          type: boolean
+          description: >-
+            The nightly test's own rule holds right now: enough days, a clear
+            link, the expected direction.
+        effectWord:
+          type: string
+          nullable: true
+          description: The claimed side of the effect in plain words („hosszabb alvás”).
+        causeLabel:
+          type: string
+          nullable: true
+          description: The days with the cause („Több lépés után”).
+        otherLabel:
+          type: string
+          nullable: true
+          description: The other days („Kevesebb lépés után”).
+        days:
+          type: array
+          description: Oldest first; every day of the window with at least one side known.
+          items:
+            $ref: '#/components/schemas/PatternObservationDay'
+        examples:
+          type: array
+          description: >-
+            Newest first, at most five days with their values. On notes, and
+            while no day has both sides, the dated entries the pattern came
+            from.
+          items:
+            $ref: '#/components/schemas/PatternObservationExample'
+        since:
+          type: string
+          format: date
+          nullable: true
+          description: The day the pattern was first noticed.
+        trend:
+          type: array
+          description: >-
+            Share of supporting days in the earlier and the later half; empty
+            until there are twice `need` days.
+          items:
+            type: number
+            format: double
+        reasoning:
+          type: string
+          nullable: true
+          description: 'Why the link is plausible, in the pattern''s own words.'
+        alternative:
+          type: string
+          nullable: true
+          description: 'Another explanation, when one is stored.'
+        method:
+          type: array
+          description: 'How the comparison is made, one sentence each.'
+          items:
+            type: string
+        missing:
+          type: string
+          nullable: true
+          description: 'Which days are left out and why, in one or two sentences.'
+    PatternObservationDay:
+      type: object
+      required:
+        - date
+      properties:
+        date:
+          type: string
+          format: date
+          description: The cause's day; the effect is read lagDays later.
+        cause:
+          type: boolean
+          nullable: true
+          description: Did the cause happen; null = nothing recorded or not comparable.
+        effect:
+          type: boolean
+          nullable: true
+          description: >-
+            Did the CLAIMED effect show (for an expected decrease: the low
+            side); null = nothing recorded or not comparable.
+    PatternObservationExample:
+      type: object
+      required:
+        - date
+        - lines
+      properties:
+        date:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatternObservationLine'
+    PatternObservationLine:
+      type: object
+      required:
+        - icon
+        - text
+      properties:
+        icon:
+          type: string
+          description: >-
+            Open vocabulary: sleep | training | food | mind | body | weight |
+            water | steps | habit | text | calendar | other.
+        text:
+          type: string
     AlignedDayResponse:
       type: object
       required:
@@ -36856,6 +37092,54 @@ components:
         actionKey:
           type: string
         at:
+          type: string
+          format: date-time
+    DailyMessagesResponse:
+      type: object
+      required:
+        - date
+        - messages
+        - days
+      properties:
+        date:
+          type: string
+          format: date
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyMessageResponse'
+        days:
+          type: array
+          description: 'Every day that has at least one of these messages, oldest first.'
+          items:
+            type: string
+            format: date
+    DailyMessageResponse:
+      type: object
+      required:
+        - part
+        - title
+        - body
+        - generatedAt
+      properties:
+        part:
+          type: string
+          enum:
+            - morning
+            - midday
+            - evening
+        title:
+          type: string
+        lead:
+          type: string
+          description: >-
+            One sentence for the lead card; absent when none fits (the card then
+            shows the title).
+        body:
+          type: array
+          items:
+            type: string
+        generatedAt:
           type: string
           format: date-time
     FeedMessageResponse:
@@ -43280,6 +43564,157 @@ components:
         max:
           type: integer
           nullable: true
+    BoopNight:
+      type: object
+      description: Read model of the sleep page (mezo-r36n9.595).
+      required:
+        - date
+        - nights
+        - reviewState
+      properties:
+        date:
+          type: string
+          description: YYYY-MM-DD
+        nights:
+          type: array
+          description: >-
+            The logged nights of the 30 days ending on `date`, oldest first; a
+            day without a night is left out.
+          items:
+            $ref: '#/components/schemas/BoopNightRow'
+        reviewState:
+          type: string
+          description: >-
+            `ready` (the evaluation is final), `writing` (the model is at it:
+            `review` holds the rule words, ask again in a few seconds) or `none`
+            (no night on that day, or a past day that never got one). An open
+            string on purpose: a reader treats a value it does not know as
+            `ready`.
+        review:
+          allOf:
+            - $ref: '#/components/schemas/BoopNightReview'
+          nullable: true
+        before:
+          allOf:
+            - $ref: '#/components/schemas/BoopNightBefore'
+          nullable: true
+          description: >-
+            What happened before he went to bed; null when the night has no
+            bedtime
+    BoopNightBefore:
+      type: object
+      required:
+        - says
+        - items
+      properties:
+        says:
+          type: string
+          description: >-
+            A few sentences on the hours before the night, the model's or the
+            rule words
+        items:
+          type: array
+          description: >-
+            What is known of the day and the evening, in time order; the things
+            of the whole day come first.
+          items:
+            $ref: '#/components/schemas/BoopNightBeforeItem'
+        notSeen:
+          type: string
+          nullable: true
+          description: >-
+            One sentence naming what he did not write down; null when nothing is
+            missing
+    BoopNightBeforeItem:
+      type: object
+      required:
+        - kind
+        - title
+        - text
+        - notable
+      properties:
+        kind:
+          type: string
+          description: >-
+            bedtime | training | load | meal | drink | water | caffeine |
+            alcohol | stress | pulse. An open string on purpose: a reader shows
+            a kind it does not know with a neutral icon.
+        time:
+          type: string
+          nullable: true
+          description: 'HH:mm; null for something of the whole day'
+        title:
+          type: string
+        text:
+          type: string
+        notable:
+          type: boolean
+          description: It may have played a part in how the night went
+    BoopNightRow:
+      type: object
+      required:
+        - date
+        - totalMin
+        - hypnogram
+      properties:
+        date:
+          type: string
+          description: 'YYYY-MM-DD, the day of waking'
+        bedtime:
+          type: string
+          nullable: true
+          description: 'HH:mm; null when the night was logged without times'
+        wakeup:
+          type: string
+          nullable: true
+          description: 'HH:mm; null when the night was logged without times'
+        totalMin:
+          type: integer
+          description: Minutes asleep
+        inBedMin:
+          type: integer
+          nullable: true
+        deepMin:
+          type: integer
+          nullable: true
+        remMin:
+          type: integer
+          nullable: true
+        lightMin:
+          type: integer
+          nullable: true
+        awakeMin:
+          type: integer
+          nullable: true
+        sleepingHr:
+          type: integer
+          nullable: true
+          description: The night's own average pulse; null when the device sent none
+        hypnogram:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoopHypnogramSegment'
+    BoopNightReview:
+      type: object
+      required:
+        - headline
+        - paragraphs
+        - aiWords
+      properties:
+        headline:
+          type: string
+          description: 'What kind of night it was, one short sentence'
+        paragraphs:
+          type: array
+          items:
+            type: string
+        tonight:
+          type: string
+          nullable: true
+          description: The one thing to do this evening
+        aiWords:
+          type: boolean
+          description: 'False for the rule words (no model, a failed or refused answer)'
     BoopSleep:
       type: object
       nullable: true

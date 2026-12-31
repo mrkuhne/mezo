@@ -91,6 +91,12 @@ public final class HypothesisLifecycle {
         return Decision.NONE;
     }
 
+    /** Is the measured link strong enough to count: clear (|r|) and unlikely to be chance (p). The one
+     *  rule behind the nightly evidence and the pattern's own page (mezo-r36n9.599). */
+    public static boolean strong(Double r, Double p, ReflectionProperties.Lifecycle cfg) {
+        return r != null && p != null && Math.abs(r) >= cfg.strongR() && p <= cfg.strongP();
+    }
+
     /**
      * 0.5·gate + 0.3·replies + 0.2·streak; every term in [0,1]. The three weights DEFINE what
      * belief means (spec §4.3), so they are code constants, not config — a tunable would let the

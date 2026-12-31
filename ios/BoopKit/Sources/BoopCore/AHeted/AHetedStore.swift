@@ -42,7 +42,7 @@ public final class AHetedStore {
     public private(set) var weeks: [String: AHetedWeek] = [:]
     public private(set) var verdicts: [String: AHetedVerdict] = [:]
     public private(set) var pending: Set<String> = []
-    public private(set) var offline = false
+    public internal(set) var offline = false
     /// True while any load runs: a counter, so Ma and the page loading the same week at once do not turn it off early.
     public var loading: Bool { loadsInFlight > 0 }
     private var loadsInFlight = 0
@@ -281,6 +281,31 @@ public final class AHetedStore {
                 askedAt[week] = nil   // the next look reads again at once, so the decks come back with the net
             default: break
             }
+        }
+    }
+
+    // MARK: „Mire alapozom”
+
+    static let observationEndpoint = "aheted-observation"
+
+    /// The evidence behind a pattern as it was last read on this phone.
+    public func cachedObservation(_ id: String) async -> AHetedObservation? {
+        await cache?.get(AHetedObservationWire.self, endpoint: Self.observationEndpoint, date: id, maxAge: Self.maxAge)?.value.model
+    }
+
+    /// The evidence behind a pattern, fresh from the server; `nil` when it could not be read. A read that gets
+    /// through opens the answers again; one that fails never closes them, because a slow answer is no lost connection.
+    public func observation(_ id: String) async -> AHetedObservation? {
+        guard let client else { return nil }
+        do {
+            let wire = try await client.observation(pattern: id)
+            offline = false
+            try? await cache?.put(wire, endpoint: Self.observationEndpoint, date: id)
+            return wire.model
+        } catch {
+            // the pattern is gone: an old copy must not come back with open answers
+            if error == .notFound { await cache?.remove(endpoint: Self.observationEndpoint, date: id) }
+            return nil
         }
     }
 

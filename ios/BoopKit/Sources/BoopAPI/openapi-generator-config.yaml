@@ -21,6 +21,7 @@ filter:
     - deleteHealthRecords
     - replaceCalendarDays
     - getBoopBrief
+    - getBoopNight
     - getSzakertokToday
     - tickSzakertokExperiment
     - decideSzakertokExperiment

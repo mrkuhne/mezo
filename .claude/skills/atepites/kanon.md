@@ -41,7 +41,7 @@ This section wins over every older line here that speaks of white cards, a light
    On Ma the lead has no card: the figure and the message stand in the page's drawn landscape (`.pcLandscape(.dusk)`; owner,
    2026-12-31, #348). Drawn, never a photo; the words must stand on the hills, not on the sky.
    The figure stands right, the words left; nothing is drawn around the three rings, which have no card. Terhelés and
-   Regeneráció have their own (`.peaks`, `.lake`), Alvás has `.night` ready. Rich colours and small details (pines, a tiny
+   Regeneráció have their own (`.peaks`, `.lake`), Alvás `.night`. Rich colours and small details (pines, a tiny
    house) at the edges, never flowers. The numbers: `PCLandscapeDrawings.swift`, exported by
    `docs/superpowers/research/atlas-tajak/export.cjs`; change the drawing there, not in Swift.
 3. **One coloured card per page**, in the page's hue: a tint counts only with `lead: true` or on a `PCSceneCard`. All

@@ -49,7 +49,6 @@ struct PAHetedDeck<Item: Identifiable, Page: View>: View {
     @Binding var current: Item.ID?
     @ViewBuilder let page: (Item) -> Page
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var tallest: CGFloat = 0
 
     var body: some View {
         if typeSize.isAccessibilitySize {
@@ -59,16 +58,13 @@ struct PAHetedDeck<Item: Identifiable, Page: View>: View {
                 ScrollView(.horizontal) {
                     HStack(alignment: .top, spacing: PC.gap) {
                         ForEach(items) { item in
-                            page(item).frame(height: tallest > 0 ? tallest : nil)
-                                .background(alignment: .top) {
-                                    page(item).fixedSize(horizontal: false, vertical: true).hidden()
-                                        .background(GeometryReader { g in Color.clear.preference(key: PAHetedTallest.self, value: g.size.height) })
-                                        .accessibilityHidden(true).allowsHitTesting(false)
-                                }
+                            page(item)
                                 .containerRelativeFrame(.horizontal) { w, _ in (w - 2 * PC.margin) * 0.9 }
+                                .frame(maxHeight: .infinity, alignment: .top)
                                 .id(item.id)
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)   // the row is as tall as its longest card, and the cards fill it
                     .scrollTargetLayout()
                     .padding(.vertical, 14)   // room for the tiles' shadows
                 }
@@ -79,19 +75,14 @@ struct PAHetedDeck<Item: Identifiable, Page: View>: View {
                 .scrollClipDisabled()
                 .padding(.horizontal, -PC.margin)
                 .padding(.vertical, -14)
+                .pcNarrow()   // a card in a swipe row keeps its width, as in `PCCarousel`
                 if items.count > 1 {
                     PCDots(count: items.count, index: items.firstIndex { $0.id == current } ?? 0)
                 }
             }
             .onAppear { if current == nil { current = items.first?.id } }
-            .onPreferenceChange(PAHetedTallest.self) { h in if abs(h - tallest) > 0.5 { tallest = h } }
         }
     }
-}
-
-private struct PAHetedTallest: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// The answer, sunk into the card: a pressed-in well with its mark, the words, and the round undo while it may still
@@ -127,18 +118,6 @@ struct PAHetedStamp: View {
             }
             .padding(.leading, 12).padding(.trailing, 6).frame(minHeight: 52)
         }
-    }
-}
-
-/// A small ring: how often the pattern held (the old belief ring in the kind's hue).
-struct PAHetedBelief: View {
-    let hits: Int, misses: Int
-    let hue: PCHue
-    var body: some View {
-        PCDial(value: Double(hits), max: Double(max(1, hits + misses)), hue: hue, size: 48, valueText: "\(hits)/\(hits + misses)",
-               parts: hits + misses, accessibilityName: "Ennyiszer volt igaz")
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(hits + misses) alkalomból \(hits)-szer igaz")
     }
 }
 

@@ -10,7 +10,8 @@ import BoopDesign
 struct PScoreDetailPage: View {
     let kind: ScoreKind
     let onBack: () -> Void
-    let onChat: () -> Void
+    /// Opens the chat with this question written in.
+    let onChat: (String) -> Void
 
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
@@ -54,7 +55,8 @@ struct PScoreDetailPage: View {
             }
             if let reading = c.reading {
                 PCAtlasNote(title: PScoreText.readingTitle(reading.title), text: reading.text,
-                            stamp: brief.map { "ma \(maClock($0.generatedAt))" }, door: "Beszéljük meg", onOpen: onChat)
+                            stamp: brief.map { "ma \(maClock($0.generatedAt))" }, door: "Beszéljük meg",
+                            onOpen: { onChat(PScoreText.question(kind, percent: c.ring.percent)) })
             }
             if c.breakdown == nil, let why = c.whyNoData { whyWell(why) }
             if !c.timeline.isEmpty {
@@ -84,8 +86,8 @@ struct PScoreDetailPage: View {
 
     private var scene: String { switch kind { case .terheles: "terheles"; case .regeneracio: "regen"; case .alvas: "ebredes" } }
 
-    /// The landscape the dial and the figure stand in (owner, 2026-12-31). Alvás gets its own (`.night`, drawn and ready)
-    /// together with its new page (mezo-r36n9.595).
+    /// The landscape the dial and the figure stand in (owner, 2026-12-31). Alvás has a page of its own, with `.night`
+    /// (`PAlvasEjszakaPage`, mezo-r36n9.595).
     private var landscape: PCLandscapeScene? { switch kind { case .terheles: .peaks; case .regeneracio: .lake; case .alvas: nil } }
 
     private func hero(_ c: ScoreDetailContent) -> some View {
@@ -329,6 +331,17 @@ struct PScoreDetailPage: View {
 
 /// The Porcelán score page's own words (pure, tested in `PScoreTextTests`).
 enum PScoreText {
+    /// What „Beszéljük meg" writes into the chat (`mezo-r36n9.595`).
+    static func question(_ kind: ScoreKind, percent: Int?) -> String {
+        switch kind {
+        case .regeneracio:
+            "Beszéljük meg a mai regenerációmat!" + (percent.map { " \($0) pontot kaptam." } ?? "") + " Mi húzza le, és mit tegyek érte ma?"
+        case .terheles:
+            "Beszéljük meg a mai terhelésemet!" + (percent.map { " Eddig \($0) százaléknál tartok." } ?? "") + " Mennyi fér még bele ma?"
+        case .alvas:
+            "Beszéljük meg a mai alvásomat!" + (percent.map { " \($0) pontot kaptam." } ?? "") + " Mire figyeljek ma este?"
+        }
+    }
     /// Atlas's note already carries the name „ATLAS", so the old default title („Boop olvasata") is dropped rather
     /// than renamed; a real headline from the brief stays.
     static func readingTitle(_ title: String) -> String? {

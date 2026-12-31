@@ -17,7 +17,10 @@ enum ScoreInfoSheet {
             + "meg, becslést mutatok. Tájékoztatás, nem orvosi vélemény."
         case .alvas:
             "Az éjszakád pontszáma: 70 %-ban az, hogy mennyit aludtál a célodhoz képest, 30 %-ban a minősége "
-            + "(mélyalvás, ébredések). Az órádról vagy a kézzel rögzített alvásból jön."
+            + "(mélyalvás, ébredések). A gyűrűdről, az órádról vagy a kézzel rögzített alvásból jön. "
+            + "Mély alvásban a tested pihen és épül. A REM az álmodós szakasz, ilyenkor az agyad rendezi a napodat, és "
+            + "főleg az éjszaka vége felé jön. A kettő között könnyű alvásban vagy, ez mindenkinél a leghosszabb. "
+            + "Éjszaka mindenki felébred néhányszor pár percre, a legtöbbre nem is emlékszel."
         case .terheles:
             "A mai terhelésed: az edzéseid, a sport és a lépéseid. Konditeremben az elvégzett sorozatok és a nehézségük "
             + "számít, a pihenő nem; sportnál az idő és az, mennyire érezted keménynek. A lépések magukban legfeljebb 25 %-ot adnak. "

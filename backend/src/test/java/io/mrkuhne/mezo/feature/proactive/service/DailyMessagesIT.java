@@ -130,6 +130,38 @@ class DailyMessagesIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void remakeMorning_shouldKeepTheOldMessage_whenTheNewOneCannotBeMade() {
+        UUID user = activeUser();
+        sleeps.createSleepLog(user, today, new BigDecimal("7.0"), 4);
+        maker.makeDue(user, today.atTime(7, 0));
+        var first = repository.findByCreatedByAndMessageDateAndKind(user, today, "morning").orElseThrow().getId();
+        checkIns.createCheckIn(user, today, "06:30", 4, 2, "[fake-contextual-malformed]");
+
+        maker.remakeMorning(user, today.atTime(7, 1));
+
+        assertThat(repository.findByCreatedByAndMessageDateAndKind(user, today, "morning").orElseThrow().getId())
+            .isEqualTo(first);
+    }
+
+    /** At most two corrections a day are paid for, and none once the morning is over. */
+    @Test
+    void remakeMorning_shouldStop_afterTwoCorrectionsAndAfterTheMorning() {
+        UUID user = activeUser();
+        sleeps.createSleepLog(user, today, new BigDecimal("7.0"), 4);
+        maker.makeDue(user, today.atTime(7, 0));
+        int before = fake.feedSmartCallCount();
+
+        maker.remakeMorning(user, today.atTime(13, 0));
+        assertThat(fake.feedSmartCallCount() - before).isZero();
+
+        maker.remakeMorning(user, today.atTime(7, 1));
+        maker.remakeMorning(user, today.atTime(7, 2));
+        maker.remakeMorning(user, today.atTime(7, 3));
+        assertThat(fake.feedSmartCallCount() - before).isEqualTo(2);
+        assertThat(kinds(user)).containsExactly("morning");
+    }
+
+    @Test
     void makeDue_shouldStillWrite_whenOnlyTheDaysBriefShowsHeUsesTheApp() {
         UUID user = users.createUser().getId();
         briefs.createBrief(user, today, "{\"brief\":[{\"text\":\"Nyugodt nap.\"}]}", "h");
