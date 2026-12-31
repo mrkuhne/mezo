@@ -21,7 +21,9 @@ import BoopCore
 
     static func week(_ monday: String) -> AHetedWeek {
         var w = baseWeek(monday)
-        let extra = (4...8).map { i in
+        // p4 is read from his entries, p5 is out of reach, p6 keeps loading (`AHetedObservationPreview`)
+        let extra = [AHetedAsk(id: "p4", kind: .pattern, eyebrow: "Hangulat · étel", title: "Feszült napokon többet nassolsz este",
+                               detail: "Két olyan estén is nassoltál, amikor nehéz napot írtál.")] + (5...8).map { i in
             AHetedAsk(id: "p\(i)", kind: .pattern, eyebrow: "Alvás", title: "Példa minta \(i): a hétvégi alvás és a hétfői energia",
                       detail: "Kitalált példa a további várakozó mintákhoz.")
         }
@@ -58,8 +60,8 @@ import BoopCore
                                      "Az utolsó három hét edzésnapjain hosszabb volt az alvásod."]),
                 AHetedAsk(id: "p2", kind: .pattern, eyebrow: "Étel · energia", title: "A késői vacsora rontja a reggeli energiát",
                           detail: "Ha 21 óra után eszel, másnap reggel alacsonyabbra jelölöd az energiád.", hits: 4, misses: 1),
-                AHetedAsk(id: "p3", kind: .pattern, eyebrow: "Étel · hétfő", title: "Hétfőn ritkábban jut idő ebédre",
-                          detail: "Az utolsó hat hétfőből négyen hiányzik az ebéd a naplóból.", hits: 4, misses: 2),
+                AHetedAsk(id: "p3", kind: .pattern, eyebrow: "Mozgás · étel", title: "Sok lépés után többet eszel este",
+                          detail: "Amikor sokat sétálsz, gyakrabban nagyobb a vacsorád.", hits: 4, misses: 2),
             ],
             candidates: [
                 AHetedAsk(id: "f1", kind: .fact, eyebrow: "A heti átnézésből", title: "A hét második felében a kalóriabevitel következetesen a napi cél alá került, és ezzel együtt a fehérje is alacsonyabb szintre esett a hét közepéhez képest.",

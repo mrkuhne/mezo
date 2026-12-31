@@ -111,7 +111,7 @@ struct PAHetedPage: View {
             if UserDefaults.standard.string(forKey: "previewAHeted") == "reward" { reward = store.reward }
             if let id = UserDefaults.standard.string(forKey: "pAHetedSheet") {
                 try? await Task.sleep(for: .milliseconds(900))
-                let a = store.current?.asks.first { $0.id == id }
+                let a = ((store.current?.asks ?? []) + (store.current?.patternPool ?? [])).first { $0.id == id }
                 if id.hasPrefix("p") { evidence = a } else { refining = a }
             }
         }
@@ -367,12 +367,14 @@ struct PAHetedPage: View {
         let v = store.verdicts[it.id]
         return PCTile {
             VStack(alignment: .leading, spacing: 12) {
+                // where a fact came from is his to know; a pattern's category and re-test count said nothing to him
                 HStack(alignment: .top, spacing: 12) {
                     PCGlyphSeat(it.pcSymbol, hue: it.pcHue, size: 44)
-                    Text(it.eyebrow).font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
-                        .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
+                    if !it.isPattern {
+                        Text(it.eyebrow).font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
+                            .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
+                    }
                     Spacer(minLength: 8)
-                    if it.isPattern && it.hits + it.misses > 0 { PAHetedBelief(hits: it.hits, misses: it.misses, hue: it.pcHue) }
                 }
                 Text(it.title).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)

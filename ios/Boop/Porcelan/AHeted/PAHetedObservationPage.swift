@@ -2,11 +2,12 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **One pattern of „Igaz ez rád?" on a page of its own** — what „Mire alapozom" opens, in place of the old sheet that
-/// only repeated the card. The lead is how sure Atlas is (the card's own dial, the stage word, the three stages drawn);
-/// under it the days one by one, the two kinds of day side by side, example days he can remember, since when and which
-/// way it moves, and what an „Igaz" changes. The reasoning, the counting rule and the days without data sit behind three
-/// rows; the card's three answers close the page. The card's own sentence is not repeated here (owner, 2026-12-31).
+/// **One pattern of „Igaz ez rád?" on a page of its own** — what „Mire alapozom" opens. The lead is how sure Atlas is
+/// (the dial of days, the stage word, the three stages drawn, since when); under it the days as a grid, the two kinds of
+/// day side by side and days he can remember. The reasoning, the counting rule and the days without data sit behind
+/// three rows; what an „Igaz" changes and the card's three answers close the page. With too few days only the days so
+/// far show, unmarked; a pattern read from his entries shows those entries. The card's own sentence is not repeated
+/// (owner, 2026-12-31, mezo-r36n9.599).
 struct PAHetedObservationPage: View {
     let ask: AHetedAsk
     let store: AHetedStore
@@ -18,22 +19,16 @@ struct PAHetedObservationPage: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var obs: AHetedObservation
+    @State private var phase: Phase = .loading
     @State private var door: Door?
 
+    enum Phase: Equatable { case loading, ready(AHetedObservation), failed }
     enum Door: String, Identifiable {
         case thinking, method, missing
         var id: String { rawValue }
     }
 
-    init(ask: AHetedAsk, store: AHetedStore, canAnswer: Bool, onAnswer: @escaping (AHetedVerdict) -> Void,
-         onUndo: @escaping () -> Void) {
-        self.ask = ask; self.store = store; self.canAnswer = canAnswer; self.onAnswer = onAnswer; self.onUndo = onUndo
-        _obs = State(initialValue: AHetedObservation(ask: ask))
-    }
-
     private var hue: PCHue { ask.pcHue }
-    private var weeks: [[AHetedObsDay?]] { aHetedObsWeeks(obs.days) }
 
     var body: some View {
         PCPage(tab: PAHeted.tab) {
@@ -46,73 +41,120 @@ struct PAHetedObservationPage: View {
             Text(ask.title).font(PCFont.display(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            lead
-            if !weeks.isEmpty { daysCard }
-            if !obs.compare.isEmpty { compareCard }
-            if !obs.examples.isEmpty { examples }
-            if obs.since != nil || obs.trend.compactMap({ $0 }).count > 1 { sinceCard }
-            PCAtlasNote(title: "Ha igaznak jelölöd", text: obs.ifTrue ?? "Beépítem a tanácsaimba. Ha nem rólad szól, nem hozom elő többet.")
-            if obs.hasDoors { doors }
-            answers
+            switch phase {
+            case .loading: loading
+            case .failed: failed
+            case .ready(let obs): evidence(obs)
+            }
+            // not before the evidence is here: the buttons would slide away under his finger
+            if phase != .loading { decision }
         }
         .navigationBarBackButtonHidden()
         .environment(\.pcSkin, PAHeted.tab.skin)
         .onAppear { chrome?.folded = false }
         .onDisappear { chrome?.folded = false }
         .sheet(item: $door) { d in doorSheet(d).pcSheetStyle() }
+        .task { await load() }
+    }
+
+    private func load() async {
         #if DEBUG
-        .task { if let sample = AHetedObservationPreview.sample(ask, monday: store.reviewed) { obs = sample } }
+        if let p = AHetedObservationPreview.phase(ask, monday: store.reviewed) { phase = p; return }
         #endif
+        phase = .failed
+    }
+
+    @ViewBuilder private func evidence(_ obs: AHetedObservation) -> some View {
+        let weeks = aHetedObsWeeks(obs.days)
+        lead(obs)
+        if obs.weighed && !weeks.isEmpty { daysCard(obs, weeks) }
+        if obs.weighed && !obs.compare.isEmpty { compareCard(obs) }
+        if !obs.examples.isEmpty { examples(obs) }
+        if obs.hasDoors { doors(obs) }
+    }
+
+    // MARK: Before the days are here
+
+    private var loading: some View {
+        PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
+            HStack(spacing: 18) {
+                Circle().stroke(PC.hairline, lineWidth: 14).frame(width: 96, height: 96).padding(8)
+                VStack(alignment: .leading, spacing: 12) { PCBone(width: 110, height: 22); PCBone(width: 150); PCBone(width: 130) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Töltöm, mire alapozom")
+    }
+
+    private var failed: some View {
+        PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Most nem érem el a mögötte lévő napokat.").font(PCFont.body).foregroundStyle(PC.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { phase = .loading; Task { await load() } } label: {
+                    Text("Újra").font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
+                        .padding(.horizontal, 20).frame(minHeight: 44).background { PCRaised(radius: 22) }.contentShape(Capsule())
+                }
+                .buttonStyle(PCPress())
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     // MARK: Lead: how sure Atlas is
 
-    private var stageLine: String {
+    private func stageLine(_ obs: AHetedObservation) -> String {
+        if obs.basis == .notes { return "A bejegyzéseidből olvastam ki, napról napra még nem mértem." }
         switch obs.stage {
-        case .guess: "\(waitNumberWord(obs.need)) ellenőrzött alkalom után mondom meg, mennyire biztos."
-        case .forming: "Többször igaz, mint nem, de még nem építenék rá."
-        case .reliable: "Elég sokszor láttam ahhoz, hogy építsek rá."
+        case .guess: return "\(waitNumberWord(obs.need)) napnyi adatból mondom meg, mennyire biztos."
+        case .forming: return "Ennyi nap utal erre. Ez még véletlen is lehet, ezért nem építek rá."
+        case .reliable: return "Ennyi nap utal erre. Ez már elég ahhoz, hogy építsek rá."
         }
     }
 
-    private var lead: some View {
+    private func lead(_ obs: AHetedObservation) -> some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
                                                   : AnyLayout(HStackLayout(alignment: .center, spacing: 18))
+        let have = obs.weighed ? obs.supporting : obs.counted, of = obs.weighed ? obs.counted : obs.need
+        let since = aHetedObsSinceLine(obs)
         return PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue, lead: true) {
             layout {
-                Group {
-                    if obs.tested > 0 {
-                        PCDial(value: Double(obs.hits), max: Double(obs.tested), hue: hue, size: 116,
-                               valueText: "\(obs.hits)/\(obs.tested)", parts: obs.tested, accessibilityName: "Ennyiszer volt igaz")
-                    } else {
-                        PCDial(value: nil, hue: hue, size: 116, accessibilityName: "Ennyiszer volt igaz")
-                    }
+                if obs.basis == .days {
+                    PCDial(value: Double(have), max: Double(of), hue: hue, size: 116, valueText: "\(have)/\(of)", unit: "nap",
+                           parts: obs.weighed ? nil : of, accessibilityName: "Napok")
+                        .environment(\.pcGroove, PC.grooveInWell)
                 }
-                .environment(\.pcGroove, PC.grooveInWell)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(obs.stage.word).font(PCFont.display(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    stages
-                    if obs.collecting {
-                        PCWaitLine([PCWaitCount(have: obs.tested, need: obs.need, unit: "alkalom")], sentence: stageLine, hue: hue)
-                    } else {
-                        Text(stageLine).font(PCFont.body).foregroundStyle(PC.ink2).lineSpacing(2)
-                            .fixedSize(horizontal: false, vertical: true)
+                    stages(obs.stage)
+                    Text(stageLine(obs)).font(PCFont.body).foregroundStyle(PC.ink2).lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let since {
+                        Text(since).font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Mennyire biztos: \(obs.stage.word), a három fokozat közül a \(obs.stage.rawValue + 1).")
-        .accessibilityValue((obs.tested > 0 ? "\(obs.tested) alkalomból \(obs.hits)-szer volt igaz. " : "") + stageLine)
+        .accessibilityLabel("Mennyire biztos: \(obs.stage.word), a három fokozatból a \(obs.stage.rawValue + 1).")
+        .accessibilityValue([leadSpoken(obs), since].compactMap { $0 }.joined(separator: " "))
+    }
+
+    private func leadSpoken(_ obs: AHetedObservation) -> String {
+        if obs.basis == .notes { return stageLine(obs) }
+        if obs.collecting { return "\(obs.counted) nap van meg, \(obs.need) kell. " + stageLine(obs) }
+        return "\(obs.counted) napból \(obs.supporting) utal erre. "
+            + (obs.stage == .reliable ? "Ez már elég ahhoz, hogy építsek rá." : "Ez még véletlen is lehet, ezért nem építek rá.")
     }
 
     /// Sejtés · Alakul · Megbízható as three short bars, lit up to where it stands.
-    private var stages: some View {
+    private func stages(_ stage: AHetedObsStage) -> some View {
         HStack(spacing: 4) {
             ForEach(AHetedObsStage.allCases, id: \.rawValue) { s in
-                Capsule().fill(s.rawValue <= obs.stage.rawValue ? hue.strong : PC.ink3.opacity(0.22)).frame(width: 26, height: 6)
+                Capsule().fill(s.rawValue <= stage.rawValue ? hue.strong : PC.ink3.opacity(0.22)).frame(width: 26, height: 6)
             }
         }
         .accessibilityHidden(true)
@@ -120,154 +162,127 @@ struct PAHetedObservationPage: View {
 
     // MARK: The days, one by one
 
-    private var daysSpoken: String {
-        let c = aHetedObsCounts(obs.days)
-        var parts = ["Az utolsó \(weeks.count) hét napjai."]
-        if c.causeAll > 0 { parts.append("\(obs.causeWord): \(c.causeAll) napból \(c.causeHit) alkalommal \(obs.effectWord).") }
-        if c.otherAll > 0 { parts.append("Más napokon: \(c.otherAll) napból \(c.otherHit) alkalommal.") }
-        return parts.joined(separator: " ")
-    }
-
-    private var daysCard: some View {
+    private func daysCard(_ obs: AHetedObservation, _ weeks: [[AHetedObsDay?]]) -> some View {
         PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
             VStack(alignment: .leading, spacing: 14) {
-                PCCardHead(fallback: "calendar", hue: hue, name: "A napok", end: .none)
+                PCCardHead(fallback: "calendar", hue: hue, name: "Mikor jött be", end: .none)
                 VStack(spacing: 6) {
                     HStack(spacing: 6) {
                         ForEach(0..<7, id: \.self) { i in
                             Text(PAHetedMarks.short[i]).font(.caption2.weight(.semibold)).foregroundStyle(PC.ink3)
-                                .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
+                                .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
                         }
                     }
                     ForEach(weeks.indices, id: \.self) { w in
                         HStack(spacing: 6) {
-                            ForEach(0..<7, id: \.self) { i in dayMark(weeks[w][i]).frame(maxWidth: .infinity, minHeight: 26) }
+                            ForEach(0..<7, id: \.self) { i in
+                                mark(weeks[w][i]?.supports, size: 26).frame(maxWidth: .infinity, minHeight: 28)
+                            }
                         }
                     }
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(daysSpoken)
-                legend
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Mikor jött be")
+        .accessibilityValue("Az utolsó \(weeks.count) hétből \(obs.supporting) nap utal erre, \(obs.counted - obs.supporting) nap ellenpélda.")
     }
 
-    /// Size says whether the cause happened that day, tone whether the effect showed; a thin ring is a day without data.
-    @ViewBuilder private func dayMark(_ day: AHetedObsDay?) -> some View {
-        if let day, let cause = day.cause, let effect = day.effect {
-            let tone = effect ? hue.strong : hue.strong.opacity(0.28)
-            if cause {
-                RoundedRectangle(cornerRadius: 7, style: .continuous).fill(tone).frame(width: 24, height: 24)
-            } else {
-                Circle().fill(tone).frame(width: 9, height: 9)
-            }
-        } else {
-            Circle().strokeBorder(PC.ink3.opacity(0.3), lineWidth: 1).frame(width: 7, height: 7)
+    /// A filled square with a tick speaks for it, a framed one with a cross against it, a dot is a day without data:
+    /// the marks read by themselves, so the grid needs no legend.
+    @ViewBuilder private func mark(_ supports: Bool?, size: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+        switch supports {
+        case true?:
+            shape.fill(hue.strong).frame(width: size, height: size)
+                .overlay { Image(systemName: "checkmark").font(.system(size: size * 0.5, weight: .heavy)).foregroundStyle(PC.onAction) }
+        case false?:
+            shape.strokeBorder(hue.strong, lineWidth: 1.5).frame(width: size, height: size)
+                .overlay { Image(systemName: "xmark").font(.system(size: size * 0.42, weight: .heavy)).foregroundStyle(hue.text) }
+        case nil: Circle().fill(PC.ink3.opacity(0.35)).frame(width: 5, height: 5)
         }
     }
 
-    private var legend: some View {
-        let items = HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(hue.strong.opacity(0.28)).frame(width: 14, height: 14)
-            Text("Nagy jel: \(obs.causeWord)")
+    private func markWord(_ supports: Bool) -> some View {
+        HStack(spacing: 6) {
+            mark(supports, size: 18).accessibilityHidden(true)
+            Text(supports ? "Erre utal" : "Ellenpélda")
         }
-        let tones = HStack(spacing: 6) {
-            Circle().fill(hue.strong).frame(width: 10, height: 10)
-            Text("Sötét: \(obs.effectWord)")
-        }
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) { items; tones }
-            VStack(alignment: .leading, spacing: 6) { items; tones }
-        }
-        .font(PCFont.footnote).foregroundStyle(PC.ink2)
-        .accessibilityHidden(true)
+        .fixedSize()
     }
 
     // MARK: The two kinds of day, side by side
 
-    private var compareCard: some View {
+    private func compareCard(_ obs: AHetedObservation) -> some View {
         PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
             VStack(alignment: .leading, spacing: 14) {
-                PCCardHead(fallback: "chart.bar.fill", hue: hue, name: "A különbség",
-                           status: obs.effectWord.isEmpty ? nil : obs.effectWord.prefix(1).uppercased() + obs.effectWord.dropFirst(),
+                PCCardHead(fallback: "chart.bar.fill", hue: hue,
+                           name: obs.effectWord.isEmpty ? "A különbség" : obs.effectWord.prefix(1).uppercased() + obs.effectWord.dropFirst(),
                            end: .none)
                 ForEach(obs.compare) { row in
                     VStack(alignment: .leading, spacing: 6) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(row.label).font(PCFont.body).foregroundStyle(PC.ink)
-                            Spacer(minLength: 8)
-                            Text(row.value).font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .firstTextBaseline) { compareWords(row, spread: true) }
+                            VStack(alignment: .leading, spacing: 2) { compareWords(row, spread: false) }
                         }
-                        PCBar(fraction: row.fraction, hue: hue, height: 10)
+                        PCBar(fraction: row.fraction, hue: hue, height: 10).environment(\.pcGroove, PC.grooveInWell)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(row.label): \(row.value)")
+                    .accessibilityLabel(row.label)
+                    .accessibilityValue("\(row.all) napból \(row.hit)")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
+    @ViewBuilder private func compareWords(_ row: AHetedObsCompare, spread: Bool) -> some View {
+        Text(row.label).font(PCFont.body).foregroundStyle(PC.ink)
+        if spread { Spacer(minLength: 8) }
+        Text("\(row.all) napból \(row.hit)").font(PCFont.number(16, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)
+    }
+
     // MARK: Days he can remember
 
-    private var examples: some View {
+    private func examplesTitle(_ obs: AHetedObservation) -> String {
+        if obs.basis == .notes { return "Ezekből gondolom" }
+        return obs.collecting ? "Az eddigi napok" : "Példanapok"
+    }
+
+    private func examples(_ obs: AHetedObservation) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Példanapok")
+            PCGroupHead(examplesTitle(obs))
             PCCarousel(items: obs.examples, pageWidthFraction: 0.72) { e in
                 PCWell(padding: 18) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(aHetedObsDayLabel(e.date, weekday: true)).font(PCFont.bodyStrong).foregroundStyle(hue.text)
                             .fixedSize(horizontal: false, vertical: true)
                         ForEach(e.lines, id: \.self) { l in
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                PCSymbol(l.symbol, size: 14).foregroundStyle(PC.ink3).frame(width: 18).accessibilityHidden(true)
+                            HStack(alignment: .center, spacing: 10) {
+                                PCSymbol(l.symbol, size: 18).frame(width: 24).accessibilityHidden(true)
                                 Text(l.text).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         Spacer(minLength: 0)
-                        HStack(spacing: 6) {
-                            Circle().fill(e.supports ? PC.better : PC.ink3).frame(width: 7, height: 7).accessibilityHidden(true)
-                            Text(e.supports ? "Erre utal" : "Ellenpélda").font(PCFont.label).foregroundStyle(PC.ink2)
-                        }
+                        if let s = e.supports { markWord(s).font(PCFont.footnote).foregroundStyle(PC.ink2) }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
     }
 
-    // MARK: Since when, and which way it moves
-
-    private var sinceStatus: String? {
-        let parts = [obs.since.map { "\(aHetedObsDayLabel($0)) óta" }, aHetedObsTrendWord(obs.trend)].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: ", ")
-    }
-
-    private var sinceCard: some View {
-        PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
-            VStack(alignment: .leading, spacing: 14) {
-                PCCardHead(fallback: "clock.fill", hue: hue, name: "Mióta figyelem", status: sinceStatus, end: .none)
-                if obs.trend.compactMap({ $0 }).count > 1 {
-                    PCSpark(values: obs.trend, hue: hue).frame(height: 64).accessibilityHidden(true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Mióta figyelem" + (sinceStatus.map { ": \($0)" } ?? ""))
-    }
-
     // MARK: Behind doors
 
-    private var doors: some View {
+    private func doors(_ obs: AHetedObservation) -> some View {
         PCTray {
-            if obs.reasoning != nil || obs.alternative != nil || obs.origin != nil {
+            if obs.reasoning != nil || obs.alternative != nil {
                 doorRow(.thinking, symbol: "sparkles", title: "Atlas gondolatmenete")
             }
-            if !obs.method.isEmpty { doorRow(.method, symbol: "function", title: "Hogyan számolok") }
-            if obs.missing != nil { doorRow(.missing, symbol: "calendar.badge.exclamationmark", title: "Hiányzó napok") }
+            if !obs.method.isEmpty { doorRow(.method, symbol: "list.clipboard.fill", title: "Hogyan számolok") }
+            if obs.missing != nil { doorRow(.missing, symbol: "calendar", title: "Hiányzó napok") }
         }
     }
 
@@ -277,30 +292,28 @@ struct PAHetedObservationPage: View {
     }
 
     @ViewBuilder private func doorSheet(_ d: Door) -> some View {
-        switch d {
-        case .thinking:
-            PCSheetPage("Atlas gondolatmenete", onClose: { door = nil }) {
-                if let r = obs.reasoning { doorText("Miért gondolom", r) }
-                if let a = obs.alternative { doorText("Mi lehet más magyarázat", a) }
-                if let o = obs.origin { PCSheetNote(o) }
-            }
-        case .method:
-            PCSheetPage("Hogyan számolok", onClose: { door = nil }) {
-                PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(obs.method, id: \.self) { m in
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Circle().fill(hue.strong).frame(width: 6, height: 6).accessibilityHidden(true)
-                                Text(m).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+        if case .ready(let obs) = phase {
+            switch d {
+            case .thinking:
+                PCSheetPage("Atlas gondolatmenete", onClose: { door = nil }) {
+                    if let r = obs.reasoning { doorText("Miért gondolom", r) }
+                    if let a = obs.alternative { doorText("Mi lehet más magyarázat", a) }
+                }
+            case .method:
+                PCSheetPage("Hogyan számolok", onClose: { door = nil }) {
+                    PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            ForEach(obs.method, id: \.self) { m in
+                                Text(m).font(PCFont.body).foregroundStyle(PC.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-            }
-        case .missing:
-            PCSheetPage("Hiányzó napok", onClose: { door = nil }) {
-                if let m = obs.missing { doorText(nil, m) }
+            case .missing:
+                PCSheetPage("Hiányzó napok", onClose: { door = nil }) {
+                    if let m = obs.missing { doorText(nil, m) }
+                }
             }
         }
     }
@@ -309,7 +322,7 @@ struct PAHetedObservationPage: View {
         PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
             VStack(alignment: .leading, spacing: 10) {
                 if let label {
-                    Text(label).font(PCFont.label).foregroundStyle(hue.text).textCase(.uppercase).tracking(0.6)
+                    Text(label).font(PCFont.bodyStrong).foregroundStyle(hue.text).fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                 }
                 Text(text).font(PCFont.body).foregroundStyle(PC.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
@@ -318,20 +331,28 @@ struct PAHetedObservationPage: View {
         }
     }
 
-    // MARK: The answer, where the evidence is
+    // MARK: What an „Igaz" changes, and the answer, where the evidence is
 
     private static let choices: [(String, AHetedVerdict)] = [("Igaz", .yes), ("Figyeljük", .watch), ("Nem rólam szól", .no)]
 
-    @ViewBuilder private var answers: some View {
-        if let v = store.verdicts[ask.id] {
-            PAHetedStamp(verdict: v, kind: ask.kind, canUndo: store.pending.contains(ask.id), undo: onUndo)
-        } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { ForEach(Self.choices, id: \.0) { c in choice(c) } }
-                VStack(spacing: 8) { ForEach(Self.choices, id: \.0) { c in choice(c) } }
+    private var ifTrue: String {
+        if case .ready(let obs) = phase, let t = obs.ifTrue { return t }
+        return "Számolok vele, amikor tanácsot adok."
+    }
+
+    private var decision: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let v = store.verdicts[ask.id] {
+                PAHetedStamp(verdict: v, kind: ask.kind, canUndo: store.pending.contains(ask.id), undo: onUndo)
+            } else {
+                PCAtlasNote(title: "Ha igaznak jelölöd", text: ifTrue)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { ForEach(Self.choices, id: \.0) { c in choice(c) } }
+                    VStack(spacing: 8) { ForEach(Self.choices, id: \.0) { c in choice(c) } }
+                }
+                .disabled(!canAnswer)
+                .opacity(canAnswer ? 1 : 0.5)
             }
-            .disabled(!canAnswer)
-            .opacity(canAnswer ? 1 : 0.5)
         }
     }
 

@@ -2,86 +2,104 @@
 import Foundation
 import BoopCore
 
-/// Invented days behind the preview patterns of „A heted” (`-previewAHeted page` with `-pAHetedSheet p1|p2|p3`):
-/// p1 megbízható, p3 alakul, p2 still a guess; any other pattern keeps the bare page (the empty state). Never his own
+/// Invented days behind the preview patterns of „A heted” (`-preview shell -previewAHeted page -pAHetedSheet p1…p6`):
+/// p1 megbízható, p2 still collecting, p3 alakul, p4 read from his entries, p5 out of reach, p6 loading. Never his own
 /// data.
 @MainActor enum AHetedObservationPreview {
-    static func sample(_ ask: AHetedAsk, monday: String) -> AHetedObservation? {
+    /// `nil` outside a preview launch.
+    static func phase(_ ask: AHetedAsk, monday: String) -> PAHetedObservationPage.Phase? {
         guard UserDefaults.standard.string(forKey: "previewAHeted") != nil else { return nil }
         switch ask.id {
-        case "p1": return sleepAfterTraining(ask, monday)
-        case "p2": return lateDinner(ask, monday)
-        case "p3": return mondayLunch(ask, monday)
-        default: return nil
+        case "p1": return .ready(sleepAfterTraining(monday))
+        case "p2": return .ready(lateDinner(monday))
+        case "p3": return .ready(stepsAndDinner(monday))
+        case "p4": return .ready(stressAndSnacks(monday))
+        case "p6": return .loading
+        default: return .failed
         }
     }
 
-    // MARK: The three samples
+    // MARK: The samples
 
-    private static func sleepAfterTraining(_ ask: AHetedAsk, _ monday: String) -> AHetedObservation {
-        let rows = ["bAbbbbb", "bbAbabB", "bAbbA.b", "bbbBAbb", "..bbabB", "bAbbbBb"]
+    private static func sleepAfterTraining(_ monday: String) -> AHetedObservation {
+        let rows = ["bAbAbBb", "bAbaBbb", "BAbA.ab", "bAbAbAB", "..bAbab", "bABAbAb"]
         let d = days(rows, monday)
         return AHetedObservation(
-            hits: ask.hits, misses: ask.misses, belief: 0.76, causeWord: "edzésnap", effectWord: "hosszabb alvás",
-            days: d, compare: aHetedObsCompare(d, causeLabel: "Edzésnap után"),
+            strong: true, effectWord: "hosszabb alvás", days: d,
+            compare: aHetedObsCompare(d, causeLabel: "Edzésnap után", otherLabel: "Pihenőnap után"),
             examples: [
                 AHetedObsExample(date: key(monday, row: 5, of: rows, day: 1), supports: true, lines: [
                     .init(symbol: "dumbbell.fill", text: "Kondi, 17:10–18:20"), .init(symbol: "bed.double.fill", text: "7 óra 50 perc alvás")]),
-                AHetedObsExample(date: key(monday, row: 3, of: rows, day: 4), supports: true, lines: [
-                    .init(symbol: "figure.run", text: "Futás, 6 km"), .init(symbol: "bed.double.fill", text: "8 óra 5 perc alvás")]),
-                AHetedObsExample(date: key(monday, row: 4, of: rows, day: 4), supports: false, lines: [
+                AHetedObsExample(date: key(monday, row: 4, of: rows, day: 5), supports: false, lines: [
                     .init(symbol: "dumbbell.fill", text: "Kondi, 19:30–20:40"), .init(symbol: "bed.double.fill", text: "6 óra 20 perc alvás")]),
+                AHetedObsExample(date: key(monday, row: 3, of: rows, day: 3), supports: true, lines: [
+                    .init(symbol: "figure.run", text: "Futás, 6 km"), .init(symbol: "bed.double.fill", text: "8 óra 5 perc alvás")]),
             ],
-            since: key(monday, row: -2, of: rows, day: 2), trend: [0.42, 0.48, 0.55, 0.61, 0.70, 0.76],
+            since: key(monday, row: 0, of: rows, day: 2), trend: [0.42, 0.48, 0.55, 0.61, 0.70, 0.76],
             ifTrue: "Rövid éjszakák után edzést javaslok aznapra, és a heti tervedben számolok vele.",
-            reasoning: "Az edzésnapok éjszakáin átlagosan fél órával többet alszol, és ez hat hét alatt nyolc alkalomból hatszor megismétlődött.",
+            reasoning: "Az edzésnapok éjszakáin átlagosan fél órával többet alszol. Pihenőnapok után ez sokkal ritkább.",
             alternative: "Lehet, hogy edzésnapokon egyszerűen korábban fekszel le, és ettől hosszabb az alvás.",
-            origin: "Az ötlet egy korábbi heti átnézésből jött.",
             method: ["Edzésnap: amikor rögzített edzésed vagy sportod volt.",
-                     "Hosszabb alvás: amikor a saját átlagodnál többet aludtál aznap éjjel.",
+                     "Hosszabb alvás: amikor a szokásosnál többet aludtál aznap éjjel.",
+                     "Ha edzés után hosszabb az alvás, vagy pihenőnap után nem, az erre utal. Ha fordítva, az ellenpélda.",
                      "Az utolsó hat hetet nézem, és csak azokat a napokat, amelyekről mindkét adat megvan."],
             missing: missing(rows, monday, what: "alvásadat"))
     }
 
-    private static func mondayLunch(_ ask: AHetedAsk, _ monday: String) -> AHetedObservation {
-        let rows = ["Abbbbbb", "AbbBbbb", "abbbbb.", "AbbbbbB", "abbbbbb", "AbBbbbb"]
+    private static func stepsAndDinner(_ monday: String) -> AHetedObservation {
+        let rows = ["AbaBAbb", "bBAbaBb", "Ab.aBAb", "aBbAb.a", "BAbaAbB", "bA..aBA"]
         let d = days(rows, monday)
         return AHetedObservation(
-            hits: ask.hits, misses: ask.misses, causeWord: "hétfő", effectWord: "kimaradt ebéd",
-            days: d, compare: aHetedObsCompare(d, causeLabel: "Hétfőn"),
+            effectWord: "nagyobb vacsora", days: d,
+            compare: aHetedObsCompare(d, causeLabel: "Sok lépés után", otherLabel: "Kevés lépés után"),
             examples: [
-                AHetedObsExample(date: key(monday, row: 5, of: rows, day: 0), supports: true, lines: [
-                    .init(symbol: "fork.knife", text: "Reggeli 8:10, utána vacsora 19:40"), .init(symbol: "calendar", text: "Öt megbeszélés délig")]),
-                AHetedObsExample(date: key(monday, row: 4, of: rows, day: 0), supports: false, lines: [
-                    .init(symbol: "fork.knife", text: "Ebéd 12:45")]),
+                AHetedObsExample(date: key(monday, row: 5, of: rows, day: 6), supports: true, lines: [
+                    .init(symbol: "shoeprints.fill", text: "12 400 lépés"), .init(symbol: "fork.knife", text: "Vacsora: 920 kcal")]),
+                AHetedObsExample(date: key(monday, row: 5, of: rows, day: 4), supports: false, lines: [
+                    .init(symbol: "shoeprints.fill", text: "11 100 lépés"), .init(symbol: "fork.knife", text: "Vacsora: 480 kcal")]),
             ],
             since: key(monday, row: 0, of: rows, day: 0), trend: [0.50, 0.52, 0.47, 0.55, 0.50, 0.56],
-            ifTrue: "Hétfő reggel szólok, hogy tervezz ebédet, és adok hozzá egy gyors ötletet.",
-            reasoning: "Az utolsó hat hétfőből négyen nincs ebéd a naplódban, a többi napon ez ritka.",
-            alternative: "Lehet, hogy hétfőn eszel, csak nem rögzíted.",
-            method: ["Kimaradt ebéd: 11 és 15 óra között nincs rögzített étkezés.",
-                     "Az utolsó hat hetet nézem."],
-            missing: missing(rows, monday, what: "ételnapló"))
+            ifTrue: "Sokat mozgós napokon nagyobb vacsorával számolok, és ehhez igazítom a nap többi étkezését.",
+            reasoning: "Azokon a napokon, amikor sokat sétálsz, este gyakrabban eszel a szokásosnál többet.",
+            alternative: "Lehet, hogy ezeken a napokon későn ebédelsz, és a vacsora pótolja, ami napközben kimaradt.",
+            method: ["Sok lépés: amikor a szokásosnál többet léptél.",
+                     "Nagyobb vacsora: amikor este a szokásosnál többet ettél.",
+                     "Az utolsó hat hetet nézem, és csak azokat a napokat, amelyekről mindkét adat megvan."],
+            missing: missing(rows, monday, what: "lépésszám vagy vacsora"))
     }
 
-    private static func lateDinner(_ ask: AHetedAsk, _ monday: String) -> AHetedObservation {
-        let rows = ["bbabbAb", "bAbb.bb", "bbAbBbA"]
-        let d = days(rows, monday)
+    private static func lateDinner(_ monday: String) -> AHetedObservation {
+        let rows = ["..A.a..", "b...A.b"]
+        func day(_ row: Int, _ i: Int, _ dinner: String, _ energy: String) -> AHetedObsExample {
+            AHetedObsExample(date: key(monday, row: row, of: rows, day: i), lines: [
+                .init(symbol: "fork.knife", text: "Vacsora \(dinner)"), .init(symbol: "bolt.fill", text: "Másnap reggel: \(energy)")])
+        }
         return AHetedObservation(
-            hits: ask.hits, misses: ask.misses, causeWord: "késői vacsora", effectWord: "alacsonyabb reggeli energia",
-            days: d, compare: aHetedObsCompare(d, causeLabel: "Késői vacsora után"),
-            examples: [
-                AHetedObsExample(date: key(monday, row: 2, of: rows, day: 2), supports: true, lines: [
-                    .init(symbol: "fork.knife", text: "Vacsora 21:40"), .init(symbol: "bolt.fill", text: "Másnap reggel: fáradt")]),
-                AHetedObsExample(date: key(monday, row: 0, of: rows, day: 2), supports: false, lines: [
-                    .init(symbol: "fork.knife", text: "Vacsora 21:15"), .init(symbol: "bolt.fill", text: "Másnap reggel: friss")]),
-            ],
-            since: key(monday, row: 0, of: rows, day: 2), trend: [0.35, 0.40, 0.46],
+            effectWord: "alacsonyabb reggeli energia", days: days(rows, monday),
+            examples: [day(1, 6, "18:50", "friss"), day(1, 4, "21:40", "fáradt"), day(1, 0, "19:10", "friss"),
+                       day(0, 4, "21:15", "friss"), day(0, 2, "21:30", "fáradt")],
+            since: key(monday, row: 0, of: rows, day: 2),
             ifTrue: "Este nyolc után szólok, ha még nem vacsoráztál, és könnyebb vacsorát ajánlok.",
             reasoning: "Ha este kilenc után eszel, másnap reggel alacsonyabbra jelölöd az energiádat.",
             method: ["Késői vacsora: az utolsó étkezés este kilenc után volt.",
                      "Reggeli energia: amit a reggeli bejelentkezésben jelölsz."],
-            missing: missing(rows, monday, what: "reggeli bejelentkezés"))
+            missing: "Az utolsó két hétből kilenc napról hiányzik a vacsora vagy a másnap reggeli bejelentkezés, ezért ezeket nem számolom.")
+    }
+
+    private static func stressAndSnacks(_ monday: String) -> AHetedObservation {
+        let rows = [".......", "......."]
+        return AHetedObservation(
+            basis: .notes,
+            examples: [
+                AHetedObsExample(date: key(monday, row: 1, of: rows, day: 3), lines: [
+                    .init(symbol: "book.closed.fill", text: "„Egész nap rohantam, este csokiztam.”"), .init(symbol: "fork.knife", text: "Nasi 21:50")]),
+                AHetedObsExample(date: key(monday, row: 0, of: rows, day: 1), lines: [
+                    .init(symbol: "checklist", text: "Bejelentkezés: feszült"), .init(symbol: "fork.knife", text: "Nasi 22:10")]),
+            ],
+            since: key(monday, row: 1, of: rows, day: 4),
+            ifTrue: "Nehéz napokon előre ajánlok egy esti nasit, ami belefér a napodba.",
+            reasoning: "Két olyan napon is nassoltál este, amikor feszültnek írtad magad.",
+            alternative: "Lehet, hogy ezeken a napokon egyszerűen keveset ettél napközben.")
     }
 
     // MARK: Building days
@@ -104,7 +122,7 @@ import BoopCore
     }
 
     private static func missing(_ rows: [String], _ monday: String, what: String) -> String? {
-        let gaps = days(rows, monday).filter { !$0.counts }.map { aHetedObsDayLabel($0.date, weekday: true) }
+        let gaps = days(rows, monday).filter { $0.supports == nil }.map { aHetedObsDayLabel($0.date, weekday: true) }
         guard !gaps.isEmpty else { return nil }
         return "\(gaps.joined(separator: "; ")): ezekről a napokról nincs \(what), ezért kihagytam őket."
     }
