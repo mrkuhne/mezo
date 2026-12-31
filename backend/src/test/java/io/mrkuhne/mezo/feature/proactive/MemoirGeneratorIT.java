@@ -188,7 +188,6 @@ class MemoirGeneratorIT extends AbstractIntegrationTest {
                 .doesNotContain("Elvetett minta")
                 .contains("ÉLETESEMÉNYEK")
                 .contains("Költözés az új lakásba")
-                .contains("NAPLÓBEJEGYZÉSEK")
                 .contains("Fáradt nap volt, de bementem.")
                 .contains("PREDIKCIÓK")
                 .contains("Teszt predikció");
@@ -242,6 +241,19 @@ class MemoirGeneratorIT extends AbstractIntegrationTest {
 
         assertThat(generator.gather(user, WEEK_START).payload())
                 .doesNotContain("A HÉT EDZÉS-CSÚCSAI");
+    }
+
+    /** The narrative of Sunday is written the night after the memoir; the facts of it are there at once. */
+    @Test
+    void sundayEveningLogReachesTheMemoir() {
+        UUID user = userPopulator.createUser("mg-sunday@test.local").getId();
+        dailySummaryPopulator.summary(user, WEEK_START.plusDays(1), "Kedden kemény edzés volt.");
+        journalPopulator.createGratitude(user, WEEK_START.plusDays(6), "Az esti séta.", "recovery");
+        journalPopulator.createGratitude(user, WEEK_START.plusDays(7), "Ez már a következő hét.", "recovery");
+
+        assertThat(generator.gather(user, WEEK_START).payload())
+                .contains("Az esti séta.")
+                .doesNotContain("Ez már a következő hét.");
     }
 
     @Test

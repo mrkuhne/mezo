@@ -28,11 +28,6 @@ public interface SleepLogRepository extends OwnedRepository<SleepLogEntity> {
     List<SleepLogEntity> findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(
             UUID createdBy, LocalDate from, LocalDate to);
 
-    /** Weekly review {@code stale} probe (mezo-p2tr): the most recently CREATED sleep row inside
-     *  the week — compared against the review's {@code generatedAt}, not its own {@code date}. */
-    Optional<SleepLogEntity> findFirstByCreatedByAndDeletedFalseAndDateBetweenOrderByCreatedAtDesc(
-            UUID createdBy, LocalDate from, LocalDate to);
-
     /** External ids of this owner that already have a row — soft-deleted ones included, because the
      *  unique slot spans them (Boop S2 upsert counts inserted vs updated from this). */
     @Query(value = "select external_id from sleep_log where created_by = :createdBy and external_id in (:ids)",

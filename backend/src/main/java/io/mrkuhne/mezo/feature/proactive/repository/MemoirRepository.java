@@ -11,6 +11,9 @@ public interface MemoirRepository extends JpaRepository<MemoirEntity, UUID> {
 
     Optional<MemoirEntity> findByCreatedByAndWeekStart(UUID createdBy, LocalDate weekStart);
 
+    /** Everyone's, for the texts that are kept up to date. */
+    List<MemoirEntity> findByWeekStartGreaterThanEqual(LocalDate from);
+
     /** The GET's read: the newest memoir. */
     Optional<MemoirEntity> findFirstByCreatedByOrderByWeekStartDesc(UUID createdBy);
 

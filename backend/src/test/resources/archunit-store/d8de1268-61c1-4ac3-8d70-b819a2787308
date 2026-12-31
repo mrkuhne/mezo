@@ -173,10 +173,6 @@ io.mrkuhne.mezo.feature.proactive.service.HydrationShortfallProbe reads GymSched
 io.mrkuhne.mezo.feature.proactive.service.HydrationShortfallProbe reads WaterLogRepository
 io.mrkuhne.mezo.feature.proactive.service.HydrationShortfallProbe reads WorkoutSessionRepository
 io.mrkuhne.mezo.feature.proactive.service.LightenTomorrowAdapter reads WorkoutDayAdjustmentRepository
-io.mrkuhne.mezo.feature.proactive.service.LogFreshnessProbe reads CheckInRepository
-io.mrkuhne.mezo.feature.proactive.service.LogFreshnessProbe reads MealRepository
-io.mrkuhne.mezo.feature.proactive.service.LogFreshnessProbe reads SleepLogRepository
-io.mrkuhne.mezo.feature.proactive.service.LogFreshnessProbe reads WeightLogRepository
 io.mrkuhne.mezo.feature.proactive.service.MemoirGenerator reads WorkoutSessionRepository
 io.mrkuhne.mezo.feature.proactive.service.MetricWindowEvaluator reads SleepLogRepository
 io.mrkuhne.mezo.feature.proactive.service.MetricWindowEvaluator reads SportSessionRepository
@@ -187,7 +183,5 @@ io.mrkuhne.mezo.feature.proactive.service.PlanFeasibilityCalculator reads SportS
 io.mrkuhne.mezo.feature.proactive.service.ProactiveChallengeService reads WorkoutSessionRepository
 io.mrkuhne.mezo.feature.proactive.service.ProactiveMemoryBlock reads MentionRepository
 io.mrkuhne.mezo.feature.proactive.service.RetroLoggingProbe reads MealRepository
-io.mrkuhne.mezo.feature.proactive.service.WeeklyReviewContextSources reads DecisionEntryRepository
-io.mrkuhne.mezo.feature.proactive.service.WeeklyReviewContextSources reads JournalEntryRepository
 io.mrkuhne.mezo.feature.proactive.service.WeeklyReviewContextSources reads MentionRepository
 io.mrkuhne.mezo.feature.proactive.service.WeightDecompositionInputsAssembler reads WeightLogRepository

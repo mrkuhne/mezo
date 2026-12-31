@@ -33,7 +33,7 @@ public class ProactiveMemoirService {
     private final MemoirGenerator generator;
     private final ProactiveMapper mapper;
 
-    @Transactional
+    /** No transaction of its own: a missing memoir is written here, and that is a model call. */
     public MemoirResponse getMemoir(UUID userId) {
         MemoirEntity memoir = memoirRepository
                 .findFirstByCreatedByOrderByWeekStartDesc(userId)

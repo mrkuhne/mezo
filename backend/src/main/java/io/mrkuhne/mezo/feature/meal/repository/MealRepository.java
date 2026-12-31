@@ -48,11 +48,6 @@ public interface MealRepository extends OwnedRepository<MealEntity> {
     @Query(value = "update meal set photo_id = null where created_by = :owner and photo_id is not null", nativeQuery = true)
     int clearAllPhotoIds(@Param("owner") UUID owner);
 
-    /** Weekly review {@code stale} probe (mezo-p2tr): the most recently CREATED meal inside the
-     *  week — compared against the review's {@code generatedAt}, not its own {@code mealDate}. */
-    Optional<MealEntity> findFirstByCreatedByAndDeletedFalseAndMealDateBetweenOrderByCreatedAtDesc(
-            UUID createdBy, LocalDate from, LocalDate to);
-
     /** The user's most recent meal row by when it was LOGGED (not by the day it belongs to). */
     Optional<MealEntity> findFirstByCreatedByAndDeletedFalseOrderByLoggedAtDesc(UUID createdBy);
 

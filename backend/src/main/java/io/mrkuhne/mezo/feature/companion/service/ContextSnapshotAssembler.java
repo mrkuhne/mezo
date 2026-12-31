@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
+import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
@@ -67,6 +68,15 @@ public class ContextSnapshotAssembler {
     public String workedOut(AiFeature feature, UUID user, LocalDate day, OpenAreas areas) {
         return HEADER + day + "):\n" + workedOut.lines(user,
             profile(feature).exclude(FactType.HABIT, "the day block next to it tells the chain"), day, areas);
+    }
+
+    /**
+     * What a stored text about finished days is written from, with the fingerprint it is followed by. The page it stands
+     * on works out its own numbers, so there are no worked-out lines here.
+     */
+    public RenderedContext facts(AiFeature feature, UUID user, LocalDate lastDay, OpenAreas areas) {
+        OpenAreas notes = SensitivityGate.measurements(areas);
+        return lifeContext.assemble(user, profile(feature), lastDay, facts -> gate.shown(user, notes, "", facts));
     }
 
     /** What holds for longer than a day, and nothing of the diary or of today's plan. */

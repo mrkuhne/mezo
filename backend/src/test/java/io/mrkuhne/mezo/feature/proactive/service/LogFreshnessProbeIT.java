@@ -2,6 +2,8 @@ package io.mrkuhne.mezo.feature.proactive.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.lifelog.FactSamples;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
@@ -11,20 +13,18 @@ import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * The shared stale probe (mezo-hqfi.1) — extracted VERBATIM from
- * {@code WeeklyReviewService#isStale}, with the ISO week generalised to an arbitrary
- * [from, to] window. Workout logs stay unprobed for the reason the original documents:
- * {@code WorkoutSessionEntity.date} is nullable on template rows, so there is no clean
- * date-window read. Only {@code createdAt} is observable — {@code OwnedEntity} has no
- * {@code updatedAt} (bd mezo-hszs).
- */
+/** "Something was logged since": of any kind and any age, an edit and a deletion too (mezo-r36n9.585, mezo-hszs). */
+@Import(FactSamples.class)
 class LogFreshnessProbeIT extends AbstractIntegrationTest {
 
     @Autowired private LogFreshnessProbe probe;
     @Autowired private SleepLogPopulator sleepLogPopulator;
     @Autowired private UserPopulator userPopulator;
+    @Autowired private FactSamples samples;
+    @Autowired private JdbcTemplate jdbc;
 
     @Test
     void reportsTrueWhenALogLandsInsideTheWindowAfterTheTimestamp() {
@@ -70,5 +70,49 @@ class LogFreshnessProbeIT extends AbstractIntegrationTest {
         sleepLogPopulator.createSleepLog(theirs, from.plusDays(1), new BigDecimal("7.0"), 8);
 
         assertThat(probe.anyLoggedAfter(mine, from, to, Instant.now().minusSeconds(60))).isFalse();
+    }
+
+    /** Weeks the system no longer writes again still say that they are old, with his own button beside it. */
+    @Test
+    void editedOldMealMarksTheWeeklyReview() {
+        LocalDate day = LocalDate.now().minusDays(40);
+        UUID owner = logged(FactType.MEAL, day);
+        assertThat(marked(owner, day)).isFalse();
+
+        jdbc.update("update meal set updated_at = now(), title = 'Más étel' where created_by = ?", owner);
+
+        assertThat(marked(owner, day)).isTrue();
+    }
+
+    @Test
+    void deletedSportMarksTheWeeklyReview() {
+        LocalDate day = LocalDate.now().minusDays(40);
+        UUID owner = logged(FactType.SPORT, day);
+
+        jdbc.update("update sport_session set is_deleted = true where created_by = ?", owner);
+
+        assertThat(marked(owner, day)).isTrue();
+    }
+
+    /** The watch sends steps with every sync, and a timetable says nothing about a day that is over. */
+    @Test
+    void theWatchAndTheTimetableMarkNothing() {
+        LocalDate day = LocalDate.now().minusDays(1);
+        UUID owner = samples.owner();
+        samples.facts(day).get(FactType.DAILY_METRIC).accept(owner);
+        samples.facts(day).get(FactType.PLANNED_SESSION).accept(owner);
+
+        assertThat(marked(owner, day)).isFalse();
+    }
+
+    private UUID logged(FactType type, LocalDate day) {
+        UUID owner = samples.owner();
+        samples.facts(day).get(type).accept(owner);
+        jdbc.update("delete from fact_change where created_by = ?", owner);
+        return owner;
+    }
+
+    private boolean marked(UUID owner, LocalDate day) {
+        return probe.anyLoggedAfter(owner, day.minusDays(3), day.plusDays(3), Instant.now().minusSeconds(60));
     }
 }

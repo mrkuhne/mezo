@@ -1,19 +1,21 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
-import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
-import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
+import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
-import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
+import io.mrkuhne.mezo.feature.lifelog.service.AiOutputStates;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.medication.service.MedicationCycleService;
 import io.mrkuhne.mezo.feature.proactive.entity.WeeklySuggestionEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.WeeklySuggestionRepository;
@@ -22,6 +24,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +32,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * W1 weekly plan-suggestion generator (spec §5): PURE-CODE gather (prior-week daily summaries
@@ -68,6 +72,8 @@ public class WeeklySuggestionGenerator {
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
     private final ClosedWeekTotals closedWeekTotals;
+    private final AiOutputStates states;
+    private final PlatformTransactionManager transactions;
     /** Memória mindenhol S8 (mezo-eq85.8): same lazy idiom as the [Karakter] dossier's
      *  {@code ObjectProvider} in the other two generators — see {@code MemoirGenerator
      *  #memoryContextBlock}'s javadoc for the rationale. This generator has NO candidate/anchor
@@ -84,37 +90,64 @@ public class WeeklySuggestionGenerator {
      *  purely so "what did the weekly suggestion cost" can be answered by grouping on feature. */
     private static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.WEEKLY_SUGGESTION);
 
-    /** Generates (or returns the existing) suggestion for one ISO-Monday week; null = honest absence. */
-    @Transactional
+    /**
+     * Generates (or returns the existing) suggestion for one ISO-Monday week; null = honest absence. The days are read
+     * and the model answers before the row is saved; a failed read would end the transaction.
+     */
     public WeeklySuggestionEntity generate(UUID userId, LocalDate weekStart) {
         WeeklySuggestionEntity existing = weeklySuggestionRepository
                 .findByCreatedByAndWeekStart(userId, weekStart).orElse(null);
         if (existing != null) {
             return existing;
         }
-        String payload = gather(userId, weekStart);
+        RenderedContext facts = facts(userId, weekStart);
+        String prose = write(userId, weekStart, facts).orElse(null);
+        return prose == null ? null : new TransactionTemplate(transactions).execute(status -> {
+            WeeklySuggestionEntity suggestion = new WeeklySuggestionEntity();
+            suggestion.setCreatedBy(userId);
+            suggestion.setWeekStart(weekStart);
+            into(suggestion, prose);
+            WeeklySuggestionEntity saved = weeklySuggestionRepository.saveAndFlush(suggestion);
+            states.written(userId, AiFeature.WEEKLY_SUGGESTION, weekStart, facts.fingerprint());
+            return saved;
+        });
+    }
+
+    static void into(WeeklySuggestionEntity suggestion, String prose) {
+        suggestion.setProse(prose);
+        suggestion.setGeneratedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
+    }
+
+    /** What happened in the week before the one that begins. */
+    public RenderedContext facts(UUID userId, LocalDate weekStart) {
+        return contextSnapshotAssembler.facts(AiFeature.WEEKLY_SUGGESTION, userId, weekStart.minusDays(1), gate.proactive());
+    }
+
+    /** Writes the suggestion and saves nothing; empty when the week before has no story or the answer is blank. */
+    public Optional<String> write(UUID userId, LocalDate weekStart, RenderedContext facts) {
+        String payload = gather(userId, weekStart, facts.text());
         if (payload == null) {
             log.debug("No prior-week summaries for {} before {} — no suggestion", userId, weekStart);
-            return null;
+            return Optional.empty();
         }
         // mezo-eq85.8 fix round 2: CONTEXT is also the memory-retrieval feature in memoryBlock —
         // see its javadoc.
         String prose = llmCallContextHolder.runWith(CONTEXT,
                 () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gate.startedByAtlas(payload)));
         if (prose == null || prose.isBlank()) {
-            log.warn("Blank weekly-suggestion answer for {} week {} — no row", userId, weekStart);
-            return null;
+            log.warn("Blank weekly-suggestion answer for {} week {} — nothing kept", userId, weekStart);
+            return Optional.empty();
         }
-        WeeklySuggestionEntity suggestion = new WeeklySuggestionEntity();
-        suggestion.setCreatedBy(userId);
-        suggestion.setWeekStart(weekStart);
-        suggestion.setProse(prose.strip());
-        suggestion.setGeneratedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
-        return weeklySuggestionRepository.saveAndFlush(suggestion);
+        return Optional.of(prose.strip());
+    }
+
+    /** {@link #gather(UUID, LocalDate, String)} with the facts read now. */
+    public String gather(UUID userId, LocalDate weekStart) {
+        return gather(userId, weekStart, facts(userId, weekStart).text());
     }
 
     /** PURE-CODE prompt payload; null when the prior week (strictly before weekStart) is empty. */
-    public String gather(UUID userId, LocalDate weekStart) {
+    private String gather(UUID userId, LocalDate weekStart, String days) {
         List<DailySummaryEntity> priorWeek = dailySummaryRepository
                 .findByCreatedByAndSummaryDateGreaterThanEqualOrderBySummaryDateDesc(
                         userId, weekStart.minusDays(7)).stream()
@@ -158,6 +191,7 @@ public class WeeklySuggestionGenerator {
                 + mem.block()
                 + "\n\nA LEZÁRT HÉT: " + from + " (" + FeedDays.weekday(from) + ") – " + to + " ("
                 + FeedDays.weekday(to) + "), időrendben:\n" + narratives
+                + "\n\nA LEZÁRT HÉT NAPLÓJA (minden, amit feljegyzett; ahol az összefoglaló eltér, ez az igaz):\n" + days
                 + "\n\n" + closedWeekTotals.render(userId, from, to)
                 + "A „testsúlycél” és az „edzésblokk” sorában álló hétszám a most kezdődő hété, nem a lezárté.\n"
                 + (patterns.isBlank() ? "" : "\n\nMINTÁK:\n" + patterns);

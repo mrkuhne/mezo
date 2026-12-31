@@ -84,8 +84,7 @@ public class HydrationShortfallProbe {
             return Optional.empty();
         }
         // Batch-logger guard (spec §12): zero water AND zero other logs today ⇒ the day is
-        // unobserved, not dry. A water log alone also counts as "the user is logging today" —
-        // LogFreshnessProbe deliberately does not cover water_log, so it is OR'd in here.
+        // unobserved, not dry.
         if (loggedMl == 0 && !logFreshnessProbe.anyLoggedAfter(
                 userId, date, date, date.atStartOfDay(ZoneId.systemDefault()).toInstant())) {
             return Optional.empty();

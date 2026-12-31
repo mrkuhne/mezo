@@ -32,7 +32,6 @@ class LoggedSportReachesAiIT extends AbstractIntegrationTest {
 
     private static final LocalDate WEEK_START = LocalDate.of(2026, 9, 7).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     private static final LocalDate DAY = WEEK_START.plusDays(2);
-    private static final String SKIING = "síelés 12:25, 70 perc, intenzitás 6/10, 480 kcal";
 
     @Autowired private ChatDay chatDay;
     @Autowired private ContextSnapshotAssembler snapshot;
@@ -91,10 +90,11 @@ class LoggedSportReachesAiIT extends AbstractIntegrationTest {
         UUID owner = owner("skiing");
         summaries.summary(owner, DAY, "Szerdán jó nap volt.");
 
-        assertThat(memoir.gather(owner, WEEK_START).payload()).contains("- " + DAY + " szerda: " + SKIING);
+        assertThat(memoir.gather(owner, WEEK_START).payload()).contains("Mozgás: síelés, 70 perc");
         WeeklyReviewGenerator.WeeklyReviewGather week = review.gather(owner, WEEK_START);
-        assertThat(week.payload()).contains("- " + DAY + " szerda: " + SKIING);
+        assertThat(week.payload()).contains("Mozgás: síelés, 70 perc");
         assertThat(week.weekFacts()).contains("70 perc");
-        assertThat(suggestion.gather(owner, WEEK_START.plusWeeks(1))).contains("egyéb sport: 1 alkalom (síelés, 70 perc)");
+        assertThat(suggestion.gather(owner, WEEK_START.plusWeeks(1))).contains("Mozgás: síelés, 70 perc")
+            .contains("egyéb sport: 1 alkalom (síelés, 70 perc)");
     }
 }
