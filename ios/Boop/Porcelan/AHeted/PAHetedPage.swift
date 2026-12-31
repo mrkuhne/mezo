@@ -17,6 +17,9 @@ struct PAHetedPage: View {
 
     @State private var shown: String?
     @State private var patternPos: String?
+    #if DEBUG
+    @State private var previewOpened = false
+    #endif
     @State private var factPos: String?
     @State private var storyOpen = false
     @State private var monthOpen = false
@@ -109,7 +112,8 @@ struct PAHetedPage: View {
         #if DEBUG
         .task {
             if UserDefaults.standard.string(forKey: "previewAHeted") == "reward" { reward = store.reward }
-            if let id = UserDefaults.standard.string(forKey: "pAHetedSheet") {
+            if !previewOpened, let id = UserDefaults.standard.string(forKey: "pAHetedSheet") {
+                previewOpened = true   // once: this runs again when the pushed page goes back
                 try? await Task.sleep(for: .milliseconds(900))
                 let a = ((store.current?.asks ?? []) + (store.current?.patternPool ?? [])).first { $0.id == id }
                 if id.hasPrefix("p") { evidence = a } else { refining = a }
@@ -145,6 +149,7 @@ struct PAHetedPage: View {
             pager("chevron.right", "Következő hét", target: newer)
         }
         .frame(height: 48)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // a fixed 48 pt bar, like the dock: past this it pushed the page off the screen
     }
 
     private func pager(_ symbol: String, _ label: String, target: String?) -> some View {
@@ -399,10 +404,7 @@ struct PAHetedPage: View {
                     }
                     .transition(.opacity)
                 } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) { ForEach(choices, id: \.0) { c in choiceButton(it, c, advance) } }
-                        VStack(spacing: 8) { ForEach(choices, id: \.0) { c in choiceButton(it, c, advance) } }
-                    }
+                    PAHetedChoices { ForEach(choices, id: \.0) { c in choiceButton(it, c, advance) } }
                     .disabled(store.offline || store.isDone)
                     .opacity(store.offline ? 0.5 : 1)
                 }

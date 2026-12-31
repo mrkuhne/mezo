@@ -94,7 +94,7 @@ struct PAHetedObservationPage: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Button { phase = .loading; Task { await load() } } label: {
                     Text("Újra").font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
-                        .padding(.horizontal, 20).frame(minHeight: 44).background { PCRaised(radius: 22) }.contentShape(Capsule())
+                        .padding(.horizontal, 20).padding(.vertical, 8).frame(minHeight: 44).background { PCRaised(radius: 22) }.contentShape(Capsule())
                 }
                 .buttonStyle(PCPress())
             }
@@ -105,7 +105,7 @@ struct PAHetedObservationPage: View {
     // MARK: Lead: how sure Atlas is
 
     private func stageLine(_ obs: AHetedObservation) -> String {
-        if obs.basis == .notes { return "A bejegyzéseidből olvastam ki, napról napra még nem mértem." }
+        if obs.basis == .notes { return "Az adataidból olvastam ki, de napról napra még nem mértem." }
         switch obs.stage {
         case .guess: return "\(waitNumberWord(obs.need)) napnyi adatból mondom meg, mennyire biztos."
         case .forming: return "Ennyi nap utal erre. Ez még véletlen is lehet, ezért nem építek rá."
@@ -121,9 +121,10 @@ struct PAHetedObservationPage: View {
         return PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue, lead: true) {
             layout {
                 if obs.basis == .days {
-                    PCDial(value: Double(have), max: Double(of), hue: hue, size: 116, valueText: "\(have)/\(of)", unit: "nap",
+                    PCDial(value: Double(have), max: Double(of), hue: hue, size: typeSize.isAccessibilitySize ? 168 : 116, valueText: "\(have)/\(of)", unit: "nap",
                            parts: obs.weighed ? nil : of, accessibilityName: "Napok")
                         .environment(\.pcGroove, PC.grooveInWell)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)   // „31/39" has to fit the ring: the ring grows instead
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text(obs.stage.word).font(PCFont.display(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
@@ -186,7 +187,7 @@ struct PAHetedObservationPage: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Mikor jött be")
-        .accessibilityValue("Az utolsó \(weeks.count) hétből \(obs.supporting) nap utal erre, \(obs.counted - obs.supporting) nap ellenpélda.")
+        .accessibilityValue("Az utolsó \(weeks.count) hétben \(obs.supporting) nap utal erre, \(obs.counted - obs.supporting) nap ellenpélda.")
     }
 
     /// A filled square with a tick speaks for it, a framed one with a cross against it, a dot is a day without data:
@@ -260,7 +261,7 @@ struct PAHetedObservationPage: View {
                             .fixedSize(horizontal: false, vertical: true)
                         ForEach(e.lines, id: \.self) { l in
                             HStack(alignment: .center, spacing: 10) {
-                                PCSymbol(l.symbol, size: 18).frame(width: 24).accessibilityHidden(true)
+                                PCSymbol(l.symbol, size: 18).frame(width: 30).accessibilityHidden(true)
                                 Text(l.text).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -279,7 +280,7 @@ struct PAHetedObservationPage: View {
     private func doors(_ obs: AHetedObservation) -> some View {
         PCTray {
             if obs.reasoning != nil || obs.alternative != nil {
-                doorRow(.thinking, symbol: "sparkles", title: "Atlas gondolatmenete")
+                doorRow(.thinking, symbol: "sparkles", title: "Az érveim")
             }
             if !obs.method.isEmpty { doorRow(.method, symbol: "list.clipboard.fill", title: "Hogyan számolok") }
             if obs.missing != nil { doorRow(.missing, symbol: "calendar", title: "Hiányzó napok") }
@@ -295,8 +296,8 @@ struct PAHetedObservationPage: View {
         if case .ready(let obs) = phase {
             switch d {
             case .thinking:
-                PCSheetPage("Atlas gondolatmenete", onClose: { door = nil }) {
-                    if let r = obs.reasoning { doorText("Miért gondolom", r) }
+                PCSheetPage("Az érveim", onClose: { door = nil }) {
+                    if let r = obs.reasoning { doorText(nil, r) }
                     if let a = obs.alternative { doorText("Mi lehet más magyarázat", a) }
                 }
             case .method:
@@ -346,10 +347,7 @@ struct PAHetedObservationPage: View {
                 PAHetedStamp(verdict: v, kind: ask.kind, canUndo: store.pending.contains(ask.id), undo: onUndo)
             } else {
                 PCAtlasNote(title: "Ha igaznak jelölöd", text: ifTrue)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { ForEach(Self.choices, id: \.0) { c in choice(c) } }
-                    VStack(spacing: 8) { ForEach(Self.choices, id: \.0) { c in choice(c) } }
-                }
+                PAHetedChoices { ForEach(Self.choices, id: \.0) { c in choice(c) } }
                 .disabled(!canAnswer)
                 .opacity(canAnswer ? 1 : 0.5)
             }
@@ -367,12 +365,17 @@ struct PAHetedChoicePill: View {
     let title: String
     let primary: Bool
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // one line at its own width, so a row knows when to stack; at the accessibility sizes one word may be wider
+        // than the phone and would push the whole page out, so there the words wrap
+        let large = typeSize.isAccessibilitySize
         Button(action: action) {
-            Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).fixedSize()
+            Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold)).multilineTextAlignment(.center)
+                .lineLimit(large ? nil : 1).fixedSize(horizontal: !large, vertical: true)
                 .foregroundStyle(primary ? PC.onAction : PC.actionText)
-                .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.horizontal, 12).padding(.vertical, large ? 8 : 0).frame(maxWidth: .infinity, minHeight: 44)
                 .background {
                     if primary {
                         Capsule().fill(LinearGradient(colors: [PC.actionGlow, PC.action], startPoint: .top, endPoint: .bottom))
@@ -383,5 +386,22 @@ struct PAHetedChoicePill: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(PCPress(primary ? .primary : .tap))
+    }
+}
+
+/// The answers side by side while they fit, else under each other; always under each other at the accessibility sizes.
+struct PAHetedChoices<Pills: View>: View {
+    @ViewBuilder let pills: Pills
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 8) { pills }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { pills }
+                VStack(spacing: 8) { pills }
+            }
+        }
     }
 }
