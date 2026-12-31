@@ -18,6 +18,7 @@ struct PAHetedObservationPage: View {
     let onUndo: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var phase: Phase = .loading
@@ -47,6 +48,9 @@ struct PAHetedObservationPage: View {
         .onDisappear { chrome?.folded = false }
         .sheet(item: $door) { d in doorSheet(d).pcSheetStyle() }
         .task(id: attempt) { await load() }
+        // back in the app, or the connection is back: read again behind what is on screen
+        .onChange(of: scenePhase) { _, p in if p == .active { attempt += 1 } }
+        .onChange(of: store.offline) { _, off in if !off { attempt += 1 } }
     }
 
     private var page: some View {
@@ -74,7 +78,10 @@ struct PAHetedObservationPage: View {
         #if DEBUG
         if let p = AHetedObservationPreview.phase(ask, monday: store.reviewed) { phase = p; return }
         #endif
-        phase = .failed
+        if phase == .loading, let known = await store.cachedObservation(ask.id) { phase = .ready(known) }
+        let fresh = await store.observation(ask.id)
+        guard !Task.isCancelled else { return }
+        if let fresh { phase = .ready(fresh) } else if phase == .loading { phase = .failed }
     }
 
     @ViewBuilder private func evidence(_ obs: AHetedObservation) -> some View {
@@ -261,7 +268,8 @@ struct PAHetedObservationPage: View {
     // MARK: Days he can remember
 
     private func examplesTitle(_ obs: AHetedObservation) -> String {
-        if obs.basis == .notes { return "Ezekből gondolom" }
+        // before the first whole day the entries it came from stand in for the days
+        if obs.basis == .notes || obs.counted == 0 { return "Ezekből gondolom" }
         return obs.collecting ? "Az eddigi napok" : "Példanapok"
     }
 

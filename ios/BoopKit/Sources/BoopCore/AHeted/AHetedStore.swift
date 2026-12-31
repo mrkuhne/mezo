@@ -284,6 +284,33 @@ public final class AHetedStore {
         }
     }
 
+    // MARK: „Mire alapozom”
+
+    static let observationEndpoint = "aheted-observation"
+
+    /// The evidence behind a pattern as it was last read on this phone.
+    public func cachedObservation(_ id: String) async -> AHetedObservation? {
+        await cache?.get(AHetedObservationWire.self, endpoint: Self.observationEndpoint, date: id, maxAge: Self.maxAge)?.value.model
+    }
+
+    /// The evidence behind a pattern, fresh from the server; `nil` when it could not be read. Without a connection the
+    /// answers close too, and they open again with the first read that gets through.
+    public func observation(_ id: String) async -> AHetedObservation? {
+        guard let client else { return nil }
+        do {
+            let wire = try await client.observation(pattern: id)
+            offline = false
+            try? await cache?.put(wire, endpoint: Self.observationEndpoint, date: id)
+            return wire.model
+        } catch {
+            if error == .offline, !Task.isCancelled {
+                offline = true
+                if let week = verdictWeek { askedAt[week] = nil }
+            }
+            return nil
+        }
+    }
+
     // MARK: Heti tanulás and closing
 
     public func markHetiReviewed() {

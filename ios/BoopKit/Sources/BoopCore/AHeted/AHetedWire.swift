@@ -174,3 +174,73 @@ struct AHetedMeWeekWire: Decodable {
         return Int(first.trimmingCharacters(in: .whitespaces)) ?? 0
     }
 }
+
+// MARK: The evidence behind one pattern
+
+/// `PatternObservationResponse`, read leniently: a broken day or example is left out, never the whole page. The cache
+/// keeps this shape.
+struct AHetedObservationWire: Codable, Equatable, Sendable {
+    struct Line: Codable, Equatable, Sendable { let icon: String?; let text: String }
+    struct Example: Codable, Equatable, Sendable { let date: String; let lines: [Line] }
+
+    let basis: String
+    let need: Int
+    let strong: Bool
+    let effectWord: String?
+    let causeLabel: String?
+    let otherLabel: String?
+    let days: [AHetedObsDay]
+    let examples: [Example]
+    let since: String?
+    let trend: [Double?]
+    let reasoning: String?
+    let alternative: String?
+    let method: [String]
+    let missing: String?
+
+    enum CodingKeys: String, CodingKey {
+        case basis, need, strong, effectWord, causeLabel, otherLabel, days, examples, since, trend, reasoning, alternative,
+             method, missing
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func text(_ k: CodingKeys) -> String? { c.str(k).flatMap { $0.isEmpty ? nil : $0 } }
+        basis = try c.required(.basis); need = c.int(.need) ?? 0
+        strong = ((try? c.decodeIfPresent(Bool.self, forKey: .strong)) ?? nil) ?? false
+        effectWord = text(.effectWord); causeLabel = text(.causeLabel); otherLabel = text(.otherLabel)
+        days = (try? c.decode(LenientList<AHetedObsDay>.self, forKey: .days))?.items ?? []
+        examples = (try? c.decode(LenientList<Example>.self, forKey: .examples))?.items ?? []
+        since = text(.since); trend = (try? c.decode([Double?].self, forKey: .trend)) ?? []
+        reasoning = text(.reasoning); alternative = text(.alternative)
+        method = c.strings(.method); missing = text(.missing)
+    }
+
+    var model: AHetedObservation {
+        AHetedObservation(
+            basis: basis == "days" ? .days : .notes, need: need, strong: strong, effectWord: effectWord ?? "",
+            causeLabel: causeLabel ?? "", otherLabel: otherLabel ?? "", days: days,
+            examples: examples.map { e in
+                AHetedObsExample(date: e.date, lines: e.lines.map { .init(symbol: aHetedObsSymbol($0.icon), text: $0.text) })
+            },
+            since: since, trend: trend, reasoning: reasoning, alternative: alternative, method: method, missing: missing)
+    }
+}
+
+/// The picture beside an example line; a kind this version does not know gets a plain mark.
+func aHetedObsSymbol(_ icon: String?) -> String {
+    switch icon {
+    case "sleep": "bed.double.fill"
+    case "training": "dumbbell.fill"
+    case "food": "fork.knife"
+    case "mind": "brain"
+    case "body": "heart.fill"
+    case "weight": "scalemass.fill"
+    case "water": "drop.fill"
+    case "steps": "figure.walk"
+    case "habit": "checklist"
+    case "text": "book.fill"
+    case "calendar": "calendar"
+    default: "sparkle"
+    }
+}

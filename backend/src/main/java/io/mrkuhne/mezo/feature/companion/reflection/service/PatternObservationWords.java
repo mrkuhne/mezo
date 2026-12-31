@@ -109,7 +109,8 @@ record PatternObservationWords(String label, String high, String low, String ico
             case STEPS -> number("lépések", "több lépés", "kevesebb lépés", "steps", " lépés");
             case RESTING_HR -> number("nyugalmi pulzus", "magasabb nyugalmi pulzus", "alacsonyabb nyugalmi pulzus", "body", "");
             case HRV_MS -> number("pulzus ingadozása", "nagyobb pulzusingadozás", "kisebb pulzusingadozás", "body", " ms");
-            case DAY_CAPACITY_LOAD -> number("nap telítettsége", "telítettebb nap", "lazább nap", "calendar", "%");
+            case DAY_CAPACITY_LOAD -> new PatternObservationWords("nap telítettsége", "telítettebb nap", "lazább nap",
+                    "calendar", false, v -> plain(v * 100, 0) + "%");
         };
     }
 
@@ -136,10 +137,6 @@ record PatternObservationWords(String label, String high, String low, String ico
         return s.length() <= i ? s : s.substring(0, i) + s.substring(i, i + 1).toUpperCase(HU) + s.substring(i + 1);
     }
 
-    static String article(String word) {
-        String bare = word.startsWith("„") ? word.substring(1) : word;
-        return !bare.isEmpty() && "aáeéiíoóöőuúüű".indexOf(Character.toLowerCase(bare.charAt(0))) >= 0 ? "az " : "a ";
-    }
 
     private static PatternObservationWords number(String label, String high, String low, String icon, String unit) {
         return new PatternObservationWords(label, high, low, icon, false,

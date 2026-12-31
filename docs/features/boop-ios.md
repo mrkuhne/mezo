@@ -2533,6 +2533,15 @@ by `maSections`, the order is the page's own.
   `PAHetedStamp`, more patterns, kept / watched, the Heti tanulás tile with one short VoiceOver label, the floating
   `PAHetedDock` that stacks when narrow), `PAHetedObservationPage` („Mire alapozom", pushed) and `PAHetedRefineSheet` (`beszelget`),
   `PAHetedRewardPage` (`siker`, three `PCDial`s, no confetti). Hue `PAHeted.hue` = `.sky`, skin `.naplo` (#281).
+- **„Mire alapozom"** (`PAHetedObservationPage`, `mezo-r36n9.599`): the lead dial counts days (supporting / counted, or
+  counted / needed while collecting) with the stage word Sejtés · Alakul · Megbízható; under it the day grid, the two
+  kinds of day side by side, example days, and three rows (Az érveim, Hogyan számolok, Hiányzó napok). Every number
+  comes from the one day list in `AHetedObservation`; „Megbízható" needs the server's own `strong`. Data:
+  `AHetedStore.observation(_:)` → `GET /api/companion/pattern/{id}/observation`
+  ([companion.md](companion.md) §4), `cachedObservation(_:)` first (`ServerCache` `aheted-observation`, one entry per
+  pattern), read again on return to the app and when the connection comes back; no connection closes the answers.
+  Icon kinds map in `aHetedObsSymbol`, an unknown one gets a plain mark. The three answers stay pinned up to `xLarge`,
+  then they close the page. Samples: `AHetedObservationPreview` (p1 reliable … p6 loading).
 - Review: `-preview shell -previewAHeted page|reward|empty|offline|naplo|ma [-hetedAnswered N]
   [-hetedHetiDone YES] [-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti] [-pAHetedSheet <askId>]`
   (`p…` ids open the pattern's page, others the refine sheet). Tests: `BoopTests/PAHetedTests`. Plan and parity (54
