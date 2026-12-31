@@ -96,6 +96,7 @@ public class ObservationFeedService {
                     || row.isForgotten()
                     || (inbox && (PatternEntity.isUserFrozen(row.getStatus())
                     || PatternEntity.STATUS_DORMANT.equals(row.getStatus())
+                    || PatternEntity.STATUS_TRIVIAL.equals(row.getStatus())
                     || PatternEntity.STATUS_REFUTED.equals(row.getStatus())))) {
                 continue;
             }
@@ -177,6 +178,7 @@ public class ObservationFeedService {
                     || row.isForgotten()
                     || PatternEntity.isUserFrozen(row.getStatus())
                     || PatternEntity.STATUS_DORMANT.equals(row.getStatus())
+                    || PatternEntity.STATUS_TRIVIAL.equals(row.getStatus())
                     || PatternEntity.STATUS_REFUTED.equals(row.getStatus())) continue;
             var latest = patternEventRepository
                     .findFirstByCreatedByAndPatternIdAndKindAndDeletedFalseOrderByOccurredAtDesc(

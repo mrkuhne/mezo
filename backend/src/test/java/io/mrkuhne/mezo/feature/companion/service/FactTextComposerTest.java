@@ -11,6 +11,23 @@ class FactTextComposerTest {
     private static final String TITLE = "Rövid alvás → gyengébb edzés";
 
     @Test
+    void testCompose_shouldMintTheClaim_whenTheTitleIsTheSentenceHeConfirmed() {
+        // mezo-r36n9: the card's title is the claim, its mechanism what was seen
+        assertThat(FactTextComposer.compose(PatternEntity.KIND_REFLECTION,
+                "Ha több időd van edzeni, keményebb edzést tervezel.",
+                "Kedden hosszabb edzésablakod volt, és keményebb edzést írtál be. Ezért gondolom."))
+                .isEqualTo("Ha több időd van edzeni, keményebb edzést tervezel.");
+    }
+
+    @Test
+    void testCompose_shouldKeepTheTwoSentenceForm_whenTheTitleIsTheMechanismsFirstSentence() {
+        // a quick notice: the title was cut from the mechanism
+        String mechanism = "Munka után kimerültséget írtál. Ez a héten háromszor fordult elő.";
+        assertThat(FactTextComposer.compose(PatternEntity.KIND_REFLECTION, "Munka után kimerültséget írtál.", mechanism))
+                .isEqualTo(mechanism);
+    }
+
+    @Test
     void compose_shouldKeepTheTitle_whenMechanismIsNullOrBlank() {
         assertThat(FactTextComposer.compose(PatternEntity.KIND_REFLECTION, TITLE, null)).isEqualTo(TITLE);
         assertThat(FactTextComposer.compose(PatternEntity.KIND_REFLECTION, TITLE, "   ")).isEqualTo(TITLE);
