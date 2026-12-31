@@ -23,16 +23,15 @@ import BoopCore
 
     private static func sleepAfterTraining(_ monday: String) -> AHetedObservation {
         let rows = ["bAbAbBb", "bAbaBbb", "BAbA.ab", "bAbAbAB", "..bAbab", "bABAbAb"]
-        let d = days(rows, monday)
         return AHetedObservation(
-            strong: true, effectWord: "hosszabb alvás", days: d,
-            compare: aHetedObsCompare(d, causeLabel: "Edzésnap után", otherLabel: "Pihenőnap után"),
+            strong: true, effectWord: "hosszabb alvás", causeLabel: "Edzésnap után", otherLabel: "Pihenőnap után",
+            days: days(rows, monday),
             examples: [
-                AHetedObsExample(date: key(monday, row: 5, of: rows, day: 1), supports: true, lines: [
-                    .init(symbol: "dumbbell.fill", text: "Kondi, 17:10–18:20"), .init(symbol: "bed.double.fill", text: "7 óra 50 perc alvás")]),
-                AHetedObsExample(date: key(monday, row: 4, of: rows, day: 5), supports: false, lines: [
-                    .init(symbol: "dumbbell.fill", text: "Kondi, 19:30–20:40"), .init(symbol: "bed.double.fill", text: "6 óra 20 perc alvás")]),
-                AHetedObsExample(date: key(monday, row: 3, of: rows, day: 3), supports: true, lines: [
+                AHetedObsExample(date: key(monday, row: 5, of: rows, day: 1), lines: [
+                    .init(symbol: "dumbbell.fill", text: "Kondi, 70 perc"), .init(symbol: "bed.double.fill", text: "7 óra 50 perc alvás")]),
+                AHetedObsExample(date: key(monday, row: 4, of: rows, day: 5), lines: [
+                    .init(symbol: "dumbbell.fill", text: "Kondi, 65 perc"), .init(symbol: "bed.double.fill", text: "6 óra 20 perc alvás")]),
+                AHetedObsExample(date: key(monday, row: 3, of: rows, day: 3), lines: [
                     .init(symbol: "figure.run", text: "Futás, 6 km"), .init(symbol: "bed.double.fill", text: "8 óra 5 perc alvás")]),
             ],
             since: key(monday, row: 0, of: rows, day: 2), trend: [0.42, 0.48, 0.55, 0.61, 0.70, 0.76],
@@ -47,14 +46,13 @@ import BoopCore
 
     private static func stepsAndDinner(_ monday: String) -> AHetedObservation {
         let rows = ["AbaBAbb", "bBAbaBb", "Ab.aBAb", "aBbAb.a", "BAbaAbB", "bA..aBA"]
-        let d = days(rows, monday)
         return AHetedObservation(
-            effectWord: "nagyobb vacsora", days: d,
-            compare: aHetedObsCompare(d, causeLabel: "Sok lépés után", otherLabel: "Kevés lépés után"),
+            effectWord: "nagyobb vacsora", causeLabel: "Sok lépés után", otherLabel: "Kevés lépés után",
+            days: days(rows, monday),
             examples: [
-                AHetedObsExample(date: key(monday, row: 5, of: rows, day: 6), supports: true, lines: [
+                AHetedObsExample(date: key(monday, row: 5, of: rows, day: 6), lines: [
                     .init(symbol: "shoeprints.fill", text: "12 400 lépés"), .init(symbol: "fork.knife", text: "Vacsora: 920 kcal")]),
-                AHetedObsExample(date: key(monday, row: 5, of: rows, day: 4), supports: false, lines: [
+                AHetedObsExample(date: key(monday, row: 5, of: rows, day: 4), lines: [
                     .init(symbol: "shoeprints.fill", text: "11 100 lépés"), .init(symbol: "fork.knife", text: "Vacsora: 480 kcal")]),
             ],
             since: key(monday, row: 0, of: rows, day: 0), trend: [0.50, 0.52, 0.47, 0.55, 0.50, 0.56],

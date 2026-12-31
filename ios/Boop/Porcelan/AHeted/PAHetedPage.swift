@@ -85,10 +85,11 @@ struct PAHetedPage: View {
         .pcHaptic(.success, trigger: tick)
         // „Mire alapozom": the pattern's own page; an answer there lands on the card, steps the deck and comes back
         .navigationDestination(item: $evidence) { p in
-            PAHetedObservationPage(ask: p, store: store, canAnswer: isReviewed && !store.offline && !store.isDone,
+            PAHetedObservationPage(ask: p, store: store, isReviewed: isReviewed,
                                    onAnswer: { v in
                                        answer(p, v)
-                                       next(after: p, in: week?.patterns ?? [], pos: $patternPos)
+                                       // the page is still going back: the answered card is seen first, then the deck steps
+                                       next(after: p, in: week?.patterns ?? [], pos: $patternPos, wait: 1400)
                                        evidence = nil
                                    },
                                    onUndo: { withAnimation(reduceMotion ? nil : PCMotion.component) { store.undo(p.id) } })
@@ -358,12 +359,12 @@ struct PAHetedPage: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    private func next(after item: AHetedAsk, in list: [AHetedAsk], pos: Binding<String?>) {
-        guard let i = list.firstIndex(of: item) else { return }
-        let rest = list[(i + 1)...].first { store.verdicts[$0.id] == nil } ?? list.first { store.verdicts[$0.id] == nil && $0 != item }
+    private func next(after item: AHetedAsk, in list: [AHetedAsk], pos: Binding<String?>, wait: Int = 650) {
+        guard let i = list.firstIndex(where: { $0.id == item.id }) else { return }
+        let rest = list[(i + 1)...].first { store.verdicts[$0.id] == nil } ?? list.first { store.verdicts[$0.id] == nil && $0.id != item.id }
         guard let n = rest else { return }
         Task {
-            try? await Task.sleep(for: .milliseconds(650))
+            try? await Task.sleep(for: .milliseconds(wait))
             withAnimation(reduceMotion ? nil : PCMotion.navigate) { pos.wrappedValue = n.id }
         }
     }

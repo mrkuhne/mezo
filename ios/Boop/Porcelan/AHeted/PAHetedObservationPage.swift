@@ -5,14 +5,15 @@ import BoopDesign
 /// **One pattern of „Igaz ez rád?" on a page of its own** — what „Mire alapozom" opens. The lead is how sure Atlas is
 /// (the dial of days, the stage word, the three stages drawn, since when); under it the days as a grid, the two kinds of
 /// day side by side and days he can remember. The reasoning, the counting rule and the days without data sit behind
-/// three rows; what an „Igaz" changes and the card's three answers close the page. With too few days only the days so
+/// three rows, and what an „Igaz" changes closes the page. The card's three answers stay pinned at the bottom, one tap
+/// away from the first look; at the larger text sizes they close the page instead of covering it. With too few days only the days so
 /// far show, unmarked; a pattern read from his entries shows those entries. The card's own sentence is not repeated
 /// (owner, 2026-12-31, mezo-r36n9.599).
 struct PAHetedObservationPage: View {
     let ask: AHetedAsk
     let store: AHetedStore
-    /// Answering is open on the reviewed week only, and never offline.
-    let canAnswer: Bool
+    /// Answering is open on the reviewed week only.
+    let isReviewed: Bool
     let onAnswer: (AHetedVerdict) -> Void
     let onUndo: () -> Void
 
@@ -21,6 +22,11 @@ struct PAHetedObservationPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var phase: Phase = .loading
     @State private var door: Door?
+    @State private var attempt = 0
+
+    /// Read live from the store: the week can close and the connection can drop while the page is open.
+    private var canAnswer: Bool { isReviewed && !store.offline && !store.isDone }
+    private var pinned: Bool { typeSize <= .xLarge }
 
     enum Phase: Equatable { case loading, ready(AHetedObservation), failed }
     enum Door: String, Identifiable {
@@ -31,6 +37,19 @@ struct PAHetedObservationPage: View {
     private var hue: PCHue { ask.pcHue }
 
     var body: some View {
+        ZStack {
+            page
+            if pinned && !closed { dock.frame(maxHeight: .infinity, alignment: .bottom).zIndex(1) }
+        }
+        .navigationBarBackButtonHidden()
+        .environment(\.pcSkin, PAHeted.tab.skin)
+        .onAppear { chrome?.folded = false }
+        .onDisappear { chrome?.folded = false }
+        .sheet(item: $door) { d in doorSheet(d).pcSheetStyle() }
+        .task(id: attempt) { await load() }
+    }
+
+    private var page: some View {
         PCPage(tab: PAHeted.tab) {
             HStack(spacing: 10) {
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular) { dismiss() }
@@ -46,15 +65,9 @@ struct PAHetedObservationPage: View {
             case .failed: failed
             case .ready(let obs): evidence(obs)
             }
-            // not before the evidence is here: the buttons would slide away under his finger
+            // not before the evidence is here: what follows it would slide away under his finger
             if phase != .loading { decision }
         }
-        .navigationBarBackButtonHidden()
-        .environment(\.pcSkin, PAHeted.tab.skin)
-        .onAppear { chrome?.folded = false }
-        .onDisappear { chrome?.folded = false }
-        .sheet(item: $door) { d in doorSheet(d).pcSheetStyle() }
-        .task { await load() }
     }
 
     private func load() async {
@@ -68,7 +81,8 @@ struct PAHetedObservationPage: View {
         let weeks = aHetedObsWeeks(obs.days)
         lead(obs)
         if obs.weighed && !weeks.isEmpty { daysCard(obs, weeks) }
-        if obs.weighed && !obs.compare.isEmpty { compareCard(obs) }
+        let compare = obs.compare
+        if !compare.isEmpty && !obs.effectWord.isEmpty { compareCard(obs, compare) }
         if !obs.examples.isEmpty { examples(obs) }
         if obs.hasDoors { doors(obs) }
     }
@@ -92,7 +106,7 @@ struct PAHetedObservationPage: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Most nem érem el a mögötte lévő napokat.").font(PCFont.body).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Button { phase = .loading; Task { await load() } } label: {
+                Button { phase = .loading; attempt += 1 } label: {
                     Text("Újra").font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
                         .padding(.horizontal, 20).padding(.vertical, 8).frame(minHeight: 44).background { PCRaised(radius: 22) }.contentShape(Capsule())
                 }
@@ -105,9 +119,9 @@ struct PAHetedObservationPage: View {
     // MARK: Lead: how sure Atlas is
 
     private func stageLine(_ obs: AHetedObservation) -> String {
-        if obs.basis == .notes { return "Az adataidból olvastam ki, de napról napra még nem mértem." }
+        if obs.basis == .notes { return "A bejegyzéseidből olvastam ki, napról napra még nem mértem." }
         switch obs.stage {
-        case .guess: return "\(waitNumberWord(obs.need)) napnyi adatból mondom meg, mennyire biztos."
+        case .guess: return "\(waitNumberWord(obs.need)) napnyi adat után mondom meg, mennyire biztos ez."
         case .forming: return "Ennyi nap utal erre. Ez még véletlen is lehet, ezért nem építek rá."
         case .reliable: return "Ennyi nap utal erre. Ez már elég ahhoz, hogy építsek rá."
         }
@@ -140,7 +154,7 @@ struct PAHetedObservationPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Mennyire biztos: \(obs.stage.word), a három fokozatból a \(obs.stage.rawValue + 1).")
+        .accessibilityLabel("Mennyire biztos: \(obs.stage.word), a három fokozatból \(["az első", "a második", "a harmadik"][obs.stage.rawValue]).")
         .accessibilityValue([leadSpoken(obs), since].compactMap { $0 }.joined(separator: " "))
     }
 
@@ -171,9 +185,10 @@ struct PAHetedObservationPage: View {
                     HStack(spacing: 6) {
                         ForEach(0..<7, id: \.self) { i in
                             Text(PAHetedMarks.short[i]).font(.caption2.weight(.semibold)).foregroundStyle(PC.ink3)
-                                .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
+                                .lineLimit(1).frame(maxWidth: .infinity)
                         }
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)   // seven columns: past this the longer names shrank and the letters did not
                     ForEach(weeks.indices, id: \.self) { w in
                         HStack(spacing: 6) {
                             ForEach(0..<7, id: \.self) { i in
@@ -215,13 +230,12 @@ struct PAHetedObservationPage: View {
 
     // MARK: The two kinds of day, side by side
 
-    private func compareCard(_ obs: AHetedObservation) -> some View {
+    private func compareCard(_ obs: AHetedObservation, _ rows: [AHetedObsCompare]) -> some View {
         PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
             VStack(alignment: .leading, spacing: 14) {
                 PCCardHead(fallback: "chart.bar.fill", hue: hue,
-                           name: obs.effectWord.isEmpty ? "A különbség" : obs.effectWord.prefix(1).uppercased() + obs.effectWord.dropFirst(),
-                           end: .none)
-                ForEach(obs.compare) { row in
+                           name: obs.effectWord.prefix(1).uppercased() + obs.effectWord.dropFirst(), end: .none)
+                ForEach(rows) { row in
                     VStack(alignment: .leading, spacing: 6) {
                         ViewThatFits(in: .horizontal) {
                             HStack(alignment: .firstTextBaseline) { compareWords(row, spread: true) }
@@ -266,7 +280,7 @@ struct PAHetedObservationPage: View {
                             }
                         }
                         Spacer(minLength: 0)
-                        if let s = e.supports { markWord(s).font(PCFont.footnote).foregroundStyle(PC.ink2) }
+                        if let s = obs.mark(e) { markWord(s).font(PCFont.footnote).foregroundStyle(PC.ink2) }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
@@ -283,7 +297,7 @@ struct PAHetedObservationPage: View {
                 doorRow(.thinking, symbol: "sparkles", title: "Az érveim")
             }
             if !obs.method.isEmpty { doorRow(.method, symbol: "list.clipboard.fill", title: "Hogyan számolok") }
-            if obs.missing != nil { doorRow(.missing, symbol: "calendar", title: "Hiányzó napok") }
+            if obs.missing != nil { doorRow(.missing, symbol: "doc.text", title: "Hiányzó napok") }
         }
     }
 
@@ -340,17 +354,42 @@ struct PAHetedObservationPage: View {
     /// the weekly suggestions and the reviews read. No promise beyond that.
     private static let ifTrue = "Megjegyzem rólad, és számolok vele, amikor beszélgetünk, és amikor heti javaslatot adok."
 
-    private var decision: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if let v = store.verdicts[ask.id] {
-                PAHetedStamp(verdict: v, kind: ask.kind, canUndo: store.pending.contains(ask.id), undo: onUndo)
-            } else {
-                PCAtlasNote(title: "Ha igaznak jelölöd", text: Self.ifTrue)
-                PAHetedChoices { ForEach(Self.choices, id: \.0) { c in choice(c) } }
-                .disabled(!canAnswer)
-                .opacity(canAnswer ? 1 : 0.5)
+    /// Why there is nothing to answer, or `nil` while the answers are open.
+    private var shut: String? {
+        if canAnswer || store.verdicts[ask.id] != nil { return nil }
+        if store.offline { return "Nincs kapcsolat. Ha újra lesz, itt válaszolhatsz." }
+        return "Ezt a hetet már lezártad, itt nem tudsz válaszolni."
+    }
+    private var closed: Bool { shut != nil }
+
+    @ViewBuilder private var decision: some View {
+        if let shut {
+            Text(shut).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+        } else {
+            VStack(alignment: .leading, spacing: 14) {
+                if store.verdicts[ask.id] == nil { PCAtlasNote(title: "Ha igaznak jelölöd", text: Self.ifTrue) }
+                if !pinned { answers }
             }
         }
+    }
+
+    /// The three answers, or the one he gave with its undo.
+    @ViewBuilder private var answers: some View {
+        if let v = store.verdicts[ask.id] {
+            PAHetedStamp(verdict: v, kind: ask.kind, canUndo: store.pending.contains(ask.id), undo: onUndo)
+        } else {
+            PAHetedChoices { ForEach(Self.choices, id: \.0) { c in choice(c) } }
+        }
+    }
+
+    /// The answers on the weekly page's own floating plate.
+    private var dock: some View {
+        answers
+            .padding(10)
+            .background { PCRaised(radius: PC.tileRadius, floating: true) }
+            .padding(.horizontal, PC.margin - 8).padding(.bottom, 8)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Igaz ez rád?")
     }
 
     private func choice(_ c: (String, AHetedVerdict)) -> some View {
