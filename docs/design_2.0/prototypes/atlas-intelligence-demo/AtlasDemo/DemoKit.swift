@@ -74,21 +74,27 @@ struct DemoPage<S: DemoState, Content: View>: View {
     @ViewBuilder let content: (S) -> Content
     @Environment(\.dismiss) private var dismiss
     @State private var auditOpen = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PCPage(tab: screen.tab) {
-            HStack(spacing: 10) {
-                PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular) { dismiss() }
-                Text(screen.title).font(PCFont.group).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                Button { auditOpen = true } label: { DemoVerdictPill(verdict: screen.verdict) }
-                    .buttonStyle(PCPlain())
-                    .accessibilityHint("Megnyitja, mit talált az átvizsgálás")
+            // At the accessibility text sizes the verdict drops under the title, so the title never truncates.
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular) { dismiss() }
+                    Text(screen.title).font(PCFont.group).foregroundStyle(PC.ink)
+                        .lineLimit(typeSize.isAccessibilitySize ? 3 : 2).minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    if !typeSize.isAccessibilitySize { verdictButton }
+                }
             }
             .frame(minHeight: 48)
         } content: {
             VStack(alignment: .leading, spacing: PC.gap) {
+                // the header's frosted shelf has one row's height: at the large sizes the verdict lives in the content
+                if typeSize.isAccessibilitySize { verdictButton }
                 DemoStateChips(state: $state)
                 DemoExplain(note: state.note, fix: state.fix)
             }
@@ -97,6 +103,12 @@ struct DemoPage<S: DemoState, Content: View>: View {
         .navigationBarBackButtonHidden()
         .sheet(isPresented: $auditOpen) { DemoAuditSheet(screen: screen).pcSheetStyle([.medium, .large]) }
         .task { if UserDefaults.standard.bool(forKey: "demoAudit") { auditOpen = true } }
+    }
+
+    private var verdictButton: some View {
+        Button { auditOpen = true } label: { DemoVerdictPill(verdict: screen.verdict) }
+            .buttonStyle(PCPlain())
+            .accessibilityHint("Megnyitja, mit talált az átvizsgálás")
     }
 }
 
@@ -161,6 +173,7 @@ struct DemoStateChips<S: DemoState>: View {
 struct DemoExplain: View {
     let note: String
     var fix: String? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -171,7 +184,10 @@ struct DemoExplain: View {
             .foregroundStyle(PC.ink3)
             Text(note).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             if let fix {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                layout {
                     Text("Javítva").font(PCFont.label).foregroundStyle(PCHue.lavender.text)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Capsule().fill(PCHue.lavender.soft))
