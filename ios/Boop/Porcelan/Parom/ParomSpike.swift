@@ -110,24 +110,30 @@ enum PSRoute: Hashable {
     case page(PSState), worked(empty: Bool), startDays, known, setup, tips, ma
 }
 
-/// The spike inside the real app: Ma's card opens it, its doors push on Ma's own navigation.
+/// The spike inside the real app: Ma's card opens it over the page, with its own navigation for the doors. (A push
+/// on Ma's own stack hung the spike: the shell drives that stack by its own path. The build registers a real route.)
 struct PSInApp: View {
-    /// Back is the caller's flag: reading `dismiss` in a pushed page made the navigation update without end.
     let onBack: () -> Void
-    @State private var route: PSRoute?
+    @State private var path: [PSRoute] = []
     private var state: PSState { PSState(rawValue: UserDefaults.standard.string(forKey: "parom") ?? "") ?? .full }
     var body: some View {
-        ParomSpikePage(state: state, open: nil, onBack: onBack, go: { route = $0 })
-            .navigationDestination(item: $route) { r in
-                Group {
-                    switch r {
-                    case .worked(let empty): PSWorkedPage(empty: empty, onBack: { route = nil })
-                    case .startDays: PSStartDaysPage(onBack: { route = nil })
-                    default: PSKnownPage(onBack: { route = nil })
+        NavigationStack(path: $path) {
+            ParomSpikePage(state: state, open: nil, onBack: onBack, go: { path.append($0) })
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: PSRoute.self) { r in
+                    let back = { if !path.isEmpty { path.removeLast() } }
+                    Group {
+                        switch r {
+                        case .worked(let empty): PSWorkedPage(empty: empty, onBack: back)
+                        case .startDays: PSStartDaysPage(onBack: back)
+                        default: PSKnownPage(onBack: back)
+                        }
                     }
+                    .vkPage()
                 }
-                .vkPage()
-            }
+        }
+        .pcWidePage()
+        .preferredColorScheme(.dark)
     }
 }
 

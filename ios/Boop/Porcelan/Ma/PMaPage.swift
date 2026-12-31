@@ -163,7 +163,7 @@ struct PMaPage: View {
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
         .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinDoor.page(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
         #if DEBUG
-        .navigationDestination(isPresented: $paromPage) { PSInApp(onBack: { paromPage = false }).vkPage() }
+        .fullScreenCover(isPresented: $paromPage) { PSInApp(onBack: { paromPage = false }) }
         #endif
         .animation(reduceMotion ? nil : PCMotion.component, value: testadatok?.card)
         // a day change is never animated over the whole page: it would morph every text while the week's seat slides
