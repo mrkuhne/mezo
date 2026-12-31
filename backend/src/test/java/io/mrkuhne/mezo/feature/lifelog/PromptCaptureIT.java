@@ -59,7 +59,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         Arrays.stream(AiFeature.values()).filter(AiFeature::personal).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 47;
+    private static final int STILL_TO_MOVE_AT_MOST = 45;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
