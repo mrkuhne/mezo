@@ -64,6 +64,7 @@ extension BlockDraft {
     public mutating func put(_ key: String, on index: Int) {
         guard days.indices.contains(index), let from = days.first(where: { $0.workoutKey == key }) else { return }
         days[index].title = from.title; days[index].workoutKey = key
+        days[index].wire.muscle = from.wire.muscle; days[index].wire.muscleAccent = from.wire.muscleAccent
         adopt(from.exercises, on: index)
     }
 
@@ -99,6 +100,54 @@ extension BlockDraft {
     private func free(_ name: String, except index: Int?) -> String {
         let taken = Set(days.indices.filter { $0 != index }.map { days[$0].title })
         return ([name] + (2...99).map { "\(name) \($0)" }).first { !taken.contains($0) } ?? name
+    }
+
+    // MARK: saving a run
+
+    /// One day save: `key` = the workout that goes on the day (`PlanClient.saveDay`), nil = only its rows changed.
+    struct DaySave: Equatable { let day: Int; let key: String? }
+    /// What to send for the days, in this order. Indices into `days`; one day speaks for all days of its workout.
+    struct DaySaves: Equatable { var renames: [Int] = []; var saves: [DaySave] = []; var names: [Int] = [] }
+
+    /// A new workout he left empty is a rest day once it is saved.
+    func savedTitle(_ index: Int) -> String {
+        days[index].week != nil && days[index].exercises.isEmpty && days[index].workoutKey != nil ? Self.restTitle : days[index].title
+    }
+
+    func daySaves(since base: BlockDraft) -> DaySaves {
+        let changed = changes(since: base)
+        var out = DaySaves()
+        // What the server holds after each step: a day's workout, and the name it shows.
+        var key = base.days.map(\.workoutKey), title = base.days.map(\.title)
+        func once(_ list: [Int]) -> [Int] {
+            var seen = Set<String>()
+            return list.filter { i in days[i].workoutKey.map { seen.insert($0).inserted } ?? true }
+        }
+        out.renames = once(changed.names)
+        for i in changed.names { title[i] = days[i].title }
+
+        var waiting = changed.moved, joined = Set<String>()
+        while !waiting.isEmpty {
+            // A workout must not leave its last day while another day still waits for it.
+            let next = waiting.first { i in
+                guard let leaves = key[i], key.filter({ $0 == leaves }).count == 1 else { return true }
+                return !waiting.contains { $0 != i && days[$0].workoutKey == leaves }
+            } ?? waiting[0]
+            waiting.removeAll { $0 == next }
+            let takes = days[next].exercises.isEmpty ? nil : days[next].workoutKey
+            if let takes, let at = key.firstIndex(of: takes) { title[next] = title[at]; joined.insert(takes) }
+            key[next] = takes
+            out.saves.append(DaySave(day: next, key: days[next].workoutKey ?? Self.newKey()))
+        }
+        // Joining a workout already wrote its rows on all its days.
+        out.saves += once(changed.days).filter { i in !(days[i].workoutKey.map(joined.contains) ?? false) }.map { DaySave(day: $0, key: nil) }
+        out.names = once(changed.moved.sorted()).filter { title[$0] != savedTitle($0) }
+        return out
+    }
+
+    /// A run that has not started takes its days, one week or two, in one step.
+    func planRequest() -> WirePlanRequest {
+        WirePlanRequest(weeks: weeks, phaseCurve: phaseCurve, days: days.map { dayInput($0, forSave: true, whole: true) })
     }
 
     // MARK: length and phases

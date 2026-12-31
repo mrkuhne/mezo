@@ -280,7 +280,7 @@ public struct DraftDay: Identifiable, Equatable, Sendable {
     public let weekday: String
     /// The day's name („Felső A”); he can rename it (mezo-r36n9.288.28).
     public var title: String
-    public let wire: WireDay
+    public internal(set) var wire: WireDay
     public var exercises: [DraftExercise]
     /// The week it belongs to and its workout's key in an A–B block; nil in a one-week block (`BlockWeeks.swift`).
     public var week: BlockWeek? = nil

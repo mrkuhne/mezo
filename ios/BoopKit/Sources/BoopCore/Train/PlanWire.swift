@@ -38,8 +38,8 @@ public struct WireDay: Codable, Equatable, Sendable {
     public let id: String
     public let day: String
     public let type: String
-    public let muscle: String?
-    public let muscleAccent: Bool?
+    public var muscle: String?
+    public var muscleAccent: Bool?
     public let note: String?
     public let exercises: [WireExercise]
     /// `A` / `B` in a block that alternates two weeks, and the workout the day holds (mezo-r36n9.593); absent = every week.
@@ -790,6 +790,13 @@ public struct WireWeeksRequest: Encodable, Equatable, Sendable {
     public let weeks: Int
     public let lightWeek: Int?
     public init(weeks: Int, lightWeek: Int?) { self.weeks = weeks; self.lightWeek = lightWeek }
+}
+
+/// `PUT /mesocycles/{id}/plan` (mezo-r36n9.593): the days a run that has not started is planned with, and its length.
+public struct WirePlanRequest: Encodable, Equatable, Sendable {
+    public let weeks: Int
+    public let phaseCurve: [String]
+    public let days: [WireDayInput]
 }
 
 /// `PATCH /mesocycles/{id}/days/{dayId}` (mezo-r36n9.288.28): the day's new name.

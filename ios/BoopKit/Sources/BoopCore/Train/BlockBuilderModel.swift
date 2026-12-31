@@ -22,14 +22,60 @@ public final class BlockBuilderModel {
     }
 
     public private(set) var phase: Phase = .loading
-    public var draft: BlockDraft? { didSet { if draft != oldValue, phase == .ready, !replacing { scheduleEvaluation() } } }
+    public var draft: BlockDraft? {
+        didSet {
+            guard draft != oldValue, phase == .ready, !replacing else { return }
+            if let oldValue, var d = draft {
+                // An edit on one day holds on every day of the workout.
+                d.follow(oldValue)
+                if d != draft { draft = d; return }
+                if d.alternates != (shownWeek != nil) { shownWeek = d.alternates ? .a : nil }
+            }
+            scheduleEvaluation()
+        }
+    }
+
+    // MARK: two alternating weeks (mezo-r36n9.593)
+
+    /// The week on screen; nil in a one-week block. Every number, hint and warning speaks of this week.
+    public var shownWeek: BlockWeek? {
+        didSet {
+            guard shownWeek != oldValue else { return }
+            coverage = []
+            coverageBasis = nil
+            guard let shownWeek, let mine = byWeek[shownWeek] else { return }
+            evaluation = mine
+            if coverageHints { Task { await refreshCoverage(mine) } }
+        }
+    }
+    /// Both weeks' answers for the plan last measured.
+    private var byWeek: [BlockWeek: WireEvaluation] = [:]
+    /// How many muscles are outside their band in the week that is not on screen.
+    public var otherWeekOutside: Int {
+        guard let shownWeek else { return 0 }
+        return byWeek[shownWeek.other]?.muscles.filter { $0.fit != "inside" }.count ?? 0
+    }
+    /// The week the block stands in now; nil before it starts and in a template.
+    public var currentWeek: BlockWeek? {
+        guard let draft, draft.alternates, started else { return nil }
+        return .of(draft.startedWeek)
+    }
+    /// The block has started: its weeks can no longer be switched on or off.
+    public var started: Bool { !isDetached && (draft?.startedWeek ?? 0) > 0 }
+    /// The path of the week on screen: only its own weeks in an A–B block.
+    public var shownPath: [WirePathWeek] {
+        (evaluation?.path ?? []).filter { shownWeek == nil || BlockWeek.of($0.week) == shownWeek }
+    }
+    /// The day indices of the week on screen.
+    public var shownDays: [Int] { draft?.indices(in: shownWeek) ?? [] }
+
     public private(set) var original: BlockDraft?
     public private(set) var evaluation: WireEvaluation?
     /// True while the evaluation on screen belongs to an older draft (refresh failed or pending).
     public private(set) var evaluationStale = false
     public private(set) var evaluationError: PlanFetchError?
     public private(set) var saveState: SaveState = .idle
-    /// The weekly AI's one-line reasons, by exercise id (from this week's proposal lines that carry a note).
+    /// The weekly AI's one-line reasons, by row key — an exercise's id, one for all days of a workout (from this week's proposal lines that carry a note).
     public private(set) var aiNotes: [String: String] = [:]
     /// The day of today's open workout (started, not finished), as the caller knows it; its card is read-only
     /// (mezo-r36n9.116, spec §6.4). nil when nothing is running.
@@ -44,7 +90,8 @@ public final class BlockBuilderModel {
     /// The rows of a weekly proposal still waiting for his approval (from the proposals the load already read — the
     /// check never asks for a proposal to be generated): exercise ids and the weekday labels of their lines.
     private var pendingExerciseIds: Set<String> = []
-    private var pendingWeekdays: Set<String> = []
+    private struct PendingDay: Hashable { let week: BlockWeek; let weekday: String }
+    private var pendingWeekdays: Set<PendingDay> = []
     /// The day line-up (row keys per day) the evaluation on screen was computed for: its exercise indices address
     /// only that line-up.
     private var evaluatedLineup: [[String]]?
@@ -130,6 +177,12 @@ public final class BlockBuilderModel {
 
     private var loadTask: Task<Void, Never>?
 
+    /// A block opens on the week he is in, a plan that has not started on A.
+    private func showWeek(of d: BlockDraft) {
+        guard d.alternates != (shownWeek != nil) else { return }
+        shownWeek = d.alternates ? currentWeek ?? .a : nil
+    }
+
     private func performLoad() async {
         phase = .loading
         do {
@@ -139,17 +192,22 @@ public final class BlockBuilderModel {
             catalog = (try? await items) ?? []
             if isDetached { suggestBlockId = try? await client.runningBlock()?.id }
             // Best effort: the AI's sentences ride on the week's proposal; no proposal or no net is simply no sentence.
-            if !isDetached, let proposals = try? await client.weekProposals(blockId: b.id) {
-                aiNotes = proposals.flatMap(\.lines).reduce(into: [:]) { out, line in
-                    if let note = line.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty { out[line.exerciseId] = note }
-                }
-                let waiting = proposals.filter { $0.status == "pending" }.flatMap(\.lines).filter { $0.decision == nil }
-                pendingExerciseIds = Set(waiting.map { $0.exerciseId.lowercased() })
-                pendingWeekdays = Set(waiting.compactMap { $0.dayName.map { String($0.prefix(3)).lowercased() } })
-            }
             let d = BlockDraft(block: b, catalog: catalog)
+            if !isDetached, let proposals = try? await client.weekProposals(blockId: b.id) {
+                let keys = Dictionary(d.days.flatMap(\.exercises).map { ($0.id.lowercased(), $0.rowKey) }, uniquingKeysWith: { a, _ in a })
+                func key(_ id: String) -> String { keys[id.lowercased()] ?? id }
+                aiNotes = proposals.flatMap(\.lines).reduce(into: [:]) { out, line in
+                    if let note = line.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty { out[key(line.exerciseId)] = note }
+                }
+                let waiting = proposals.filter { $0.status == "pending" }.flatMap { p in p.lines.filter { $0.decision == nil }.map { (p.week, $0) } }
+                pendingExerciseIds = Set(waiting.map { key($0.1.exerciseId).lowercased() })
+                pendingWeekdays = Set(waiting.compactMap { week, line in
+                    line.dayName.map { PendingDay(week: .of(week), weekday: String($0.prefix(3)).lowercased()) }
+                })
+            }
             original = d
             draft = d
+            showWeek(of: d)
             phase = .ready
             await evaluateNow()
         } catch let e as PlanFetchError {
@@ -232,7 +290,8 @@ public final class BlockBuilderModel {
         }
         o["days"] = .array(draft.days.map { day -> WireJSON in
             guard case .object(var d) = json(draft.dayInput(day, forSave: false)) else { return .null }
-            let dayIndex = Int(day.id.dropFirst()).flatMap { stored.indices.contains($0) ? $0 : nil }
+            // `t3`, and `t3-b` for the B day copied from it.
+            let dayIndex = Self.storedAt(day.id).first.flatMap { stored.indices.contains($0) ? $0 : nil }
             if let i = dayIndex, case .object(let sd) = stored[i] {
                 d = sd.merging(d) { _, new in new }
                 d.removeValue(forKey: "id")
@@ -240,8 +299,8 @@ public final class BlockBuilderModel {
             d["exercises"] = .array(day.exercises.map { e -> WireJSON in
                 guard case .object(let input) = json(draft.exerciseInput(e, forSave: false)) else { return .null }
                 var row: [String: WireJSON] = [:]
-                let parts = e.id.dropFirst().split(separator: "-").compactMap { Int($0) }
-                if e.id.hasPrefix("t"), !e.identityChanged, parts.count == 2, stored.indices.contains(parts[0]),
+                let parts = Self.storedAt(e.rowKey)
+                if e.rowKey.hasPrefix("t"), !e.identityChanged, parts.count == 2, stored.indices.contains(parts[0]),
                    let rows = stored[parts[0]]["exercises"]?.array, rows.indices.contains(parts[1]),
                    case .object(let sr) = rows[parts[1]] {
                     row = sr
@@ -250,6 +309,8 @@ public final class BlockBuilderModel {
                 row.removeValue(forKey: "id")
                 return .object(row)
             })
+            if day.week == nil { for key in ["weekVariant", "workoutKey"] { d.removeValue(forKey: key) } }
+            else if day.workoutKey == nil { d.removeValue(forKey: "workoutKey") }
             return .object(d)
         })
         o["weeks"] = .int(draft.weeks)
@@ -259,6 +320,11 @@ public final class BlockBuilderModel {
         o["trainingStyle"] = draft.style.map { .string($0.rawValue) } ?? .null
         o["techniquesEnabled"] = .bool(draft.techniquesEnabled)
         return WireTemplate(json: .object(o))
+    }
+
+    /// Where a template's row was stored: `t3-1#…` → [3, 1], `t3-b` → [3].
+    private static func storedAt(_ id: String) -> [Int] {
+        (id.split(separator: "#").first ?? "").dropFirst().split(separator: "-").compactMap { Int($0) }
     }
 
     // MARK: the day editor (mezo-r36n9.116)
@@ -298,8 +364,14 @@ public final class BlockBuilderModel {
         guard let lockedDay, let days = draft?.days else { return nil }
         if let id = lockedDay.dayId?.lowercased(), let i = days.firstIndex(where: { $0.id.lowercased() == id }) { return i }
         if let w = lockedDay.weekday.map({ String($0.prefix(3)).lowercased() }), !w.isEmpty,
-           let i = days.firstIndex(where: { $0.weekday.prefix(3).lowercased() == w }) { return i }
+           let i = days.firstIndex(where: { $0.weekday.prefix(3).lowercased() == w && (currentWeek == nil || $0.week == currentWeek) }) { return i }
         return nil
+    }
+
+    /// Today's open workout holds this day still: its own day, and in an A–B block every day with the same workout.
+    public func isLocked(_ index: Int) -> Bool {
+        guard let running = lockedDayIndex, let days = draft?.days, days.indices.contains(index) else { return false }
+        return index == running || (days[index].workoutKey != nil && days[index].workoutKey == days[running].workoutKey)
     }
 
     /// The days a waiting weekly proposal has lines on (indices of the saved line-up).
@@ -307,8 +379,9 @@ public final class BlockBuilderModel {
         guard let original, !(pendingExerciseIds.isEmpty && pendingWeekdays.isEmpty) else { return [] }
         return Set(original.days.indices.filter { i in
             let d = original.days[i]
-            return d.exercises.contains { pendingExerciseIds.contains($0.id.lowercased()) }
-                || pendingWeekdays.contains(String(d.weekday.prefix(3)).lowercased())
+            let weekday = String(d.weekday.prefix(3)).lowercased()
+            return d.exercises.contains { pendingExerciseIds.contains($0.rowKey.lowercased()) }
+                || pendingWeekdays.contains { $0.weekday == weekday && (d.week == nil || d.week == $0.week) }
         })
     }
 
@@ -323,7 +396,7 @@ public final class BlockBuilderModel {
     public var needsReviewConfirm: Bool { pendingReviewDays.contains { structurallyChanged($0) } }
 
     /// The weekly AI's sentence for a row — none once the row stands for another exercise.
-    public func aiNote(_ exercise: DraftExercise) -> String? { exercise.identityChanged ? nil : aiNotes[exercise.id] }
+    public func aiNote(_ exercise: DraftExercise) -> String? { exercise.identityChanged ? nil : aiNotes[exercise.rowKey] }
 
     /// The evaluation's exercise indices still address the draft on screen (no add / remove / move / swap since).
     public var indicesFresh: Bool {
@@ -405,29 +478,45 @@ public final class BlockBuilderModel {
         }
     }
 
-    /// What the evaluator is asked for the draft on screen: the draft plus the session-minutes target.
-    private func evaluateRequest() -> WireEvaluateRequest? {
-        guard var request = draft?.evaluateRequest() else { return nil }
-        request.sessionMinutesTarget = minutesTarget
-        return request
+    /// What the evaluator is asked for the draft on screen: the draft plus the session-minutes target. An A–B block is
+    /// two questions, one per week.
+    private func evaluateRequests() -> [WireEvaluateRequest] {
+        guard let draft else { return [] }
+        let weeks: [BlockWeek?] = draft.alternates ? [.a, .b] : [nil]
+        return weeks.map { week in
+            var request = draft.evaluateRequest(week: week)
+            request.sessionMinutesTarget = minutesTarget
+            return request
+        }
     }
 
     public func evaluateNow() async {
-        guard let draft, let request = evaluateRequest() else { return }
+        let requests = evaluateRequests()
+        guard let draft, let first = requests.first else { return }
         do {
-            let result = try await client.evaluate(request)
+            let result: WireEvaluation, weeks: [BlockWeek: WireEvaluation]
+            if requests.count == 2 {
+                async let a = client.evaluate(first)
+                async let b = client.evaluate(requests[1])
+                weeks = [.a: try await a, .b: try await b]
+                result = weeks[shownWeek ?? .a]!
+            } else {
+                weeks = [:]
+                result = try await client.evaluate(first)
+            }
             // A newer edit already asked again; this answer belongs to an older draft.
-            guard evaluateRequest() == request else { return }
-            evaluation = result
+            guard evaluateRequests() == requests else { return }
+            byWeek = weeks
+            evaluation = shownWeek.flatMap { weeks[$0] } ?? result
             evaluatedLineup = Self.lineup(draft)
             evaluationStale = false
             evaluationError = nil
             // The same draft, with the minutes the evaluator just priced: the coverage hints ride on every evaluation.
-            if coverageHints { await refreshCoverage(result) }
+            if coverageHints, let evaluation { await refreshCoverage(evaluation) }
         } catch {
             // A late failure of an older draft must not mark a newer, good answer as stale.
-            guard evaluateRequest() == request else { return }
-            evaluationError = error
+            guard evaluateRequests() == requests else { return }
+            evaluationError = error as? PlanFetchError ?? .server
             evaluationStale = evaluation != nil
         }
     }
@@ -436,7 +525,7 @@ public final class BlockBuilderModel {
 
     /// The training days as the coverage read takes them: weekday, lower-cased catalogue ids, the evaluator's minutes.
     private func coverageDays(_ draft: BlockDraft, _ evaluation: WireEvaluation?) -> [WireCoverageDay] {
-        draft.days.indices.compactMap { i in
+        draft.indices(in: shownWeek).compactMap { i in
             let d = draft.days[i]
             guard !d.exercises.isEmpty, let weekday = d.weekdayIndex else { return nil }
             return WireCoverageDay(dayIndex: weekday, catalogIds: d.exercises.compactMap { $0.catalogId?.lowercased() },
@@ -449,10 +538,10 @@ public final class BlockBuilderModel {
         var groups: [String: String] = [:]
     }
 
-    /// The draft's catalogue rows on its training days, as the coverage read sees them.
-    private static func coverageBasis(_ draft: BlockDraft) -> CoverageBasis {
+    /// The draft's catalogue rows on its training days (the shown week's), as the coverage read sees them.
+    private func coverageBasis(of draft: BlockDraft) -> CoverageBasis {
         var b = CoverageBasis()
-        for d in draft.days where !d.exercises.isEmpty {
+        for d in draft.indices(in: shownWeek).map({ draft.days[$0] }) where !d.exercises.isEmpty {
             guard let weekday = d.weekdayIndex else { continue }
             for e in d.exercises {
                 guard let id = e.catalogId?.lowercased() else { continue }
@@ -467,7 +556,7 @@ public final class BlockBuilderModel {
     /// one, so those go with it.
     private var coverageTouched: Set<String> {
         guard let basis = coverageBasis, let draft else { return [] }
-        let now = Self.coverageBasis(draft)
+        let now = coverageBasis(of: draft)
         guard now.counts != basis.counts else { return [] }
         var touched = Set<String>()
         for key in Set(now.counts.keys).union(basis.counts.keys) where now.counts[key] != basis.counts[key] {
@@ -483,24 +572,24 @@ public final class BlockBuilderModel {
     /// The findings describe the whole draft on screen (no add / remove / swap / move between days since).
     public var coverageFresh: Bool {
         guard let coverageBasis, let draft else { return false }
-        return coverageBasis.counts == Self.coverageBasis(draft).counts
+        return coverageBasis.counts == self.coverageBasis(of: draft).counts
     }
 
     /// Asks for the draft's coverage hints. A failure (offline, a server error) is silent: no findings, never an error
     /// on the card. An answer for rows that changed meanwhile is dropped. Undo entries whose row is gone are let go.
     private func refreshCoverage(_ evaluation: WireEvaluation) async {
         guard let draft else { return }
-        let days = coverageDays(draft, evaluation)
-        let basis = Self.coverageBasis(draft)
+        let days = coverageDays(draft, evaluation), week = shownWeek
+        let basis = coverageBasis(of: draft)
         let findings = (try? await client.coverage(blockId: draft.blockId, days: days))?.findings ?? []
-        guard let now = self.draft, Self.coverageBasis(now).counts == basis.counts else { return }
+        guard let now = self.draft, week == shownWeek, coverageBasis(of: now).counts == basis.counts else { return }
         coverage = findings
         coverageBasis = basis
-        coverageAdded = coverageAdded.filter { group, _ in coverageAddedDay(group) != nil }
+        coverageAdded = coverageAdded.filter { _, added in stands(added) }
     }
 
-    /// The draft day (index) a weekday (0 = Monday) falls on; nil when the draft has no such day.
-    public func draftDay(weekday: Int) -> Int? { draft?.days.firstIndex { $0.weekdayIndex == weekday } }
+    /// The draft day (index) a weekday (0 = Monday) falls on in the shown week; nil when it has no such day.
+    public func draftDay(weekday: Int) -> Int? { shownDays.first { draft?.days[$0].weekdayIndex == weekday } }
 
     /// The hint on a group's card: only while that group's rows are as the answer saw them (an edit elsewhere keeps it),
     /// not while the row he took with Hozzáadom is on the draft, and never one whose proposal lands on the day of today's
@@ -509,7 +598,7 @@ public final class BlockBuilderModel {
         guard coverageBasis != nil, coverageAddedDay(group) == nil, !coverageTouched.contains(group),
               let f = coverage.first(where: { $0.group == group }) else { return nil }
         if let p = f.proposal {
-            guard let day = draftDay(weekday: p.dayIndex), day != lockedDayIndex else { return nil }
+            guard let day = draftDay(weekday: p.dayIndex), !isLocked(day) else { return nil }
         }
         return f
     }
@@ -530,9 +619,13 @@ public final class BlockBuilderModel {
 
     /// The draft day a taken hint's row sits on — while that row is still in the draft (the „Hozzáadva …" line).
     public func coverageAddedDay(_ group: String) -> Int? {
-        guard let added = coverageAdded[group], let draft, draft.days.indices.contains(added.day),
-              draft.days[added.day].exercises.contains(where: { $0.id == added.rowId }) else { return nil }
+        guard let added = coverageAdded[group], stands(added), shownDays.contains(added.day) else { return nil }
         return added.day
+    }
+
+    private func stands(_ added: (rowId: String, day: Int)) -> Bool {
+        guard let draft, draft.days.indices.contains(added.day) else { return false }
+        return draft.days[added.day].exercises.contains { $0.id == added.rowId }
     }
 
     /// „visszavonom": takes the added row off its day again.
@@ -546,7 +639,7 @@ public final class BlockBuilderModel {
     /// else the first open training day.
     public func coverageOtherDay(_ group: String) -> Int? {
         guard let draft else { return nil }
-        let open = draft.days.indices.filter { $0 != lockedDayIndex }
+        let open = shownDays.filter { !isLocked($0) }
         if let p = coverageFinding(group)?.proposal, let d = draftDay(weekday: p.dayIndex), open.contains(d) { return d }
         let trains = Set(muscle(group)?.spread.filter { $0.sets > 0 }.map(\.dayIndex) ?? [])
         return open.first { trains.contains($0) } ?? open.first { !draft.days[$0].exercises.isEmpty } ?? open.first
@@ -562,7 +655,7 @@ public final class BlockBuilderModel {
                                 emphasizeCount: draft.tiers.values.filter { $0 == .emphasize }.count,
                                 budget: evaluation?.budget, minutes: minutesTarget ?? 0,
                                 // The training days — the same count the heti keret line says.
-                                days: draft.days.filter { !$0.exercises.isEmpty }.count)
+                                days: shownDays.filter { !draft.days[$0].exercises.isEmpty }.count)
     }
 
     /// The tier switch: lowering jumps straight to the target, a raise moves one tier toward it and only when
@@ -630,8 +723,7 @@ public final class BlockBuilderModel {
     /// A muscle's proposal edits that may be applied now: none on the day of today's open workout (its card is
     /// read-only, ruling R11).
     public func applicableEdits(_ muscle: String) -> [WireEdit] {
-        let locked = lockedDayIndex
-        return (self.muscle(muscle)?.proposal ?? []).filter { $0.dayIndex != locked }
+        (self.muscle(muscle)?.proposal ?? []).filter { !isLocked($0.dayIndex) }
     }
 
     /// The muscle has a proposal, but every edit of it falls on the locked day: nothing new is possible today.
@@ -724,19 +816,12 @@ public final class BlockBuilderModel {
                                                 WirePrioritiesRequest(musclePriorities: working.prioritiesWire, sportGroups: working.sportGroups))
                 saved.append("az izmok szintje")
             }
-            for index in rest.names where working.days.indices.contains(index) {
-                let day = working.days[index]
-                _ = try await client.renameDay(blockId: working.blockId, dayId: day.id, name: day.title)
-                saved.append("a nap neve (\(day.title))")
-            }
-            if rest.weeks {
-                _ = try await client.updateWeeks(id: working.blockId, weeks: working.weeks, lightWeek: working.lightWeek(after: working.startedWeek))
-                saved.append("a hetek száma")
-            }
-            for index in rest.days where working.days.indices.contains(index) {
-                let day = working.days[index]
-                try await client.saveDay(blockId: working.blockId, dayId: day.id, working.dayInput(day, forSave: true).exercises)
-                saved.append(day.name.lowercased())
+            if rest.shape {
+                // The plan's days are new ones: they go out together, with the length that belongs to them.
+                _ = try await client.savePlan(id: working.blockId, working.planRequest())
+                saved.append(working.alternates ? "a váltott hetek" : "a heti terv")
+            } else {
+                try await saveDays(working, since: base, weeks: rest.weeks) { saved.append($0) }
             }
             saveState = .saved
             // Saved: the added rows are his now (and the re-read re-mints their keys) — no undo line any more.
@@ -748,6 +833,29 @@ public final class BlockBuilderModel {
         }
     }
 
+    /// Names, then the length, then the days (`BlockDraft.daySaves`): a workout that stands on several days goes out once.
+    private func saveDays(_ working: BlockDraft, since base: BlockDraft, weeks: Bool, saved: (String) -> Void) async throws(PlanFetchError) {
+        let plan = working.daySaves(since: base)
+        for index in plan.renames {
+            let day = working.days[index]
+            _ = try await client.renameDay(blockId: working.blockId, dayId: day.id, name: day.title)
+            saved("a nap neve (\(day.title))")
+        }
+        if weeks {
+            _ = try await client.updateWeeks(id: working.blockId, weeks: working.weeks, lightWeek: working.lightWeek(after: working.startedWeek))
+            saved("a hetek száma")
+        }
+        for s in plan.saves {
+            let day = working.days[s.day]
+            try await client.saveDay(blockId: working.blockId, dayId: day.id, workoutKey: s.key,
+                                     working.dayInput(day, forSave: true, whole: s.key != nil).exercises)
+            saved(day.week == nil ? day.name.lowercased() : day.exercises.isEmpty ? "\(day.name.lowercased()) (\(day.week!.title))" : day.title)
+        }
+        for index in plan.names {
+            _ = try await client.renameDay(blockId: working.blockId, dayId: working.days[index].id, name: working.savedTitle(index))
+        }
+    }
+
     /// Re-read the block so the next edit starts from what the server holds (a day save may re-mint ids). With
     /// `keeping`, the edits that did not reach the server are carried onto the fresh read.
     private func reload(keeping: (draft: BlockDraft, original: BlockDraft)?) async {
@@ -755,8 +863,10 @@ public final class BlockBuilderModel {
         let fresh = BlockDraft(block: block, catalog: catalog)
         replacing = true
         original = fresh
-        draft = keeping.map { $0.draft.carryEdits(onto: fresh, original: $0.original) } ?? fresh
+        let next = keeping.map { $0.draft.carryEdits(onto: fresh, original: $0.original) } ?? fresh
+        draft = next
         replacing = false
+        showWeek(of: next)
         await evaluateNow()
     }
 
