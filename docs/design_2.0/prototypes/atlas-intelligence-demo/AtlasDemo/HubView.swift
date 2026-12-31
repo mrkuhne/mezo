@@ -122,7 +122,7 @@ enum DemoScreen: String, CaseIterable, Hashable, Identifiable {
         case .review:
             "A heti visszatekintés azóta megvan az appban (Heti tanulás). Ami ebből még új: a havi, az éves és a tetszőleges időszakos visszatekintés."
         case .interaction:
-            "Még nincs az appban: ma csak általános „beszélgessünk” gombok vannak, egy konkrét dologra rábökni nem lehet. Előbb biztosítani kell, hogy ami elfelejtett, az a beszélgetés indításakor se kerüljön elő."
+            "Még nincs az appban: ma csak általános „beszélgessünk” gombok vannak, egy konkrét dologról beszélgetést indítani nem lehet. Előbb biztosítani kell, hogy ami elfelejtett, az a beszélgetés indításakor se kerüljön elő."
         }
     }
 
