@@ -72,10 +72,10 @@ private enum LivingState: String, DemoState {
     /// Seconds per breath of the lead card's light: lively, gentle, still.
     var motion: (label: String, period: Double?) {
         switch self {
-        case .morning: ("Élénk", 2.4)
-        case .preWorkout: ("Élénk", 2.8)
-        case .restEvening, .missing, .offline: ("Lágy", 5)
-        case .recovery: ("Mozdulatlan", nil)
+        case .morning: ("Élénken lüktet", 2.4)
+        case .preWorkout: ("Élénken lüktet", 2.8)
+        case .restEvening, .missing, .offline: ("Lassan lélegzik", 5)
+        case .recovery: ("Nyugalomban áll", nil)
         }
     }
 
@@ -90,6 +90,7 @@ private enum LivingState: String, DemoState {
 
 struct LivingScreen: View {
     @State private var state = LivingState.initial(.morning)
+    @Environment(\.demoOpen) private var open
 
     var body: some View {
         DemoPage(screen: .living, state: $state) { s in
@@ -109,7 +110,7 @@ struct LivingScreen: View {
                     BreathingLight(hue: s.hue, period: s.motion.period).frame(width: 18, height: 18)
                     Text(s.mood).font(PCFont.display(30)).foregroundStyle(PC.ink)
                 }
-                Text("Mozgás: \(s.motion.label.lowercased())").font(PCFont.body).foregroundStyle(PC.ink2)
+                Text(s.motion.label).font(PCFont.body).foregroundStyle(PC.ink2)
                 DemoCertaintyPill(level: s.certainty)
             }
             .accessibilityElement(children: .combine)
@@ -124,7 +125,7 @@ struct LivingScreen: View {
         case .recovery: ("bed.double.fill", "Pihenés", "Kímélő módban nincs edzés. Ha jobban vagy, szólj.", .recovery)
         case .missing, .offline: ("clock", "Következő teendő", "Az utoljára ismert terv szerint.", .neutral)
         }
-        return Button {} label: {
+        return Button { open(title) } label: {
             PCTile {
                 VStack(alignment: .leading, spacing: 10) {
                     DemoCardHead(symbol: symbol, title: title, status: "Ami jön", hue: hue)
@@ -171,12 +172,12 @@ struct LivingScreen: View {
 
     private func reasons(_ s: LivingState) -> String {
         switch s {
-        case .morning: "7 óra 50 percet aludtál, a szokásos sávodban, és kipihentnek mértelek. Reggel 7:40 van."
-        case .preWorkout: "A heti tervben 18:00-kor edzés áll, a heted eddig kiegyensúlyozott. Délután 17:12 van."
-        case .restEvening: "Ma pihenőnap van a tervben, este 21:30: ilyenkor a levezetés jön."
+        case .morning: "7 óra 50 percet aludtál, a szokásos sávodban, és kipihentnek mértelek."
+        case .preWorkout: "A heti tervben estére edzés áll, és a heted eddig kiegyensúlyozott."
+        case .restEvening: "Ma pihenőnap van a tervben, és már este van: ilyenkor a levezetés jön."
         case .recovery: "Tegnap óta kímélő módban vagy, ilyenkor minden csendesebb."
         case .missing: "Tegnap éjjelről nincs alvásadat, és ma nem töltötted ki a reggeli kérdéseket. Ennyiből nem találgatok."
-        case .offline: "Az utolsó állapotot 7:40-kor töltöttem le. 9:00-ig érvényes, utána a napszak szerinti kinézet jön."
+        case .offline: "9:00-ig ezt az állapotot mutatom, utána a napszak szerinti kinézet jön."
         }
     }
 }

@@ -10,13 +10,13 @@ enum DemoScreen: String, CaseIterable, Hashable, Identifiable {
         switch self {
         case .living: "Élő felület"
         case .dashboard: "Alkalmazkodó Ma"
-        case .blocks: "Válaszok kártyákkal"
+        case .blocks: "Válaszkártyák"
         case .twin: "Digitális iker"
         case .discovery: "Felfedezések"
         case .experiment: "Saját kísérletek"
-        case .agent: "Többlépéses tervek"
+        case .agent: "Tervek egy igennel"
         case .safety: "Egészségvédelem"
-        case .vision: "Dokumentum és mozgás"
+        case .vision: "Lelet és mozgás"
         case .review: "Visszatekintés"
         case .interaction: "Beszéljünk erről"
         }

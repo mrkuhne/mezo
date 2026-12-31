@@ -66,6 +66,22 @@ struct DemoVerdictPill: View {
 
 // MARK: - The page frame
 
+/// What a tap on a card that would open another page does in the demo: a short „Itt nyílna: …" notice, so nothing
+/// raised is dead. `@Environment(\.demoOpen) private var open` then `Button { open("Szokások") } label: { … }`.
+struct DemoOpen {
+    let action: (String) -> Void
+    init(_ action: @escaping (String) -> Void = { _ in }) { self.action = action }
+    func callAsFunction(_ what: String) { action(what) }
+}
+
+private struct DemoOpenKey: EnvironmentKey { static let defaultValue = DemoOpen() }
+extension EnvironmentValues {
+    var demoOpen: DemoOpen {
+        get { self[DemoOpenKey.self] }
+        set { self[DemoOpenKey.self] = newValue }
+    }
+}
+
 /// Every capability page: the Porcelán page of its area with a back button, its name and the audit's verdict in the
 /// header; then the state chips, the dashed „Bemutató" box and the screen's own content.
 struct DemoPage<S: DemoState, Content: View>: View {
@@ -74,6 +90,7 @@ struct DemoPage<S: DemoState, Content: View>: View {
     @ViewBuilder let content: (S) -> Content
     @Environment(\.dismiss) private var dismiss
     @State private var auditOpen = false
+    @State private var toast: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -101,6 +118,8 @@ struct DemoPage<S: DemoState, Content: View>: View {
             }
             content(state)
         }
+        .environment(\.demoOpen, DemoOpen { toast = "Itt nyílna: \($0)" })
+        .modifier(PCToast(text: $toast))
         .navigationBarBackButtonHidden()
         .sheet(isPresented: $auditOpen) { DemoAuditSheet(screen: screen).pcSheetStyle([.medium, .large]) }
         .task { if UserDefaults.standard.bool(forKey: "demoAudit") { auditOpen = true } }
@@ -133,7 +152,8 @@ struct DemoAuditSheet: View {
                                     Text(t).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                                 }
                                 .padding(.vertical, 10)
-                                if i < screen.auditTodo.count - 1 { PCRule(inset: 0) }
+                                .padding(.horizontal, 16)
+                                if i < screen.auditTodo.count - 1 { PCRule() }
                             }
                         }
                     }
