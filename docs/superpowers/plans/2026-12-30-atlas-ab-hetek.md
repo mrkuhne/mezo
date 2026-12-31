@@ -107,8 +107,9 @@ The spike branch `spike/atlas-ab-hetek` is the picture to match, its code is thr
 
 Deviations from the spec's wording, shown with the look: „Külön másolat” is behind „N napon szerepel” (not a day menu);
 the training card's
-head line says „3. hét · most az A hét” (the letter alone read as „the week”; no pill since the calm card, #345); on the detail page the switch sits in the
-*Napok* card.
+head line says „3. hét · most az A hét” (the letter alone read as „the week”; no pill since the calm card, #345); on the
+detail page the switch sits in the *Napok* card; a rest day of an A–B block has one way in, „Edzés erre a napra” (its sheet
+holds „Új edzés”), so „Gyakorlat hozzáadása” and its sentence stand there only once a workout is on the day.
 
 Since 2026-12-30 every card has one calm head (#345) and every touch is felt (#343): the switch rows, the week switch and
 the confirmations use `PCSystemButton`, `.pcHaptic(.choice, …)` and `PCCardHead`; `node scripts/lint-ios-haptics.mjs` is
