@@ -226,6 +226,13 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
             case "discardMesocycle": return [String: Any]()
             case "getBlockExerciseSuggestions": return Self.suggestions(sent ?? [:])
             case "getBlockCoverage": return Self.coverage(sent ?? [:])
+            // „Izmok terhelése": the fatigue right now, as the live server answers it (the week's heat is only its fallback).
+            case "getSportRecovery":
+                return ["muscles": SportPreview.body().muscles.map { m -> [String: Any] in
+                    let all = max(1, Double(m.gymLoad + m.sportLoad))
+                    return ["muscle": m.muscle, "fatigue": m.together, "gymPart": m.together * Double(m.gymLoad) / all,
+                            "sportPart": m.together * Double(m.sportLoad) / all]
+                }]
             case "listWeekProposals": return state == "empty" ? [] : [proposal()]
             case "decideWeekProposal":
                 if let s = sent {
