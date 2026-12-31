@@ -521,6 +521,10 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final Pattern REVISE_SENTINEL =
             Pattern.compile("\\[fake-revise:(\\{.*?\\})]", Pattern.DOTALL);
 
+    /** mezo-r36n9: a critique with every verdict answered and passing. A JSON critique sentinel cannot
+     *  sit inside a scripted revision (the two would nest), so a reworded title carries this token. */
+    public static final String CRITIQUE_PASSES_EVERY_GATE = "[fake-critique-ok]";
+
     /** mezo-r36n9: scripts {@code HypothesisCardWordingService}'s answer from the card text; absent = no answer. */
     public static final Pattern WORDING_SENTINEL =
             Pattern.compile("\\[fake-wording:(\\{.*?\\})]", Pattern.DOTALL);
@@ -1695,6 +1699,12 @@ public class FakeCompanionLlm implements CompanionLlm {
         if (systemPrompt.startsWith(HypothesisPipelineService.CRITIQUE_MARKER)) {
             // sentinels script the HYPOTHESIS under judgement, never the shared weekly context
             Matcher m = CRITIQUE_SENTINEL.matcher(userMessage.split("KONTEXTUS:", 2)[0]);
+            if (!m.find() && userMessage.contains(CRITIQUE_PASSES_EVERY_GATE)) {
+                return "{\"statistical\":0.8,\"confounders\":0.8,\"l3align\":0.8,\"actionability\":0.8,"
+                        + "\"reasoning\":\"rendben\",\"grounded\":true,\"contradicted\":false,"
+                        + "\"actionable\":true,\"aboutPerson\":true,\"clearCard\":true}";
+            }
+            m.reset();
             // default GOOD critique — the keep path is the e2e baseline; script to steer
             return m.find() ? m.group(1)
                     : "{\"statistical\":0.8,\"confounders\":0.8,\"l3align\":0.8,\"actionability\":0.8,\"reasoning\":\"rendben\"}";

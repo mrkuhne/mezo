@@ -72,6 +72,53 @@ class GroundedHypothesisPipelineIT extends AbstractIntegrationTest {
         assertThat(patterns.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)).isEmpty();
     }
 
+    /** A grounded proposal whose critique passes every verdict except the card's clarity. */
+    private String unclearProposal(String ref, String mechanism) {
+        String critique = mapper.writeValueAsString(Map.of("statistical", .1, "confounders", .2,
+                "l3align", .4, "actionability", .8, "grounded", true, "contradicted", false,
+                "actionable", true, "clearCard", false, "reasoning", "A cím témacímke."));
+        return proposal(ref, false, Map.of("title", "Munka és energia [fake-critique:" + critique + "]",
+                "mechanism", mechanism));
+    }
+
+    @Test
+    void testRun_shouldPublishTheRewording_whenTheCritiqueFindsTheCardUnclear() {
+        UUID owner = users.createUser().getId();
+        var journal = journals.createEntry(owner, LocalDate.now().minusDays(2), "Munka után kimerültem.", "quickinput");
+        String revision = mapper.writeValueAsString(Map.of(
+                "title", "Munka után kimerült vagy. " + io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm.CRITIQUE_PASSES_EVERY_GATE,
+                "mechanism", "Két napja azt írtad, hogy munka után kimerültél."));
+        summaries.summary(owner, LocalDate.now().minusDays(1), "Nap. [fake-hypotheses:"
+                + unclearProposal("journal_entry:" + journal.getId(), "Lehetséges kapcsolat [fake-revise:" + revision + "]") + "]");
+        int before = fakeLlm.userMessages().size();
+
+        assertThat(pipeline.run(owner, null)).isEqualTo(1);
+
+        var row = patterns.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner).getFirst();
+        assertThat(row.getTitle()).startsWith("Munka után kimerült vagy.");
+        assertThat(row.getMechanism()).isEqualTo("Két napja azt írtad, hogy munka után kimerültél.");
+        // the rewording left the category out: the proposal's stays; so do the observation and the question
+        assertThat(row.getCategory()).isEqualTo("trigger");
+        assertThat(events.findByCreatedByAndPatternIdAndDeletedFalseOrderByOccurredAtAsc(owner, row.getId()))
+                .singleElement().satisfies(e -> assertThat(e.getPayload().text())
+                        .contains("Munka után kimerültséget írtál.").contains("Nálad is így van?"));
+        // the rewording was handed what was seen
+        assertThat(since(fakeLlm.userMessages(), before)).anySatisfy(message -> assertThat(message)
+                .contains("MEGFIGYELÉS: Munka után kimerültséget írtál.").contains("KRITIKA: A cím témacímke."));
+    }
+
+    @Test
+    void testRun_shouldPublishNothing_whenTheCardStaysUnclearAfterTheRewording() {
+        UUID owner = users.createUser().getId();
+        var journal = journals.createEntry(owner, LocalDate.now().minusDays(2), "Munka után kimerültem.", "quickinput");
+        // no scripted revision → no rewording → the unclear card is never published
+        summaries.summary(owner, LocalDate.now().minusDays(1), "Nap. [fake-hypotheses:"
+                + unclearProposal("journal_entry:" + journal.getId(), "Lehetséges kapcsolat") + "]");
+
+        assertThat(pipeline.run(owner, null)).isZero();
+        assertThat(patterns.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)).isEmpty();
+    }
+
     @Test
     void testForDay_shouldHideTheDailyCard_whenItsRowWasRetired() {
         UUID owner = users.createUser().getId();
