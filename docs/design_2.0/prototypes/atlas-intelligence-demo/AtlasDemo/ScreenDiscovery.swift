@@ -25,7 +25,7 @@ private enum DiscState: String, DemoState {
         case .list: "Három felfedezés a saját napjaidból. Elöl a legerősebb; mindegyiknél látod, mennyire erős és hány nap áll mögötte."
         case .strong: "Egy erős összefüggés részletei: rajzon és szavakkal, más lehetséges magyarázatokkal. Atlas csak azt mondja, hogy együtt járnak, azt nem, hogy az egyik okozza a másikat."
         case .exploratory: "Ez a jelzés a szigorúbb próbán nem maradt meg, ezért csak feltárónak számít: érdekes ötlet, de nem megállapítás, és a bizonytalansága magas."
-        case .confounded: "Az edzésterhelés gyengíti ezt az összefüggést, ezért Atlas ezt nyíltan kimondja, és csak közepesen biztosnak tartja."
+        case .confounded: "Az edzésterhelés gyengíti ezt az összefüggést, ezért Atlas ezt nyíltan kimondja, és csak közepes erősségűnek tartja."
         case .feedback: "Egy megnyomott gomb azonnal számít: a „Most nem” elrejti a felfedezést, és a lista frissül. Próbáld ki."
         case .empty: "Még nincs elég naplózott nap, ezért nincs felfedezés. Ez nem hiba: minél több napot rögzítesz, annál több jelenik meg."
         case .noTemplate: "Ehhez az összefüggéshez nincs biztonságos kísérlet, vagy a kísérletek ki vannak kapcsolva. A gomb helyén egy egyszerű mondat áll, és semmi nem romlik el."
@@ -56,7 +56,8 @@ private struct Disc: Identifiable {
     let hue: PCHue
     let strength: String
     let strengthShare: Double
-    let cert: DemoCertainty
+    /// The likely range on the same 0…1 scale as `strengthShare`.
+    let range: ClosedRange<Double>
     let days: Int
     var exploratory = false
     let effect: String
@@ -74,7 +75,7 @@ private struct Disc: Identifiable {
 
 private let discStrong = Disc(
     id: .strong, statement: "Ha többet alszol, másnap jellemzően energikusabb vagy.", symbol: "moon.fill", hue: .lavender,
-    strength: "Elég erős", strengthShare: 0.72, cert: .sure, days: 34,
+    strength: "Erős", strengthShare: 0.72, range: 0.52...0.86, days: 34,
     effect: "A hosszabb alvás után az energiaszinted másnap többnyire magasabb.", lag: "Egy nappal később",
     numbers: "Az együttjárás mértéke 0,42 (0: semmi, 1: teljes), valószínűleg 0,21 és 0,59 között.",
     trust: "A szigorúbb próbán is megmaradt: 12 párt vizsgáltam együtt.",
@@ -86,7 +87,7 @@ private let discStrong = Disc(
 
 private let discExploratory = Disc(
     id: .exploratory, statement: "Edzésnapokon hamarabb alszol el.", symbol: "dumbbell.fill", hue: .load,
-    strength: "Gyenge", strengthShare: 0.3, cert: .unsure, days: 21, exploratory: true,
+    strength: "Gyenge", strengthShare: 0.3, range: 0.02...0.72, days: 21, exploratory: true,
     effect: "Úgy tűnik, edzés után kicsit hamarabb elalszol, de ez véletlen is lehet.", lag: "Ugyanazon az estén",
     numbers: "Az együttjárás mértéke 0,31 (0: semmi, 1: teljes), valószínűleg mínusz 0,12 és 0,62 között: a nulla is benne van.",
     trust: "A szigorúbb próbán nem maradt meg: 38 párt vizsgáltam együtt.",
@@ -97,7 +98,7 @@ private let discExploratory = Disc(
 
 private let discConfounded = Disc(
     id: .confounded, statement: "Több kávé mellett magasabb a nyugalmi pulzusod.", symbol: "cup.and.saucer.fill", hue: .food,
-    strength: "Közepes", strengthShare: 0.52, cert: .medium, days: 28,
+    strength: "Közepes", strengthShare: 0.52, range: 0.24...0.74, days: 28,
     effect: "A több kávés napokon a pulzusod hajlamos kicsit magasabb lenni.", lag: "Ugyanazon a napon",
     numbers: "Az együttjárás mértéke 0,36 (0: semmi, 1: teljes), valószínűleg 0,05 és 0,61 között.",
     trust: "A szigorúbb próbán megmaradt: 12 párt vizsgáltam együtt.",
@@ -114,13 +115,14 @@ struct DiscoveryScreen: View {
     @State private var verdict: String?
     @State private var draftOpen = false
     @State private var toast: String?
+    @State private var whyOpen = false
 
     var body: some View {
         DemoPage(screen: .discovery, state: $state) { s in
             content(s)
         }
         .modifier(PCToast(text: $toast))
-        .onChange(of: state) { verdict = nil }
+        .onChange(of: state) { verdict = nil; whyOpen = false }
         .sheet(isPresented: $draftOpen) { draftSheet }
     }
 
@@ -166,7 +168,8 @@ struct DiscoveryScreen: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top) {
                     DemoCardHead(symbol: d.symbol, title: title ?? (d.exploratory ? "Feltáró jelzés" : "Felfedezés"),
-                                 status: d.exploratory ? "Nem megállapítás, véletlen is lehet" : d.cert.label, hue: d.hue)
+                                 status: d.exploratory ? "Nem megállapítás, véletlen is lehet"
+                                     : state == .list ? "\(d.strength) összefüggés" : nil, hue: d.hue)
                     if opens {
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
                     }
@@ -241,21 +244,38 @@ struct DiscoveryScreen: View {
     private func facts(_ d: Disc) -> some View {
         PCWell {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Mennyire bízhatsz benne?").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                Text("Mennyire erős?").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("Erősség: \(d.strength.lowercased())").font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2)
-                    PCBar(fraction: d.strengthShare, hue: d.hue)
-                }
-                .accessibilityElement(children: .combine)
+                DiscStrength(share: d.strengthShare, range: d.range, word: d.strength, hue: d.hue)
                 Text(d.effect).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 Text("Mikor látszik: \(d.lag.lowercased()).").font(PCFont.footnote).foregroundStyle(PC.ink2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(d.trust).font(PCFont.footnote.weight(.semibold)).foregroundStyle(d.exploratory ? PC.worseText : PC.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(d.numbers).font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
                 Text("Együtt jár, de ez nem bizonyítja, hogy az egyik okozza a másikat.")
                     .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                PCRule()
+                Button { withAnimation(.smooth) { whyOpen.toggle() } } label: {
+                    HStack(spacing: 8) {
+                        Text("Honnan tudom?").font(PCFont.bodyStrong).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Image(systemName: whyOpen ? "chevron.up" : "chevron.down").font(.footnote.weight(.bold))
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(PC.ink2)
+                    .frame(minHeight: 32)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PCPlain())
+                .accessibilityValue(whyOpen ? "Nyitva" : "Csukva")
+                if whyOpen {
+                    Group {
+                        Text(d.trust).foregroundStyle(d.exploratory ? PC.worseText : PC.ink2)
+                        Text(d.numbers).foregroundStyle(PC.ink3)
+                        Text("A rajzon a halvány sáv a valószínű tartomány, a pont a legvalószínűbb érték.")
+                            .foregroundStyle(PC.ink3)
+                    }
+                    .font(PCFont.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -315,6 +335,50 @@ struct DiscoveryScreen: View {
             }
         }
         .pcSheetStyle([.large])
+    }
+}
+
+/// How strong, in words only: a track, the likely range as a lighter band, the point as a marker.
+private struct DiscStrength: View {
+    let share: Double
+    let range: ClosedRange<Double>
+    let word: String
+    let hue: PCHue
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private static let words = ["Gyenge", "Közepes", "Erős"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { g in
+                let w = g.size.width
+                ZStack(alignment: .leading) {
+                    Capsule().fill(PC.ink3.opacity(0.22)).frame(height: 10)
+                    Capsule().fill(hue.strong.opacity(0.4))
+                        .frame(width: w * (range.upperBound - range.lowerBound), height: 10)
+                        .offset(x: w * range.lowerBound)
+                    Circle().fill(hue.strong).overlay(Circle().strokeBorder(PC.ink, lineWidth: 2))
+                        .frame(width: 18, height: 18)
+                        .offset(x: w * share - 9)
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 18)
+            // three words do not fit side by side at the accessibility sizes: only the true one stays
+            if typeSize.isAccessibilitySize {
+                Text(word).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink)
+            } else {
+                HStack(spacing: 0) {
+                    ForEach(Self.words, id: \.self) { w in
+                        Text(w.lowercased()).font(PCFont.footnote.weight(w == word ? .bold : .regular))
+                            .foregroundStyle(w == word ? PC.ink : PC.ink3)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Erősség: \(word.lowercased())")
     }
 }
 

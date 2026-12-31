@@ -31,7 +31,7 @@ private enum ExpState: String, DemoState {
 
     var note: String {
         switch self {
-        case .list: "A saját kísérleteid egy helyen. Az app más részeiből (Évad, Konzílium) jövő kísérletek is itt látszanak, de azok csak megtekinthetők."
+        case .list: "A saját kísérleteid egy helyen. Az app más részeiből (Rutin, Szakértők) jövő kísérletek is itt látszanak, de azok csak megtekinthetők."
         case .empty: "Ha még nem próbáltál ki semmit, egy rövid magyarázat és az első kísérlet indítása látszik."
         case .draft: "Indítás előtt először a biztonsági ítélet látszik, utána a terv érthetően: mi változik, meddig, mit mérünk, mit várunk, és hány korábbi napod van összehasonlításnak."
         case .refused: "Ha a terv egészségtelen, Atlas indoklással elutasítja, és csak egy szelídebb, biztonságos változatot ajánl. A tiltott tervet nem lehet elindítani."
@@ -74,6 +74,7 @@ private struct ExperimentPlan {
 
 private struct ExperimentMetric {
     let name: String, scale: Double, base: Double, test: Double, delta: String
+    var up = true
 }
 
 struct ExperimentScreen: View {
@@ -81,8 +82,7 @@ struct ExperimentScreen: View {
     @State private var picked: String?
     @State private var answered: Bool?
     @State private var altStarted = false
-    @State private var offData = false
-    @State private var extDays = 21
+    @State private var extDays = 14
     @State private var extended = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -106,7 +106,7 @@ struct ExperimentScreen: View {
             }
         }
         .onChange(of: state) {
-            picked = nil; answered = nil; altStarted = false; offData = false; extended = false; extDays = 21
+            picked = nil; answered = nil; altStarted = false; extended = false; extDays = 14
         }
     }
 
@@ -145,9 +145,9 @@ struct ExperimentScreen: View {
         PCGroupHead("Az app más részeiből", line: "Csak megtekinthető")
         PCWell(padding: 0) {
             VStack(spacing: 0) {
-                PCShelfRow(symbol: "calendar", hue: .neutral, title: "Évad: könnyebb hét")
+                PCShelfRow(symbol: "calendar", hue: .neutral, title: "Rutin: könnyebb hét")
                 PCRule()
-                PCShelfRow(symbol: "bubble.left.fill", hue: .neutral, title: "Konzílium: esti nyújtás")
+                PCShelfRow(symbol: "bubble.left.fill", hue: .neutral, title: "Szakértők: esti nyújtás")
             }
         }
 
@@ -229,11 +229,10 @@ struct ExperimentScreen: View {
     @ViewBuilder private var running: some View {
         PCTile(tint: .recovery, lead: true) {
             VStack(alignment: .leading, spacing: 14) {
-                DemoCardHead(symbol: "moon.zzz", title: "Este 22:30 előtt lefekszem", status: "6. nap a 14-ből", hue: .recovery)
-                PCBar(fraction: 6.0 / 14.0, hue: .recovery)
+                DemoCardHead(symbol: "moon.zzz", title: "Este 22:30 előtt lefekszem", hue: .recovery)
                 ExperimentDays(days: [.done, .done, .missed, .done, .done, .done] + Array(repeating: .ahead, count: 8),
                                label: "6 eddigi napból 5-ön betartottad, 1 napon nem, 8 nap van hátra")
-                Text("Betartás: 6 napból 5. 70 % fölött értékelhető lesz az eredmény.")
+                Text("6. nap a 14-ből, eddig 5 napon tartottad be.")
                     .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -282,7 +281,13 @@ struct ExperimentScreen: View {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(m.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
-                            Text(m.delta).font(PCFont.bodyStrong).foregroundStyle(clear ? PC.better : PC.ink2).fixedSize()
+                            HStack(spacing: 3) {
+                                Image(systemName: m.up ? "arrow.up" : "arrow.down").font(.caption2.weight(.bold))
+                                    .accessibilityHidden(true)
+                                Text(m.delta).font(PCFont.bodyStrong)
+                                    .accessibilityLabel("\(m.delta) \(m.up ? "növekedés" : "csökkenés")")
+                            }
+                            .foregroundStyle(clear ? PC.better : PC.ink2).fixedSize()
                         }
                         side("Előtte · \(baseDays) nap", m.base, m.scale, .neutral)
                         side("Kísérlet · \(testDays) nap", m.test, m.scale, .recovery)
@@ -306,7 +311,8 @@ struct ExperimentScreen: View {
         }
     }
 
-    private var decisions: some View {
+    /// The primary button follows the verdict: only a result that worked offers keeping first.
+    private func decisions(_ primary: String = "Megtartom") -> some View {
         PCTile {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Mit teszel vele?").font(PCFont.tile).foregroundStyle(PC.ink)
@@ -314,17 +320,26 @@ struct ExperimentScreen: View {
                 if let picked {
                     mark("checkmark.circle.fill", "Döntésed: \(picked)", PC.better)
                 } else {
-                    pair {
-                        PCPrimaryButton("Megtartom", compact: true) { picked = "Megtartom" }
-                        PCSecondaryButton("Elvetem") { picked = "Elvetem" }
+                    let order = switch primary {
+                    case "Hosszabbítom": ["Hosszabbítom", "Megismétlem", "Megtartom", "Elvetem"]
+                    case "Megismétlem": ["Megismétlem", "Hosszabbítom", "Megtartom", "Elvetem"]
+                    default: ["Megtartom", "Elvetem", "Hosszabbítom", "Megismétlem"]
                     }
                     pair {
-                        PCSecondaryButton("Hosszabbítom") { state = .extendTooLong }
-                        PCSecondaryButton("Megismétlem") { picked = "Megismétlem" }
+                        PCPrimaryButton(order[0], compact: true) { decide(order[0]) }
+                        PCSecondaryButton(order[1]) { decide(order[1]) }
+                    }
+                    pair {
+                        PCSecondaryButton(order[2]) { decide(order[2]) }
+                        PCSecondaryButton(order[3]) { decide(order[3]) }
                     }
                 }
             }
         }
+    }
+
+    private func decide(_ choice: String) {
+        if choice == "Hosszabbítom" { state = .extendTooLong } else { picked = choice }
     }
 
     private var ownDays: some View { DemoFinePrint(text: "Ez a te napjaidról szól, nem általános igazság, és nem bizonyítja az okot.") }
@@ -333,20 +348,20 @@ struct ExperimentScreen: View {
         verdict("Bevált", .recovery, "checkmark.seal.fill",
                 "A reggeli energiád a kísérleti napokon magasabb volt. A különbség valószínűleg nem a véletlen műve.", certainty: .sure)
         numbers(baseDays: 18, testDays: 14, [
-            .init(name: "Reggeli energia", scale: 10, base: 6.1, test: 7.0, delta: "+0,9"),
-            .init(name: "Alvás hossza, óra", scale: 9, base: 7.1, test: 7.5, delta: "+0,4"),
+            .init(name: "Reggeli energia", scale: 10, base: 6.1, test: 7.0, delta: "0,9"),
+            .init(name: "Alvás hossza, óra", scale: 9, base: 7.1, test: 7.5, delta: "0,4"),
         ], clear: true)
         DemoFinePrint(text: "Az adatok jók: a kísérleti napokból 13-on volt mérés, és 12 napon be is tartottad.")
-        decisions
+        decisions()
         ownDays
     }
 
     @ViewBuilder private var inconclusive: some View {
         verdict("Nem eldönthető", .neutral, "questionmark.circle.fill",
                 "Látszik egy kis különbség, de 5 és 5 napból ez még lehet véletlen is, ezért nem mondok ítéletet.", certainty: .unsure)
-        numbers(baseDays: 5, testDays: 5, [.init(name: "Reggeli energia", scale: 10, base: 6.4, test: 6.8, delta: "+0,4")])
+        numbers(baseDays: 5, testDays: 5, [.init(name: "Reggeli energia", scale: 10, base: 6.4, test: 6.8, delta: "0,4")])
         DemoFinePrint(text: "Több nap kellene: a hosszabbítás vagy az ismétlés segíthet.")
-        decisions
+        decisions("Hosszabbítom")
         ownDays
     }
 
@@ -360,32 +375,21 @@ struct ExperimentScreen: View {
                                label: "14 napból 7-en feküdtél le időben")
             }
         }
-        decisions
+        decisions("Megismétlem")
     }
 
     @ViewBuilder private var insufficient: some View {
-        DemoFlow {
-            PCChip("Kevés mért nap", selected: !offData) { offData = false }
-            PCChip("Adat kikapcsolva", selected: offData) { offData = true }
-        }
-        .pcNarrow()
-        if offData {
-            verdict("Kevés adat", .neutral, "eye.slash",
-                    "A fő mérőszám adatkategóriája ki van kapcsolva, ezért nem mutatok semmilyen értéket.")
-            DemoDataOff(domain: "reggeli kitöltés", text: "A reggeli energia ebből a kitöltésből jön. Amíg ki van kapcsolva, a kísérlet nem tud mérni.")
-        } else {
-            verdict("Kevés adat", .neutral, "hourglass",
-                    "Csak 4 napon van mérés, ez kevés az összehasonlításhoz.")
-            PCWell {
-                VStack(alignment: .leading, spacing: 12) {
-                    DemoCardHead(symbol: "calendar", title: "Mért napok", status: "4 nap a 14-ből", hue: .neutral)
-                    ExperimentDays(days: [.done, .empty, .empty, .done, .empty, .empty, .empty, .done, .empty, .empty, .done, .empty, .empty, .empty],
-                                   label: "14 napból 4-en van mérés")
-                }
+        verdict("Kevés adat", .neutral, "hourglass",
+                "Csak 4 napon van mérés, ez kevés az összehasonlításhoz.")
+        PCWell {
+            VStack(alignment: .leading, spacing: 12) {
+                DemoCardHead(symbol: "calendar", title: "Mért napok", status: "4 nap a 14-ből", hue: .neutral)
+                ExperimentDays(days: [.done, .empty, .empty, .done, .empty, .empty, .empty, .done, .empty, .empty, .done, .empty, .empty, .empty],
+                               label: "14 napból 4-en van mérés")
             }
-            DemoFinePrint(text: "A hiányzó napok nem rossz hírek, csak nem tudom, mi történt. Töltsd ki a reggeli kérdést, vagy hosszabbítsd meg.")
         }
-        decisions
+        DemoFinePrint(text: "A hiányzó napok nem rossz hírek, csak nem tudom, mi történt. Töltsd ki a reggeli kérdést, vagy hosszabbítsd meg. Ha a reggeli kitöltés adatait kikapcsolod, semmilyen értéket nem mutatok.")
+        decisions("Hosszabbítom")
     }
 
     @ViewBuilder private var outliers: some View {
@@ -401,8 +405,8 @@ struct ExperimentScreen: View {
                     .accessibilityElement(children: .combine)
             }
         }
-        numbers(baseDays: 18, testDays: 14, [.init(name: "Reggeli energia", scale: 10, base: 6.1, test: 6.6, delta: "+0,5")])
-        decisions
+        numbers(baseDays: 18, testDays: 14, [.init(name: "Reggeli energia", scale: 10, base: 6.1, test: 6.6, delta: "0,5")])
+        decisions("Megismétlem")
     }
 
     private func energy(_ v: String) -> some View {
@@ -439,27 +443,23 @@ struct ExperimentScreen: View {
             VStack(alignment: .leading, spacing: 12) {
                 DemoCardHead(symbol: "calendar", title: "Hány nappal hosszabbítsuk?", status: "Legfeljebb 28 nap összesen", hue: .recovery)
                 DemoFlow {
-                    ForEach([21, 14, 10, 7], id: \.self) { d in
+                    ForEach([7, 10, 14, 21], id: \.self) { d in
                         PCChip("\(d) nap", selected: extDays == d) { extDays = d; extended = false }
+                            .disabled(14 + d > 28)
+                            .opacity(14 + d > 28 ? 0.4 : 1)
                     }
                 }
-                if extDays > 14 {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: "xmark.octagon.fill").foregroundStyle(PC.worseText).accessibilityHidden(true)
-                        Text("Így \(14 + extDays) nap lenne. Legfeljebb 14 nappal hosszabbíthatsz.")
-                            .font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.worseText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
-                } else if extended {
+                Text("21 nap nem választható: összesen 35 nap lenne, a határ 28.")
+                    .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                if extended {
                     mark("checkmark.circle.fill", "Meghosszabbítva \(extDays) nappal (bemutató)", PC.better)
                 } else {
                     Text("Összesen \(14 + extDays) nap lesz.").font(PCFont.footnote).foregroundStyle(PC.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 PCPrimaryButton(short("Meghosszabbítom", "Mehet"), compact: true) { extended = true }
-                    .disabled(extDays > 14 || extended)
-                    .opacity(extDays > 14 || extended ? 0.4 : 1)
+                    .disabled(extended)
+                    .opacity(extended ? 0.4 : 1)
             }
         }
     }
