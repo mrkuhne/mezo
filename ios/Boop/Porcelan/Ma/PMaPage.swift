@@ -100,6 +100,10 @@ struct PMaPage: View {
             if brief != nil || waiting || message != nil { section(.problem) }
             if pastDay == nil, let first = firstSteps, !first.finished { PMaFirstSteps(state: first, onOpen: openFirstStep) }
             section(.tanulas)
+            #if DEBUG
+            // THROWAWAY spike (mezo-r36n9.607.1): the Párom card where the plan puts it, `-paromMa YES`.
+            if UserDefaults.standard.bool(forKey: "paromMa") { PSMaCard(onOpen: {}) }
+            #endif
             doors
             // today's reminders, only when something rings today (mezo-r36n9.421.78)
             section(.emlekeztetok)
