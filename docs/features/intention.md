@@ -13,8 +13,9 @@ related: [dayclose, boop-ios, today, habit, growth, _platform-data-layer, _platf
 # Intention — Daily Creed, Foci & Evening Reflection
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `IntentionFactReader` (the
-> day's focus) and `CreedStandingReader` (the creed) offer the owner's own words to the common source. Details:
-> [`lifelog.md`](lifelog.md).
+> day's focus) and `CreedStandingReader` (the creed) offer the owner's own words to the common source. The chat
+> knows the day's focus by the reader's own opening words (`IntentionFactReader.FOCUS`), so the two cannot drift apart.
+> Details: [`lifelog.md`](lifelog.md).
 
 > **2026-11-12 — Boop B3 Napi ritmus (`mezo-r36n9.13`).** `intention_focus` gained a nullable **`client_ref`** (unique per owner among live rows with a ref): `POST /api/intention/focus` accepts an optional `clientRef`, so a retried write from the phone's outbox returns the same focus instead of adding a second (`IntentionService.addFocus(clientRef)`; the 3-foci cap still answers 409, which the phone treats as final). The web sends no ref and is untouched. The goal of the day in Boop is the first focus; the evening outcome reaches `daily_intention.reflection` through the day close (`IntentionService.reflect`, see [`dayclose.md`](dayclose.md)). Migration `202611121110_mezo-r36n9.13_client_refs.sql`; test `IntentionFocusClientRefIT`.
 
