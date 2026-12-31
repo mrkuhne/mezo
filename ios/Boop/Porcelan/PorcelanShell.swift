@@ -204,7 +204,7 @@ struct PorcelanShell: View {
         switch t {
         case .ma:
             PMaPage(onScore: { k in open(.score(k)) }, onTab: { select($0.pc) }, onRoom: openRoom,
-                    onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) },
+                    onChat: { open(.chat) }, onDiscuss: discuss, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) },
                     onEtel: { select(.etel) })
         case .etel:
             // the food page is a main page here: the same root and plumbing, the Porcelán face inside it
@@ -247,7 +247,11 @@ struct PorcelanShell: View {
         case .testadatok(let start):
             PTestadatokRoot(start: start, onClose: pop)
         case .score(let kind):
-            PScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
+            if kind == .alvas {
+                PAlvasEjszakaPage(onBack: pop, onChat: discuss)
+            } else {
+                PScoreDetailPage(kind: kind, onBack: pop, onChat: discuss)
+            }
         case .chat:
             BoopTabView(onBack: pop, onScreen: openScreen)
                 .pcNarrow()   // a conversation: its cards stay in the column of the words
@@ -345,6 +349,12 @@ struct PorcelanShell: View {
         guard let place = shellPlace(for: d) else { return }
         if case .nap(.ma) = d { chrome.pick(nil) }   // a notification's tap is about today, whatever day he left it on
         open(place)
+    }
+
+    /// „Beszéljük meg": the chat opens with the question written in, for him to send or rewrite.
+    private func discuss(_ question: String) {
+        RitmusRouter.shared.chatDraft = question
+        open(.chat)
     }
 
     private func open(_ place: ShellPlace) {

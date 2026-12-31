@@ -79,6 +79,30 @@ receipt on the iPhone); tool results stored with a later, unforgotten reply are 
 a raw message the user restates in a later conversation stays in that conversation's own
 transcript; the thresholds are measured on recorded production vectors (4.5, `MEMORY_EVALUATION_BASELINE.md` §Real vectors and the thresholds).
 
+### The rest of the forget (`mezo-r36n9.485.24`, switch `forget-complete`, needs `forget-v2`)
+
+- **Turns that only restated it.** After the veto vectors, `RestatingTurns` reads up to 500 of the owner's visible turns, the
+  closest to the forgotten text first, said no later than the forget. A message or answer is cut into sentences and clauses. A piece counts when it holds the
+  forgotten text word for word, or its cosine is at least 0.70 with the same numbers and negation, or at least
+  `forget-veto-similarity` and it is not the opposite. It does not count when something he still wants known is at least as
+  close: a current fact, an open proposal, or a living detail about a person the turn names. A forgotten detail about a person
+  is stored without the name, so it counts only in a turn that names that person. The turn is then hidden like a source turn
+  (`extraction_blocked`, mentions); it stays visible in the chat. Its day's summary is hidden only when a people mention came
+  from it: a summary knows a chat turn through nothing else.
+- **„Jegyezd meg" takes the refusal back.** Only for a fact whose verified quote lies in the request. The refusals it restates
+  (word for word, or by meaning with the same numbers and negation) are soft-deleted in the transaction that learns it. What the
+  forget removed stays gone. A person fact he once took back becomes active again, with this message as its source; a refusal that is
+  someone else's taken-back detail stays. Only what is written lifts anything. When the texts cannot be compared, the fact
+  waits for his yes; a detail about a person has no such question, so it is stored and only the word-for-word refusal goes.
+- **A restatement outside such a request** stops the turn's auto-learning, as a near hit does.
+- **A rewrite that failed is owed.** Summaries are hidden before the turns are. Every hidden day or rung without a living
+  successor is written again, whichever run hid it; a rung waits for its days. One forget writes at most 15 days and 15 rungs, the
+  nightly run pays the rest, at most `synthesis-budget.refresh-per-night` of each, the least often failed first. A failure
+  fails the job (retried) only for a day this forget hid. A day or rung that failed on seven different days
+  (`rewrite_failures`) is given up: it stays hidden and its week is condensed without it.
+- **Undo on a person's page** also hides the message the fact came from and cleans the bell and the day's summary. The text is
+  refused word for word only: an undo often means „this is wrong", and a paraphrase guard would drop the correction in silence.
+
 ## What never becomes a candidate (2.1, `mezo-r36n9.485.5`, switch `structured-extraction`)
 
 The extractor labels each fact; `StructuredFactGate` (code) decides. Dropped before any `learned_fact` row exists,

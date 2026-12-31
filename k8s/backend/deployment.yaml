@@ -28,7 +28,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: backend
-          image: ghcr.io/mrkuhne/mezo-backend:3.173.0
+          image: ghcr.io/mrkuhne/mezo-backend:3.176.0
           ports:
             - name: http
               containerPort: 8090
@@ -234,6 +234,11 @@ spec:
             # Atlas bounded word search (mezo-r36n9.485.50, decision #342, the owner's OK of 2026-12-30): the chat's word
             # search scores only the 60 memories that share the most words. Rollback: "false", no data to undo.
             - name: MEZO_ATLAS_BOUNDED_WORD_SEARCH
+              value: "true"
+            # Atlas finished forgetting (mezo-r36n9.485.24, decision #351, the owner's OK of 2026-12-31): a forget also hides
+            # the earlier turns that restated the thing, and an explicit "jegyezd meg" takes the refusal back. Rollback:
+            # "false"; hidden turns stay hidden, lifted refusals stay lifted. Needs MEZO_ATLAS_FORGET_V2.
+            - name: MEZO_ATLAS_FORGET_COMPLETE
               value: "true"
             # Atlas 5.1 (mezo-r36n9.485.16, decision in docs/atlas-memory/MEMORY_IMPLEMENTATION_PROGRESS.md): the hourly
             # memory health check. It only watches: nothing in Atlas's answers changes and nothing is written into the

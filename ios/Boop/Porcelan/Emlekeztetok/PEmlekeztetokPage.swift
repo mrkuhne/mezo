@@ -178,7 +178,7 @@ struct PEmlekeztetokPage: View {
     private var doors: some View {
         PCTray {
             door("sparkles", "Atlas emlékeztetői", hint: "A bejelentkezések, a nap zárása és a lefekvés ideje") { atlasOpen = true }
-            PCRule(inset: 68)
+            PCRule(inset: 58)
             door("info", "Tudnivalók", hint: "Mikor szól, és meddig van előre beállítva") { infoOpen = true }
         }
     }

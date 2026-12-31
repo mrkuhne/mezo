@@ -219,34 +219,61 @@ struct PEtelFactorRow: View {
 struct PEtelWeekDoors: View {
     let menu: EvadMenuStore
     let onOpen: (KajaRoot.Week) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PCTray {
             Button { onOpen(.menu) } label: {
-                PCShelfRow(symbol: "calendar", hue: .food, title: "Heti menü", opens: true) {
+                row("calendar", "Heti menü", PAbout.weekMenu) {
                     PCSymbol(statusSymbol).font(.system(.subheadline, design: .rounded).weight(.bold))
                         .foregroundStyle(statusHue.text).accessibilityHidden(true)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // a glyph, not a word: it stays smaller than the name
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Heti menü, \(menuLine)")
+                .accessibilityLabel("Heti menü, \(menuLine). \(PAbout.weekMenu)")
             }
             .buttonStyle(PCPress())
             if let l = menu.list {
                 let live = l.items.filter { !$0.removed }
-                PCRule(inset: 66)
+                PCRule(inset: PCCalm.rowInset)
                 Button { onOpen(.list) } label: {
-                    PCShelfRow(symbol: "cart.fill", hue: .food, title: "Bevásárlólista", opens: true) {
+                    row("cart.fill", "Bevásárlólista", PAbout.shoppingList) {
                         if !live.isEmpty {
                             Text("\(live.count(where: \.checked)) / \(live.count)").font(PCFont.number(16, .semibold, relativeTo: .subheadline))
                                 .foregroundStyle(PC.ink).lineLimit(1).fixedSize()
                         }
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Bevásárlólista, " + (live.isEmpty ? "még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban"))
+                    .accessibilityLabel("Bevásárlólista, " + (live.isEmpty ? "még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban") + ". \(PAbout.shoppingList)")
                 }
                 .buttonStyle(PCPress())
             }
         }
+    }
+
+    /// A door's row, built like a card's head: the icon, the name and the state on one line, what is behind it under them
+    /// on the icon's left edge.
+    private func row<Trailing: View>(_ symbol: String, _ title: String, _ line: String, @ViewBuilder trailing: () -> Trailing) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            let big = typeSize.isAccessibilitySize      // the name gets the row's full width, as in `PCCardHead`
+            HStack(spacing: 10) {
+                PCLeadIcon(fallback: symbol, hue: .food)
+                if !big { name(title) }
+                Spacer(minLength: 8)
+                trailing()
+                PCQuietChevron()
+            }
+            if big { name(title) }
+            PCAbout(line)
+        }
+        .padding(PCCalm.rowInset)
+        .contentShape(Rectangle())
+    }
+
+    private func name(_ title: String) -> some View {
+        Text(title).font(PCCalm.says).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it a long word would break
     }
 
     /// The menu's state as one glyph: approved, waiting for a look, still empty, loading or failed.

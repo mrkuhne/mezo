@@ -71,6 +71,8 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.companion.memory.service.MemoryProjectionListener", maintains()),
             // Atlas 1.3: rewrites derived copies after a forget from what remains (no new knowledge; profile skipped on a paused day)
             Map.entry("io.mrkuhne.mezo.feature.companion.service.ForgetPropagationListener", maintains()),
+            // the forget behind a person fact he took back: forgetting is never learning
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.PersonFactUndoForgetListener", maintains()),
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.WeeklyReviewForgetListener", maintains()),
             // Atlas 2.4 (mezo-r36n9.485.8): the writer records jobs only for unpaused turns; the sweep replays
             // extraction and skips a turn of a paused owner in MemoryJobRecovery (isPausedRecord)
@@ -85,6 +87,7 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.CalendarTodoWatcher", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.CompanionMessageEventListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.NightArrivedListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.boop.service.NightReviewListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.EventScoringRunner", neutral()),
             // credit: grants and pays credits from counts of what was logged; never turns content into knowledge
             Map.entry("io.mrkuhne.mezo.feature.credit.service.MonthlyGrantJob", neutral()),

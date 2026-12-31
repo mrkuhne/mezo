@@ -43,7 +43,7 @@ struct PEtelSearchPage: View {
                     ForEach(Array(trays.enumerated()), id: \.offset) { _, tray in
                         PCTray {
                             ForEach(Array(tray.enumerated()), id: \.element.id) { i, item in
-                                if i > 0 { PCRule(inset: 66) }
+                                if i > 0 { PCRule(inset: 56) }
                                 row(item)
                             }
                         }
@@ -202,9 +202,9 @@ struct PEtelSearchPage: View {
     private var bones: some View {
         PCTray {
             ForEach(0..<6, id: \.self) { i in
-                if i > 0 { PCRule(inset: 66) }
+                if i > 0 { PCRule(inset: 56) }
                 HStack(spacing: 12) {
-                    PCBone(width: 38, height: 38, radius: 19)
+                    PCBone(width: 22, height: 22, radius: 8).frame(width: 28, height: 38, alignment: .leading)
                     VStack(alignment: .leading, spacing: 8) { PCBone(width: 170); PCBone(width: 110, height: 10) }
                     Spacer(minLength: 0)
                 }

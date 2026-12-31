@@ -21,7 +21,9 @@ import BoopCore
 
     static func week(_ monday: String) -> AHetedWeek {
         var w = baseWeek(monday)
-        let extra = (4...8).map { i in
+        // p4 is read from his entries, p5 is out of reach, p6 keeps loading (`AHetedObservationPreview`)
+        let extra = [AHetedAsk(id: "p4", kind: .pattern, eyebrow: "Hangulat · étel", title: "Feszült napokon többet nassolsz este",
+                               detail: "Két olyan estén is nassoltál, amikor nehéz napot írtál.")] + (5...8).map { i in
             AHetedAsk(id: "p\(i)", kind: .pattern, eyebrow: "Alvás", title: "Példa minta \(i): a hétvégi alvás és a hétfői energia",
                       detail: "Kitalált példa a további várakozó mintákhoz.")
         }
@@ -53,13 +55,11 @@ import BoopCore
             ],
             patterns: [
                 AHetedAsk(id: "p1", kind: .pattern, eyebrow: "Alvás · edzés", title: "Edzésnapok után jobban alszol",
-                          detail: "Az edzéses napok éjszakáján átlagosan fél órával többet alszol, mint a pihenőnapokon, és ez a különbség az utolsó három hétben még nőtt is: a hétvégi edzések után a legnagyobb.", hits: 6, misses: 2,
-                          evidence: ["observation-topic:hyp-0aa1", "exercise:12345678-aaaa-bbbb-cccc-1234567890ab",
-                                     "Az utolsó három hét edzésnapjain hosszabb volt az alvásod."]),
+                          detail: "Az edzéses napok éjszakáján átlagosan fél órával többet alszol, mint a pihenőnapokon, és ez a különbség az utolsó három hétben még nőtt is: a hétvégi edzések után a legnagyobb."),
                 AHetedAsk(id: "p2", kind: .pattern, eyebrow: "Étel · energia", title: "A késői vacsora rontja a reggeli energiát",
-                          detail: "Ha 21 óra után eszel, másnap reggel alacsonyabbra jelölöd az energiád.", hits: 4, misses: 1),
-                AHetedAsk(id: "p3", kind: .pattern, eyebrow: "Étel · hétfő", title: "Hétfőn ritkábban jut idő ebédre",
-                          detail: "Az utolsó hat hétfőből négyen hiányzik az ebéd a naplóból.", hits: 4, misses: 2),
+                          detail: "Ha 21 óra után eszel, másnap reggel alacsonyabbra jelölöd az energiád."),
+                AHetedAsk(id: "p3", kind: .pattern, eyebrow: "Mozgás · étel", title: "Sok lépés után többet eszel este",
+                          detail: "Amikor sokat sétálsz, gyakrabban nagyobb a vacsorád."),
             ],
             candidates: [
                 AHetedAsk(id: "f1", kind: .fact, eyebrow: "A heti átnézésből", title: "A hét második felében a kalóriabevitel következetesen a napi cél alá került, és ezzel együtt a fehérje is alacsonyabb szintre esett a hét közepéhez képest.",

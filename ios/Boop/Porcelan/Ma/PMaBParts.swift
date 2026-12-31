@@ -20,6 +20,8 @@ private struct PMaDoorTile<Value: View>: View {
     let name: String
     /// The short state under the name, in the card's colour.
     var status: String? = nil
+    /// The quiet line on what the card is for; the caller puts it in `spoken` too.
+    var about: String? = nil
     let spoken: String
     let hint: String
     /// One small graphic in front of the words (the health ring).
@@ -35,7 +37,7 @@ private struct PMaDoorTile<Value: View>: View {
         Button(action: onOpen) {
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 16) {
-                    PCCardHead(icon: icon, fallback: fallback, hue: hue == .action ? .recovery : hue, name: name, status: status)
+                    PCCardHead(icon: icon, fallback: fallback, hue: hue == .action ? .recovery : hue, name: name, status: status, about: about)
                     if !bare {
                         body {
                             if let graphic { graphic }
@@ -292,7 +294,7 @@ struct PMaSzokasokTile: View {
 
     private var empty: some View {
         PMaDoorTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, name: "Szokások", status: "Építsd fel a reggeli láncod",
-                    spoken: "Szokások. Építsd fel a reggeli láncod. 3 pici lépés, egymásra fűzve. Kb. 3 perc.",
+                    about: PAbout.habitsEmpty, spoken: "Szokások. Építsd fel a reggeli láncod. \(PAbout.habitsEmpty)",
                     hint: "Elindítja a lánc felépítését", bare: store.phase != .offline && store.errorLine == nil, onOpen: onOpenWizard) {
             if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
             if let error = store.errorLine { pmaValue(error) }

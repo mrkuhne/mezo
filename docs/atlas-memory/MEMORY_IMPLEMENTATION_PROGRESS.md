@@ -12,7 +12,7 @@
 | Next slice | **5.2c + close-out** (`.485.41`): only after `single-store` has been on for 14 days and 30 real recalls with zero fallbacks and zero legacy writes (`select max(created_at) from memory_embedding`). The switch-on was 2026-12-27, so the 14 days end on 2027-01-10 at the earliest. First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues, and `gh run list --workflow memory-watch.yml --event schedule --limit 3` (the outside watcher must have scheduled runs by then) |
 | Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (approved 2026-12-25; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | Nothing now. Later, with fresh numbers and a backup: dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
-| Switches in production | 20 Atlas switches (`mezo.companion.atlas.*`): **all 20 on**, `bounded-word-search` since 2026-12-30 („Kapcsold be”, decision #342), `single-store` since 2026-12-27 („Kapcsold be”, decision #330); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
+| Switches in production | 21 Atlas switches (`mezo.companion.atlas.*`): **all 21 on**; `forget-complete` since 2026-12-31 („Kapcsold be”, decision #351), `bounded-word-search` since 2026-12-30 („Kapcsold be”, decision #342), `single-store` since 2026-12-27 („Kapcsold be”, decision #330); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -1275,3 +1275,37 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   already live in 3.170.0. Rollback: "false", no data to undo.
 - **Proof still to come:** the first real chat questions after the switch. `memory_retrieval_run.retriever_trace` must show
   `lexical` without TIMEOUT for `CHAT_AMBIENT`.
+
+### 2026-12-31 · the forgetting is finished, off · (mezo-r36n9.485.24, decision #350)
+
+- **What changed:** switch `mezo.companion.atlas.forget-complete` (`MEZO_ATLAS_FORGET_COMPLETE`, needs `forget-v2`, off).
+  Earlier turns that only restated the forgotten thing are hidden too; an explicit „jegyezd meg” takes the refusal back; a
+  restatement stops the turn's auto-learning; a summary whose rewrite failed is owed; the undo on a person's page hides the
+  message it came from. Rules: `MEMORY_LIFECYCLE_SPEC.md` §The rest of the forget.
+- **Schema (additive):** `daily_summary` and `period_summary` get `rewrite_failures` and `rewrite_failed_on`.
+- **Numbers:** on 20 invented topics with real vectors the sweep finds 16 of 20 answers and 8 of 20 reinforcing messages, with
+  0 of 20 false hits beside the topic and 0 of 12 480 on something else (at the 0.86 veto: 15 and 0). So a message that says
+  it in quite different words can stay. Eval row `forget-complete` equals `phase-4` in every metric; 21 rows now.
+- **Review (fresh context):** nothing Critical, 5 Important, 6 minor, all fixed except part of the last. The sweep could take a
+  later „jegyezd meg” for an earlier turn; it did not know whose detail was forgotten; a word-for-word match skipped what he
+  still wants known and denials; a day that can never be written was paid for every night and held its week back; one forget
+  could rewrite any number of days. Minor: refusals lifted for someone else or for nothing, an outage stored next to a
+  refusal, lock order in two places, batch size. Left: the off test runs without the learning switches (the other suites
+  cover those with this switch off).
+- **Known limits:** at most 500 turns are read per forget, the closest first. Without a yes-question for person details, one he
+  asks for during an embedding outage is stored next to a paraphrased refusal.
+- **Trap:** the Mac sleeping on battery fails the eval rows with „async work did not drain in 30s”; run long suites with
+  `caffeinate -i`.
+- **Tests:** no single uninterrupted full run. The local full suite was stopped at 1 300 classes: other sessions' simulators had the load above 600 and test databases timed out. It showed one real failure (the undo listener was missing from `LearningPauseRegistryTest`, fixed) and 14 timed-out classes. On the code rebased afterwards those 15, the forget tests, `ArchitectureTest` and the eval rows are green (189 tests, 1 skipped), and so is everything the stopped run had not reached (2 649 tests, 2 skipped). The classes already green were not repeated after the rebase; the cloud run of the push covers them. `ForgetCompleteIT` 17, `ForgetCompleteOffIT` 1.
+- **Eltérések a tervtől:** outside the phase plan. New against the slice's own plan: the two counter columns and the limit of
+  15 days per forget, both from the review.
+- **Switch:** off in production; the code is live in 3.174.0 (2026-12-31), the two new columns are there. Switched on the same day, see the next entry. Rollback after a switch-on: env back to false; hidden turns stay hidden and lifted refusals
+  stay lifted.
+
+### 2026-12-31 · `forget-complete` switched on · (mezo-r36n9.485.24, decision #351)
+
+- **Owner OK:** „Kapcsold be”. Env only (`MEZO_ATLAS_FORGET_COMPLETE` in `k8s/backend/deployment.yaml`); the code was already
+  live in 3.174.0. Rollback: "false"; hidden turns stay hidden, lifted refusals stay lifted.
+- **Not retroactive:** the sweep for restating turns runs on forgets made from now on. Summaries still owed from an earlier
+  forget are rewritten by the nightly job.
+- **Proof still to come:** the first real forget after the switch.

@@ -54,6 +54,7 @@ struct PNaploHero: View {
             LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
                 ForEach(moments) { moment($0) }
             }
+            PCAbout(PAbout.checkIns)
             if let slot = selected, let c = checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
                 detail(c).transition(.opacity)
             }
@@ -275,7 +276,10 @@ struct PNaploAverageCarousel: View {
     private static let momentSymbols = ["sunrise.fill", "sun.max.fill", "sun.haze.fill", "moon.stars.fill"]
 
     var body: some View {
-        PCCarousel(items: items, pageWidthFraction: items.count == 1 ? 1 : 0.9) { card($0) }
+        VStack(alignment: .leading, spacing: PC.gap) {
+            PCGroupHead("A napod átlaga", line: PAbout.averages(hasTrend: items.contains { $0.versusWeek != nil }))
+            PCCarousel(items: items, pageWidthFraction: items.count == 1 ? 1 : 0.9) { card($0) }
+        }
     }
 
     private func hue(_ item: NaploDayAverage) -> PCHue { Self.hues[item.id] ?? .recovery }
@@ -537,10 +541,10 @@ struct PNaploHetedDoor: View {
         Button(action: onOpen) {
             PCTile(padding: PCCalm.padding, tint: .sky) {   // row 5: A heted wears Napló blue
                 PCCardHead(fallback: "book.pages.fill", hue: PAHeted.hue, name: "A heted · " + store.range,
-                           status: state)
+                           status: state, about: PAbout.weekDoor)
             }
         }
-        .accessibilityLabel(["A heted, \(store.range)", store.isDone ? nil : state, line].compactMap { $0 }.joined(separator: ". "))
+        .accessibilityLabel(["A heted, \(store.range)", store.isDone ? nil : state, line, PAbout.weekDoor].compactMap { $0 }.joined(separator: ". "))
         .buttonStyle(PCPress())
         .accessibilityHint("Megnyitja a heted")
     }

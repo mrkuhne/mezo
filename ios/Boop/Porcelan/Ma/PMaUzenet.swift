@@ -28,7 +28,8 @@ struct PMaUzenetSheet: View {
     let reviews: DayReviewStore?
     /// `YYYY-MM-DD`, the live day.
     let today: String
-    let onChat: () -> Void
+    /// Opens the chat with this question written in.
+    let onChat: (String) -> Void
     /// The whole day's review is open instead of one part's message.
     @State private var whole: Bool
     @State private var day: String
@@ -36,7 +37,7 @@ struct PMaUzenetSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(store: DayMessageStore, opened: String, briefs: [DayMessage], reviews: DayReviewStore?, today: String, onChat: @escaping () -> Void) {
+    init(store: DayMessageStore, opened: String, briefs: [DayMessage], reviews: DayReviewStore?, today: String, onChat: @escaping (String) -> Void) {
         self.store = store; self.opened = opened; self.briefs = briefs; self.reviews = reviews; self.today = today; self.onChat = onChat
         _day = State(initialValue: opened)
         _whole = State(initialValue: opened < today && reviews?.review(for: opened) != nil)
@@ -139,9 +140,22 @@ struct PMaUzenetSheet: View {
     private var chatDoor: some View {
         HStack {
             Spacer(minLength: 0)
-            PCRoundButton("bubble.left.and.text.bubble.right.fill", label: "Beszéljük meg", filled: true, size: 56, action: onChat)
+            PCRoundButton("bubble.left.and.text.bubble.right.fill", label: "Beszéljük meg", filled: true, size: 56) {
+                onChat(showsWhole ? Self.question(day: day, today: today) : Self.question(shown, today: today))
+            }
         }
         .padding(.top, 4)
+    }
+
+    /// What „Beszéljük meg" writes into the chat (`mezo-r36n9.595`): which message it is about, and an open question.
+    static func question(_ m: DayMessage?, today: String) -> String {
+        guard let m else { return "Beszéljük meg a napomat! Mire figyeljek ma?" }
+        let which = switch m.part { case .morning: "reggeli"; case .midday: "déli"; case .evening: "esti" }
+        return m.date == today ? "Beszéljük meg a mai \(which) üzenetedet: „\(m.title)”. Mit jelent ez nekem ma?"
+            : "Beszéljük meg egy korábbi \(which) üzenetedet (\(PAlvasText.day(m.date))): „\(m.title)”. Mit jelentett ez nekem?"
+    }
+    static func question(day: String, today: String) -> String {
+        "Beszéljük meg, hogyan telt a napom\(day == today ? "" : " (\(PAlvasText.day(day)))")! Mit csináljak holnap másképp?"
     }
 
     private func calendarDay(before d: String) -> String? {

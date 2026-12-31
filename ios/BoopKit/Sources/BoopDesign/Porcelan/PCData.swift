@@ -305,7 +305,7 @@ public struct PCObject: View {
                 if PCObject.exists(name) {
                     Image(name, bundle: .main).resizable().scaledToFit()
                 } else {
-                    PCGlyphSeat(fallback, hue: hue, size: size * 0.62)
+                    PCGlyphSeat(fallback, hue: hue, size: size * 0.62, centered: true)
                 }
             }
             // stand on the plinth: wide objects sit at the bottom of their square, not floating in its middle

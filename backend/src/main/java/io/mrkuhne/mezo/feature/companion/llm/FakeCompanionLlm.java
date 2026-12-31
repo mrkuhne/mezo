@@ -711,6 +711,8 @@ public class FakeCompanionLlm implements CompanionLlm {
     /** Mirror of BoopPrompts.MARKER (feature/boop) — LITERAL, cycle rule (boop is a leaf feature;
      *  nothing imports it back). Drift is caught by BoopVerdictWriterIT's canned-answer assertions. */
     public static final String BOOP_BRIEF_MARKER_MIRROR = "BOOP_BRIEF_V1";
+    /** Mirror of NightReviewWriter.MARKER (feature/boop, mezo-r36n9.595) — LITERAL, cycle rule. */
+    public static final String BOOP_NIGHT_MARKER_MIRROR = "BOOP_NIGHT_V1";
     /** Mirror of EventScoringService.MARKER (feature/capacity, B7 K1) — LITERAL, cycle rule. */
     public static final String CAPACITY_SCORE_MARKER_MIRROR = "CAPACITY_EVENT_SCORE_V1";
     /** Capacity event scoring: planted in an event title → the answer comes after {@link #CAPACITY_SLOW_MS}
@@ -868,6 +870,26 @@ public class FakeCompanionLlm implements CompanionLlm {
     public int penzProposalCallCount() { return penzProposalCalls.get(); }
     public void scriptPenzProposal(String rawAnswer) { penzProposalScript.set(rawAnswer); }
     public String lastPenzProposalUserMessage() { return lastPenzProposalUserMessage; }
+
+    /** Default night evaluation: valid, no digit in it, so it passes the number guard of any night. */
+    public static final String BOOP_NIGHT_CANNED_ANSWER = """
+            {"headline":"Rövid, de nyugodt éjszaka volt",
+             "paragraphs":["Kevesebbet aludtál, mint amennyire szükséged van, és ez már nem az első ilyen éjszaka a héten.",
+                           "Az éjszaka első felében jött a mély alvás java, utána keveset ébredtél, és a pulzusod nyugodt volt.",
+                           "Lehet, hogy a késői lefekvés rövidítette meg az éjszakát. Délután hamarabb elfáradhatsz a szokásosnál."],
+             "tonight":"Ma este tedd le hamarabb a telefont, és feküdj le időben.",
+             "before":"Későn, a szokásosnál később kerültél ágyba, ez közrejátszhatott abban, hogy rövid lett az éjszaka."}""";
+
+    private final java.util.concurrent.ConcurrentLinkedDeque<String> boopNightScript =
+        new java.util.concurrent.ConcurrentLinkedDeque<>();
+    private final java.util.concurrent.atomic.AtomicInteger boopNightCalls = new java.util.concurrent.atomic.AtomicInteger();
+    /** The next answers, one each; an empty script answers {@link #BOOP_NIGHT_CANNED_ANSWER}. */
+    public void scriptBoopNight(String... answers) {
+        boopNightScript.clear();
+        boopNightScript.addAll(List.of(answers));
+        boopNightCalls.set(0);
+    }
+    public int boopNightCallCount() { return boopNightCalls.get(); }
 
     /** Default Boop brief answer — valid, complete, Hungarian, Boop voice. */
     public static final String BOOP_CANNED_ANSWER = """
@@ -1583,6 +1605,11 @@ public class FakeCompanionLlm implements CompanionLlm {
                     : "{\"challenges\":[{\"exerciseIndex\":0,\"type\":\"PR\",\"targetWeightKg\":107.5,"
                             + "\"targetReps\":8,\"risk\":\"low\",\"why\":\"FAKE-INDOK\",\"glory\":\"FAKE-DICS\","
                             + "\"refIndexes\":[0],\"patternIndex\":0}]}";
+        }
+        if (systemPrompt.startsWith(BOOP_NIGHT_MARKER_MIRROR)) {
+            boopNightCalls.incrementAndGet();
+            String scripted = boopNightScript.poll();
+            return scripted == null ? BOOP_NIGHT_CANNED_ANSWER : scripted;
         }
         if (systemPrompt.startsWith(BOOP_BRIEF_MARKER_MIRROR)) {
             boopBriefCalls.incrementAndGet();

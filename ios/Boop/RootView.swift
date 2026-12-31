@@ -47,6 +47,8 @@ struct RootView: View {
     @State private var sport: SportStore?
     /// The vital readings of the new Ma page and score pages (`mezo-r36n9.288.3`).
     @State private var vitals: VitalsStore?
+    /// The sleep page (`mezo-r36n9.595`): the nights, the evaluation, last night's pulse.
+    @State private var night: NightStore?
     /// The day capacity's writes (B7, mezo-r36n9.17): his label of how an event felt.
     @State private var kapacitas: KapacitasClient?
     /// The season's load-vs-recovery read for the Évad page (B7 K2).
@@ -157,6 +159,7 @@ struct RootView: View {
         .environment(kapacitasStore)
         .environment(mozgas)
         .environment(vitals)
+        .environment(night)
         .onChange(of: session.state, initial: true) { _, state in updateLink(state) }
         .background { if let link, case .ready = session.state { SyncTriggers(link: link) } }
         .background {
@@ -204,7 +207,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; credit = nil; CreditPay.setRefresher(nil); purchaser = nil; storeUpdates?.cancel(); storeUpdates = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; dayMessages = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil; mozgas = nil
+            penz = nil; credit = nil; CreditPay.setRefresher(nil); purchaser = nil; storeUpdates?.cancel(); storeUpdates = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; dayMessages = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil; night = nil; mozgas = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -264,6 +267,7 @@ struct RootView: View {
                 Task { await SulyPreview.primeCache(previewCache) }
                 sport = SportPreview.store(cache: cache)
                 vitals = VitalsStore(reader: PreviewVitalsReader())
+                night = NightStore(client: preview, reader: PreviewVitalsReader(), onUnauthorized: signOut)
                 // B7 K3: the Átrendezés week answers from fixtures; the rest goes on to PreviewTransport
                 kapacitas = KapacitasClient(raw: KapacitasPreview.raw)
                 let previewKap = KapacitasStore(client: kapacitas, cache: cache, outbox: ritmus?.outbox)
@@ -327,6 +331,7 @@ struct RootView: View {
             }
             sport = SportStore(client: SportClient(raw: session.raw), cache: cache)
             vitals = VitalsStore(reader: HealthKitReader())
+            night = NightStore(client: session.client, reader: HealthKitReader(), cache: liveCache, onUnauthorized: signOut)
             kapacitas = KapacitasClient(raw: session.raw)
             let liveKap = KapacitasStore(client: kapacitas, cache: cache, outbox: ritmus?.outbox)
             kapacitasStore = liveKap

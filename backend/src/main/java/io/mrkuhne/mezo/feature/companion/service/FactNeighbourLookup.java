@@ -169,6 +169,11 @@ public class FactNeighbourLookup {
         return !allNumbers(a).equals(allNumbers(b)) || negated(a) != negated(b);
     }
 
+    /** Whether exactly one of the two texts is negated. */
+    static boolean negationDiffers(String a, String b) {
+        return negated(a) != negated(b);
+    }
+
     private static Set<String> allNumbers(String text) {
         Set<String> found = numbers(text);
         for (String word : text.toLowerCase(Locale.ROOT).split("[^\\p{L}]+")) {
@@ -202,7 +207,7 @@ public class FactNeighbourLookup {
         return false;
     }
 
-    private static double dot(float[] a, float[] b) {
+    static double dot(float[] a, float[] b) {
         double sum = 0;
         for (int i = 0; i < Math.min(a.length, b.length); i++) {
             sum += (double) a[i] * b[i];

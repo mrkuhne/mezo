@@ -178,7 +178,7 @@ private struct PTudasShelfPage: View {
             PCCalmCard(t.name, icon: "book.pages.fill", hue: PTudasLook.topicHue(t.key), status: "\(t.count) dolog") {
                 Group {
                     ForEach(Array(t.groups.enumerated()), id: \.element.id) { i, g in
-                        if i > 0 { PCRule(inset: 66) }
+                        if i > 0 { PCRule(inset: 56) }
                         Button { openDeck(.init(groupID: g.id, startFactID: nil)) } label: {
                             PCShelfRow(symbol: PTudasLook.groupSymbol(g), hue: PTudasLook.topicHue(t.key), title: g.name,
                                        line: g.facts.first?.text, opens: true) {

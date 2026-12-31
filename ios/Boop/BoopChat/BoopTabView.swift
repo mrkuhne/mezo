@@ -235,6 +235,8 @@ struct BoopTabView: View {
             PCSystemButton("Mégse", role: .cancel) {}
         } message: { _ in Text("Van egy elkezdett, de el nem fogadott Rutinod. Ha lecseréled, az elvész.") }
         .task {
+            // written in before the conversation loads: he sees at once what the chat is about
+            if let draft = RitmusRouter.shared.takeChatDraft(), input.isEmpty { input = draft }
             await chat?.openDaily()
             #if DEBUG
             switch UserDefaults.standard.string(forKey: "previewOpen") {

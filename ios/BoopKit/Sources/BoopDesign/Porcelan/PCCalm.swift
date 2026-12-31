@@ -67,8 +67,11 @@ public struct PCQuietButton: View {
 
 /// The head of a card (owner, 2026-12-30, after the Oura cards: „kisebb ikonok, a címszóval egy sorban, a címszó alatt
 /// pedig színnel jelölve van a rövid kis status jelző"): a small clay icon, the name, under it the short state in the
-/// card's colour. The icon stands bare in a 42 pt seat, centred on the two lines („csak a kicsi ikon legyen az agyag").
-/// The state is the only coloured text of the card.
+/// card's colour. The icon stands bare („csak a kicsi ikon legyen az agyag"), centred on the two lines, and starts on the
+/// card's own left edge: whatever stands under the head shares that edge (owner, 2026-12-31, after Oura: „fent van a bal
+/// sarokban mellette cím és utána minden balra zártan alatta").
+/// The state is the only coloured text of the card. `about` is the quiet line on what the card is for (owner, 2026-12-31):
+/// under the head at the card's full width, so it never stands squeezed beside the icon.
 public struct PCCardHead: View {
     public enum End: Equatable { case chevron, none, symbol(String) }
     let icon: String?
@@ -79,6 +82,7 @@ public struct PCCardHead: View {
     let stateColor: Color?
     let oneLine: Bool
     let quiet: Bool
+    let about: String?
     let end: End
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -86,23 +90,12 @@ public struct PCCardHead: View {
     /// `oneLine` keeps the name on one line and shrinks it: a narrow card in a carousel (at the largest sizes „név · 30 nap"
     /// takes a line for each part). `quiet`: the status explains instead of stating, in plain grey.
     public init(icon: String? = nil, fallback: String, hue: PCHue, name: String, status: String? = nil,
-                stateColor: Color? = nil, oneLine: Bool = false, quiet: Bool = false, end: End = .chevron) {
+                stateColor: Color? = nil, oneLine: Bool = false, quiet: Bool = false, about: String? = nil, end: End = .chevron) {
         self.icon = icon; self.fallback = fallback; self.hue = hue; self.name = name; self.status = status
-        self.stateColor = stateColor; self.oneLine = oneLine; self.quiet = quiet; self.end = end
+        self.stateColor = stateColor; self.oneLine = oneLine; self.quiet = quiet; self.about = about; self.end = end
     }
 
-    @ViewBuilder private var picture: some View {
-        if let icon, PCObject.exists(icon) {
-            PCObject(icon, fallback: fallback, hue: hue, size: 26, plinth: false)
-        } else {
-            PCSymbol(fallback, size: 18).foregroundStyle(hue.text)
-        }
-    }
-    private var seat: some View {
-        // at the largest sizes the icon stands over the words: it starts on their edge
-        picture.frame(width: typeSize.isAccessibilitySize ? 26 : 42, height: typeSize.isAccessibilitySize ? 26 : 42)
-            .accessibilityHidden(true)
-    }
+    private var seat: some View { PCLeadIcon(icon, fallback: fallback, hue: hue) }
     private var words: some View {
         VStack(alignment: .leading, spacing: 3) {
             if oneLine {
@@ -126,14 +119,63 @@ public struct PCCardHead: View {
     }
 
     public var body: some View {
+        if let about {
+            VStack(alignment: .leading, spacing: 10) { head; PCAbout(about) }
+        } else {
+            head
+        }
+    }
+
+    @ViewBuilder private var head: some View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 10) {
                 HStack { seat; Spacer(minLength: 8); mark }
                 words.dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it a long word would break
             }
         } else {
-            HStack(spacing: 12) { seat; words; mark }
+            HStack(spacing: 10) { seat; words; mark }
         }
+    }
+}
+
+/// **The small clay icon that opens a card, a door or a row**: its picture starts exactly on the leading edge, so the
+/// words under it line up with it. The box is one width for every picture, so the names beside them line up too.
+/// `icon` is a picture of the app's catalog; without one the clay picture of the `fallback` symbol stands there.
+public struct PCLeadIcon: View {
+    let icon: String?
+    let fallback: String
+    let hue: PCHue
+    let size: CGFloat
+    public init(_ icon: String? = nil, fallback: String, hue: PCHue, size: CGFloat = 22) {
+        self.icon = icon; self.fallback = fallback; self.hue = hue; self.size = size
+    }
+    private var picture: String? {
+        if let icon, PCObject.exists(icon) { return icon }
+        return PCIconSet.name(fallback)
+    }
+    public var body: some View {
+        Group {
+            if let picture {
+                Image(picture, bundle: .main).resizable().scaledToFit()
+                    .shadow(color: .black.opacity(0.16), radius: 1.2, y: 0.8)   // as `PCSymbol`: lifts a cream piece off a pale card
+            } else {
+                Image(systemName: fallback).font(.system(size: size * 0.8, weight: .semibold, design: .rounded)).foregroundStyle(hue.text)
+            }
+        }
+        .frame(width: size * 1.1, height: size, alignment: .leading)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The quiet line that says what a card is for; `PCCardHead(about:)` draws it, a card without a head places it itself.
+public struct PCAbout: View {
+    let text: String
+    public init(_ text: String) { self.text = text }
+    public var body: some View {
+        Text(text).font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it a long word would break
     }
 }
 

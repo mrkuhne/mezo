@@ -40,7 +40,7 @@ struct PCsengoSheet: View {
             if !model.earlier.isEmpty {
                 PCCalmCard("Korábban", icon: "clock.fill", hue: .sky) {
                     ForEach(Array(model.earlier.enumerated()), id: \.element.id) { i, n in
-                        if i > 0 { PCRule(inset: 66) }
+                        if i > 0 { PCRule(inset: 56) }
                         Button { onGo(n.screen) } label: {
                             PCShelfRow(symbol: n.icon, hue: Self.hue(n.kind), title: n.title, line: "\(n.area) · \(n.when)", opens: true)
                         }

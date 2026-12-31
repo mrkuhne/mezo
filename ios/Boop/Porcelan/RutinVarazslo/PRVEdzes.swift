@@ -83,7 +83,7 @@ struct PRVSport: View {
         PRVStep(step: .sport, title: "Sportolsz mellette?", why: "Mit, hányszor és milyen keményen.") {
             PCChoiceTiles([true, false], selected: d.sportOn, name: { $0 ? "Igen" : "Nem" },
                           hint: { $0 ? d.sportName : "Csak az edzéseid számítanak" }, onPick: { d.sportOn = $0 }) { on in
-                PCGlyphSeat(on ? "figure.volleyball" : "moon.zzz.fill", hue: on ? .sky : .neutral, size: 56)
+                PCGlyphSeat(on ? "figure.volleyball" : "moon.zzz.fill", hue: on ? .sky : .neutral, size: 56, centered: true)
             }
             if d.sportOn {
                 HStack(spacing: 12) {

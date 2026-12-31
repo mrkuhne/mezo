@@ -221,7 +221,7 @@ public class BoopDayAssembler {
 
     // ------------------------------------------------------------------ sleep
 
-    private static BoopDay.Sleep sleep(SleepLogEntity n) {
+    static BoopDay.Sleep sleep(SleepLogEntity n) {
         int total = n.getDurationH() != null
             ? n.getDurationH().multiply(BigDecimal.valueOf(60)).setScale(0, RoundingMode.HALF_UP).intValue()
             : sumOrZero(n.getLightMin(), n.getRemMin(), n.getDeepMin());

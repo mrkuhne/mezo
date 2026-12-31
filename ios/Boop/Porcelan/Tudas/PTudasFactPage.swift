@@ -139,7 +139,7 @@ struct PTudasFactPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !typeSize.isAccessibilitySize {
-                PCGlyphSeat(symbol, hue: hue, size: 76).opacity(fact.muted ? 0.5 : 1)
+                PCGlyphSeat(symbol, hue: hue, size: 76, centered: true).opacity(fact.muted ? 0.5 : 1)
             }
         }
         .padding(.top, 6)

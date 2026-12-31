@@ -17,6 +17,9 @@ struct PAHetedPage: View {
 
     @State private var shown: String?
     @State private var patternPos: String?
+    #if DEBUG
+    @State private var previewOpened = false
+    #endif
     @State private var factPos: String?
     @State private var storyOpen = false
     @State private var monthOpen = false
@@ -80,7 +83,18 @@ struct PAHetedPage: View {
         }
         .environment(\.pcSkin, PAHeted.tab.skin)
         .pcHaptic(.success, trigger: tick)
-        .sheet(item: $evidence) { p in PAHetedEvidenceSheet(ask: p) { evidence = nil }.pcSheetStyle() }
+        // „Mire alapozom": the pattern's own page; an answer there lands on the card, steps the deck and comes back
+        .navigationDestination(item: $evidence) { p in
+            PAHetedObservationPage(ask: p, store: store, isReviewed: isReviewed,
+                                   onAnswer: { v in
+                                       answer(p, v)
+                                       // the page is still going back: the answered card is seen first, then the deck steps
+                                       next(after: p, in: week?.patterns ?? [], pos: $patternPos, wait: 1400)
+                                       evidence = nil
+                                   },
+                                   onUndo: { withAnimation(reduceMotion ? nil : PCMotion.component) { store.undo(p.id) } })
+                .vkPage()
+        }
         .sheet(item: $refining) { a in
             PAHetedRefineSheet(ask: a, onSave: { text in answer(a, .refined(text)) }, onClose: { refining = nil })
                 .pcSheetStyle()
@@ -99,9 +113,10 @@ struct PAHetedPage: View {
         #if DEBUG
         .task {
             if UserDefaults.standard.string(forKey: "previewAHeted") == "reward" { reward = store.reward }
-            if let id = UserDefaults.standard.string(forKey: "pAHetedSheet") {
+            if !previewOpened, let id = UserDefaults.standard.string(forKey: "pAHetedSheet") {
+                previewOpened = true   // once: this runs again when the pushed page goes back
                 try? await Task.sleep(for: .milliseconds(900))
-                let a = store.current?.asks.first { $0.id == id }
+                let a = ((store.current?.asks ?? []) + (store.current?.patternPool ?? [])).first { $0.id == id }
                 if id.hasPrefix("p") { evidence = a } else { refining = a }
             }
         }
@@ -135,6 +150,7 @@ struct PAHetedPage: View {
             pager("chevron.right", "Következő hét", target: newer)
         }
         .frame(height: 48)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // a fixed 48 pt bar, like the dock: past this it pushed the page off the screen
     }
 
     private func pager(_ symbol: String, _ label: String, target: String?) -> some View {
@@ -269,7 +285,7 @@ struct PAHetedPage: View {
             PCCalmCard("Tanulságok", icon: "book.pages.fill", hue: .sky, pressed: true) {
                 VStack(spacing: 0) {
                     if let w = r.wentWell { lesson("star.fill", "Ami jól ment", w) }
-                    if r.wentWell != nil && r.watchOut != nil { PCRule(inset: 66) }
+                    if r.wentWell != nil && r.watchOut != nil { PCRule(inset: 56) }
                     if let w = r.watchOut { lesson("target", "Erre figyelj", w) }
                 }
             }
@@ -277,8 +293,8 @@ struct PAHetedPage: View {
     }
 
     private func lesson(_ symbol: String, _ head: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            PCSymbol(symbol).font(.title2).frame(width: 36)
+        HStack(alignment: .top, spacing: 12) {
+            PCLeadIcon(fallback: symbol, hue: .sky).frame(width: 28, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
                 Text(head).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                 Text(text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
@@ -343,12 +359,13 @@ struct PAHetedPage: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    private func next(after item: AHetedAsk, in list: [AHetedAsk], pos: Binding<String?>) {
-        guard let i = list.firstIndex(of: item) else { return }
-        let rest = list[(i + 1)...].first { store.verdicts[$0.id] == nil } ?? list.first { store.verdicts[$0.id] == nil && $0 != item }
+    private func next(after item: AHetedAsk, in list: [AHetedAsk], pos: Binding<String?>, wait: Int = 650) {
+        guard let i = list.firstIndex(where: { $0.id == item.id }) else { return }
+        let rest = list[(i + 1)...].first { store.verdicts[$0.id] == nil } ?? list.first { store.verdicts[$0.id] == nil && $0.id != item.id }
         guard let n = rest else { return }
         Task {
-            try? await Task.sleep(for: .milliseconds(650))
+            try? await Task.sleep(for: .milliseconds(wait))
+            guard store.verdicts[item.id] != nil else { return }   // taken back meanwhile: his card stays in front
             withAnimation(reduceMotion ? nil : PCMotion.navigate) { pos.wrappedValue = n.id }
         }
     }
@@ -357,12 +374,14 @@ struct PAHetedPage: View {
         let v = store.verdicts[it.id]
         return PCTile {
             VStack(alignment: .leading, spacing: 12) {
+                // where a fact came from is his to know; a pattern's category and re-test count said nothing to him
                 HStack(alignment: .top, spacing: 12) {
                     PCGlyphSeat(it.pcSymbol, hue: it.pcHue, size: 44)
-                    Text(it.eyebrow).font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
-                        .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
+                    if !it.isPattern {
+                        Text(it.eyebrow).font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
+                            .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
+                    }
                     Spacer(minLength: 8)
-                    if it.isPattern && it.hits + it.misses > 0 { PAHetedBelief(hits: it.hits, misses: it.misses, hue: it.pcHue) }
                 }
                 Text(it.title).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -387,10 +406,7 @@ struct PAHetedPage: View {
                     }
                     .transition(.opacity)
                 } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) { ForEach(choices, id: \.0) { c in choiceButton(it, c, advance) } }
-                        VStack(spacing: 8) { ForEach(choices, id: \.0) { c in choiceButton(it, c, advance) } }
-                    }
+                    PAHetedChoices { ForEach(choices, id: \.0) { c in choiceButton(it, c, advance) } }
                     .disabled(store.offline || store.isDone)
                     .opacity(store.offline ? 0.5 : 1)
                 }
@@ -401,24 +417,10 @@ struct PAHetedPage: View {
 
     /// The choices are raised pills; „Igaz" / „Igen" is filled. They are the card's own answers, not the page's action.
     private func choiceButton(_ it: AHetedAsk, _ c: (String, AHetedVerdict), _ advance: @escaping () -> Void) -> some View {
-        let primary = c.1 == .yes
-        return Button {
+        PAHetedChoicePill(title: c.0, primary: c.1 == .yes) {
             if case .refined = c.1 { refining = it; return }
             answer(it, c.1); advance()
-        } label: {
-            Text(c.0).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).fixedSize()
-                .foregroundStyle(primary ? PC.onAction : PC.actionText)
-                .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 44)
-                .background {
-                    if primary {
-                        Capsule().fill(LinearGradient(colors: [PC.actionGlow, PC.action], startPoint: .top, endPoint: .bottom))
-                    } else {
-                        PCRaised(radius: 22)
-                    }
-                }
-                .contentShape(Capsule())
         }
-        .buttonStyle(PCPress(primary ? .primary : .tap))
     }
 
     private func answer(_ it: AHetedAsk, _ v: AHetedVerdict) {

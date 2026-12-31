@@ -90,8 +90,8 @@ extension PCLandscapeDrawing {
     static let night = PCLandscapeDrawing(
         height: 640,
         sky: [(0, 0x121A26), (90, 0x191D40), (180, 0x28275B), (270, 0x3B3473), (330, 0x3A346E), (640, 0x171E38)],
-        light: Light(x: 0.09, y: 236, radius: 150, color: 0xCEACFF, strength: 0.34),
-        moon: (0.09, 236, 15),
+        light: Light(x: 0.82, y: 238, radius: 150, color: 0xCEACFF, strength: 0.34),
+        moon: (0.82, 238, 15),
         stars: 46, starsTo: 290, starsClear: true,
         shooting: (0.84, 196),
         milkyWay: true,
@@ -104,7 +104,7 @@ extension PCLandscapeDrawing {
               color: 0x2B2953, mist: 0.08),
         Ridge(y: 404, waves: [Wave(height: 16, turns: 4.1, from: 4.4), Wave(height: 6, turns: 11.9, from: 1)],
               color: 0x1F2343, mist: 0.07,
-              pines: [(0.012, 11), (0.03, 15), (0.052, 22), (0.08, 17), (0.105, 12), (0.865, 12), (0.89, 16), (0.915, 24), (0.945, 19), (0.97, 13)], pine: 0x191D39, house: 0.14),
+              pines: [(0.012, 11), (0.03, 15), (0.052, 22), (0.08, 17), (0.105, 12), (0.865, 12), (0.89, 16), (0.915, 24), (0.945, 19), (0.97, 13)], pine: 0x191D39, house: 0.5),
         Ridge(y: 458, waves: [Wave(height: 13, turns: 3, from: 1.3), Wave(height: 4, turns: 10.7, from: 3)],
               color: 0x171E38, mist: 0.04),
     ]

@@ -112,20 +112,20 @@ extension WorkoutPlayer {
                 // there the menu keeps note, records and technique, so they stay one tap away („rest or no rest").
                 if !pHeadOnScreen {
                     pMenuRow("book.fill", "Jegyzet a gyakorlathoz") { sheet = .note(id) }
-                    PCRule(inset: 66)
+                    PCRule(inset: 56)
                     pMenuRow("medal.fill", "Rekordok") { sheet = .records(id) }
-                    PCRule(inset: 66)
+                    PCRule(inset: 56)
                     pMenuRow("camera.fill", "Technika") { openTechnique(id) }
-                    PCRule(inset: 66)
+                    PCRule(inset: 56)
                 }
                 pMenuRow("list.clipboard.fill", "Eligazítás — a mai edzés") { sheet = nil; onBriefing() }
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 PKozbenSwapRow(today: { sheet = .swap(id, false) }, forGood: { sheet = .swap(id, true) })
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 // „Foglalt a gép" and „Később csinálom meg" are one door (owner, 2026-12-21): the pick sheet offers the end of
                 // the line first, then any other exercise.
                 pMenuRow("clock.fill", "Most mást csinálok, ezt később") { sheet = .pick }
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 pMenuRow("forward.end.fill", "Kihagyom ezt a gyakorlatot") {
                     let before = sentIds
                     let step = session.skip(id); sendNew(since: before); sheet = nil

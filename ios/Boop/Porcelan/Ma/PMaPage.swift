@@ -13,6 +13,8 @@ struct PMaPage: View {
     let onTab: (VKTab) -> Void
     let onRoom: (RoomEntry) -> Void
     let onChat: () -> Void
+    /// Opens the chat with a question written in (a message's „Beszéljük meg").
+    let onDiscuss: (String) -> Void
     var onHeti: () -> Void = {}
     var onHeted: () -> Void = {}
     /// The Étel main page (Porcelán's fifth tab).
@@ -170,7 +172,7 @@ struct PMaPage: View {
                 PMaUzenetSheet(store: dayMessages, opened: messageDay,
                                briefs: [brief, morning?.brief].compactMap { $0 }.map(Self.briefMessage), reviews: dayReviews,
                                today: evadToday(BoopClock.now(), calendar: .current),
-                               onChat: { messageOpen = false; onChat() })
+                               onChat: { q in messageOpen = false; onDiscuss(q) })
                     .pcNarrow()
                     .vkSheetStyle([.large])   // a text to read: it opens whole, also on the smallest phone
             }
