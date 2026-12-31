@@ -674,18 +674,22 @@ extension PCHue {
 
 /// The first brief is on its way: quiet bones in the shape of what comes, never a made-up number.
 struct PMaSkeleton: View {
+    @Environment(\.accessibilityReduceTransparency) private var solid
+
     var body: some View {
-        VStack(alignment: .leading, spacing: PC.gap) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 12) { PCBone(width: 34, height: 34, radius: 17); PCBone(width: 80, height: 11) }
-                PCBone(width: 220, height: 18)
-                PCBone(height: 12); PCBone(height: 12); PCBone(width: 180, height: 12)
+        // the lead's own shape in the landscape (chip, headline, sentence, button), so nothing jumps when it arrives
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 8) { PCBone(width: 34, height: 34, radius: 17); PCBone(width: 104, height: 12) }
+                PCBone(width: 190, height: 24)
             }
-            .padding(PC.tilePadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .pcCard { PCRaised() }
-            PCBone(height: 150, radius: PC.tileRadius)
+            .frame(height: 184)
+            VStack(alignment: .leading, spacing: 10) { PCBone(height: 12); PCBone(width: 180, height: 12) }
+            PCBone(height: 52, radius: 14).padding(.top, 20)
         }
+        .padding(PC.tilePadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pcCard { if solid { PCRaised() } else { Color.clear } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("A nap betöltése folyamatban")
     }
