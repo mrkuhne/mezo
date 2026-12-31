@@ -41,7 +41,7 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
 
     @Test
     void validLlmJsonIsUsed() {
-        Verdicts v = writer.write(fullDay("Nyugodt nap", null, List.of()), GOOD, NOW);
+        Verdicts v = written(fullDay("Nyugodt nap", null, List.of()), GOOD, NOW);
 
         assertThat(v.forma().headline()).isEqualTo("Jó formában vagy");
         assertThat(v.alvas().headline()).isEqualTo("Jól aludtál");
@@ -57,7 +57,7 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
     void junkAnswerFallsBackToRuleVerdicts() {
         BoopDay d = fullDay("Nyugodt nap [fake-boop-junk]", null, List.of());
 
-        Verdicts v = writer.write(d, GOOD, NOW);
+        Verdicts v = written(d, GOOD, NOW);
 
         assertThat(v).isEqualTo(rules.write(d, GOOD, NOW));
         assertComplete(v);
@@ -67,7 +67,7 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
     void failingLlmCallFallsBackToRuleVerdicts() {
         BoopDay d = fullDay("Nyugodt nap " + FakeCompanionLlm.FAIL_COMPLETE, null, List.of());
 
-        Verdicts v = writer.write(d, GOOD, NOW);
+        Verdicts v = written(d, GOOD, NOW);
 
         assertThat(v).isEqualTo(rules.write(d, GOOD, NOW));
         assertComplete(v);
@@ -77,7 +77,7 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
     void missingFieldsComeFromRules() {
         BoopDay d = fullDay("Nyugodt nap [fake-boop-partial]", null, List.of());
 
-        Verdicts v = writer.write(d, GOOD, NOW);
+        Verdicts v = written(d, GOOD, NOW);
         Verdicts r = rules.write(d, GOOD, NOW);
 
         assertThat(v.alvas().headline()).isEqualTo("Részleges alvás-ítélet");
@@ -94,7 +94,7 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
     void learningStateWithNoDataSaysSoPlainly() {
         BoopDay empty = emptyDay("[fake-boop-junk]");
 
-        Verdicts v = writer.write(empty, LEARNING, LocalTime.of(7, 0));
+        Verdicts v = written(empty, LEARNING, LocalTime.of(7, 0));
 
         assertThat(v.forma().headline()).isEqualTo("Ma még nincs elég adatom");
         assertComplete(v);
@@ -105,7 +105,7 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
 
     @Test
     void learningStateForcesTheFormaHeadlineEvenWhenTheLlmAnswers() {
-        Verdicts v = writer.write(emptyDay(null), LEARNING, LocalTime.of(7, 0));
+        Verdicts v = written(emptyDay(null), LEARNING, LocalTime.of(7, 0));
 
         assertThat(v.forma().headline()).isEqualTo("Ma még nincs elég adatom");
         assertComplete(v);
@@ -115,15 +115,15 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
     void noConflictWithoutSessionTimeMeetingsOrWhenTheGapIsLongEnough() {
         CalendarItem meeting = new CalendarItem("Heti egyeztetés", LocalTime.of(16, 0), LocalTime.of(17, 0), false);
         // 60 min gap → fine
-        assertThat(writer.write(fullDay("x", LocalTime.of(18, 0), List.of(meeting)), GOOD, NOW).conflict()).isNull();
+        assertThat(written(fullDay("x", LocalTime.of(18, 0), List.of(meeting)), GOOD, NOW).conflict()).isNull();
         // no session time
-        assertThat(writer.write(fullDay("x", null, List.of(meeting)), GOOD, NOW).conflict()).isNull();
+        assertThat(written(fullDay("x", null, List.of(meeting)), GOOD, NOW).conflict()).isNull();
         // no meetings
-        assertThat(writer.write(fullDay("x", LocalTime.of(18, 0), List.of()), GOOD, NOW).conflict()).isNull();
+        assertThat(written(fullDay("x", LocalTime.of(18, 0), List.of()), GOOD, NOW).conflict()).isNull();
         // a meeting after the session start and an all-day event do not count
         CalendarItem later = new CalendarItem("Vacsora", LocalTime.of(19, 30), LocalTime.of(21, 0), false);
         CalendarItem allDay = new CalendarItem("Szabadság", null, null, true);
-        assertThat(writer.write(fullDay("x", LocalTime.of(18, 0), List.of(later, allDay)), GOOD, NOW).conflict())
+        assertThat(written(fullDay("x", LocalTime.of(18, 0), List.of(later, allDay)), GOOD, NOW).conflict())
             .isNull();
     }
 
@@ -132,7 +132,7 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
         CalendarItem early = new CalendarItem("Reggeli stand-up", LocalTime.of(9, 0), LocalTime.of(9, 15), false);
         CalendarItem last = new CalendarItem("Ügyféltalálkozó", LocalTime.of(16, 30), LocalTime.of(17, 30), false);
 
-        Verdicts v = writer.write(fullDay("x", LocalTime.of(18, 0), List.of(early, last)), GOOD, NOW);
+        Verdicts v = written(fullDay("x", LocalTime.of(18, 0), List.of(early, last)), GOOD, NOW);
 
         assertThat(v.conflict()).isNotNull();
         assertThat(v.conflict().suggestedTime()).isEqualTo("18:30");
@@ -140,12 +140,12 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
 
         // 17:40 + 60 = 18:40 → rounded up to the next half hour
         CalendarItem late = new CalendarItem("Tervezés", LocalTime.of(17, 0), LocalTime.of(17, 40), false);
-        assertThat(writer.write(fullDay("x", LocalTime.of(18, 0), List.of(late)), GOOD, NOW).conflict().suggestedTime())
+        assertThat(written(fullDay("x", LocalTime.of(18, 0), List.of(late)), GOOD, NOW).conflict().suggestedTime())
             .isEqualTo("19:00");
 
         // a meeting still running at the session start is a conflict too
         CalendarItem overlap = new CalendarItem("Hosszú meeting", LocalTime.of(17, 30), LocalTime.of(18, 15), false);
-        assertThat(writer.write(fullDay("x", LocalTime.of(18, 0), List.of(overlap)), GOOD, NOW).conflict().suggestedTime())
+        assertThat(written(fullDay("x", LocalTime.of(18, 0), List.of(overlap)), GOOD, NOW).conflict().suggestedTime())
             .isEqualTo("19:30");
     }
 
@@ -163,6 +163,11 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
     }
 
     // ---------------------------------------------------------------------------------------------
+
+    /** The words of a day whose common source tells the creed, where the fake model looks for its markers. */
+    private Verdicts written(BoopDay d, Scores s, LocalTime now) {
+        return writer.write(d, s, now, "- hitvallás: " + d.intention().creed());
+    }
 
     private static void assertComplete(Verdicts v) {
         for (Verdict m : List.of(v.forma(), v.alvas(), v.mozgas(), v.fuel(), v.pulzus())) {

@@ -3,7 +3,6 @@ package io.mrkuhne.mezo.feature.boop.service;
 import io.mrkuhne.mezo.feature.boop.port.BoopCapacityPort;
 import io.mrkuhne.mezo.feature.boop.service.BoopScores.Scores;
 import io.mrkuhne.mezo.feature.boop.service.BoopVerdictWriter.Conflict;
-import io.mrkuhne.mezo.feature.train.service.SportKindNames;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
@@ -44,7 +43,10 @@ final class BoopPrompts {
          "capacityReason":"..."}
         A [Kapacitás] sor a nap terheléséről szól: az ítéletet (laza, rendben, szoros, túl sok) és
         a számokat már kiszámoltuk. A capacityReason egyetlen rövid mondat az okról; csak a megadott
-        okot fogalmazd át, új számot vagy új okot ne tegyél hozzá. Ha nincs [Kapacitás] sor, hagyd el.""";
+        okot fogalmazd át, új számot vagy új okot ne tegyél hozzá. Ha nincs [Kapacitás] sor, hagyd el.
+        A számolt sorok után az áll, ami ezekről a napokról a naplójában van: étkezés, mozgás, víz, közérzet, szándék,
+        ami tervben van, és ami most érvényes rá. Ezekből vedd, mi volt és mi vár rá ma; az összegeket és a
+        hasonlításokat ne számold újra. A saját szavait vedd figyelembe, de ne idézd.""";
 
     private final int stepsGoal;
 
@@ -166,6 +168,7 @@ final class BoopPrompts {
         return context(d, s, now, conflict, null);
     }
 
+    /** The worked-out lines only: what he logged, plans and lives by comes from the common source (mezo-r36n9.585). */
     String context(BoopDay d, Scores s, LocalTime now, Conflict conflict, BoopCapacityPort.View capacity) {
         StringBuilder b = new StringBuilder();
         b.append("[Idő] ").append(d.date()).append(' ').append(RuleVerdicts.hhmm(now)).append('\n');
@@ -207,32 +210,10 @@ final class BoopPrompts {
             .append(", fehérje ").append(d.proteinG()).append(" g / cél ")
             .append(d.proteinTarget() <= 0 ? NO_DATA : d.proteinTarget() + " g")
             .append('\n');
-        List<BoopDay.Meal> meals = d.meals() == null ? List.of() : d.meals();
-        b.append("[Étkezések] ").append(meals.isEmpty() ? NO_DATA : meals.stream()
-            .map(m -> RuleVerdicts.hhmm(m.time()) + " " + m.title() + (m.logged() ? " (megvolt)" : " (tervezett)"))
-            .collect(Collectors.joining(", "))).append('\n');
-
-        BoopDay.Session session = d.session();
-        b.append("[Edzés] ").append(session == null ? "ma nincs tervezett edzés"
-            : session.title() + (session.time() == null ? "" : " " + RuleVerdicts.hhmm(session.time()))
-                + (session.done() ? " (megvolt" + (session.doneMinutes() == null ? "" : ", " + session.doneMinutes()
-                    + " perc") + ")" : ""))
-            .append('\n');
-        // a sport done by a log stands below with its details; one only the watch saw is told here
-        String planned = d.sport().stream()
-            .filter(sp -> !sp.done() || d.movements().today().stream()
-                .noneMatch(m -> m.startsWith(SportKindNames.of(sp.sport()))))
-            .map(sp -> SportKindNames.of(sp.sport()) + (sp.time() == null ? "" : " " + RuleVerdicts.hhmm(sp.time()))
-                + (sp.done() ? " (megvolt)" : ""))
-            .collect(Collectors.joining(", "));
-        if (!planned.isEmpty()) {
-            b.append("[Sport] ma tervezett: ").append(planned).append('\n');
-        }
-        if (!d.movements().today().isEmpty()) {
-            b.append("[Elvégzett mozgás ma] ").append(String.join("; ", d.movements().today())).append('\n');
-        }
-        if (!d.movements().yesterday().isEmpty()) {
-            b.append("[Elvégzett mozgás tegnap] ").append(String.join("; ", d.movements().yesterday())).append('\n');
+        String ahead = d.meals() == null ? "" : d.meals().stream().filter(m -> !m.logged())
+            .map(m -> RuleVerdicts.hhmm(m.time()) + " " + m.title()).collect(Collectors.joining(", "));
+        if (!ahead.isEmpty()) {
+            b.append("[Hátralévő étkezések] ").append(ahead).append('\n');
         }
         b.append("[Naptár] ").append(calendar(d)).append('\n');
         if (conflict != null) {
@@ -245,21 +226,6 @@ final class BoopPrompts {
                 .append(capacity.calendarKnown() ? "" : " (a naptárról nincs adat)").append('\n');
         }
         b.append("[Lefekvési cél] ").append(RuleVerdicts.hhmm(d.bedtimeTarget())).append('\n');
-        if (d.seasonRules() != null && !d.seasonRules().isBlank()) {
-            // Boop B6 Évad S2: the season's rules (goal, days, kcal, recipe / NOVA rule, sleep need) as [Évad] lines
-            b.append(d.seasonRules().strip()).append('\n');
-        }
-        if (d.recovery() != null) {
-            b.append("[Kímélő mód] ").append(d.recovery().reason()).append(", ")
-                .append(d.recovery().day()).append(". nap\n");
-        }
-        BoopDay.Intention intention = d.intention();
-        if (intention != null && intention.creed() != null && !intention.creed().isBlank()) {
-            b.append("[Szándék] ").append(intention.creed()).append('\n');
-        }
-        if (intention != null && intention.foci() != null && !intention.foci().isEmpty()) {
-            b.append("[Mai fókusz] ").append(String.join("; ", intention.foci())).append('\n');
-        }
         return b.toString();
     }
 

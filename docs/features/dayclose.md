@@ -92,7 +92,7 @@ Tables (migration `202611121120_mezo-r36n9.13_day_close.sql`): **`day_close`** (
 - **intention** — `IntentionService.reflect` gets the outcome; the goal text of a web-closed day is its first focus; [`intention.md`](intention.md).
 - **check-in** (biometrics) — `CheckInService.mergeEvening` and `listForDay`; dayclose → biometrics is cycle-safe (dayclose is the leaf).
 - **journal** — `findByClientRef` / `findText`; [`journal.md`](journal.md).
-- **companion** — `DayCloseLlmAdapter` implements the dayclose-owned `DayCloseLlm` port; `BoopDayContext` reads the close for the chat's "Ma" block; [`companion.md`](companion.md).
+- **companion** — `DayCloseLlmAdapter` implements the dayclose-owned `DayCloseLlm` port; the chat reads the close as a fact of the day (`DayCloseFactReader`, [`lifelog.md`](lifelog.md)); [`companion.md`](companion.md).
 - **boop-ios** — the only client; the outbox sync order and Újra rows are in [`boop-ios.md`](boop-ios.md) §3.
 
 ## 6. How to use it (consume)

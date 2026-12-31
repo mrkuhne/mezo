@@ -102,9 +102,9 @@ public class BoopVerdictWriter {
     }
 
     /** The words within {@code mezo.boop.llm-timeout}: the model's if it answered in time, else the rules. */
-    public Verdicts write(BoopDay d, Scores s, LocalTime now) {
+    public Verdicts write(BoopDay d, Scores s, LocalTime now, String logged) {
         Verdicts fallback = rules(d, s, now);
-        return await(ask(d, s, now, fallback), fallback);
+        return await(ask(d, s, now, fallback, null, logged), fallback);
     }
 
     /** The rule verdicts alone (no model call). */
@@ -118,19 +118,15 @@ public class BoopVerdictWriter {
      * here: a caller that stops waiting ({@link #await}) leaves it running, so a late answer can still be
      * stored (mezo-r36n9.24 — in production the model never once answered within the 8 s wait, and the
      * old cancel threw every answer away). The provider client's own timeouts end a hung call.
+     * {@code capacity} may be null; {@code logged} is the common source's account of the day (mezo-r36n9.585).
      */
-    public CompletableFuture<Verdicts> ask(BoopDay d, Scores s, LocalTime now, Verdicts fallback) {
-        return ask(d, s, now, fallback, null);
-    }
-
-    /** As {@link #ask(BoopDay, Scores, LocalTime, Verdicts)}, with the day's capacity in the prompt (nullable). */
     public CompletableFuture<Verdicts> ask(BoopDay d, Scores s, LocalTime now, Verdicts fallback,
-                                           BoopCapacityPort.View capacity) {
+                                           BoopCapacityPort.View capacity, String logged) {
         CompanionLlm llm = companionLlm.getIfAvailable();
         if (llm == null) {
             return CompletableFuture.completedFuture(null);
         }
-        String userMessage = prompts.context(d, s, now, fallback.conflict(), capacity);
+        String userMessage = prompts.context(d, s, now, fallback.conflict(), capacity) + '\n' + logged;
         // The holder and the actor are thread-bound and the call runs on the pool, so both are bound
         // INSIDE the task (the LlmMemoryReranker pattern, mezo-ozri.1/.7): the llm-log row and the
         // per-user cap still see the owner.

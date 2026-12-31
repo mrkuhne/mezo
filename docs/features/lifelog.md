@@ -117,6 +117,13 @@ model directly binds `CallLabels.direct()`.
 - `INTIMATE` types (journal, gratitude, needs, decisions, notes) are left out of the planning helpers only.
 - `wearable_workout`, `daily_metric` and `calendar_event` have no soft-delete filter on the entity: keep `DeletedFalse`
   in their queries.
+- **A reader reads its own repositories**, never a service that itself asks `LifeContext`: `LifeContext` holds every reader,
+  so that is a bean cycle and the server does not start (the planned workout reads the moved times from
+  `WorkoutTimeOverrideRepository`, not from `SessionTimeService`).
+- **A prompt may still hold worked-out lines** (score, target against eaten, the usual value, Ütközés): comparisons, not
+  facts. A fact goes through the context only, or it would stand there twice.
+- **Moved so far:** the chat (`ChatDay`, `get_days`) and the words of Ma (`BoopVerdictWriter`). The rest is counted by
+  `PromptCaptureIT.STILL_TO_MOVE`, which can only get shorter.
 - **Deferred to the later slices:** the shared rewrite gate, the findings shelf, the series built from `Measure`, the
   phone's day signal, and deleting the old collectors.
 

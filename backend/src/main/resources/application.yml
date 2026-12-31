@@ -1894,8 +1894,8 @@ mezo:
         recall-full-items: ${MEZO_ATLAS_CONTEXT_RECALL_FULL_ITEMS:8}
         recall-short-chars: ${MEZO_ATLAS_CONTEXT_RECALL_SHORT_CHARS:220}
         recall-chars: ${MEZO_ATLAS_CONTEXT_RECALL_CHARS:10500}
-        personal-chars: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS:28000}
-        personal-chars-wide: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS_WIDE:48000}
+        personal-chars: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS:36000}
+        personal-chars-wide: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS_WIDE:56000}
         total-chars: ${MEZO_ATLAS_CONTEXT_TOTAL_CHARS:120000}
         keep-messages: ${MEZO_ATLAS_CONTEXT_KEEP_MESSAGES:10}
       # 4.2 (mezo-r36n9.485.13): the question's own words, read in code (HU + EN). An explicit period („múlt héten”)

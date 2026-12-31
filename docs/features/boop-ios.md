@@ -1686,7 +1686,7 @@ only from the room's toggle.
      session (override time else gym-schedule time), yesterday's wearable workout minutes, meals + targets, check-in plan and
      answers, intention, up to 3 proposed patterns (observations), calendar → 72 busy slots, sleep-goal bedtime, recovery, weight.
   3. `BoopScores.compute` → five scores + state; `EnergyCurveModel.hourly` → 19 values (06:00…24:00).
-  4. `BoopVerdictWriter.write` — one cheap-tier LLM call (`LlmCallContext("boop_brief", "verdicts")`) turns the computed numbers into
+  4. `BoopVerdictWriter.ask` — one cheap-tier LLM call (`LlmCallContext("boop_brief", "verdicts")`) turns the computed numbers into
      Hungarian headline + sentence per metric, the spoken brief (segments with links `sleep|heart|day`), tonight and next-meal tips.
      The model never scores and never decides the session conflict (rule-detected in `RuleVerdicts`). Any failure — no LLM bean, a
      thrown call, a call slower than `mezo.boop.llm-timeout` (8 s; run on `applicationTaskExecutor` with the llm-log context and
@@ -1694,13 +1694,21 @@ only from the room's toggle.
      never fails on the LLM. The prompt carries the calendar as count, time spans and busy minutes only — **never event titles**.
      Since `mezo-r36n9.573` the input states the conclusions instead of leaving them to the model: the overall verdict in words
      (`[Összkép a mérésekből]`), last night against the goal and the recent average, and which day each step and workout figure is from. The sleep goal comes in exact minutes (`SleepTargetPort.targetMinutes`).
+     Since `mezo-r36n9.585` `BoopPrompts.context` holds **the worked-out lines only** (scores, comparisons, totals against targets,
+     the meals still ahead, Ütközés, Kapacitás, bedtime); everything he logged or planned and what is valid now (season, creed,
+     kímélő mód) is the common source's text for the profile `AiFeature.BRIEF` ([`lifelog.md`](lifelog.md)): two days back in
+     headlines, today in full, tomorrow's plans. A new kind of log reaches the brief without a change here.
   5. `BoopBriefService` caches one `boop_brief` row per user + local day: an **input hash** (`v2|`: night id + content, calendar
      events, meal and logged-meal count, weight, session title + time, recovery, the sorted pending observation ids, each check-in's
-     slot + done flag, the intention creed + foci, and a **time-of-day bucket** of the owner zone — reggel < 12:00, délután 12–18,
+     slot + done flag, the intention creed + foci, the movements of today and yesterday, and a **time-of-day bucket** of the owner zone — reggel < 12:00, délután 12–18,
      este ≥ 18, a past day always este) equal to the stored one returns the stored payload with no scoring and no LLM call. So a
      decided pattern, a check-in done on the web or a changed intention regenerates on the next GET, and time-dependent sentences
      ("a nap nagy része még előtted") refresh at most three times a day. Steps, HR and the exact clock are not hashed. A changed
-     hash regenerates. iOS keeps an observation it judged out of the brief locally until a brief arrives without it, so a stale
+     hash regenerates. **Everything else he logs** (`mezo-r36n9.585`: water, a supplement, a journal line, an edited note …) is
+     watched through the common source's fingerprint, the second half of the same column (`BriefKey`: 31 characters of the page's
+     hash, `:`, 32 of the facts'): the stored words come back at once and new ones are written behind them, at the earliest
+     10 minutes after the last words, one at a time, and only onto the row they were asked for (`BoopBriefStore.rewrite`). A past
+     day follows its page only, and a row from before this has no second half, so the deploy itself rewrites nothing. iOS keeps an observation it judged out of the brief locally until a brief arrives without it, so a stale
      brief can never bring it back to be decided twice. `POST …/regenerate` always
      regenerates, at most 3 per day (`regen_count`, atomic capped UPDATE; the 4th is 409 `BOOP_REGENERATE_LIMIT_REACHED`, refused before the LLM).
      Generation runs outside any transaction; only `BoopBriefStore.upsert` is transactional. Two racing first requests both

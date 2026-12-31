@@ -55,14 +55,14 @@ import org.springframework.transaction.annotation.Transactional;
 class PromptCaptureIT extends AbstractIntegrationTest {
 
     /** Features whose prompt is the shared context; {@link #scenarios} proves each. */
-    private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT);
+    private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT, AiFeature.BRIEF);
 
     /** Features that still collect the owner's day themselves (Tasks 14–21 of the plan empty it). */
     private static final Set<AiFeature> STILL_TO_MOVE = EnumSet.copyOf(
         Arrays.stream(AiFeature.values()).filter(AiFeature::personal).filter(f -> !MOVED.contains(f)).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 45;
+    private static final int STILL_TO_MOVE_AT_MOST = 44;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;

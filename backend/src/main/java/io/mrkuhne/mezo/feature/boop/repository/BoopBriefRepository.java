@@ -28,4 +28,13 @@ public interface BoopBriefRepository extends JpaRepository<BoopBriefEntity, UUID
         + "where b.createdBy = :owner and b.date = :date and b.inputHash = :hash and b.aiWords = false")
     int fillWords(@Param("owner") UUID owner, @Param("date") LocalDate date, @Param("hash") String hash,
                   @Param("payload") String payload, @Param("generatedAt") Instant generatedAt);
+
+    /** New words for the same page (mezo-r36n9.585): only onto the row they were asked for, so a slow answer never
+     *  replaces newer words. 1 = written. The regeneration count is his, a rewrite does not touch it. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update BoopBriefEntity b set b.payload = :payload, b.generatedAt = :generatedAt, b.inputHash = :hash, "
+        + "b.aiWords = true where b.createdBy = :owner and b.date = :date and b.inputHash = :replaced")
+    int rewrite(@Param("owner") UUID owner, @Param("date") LocalDate date, @Param("replaced") String replaced,
+                @Param("hash") String hash, @Param("payload") String payload,
+                @Param("generatedAt") Instant generatedAt);
 }
