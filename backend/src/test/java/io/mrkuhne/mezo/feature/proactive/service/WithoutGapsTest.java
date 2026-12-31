@@ -33,7 +33,8 @@ class WithoutGapsTest {
             [Edzés] Ma eddig naplózva: gym: nincs elvégzett edzés; sport: 1 alkalom; futás: 0 alkalom
             [Mai üzemanyag] 900/2000 kcal, fehérje 40/120 g, víz 500/3000 ml
             2026-01-02, péntek:
-            - Bejelentkezés: energia 5/10; „Nincs bejegyzés a fejemben.”""";
+            - Bejelentkezés: energia 5/10; „Nincs bejegyzés a fejemben.”
+            [Regeneráció] a ma reggel véget ért éjszaka alvása nem ismert (a korábbi napoknál álló alvás nem az)""";
         assertThat(WithoutGaps.of(logged)).isEqualTo(logged);
         assertThat(WithoutGaps.of("[Mai üzemanyag] 900/2000 kcal, víz 0/3000 ml; szöveg"))
             .isEqualTo("[Mai üzemanyag] 900/2000 kcal; szöveg");

@@ -75,7 +75,7 @@ public enum AiFeature {
         .watchOnly(Set.of(FactType.MEAL), "the verdict of a meal is about that meal"), "verdict"),
 
     // ---- messages, predictions, offers
-    MESSAGE("proactive_feed", new Snapshot("a message stays as it was sent"), begun(talk("message")), "morning", "midday",
+    MESSAGE("proactive_feed", new Snapshot("a message stays as it was sent"), begun(message()), "morning", "midday",
         "evening", "sleep", "weight", "people", "hydration", "advice", "intervention", "setup"),
     ADVICE("proactive_advice", new Snapshot("an advice stays as it was sent"), begun(talk("advice")), "sustained_stress",
         "sleep_debt", "momentum_at_risk", "recovery_needed", "all_healthy", "logging_gap", "missed_workouts",
@@ -241,6 +241,12 @@ public enum AiFeature {
     private static ContextProfile talk(String name) {
         return ContextProfile.of(name).window(Window.lastDays(7), Detail.HEADLINE).window(Window.TODAY, Detail.FULL)
             .window(Window.nextDays(1), Detail.FULL);
+    }
+
+    /** The days before these stand in it already, one line a day; told twice, an old day was told as today's. */
+    private static ContextProfile message() {
+        return ContextProfile.of("message").window(Window.lastDays(2), Detail.HEADLINE)
+            .window(Window.TODAY, Detail.FULL).window(Window.nextDays(1), Detail.FULL);
     }
 
     /** A text Atlas begins: people come up only when he brings them up. */

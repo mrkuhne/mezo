@@ -56,6 +56,8 @@ class WorkedOutState {
     private static final List<String> HU_DAYS = List.of("H", "K", "Sze", "Cs", "P", "Szo", "V");
     private static final Pattern SPLIT_PER_WEEK = Pattern.compile("(?<![\\d–-])(\\d+)×/hét");
     private static final String PLAN = "Terv: ";
+    private static final String UNKNOWN_NIGHT =
+        "[Regeneráció] a ma reggel véget ért éjszaka alvása nem ismert (a korábbi napoknál álló alvás nem az)";
     private static final Predicate<LifeFact> IS_GYM = f -> f.type() == FactType.GYM;
     /** A run logged on the phone is a sport session: it counts as a run, not as sport (mezo-r36n9.493). */
     private static final Predicate<LifeFact> IS_RUN = f -> f.type() == FactType.RUN
@@ -92,7 +94,17 @@ class WorkedOutState {
             && lifeContext.facts(user, EnumSet.of(FactType.CHECK_IN), day, day).isEmpty()) {
             lines.add("[Regeneráció] check-in: MA MÉG NINCS");
         }
+        if (profile.shows(FactType.SLEEP) && onlyEarlierNights(user, day)) {
+            lines.add(UNKNOWN_NIGHT);
+        }
         return lines.stream().filter(line -> !line.isBlank()).map(line -> line + "\n").collect(Collectors.joining());
+    }
+
+    /** The last known night was told as the one just gone. */
+    private boolean onlyEarlierNights(UUID user, LocalDate day) {
+        List<LifeFact> nights = lifeContext.facts(user, EnumSet.of(FactType.SLEEP),
+            day.minusDays(properties.snapshot().digestDays()), day);
+        return !nights.isEmpty() && nights.stream().noneMatch(night -> day.equals(night.day()));
     }
 
     /** „Utoljára: …” for what the shown days have none of; "" when they have all, or there is nothing recent. */

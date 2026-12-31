@@ -54,6 +54,8 @@ import org.springframework.transaction.annotation.Transactional;
 class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
 
     private static final String RUN = "Terv: futás, Sprint-intervallum";
+    private static final String UNKNOWN_NIGHT =
+        "[Regeneráció] a ma reggel véget ért éjszaka alvása nem ismert (a korábbi napoknál álló alvás nem az)";
 
     @Autowired private ContextSnapshotAssembler assembler;
     @Autowired private UserPopulator userPopulator;
@@ -362,6 +364,29 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
 
         checkInPopulator.createCheckIn(owner, today, "06:30", 5, 2, "mai");
         assertThat(render(today)).doesNotContain("MA MÉG NINCS");
+    }
+
+    /** Yesterday's 8,1 hours were told as this morning's: that the night just gone is not known has to be said. */
+    @Test
+    void sleep_shouldSayTheNightJustGoneIsNotKnown_whenOnlyEarlierOnesAre() {
+        assertThat(render(today)).doesNotContain(UNKNOWN_NIGHT);
+
+        sleepLogPopulator.createSleepLog(owner, today.minusDays(1), new BigDecimal("8.1"), 7);
+        assertThat(render(today)).contains(UNKNOWN_NIGHT);
+        assertThat(assembler.renderWithoutBiometrics(owner, today)).doesNotContain(UNKNOWN_NIGHT);
+
+        sleepLogPopulator.createSleepLog(owner, today, new BigDecimal("7.0"), 7);
+        assertThat(render(today)).doesNotContain(UNKNOWN_NIGHT);
+    }
+
+    /** The week behind stands in a message as one line a day (the daily summaries): told twice, it was told as today's. */
+    @Test
+    void render_shouldShowAMessageTodayAndYesterday() {
+        checkInPopulator.createCheckIn(owner, today.minusDays(1), "08:00", 4, 2, "tegnapi");
+        checkInPopulator.createCheckIn(owner, today.minusDays(2), "08:00", 4, 2, "régebbi");
+
+        assertThat(assembler.render(AiFeature.MESSAGE, owner, today)).contains("tegnapi").doesNotContain("régebbi");
+        assertThat(assembler.render(AiFeature.CHAT, owner, today, OpenAreas.ALL)).contains("régebbi");
     }
 
     /** Older than the shown days: named with its date, so it is not told as fresh. */
