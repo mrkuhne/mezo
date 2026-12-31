@@ -33,6 +33,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 | [intention](#intention) | ✓ | 1 | [intention](features/intention.md) |
 | [journal](#journal) | ✓ | 1 | [journal](features/journal.md) |
 | [lifegoal](#lifegoal) | ✓ | 1 | [lifegoal](features/lifegoal.md) |
+| [lifelog](#lifelog) | ✓ | · | [lifelog](features/lifelog.md) |
 | [llmlog](#llmlog) | ✓ | 2 | [companion](features/companion.md), [credit](features/credit.md) |
 | [mail](#mail) | ✓ | 1 | [mail](features/mail.md) |
 | [meal](#meal) | ✓ | 4 | [fuel](features/fuel.md) |
@@ -73,14 +74,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### auth
 
-*BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-12-14, done) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-27, mixed)
+*BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-12-31, done) ·
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-31, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
   - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`, `LearningPauseEntity`→`learning_pause`
   - **repositories:** `AppUserRepository`, `InviteRepository`, `LearningPauseRepository`
   - **services:** `AdminService`, `AuthService`, `CurrentUser`, `InviteService`, `LearningPauseExpiryJob`,
-    `LearningPauseService`, `LearningPauseSql`, `PersonaContext`, `PromptPersona`, `UserFanOut`, `UserLanguage`
+    `LearningPauseFacts`, `LearningPauseService`, `LearningPauseSql`, `PersonaContext`, `PromptPersona`, `UserFanOut`,
+    `UserLanguage`
   - **controllers→contract:** `AdminController`→`AdminApi`, `AuthController`→`AuthApi`,
     `LearningPauseController`→`LearningPauseApi`
   - **config:** `TokenRenewalFilter`
@@ -111,11 +113,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **repositories:** `BiometricProfileRepository`, `CheckInRepository`, `CheckInSnapshotRepository`,
     `SleepGoalRepository`, `SleepLogRepository`, `WeightLogRepository`
   - **services:** `AdaptiveItemChooser`, `AllNonCoreNeedSource`, `BiometricProfileService`, `CheckInBiomarkerSource`,
-    `CheckInItem`, `CheckInNeedSource`, `CheckInPlanService`, `CheckInSavedEvent`, `CheckInService`, `CheckInText`,
-    `GoalSleepAdequacyAdapter`, `HealthWeightService`, `SleepAnchorPort`, `SleepAnchorResolver`, `SleepGoalService`,
-    `SleepLogSavedEvent`, `SleepLogService`, `SleepNightCorrectedEvent`, `SleepNightMerge`, `SleepShotDraftValidator`,
-    `SleepShotLlm`, `SleepShotService`, `SleepTargetPort`, `TrainAthleteBodyAdapter`, `TrainDayCheckInAdapter`,
-    `WeightLogSavedEvent`, `WeightLogService`, `WeightTrendService`
+    `CheckInFactReader`, `CheckInItem`, `CheckInNeedSource`, `CheckInPlanService`, `CheckInSavedEvent`,
+    `CheckInService`, `CheckInText`, `GoalSleepAdequacyAdapter`, `HealthWeightService`, `SleepAnchorPort`,
+    `SleepAnchorResolver`, `SleepFactReader`, `SleepGoalService`, `SleepGoalStandingReader`, `SleepLogSavedEvent`,
+    `SleepLogService`, `SleepNightCorrectedEvent`, `SleepNightMerge`, `SleepShotDraftValidator`, `SleepShotLlm`,
+    `SleepShotService`, `SleepTargetPort`, `TrainAthleteBodyAdapter`, `TrainDayCheckInAdapter`, `WeightFactReader`,
+    `WeightLogSavedEvent`, `WeightLogService`, `WeightTrendService`, `WeightTrendStandingReader`
   - **controllers→contract:** `BiometricProfileController`→`BiometricProfileApi`, `CheckInController`→`CheckInApi`,
     `SleepGoalController`→`SleepGoalApi`, `SleepLogController`→`SleepApi`, `SleepShotController`→`SleepShotApi`,
     `WeightLogController`→`WeightApi`
@@ -157,7 +160,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **services:** `BoopBriefService`, `BoopBriefStore`, `BoopDay`, `BoopDayAssembler`, `BoopNightService`,
     `BoopPrompts`, `BoopRegeneracio`, `BoopScores`, `BoopTerheles`, `BoopVerdictWriter`, `EnergyCurveModel`,
     `NightEvening`, `NightEveningReader`, `NightFacts`, `NightReview`, `NightReviewListener`, `NightReviewStore`,
-    `NightReviewWriter`, `RuleVerdicts`, `SessionTimeService`
+    `NightReviewWriter`, `PlannedSessionFactReader`, `RuleVerdicts`, `SessionTimeService`
   - **controllers→contract:** `BoopController`→`BoopApi`
   - **mappers:** `BoopBriefMapper`
   - **config:** `BoopProperties`
@@ -191,12 +194,13 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CapacityContextAdapter`, `CapacityContextRenderer`, `CapacityDay`, `CapacityDayService`,
     `CapacityLearningService`, `CapacityLock`, `CapacityMealAdapter`, `CapacityMetricsAdapter`, `CapacityPatterns`,
     `CapacityReasonFacts`, `CapacitySeasonAdapter`, `CapacitySkipAdapter`, `CapacitySleepAdapter`,
-    `CapacityTrainAdapter`, `CapacityWaits`, `CrossEffectCalculator`, `DayAdjustmentService`, `DayAdjustmentView`,
-    `DemandCalculator`, `DraftWeek`, `Effects`, `EventFeedbackService`, `EventScore`, `EventScoringRunner`,
-    `EventScoringService`, `HuDays`, `LearningState`, `LedgerReadAdapter`, `LiveReplanListener`, `MoveDayOwners`,
-    `NewBlockListener`, `OutcomeJob`, `ProposalCompareLines`, `ProposalDraft`, `ProposalFingerprint`,
-    `ProposalGenerator`, `ProposalService`, `ProposalWordingWriter`, `RuleEventScore`, `SeasonLoadModel`,
-    `SeasonLoadService`, `SundayPreviewJob`, `Verdicts`, `WeekPicture`, `WeekPictureService`
+    `CapacityStandingReader`, `CapacityTrainAdapter`, `CapacityWaits`, `CrossEffectCalculator`,
+    `DayAdjustmentFactReader`, `DayAdjustmentService`, `DayAdjustmentView`, `DemandCalculator`, `DraftWeek`, `Effects`,
+    `EventFeedbackService`, `EventScore`, `EventScoringRunner`, `EventScoringService`, `HuDays`, `LearningState`,
+    `LedgerReadAdapter`, `LiveReplanListener`, `MoveDayOwners`, `NewBlockListener`, `OutcomeJob`,
+    `ProposalCompareLines`, `ProposalDraft`, `ProposalFingerprint`, `ProposalGenerator`, `ProposalService`,
+    `ProposalWordingWriter`, `RuleEventScore`, `SeasonLoadModel`, `SeasonLoadService`, `SundayPreviewJob`, `Verdicts`,
+    `WeekPicture`, `WeekPictureService`
   - **controllers→contract:** `CapacityController`→`CapacityApi`
   - **mappers:** `CapacityAdjustmentMapper`, `CapacityProposalMapper`, `CapacitySeasonMapper`
   - **config:** `CapacityProperties`
@@ -220,7 +224,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### character
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-28, shipped)
+*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-31, shipped)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/character`
   - **sub-features:** `detector`
@@ -395,17 +399,17 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### companion
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-28, shipped) ·
+*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-31, shipped) ·
   [docs/features/companion.md](features/companion.md) (updated 2026-12-31, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-27, done) ·
-  [docs/features/journal.md](features/journal.md) (updated 2026-12-28, done) ·
-  [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
-  [docs/features/mail.md](features/mail.md) (updated 2026-12-14, done) ·
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-31, done) ·
+  [docs/features/journal.md](features/journal.md) (updated 2026-12-31, done) ·
+  [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-12-31, in-progress) ·
+  [docs/features/mail.md](features/mail.md) (updated 2026-12-31, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-12-31, mixed) ·
-  [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
+  [docs/features/penz.md](features/penz.md) (updated 2026-12-31, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-27, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-31, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/companion`
   - **sub-features:** `advisor`, `context`, `embedding`, `feedback`, `flags`, `graph`, `llm`, `memory`, `port`,
@@ -759,12 +763,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### dayclose
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-31, in-progress) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-27, done)
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/dayclose`
   - **entities→tables:** `DayCloseEntity`→`day_close`, `DayCloseLineCacheEntity`→`day_close_line_cache`
   - **repositories:** `DayCloseLineCacheRepository`, `DayCloseRepository`
-  - **services:** `DayCloseLineWriter`, `DayCloseLlm`, `DayCloseService`, `DayClosedEvent`
+  - **services:** `DayCloseFactReader`, `DayCloseLineWriter`, `DayCloseLlm`, `DayCloseService`, `DayClosedEvent`
   - **controllers→contract:** `DayCloseController`→`DayCloseApi`
   - **mappers:** `DayCloseMapper`
   - **config:** `DayCloseProperties`
@@ -777,12 +781,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### daymarker
 
-*BE + API* · read next: [docs/features/day-markers.md](features/day-markers.md) (updated 2026-12-07, done)
+*BE + API* · read next: [docs/features/day-markers.md](features/day-markers.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/daymarker`
   - **entities→tables:** `DayMarkerEntity`→`day_marker`
   - **repositories:** `DayMarkerRepository`
-  - **services:** `DayMarkerService`
+  - **services:** `DayMarkerFactReader`, `DayMarkerService`
   - **controllers→contract:** `DayMarkerController`→`DayMarkerApi`
 - **Contract** `api/feature/day-marker/day-marker.yml` — 2 operations
   - **endpoints:** GET /api/day-markers · PUT /api/day-markers/{date}/{kind}
@@ -791,7 +795,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### fuel
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-30, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/fuel`
   - **entities→tables:** `FuelSettingsEntity`→`fuel_settings`, `MealSlotTemplateEntity`→`meal_slot_template`,
@@ -799,8 +803,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **repositories:** `FuelSettingsRepository`, `MealSlotTemplateRepository`, `ProtocolItemRepository`,
     `ProtocolRepository`, `SupplementIntakeRepository`
   - **services:** `CaffeineCutoffPort`, `CaffeineCutoffResolver`, `FuelSettingsService`, `IntakeService`,
-    `PlacementEngine`, `PlacementRules`, `ProtocolService`, `SlotPlanEvaluationService`, `SlotPlanLlm`,
-    `SlotTemplateService`, `StackPlacementLlm`
+    `PlacementEngine`, `PlacementRules`, `ProtocolService`, `ProtocolStandingReader`, `SlotPlanEvaluationService`,
+    `SlotPlanLlm`, `SlotTemplateService`, `StackPlacementLlm`, `SupplementFactReader`
   - **controllers→contract:** `FuelController`→`FuelApi`, `FuelSettingsController`→`FuelSettingsApi`,
     `SlotPlanEvaluateController`→`FuelSlotPlanApi`
   - **config:** `FuelProtocolProperties`, `FuelSettingsProperties`
@@ -821,9 +825,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### goal
 
-*BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-27, done) ·
+*BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-31, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-12-31, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-27, in-progress)
+  [docs/features/season.md](features/season.md) (updated 2026-12-31, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -838,11 +842,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `ExpenditureWeekNotificationListener`, `GoalDeletedEvent`, `GoalEngineService`, `GoalEvaluationService`,
     `GoalFeasibilityService`, `GoalInvariantValidator`, `GoalOverviewCourseService`, `GoalOverviewService`,
     `GoalPlanLinkService`, `GoalPrescriptionCalculator`, `GoalProjectionService`, `GoalSavedEvent`, `GoalService`,
-    `GoalSuggestionDraftApplier`, `GoalSuggestionFingerprintService`, `GoalSuggestionNotificationListener`,
-    `GoalSuggestionPreviewService`, `GoalSuggestionProposedEvent`, `GoalSuggestionService`,
-    `GoalSuggestionSupersedeWriter`, `GoalSuggestionTriggerService`, `GoalTimelineService`, `GuardEvaluationService`,
-    `IntakeDayClassifier`, `IntakeDayMarkService`, `LearnedBaseResolver`, `MesoLifecycleSuggestionListener`,
-    `TdeeBootstrapService`, `TrainEnergyBalanceAdapter`, `TrainGoalRecomputeAdapter`, `WeeklyCardPolicy`
+    `GoalStandingReader`, `GoalSuggestionDraftApplier`, `GoalSuggestionFingerprintService`,
+    `GoalSuggestionNotificationListener`, `GoalSuggestionPreviewService`, `GoalSuggestionProposedEvent`,
+    `GoalSuggestionService`, `GoalSuggestionSupersedeWriter`, `GoalSuggestionTriggerService`, `GoalTimelineService`,
+    `GoalWords`, `GuardEvaluationService`, `IntakeDayClassifier`, `IntakeDayMarkService`, `IntakeMarkFactReader`,
+    `LearnedBaseResolver`, `MesoLifecycleSuggestionListener`, `TdeeBootstrapService`, `TrainEnergyBalanceAdapter`,
+    `TrainGoalRecomputeAdapter`, `WeeklyCardPolicy`
   - **controllers→contract:** `GoalController`→`GoalApi`
   - **mappers:** `ExpenditureExplanationMapper`, `ExpenditureInsightMapper`, `GoalMapper`, `GoalPlanLinkMapper`,
     `GoalSuggestionMapper`
@@ -876,13 +881,13 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### habit
 
-*BE + API* · read next: [docs/features/habit.md](features/habit.md) (updated 2026-12-12, done)
+*BE + API* · read next: [docs/features/habit.md](features/habit.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/habit`
   - **entities→tables:** `HabitChainEntity`→`habit_chain`, `HabitChainPauseEntity`→`habit_chain_pause`,
     `HabitDayEntity`→`habit_day`, `HabitDefEntity`→`habit_def`
   - **repositories:** `HabitChainPauseRepository`, `HabitChainRepository`, `HabitDayRepository`, `HabitDefRepository`
-  - **services:** `HabitAdminService`, `HabitAiService`, `HabitCatalogService`, `HabitEvaluator`,
+  - **services:** `HabitAdminService`, `HabitAiService`, `HabitCatalogService`, `HabitEvaluator`, `HabitFactReader`,
     `HabitFormationEstimator`, `HabitFrameworkValidator`, `HabitJob`, `HabitService`, `HabitStreakCalculator`,
     `HabitStreakService`, `HabitSuggestPort`, `HabitTargets`
   - **controllers→contract:** `HabitController`→`HabitApi`
@@ -905,13 +910,13 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### intention
 
-*BE + API* · read next: [docs/features/intention.md](features/intention.md) (updated 2026-11-19, done)
+*BE + API* · read next: [docs/features/intention.md](features/intention.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/intention`
   - **entities→tables:** `DailyIntentionEntity`→`daily_intention`, `IntentionCreedEntity`→`intention_creed`,
     `IntentionFocusEntity`→`intention_focus`
   - **repositories:** `DailyIntentionRepository`, `IntentionCreedRepository`, `IntentionFocusRepository`
-  - **services:** `IntentionService`
+  - **services:** `CreedStandingReader`, `IntentionFactReader`, `IntentionService`
   - **controllers→contract:** `IntentionController`→`IntentionApi`
   - **mappers:** `IntentionMapper`
   - **config:** `IntentionProperties`
@@ -925,15 +930,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### journal
 
-*BE + API* · read next: [docs/features/journal.md](features/journal.md) (updated 2026-12-28, done)
+*BE + API* · read next: [docs/features/journal.md](features/journal.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/journal`
   - **entities→tables:** `DecisionEntryEntity`→`decision_entry`, `GratitudeEntryEntity`→`gratitude_entry`,
     `JournalEntryEntity`→`journal_entry`
   - **repositories:** `DecisionEntryRepository`, `GratitudeEntryRepository`, `JournalEntryRepository`
-  - **services:** `DecisionContextPort`, `DecisionEntrySavedEvent`, `DecisionService`, `GratitudeEntryDeletedEvent`,
-    `GratitudeEntrySavedEvent`, `GratitudeService`, `JournalEntryDeletedEvent`, `JournalEntrySavedEvent`,
-    `JournalService`
+  - **services:** `DecisionContextPort`, `DecisionEntrySavedEvent`, `DecisionFactReader`, `DecisionService`,
+    `GratitudeEntryDeletedEvent`, `GratitudeEntrySavedEvent`, `GratitudeFactReader`, `GratitudeService`,
+    `JournalEntryDeletedEvent`, `JournalEntrySavedEvent`, `JournalFactReader`, `JournalService`, `LifeAreaWords`
   - **controllers→contract:** `JournalController`→`JournalApi`
   - **mappers:** `DecisionMapper`, `GratitudeMapper`, `JournalMapper`
   - **config:** `JournalProperties`
@@ -951,7 +956,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### lifegoal
 
-*BE + API* · read next: [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress)
+*BE + API* · read next: [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-12-31, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/lifegoal`
   - **sub-features:** `catalog`, `engine`
@@ -959,8 +964,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `LifeGoalPillarEntity`→`life_goal_pillar`
   - **repositories:** `LifeGoalPillarDayRepository`, `LifeGoalPillarRepository`, `LifeGoalRepository`
   - **services:** `LifeGoalCompanionAdapter`, `LifeGoalEvalJob`, `LifeGoalPillarService`, `LifeGoalProgressService`,
-    `LifeGoalProposeService`, `LifeGoalService`, `LifeGoalSignalService`, `LifeGoalTemplateProposer`,
-    `LifeGoalTriggerListener`, `LifeGoalTriggerRules`, `LifeGoalTriggerService`
+    `LifeGoalProposeService`, `LifeGoalService`, `LifeGoalSignalService`, `LifeGoalStandingReader`,
+    `LifeGoalTemplateProposer`, `LifeGoalTriggerListener`, `LifeGoalTriggerRules`, `LifeGoalTriggerService`
   - **controllers→contract:** `LifeGoalController`→`LifeGoalApi`
   - **mappers:** `LifeGoalMapper`
   - **config:** `LifeGoalProperties`
@@ -980,6 +985,34 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `WeightGoalSignalSourceIT`
   - **populators:** `CheckInPopulator`, `DatabasePopulator`, `HabitPopulator`, `LifeGoalPopulator`, `RitualPopulator`,
     `TrainPopulator`, `UserPopulator`, `WaterLogPopulator`
+
+### lifelog
+
+*BE* · read next: [docs/features/lifelog.md](features/lifelog.md) (updated 2026-12-31, in-progress)
+
+- **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/lifelog`
+  - **sub-features:** `ai`, `context`, `fact`, `port`
+  - **entities→tables:** `FactChangeEntity`→`fact_change`
+  - **repositories:** `FactChangeRepository`
+  - **services:** `ContextRenderer`, `FactChangeDispatcher`, `FactChangeJob`, `FactFingerprint`, `LifeContext`,
+    `OwnerClock`
+  - **config:** `OwnerZoneProperties`
+  - **events/listeners:** `FactChangeListener`, `FactsChangedEvent`
+  - **other:** `AiFeature`, `ContextProfile`, `DerivedOperation`, `Detail`, `FactReader`, `FactStatus`, `FactType`,
+    `FreshnessPolicy`, `LearningPausePort`, `LifeFact`, `Measure`, `Privacy`, `RenderedContext`, `StandingFact`,
+    `StandingReader`, `StandingType`, `Window`
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/lifelog` — 6 IT + 6 unit
+  - **ITs:** `FactChangeDispatcherIT`, `FactChangeSignalIT`, `FactReadersIT`, `LifeContextIT`, `PromptCaptureIT`,
+    `StandingReadersIT`
+  - **populators:** `BiometricProfilePopulator`, `CalendarEventPopulator`, `CheckInPopulator`, `DailyMetricPopulator`,
+    `DayAdjustmentPopulator`, `DayClosePopulator`, `DayMarkerPopulator`, `ExerciseDiscomfortPopulator`,
+    `ExperimentDayPopulator`, `ExperimentPopulator`, `GoalPopulator`, `HabitPopulator`, `IntakeDayMarkPopulator`,
+    `IntentionPopulator`, `JournalPopulator`, `LifeGoalPopulator`, `MealPopulator`, `MedicationDosePopulator`,
+    `MedicationPopulator`, `MentionPopulator`, `NeedsPopulator`, `PantryItemPopulator`, `PausePopulator`,
+    `PersonPopulator`, `PlannedSkipPopulator`, `ProtocolPopulator`, `ReadinessChoicePopulator`,
+    `RecoveryPeriodPopulator`, `RitualPopulator`, `RunningPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`,
+    `SportSlotSkipPopulator`, `SupplementIntakePopulator`, `TrainPopulator`, `UserPopulator`, `WaterLogPopulator`,
+    `WearableWorkoutPopulator`, `WeightLogPopulator`, `WorkoutDayAdjustmentPopulator`
 
 ### llmlog
 
@@ -1006,7 +1039,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/llm-usage/llm-usage.yml` — 4 operations
   - **endpoints:** GET /api/llm-usage/summary · GET /api/llm-usage/breakdown · GET /api/llm-usage/calls ·
     GET /api/llm-usage/calls/{id}
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/llmlog` — 19 IT + 8 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/llmlog` — 19 IT + 9 unit
   - **ITs:** `AiDraftsApiIT`, `LlmActorPropagationIT`, `LlmBudgetCapIT`, `LlmBudgetLogDisabledIT`,
     `LlmCallContextTaggingIT`, `LlmCallDetailIT`, `LlmCallListIT`, `LlmCallListMidnightIT`, `LlmLogRecorderWiringIT`,
     `LlmLogRepositoryIT`, `LlmLogRetentionJobIT`, `LlmLogRetentionJobSwitchOffIT`,
@@ -1017,7 +1050,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### mail
 
-*BE + API* · read next: [docs/features/mail.md](features/mail.md) (updated 2026-12-14, done)
+*BE + API* · read next: [docs/features/mail.md](features/mail.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/mail`
   - **entities→tables:** `MailFeedbackEntity`→`mail_feedback`, `MailFolderCursorEntity`→`mail_folder_cursor`,
@@ -1047,7 +1080,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### meal
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-30, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/meal`
   - **sub-features:** `port`
@@ -1060,8 +1093,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `MealAiDraftService`, `MealAiDraftValidator`, `MealAmountPrior`, `MealCoachContextReader`,
     `MealCoachEagerListener`, `MealCoachLlm`, `MealCoachPrompt`, `MealCoachProseCarry`, `MealCoachService`,
     `MealCoachStore`, `MealCompositeLines`, `MealCorrectionService`, `MealDeletedEvent`, `MealDraftJobRetentionJob`,
-    `MealDraftJobService`, `MealDraftLlm`, `MealDraftReady`, `MealHabits`, `MealImageDownscaler`, `MealLineMatcher`,
-    `MealPersonalList`, `MealPhotoService`, `MealRecognition`, `MealSavedEvent`, `MealService`, `WaterLogService`
+    `MealDraftJobService`, `MealDraftLlm`, `MealDraftReady`, `MealFactReader`, `MealHabits`, `MealImageDownscaler`,
+    `MealLineMatcher`, `MealPersonalList`, `MealPhotoService`, `MealRecognition`, `MealSavedEvent`, `MealService`,
+    `MealSlotNames`, `TargetsStandingReader`, `WaterFactReader`, `WaterLogService`
   - **controllers→contract:** `FuelPlanController`→`FuelPlanApi`, `KajaController`→`KajaApi`,
     `MealAiDraftController`→`MealAiLogApi`, `MealController`→`MealApi`, `MealPhotoController`→`MealPhotoApi`
   - **mappers:** `MealMapper`
@@ -1105,7 +1139,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/medication`
   - **entities→tables:** `MedicationDoseEntity`→`medication_dose`, `MedicationEntity`→`medication`
   - **repositories:** `MedicationDoseRepository`, `MedicationRepository`
-  - **services:** `MedicationCycleService`, `MedicationService`
+  - **services:** `MedicationCycleService`, `MedicationFactReader`, `MedicationService`, `MedicationStandingReader`
   - **controllers→contract:** `MedicationController`→`MedicationApi`
   - **mappers:** `MedicationMapper`
   - **other:** `MedicationCycle`, `MedicationCycleJson`
@@ -1118,12 +1152,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### needs
 
-*BE + API* · read next: [docs/features/needs.md](features/needs.md) (updated 2026-11-19, done)
+*BE + API* · read next: [docs/features/needs.md](features/needs.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/needs`
   - **entities→tables:** `NeedsDayEntity`→`needs_day`
   - **repositories:** `NeedsDayRepository`
-  - **services:** `NeedsService`
+  - **services:** `NeedsFactReader`, `NeedsService`
   - **controllers→contract:** `NeedsController`→`NeedsApi`
   - **mappers:** `NeedsMapper`
   - **config:** `NeedsProperties`
@@ -1150,7 +1184,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### nutrition
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-30, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/nutrition`
   - **sub-features:** `port`
@@ -1158,8 +1192,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **repositories:** `DietSettingsRepository`, `SensitivityProfileRepository`
   - **services:** `AllergenKeys`, `AllergenState`, `DailyTargets`, `DayContext`, `DayTargetProjector`,
     `DietPreferencesResolver`, `DietSettingsService`, `EnergyBase`, `MacroDirection`, `MealRole`, `MealScoringService`,
-    `MealWindow`, `NovaRule`, `NutritionMode`, `PersonalNutritionFallback`, `Sensitivity`, `SensitivityLevel`,
-    `SensitivityProfile`, `SensitivityService`, `SensitivityVerdict`
+    `MealWindow`, `NovaRule`, `NutritionMode`, `PersonalNutritionFallback`, `ProfileStandingReader`, `Sensitivity`,
+    `SensitivityLevel`, `SensitivityProfile`, `SensitivityService`, `SensitivityVerdict`
   - **controllers→contract:** `DietSettingsController`→`DietSettingsApi`, `SensitivityController`→`SensitivityApi`
   - **mappers:** `BreakdownDtoMapper`
   - **config:** `DietSettingsProperties`, `MealScoringProperties`, `NutritionTargetsProperties`
@@ -1180,7 +1214,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### pantry
 
-*BE + API* · read next: [docs/features/pantry.md](features/pantry.md) (updated 2026-12-17, done)
+*BE + API* · read next: [docs/features/pantry.md](features/pantry.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/pantry`
   - **entities→tables:** `PantryCatalogEntity`→`pantry_catalog`, `PantryImportEntity`→`pantry_import`,
@@ -1218,7 +1252,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### penz
 
-*BE + API* · read next: [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done)
+*BE + API* · read next: [docs/features/penz.md](features/penz.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/penz`
   - **entities→tables:** `PenzAccountEntity`→`penz_account`, `PenzApiKeyEntity`→`penz_api_key`,
@@ -1317,10 +1351,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **entities→tables:** `MentionEntity`→`mention`, `PersonEntity`→`person`, `PersonFactEntity`→`person_fact`
   - **repositories:** `MentionContextSignal`, `MentionRepository`, `MentionSignal`, `PersonFactRepository`,
     `PersonRepository`
-  - **services:** `MatchedPerson`, `MentionDetectionListener`, `MentionDetectionService`, `PeopleService`,
-    `PersonAffectTrend`, `PersonAffectTrendCalculator`, `PersonChatContext`, `PersonDeletedEvent`, `PersonFactService`,
-    `PersonFactUndoneByOwnerEvent`, `PersonFactUndoneEvent`, `PersonNameCanonicalizer`, `PersonNeedles`,
-    `PersonSavedEvent`, `ReflectionMentionListener`
+  - **services:** `MatchedPerson`, `MentionDetectionListener`, `MentionDetectionService`, `MentionFactReader`,
+    `PeopleService`, `PersonAffectTrend`, `PersonAffectTrendCalculator`, `PersonChatContext`, `PersonDeletedEvent`,
+    `PersonFactService`, `PersonFactUndoneByOwnerEvent`, `PersonFactUndoneEvent`, `PersonNameCanonicalizer`,
+    `PersonNeedles`, `PersonSavedEvent`, `ReflectionMentionListener`
   - **controllers→contract:** `PeopleController`→`PeopleApi`
   - **mappers:** `PeopleMapper`
   - **other:** `MentionSeedData`, `PeopleMezoNoteSource`, `PeopleSeedData`, `PersonGraphEdgeSource`
@@ -1354,22 +1388,23 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `AnchoredWeek`, `ChallengeGenerator`, `ChallengeJob`, `ChallengeOutcomeEvaluator`, `ClosedWeekTotals`,
     `CompanionMessageEventListener`, `CompanionMessageGenerator`, `CompanionMessageJob`, `DailyCardAdapter`,
     `DailyMessageMaker`, `DailyMessagesService`, `DailyMetricReader`, `DiagnosisGenerator`, `DiagnosisRecipe`,
-    `DiagnosisService`, `ExperimentJob`, `ExperimentOutcomeService`, `ExperimentProposalGenerator`,
-    `FatigueEvidenceCollector`, `FeatureAbandonmentDetector`, `FeedContext`, `FeedContextAssembler`,
-    `FeedContinuityService`, `FeedDays`, `FeedEvidenceAssembler`, `FeedGenerationService`, `FeedMessageKindService`,
-    `FeedMessagePrompts`, `FlatFeedbackDetector`, `GeneratedFeedMessage`, `HighlightCitationSourceAdapter`,
-    `HydrationCheckpointJob`, `HydrationShortfallProbe`, `InterventionEventListener`, `InterventionService`,
-    `LightenTomorrowAdapter`, `LogFreshnessProbe`, `MemoirGenerator`, `MemoirJob`, `MetricWindowEvaluator`,
-    `NightArrivedListener`, `OneTimeQuestionService`, `OverloadChallengeGenerator`, `PatternImpactService`,
-    `PeopleMezoNoteAdapter`, `PeopleObservationJob`, `PlanFeasibilityCalculator`, `PredictionGenerator`,
-    `PredictionJob`, `PredictionValidationService`, `ProactiveChallengeService`, `ProactiveExperimentService`,
-    `ProactiveFeedService`, `ProactiveMemoirService`, `ProactiveMemoryBlock`, `ProactivePredictionService`,
-    `ProactiveWeeklySuggestionService`, `ProseNumberGuard`, `QuestionAnswerListener`, `QuestionAnswerService`,
-    `RetroLoggingProbe`, `SetupCheckJob`, `SetupCheckService`, `SleepAnchorShiftAdapter`, `SportSlotSkipAdapter`,
-    `WeekOutcomeText`, `WeekReviewSourceAdapter`, `WeeklyLessonService`, `WeeklyPredictionGuard`,
-    `WeeklyReviewContextSources`, `WeeklyReviewDigestService`, `WeeklyReviewForgetListener`, `WeeklyReviewGenerator`,
-    `WeeklyReviewJob`, `WeeklyReviewService`, `WeeklyReviewWeekWindow`, `WeeklySuggestionGenerator`,
-    `WeeklySuggestionJob`, `WeightDecomposition`, `WeightDecompositionInputsAssembler`, `WithoutGaps`
+    `DiagnosisService`, `ExperimentDayFactReader`, `ExperimentJob`, `ExperimentOutcomeService`,
+    `ExperimentProposalGenerator`, `FatigueEvidenceCollector`, `FeatureAbandonmentDetector`, `FeedContext`,
+    `FeedContextAssembler`, `FeedContinuityService`, `FeedDays`, `FeedEvidenceAssembler`, `FeedGenerationService`,
+    `FeedMessageKindService`, `FeedMessagePrompts`, `FlatFeedbackDetector`, `GeneratedFeedMessage`,
+    `HighlightCitationSourceAdapter`, `HydrationCheckpointJob`, `HydrationShortfallProbe`, `InterventionEventListener`,
+    `InterventionService`, `LightenTomorrowAdapter`, `LogFreshnessProbe`, `MemoirGenerator`, `MemoirJob`,
+    `MetricWindowEvaluator`, `NightArrivedListener`, `OneTimeQuestionService`, `OverloadChallengeGenerator`,
+    `PatternImpactService`, `PeopleMezoNoteAdapter`, `PeopleObservationJob`, `PlanFeasibilityCalculator`,
+    `PredictionGenerator`, `PredictionJob`, `PredictionValidationService`, `ProactiveChallengeService`,
+    `ProactiveExperimentService`, `ProactiveFeedService`, `ProactiveMemoirService`, `ProactiveMemoryBlock`,
+    `ProactivePredictionService`, `ProactiveWeeklySuggestionService`, `ProseNumberGuard`, `QuestionAnswerListener`,
+    `QuestionAnswerService`, `RetroLoggingProbe`, `SetupCheckJob`, `SetupCheckService`, `SleepAnchorShiftAdapter`,
+    `SportSlotSkipAdapter`, `WeekOutcomeText`, `WeekReviewSourceAdapter`, `WeeklyLessonService`,
+    `WeeklyPredictionGuard`, `WeeklyReviewContextSources`, `WeeklyReviewDigestService`, `WeeklyReviewForgetListener`,
+    `WeeklyReviewGenerator`, `WeeklyReviewJob`, `WeeklyReviewService`, `WeeklyReviewWeekWindow`,
+    `WeeklySuggestionGenerator`, `WeeklySuggestionJob`, `WeightDecomposition`, `WeightDecompositionInputsAssembler`,
+    `WithoutGaps`
   - **controllers→contract:** `DiagnosisController`→`DiagnosisApi`, `ProactiveController`→`ProactiveApi`
   - **mappers:** `ChallengeDisplay`, `ProactiveMapper`
   - **config:** `ContextualFeedProperties`, `DiagnosisProperties`, `ProactiveProperties`, `QuestionProperties`,
@@ -1436,7 +1471,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### recipe
 
-*BE + API* · read next: [docs/features/recipe.md](features/recipe.md) (updated 2026-12-30, done)
+*BE + API* · read next: [docs/features/recipe.md](features/recipe.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/recipe`
   - **entities→tables:** `RecipeEntity`→`recipe`, `RecipeIngredientEntity`→`recipe_ingredient`
@@ -1472,12 +1507,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### ritual
 
-*BE + API* · read next: [docs/features/ritual.md](features/ritual.md) (updated 2026-12-12, done)
+*BE + API* · read next: [docs/features/ritual.md](features/ritual.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/ritual`
   - **entities→tables:** `RitualDayEntity`→`ritual_day`
   - **repositories:** `RitualDayRepository`
-  - **services:** `RitualClosedEvent`, `RitualService`
+  - **services:** `RitualClosedEvent`, `RitualFactReader`, `RitualService`
   - **controllers→contract:** `RitualController`→`RitualApi`
   - **config:** `RitualProperties`
 - **Contract** `api/feature/ritual/ritual.yml` — 3 operations
@@ -1489,7 +1524,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-27, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-31, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1507,8 +1542,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `SeasonFoodAdapter`, `SeasonFormat`, `SeasonGateAdapter`, `SeasonGoalAdapter`, `SeasonInsights`,
     `SeasonMealAdapter`, `SeasonMenuAdapter`, `SeasonMenuSourceAdapter`, `SeasonMetricsAdapter`,
     `SeasonNutritionModeAdapter`, `SeasonOverviewService`, `SeasonPreviewService`, `SeasonRecipeService`,
-    `SeasonService`, `SeasonSleepAdapter`, `SeasonTodoRules`, `SeasonTrainAdapter`, `ShoppingListBuilder`,
-    `ShoppingListService`, `SleepNeedRule`
+    `SeasonService`, `SeasonSleepAdapter`, `SeasonStandingReader`, `SeasonTodoRules`, `SeasonTrainAdapter`,
+    `ShoppingListBuilder`, `ShoppingListService`, `SleepNeedRule`
   - **controllers→contract:** `SeasonController`→`SeasonApi`
   - **mappers:** `SeasonMapper`
   - **config:** `SeasonProperties`
@@ -1539,10 +1574,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### train
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-30, done) ·
-  [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-27, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-27, in-progress) ·
-  [docs/features/train.md](features/train.md) (updated 2026-12-30, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-31, done) ·
+  [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-31, done) ·
+  [docs/features/season.md](features/season.md) (updated 2026-12-31, in-progress) ·
+  [docs/features/train.md](features/train.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
   - **sub-features:** `port`
@@ -1574,21 +1609,23 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `EffortRamp`, `EnergyBalancePort`, `EvaluatorTechniques`, `EwmaEstimator`, `ExerciseCatalogLookup`,
     `ExerciseCatalogService`, `ExerciseClass`, `ExerciseDiscomfortService`, `ExerciseHistoryResolver`,
     `ExerciseRecordService`, `ExerciseStyler`, `ExerciseSubstituteRanker`, `ExerciseSubstituteService`,
-    `ExerciseTechniqueService`, `GoalRecomputePort`, `GrindRule`, `GymAvailability`, `GymProfileService`,
-    `GymScheduleService`, `HealthWorkoutView`, `LegacySetDistribution`, `LoadLinePreview`, `LoggedMovements`,
-    `LoggedSession`, `LoggedSessionReadPort`, `MedalEvaluator`, `MedalService`, `MesoPlanCandidatesService`,
-    `MesoPlanEvaluateService`, `MesoPlanFiller`, `MesoPlanGeneratorService`, `MesoPlanLlm`, `MesoPlanMerger`,
-    `MesoPlanSkeleton`, `MesoTemplateDays`, `MesoTemplateService`, `MesoWeeks`, `MesoWeeksGuard`,
-    `MesocycleDayRenameService`, `MesocycleDeleteService`, `MesocycleDiscardService`, `MesocyclePauseService`,
-    `MesocycleReportService`, `MesocycleWeeksService`, `MovementMath`, `MuscleGroup`, `MuscleProgressReader`,
-    `MuscleStallDetector`, `OneRepMax`, `PainJointMap`, `PainLevel`, `PainRegionMap`, `PartialsBest`, `PlanEvaluator`,
-    `PlannedBlockStarter`, `PlannedSkipLock`, `PlannedSkipPolicy`, `PlannedSkipService`, `Prescription`,
-    `PriorityGuard`, `PriorityTier`, `ProgressionDecider`, `ReadinessAssessor`, `ReadinessService`, `RecoveryFuelMode`,
-    `RecoveryPeriodService`, `RecoveryReturnPolicy`, `RecoveryReturnService`, `RunningService`,
-    `SessionExerciseAssembler`, `SessionLoad`, `SessionTimingCalculator`, `SetLegService`, `SetRecommendationService`,
-    `SetSlots`, `SetTonnage`, `SlotHistory`, `SlotHistoryResolver`, `SplitCatalog`, `SportGroups`, `SportKindNames`,
-    `SportService`, `SportSessionChangedEvent`, `SportSessionLoggedEvent`, `SportSlotSkipService`, `StallOffers`,
-    `StyleContext`, `StyleStamper`, `StyleTable`, `SubstituteReads`, `SubstituteReason`, `Technique`,
+    `ExerciseTechniqueService`, `GoalRecomputePort`, `GrindRule`, `GymAvailability`, `GymFactReader`,
+    `GymProfileService`, `GymScheduleService`, `HealthWorkoutView`, `LegacySetDistribution`, `LoadLinePreview`,
+    `LoggedMovements`, `LoggedSession`, `LoggedSessionReadPort`, `MedalEvaluator`, `MedalService`,
+    `MesoPlanCandidatesService`, `MesoPlanEvaluateService`, `MesoPlanFiller`, `MesoPlanGeneratorService`,
+    `MesoPlanLlm`, `MesoPlanMerger`, `MesoPlanSkeleton`, `MesoTemplateDays`, `MesoTemplateService`, `MesoWeeks`,
+    `MesoWeeksGuard`, `MesocycleDayRenameService`, `MesocycleDeleteService`, `MesocycleDiscardService`,
+    `MesocyclePauseService`, `MesocycleReportService`, `MesocycleStandingReader`, `MesocycleWeeksService`,
+    `MovementMath`, `MuscleGroup`, `MuscleProgressReader`, `MuscleStallDetector`, `OneRepMax`, `PainJointMap`,
+    `PainLevel`, `PainRegionMap`, `PartialsBest`, `PlanEvaluator`, `PlanWords`, `PlannedBlockStarter`,
+    `PlannedSkipLock`, `PlannedSkipPolicy`, `PlannedSkipService`, `Prescription`, `PriorityGuard`, `PriorityTier`,
+    `ProgressionDecider`, `ReadinessAssessor`, `ReadinessService`, `RecoveryFactReader`, `RecoveryFuelMode`,
+    `RecoveryPeriodService`, `RecoveryReturnPolicy`, `RecoveryReturnService`, `RecoveryStandingReader`,
+    `RunFactReader`, `RunningBlockStandingReader`, `RunningService`, `SessionExerciseAssembler`, `SessionLoad`,
+    `SessionTimingCalculator`, `SetLegService`, `SetRecommendationService`, `SetSlots`, `SetTonnage`, `SkipFactReader`,
+    `SlotHistory`, `SlotHistoryResolver`, `SplitCatalog`, `SportEventFactReader`, `SportFactReader`, `SportGroups`,
+    `SportKindNames`, `SportService`, `SportSessionChangedEvent`, `SportSessionLoggedEvent`, `SportSlotSkipService`,
+    `StallOffers`, `StyleContext`, `StyleStamper`, `StyleTable`, `SubstituteReads`, `SubstituteReason`, `Technique`,
     `TechniqueAiRefiner`, `TechniqueGuard`, `TechniqueLines`, `TechniqueLlm`, `TechniqueMerger`,
     `TechniquePlanService`, `TechniquePlanner`, `TechniquePrescriber`, `TechniqueRecommender`,
     `TechniqueRefineRequested`, `TechniqueRules`, `TechniqueWeights`, `TemplatePlan`, `TierBudget`,
@@ -1729,10 +1766,11 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `HealthSampleEntity`→`health_sample`, `WearableWorkoutEntity`→`wearable_workout`
   - **repositories:** `CalendarEventRepository`, `DailyMetricRepository`, `HealthSampleRepository`,
     `WearableWorkoutRepository`
-  - **services:** `BurnedEnergy`, `CalendarDaysReplacedEvent`, `CalendarSnapshotService`, `DailyMetricService`,
-    `DailyMetricsIngestedEvent`, `DayMovementHealthAdapter`, `HealthSampleService`, `PulseBasis`, `SportHealthAdapter`,
-    `WatchWorkoutEnergyAdapter`, `WearableBatches`, `WearableCheckInBiomarkerSource`, `WearableDeletionService`,
-    `WearableSleepService`, `WearableWorkoutService`, `WorkoutOverlap`, `WorkoutReconciler`
+  - **services:** `BurnedEnergy`, `CalendarDaysReplacedEvent`, `CalendarEventFactReader`, `CalendarSnapshotService`,
+    `DailyMetricFactReader`, `DailyMetricService`, `DailyMetricsIngestedEvent`, `DayMovementHealthAdapter`,
+    `HealthSampleService`, `PulseBasis`, `SportHealthAdapter`, `WatchWorkoutEnergyAdapter`, `WatchWorkoutFactReader`,
+    `WearableBatches`, `WearableCheckInBiomarkerSource`, `WearableDeletionService`, `WearableSleepService`,
+    `WearableWorkoutService`, `WorkoutOverlap`, `WorkoutReconciler`
   - **controllers→contract:** `WearableController`→`WearableApi`
   - **config:** `WearableProperties`
 - **Contract** `api/feature/wearable/wearable.yml` — 6 operations
@@ -1758,7 +1796,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **persistence:** `OwnedEntity`, `OwnedRepository`, `OwnershipGuard`
 - **query:** `WeightTrendQuery`
 - **security:** `CorsProperties`, `CurrentUserId`, `LlmActorContext`, `SecurityConfig`
-- **text:** `DigitGuard`, `SafeTruncate`, `TextFold`
+- **text:** `DigitGuard`, `HuText`, `SafeTruncate`, `TextFold`
 - **time:** `CapturedAtWindow`
 
 ### test infrastructure — `backend/src/test/java/io/mrkuhne/mezo/support`
@@ -1768,15 +1806,17 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   `AppNotificationPopulator`, `BiometricProfilePopulator`, `BoopBriefPopulator`, `CalendarEventPopulator`,
   `ChallengePopulator`, `CharacterClaimRevisionPopulator`, `CharacterCouncilPopulator`, `CharacterReplyPopulator`,
   `CheckInPopulator`, `CompanionMessagePopulator`, `CompanionPreferencesPopulator`, `CreatedAtBackdater`,
-  `DailyMetricPopulator`, `DailySummaryPopulator`, `DayReviewPopulator`, `DiagnosisPopulator`, `ExperimentPopulator`,
-  `FeedbackPopulator`, `FlagLogPopulator`, `FuelSettingsPopulator`, `GoalPlanLinkPopulator`, `GoalPopulator`,
-  `GoalSuggestionPopulator`, `GraphPopulator`, `HabitPopulator`, `HealthSamplePopulator`, `IntentionPopulator`,
-  `JournalPopulator`, `KnowledgeFactPopulator`, `LearnedFactPopulator`, `LifeGoalPopulator`, `LlmLogPopulator`,
-  `MailPopulator`, `MealPopulator`, `MealRhythmFixtureIT`, `MealSlotTemplatePopulator`, `MedicationDosePopulator`,
-  `MedicationPopulator`, `MemoirPopulator`, `MemoryEmbeddingPopulator`, `MemoryItemPopulator`, `MentionPopulator`,
-  `MesoTemplatePopulator`, `NeedsPopulator`, `PantryCatalogPopulator`, `PantryImportPopulator`, `PantryItemPopulator`,
-  `PatternEventPopulator`, `PatternPopulator`, `PausePopulator`, `PenzPopulator`, `PeriodSummaryPopulator`,
-  `PersonPopulator`, `PlannedSkipPopulator`, `PredictionPopulator`, `ProtocolPopulator`, `ProtocolPopulatorIT`,
+  `DailyMetricPopulator`, `DailySummaryPopulator`, `DayAdjustmentPopulator`, `DayClosePopulator`, `DayMarkerPopulator`,
+  `DayReviewPopulator`, `DiagnosisPopulator`, `ExerciseDiscomfortPopulator`, `ExperimentDayPopulator`,
+  `ExperimentPopulator`, `FeedbackPopulator`, `FlagLogPopulator`, `FuelSettingsPopulator`, `GoalPlanLinkPopulator`,
+  `GoalPopulator`, `GoalSuggestionPopulator`, `GraphPopulator`, `HabitPopulator`, `HealthSamplePopulator`,
+  `IntakeDayMarkPopulator`, `IntentionPopulator`, `JournalPopulator`, `KnowledgeFactPopulator`, `LearnedFactPopulator`,
+  `LifeGoalPopulator`, `LlmLogPopulator`, `MailPopulator`, `MealPopulator`, `MealRhythmFixtureIT`,
+  `MealSlotTemplatePopulator`, `MedicationDosePopulator`, `MedicationPopulator`, `MemoirPopulator`,
+  `MemoryEmbeddingPopulator`, `MemoryItemPopulator`, `MentionPopulator`, `MesoTemplatePopulator`, `NeedsPopulator`,
+  `PantryCatalogPopulator`, `PantryImportPopulator`, `PantryItemPopulator`, `PatternEventPopulator`,
+  `PatternPopulator`, `PausePopulator`, `PenzPopulator`, `PeriodSummaryPopulator`, `PersonPopulator`,
+  `PlannedSkipPopulator`, `PredictionPopulator`, `ProtocolPopulator`, `ProtocolPopulatorIT`,
   `ReadinessChoicePopulator`, `RecipePopulator`, `RecoveryPeriodPopulator`, `RitualPopulator`, `RunningPopulator`,
   `SleepGoalPopulator`, `SleepLogPopulator`, `SportSlotSkipPopulator`, `SupplementIntakePopulator`,
   `TextSignalPopulator`, `TrainPopulator`, `TrainingYearPlanPopulator`, `UsageSeamIT`, `UserPopulator`,
