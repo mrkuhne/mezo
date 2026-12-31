@@ -163,10 +163,12 @@ struct PEdzesHeted: View {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 18) {
-                    PCCardHead(fallback: "bolt.fill", hue: PEdzes.gym, name: "A heted terhelése", status: PEdzesText.loadAbout,
-                               quiet: true, end: .none)
+                    PCCardHead(fallback: "bolt.fill", hue: PEdzes.gym, name: "A heted terhelése", end: .none)
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isHeader)
+                    // two sentences: under the head at the card's full width, not beside the icon
+                    Text(PEdzesText.loadAbout).font(PCFont.footnote).foregroundStyle(PC.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
                     layout { ForEach(loads) { dial($0) } }
                     if loads.contains(where: { $0.status == .calibrating }) {
                         // once for both dials: what the weeks are counted for (mezo-r36n9.526)

@@ -20,8 +20,9 @@ enum PEdzesText {
     /// The two doors; also their VoiceOver hints. Short: side by side each has two lines on the smallest iPhone.
     static let customWorkoutAbout = "Saját edzés a terveden kívül"
     static let customSportAbout = "Futás, röplabda, bármi más"
-    /// „A heted terhelése": what the two dials are read for.
-    static let loadAbout = "Így látod, mikor bírsz többet, és mikor érdemes visszavenni."
+    /// „A heted terhelése": what the two dials show and what they help him with (the owner's own message, 2026-12-31).
+    static let loadAbout = "Ennyi terhelést kaptak a héten az izmaid és a szervezeted a mozgásaidtól. "
+        + "Segít megérteni, miért érzed magad frissnek vagy fáradtnak, és megtervezni a következő edzésed."
     /// „Izmok terhelése": what the bars are read for (a bar is how used up the muscle is now).
     static let musclesAbout = "Így látod, melyik izmod pihent már ki, és melyik kér még időt."
 
