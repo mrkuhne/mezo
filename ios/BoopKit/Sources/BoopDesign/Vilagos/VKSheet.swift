@@ -67,7 +67,7 @@ public struct VKCloseButton: View {
             PCSymbol(symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel(label)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
@@ -122,7 +122,7 @@ public struct VKButton: View {
             .opacity(enabled ? 1 : 0.45)
             .contentShape(Capsule())
         }
-        .buttonStyle(VKPressStyle())
+        .buttonStyle(VKPressStyle(style == .secondary ? .tap : .primary))
         .accessibilityLabel(title)
     }
 
@@ -159,8 +159,7 @@ public struct VKChip: View {
                     else { Capsule().fill(VK.fg.opacity(0.085)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.12))) }
                 }
         }
-        .buttonStyle(VKPressStyle(tick: false))
-        .sensoryFeedback(.selection, trigger: on)
+        .buttonStyle(VKPressStyle())
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

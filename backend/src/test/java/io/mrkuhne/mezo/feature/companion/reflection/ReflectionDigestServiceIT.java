@@ -82,6 +82,18 @@ class ReflectionDigestServiceIT extends AbstractIntegrationTest {
                         + "” — rég nem jött hozzá új adat. Ha visszatér, újra ránézek.");
     }
 
+    /** mezo-r36n9.585: a catalog pair falling asleep is bookkeeping, not this morning's news. */
+    @Test
+    void testDigestFor_shouldStaySilent_whenACatalogPairFellAsleep() {
+        LocalDate today = LocalDate.now();
+        UUID owner = userPopulator.createUser().getId();
+        PatternEntity row = patternPopulator.statistical(owner, "checkin-stress~sleep-quality",
+                PatternEntity.STATUS_DORMANT);
+        patternEventPopulator.decision(owner, row.getId(), PatternEventEntity.KIND_DORMANT, lastNight(today));
+
+        assertThat(reflectionDigestService.digestFor(owner, today)).isEmpty();
+    }
+
     /**
      * THE regression mezo-cuml is about: with no sentence for {@code dormant}, the newest verdict
      * of the night produced nothing and the digest silently fell through to an OLDER

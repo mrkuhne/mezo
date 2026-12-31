@@ -27,13 +27,12 @@ struct PBlokkTabs: View {
                         .background { if on { PCPressed(radius: 21, tint: PBlokk.hue) } }
                         .contentShape(Capsule())
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
         .padding(4)
         .background { PCRaised(radius: 26) }
-        .sensoryFeedback(.selection, trigger: mode)
     }
 }
 
@@ -53,7 +52,7 @@ struct PBlokkWordButton: View {
                 .background { if filled { Capsule().fill(PC.action) } else { PCRaised(radius: 22) } }
                 .contentShape(Capsule())
         }
-        .buttonStyle(PCPress())
+        .buttonStyle(PCPress(filled ? .primary : .tap))
     }
 }
 

@@ -269,9 +269,9 @@ private struct EnergyMagnifier: View {
                     .onEnded { _ in withAnimation(.easeOut(duration: 0.2)) { fraction = nil } }
             )
         }
-        // only an hour step ticks: not the press that opens the lens, not the release that closes it
-        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.45), trigger: fraction.map { magnifierReading(fraction: $0, input).hour }) { old, new in
-            old != nil && new != nil
+        // the press that opens the lens and every hour step tick; the release that closes it does not
+        .pcHaptic(.step, trigger: fraction.map { magnifierReading(fraction: $0, input).hour }) { _, new in
+            new != nil
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Energiagörbe")

@@ -79,7 +79,7 @@ struct PAHetedPage: View {
             }
         }
         .environment(\.pcSkin, PAHeted.tab.skin)
-        .sensoryFeedback(.success, trigger: tick)
+        .pcHaptic(.success, trigger: tick)
         .sheet(item: $evidence) { p in PAHetedEvidenceSheet(ask: p) { evidence = nil }.pcSheetStyle() }
         .sheet(item: $refining) { a in
             PAHetedRefineSheet(ask: a, onSave: { text in answer(a, .refined(text)) }, onClose: { refining = nil })
@@ -220,8 +220,7 @@ struct PAHetedPage: View {
 
     private func numbers(_ items: [AHetedNumber]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Számokban")
-            PCWell(padding: 6, radius: PC.tileRadius) {
+            PCCalmCard("Számokban", icon: "chart.bar.fill", hue: .sky, pressed: true) {
                 LazyVGrid(columns: typeSize.isAccessibilitySize ? [GridItem(.flexible(), spacing: 0, alignment: .topLeading)]
                             : [GridItem(.adaptive(minimum: 140), spacing: 0, alignment: .topLeading)],
                           alignment: .leading, spacing: 0) {
@@ -238,6 +237,7 @@ struct PAHetedPage: View {
                         .accessibilityLabel("\(n.label): \(n.value)")
                     }
                 }
+                .padding(.horizontal, 4)
             }
         }
     }
@@ -266,8 +266,7 @@ struct PAHetedPage: View {
 
     private func lessons(_ r: AHetedReview) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Tanulságok")
-            PCWell(padding: 0, radius: PC.tileRadius) {
+            PCCalmCard("Tanulságok", icon: "book.pages.fill", hue: .sky, pressed: true) {
                 VStack(spacing: 0) {
                     if let w = r.wentWell { lesson("star.fill", "Ami jól ment", w) }
                     if r.wentWell != nil && r.watchOut != nil { PCRule(inset: 66) }
@@ -379,7 +378,7 @@ struct PAHetedPage: View {
                         .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
                         .frame(minHeight: 44).contentShape(Rectangle())
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                 }
                 Spacer(minLength: 0)
                 if let v {
@@ -419,7 +418,7 @@ struct PAHetedPage: View {
                 }
                 .contentShape(Capsule())
         }
-        .buttonStyle(PCPress())
+        .buttonStyle(PCPress(primary ? .primary : .tap))
     }
 
     private func answer(_ it: AHetedAsk, _ v: AHetedVerdict) {
@@ -431,8 +430,7 @@ struct PAHetedPage: View {
 
     private func kept(_ list: [AHetedPattern]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Ezekre építek", line: "\(list.count) megtartott minta")
-            PCWell(padding: 0, radius: PC.tileRadius) {
+            PCCalmCard("Ezekre építek", icon: "star.fill", hue: .recovery, status: "\(list.count) megtartott minta", pressed: true) {
                 VStack(spacing: 0) {
                     ForEach(Array(list.enumerated()), id: \.element.id) { i, k in
                         if i > 0 { PCRule(inset: 52) }
@@ -449,8 +447,7 @@ struct PAHetedPage: View {
     /// true on its own once it holds often enough; it is not asked again.
     private func watched(_ list: [AHetedPattern]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Ezeket tesztelem tovább", line: "\(list.count) figyelt minta")
-            PCWell(padding: 0, radius: PC.tileRadius) {
+            PCCalmCard("Ezeket tesztelem tovább", icon: "scope", hue: .load, status: "\(list.count) figyelt minta", pressed: true) {
                 VStack(spacing: 0) {
                     ForEach(Array(list.enumerated()), id: \.element.id) { i, k in
                         if i > 0 { PCRule(inset: 52) }

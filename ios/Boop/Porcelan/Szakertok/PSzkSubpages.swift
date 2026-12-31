@@ -25,8 +25,7 @@ struct PSzkExperimentsPage: View {
                     PSzkCard(card: c, tint: .recovery, onCheckin: router.map { r in { r.open(.checkin) } })
                     if let s = c.dataStatus, !c.ready {
                         VStack(alignment: .leading, spacing: PC.gap) {
-                            PCGroupHead("Mihez kell még adat", line: nil)
-                            PCWell(padding: 14) { PSzkDataBars(status: s) }
+                            PCCalmCard("Mihez kell még adat", icon: "chart.bar.fill", hue: .recovery, pressed: true, inset: true) { PSzkDataBars(status: s) }
                         }
                     }
                 } else {
@@ -34,11 +33,11 @@ struct PSzkExperimentsPage: View {
                              text: "Ha egy szakértő javasol egy kéthetes próbát, a Szakértők oldal tetején kérdezlek, és itt követed.")
                 }
                 VStack(alignment: .leading, spacing: PC.gap) {
-                    PCGroupHead("Korábbi kísérletek", line: nil)
                     if page.closed.isEmpty {
-                        PSzkCalm(headline: "Még nem zárult le kísérlet", text: "Ha egy próba véget ér, itt látod, mit mutatott.")
+                        PSzkEmptyCard(name: "Korábbi kísérletek", icon: "clock.fill",
+                                      headline: "Még nem zárult le kísérlet", text: "Ha egy próba véget ér, itt látod, mit mutatott.")
                     } else {
-                        PCWell(padding: 0) {
+                        PCCalmCard("Korábbi kísérletek", icon: "clock.fill", hue: .recovery, pressed: true) {
                             VStack(alignment: .leading, spacing: 0) {
                                 ForEach(Array(page.closed.enumerated()), id: \.element.id) { i, e in
                                     if i > 0 { PCRule() }
@@ -114,12 +113,11 @@ struct PSzkPredictionsPage: View {
                 let pending = page.predictions.filter { $0.status == .pending }
                 let done = page.predictions.filter { $0.status != .pending }
                 lead(page)
-                group("Most futnak", pending, empty: ("Most nem fut jóslat", "Ha egy szakértő megjósol valamit a napjaidról, itt látod, és azt is, mikor derül ki."))
-                if !done.isEmpty { group("Kiderültek", done, empty: nil) }
+                group("Most futnak", icon: "hourglass", pending, empty: ("Most nem fut jóslat", "Ha egy szakértő megjósol valamit a napjaidról, itt látod, és azt is, mikor derül ki."))
+                if !done.isEmpty { group("Kiderültek", icon: "star.fill", done, empty: nil) }
                 if !page.records.isEmpty {
                     VStack(alignment: .leading, spacing: PC.gap) {
-                        PCGroupHead("Ki hányszor talált", line: nil)
-                        PCWell(padding: 0) {
+                        PCCalmCard("Ki hányszor talált", icon: "target", hue: .recovery, pressed: true) {
                             VStack(alignment: .leading, spacing: 0) {
                                 ForEach(Array(page.records.enumerated()), id: \.element.id) { i, r in
                                     if i > 0 { PCRule() }
@@ -158,13 +156,12 @@ struct PSzkPredictionsPage: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder private func group(_ title: String, _ list: [SzPredictionData], empty: (String, String)?) -> some View {
+    @ViewBuilder private func group(_ title: String, icon: String, _ list: [SzPredictionData], empty: (String, String)?) -> some View {
         VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead(title, line: nil)
             if list.isEmpty, let empty {
-                PSzkCalm(headline: empty.0, text: empty.1)
+                PSzkEmptyCard(name: title, icon: icon, headline: empty.0, text: empty.1)
             } else {
-                PCWell(padding: 0) {
+                PCCalmCard(title, icon: icon, hue: .recovery, pressed: true) {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(list.enumerated()), id: \.element.id) { i, p in
                             if i > 0 { PCRule() }

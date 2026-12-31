@@ -514,7 +514,7 @@ private struct PCNavBarBody: View, Animatable {
                     .frame(width: on ? seatWidth : slot, height: height - 8)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .offset(x: on ? seatX : inset + slot * CGFloat(i))
                 .opacity(on ? 1 : Double(others))
                 .allowsHitTesting(on || !folded)
@@ -527,7 +527,6 @@ private struct PCNavBarBody: View, Animatable {
         .clipShape(Capsule())
         .background { PCRaised(radius: height / 2, floating: true) }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: selected)
-        .sensoryFeedback(.selection, trigger: selected)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Főoldalak")
     }
@@ -567,7 +566,7 @@ private struct PCNavBarBody: View, Animatable {
                 }
                 .contentShape(Circle())
         }
-        .buttonStyle(PCPress())
+        .buttonStyle(PCPress(.primary))
         .accessibilityLabel("Rögzítés")
     }
 }

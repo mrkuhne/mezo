@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -14,10 +14,34 @@ key_files:
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
 
+> **2026-12-31 — a hypothesis card reads as a sentence about the user (`mezo-r36n9`, decision #346; no schema, API or app change).** The weekly „Igaz ez rád?” card of A heted shows a row's `title` over its `mechanism`; the `observation` and `question` only reach the daily card. Left unspecified, the model wrote a topic label over a general „Ha…, akkor…” theory, and proposed notes about how the system measures.
+> - **New rows:** `HypothesisPipelineService.CARD_WORDING_RULES` is part of the proposal and the revision prompt (and of the rewording one): `title` is one statement about the user that „Igaz” / „Nem rólam szól” can answer, `mechanism` is what was seen and why, and the hypothesis is about the user's life, not about measuring or logging. The revision prompt is now rendered through `PromptPersona` too.
+> - **The critique answers `aboutPerson`.** An explicit `false` drops the proposal on both paths (`judgeAndPersist`, `vetted`); unanswered never drops.
+> - **The card gate (decision #347): the critique also answers `clearCard`.** The wording rules are only a request to the proposing model, so the critique judges the card he would read (title = one statement about him that „Igaz” / „Nem rólam szól” can answer; text = what was seen, not a general theory; no jargon). An explicit `false` sends the proposal to ONE rewording through the revision prompt (which now also gets the `observation`), and the rewording is judged again in full; still unclear, or no rewording, means no row. On the score path an unclear card is never kept as it stands whatever it scored, and its rewording replaces it at any score before the keep floor is applied. On the grounded path (`vetted` → `reworded`) only `title`/`mechanism`/`category` may change: the observation, question, sources and topic stay the proposal's. Unanswered never blocks.
+> - **Open rows:** `ReflectionJob`'s new last step, `wording` (upkeep nights), runs `HypothesisCardWordingService.reword`: a `proposed`/`monitoring` row of the hypothesis loop (reflection-owned, not a drift, not a quick notice, no promoted fact) whose title does not end like a sentence is said again by the smart model from its title, mechanism and newest `observation` event, at most `reflection.wording.max-per-night` (30) a night, call kind `companion_hypothesis`/`reword`. A reworded title always ends like a sentence, so the step is idempotent; an unparseable answer is asked again the next night, within the cap. `pair_key`/`hypothesis_key` do not change.
+> - **About the system, unanswered:** an open row with no `user_reply` event that the model marks `aboutPerson: false` turns `trivial` with a `trivial` event (the publication gate run late; the status does not tell, the engine itself moves a row to `monitoring`). A row he answered is only reworded; `confirmed`/`rejected` rows are never touched. A `trivial` row is now also kept out of the daily card inbox (`ObservationFeedService`) and of the weekly suggestion prompt (`WeeklySuggestionGenerator`).
+> - **The fact of a confirmed card is its claim:** `FactTextComposer.compose` returns the title when it ends like a sentence and is not the mechanism's own first sentence (a quick notice keeps the two-sentence form); older label-titled rows still mint from the mechanism.
+
+> **2026-12-31 — the forgetting is finished (`mezo-r36n9.485.24`, switch `mezo.companion.atlas.forget-complete`
+> / `MEZO_ATLAS_FORGET_COMPLETE`, needs `forget-v2`, off).** With the switch on: a forget also hides earlier chat turns that
+> only restated the thing (`RestatingTurns`); an explicit „jegyezd meg" lifts the refusal and Atlas learns it again
+> (`ForgetService.liftVetoes`); a restatement stops the turn's auto-learning; a summary whose rewrite failed is owed until
+> written (`ForgetPropagationListener.payOwedSummaries`, nightly; given up after failing on seven days, counted in
+> `daily_summary` / `period_summary` `.rewrite_failures`); the undo on a person's page hides the message the fact came
+> from (`PersonFactUndoForgetListener`). Rules: [`MEMORY_LIFECYCLE_SPEC.md`](../atlas-memory/MEMORY_LIFECYCLE_SPEC.md)
+> §The rest of the forget. Tests: `ForgetCompleteIT`, `ForgetCompleteOffIT`, `AtlasRestatingTurnsTest`.
+
 > **2026-12-30 — the word search has a bounded cost (`mezo-r36n9.485.50`, switch `mezo.companion.atlas.bounded-word-search`
-> / `MEZO_ATLAS_BOUNDED_WORD_SEARCH`, off in production).** On 2026-12-29 the chat's word search ran out of its 200 ms twice.
+> / `MEZO_ATLAS_BOUNDED_WORD_SEARCH`, on in production since 2026-12-30, decision #342).** On 2026-12-29 the chat's word search ran out of its 200 ms twice.
 > With the switch on, `LexicalMemoryQuery` gives the costly similar-word score only to the 60 visible memories that share
 > the most words with the question. Details: §„The word search's bound”.
+
+> **2026-12-30 — first fixes of "one source of the day" (`mezo-r36n9.585`; no schema or API change).** The map of what every AI feature reads and when it refreshes is in [`2026-12-29-atlas-egy-forras-design.md`](../superpowers/specs/2026-12-29-atlas-egy-forras-design.md).
+> - **Load:** `MetricSeriesService.dailyLoad` counts run logs and the minutes of a gym session without a single weight, and no longer counts walks. A run logged on both pages counts once a day (the larger).
+> - **A training day of the effect links** (`EffectLinkService`, subject `edzes`) is any gym, run or non-walk sport day.
+> - **A catalog pattern can fall asleep:** when a pair is no longer LIVE, `PatternDetectionService` turns its undecided row (`proposed`/`monitoring`) `dormant` and writes one `dormant` event that keeps the previous status (`PatternEventPayloadEnvelope.previousStatus`); returning data wakes it with that status. Its numbers stay frozen. `PatternEntity.isSleepingCatalogPair()` keeps it out of the pattern list, the hypothesis prompt and the weekly suggestion; the pair page still shows it. The owner's own verdicts never move.
+> - **The daily summary hears an edited sport session** (time, effort, typed kcal; not an estimated one). `input_digest` starts with the form of its stamp (`DailySummaryService.DIGEST_FORM`, now `2:`): a digest of an older form is taken stock of again, never paid for. Raise the form with every change of the stamp's wording.
+> - **The chat's day knows runs:** the running block's prescribed run is a session of „Edzés ma”/„Holnap”, and a run log is listed for today and the recent days (`LoggedMovements.line(RunSessionLogEntity)`).
 
 > **2026-12-28 — the chat knows Atlas's own messages of the day (`mezo-r36n9.574`).** On the `boop` channel `ChatService.dayBlock` adds today's morning, midday and evening messages through the port `DailyMessagesSource` (implemented by `feature/proactive/DailyMessagesService`, optional bean). Test: `BoopChannelChatIT`. The app can now step back through every day's review, so `DayReviewService` serves a day older than `day-review-warmup.catch-up-days` (3) from its stored text whatever its cache key, or without prose: no paid call per day looked at. Test: `DayReviewServiceTest`.
 
@@ -1181,7 +1205,7 @@ COMPLETE (all 14 slices):**
     caller's window — the caller's `[from,to]` contract is unchanged; chronic 0 ⇒ no point) ·
     `training-monotony` (Foster: 7d rolling mean/SD, population SD; SD=0 ⇒ no point, never ∞) ·
     `bedtime-variability` (7d rolling SD of bedtime-hour, min 3 data days — social-jetlag
-    signal). Daily load = sport-min + gym-volume/`load-gym-kg-per-min` (config, 100).
+    signal). Daily load = sport-min (no walks) + run-min + gym-volume/`load-gym-kg-per-min` (config, 100), a gym session without weights by its length (`mezo-r36n9.585`).
 - **21 new pairs (8 → 29)** in `mezo.companion.patterns.pairs` — the missing gym-RPE pair
   (`sleep-quality~next-day-gym-workload`), overload/injury signals (`gym-volume~next-day-joint-pain`,
   `acwr~next-day-joint-pain`), sleep hygiene (`bedtime-hour~sleep-quality`,
@@ -1666,7 +1690,7 @@ the nightly **`ReflectionJob`** at 03:40.
   `PatternConfirmedEvent` graph sync can never drift between the two.
 - **`ReflectionJob` (03:40) replaces `HypothesisJob` (Sunday 03:00).** Ordered steps per user —
   catch-up → chat-day → evaluate → **effects** (Mezo emlékezete S4, `mezo-d6ivw.4` — see below) →
-  propose — each wrapped in its own try/catch on top of `UserFanOut`'s per-user isolation, because
+  propose → **wording** (`HypothesisCardWordingService`, `mezo-r36n9`, 2026-12-31) — each wrapped in its own try/catch on top of `UserFanOut`'s per-user isolation, because
   a failing LLM extraction must not cost that user tonight's evaluation, which needs no LLM at
   all. The steps are ordered, not independent: the evaluation reads the series the catch-up just
   healed, and `propose` reads the effect rows `effects` just recomputed (its double-gated prompt

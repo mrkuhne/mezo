@@ -91,7 +91,7 @@ public struct PCScale: View {
                     if editing {
                         ToolbarItemGroup(placement: .keyboard) {
                             Spacer()
-                            Button { editing = false } label: { Image(systemName: "checkmark") }
+                            PCSystemButton { editing = false } label: { Image(systemName: "checkmark") }
                                 .accessibilityLabel("Kész")
                         }
                     }
@@ -113,7 +113,7 @@ public struct PCScale: View {
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .frame(width: far ? 30 : 40).frame(maxHeight: .infinity).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .disabled(v == nil)
         .accessibilityHidden(true)
     }
@@ -149,7 +149,7 @@ public struct PCScale: View {
         DragGesture(minimumDistance: 3, coordinateSpace: .local)
             .onChanged { g in
                 let start = dragStart ?? value
-                if dragStart == nil { dragStart = start }
+                if dragStart == nil { dragStart = start; PCHaptics.prepare() }
                 commit(start - Double(g.translation.width / pxPerStep) * step)
             }
             .onEnded { _ in dragStart = nil }
@@ -158,7 +158,7 @@ public struct PCScale: View {
     private func commit(_ raw: Double) {
         let clean = VKScale.snap(raw, step: step, range: range)
         guard clean != value else { return }
-        UISelectionFeedbackGenerator().selectionChanged()
+        PCHaptics.play(.step)
         onChange(clean)
     }
 }

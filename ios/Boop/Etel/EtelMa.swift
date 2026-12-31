@@ -316,7 +316,7 @@ struct EtelMa: View {
             Image(systemName: "plus").nkFont(15, .semibold).foregroundStyle(VK.fg)
                 .frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.18)).padding(4))
         }
-        .buttonStyle(.plain).accessibilityLabel("Étkezés rögzítése: \(name)")
+        .buttonStyle(PCPlain()).accessibilityLabel("Étkezés rögzítése: \(name)")
     }
 
     private func isLogged(_ item: EtelWindowItem) -> Bool { if case .logged = item { true } else { false } }
@@ -426,7 +426,7 @@ struct EtelMa: View {
                         Text("Megeszem").nkFont(14, .semibold).fixedSize().foregroundStyle(NK.ground)
                             .padding(.horizontal, 16).frame(minHeight: 40).background(Capsule().fill(VK.fg.opacity(0.95)))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                 }
                 if !guidance {
                     Button { onSheet(.skip(w)) } label: {
@@ -434,7 +434,7 @@ struct EtelMa: View {
                             .padding(.horizontal, 16).frame(minHeight: 40)
                             .background(Capsule().fill(VK.fg.opacity(0.1)).overlay(Capsule().stroke(VK.fg.opacity(0.18))))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .accessibilityLabel("\(w.label) kihagyása")
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
@@ -442,7 +442,7 @@ struct EtelMa: View {
                     Button { onCapture(.photo) } label: {
                         NKGlyph("camera-ink", VK.fg, size: 18).frame(width: 40, height: 40).background(Circle().fill(VK.fg.opacity(0.1)))
                     }
-                    .buttonStyle(.plain).accessibilityLabel("Fotó az étkezésről")
+                    .buttonStyle(PCPlain()).accessibilityLabel("Fotó az étkezésről")
                 }
             }
         }
@@ -487,7 +487,7 @@ struct EtelMa: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel("Étkezés rögzítése: \(title)")
     }
 
@@ -576,7 +576,7 @@ struct EtelMa: View {
                 Text("Visszavonom").nkFont(13, .semibold).fixedSize().foregroundStyle(VK.fg.opacity(0.9))
                     .padding(.horizontal, 12).frame(minHeight: 34).background(Capsule().fill(VK.fg.opacity(0.12)))
             }
-            .buttonStyle(.plain).accessibilityLabel("\(w.label) kihagyásának visszavonása")
+            .buttonStyle(PCPlain()).accessibilityLabel("\(w.label) kihagyásának visszavonása")
         }
         .padding(.vertical, 12)
     }
@@ -599,7 +599,7 @@ struct EtelMa: View {
                                 .padding(.horizontal, 14).frame(minHeight: 38)
                                 .background(Capsule().fill(VK.fg.opacity(0.1)).overlay(Capsule().stroke(VK.fg.opacity(0.18))))
                         }
-                        .buttonStyle(.plain).accessibilityLabel("\(amount) milliliter víz hozzáadása")
+                        .buttonStyle(PCPlain()).accessibilityLabel("\(amount) milliliter víz hozzáadása")
                     } }
                 }
                 Capsule().fill(VK.scrim(0.24)).frame(height: 10)
@@ -645,7 +645,7 @@ struct EtelMa: View {
                                 .padding(.horizontal, 14).frame(minHeight: 34)
                                 .background(Capsule().fill(done ? VK.fg.opacity(0.12) : VK.fg.opacity(0.95)))
                         }
-                        .buttonStyle(.plain).disabled(store.isBusy(g))
+                        .buttonStyle(PCPlain()).disabled(store.isBusy(g))
                         .accessibilityHint(done ? "Visszavonja a bevételt" : "")
                     }
                     .padding(.vertical, 11)
@@ -664,7 +664,7 @@ struct EtelMa: View {
             }
             .frame(minHeight: 38).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
     }
 }
 
@@ -701,14 +701,14 @@ private struct MealRowActions: ViewModifier {
                     .frame(width: max(0, -offset)).frame(maxHeight: .infinity)
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(red: 0.78, green: 0.33, blue: 0.30)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityHidden(true)
             }
             // A tap opens the page — a tap gesture, not a Button: a Button would still fire when the finger lifts after
             // a swipe inside the row. While Törlés shows, a tap closes it instead.
             content
                 .offset(x: offset)
-                .onTapGesture { if revealed { close() } else { onOpen() } }
+                .pcTap { if revealed { close() } else { onOpen() } }
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { onOpen() }
         }
@@ -722,15 +722,15 @@ private struct MealRowActions: ViewModifier {
                 .onEnded { v in
                     guard online else { return }
                     let x = v.translation.width + (revealed ? -reveal : 0)
-                    if x < -commit { close(); onDelete() }
-                    else if x < -reveal / 2 { animate { offset = -reveal; revealed = true } }
+                    if x < -commit { PCHaptics.play(.primary); close(); onDelete() }
+                    else if x < -reveal / 2 { if !revealed { PCHaptics.play(.choice) }; animate { offset = -reveal; revealed = true } }
                     else { close() }
                 }
         )
         .contextMenu {
-            Button(action: onOpen) { Label("Megnyitás", systemImage: "doc.text") }
-            Button(action: onEdit) { Label("Javítás", systemImage: "pencil") }.disabled(!online)
-            Button(role: .destructive, action: onDelete) { Label("Törlés", systemImage: "trash") }.disabled(!online)
+            PCSystemButton(action: onOpen) { Label("Megnyitás", systemImage: "doc.text") }
+            PCSystemButton(action: onEdit) { Label("Javítás", systemImage: "pencil") }.disabled(!online)
+            PCSystemButton(role: .destructive, action: onDelete) { Label("Törlés", systemImage: "trash") }.disabled(!online)
         }
         .accessibilityAction(named: "Javítás") { if online { onEdit() } else { offlineNote() } }
         .accessibilityAction(named: "Törlés") { if online { onDelete() } else { offlineNote() } }

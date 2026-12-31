@@ -35,7 +35,7 @@ import org.springframework.stereotype.Service;
  * <ul>
  *   <li>no summary yet and the day has data → written (as the write-once job did, now also for a day older than the
  *       catch-up window);</li>
- *   <li>a summary with no stored digest (written before 3.2) → the digest is stored, nothing is rewritten: the first
+ *   <li>a summary with no stored digest, or one of an older form → the digest is stored, nothing is rewritten: the first
  *       night only takes stock;</li>
  *   <li>the digest differs → the summary is hidden and written again from what the day holds now — at most
  *       {@code refresh-per-night} per user and night, oldest first; the rest waits for the following nights;</li>
@@ -117,8 +117,8 @@ public class SummaryRefreshService {
                     removed.add(date); // before the hide: a half-done one must not leave the week telling the day
                     hide(userId, date);
                     retired++;
-                } else if (row.getInputDigest() == null) {
-                    ledger.stockDailyDigest(userId, row.getId(), digest);
+                } else if (!DailySummaryService.isCurrentForm(row.getInputDigest())) {
+                    ledger.stockDailyDigest(userId, row.getId(), row.getInputDigest(), digest);
                     stocked++;
                     heal(row, inCatchUp);
                 } else if (row.getInputDigest().equals(digest)) {

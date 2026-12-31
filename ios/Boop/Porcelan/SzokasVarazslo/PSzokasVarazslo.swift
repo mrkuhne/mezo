@@ -47,7 +47,7 @@ struct PSzokasVarazslo: View {
         }
         .environment(\.pcSkin, .ma)
         .environment(\.pcStepClose, PCStepClose { close() })
-        .sensoryFeedback(.success, trigger: saved)
+        .pcHaptic(.success, trigger: saved)
         .onAppear(perform: seed)
         .onChange(of: draft) { _, d in if !vow.busy, keepsDraft { store.drafts?.save(d) } }
         .vkScheme()
@@ -118,7 +118,6 @@ struct PSzokasVarazslo: View {
                     }
                 }
             }
-            .sensoryFeedback(.selection, trigger: rules.anchorKey)
             if rules.anchorKey == "own" {
                 PCFieldTray {
                     PCField("Saját szavakkal", text: $ownAnchor, prompt: "pl. miután leparkoltam", last: true) { go(1, from: 2) }
@@ -148,7 +147,6 @@ struct PSzokasVarazslo: View {
                     }
                 }
             }
-            .sensoryFeedback(.selection, trigger: ideas.first { $0.title == draft.act }?.title)   // a picked idea, not each typed letter
             PCAtlasNote(title: rules.actIsSmall ? "Pici, jó" : "Lehetne kisebb",
                         text: rules.actIsSmall ? SzWizardRules.smallWhy : SzWizardRules.bigWhy)
                 .accessibilityLabel("Mérete: \(rules.actIsSmall ? "pici, jó" : "lehetne kisebb"). \(rules.actIsSmall ? SzWizardRules.smallWhy : SzWizardRules.bigWhy)")
@@ -202,7 +200,6 @@ struct PSzokasVarazslo: View {
                         }
                     }
                 }
-                .sensoryFeedback(.selection, trigger: metric)
             }
             PCAtlasNote(title: metric == nil ? "Miért pipálj te?" : "Honnan látom?",
                         text: metric == nil ? SzWizardRules.manualWhy : SzWizardRules.dataWhy)
@@ -221,7 +218,6 @@ struct PSzokasVarazslo: View {
                     }
                 }
             }
-            .sensoryFeedback(.selection, trigger: rules.cheerKey)
             if rules.cheerKey == "own" {
                 PCFieldTray {
                     PCField("Saját szavakkal", text: $ownCheer, prompt: "pl. tapsolok egyet", last: true) { go(1, from: 6) }

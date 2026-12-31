@@ -42,6 +42,7 @@ class HypothesisPipelineServiceIT extends AbstractIntegrationTest {
     @Autowired private DailySummaryPopulator dailySummaryPopulator;
     @Autowired private PatternPopulator patternPopulator;
     @Autowired private UserPopulator userPopulator;
+    @Autowired private io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm fakeLlm;
 
     private void seedContext(UUID owner, String hypothesesJson) {
         dailySummaryPopulator.summary(owner, DAY,
@@ -87,6 +88,82 @@ class HypothesisPipelineServiceIT extends AbstractIntegrationTest {
 
         assertThat(pipeline.run(owner, null)).isZero();
         assertThat(patternRepository.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)).isEmpty();
+    }
+
+    @Test
+    void testRun_shouldDiscard_whenTheCritiqueSaysItIsAboutTheSystem() {
+        UUID owner = userPopulator.createUser().getId();
+        // scores that would keep it (0.8 each): a note about how the system counts is still no card
+        seedContext(owner, """
+                [{"title":"Állandó egy kész szokás [fake-critique:{\\"statistical\\":0.8,\\"confounders\\":0.8,\\"l3align\\":0.8,\\"actionability\\":0.8,\\"reasoning\\":\\"meres\\",\\"aboutPerson\\":false}]",\
+                "mechanism":"M","category":"response"}]""");
+
+        assertThat(pipeline.run(owner, null)).isZero();
+        assertThat(patternRepository.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)).isEmpty();
+    }
+
+    @Test
+    void testRun_shouldPublishTheRewording_whenTheCritiqueFindsTheCardUnclear() {
+        UUID owner = userPopulator.createUser().getId();
+        // 0.8 each would keep it as it stands: the card gate still sends it to one rewording
+        seedContext(owner, """
+                [{"title":"Időkeret és edzésintenzitás [fake-critique:{\\"statistical\\":0.8,\\"confounders\\":0.8,\\"l3align\\":0.8,\\"actionability\\":0.8,\\"reasoning\\":\\"a cim temacimke\\",\\"clearCard\\":false}]\
+                 [fake-revise:{\\"title\\":\\"Ha több időd van edzeni, keményebb edzést tervezel.\\",\\"mechanism\\":\\"Kedden ezt láttam.\\",\\"category\\":\\"trigger\\"}]",\
+                "mechanism":"M","category":"trigger"}]""");
+
+        assertThat(pipeline.run(owner, null)).isEqualTo(1);
+
+        assertThat(patternRepository.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner))
+                .singleElement().satisfies(row -> {
+                    assertThat(row.getTitle()).isEqualTo("Ha több időd van edzeni, keményebb edzést tervezel.");
+                    assertThat(row.getMechanism()).isEqualTo("Kedden ezt láttam.");
+                });
+    }
+
+    @Test
+    void testRun_shouldPublishNothing_whenTheCardStaysUnclear() {
+        UUID owner = userPopulator.createUser().getId();
+        // no scripted revision: the model gives no rewording, so the unclear card has no clear form
+        seedContext(owner, """
+                [{"title":"Időkeret és edzésintenzitás [fake-critique:{\\"statistical\\":0.8,\\"confounders\\":0.8,\\"l3align\\":0.8,\\"actionability\\":0.8,\\"reasoning\\":\\"a cim temacimke\\",\\"clearCard\\":false}]",\
+                "mechanism":"M","category":"trigger"}]""");
+
+        assertThat(pipeline.run(owner, null)).isZero();
+        assertThat(patternRepository.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)).isEmpty();
+    }
+
+    @Test
+    void testRun_shouldTellTheModelHowACardReads_whenProposing() {
+        UUID owner = userPopulator.createUser().getId();
+        seedContext(owner, "[]");
+        int before = fakeLlm.systemPrompts().size();
+
+        pipeline.run(owner, null);
+
+        java.util.List<String> prompts = fakeLlm.systemPrompts();
+        assertThat(prompts.subList(before, prompts.size())).anySatisfy(prompt -> assertThat(prompt)
+                .startsWith(HypothesisPipelineService.HYPOTHESIS_MARKER)
+                .contains("EGYETLEN teljes állító mondat")
+                .contains("Nem témacímke")
+                .contains("hogyan mér,")
+                .doesNotContain("{{NÉV}}"));
+    }
+
+    @Test
+    void testRun_shouldRenderThePersonaInTheRevisionPrompt_whenBorderline() {
+        UUID owner = userPopulator.createUser().getId();
+        seedContext(owner, """
+                [{"title":"Határeset [fake-critique:{\\"statistical\\":0.6,\\"confounders\\":0.6,\\"l3align\\":0.6,\\"actionability\\":0.6,\\"reasoning\\":\\"szukiteni\\"}]",\
+                "mechanism":"M","category":"trigger"}]""");
+        int before = fakeLlm.systemPrompts().size();
+
+        pipeline.run(owner, null);
+
+        java.util.List<String> prompts = fakeLlm.systemPrompts();
+        assertThat(prompts.subList(before, prompts.size())).anySatisfy(prompt -> assertThat(prompt)
+                .startsWith(HypothesisPipelineService.REVISE_MARKER)
+                .contains("EGYETLEN teljes állító mondat")
+                .doesNotContain("{{NÉV}}"));
     }
 
     @Test

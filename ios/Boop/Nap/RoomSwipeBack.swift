@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import BoopDesign
 
 /// The edge swipe back from a room to Ma. A room hides the navigation bar, which switches off the system swipe-back;
 /// this helper turns it back on for the room only: while the room is on screen it stands in as the pop gesture's
@@ -35,6 +36,7 @@ struct RoomSwipeBack: UIViewControllerRepresentable {
             guard !installed, let nav = navigationController ?? findNav(),
                   let pop = nav.interactivePopGestureRecognizer else { return }
             self.nav = nav
+            PCPopHaptic.attach(to: nav, pop)
             original = pop.delegate
             pop.delegate = self
             pop.isEnabled = true

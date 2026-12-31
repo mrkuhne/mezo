@@ -76,7 +76,7 @@ struct EvadSystemMap: View {
                             .frame(maxWidth: 150)
                             .opacity(lit == nil || lit == i ? 1 : 0.45)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                         .accessibilityLabel([evadPillarName(evadPillarKeys[i]), value(i)].compactMap { $0 }.joined(separator: ", "))
                         .accessibilityAddTraits(lit == i ? .isSelected : [])
                         .position(x: p.x, y: p.y + 14)

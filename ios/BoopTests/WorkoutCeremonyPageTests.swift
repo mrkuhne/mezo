@@ -330,10 +330,23 @@ private func find<V: UIView>(_ type: V.Type, in view: UIView) -> V? {
 /// SwiftUI only builds its accessibility elements when something reads them, and there is no public switch for that:
 /// test automation is on while the suite runs. The switch is a setting of the **simulator** that outlives the test
 /// process, so what was there before is put back, also after a failure. After a crash the next run does it, from the
-/// value kept in the test host's defaults. Test target and simulator only.
-private struct AccessibilityAutomation: SuiteTrait, TestScoping {
+/// value kept in the test host's defaults. Test target and simulator only. Suites that use it take turns: they share the
+/// switch and the screen.
+struct AccessibilityAutomation: SuiteTrait, TestScoping {
     struct Unavailable: Error {}
     private static let key = "boopTests.automationBefore"
+    private static let turn = Turn()
+
+    private actor Turn {
+        private var taken = false
+        private var waiting: [CheckedContinuation<Void, Never>] = []
+        func take() async {
+            if taken { await withCheckedContinuation { waiting.append($0) } } else { taken = true }
+        }
+        func pass() {
+            if waiting.isEmpty { taken = false } else { waiting.removeFirst().resume() }
+        }
+    }
 
     func provideScope(for test: Test, testCase: Test.Case?, performing run: @Sendable () async throws -> Void) async throws {
         #if targetEnvironment(simulator)
@@ -343,6 +356,7 @@ private struct AccessibilityAutomation: SuiteTrait, TestScoping {
               let get = dlsym(lib, "_AXSAutomationEnabled").map({ unsafeBitCast($0, to: Get.self) }),
               let set = dlsym(lib, "_AXSSetAutomationEnabled").map({ unsafeBitCast($0, to: Set.self) })
         else { throw Unavailable() }
+        await Self.turn.take()
         let defaults = UserDefaults.standard
         let before = (defaults.object(forKey: Self.key) as? Int).map(Int32.init) ?? get()
         defaults.set(Int(before), forKey: Self.key)
@@ -351,6 +365,7 @@ private struct AccessibilityAutomation: SuiteTrait, TestScoping {
         do { try await run(); result = .success(()) } catch { result = .failure(error) }
         set(before)
         if get() == before { defaults.removeObject(forKey: Self.key) } else { Issue.record("the switch was not restored") }
+        await Self.turn.pass()
         try result.get()
         #else
         throw Unavailable()
@@ -359,7 +374,7 @@ private struct AccessibilityAutomation: SuiteTrait, TestScoping {
 }
 
 @MainActor
-private enum Accessibility {
+enum Accessibility {
     static func elements(in object: NSObject) -> [NSObject] {
         if object.isAccessibilityElement { return [object] }
         if (object as? UIView)?.isHidden == true || object.accessibilityElementsHidden { return [] }

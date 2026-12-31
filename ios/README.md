@@ -56,6 +56,7 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-previewLaunch splash\|offline` | the launch moment and the „Nem érem el a szervert" page in Porcelán (`PSplash`, `POffline`, Zárás Z3, `mezo-r36n9.421.76`); no sign-in needed |
 | `-holdLoading YES` | keeps Ma, Kaja and Testadatok in their loading look (the skeletons, mezo-r36n9.405); combine with `-preview shell` |
 | `-previewEmpty YES` | Nap shows the empty states instead of the brief |
+| `-previewVitals none\|calibrating\|off\|ring\|ringnew` | what Health hands over on Test and the score pages (default: all in range); `ring` = a month of a ring's nights without a resting pulse („Éjszakai pulzus”), `ringnew` = five such nights (`mezo-r36n9.529`). With `-ptab test` |
 | `-previewHome nap\|napok\|chat\|evad\|alvas\|etel\|edzes\|energia\|suly\|forma\|penz\|level` | opens the home already moved on: the Nap room (`nap`, alias `nap-oldal`; `napok` = its Napok tab), Boop's chat, the Évad room, or an area room. No flag = the ring (the home has no bottom bar since 2026-11-28; `-previewTab` and `-previewSwitch` are removed) |
 | `-previewPhase reggel\|napkozben\|este` | Ma's clock reads 08:10 / 13:40 / 21:10 today (the phase strip, plan card, MOST, close-out follow) |
 | `-previewWhy YES` | opens the first proposal's *miért?* page |
@@ -112,6 +113,7 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-previewHome evad -evadQuiet YES` | the Évad page (B6 S2) with no Hogy megy, no insights and no Alvás → Étel number yet (data still short — the S1 look); without it the overview carries last week's counts (one excused day) and three insights |
 | `-pcSex M\|F`, `-pcIcons NO`, `-pcStill YES`, `-pcSlide YES` | the character's sex · the drawn symbols instead of the clay icons · animations frozen for stills · the day and tab tour that logs drawn frames |
 | `-pcWide NO` | the Porcelán look with the full-width card rule off (`PCWide.swift`, `mezo-r36n9.421.70`): every card back inside the page's margin, for a before / after still |
+| `-pcHapticLog YES` | writes every haptic the app asks for to the log (`haptic: tap`), because the simulator has no motor; read it with `xcrun simctl spawn <sim> log show --last 60s --predicate 'eventMessage BEGINSWITH "haptic:"'` (`mezo-r36n9.590`) |
 | `-pcRelief 1` | the Porcelán look with the first, stronger relief of cards and icon seats (`PCRelief.swift`, `mezo-r36n9.421.73`); any value up to 1, the shipped one is 0.5 |
 | `-previewRoom etel -previewEtelSub score\|quality\|glucose\|factors\|goals\|calendar\|ready` | the Porcelán Étel page with that sub-page open; `calendar` the day picker with the scored days marked, `ready` the drawer of a finished background meal analysis (sample meal; `mezo-r36n9.421.5`). `-pcScrollY 1` opens the page scrolled to the hour grid |
 | `-evadEndSoon YES` | the season is in its last week: with `-previewHome nap` the Ma wall shows the Évad season-end card (the learned-expenditure „Átnézem" card shows unless `-evadQuiet YES`; „Átnézem" opens Évad → Módosítás) |

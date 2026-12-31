@@ -109,7 +109,7 @@ public struct LivingOrb: View {
             motion.tap(atX: Double(v.location.x / size) * 2 - 1)
             taps += 1
         })
-        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.7), trigger: taps)
+        .pcHaptic(.tap, trigger: taps)
         .onChange(of: level) { if refills { start = Date() } }
         .onAppear { if live { motion.start() } }
         .accessibilityHidden(true)

@@ -56,12 +56,11 @@ struct PRVKeys<Option: Hashable>: View {
                     .overlay(alignment: .bottom) { if on { Capsule().fill(PC.action).frame(width: 22, height: 3).padding(.bottom, 4) } }
                     .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityLabel(spoken(o))
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .sensoryFeedback(.selection, trigger: selected)
     }
 }
 
@@ -134,7 +133,6 @@ struct PRVArany: View {
         let m = d.styleGrams(d.macroStyle)
         PRVStep(step: .arany, title: "Milyen arányokat szeretnél megcélozni?", chapter: false) {
             VStack(spacing: 10) { ForEach(rtStyles, id: \.key) { row($0) } }
-                .sensoryFeedback(.selection, trigger: d.macroStyle)
         } foot: {
             VStack(spacing: 12) {
                 PRVMacroRing(kcal: d.avgKcal, p: m.p, c: m.c, f: m.f)
@@ -154,7 +152,7 @@ struct PRVArany: View {
             Button { if !on { d.macroStyle = s.key } } label: {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 14) {
-                        PCGlyphSeat(Self.symbols[s.key] ?? "fork.knife", hue: on ? .action : .neutral, size: 42)
+                        PCGlyphSeat(Self.symbols[s.key] ?? "fork.knife", hue: on ? .action : .neutral, size: 42, disc: true)
                         VStack(alignment: .leading, spacing: 2) {
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 8) { title(s.name); if rec { PCStatusPill("ajánlott") } }
@@ -174,7 +172,7 @@ struct PRVArany: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityLabel("\(s.name)\(rec ? ", ajánlott" : ""). \(s.line) \(rec ? d.whyLine + " " : "")Szénhidrát \(rtNum(m.c)) gramm, fehérje \(rtNum(m.p)) gramm, zsír \(rtNum(m.f)) gramm.")
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             if let warning {
@@ -269,7 +267,6 @@ struct PRVHatas: View {
                     }
                 }
             }
-            .sensoryFeedback(.selection, trigger: d.cycle)
         }
     }
 }

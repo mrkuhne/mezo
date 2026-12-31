@@ -62,16 +62,132 @@ struct MovementDetectorTests {
         #expect(open(run(at(17, 0), 9, hr: 118, steps: 100)) == nil)
         #expect(open(run(at(17, 0), 10, hr: 118, steps: 100)) != nil)
         // short bursts bridged together are not ten minutes of movement
-        let bursts = (0..<6).flatMap { run(at(17, 4 * $0), 1, hr: 118, steps: 100) }
+        let bursts = (0..<6).flatMap { run(at(17, 4 * $0), 1, hr: 118, steps: 100) + run(at(17, 4 * $0 + 1), 3, hr: 90, steps: 0) }
         #expect(open(bursts) == nil)
     }
 
-    @Test func pulseWithoutStepsAndStepsWithoutPulseNeverAsk() {
-        #expect(open(run(at(17, 0), 40, hr: 140, steps: 0)) == nil)       // a sauna, a quarrel, driving
-        #expect(open(run(at(17, 0), 40, hr: 140, steps: 10)) == nil)      // pottering about
+    @Test func stepsWithoutARaisedPulseNeverAsk() {
         #expect(open(run(at(17, 0), 40, hr: 107, steps: 100)) == nil)     // under the bar
         #expect(open(run(at(17, 0), 40, hr: 108, steps: 100)) != nil)
         #expect(open(run(at(17, 0), 40, hr: nil, steps: 100)) == nil)
+    }
+
+    // MARK: - Raised pulse without steps (`mezo-r36n9.587`): skiing, cycling, rowing, before the ring's workout arrives
+
+    @Test func twentyMinutesOfRaisedPulseWithoutStepsAsksWhatItWas() throws {
+        let m = try #require(open(run(at(14, 0), 60, hr: 125, steps: 3)))
+        #expect(m == DetectedMovement(start: at(14, 0), end: at(15, 0), guess: .other, avgHr: 125, kcal: 300))
+        #expect(open(run(at(14, 0), 20, hr: 125, steps: 0)) != nil)
+        #expect(open(run(at(14, 0), 15, hr: 125, steps: 0)) == nil)       // a stair climb, a quarrel
+        #expect(open(run(at(14, 0), 60, hr: 107, steps: 0)) == nil)       // under the bar
+        // two single readings of a sparse pulse (two stair climbs) are not twenty minutes
+        let climbs = run(at(14, 0), 1, hr: 125, steps: 0) + run(at(14, 15), 1, hr: 125, steps: 0) + run(at(15, 0), 1, hr: 80, steps: 0)
+        #expect(open(climbs) == nil)
+    }
+
+    @Test func aRingsFiveMinutePulseIsEnough() {
+        #expect(open(run(at(14, 0), 60, hr: 125, steps: 0, every: 5))?.minutes == 60)
+    }
+
+    @Test func aLiftBetweenTwoRunsIsBridgedButMostOfTheTimeMustBeRaised() {
+        let two = run(at(14, 0), 20, hr: 125, steps: 0) + run(at(14, 20), 10, hr: 90, steps: 0) + run(at(14, 30), 20, hr: 125, steps: 0)
+        #expect(open(two)?.start == at(14, 0) && open(two)?.end == at(14, 50))
+        let apart = run(at(14, 0), 20, hr: 125, steps: 0) + run(at(14, 20), 15, hr: 90, steps: 0) + run(at(14, 35), 20, hr: 125, steps: 0)
+        #expect(open(apart)?.end == at(14, 20))
+        // five raised minutes in every quarter of an hour are no movement
+        let flicker = (0..<8).flatMap { run(at(14, 0).addingTimeInterval(Double($0) * 900), 5, hr: 125, steps: 0)
+            + run(at(14, 5).addingTimeInterval(Double($0) * 900), 10, hr: 90, steps: 0) }
+        #expect(open(flicker) == nil)
+    }
+
+    /// The ring's pulse arrives in batches: the newest reading may be the middle of the movement.
+    @Test func aStillRunningOneWaitsForACalmReadingOrTwoHours() {
+        let skiing = run(at(14, 0), 60, hr: 125, steps: 0)
+        #expect(open(skiing, now: at(15, 30)) == nil)
+        #expect(open(skiing + run(at(15, 0), 20, hr: 85, steps: 0), now: at(15, 30)) != nil)
+        #expect(open(skiing + run(at(15, 0), 10, hr: 85, steps: 0), now: at(15, 30)) == nil)
+        #expect(open(skiing, now: at(17, 0)) != nil)
+    }
+
+    @Test func aWalkIsStillOneQuestionWithItsOwnKind() {
+        // the pulse stays up for ten minutes after it
+        let walk = run(at(17, 0), 40, hr: 118, steps: 100) + run(at(17, 40), 10, hr: 112, steps: 0)
+        let asked = MovementDetector.waiting(minutes: walk, body: body, blocks: [], busy: [], sleep: [], answered: [], now: now, calendar: cal)
+        #expect(asked.map(\.guess) == [.walking] && asked.first?.end == at(17, 40))
+    }
+
+    @Test func aFewStepsInALongOneAreNotASecondQuestion() {
+        let day = run(at(14, 0), 12, hr: 118, steps: 80) + run(at(14, 12), 78, hr: 125, steps: 0)
+        let asked = MovementDetector.waiting(minutes: day, body: body, blocks: [], busy: [], sleep: [], answered: [], now: now, calendar: cal)
+        #expect(asked.count == 1 && asked.first?.guess == .other && asked.first?.minutes == 90)
+    }
+
+    /// The walk to the lift is noticed first; the ring hands the rest of the day over hours later.
+    @Test func aShortWalkAtItsStartDoesNotSilenceTheDay() {
+        let walk = run(at(9, 0), 12, hr: 118, steps: 80), day = walk + run(at(9, 12), 228, hr: 125, steps: 0)
+        let early = DateInterval(start: at(9, 0), end: at(9, 12))
+        #expect(open(walk, now: at(9, 40))?.guess == .walking)
+        #expect(open(day, now: at(13, 20)).map { $0.guess == .walking && $0.minutes == 12 } == true, "until the long one is over")
+        let calm = day + run(at(13, 0), 20, hr: 85, steps: 0)
+        for m in [open(calm, now: at(13, 30)), open(calm, answered: [early]), open(calm, workouts: [block(.sport, at(9, 0), 12, activity: "walking")]),
+                  open(calm, busy: [early]), open(calm, workouts: [block(.health, at(9, 0), 12, activity: "walking", avgHr: 118)])] {
+            #expect(m?.start == at(9, 0) && m?.end == at(13, 0) && m?.guess == .other)
+        }
+    }
+
+    @Test func oneQuestionForOneTimeAlsoWithTheRingsWorkoutInside() {
+        let day = run(at(9, 0), 240, hr: 125, steps: 0) + run(at(13, 0), 20, hr: 85, steps: 0)
+        func asked(_ b: MovementBlock) -> [DetectedMovement] {
+            MovementDetector.waiting(minutes: day, body: body, blocks: [b], busy: [], sleep: [], answered: [], now: now, calendar: cal)
+        }
+        #expect(asked(block(.health, at(9, 0), 12, activity: "walking", avgHr: 118)).map(\.minutes) == [240])
+        // a sport the ring named inside it names the whole
+        let named = asked(block(.health, at(9, 30), 30, activity: "skiing"))
+        #expect(named.map(\.minutes) == [240] && named.first?.guess == .skiing)
+        #expect(asked(block(.health, at(9, 30), 90, activity: "skiing")).map(\.minutes) == [90])
+    }
+
+    /// He logged the warm-up and the ring filed it too: known once, not twice.
+    @Test func theSameKnownTimeCountsOnce() {
+        let hour = run(at(14, 0), 60, hr: 125, steps: 0), warmUp = [block(.sport, at(14, 0), 10), block(.health, at(14, 0), 10, activity: "rowing")]
+        #expect(open(hour, workouts: warmUp, busy: [DateInterval(start: at(14, 0), end: at(14, 10))])?.minutes == 60)
+    }
+
+    /// The ring filed only the first quarter of a brisk walk: the whole is still a walk (it raises no food budget).
+    @Test func aWalkTheRingFiledInPartKeepsItsKind() {
+        let walk = run(at(17, 0), 45, hr: 118, steps: 100)
+        let m = open(walk, workouts: [block(.health, at(17, 0), 15, activity: "walking", avgHr: 95)])
+        #expect(m?.guess == .walking && m?.start == at(17, 0) && m?.end == at(17, 45))
+        // but a walk he logged, however short he said it was, does not come back as raised pulse
+        #expect(open(walk, workouts: [block(.sport, at(17, 0), 10, activity: "walking")]) == nil)
+    }
+
+    @Test func aWalkHomeFromALoggedSessionIsStillNoticed() {
+        let gym = run(at(16, 0), 60, hr: 125, steps: 0), home = run(at(17, 5), 25, hr: 118, steps: 100)
+        let asked = open(gym + home, workouts: [block(.gym, at(16, 0), 60)])
+        #expect(asked?.start == at(17, 5) && asked?.guess == .walking)
+    }
+
+    /// The ring files short calm walks by itself, also between two runs on the slope.
+    @Test func aRingsOwnStrollInsideALongOneDoesNotSilenceIt() {
+        let skiing = run(at(14, 0), 90, hr: 125, steps: 0)
+        #expect(open(skiing, workouts: [block(.health, at(14, 40), 10, activity: "walking", avgHr: 95)])?.minutes == 90)
+        #expect(open(skiing, workouts: [block(.health, at(14, 5), 60, activity: "walking", avgHr: 95)]) == nil)
+    }
+
+    @Test func whatIsKnownSilencesThePulseToo() {
+        let skiing = run(at(14, 0), 60, hr: 125, steps: 0)
+        #expect(open(skiing, workouts: [block(.sport, at(14, 10), 40, activity: "skiing")]) == nil)
+        #expect(open(skiing, busy: [DateInterval(start: at(14, 30), end: at(15, 0))]) == nil)
+        #expect(open(skiing, sleep: [DateInterval(start: at(14, 30), end: at(15, 0))]) == nil)
+        #expect(open(skiing, answered: [DateInterval(start: at(14, 0), end: at(14, 40))]) == nil)
+        #expect(open(skiing, body: .init(age: nil, restingHr: 60)) == nil)
+        // the ring's own workout, once it is there, asks instead with its own name and times
+        let named = open(skiing, workouts: [block(.health, at(14, 5), 50, activity: "skiing")])
+        #expect(named?.guess == .skiing && named?.start == at(14, 5))
+        // and it never asks again about the time he already answered
+        #expect(open(skiing, workouts: [block(.health, at(14, 5), 50, activity: "skiing")],
+                     answered: [DateInterval(start: at(14, 0), end: at(15, 0))]) == nil)
     }
 
     @Test func withoutEnergyThereIsNoInventedNumber() {
@@ -253,8 +369,18 @@ struct MovementStoreTests {
         health.fails = true
         let cut = Task { await store.refresh(ready) }
         cut.cancel()
-        await cut.value
+        _ = await cut.value
         #expect(store.movement != nil)
+    }
+
+    /// Locked meanwhile, Health answers nothing: that is not „nothing waits" (the notification would leave).
+    @Test func anUnreadableHealthOrServerIsNoAnswer() async {
+        walk()
+        let store = make()
+        #expect(await store.refresh(ready))
+        health.fails = true
+        #expect(await store.refresh(ready) == false)
+        #expect(await make(fails: true).refresh(ready) == false)
     }
 
     /// A day on the slopes opened in the evening: morning first, the next one right after each answer.

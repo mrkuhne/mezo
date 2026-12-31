@@ -60,7 +60,7 @@ struct ChatActionCards: View {
             }
             .animation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.86), value: actions)
         }
-        .sensoryFeedback(.success, trigger: actions.filter { $0.rawStatus == "done" }.count) { old, new in new > old }
+        .pcHaptic(.success, trigger: actions.filter { $0.rawStatus == "done" }.count) { old, new in new > old }
     }
 }
 
@@ -180,7 +180,7 @@ struct ChatCardFrame<Content: View>: View {
                     Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(VK.ink2)
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).accessibilityLabel("Mégse").disabled(busy)
+                .buttonStyle(PCPlain()).accessibilityLabel("Mégse").disabled(busy)
                 .padding(.trailing, -12)
             }
             content().disabled(busy)
@@ -457,7 +457,7 @@ private struct ChatActionHero: View {
                         }
                         .frame(maxWidth: .infinity).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain).allowsHitTesting(open)
+                    .buttonStyle(PCPlain()).allowsHitTesting(open)
                     .accessibilityLabel(d.name + (d.to ? ", ide kerül" : d.from ? ", innen kerül el" : d.gym || d.other ? ", van edzés" : ", szabad"))
                     .accessibilityRemoveTraits(open ? [] : .isButton)
                 }
@@ -647,12 +647,12 @@ private struct ChatMultiCard: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain).accessibilityHint(open ? "Bezárom a módosítást" : "Átírom")
+                    .buttonStyle(PCPlain()).accessibilityHint(open ? "Bezárom a módosítást" : "Átírom")
                     Button { animated { toggle(a.id, on) } } label: {
                         PCSymbol(on ? "checkmark.circle.fill" : "circle").font(.title2)
                             .foregroundStyle(on ? VK.better : VK.ink3).frame(width: 44, height: 44).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain).accessibilityLabel(t.title + (on ? " nem kell" : " mégis kell"))
+                    .buttonStyle(PCPlain()).accessibilityLabel(t.title + (on ? " nem kell" : " mégis kell"))
                 }
                 if open {
                     if t.kind == .moveWorkout { ChatActionHero(text: t, editing: true, payload: payload) }
@@ -709,11 +709,11 @@ private struct ChatClosedCard: View {
                 .accessibilityElement(children: .combine)
                 if done, t.kind == .menu {
                     Button("Megnyitom a listát") { onOpen("lista") }.font(.footnote.weight(.semibold))
-                        .foregroundStyle(VKHue.kaja.text).buttonStyle(.plain).frame(minHeight: 44)
+                        .foregroundStyle(VKHue.kaja.text).buttonStyle(PCPlain()).frame(minHeight: 44)
                 }
                 if done, t.kind == .customWorkout, let id = t.workoutId {
                     Button("Indítom") { onOpen("edzes_indit:" + id) }.font(.footnote.weight(.semibold))
-                        .foregroundStyle(VKHue.terheles.text).buttonStyle(.plain).frame(minHeight: 44)
+                        .foregroundStyle(VKHue.terheles.text).buttonStyle(PCPlain()).frame(minHeight: 44)
                 }
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
@@ -731,7 +731,7 @@ private struct ChatClosedCard: View {
     }
 
     private func quiet(_ title: String, _ action: @escaping () -> Void) -> some View {
-        Button(title, action: action).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2).buttonStyle(.plain)
+        Button(title, action: action).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2).buttonStyle(PCPlain())
             .frame(minHeight: 44)
     }
 
@@ -771,7 +771,7 @@ private struct ChatOpenCard: View {
                 }
                 .padding(16).background { VKCardBackground(radius: 20) }.contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PCPlain())
             .accessibilityElement(children: .combine)
         }
     }

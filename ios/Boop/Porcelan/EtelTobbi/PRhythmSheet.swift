@@ -48,7 +48,7 @@ struct PRhythmSheet: View {
             }
         } else {
             PCWell(padding: 10) {
-                DatePicker("Utolsó koffein", selection: Binding(get: { date(m.cutoff) }, set: { m.cutoff = cutoffText(minutes: minutes($0)) }),
+                DatePicker("Utolsó koffein", selection: Binding(get: { date(m.cutoff) }, set: { m.cutoff = cutoffText(minutes: minutes($0)) }).haptic(),
                            displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel).labelsHidden().environment(\.locale, Locale(identifier: "hu_HU"))
                     .frame(maxWidth: .infinity)

@@ -26,7 +26,6 @@ struct PRVCel: View {
                     }
                 }
             }
-            .sensoryFeedback(.selection, trigger: d.goal)
             if d.goal != 1 {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Tempó, hetente").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
@@ -69,12 +68,11 @@ struct PRVPacePicker: View {
                     .background { if on { PCPressed(radius: 18) } else { PCRaised(radius: 18) } }
                     .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityLabel(["Lassú", "Közepes", "Gyors"][i] + " tempó: heti \(t)")
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .sensoryFeedback(.selection, trigger: selected)
     }
 }
 
@@ -140,7 +138,6 @@ struct PRVEletmod: View {
                     PIChoiceRow(symbol: kinds[i].2, title: kinds[i].0, line: kinds[i].1, picked: d.activity == i) { d.activity = i }
                 }
             }
-            .sensoryFeedback(.selection, trigger: d.activity)
             VStack(alignment: .leading, spacing: 10) {
                 PRVGroupHead(title: "Lépés naponta")
                 PCScale(label: "Lépés naponta", value: d.steps, step: 500, range: 2000...20000, hue: .recovery,

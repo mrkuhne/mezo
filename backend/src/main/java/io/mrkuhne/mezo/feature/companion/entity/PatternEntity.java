@@ -232,6 +232,12 @@ public class PatternEntity extends OwnedEntity {
         return pairKey != null && pairKey.startsWith(PAIR_KEY_DRIFT_PREFIX);
     }
 
+    /** mezo-r36n9.585: a catalog pair whose recent days no longer carry the claim. It keeps its numbers and its
+     *  history on its own page, and stays out of every list and prompt until the data returns. */
+    public boolean isSleepingCatalogPair() {
+        return KIND_STATISTICAL.equals(kind) && STATUS_DORMANT.equals(status);
+    }
+
     /** S6: see {@link #STATUS_FORGOTTEN}. */
     public boolean isForgotten() {
         return STATUS_FORGOTTEN.equals(status);

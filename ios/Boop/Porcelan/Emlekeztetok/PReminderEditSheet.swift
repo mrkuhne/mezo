@@ -40,8 +40,8 @@ struct PReminderEditSheet: View {
         }
         .environment(\.pcSkin, .ma)
         .confirmationDialog("Törlöd ezt az emlékeztetőt?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Törlöm", role: .destructive) { store.delete(draft.id); onDone() }
-            Button("Mégse", role: .cancel) {}
+            PCSystemButton("Törlöm", role: .destructive) { store.delete(draft.id); onDone() }
+            PCSystemButton("Mégse", role: .cancel) {}
         }
     }
 
@@ -79,7 +79,7 @@ struct PReminderEditSheet: View {
 
     private var when: some View {
         PCWell(padding: 4) {
-            DatePicker("Mikor?", selection: timeBinding, displayedComponents: .hourAndMinute)
+            DatePicker("Mikor?", selection: timeBinding.haptic(), displayedComponents: .hourAndMinute)
                 .datePickerStyle(.wheel).labelsHidden()
                 .environment(\.locale, Locale(identifier: "hu_HU"))
                 .frame(maxWidth: .infinity).frame(height: 132).clipped()
@@ -115,9 +115,9 @@ struct PReminderEditSheet: View {
             if draft.mode == .once {
                 HStack(spacing: 10) {
                     PCSymbol("calendar", size: 18).foregroundStyle(PC.ink2).accessibilityHidden(true)
-                    DatePicker("Melyik napon?", selection: $draft.onceDate, in: calendar.startOfDay(for: Date())...,
+                    DatePicker("Melyik napon?", selection: $draft.onceDate.haptic(), in: calendar.startOfDay(for: Date())...,
                                displayedComponents: .date)
-                        .datePickerStyle(.compact).labelsHidden()
+                        .datePickerStyle(.compact).labelsHidden().pcOpenTap()
                         .environment(\.locale, Locale(identifier: "hu_HU")).tint(PC.action)
                         .accessibilityLabel("Melyik napon?")
                     Spacer(minLength: 0)
@@ -155,7 +155,6 @@ struct PReminderEditSheet: View {
                 if d < 7, !big { Spacer(minLength: 0) }
             }
         }
-        .sensoryFeedback(.selection, trigger: draft.days)
     }
 
     // MARK: How loud
@@ -168,7 +167,6 @@ struct PReminderEditSheet: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Milyen erősen?")
-        .sensoryFeedback(.selection, trigger: draft.strength)
     }
 
     private func strengthRow(_ s: ReminderStrength, _ title: String, _ line: String) -> some View {

@@ -33,7 +33,6 @@ struct PSportTabs: View {
         }
         .padding(5)
         .background { PCRaised(radius: 25) }
-        .sensoryFeedback(.selection, trigger: selected)
     }
 
     private func button(_ t: String) -> some View {
@@ -45,7 +44,7 @@ struct PSportTabs: View {
                 .background { if on { PCPressed(radius: 20, tint: .load) } }
                 .contentShape(Capsule())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -160,8 +159,7 @@ struct PSportHints: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Amire figyelek")
-            PCWell(padding: 0, radius: PC.tileRadius) {
+            PCCalmCard("Amire figyelek", icon: "target", hue: .load, pressed: true) {
                 VStack(spacing: 0) {
                     if lines.isEmpty {
                         row("Most nincs mire figyelned: a kondi és a sport jól megfér egymás mellett ezen a héten.", ok: true, why: nil)
@@ -215,7 +213,7 @@ struct PSportWeekRow: View {
                 }
                 .contentMargins(.horizontal, PC.margin, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $current, anchor: .leading)
+                .scrollPosition(id: $current.hapticPage(), anchor: .leading)
                 .scrollIndicators(.hidden)
                 .padding(.horizontal, -PC.margin)
                 if cards.count > 1 {
@@ -277,8 +275,7 @@ struct PSportDayLine: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("A napod", line: strip.trailing.isEmpty ? nil : strip.trailing)
-            PCWell(padding: 16, radius: PC.tileRadius) {
+            PCCalmCard("A napod", icon: "sun.max.fill", hue: .load, status: strip.trailing.isEmpty ? nil : strip.trailing, quiet: true, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 12) {
                     if !strip.blocks.isEmpty {
                         GeometryReader { g in

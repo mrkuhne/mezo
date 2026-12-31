@@ -12,7 +12,7 @@ struct PCapturePanel: View {
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             Color.black.opacity(0.32).ignoresSafeArea()   // keep-black: a dim over the page in both modes
-                .onTapGesture(perform: onClose)
+                .pcTap(perform: onClose)
                 .accessibilityLabel("Bezárom")
                 .accessibilityAddTraits(.isButton)
             VStack(alignment: .leading, spacing: 16) {

@@ -19,8 +19,7 @@ struct PSportHet: View {
         lead
         PCAtlasNote(text: PSportText.atlas(sportWeekHead(week).sentence))
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Terhelés · 6 hét", line: "megterhelés × perc")
-            PCWell(padding: 16, radius: PC.tileRadius) { loadChart }
+            PCCalmCard("Terhelés · 6 hét", icon: "bolt.fill", hue: .load, status: "megterhelés × perc", quiet: true, pressed: true, inset: true) { loadChart }
         }
         VStack(alignment: .leading, spacing: 16) {
             PCGroupHead("A heti rend",
@@ -139,7 +138,7 @@ struct PSportHet: View {
                                 PCShelfRow(symbol: kindSymbol(sl.sportKind), hue: PSport.sport, title: sportSlotTitle(sl),
                                            line: sportSlotLine(sl), opens: true)
                             }
-                            .buttonStyle(PCPress(tick: false))
+                            .buttonStyle(PCPress())
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("\(sportSlotTitle(sl)), \(sportSlotLine(sl))")
                             .accessibilityHint("Megnyitja a szerkesztést")
@@ -181,7 +180,7 @@ struct PSportHet: View {
                         ForEach(Array(events.enumerated()), id: \.element.id) { k, e in
                             if k > 0 { PCRule(inset: 82) }
                             Button { open(.event(e)) } label: { eventRow(e) }
-                                .buttonStyle(PCPress(tick: false))
+                                .buttonStyle(PCPress())
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel("\(sportEventDateLabel(e.date)) \(sportEventTitle(e)), \(sportEventLine(e))")
                                 .accessibilityHint("Megnyitja, itt törölheted")
@@ -291,7 +290,7 @@ struct PSportNaplo: View {
                     if i > 0 || !waiting.isEmpty { PCRule(inset: 18) }
                     let c = sportJournalCard(s)
                     Button { edit(s) } label: { row(c) }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(c.accessibility)
                         .accessibilityHint("Javítás vagy törlés")
@@ -409,14 +408,12 @@ struct PSportTest: View {
         }
         if let s = shoulder {
             VStack(alignment: .leading, spacing: 14) {
-                PCGroupHead("A vállad · 6 hét", line: "sport után, 1–10")
-                PCWell(padding: 16, radius: PC.tileRadius) { shoulderChart(s) }
+                PCCalmCard("A vállad · 6 hét", icon: "figure.stand", hue: .load, status: "sport után, 1–10", quiet: true, pressed: true, inset: true) { shoulderChart(s) }
             }
         }
         if let g = gaps {
             VStack(alignment: .leading, spacing: 14) {
-                PCGroupHead("Pihenő a kettő között", line: "ezen a héten")
-                PCWell(padding: 16, radius: PC.tileRadius) { rest(g) }
+                PCCalmCard("Pihenő a kettő között", icon: "moon.fill", hue: .sleep, status: "ezen a héten", quiet: true, pressed: true, inset: true) { rest(g) }
             }
         }
         if let w = week { PSportHints(lines: sportHints(w), why: why) }

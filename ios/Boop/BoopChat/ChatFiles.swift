@@ -34,7 +34,7 @@ struct ChatFileCard: View {
                         .frame(width: 26, height: 26).background(Circle().fill(VK.fg.opacity(0.15)))
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityLabel("Fájl eltávolítása")
             }
         }
@@ -43,7 +43,7 @@ struct ChatFileCard: View {
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(0.12)))
 
         if let onOpen {
-            Button(action: onOpen) { card }.buttonStyle(.plain)
+            Button(action: onOpen) { card }.buttonStyle(PCPlain())
                 .accessibilityLabel("Elküldött fájl: \(file.name), \(file.line)")
                 .accessibilityHint("Megnyitja a fájlt")
         } else {

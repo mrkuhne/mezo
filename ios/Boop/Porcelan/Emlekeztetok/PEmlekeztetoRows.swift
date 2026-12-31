@@ -149,10 +149,9 @@ struct PEmlListRow: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(clockLabel(hour: r.hour, minute: r.minute)), \(r.title), \(when), \(PEml.spoken(r.strength))")
                 .accessibilityHint("Megnyitja az emlékeztetőt")
-                Toggle("", isOn: Binding(get: { r.enabled }, set: onSwitch))
+                Toggle("", isOn: Binding(get: { r.enabled }, set: onSwitch).haptic())
                     .labelsHidden().tint(PC.action)
                     .accessibilityLabel("\(r.title) be- és kikapcsolva")
-                    .sensoryFeedback(.selection, trigger: r.enabled)
             }
             if r.enabled { PEmlArmLine(state: arm, reminder: r) }
         }

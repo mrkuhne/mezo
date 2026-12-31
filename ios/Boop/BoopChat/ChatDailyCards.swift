@@ -47,8 +47,8 @@ struct ChatDailyCard: View {
                 }
             }
             .alert(t.text("ask") ?? "Biztosan leveszed?", isPresented: $asking) {
-                Button("Leveszem", role: .destructive) { confirm() }
-                Button("Mégse", role: .cancel) {}
+                PCSystemButton("Leveszem", role: .destructive) { confirm() }
+                PCSystemButton("Mégse", role: .cancel) {}
             } message: {
                 Text(t.text("warning") ?? "")
             }
@@ -106,12 +106,11 @@ private struct TickFace: View {
                     }
                     .frame(minHeight: 52).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).disabled(r.done)
+                .buttonStyle(PCPlain()).disabled(r.done)
                 .accessibilityLabel(r.name + ((r.done ? "már megvolt" : r.sub).map { ", " + $0 } ?? ""))
                 .accessibilityValue(r.done ? "" : on ? "kipipálom" : "kihagyom")
             }
         }
-        .sensoryFeedback(.selection, trigger: payload)
     }
 
     private func art(_ kind: String) -> String {

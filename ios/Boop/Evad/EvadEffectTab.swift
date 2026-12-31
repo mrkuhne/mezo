@@ -85,14 +85,14 @@ struct EvadEffectTab: View {
                         Text("Leállítom").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.55))
                             .padding(.vertical, 6).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .disabled(exp.busy || exp.offline)
                 }
             }
         }
         .confirmationDialog("Leállítod a kísérletet?", isPresented: $confirmStop, titleVisibility: .visible) {
-            Button("Leállítom", role: .destructive) { Task { await exp.dismiss(r.id) } }
-            Button("Mégsem", role: .cancel) {}
+            PCSystemButton("Leállítom", role: .destructive) { Task { await exp.dismiss(r.id) } }
+            PCSystemButton("Mégsem", role: .cancel) {}
         } message: {
             Text("Nem lesz eredménye, és a korábbi kísérletek közé sem kerül.")
         }
@@ -136,7 +136,7 @@ struct EvadDayChip: View {
             .padding(.vertical, 4)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel(label)
         .accessibilityAddTraits(done ? .isSelected : [])
         .accessibilityHint(done ? "Visszaveszi a pipát" : "Kipipálja ezt a napot")
@@ -179,7 +179,7 @@ struct EvadNewExperimentPage: View {
                                         .frame(maxWidth: .infinity).frame(height: 36)
                                         .background(Capsule().fill(on ? VK.fg.opacity(0.92) : VK.fg.opacity(0.1)))
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(PCPlain())
                                 .accessibilityAddTraits(on ? .isSelected : [])
                             }
                         }

@@ -281,7 +281,7 @@ struct PChatMemoryGroups<Item, Full: View>: View {
             }
             .padding(.horizontal, 16).frame(minHeight: 56).contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityLabel("\(g.title), \(g.items.count) emlék")
         .accessibilityHint(open ? "Összecsukja" : "Kibontja")
         .accessibilityAddTraits(.isHeader)
@@ -310,7 +310,7 @@ struct PChatMemoryGroups<Item, Full: View>: View {
                 }
                 .padding(.vertical, 10).contentShape(Rectangle())
             }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityElement(children: .combine)
             .accessibilityHint(open ? "Összecsukja" : "Megnyitja az egészet")
             if open { full(item).padding(.bottom, 12) }

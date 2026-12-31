@@ -47,7 +47,7 @@ struct MaVerdictRow: View {
             .padding(.vertical, 10)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Megnyitja a napod")
     }

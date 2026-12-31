@@ -20,17 +20,17 @@ extension MezoReportPage {
 
     @ViewBuilder private func pContent(_ r: WireReport) -> some View {
         pLead(r)
-        PZarasSection("Atlas értékelése") { pWords(pAtlas.0, quiet: pAtlas.1) }
+        PZarasSection("Atlas értékelése", icon: "sparkles") { pWords(pAtlas.0, quiet: pAtlas.1) }
         let weeks = mezoReportWeeks(r)
         if !weeks.isEmpty {
-            PZarasSection("Terv és valóság", line: pWeeksLine(weeks)) { PMcReportBars(weeks: weeks).padding(.vertical, PC.tilePadding) }
+            PZarasSection("Terv és valóság", icon: "flag.fill", line: pWeeksLine(weeks)) { PMcReportBars(weeks: weeks).padding(.vertical, PC.tilePadding) }
         }
         let lifts = (r.strength ?? []).filter { $0.deltaKg != nil }
         if !lifts.isEmpty {
-            PZarasSection("Erő", line: pStrengthLine(lifts)) { pLifts(Array(lifts.prefix(6)), medals: Set((r.records?.top ?? []).map(\.exerciseName))) }
+            PZarasSection("Erő", icon: "trophy.fill", line: pStrengthLine(lifts)) { pLifts(Array(lifts.prefix(6)), medals: Set((r.records?.top ?? []).map(\.exerciseName))) }
         }
         if let own = r.selfEval?.trimmingCharacters(in: .whitespacesAndNewlines), !own.isEmpty {
-            PZarasSection("A te értékelésed") { pWords(own, quiet: false) }
+            PZarasSection("A te értékelésed", icon: "book.fill") { pWords(own, quiet: false) }
         }
     }
 

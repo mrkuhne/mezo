@@ -165,7 +165,7 @@ struct PRecipeWays: View {
                     Button(action: door.action) {
                         VStack(spacing: 8) {
                             PCSymbol(door.symbol, size: 26).foregroundStyle(PCHue.food.text)
-                                .frame(width: 46, height: 46).background(PCSeatDisc(fill: PCHue.food.soft, size: 46))
+                                .frame(width: 46, height: 40)
                             Text(door.title).font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink)
                                 .lineLimit(1).minimumScaleFactor(0.8)
                         }
@@ -200,7 +200,7 @@ struct PRecipeSearchField: View {
                         Image(systemName: "xmark.circle.fill").font(.body).foregroundStyle(PC.ink3)
                             .frame(width: 44, height: 44).contentShape(Rectangle())
                     }
-                    .buttonStyle(PCPress(tick: false)).accessibilityLabel("Törlés")
+                    .buttonStyle(PCPress()).accessibilityLabel("Törlés")
                 }
             }
             .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 50)
@@ -233,7 +233,7 @@ struct PRecipeCard: View {
             .padding(14)
             .pcCard(padding: 14) { PCRaised(radius: PC.tileRadius).contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)) }
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.spoken(recipe, badges: badges))
         .accessibilityHint("Megnyitja a receptet")
@@ -280,7 +280,7 @@ private struct PRecipeMenuPress: ViewModifier {
             let flip = { _ = Task { await evad?.menu.setAllowed(etelMenuKey(recipe), on: t == .off, seasonId: seasonId) } }
             content
                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
-                .contextMenu { Button(title, systemImage: "calendar", action: flip) }
+                .contextMenu { PCSystemButton(title, systemImage: "calendar", action: flip) }
                 .accessibilityAction(named: title, flip)
         } else {
             content

@@ -146,7 +146,7 @@ public struct NKCloseButton: View {
             .frame(width: 44, height: 44)
             .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel("Bezárom")
     }
 }

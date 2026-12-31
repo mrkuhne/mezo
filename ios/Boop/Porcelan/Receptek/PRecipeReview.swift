@@ -51,8 +51,7 @@ struct PRecipeReview: View {
                 }
                 if !fine.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        PCGroupHead(asks.isEmpty ? "Hozzávalók" : "Ezek rendben")
-                        PCTray {
+                        PCCalmCard(asks.isEmpty ? "Hozzávalók" : "Ezek rendben", icon: "basket.fill", hue: .food) {
                             ForEach(Array(fine.enumerated()), id: \.element.id) { i, l in
                                 if i > 0 { PCRule(inset: 16) }
                                 PRecipeFineRow(line: l, badges: reviewLineBadges(l, profile: profile)) { opened = Opened(id: l.id) }
@@ -119,7 +118,7 @@ struct PRecipeReview: View {
             PCRule()
             row("Étkezés") {
                 Menu {
-                    ForEach(Self.categories, id: \.key) { c in Button(c.label) { model.review?.category = c.key } }
+                    ForEach(Self.categories, id: \.key) { c in PCSystemButton(c.label) { model.review?.category = c.key } }
                 } label: {
                     HStack(spacing: 6) {
                         Text(Self.categories.first { $0.key == review.category }?.label ?? "Ebéd").font(PCFont.bodyStrong)
@@ -128,6 +127,7 @@ struct PRecipeReview: View {
                     .foregroundStyle(PC.actionText).padding(.horizontal, 14).frame(minHeight: 44)
                     .background { PCRaised(radius: 22) }
                 }
+                .pcOpenTap()
                 .accessibilityLabel("Étkezés típusa")
                 .accessibilityValue(Self.categories.first { $0.key == review.category }?.label ?? "Ebéd")
             }
@@ -225,7 +225,7 @@ private struct PRecipeAskCard: View {
                                 badges: badges, showsAmount: !asksAmount)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityHint("Megnyitja: mennyiség, másik étel, kivétel")
             if let problem = model.addProblems[line.id] {
                 Text(pRecipeText(problem)).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
@@ -334,7 +334,7 @@ private struct PRecipeFineRow: View {
             .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 50)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Megnyitja: mennyiség, másik étel, kivétel")
     }
@@ -461,7 +461,7 @@ private struct PRecipeFactField: View {
                 .accessibilityLabel(name)
             Text(unit).font(PCFont.body).foregroundStyle(PC.ink3)
         }
-        .padding(.horizontal, 18).frame(minHeight: 50).contentShape(Rectangle()).onTapGesture { typing = true }
+        .padding(.horizontal, 18).frame(minHeight: 50).contentShape(Rectangle()).pcTap { typing = true }
         .onAppear { text = PRecipeAmount.show(value) }
         .onChange(of: value) { _, v in if !typing { text = PRecipeAmount.show(v) } }
         .onChange(of: text) { _, t in
@@ -572,8 +572,7 @@ private struct PRecipeDetails: View {
     var body: some View {
         PCSheetPage("Részletek", onClose: onClose) {
             VStack(alignment: .leading, spacing: 10) {
-                PCGroupHead("Súly")
-                PCWell {
+                PCCalmCard("Súly", icon: "scalemass.fill", hue: .food, pressed: true, inset: true) {
                     Text(review.cookedWeightIsEstimate
                          ? "Nyersen \(huInt(Int(review.rawWeightG.rounded()))) g. Amit nem lehet grammban mérni (darab, csokor), az nincs benne."
                          : "A forrás szerint az elkészült étel \(huInt(Int(review.cookedWeightG.rounded()))) g.")
@@ -582,8 +581,7 @@ private struct PRecipeDetails: View {
             }
             if !review.steps.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    PCGroupHead("Elkészítés")
-                    PCWell {
+                    PCCalmCard("Elkészítés", icon: "list.bullet", hue: .food, pressed: true, inset: true) {
                         VStack(alignment: .leading, spacing: 12) {
                             ForEach(Array(review.steps.enumerated()), id: \.offset) { i, s in
                                 HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -598,8 +596,7 @@ private struct PRecipeDetails: View {
             }
             if let url = review.sourceUrl {
                 VStack(alignment: .leading, spacing: 10) {
-                    PCGroupHead("Forrás")
-                    PCWell { Text(url).font(PCFont.body).foregroundStyle(PC.ink2).lineLimit(3).truncationMode(.middle).textSelection(.enabled) }
+                    PCCalmCard("Forrás", icon: "book.fill", hue: .food, pressed: true, inset: true) { Text(url).font(PCFont.body).foregroundStyle(PC.ink2).lineLimit(3).truncationMode(.middle).textSelection(.enabled) }
                 }
             }
         }

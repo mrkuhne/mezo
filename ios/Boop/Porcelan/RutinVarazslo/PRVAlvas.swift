@@ -158,7 +158,7 @@ struct PRVLancaid: View {
                     let bead = PRVBead(habit: h, on: on, hue: hue, last: i == habits.count - 1)
                     if h.isNew, !skipped {
                         Button { d.draft.lancaid = RTModel.lancaidToggled(h, choice: d.draft.lancaid, proposal: proposal) } label: { bead }
-                            .buttonStyle(PCPress(tick: false))
+                            .buttonStyle(PCPress())
                             .accessibilityLabel("\(h.title), \(on ? "új" : "kimarad")")
                             .accessibilityHint(on ? "Koppints, ha nem kéred" : "Koppints, ha mégis kéred")
                     } else {
@@ -170,7 +170,6 @@ struct PRVLancaid: View {
             .padding(.horizontal, 16).padding(.vertical, 8)
             .background { PCRaised(radius: PC.tileRadius) }
         }
-        .sensoryFeedback(.selection, trigger: kept)
     }
 }
 

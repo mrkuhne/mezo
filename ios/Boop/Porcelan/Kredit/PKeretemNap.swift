@@ -9,22 +9,14 @@ struct PKeretemNap: View {
     let day: CreditDay
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead("Ma ennyit gyűjthetsz")
-            today
-        }
-        .padding(.top, 6)
-        VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead("A heted")
-            week
-        }
-        .padding(.top, 6)
+        today
+        week
     }
 
     // MARK: today
 
     private var today: some View {
-        PCWell(padding: 0) {
+        PCCalmCard("Ma ennyit gyűjthetsz", icon: "sun.max.fill", hue: .recovery, pressed: true) {
             VStack(alignment: .leading, spacing: 0) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline) { todaySum; Spacer(); yesterday(.trailing) }
@@ -108,7 +100,7 @@ struct PKeretemNap: View {
 
     private var week: some View {
         let line = KeretemNapLabels.weekLine(day)
-        return PCWell(padding: 16) {
+        return PCCalmCard("A heted", icon: "calendar", hue: .recovery, pressed: true, inset: true) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 0) {
                     ForEach(Array(day.week.prefix(7).enumerated()), id: \.offset) { i, d in

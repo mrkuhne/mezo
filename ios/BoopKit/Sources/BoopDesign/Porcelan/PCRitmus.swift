@@ -109,7 +109,7 @@ public struct PCVoiceRow: View {
                         .frame(width: 58, height: 58)
                         .contentShape(Circle())
                     }
-                    .buttonStyle(PCPress())
+                    .buttonStyle(PCPress(.primary))
                     .disabled(!micEnabled || !(phase == .idle || recording))
                     .opacity(micEnabled ? 1 : 0.45)
                     .accessibilityLabel(recording ? "Felvétel leállítása" : "Felvétel indítása")

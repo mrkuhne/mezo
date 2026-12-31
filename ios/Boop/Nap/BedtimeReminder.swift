@@ -169,8 +169,8 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
 
     /// What to show while the app is open: nothing for the daily loop's reminders, a banner for the rest.
     static func presentation(for id: String) -> UNNotificationPresentationOptions {
-        // the workout player on screen shows the rest countdown itself
-        id.hasPrefix(RitmusReminders.idPrefix) || id == RestEndSignal.notificationId ? [] : foregroundOptions
+        // the workout player on screen shows the rest countdown itself, and Ma the movement's card
+        id.hasPrefix(RitmusReminders.idPrefix) || id == RestEndSignal.notificationId || id == MovementNotifier.id ? [] : foregroundOptions
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
@@ -202,6 +202,7 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
         // the bell's two loud to-dos (mezo-r36n9.460): next week's menu, the Súly room
         if route == CsengoRoute.menu { RitmusRouter.shared.go(.room(RoomEntry(.fuel, sub: "menu"))); return }
         if route == CsengoRoute.suly { RitmusRouter.shared.go(.room(RoomEntry(.suly))); return }
+        if route == MovementNotifier.route { RitmusRouter.shared.go(.nap(.ma)); return }   // its card stands on Ma
         if route == MealJobWatcher.notificationRoute { RitmusRouter.shared.go(.room(RoomEntry(.fuel))) }
         else if let cover = RitmusCover(route: route) { RitmusRouter.shared.open(cover) }
         else if RitmusRouter.shared.openWorkout(route: route) {}

@@ -36,7 +36,7 @@ struct EtelChoiceChips<ID: Hashable>: View {
                         .padding(.horizontal, 10).padding(.vertical, 9).frame(maxWidth: .infinity, minHeight: 40)
                         .background(Capsule().fill(on ? VK.fg.opacity(0.92) : VK.fg.opacity(0.08)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -57,7 +57,7 @@ struct EtelProblem: View {
                     Text("Újra").nkFont(14, .semibold).foregroundStyle(NK.ground)
                         .padding(.horizontal, 18).frame(minHeight: 38).background(Capsule().fill(VK.fg.opacity(0.95)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
         }
     }
@@ -116,7 +116,7 @@ struct EtelSettingsList: View {
             }
             .padding(.vertical, 11).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityElement(children: .combine)
     }
 }

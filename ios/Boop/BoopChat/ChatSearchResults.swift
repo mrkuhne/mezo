@@ -46,7 +46,7 @@ struct ChatSearchResults: View {
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.06)))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel(when.isEmpty ? "Találat: \(hit.snippet). \(name)" : "Találat: \(hit.snippet). \(name), \(when)")
     }
 

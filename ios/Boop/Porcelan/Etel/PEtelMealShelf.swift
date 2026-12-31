@@ -17,21 +17,19 @@ struct PEtelMealShelf: View {
     private var addHour: Int { Self.addHour(isToday: model.isToday, nowHour: model.nowHour) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center, spacing: 8) {
-                PCGroupHead(model.isToday ? "Mai étkezések" : "Étkezések",
-                            line: meals.isEmpty ? (model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzített étkezés.") : nil)
-                Spacer(minLength: 0)
-                PCRoundButton("plus", label: "Étkezés rögzítése", size: 40) { onAdd(addHour) }
-            }
-            if !meals.isEmpty {
-                PCTray {
-                    ForEach(Array(meals.enumerated()), id: \.element.id) { i, m in
-                        if i > 0 { PCRule(inset: 74) }
-                        Button { onMeal(m.id) } label: { row(m, index: i) }
-                            .buttonStyle(PCPress(tick: false))
-                    }
+        PCTile(padding: 0) {
+            VStack(spacing: 0) {
+                PCCardHead(fallback: "fork.knife", hue: .food, name: model.isToday ? "Mai étkezések" : "Étkezések",
+                           status: meals.isEmpty ? (model.isToday ? "Még nem rögzítettél ma" : "Erre a napra nincs rögzítve") : nil,
+                           end: .none)
+                    .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+                    .padding(.horizontal, PCCalm.rowInset).padding(.top, PCCalm.padding).padding(.bottom, 6)
+                ForEach(Array(meals.enumerated()), id: \.element.id) { i, m in
+                    Button { onMeal(m.id) } label: { row(m, index: i) }
+                        .buttonStyle(PCPress())
                 }
+                PCQuietButton(title: "Étkezés rögzítése") { onAdd(addHour) }
+                    .padding(.horizontal, PCCalm.rowInset).padding(.top, 10).padding(.bottom, PCCalm.padding)
             }
         }
     }

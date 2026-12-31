@@ -45,9 +45,9 @@ public struct VKWhenRow: View {
                     }
                 }
                 if picking {
-                    DatePicker("Mikor", selection: $picked, in: range,
+                    DatePicker("Mikor", selection: $picked.haptic(), in: range,
                                displayedComponents: withTime ? [.date, .hourAndMinute] : [.date])
-                        .datePickerStyle(.compact).labelsHidden().tint(hue)
+                        .datePickerStyle(.compact).labelsHidden().pcOpenTap().tint(hue)
                         .environment(\.locale, Locale(identifier: "hu_HU"))
                     Text("Egy hétre visszamenőleg tudsz rögzíteni.").font(.footnote).foregroundStyle(VK.ink3)
                 }
@@ -94,7 +94,7 @@ public struct VKStepper: View {
             PCSymbol(symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.10)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel(label)
     }
 }

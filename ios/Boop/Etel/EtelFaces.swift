@@ -211,7 +211,7 @@ struct EtelSearchField: View {
                 Button { query = "" } label: {
                     Text("Törlés").nkFont(12.5, .medium).foregroundStyle(.etelSoft).frame(minHeight: 34)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
         }
         .padding(.horizontal, 16).frame(minHeight: 46)
@@ -240,7 +240,7 @@ struct EtelFilterChips: View {
                         .padding(.leading, pictures && c.key != nil ? 5 : 12).padding(.trailing, 12).frame(minHeight: 34)
                         .background(Capsule().fill(on ? VK.fg.opacity(0.92) : VK.fg.opacity(0.08)))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }

@@ -54,16 +54,15 @@ extension GymSheet {
     }
 
     private var pMissing: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead("Ami konkrétan hiányzik")
+        PCCalmCard("Ami konkrétan hiányzik", icon: "dumbbell.fill", hue: .load, pressed: gone.isEmpty, inset: gone.isEmpty) {
             if gone.isEmpty {
-                PCWell {
+                Group {
                     Text("Még semmi. Ha egy gép nincs meg nálatok, cserénél az „ehhez nincs eszközöm” gombbal jelezheted, és ide kerül.")
                         .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                PCTray {
+                Group {
                     VStack(spacing: 0) {
                         ForEach(Array(gone.enumerated()), id: \.element.id) { i, e in
                             if i > 0 { PCRule() }
@@ -115,7 +114,6 @@ extension RestEndSheet {
                     pChoice(.alarm, "clock.fill", "Ébresztő", "Mint egy időzítő: egész képernyő, némításon is szól. Zsebben is észreveszed.")
                 }
             }
-            .sensoryFeedback(.selection, trigger: mode)
             if denied {
                 Text("Az ébresztő nincs engedélyezve: a Beállításokban kapcsolhatod be.")
                     .font(PCFont.footnote).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
@@ -129,7 +127,7 @@ extension RestEndSheet {
         return Button { choose(m) } label: {
             PCShelfRow(symbol: symbol, hue: PAloldal.hue, title: title, line: line) { PAloldalRadio(on: on) }
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
         .frameProbe("restend.\(title)")
     }

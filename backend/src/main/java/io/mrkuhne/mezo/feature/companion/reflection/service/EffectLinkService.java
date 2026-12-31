@@ -16,7 +16,10 @@ import io.mrkuhne.mezo.feature.people.repository.MentionRepository;
 import io.mrkuhne.mezo.feature.people.repository.MentionSignal;
 import io.mrkuhne.mezo.feature.people.repository.PersonRepository;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
+import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
+import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -114,6 +117,8 @@ public class EffectLinkService {
     private final MentionRepository mentionRepository;
     private final PersonRepository personRepository;
     private final WorkoutSessionRepository workoutSessionRepository;
+    private final SportSessionRepository sportSessionRepository;
+    private final RunSessionLogRepository runSessionLogRepository;
     private final PatternRepository patternRepository;
     private final PlatformTransactionManager transactionManager;
     private final LearningPauseService learningPause;
@@ -275,13 +280,19 @@ public class EffectLinkService {
                 topicDays.computeIfAbsent(topic, k -> new HashSet<>()).add(signal.getOccurredOn());
             }
         }
-        Set<LocalDate> workoutDays = workoutSessionRepository.findDoneInstancesBetween(userId, from, to)
-                .stream().map(WorkoutSessionEntity::getDate).collect(Collectors.toSet());
+        // Every training, whatever page it was logged on; a walk is not one (mezo-r36n9.585).
+        Set<LocalDate> trainingDays = workoutSessionRepository.findDoneInstancesBetween(userId, from, to)
+                .stream().map(WorkoutSessionEntity::getDate).collect(Collectors.toCollection(HashSet::new));
+        sportSessionRepository.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, from, to).stream()
+                .filter(s -> !SportWorkoutKinds.isWalk(s.getSport()))
+                .forEach(s -> trainingDays.add(s.getDate()));
+        runSessionLogRepository.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, from, to)
+                .forEach(r -> trainingDays.add(r.getDate()));
 
         Map<String, Subject> out = new LinkedHashMap<>();
         personDays.forEach((personId, days) -> put(out, EffectLinkEntity.SUBJECT_PERSON, personId.toString(), days));
         put(out, EffectLinkEntity.SUBJECT_EVENT, EVENT_EDZES,
-                union(workoutDays, contextDays.get("edzes")));
+                union(trainingDays, contextDays.get("edzes")));
         put(out, EffectLinkEntity.SUBJECT_EVENT, EVENT_MUNKA,
                 union(contextDays.get("munka"), topicDays.get("munka")));
         put(out, EffectLinkEntity.SUBJECT_EVENT, EVENT_CSALAD,

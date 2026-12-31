@@ -135,7 +135,7 @@ struct SkipSheet: View {
                 Text(busy ? "Bekapcsolom…" : "Bekapcsolom mára").nkFont(14.5, .medium).foregroundStyle(VK.fg)
                     .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.fg.opacity(0.12)))
             }
-            .buttonStyle(.plain).disabled(busy)
+            .buttonStyle(PCPlain()).disabled(busy)
         }
     }
 
@@ -149,7 +149,7 @@ struct SkipSheet: View {
                 Text(busy ? "Kikapcsolom…" : "Kikapcsolom").nkFont(14.5, .semibold).foregroundStyle(NK.ground)
                     .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.fg.opacity(0.95)))
             }
-            .buttonStyle(.plain).disabled(busy)
+            .buttonStyle(PCPlain()).disabled(busy)
         }
     }
 

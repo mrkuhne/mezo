@@ -377,7 +377,7 @@ struct ShellView: View {
                 Image(systemName: "chevron.down").font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
                     .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
             }
-            .buttonStyle(.plain).accessibilityLabel("Bezárom")
+            .buttonStyle(PCPlain()).accessibilityLabel("Bezárom")
             .padding(.leading, 16).padding(.top, 8)
         }
         .vkScheme()

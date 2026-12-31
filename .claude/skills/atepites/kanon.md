@@ -38,6 +38,12 @@ This section wins over every older line here that speaks of white cards, a light
    their first strength (`PCRelief`, `BoopDesign/Porcelan/PCRelief.swift`). Never strengthen a shadow locally to make
    a piece stand out; shapes, colours and the drawn objects are not part of it.
 2. **One hero per page**: the scene card (or the page's gauge), at most one primary action. Everything else is quieter.
+   On Ma the lead has no card: the figure and the message stand in the page's drawn landscape (`.pcLandscape(.dusk)`; owner,
+   2026-12-31, #348). Drawn, never a photo; the words must stand on the hills, not on the sky.
+   The figure stands right, the words left; nothing is drawn around the three rings, which have no card. Terhelés and
+   Regeneráció have their own (`.peaks`, `.lake`), Alvás has `.night` ready. Rich colours and small details (pines, a tiny
+   house) at the edges, never flowers. The numbers: `PCLandscapeDrawings.swift`, exported by
+   `docs/superpowers/research/atlas-tajak/export.cjs`; change the drawing there, not in Swift.
 3. **One coloured card per page**, in the page's hue: a tint counts only with `lead: true` or on a `PCSceneCard`. All
    other cards are clear glass; colour lives in rings, bars and icons.
 4. **Another area's data wears its own hue, on its mark only** (Regeneráció teal, Terhelés rose, Alvás violet;
@@ -106,6 +112,8 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 1. Cut a text when a visual already says it or when it repeats something on screen (a headline restating the big
    number, an eyebrow restating the day, a subline restating the title).
 2. Value, direction and scale are **drawn**: a dial with its band, bars, colour by direction, a small arrow.
+   **It gives off a soft light in its own colours** (`PCWovenGlow`, inside `PCWovenRing`; owner, 2026-12-31, #348): only the
+   filled part, painted once per value; never a second glow or shadow at the call site. The mark itself has none.
    **Every ring that measures is the woven ring of the mark** (#334, `mezo-r36n9.565`): `PCDial`, or `PCWovenRing` /
    `PCShareRing` for a seal or a share; never a trimmed `Circle`, a gradient arc or a bead at its head. What animates is a mask over
    bands painted once, never a `Canvas` that redraws on every frame. The area's own hue,
@@ -161,8 +169,24 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 - Gradients are clipped or masked (`PCRaised`, `PCDial`), never filled into a shape that changes size.
 - A hidden page follows a day change later, one by one; a page opened for the first time builds after the menu's dip.
 - Check with `-pcSlide YES`: a day or tab change draws mostly 34–42 of 42 frames.
-- Respect Reduce Motion. Haptics come from the kit's parts (a raised tile's press, choosing a tab or a day, setting a
-  value); a run adds none of its own.
+- Respect Reduce Motion.
+- **Every touch is felt, and only through the kit's player** (`PCHaptics`, owner 2026-12-30, decision #343): one touch, one
+  haptic, on the finished tap, none while scrolling. Strength lives in one table (`PCHaptic.feel`): a notch < a tap < a
+  main button. A page picks the kind, it never makes its own generator or `.sensoryFeedback`:
+
+  | What he touches | How it is felt |
+  |---|---|
+  | Button, row, card | `PCPress()` or `PCPlain()` (`.tap`); a filled main button `PCPress(.primary)` |
+  | A button the system draws (alert, confirmation, menu item, keyboard bar) | `PCSystemButton` instead of `Button` |
+  | `Toggle`, `Stepper`, `Slider`, `Picker`, `DatePicker` | `$value.haptic()` |
+  | A strip or a paged `TabView` | `$position.hapticPage()` |
+  | The opening of a `Menu` or a compact date picker | `.pcOpenTap()` |
+  | A tap on something that is not a button | `.pcTap { }` |
+  | An outcome (saved, done, failed) | `.pcHaptic(.success / .warning / .error, trigger:)`; `PCToast` does it by its sentence |
+  | A home-made ruler, dial or reorder drag | `PCHaptics.prepare()` as it starts (`.choice` when something is picked up), `.step` per notch or place |
+
+  `node scripts/lint-ios-haptics.mjs` (in the cheap gates) finds a silent control; a wanted silence says why on its line:
+  `// haptic: none, <why>`.
 
 ## 9. What a run may decide (and must write back here)
 
@@ -238,7 +262,7 @@ The rejected alternative was „the page it was opened from lends its hue".
 | Reason in a sheet | `PElejeWhySheet` + `PElejeStep` + `PElejeWhy` | „Miért ez?" shows last time and today side by side in one frame, then the reason in whole Hungarian sentences built from the plan's own numbers; never the engine's shorthand, an arrow or a plus sign | 19 (#300) |
 | Search list led by reasons | `PExerciseFinder` + `PFinderSuggestionCard` (`ios/Boop/Porcelan/EdzesAloldalak/`) | A long list he picks from opens with the few suggested ones as swipe cards, each with its reason, the first one the tinted card; under it trays of a dozen rows. The row opens the item's page, the round button on its right picks it. The button that clears the filters stands beside the chips, never inside the scrolling row | 17 (#302) |
 | Choice of two or three as rows | `PAloldalRadio` rows in a tray (`PEdzesSettings.swift`) | A setting with two or three answers is a tray of rows (clay seat, the name, one line of what happens), the round mark on the right; the pick saves at once, no button | 17 (#302) |
-| Fine edge on round icon seats | `PCSeatDisc` in `PCGlyphSeat` (`BoopDesign/Porcelan/PCRim.swift`) | Every round seat of an icon has a fine bevelled edge, light upper left and shade lower right, with a small cast shadow. A local seat uses `PCSeatDisc(fill:size:)`, never `Circle().fill(hue.soft)`. On a pressed-in surface it keeps the edge and drops the shadow: `PCWell` does this itself, a hand-made `PCPressed` background adds `.environment(\.pcSeatLift, false)`, a choice row `!picked`. Not for rings, charts, status dots, number badges, faces or discs filled with a strong colour (play, verdict); round buttons keep `PCRaised` | peremes ikonok (`mezo-r36n9.421.46`, #301) |
+| Icon seats | `PCGlyphSeat` (`PCSurfaces.swift`), `PCSeatDisc` (`PCRim.swift`) | An icon stands bare: no disc, ring or edge behind it (owner, 2026-12-30: „csak a szürke kör nem kell köré”; replaces the bevelled seat of #301). `disc: true` only where the seat itself is a state (picked or not, done or not); there the bevelled edge stays, without a shadow on a pressed-in surface (`.environment(\.pcSeatLift, false)`). A door ends in the plain faint `PCQuietChevron`, never an arrow on a disc; round buttons keep `PCRaised` | `mezo-r36n9.592`, #345 |
 | Sheet with steps | `PMealStepPage` (`ios/Boop/Porcelan/EtelRogzites/PMealParts.swift`) | A step inside a sheet (a list, the barcode, the amount) keeps the sheet's ground and close, with a round back on the top left and the title beside the step's figure; the one action is the round button in the foot; the close is off while it saves | 13 (`mezo-r36n9.421.41`, #303) |
 | Review sorted by need | `PRecipeReview` (`ios/Boop/Porcelan/Receptek/PRecipeReview.swift`) | A list Atlas read for him opens with „Ezeket nézd át”: only the lines that need an answer, each its own card with the question and its answers in place (the amount, „Ez az”, „Másik”); the settled ones follow as quiet rows under „Ezek rendben”, the rest behind „Részletek”; the foot says what is still open and why the save waits | 14b (#305) |
 | Ways in as one row | `PRecipeWays` (`PRecipesPage.swift`) | Four equal ways to add something stand in one row of raised tiles, the clay icon over its name, so the list itself starts on the first screen; at large text sizes they fall under each other | 14b (#305) |
@@ -269,4 +293,4 @@ The rejected alternative was „the page it was opened from lends its hue".
 | Outside the app | `PNextFace`, `PDayFace`, `PLockFace`, `PWorkoutCard`, `PWKind`, `PWSeat`, `PWIcon`, `PWFigure` (`ios/BoopLive/Porcelan/`), pictures in `ios/BoopWidgets/Assets.xcassets` | A widget or the live card is one porcelain piece: the ground is the next thing's area hue (small widget) or the plain ground, an icon on a seat says what it is, a time is the big number, a tick is a raised round that fills. The switch travels to it (`WidgetLook` in the shared Keychain; `ContentState.porcelan` for the live card), never read from the app's settings there, and nothing stored means today's look. Kit parts that read `PCLook.on` get `look: true` by hand. Fixed type sizes (the system gives the widget its size); on a tinted Home Screen no seat, no raised part, pictures desaturated. The character only where a third of the widget is free; never on the live card. Pictures are downscaled copies in the extension's own catalog (icons 132 px, figures 420 px) | 31 (`mezo-r36n9.421.77`, #323) |
 | Next-thing lead and foot doors | the lead of `PEmlekeztetokPage`, `PEmlBeads`, `ReminderLead` (`ios/Boop/Porcelan/Emlekeztetok/`) | A page of things that happen at a time leads with the next one by the clock: the time is the big number in the page's hue, the name beside it, its own icon on the right, one bead per item of today (done ones first, filled; they narrow when many); once every open one has passed it shows the earliest still open. At the largest text sizes the time and the name each take a line. What is behind a door sits in one tray of door rows at the page's foot when the figure owns the head's corner (no second round button under the figure). A feature with no main page that opens from Ma may take Ma's hue when the owner picks it over neutral (§9) | 32 (`mezo-r36n9.421.78`, #326) |
 | Message on the lead card | `PMaAtlasCard`, `PMaUzenetSheet` (`ios/Boop/Porcelan/Ma/`) | Something to read is said on the card by one raised pill (clay speech bubble + „Új üzenet”, after reading „Atlas üzenete”), never by a dot or a chevron alone, and never with the Atlas mark; earlier days live in the sheet's day changer, not in a second button on the page | `mezo-r36n9.574`, #TBD |
-| Card head on Ma | `PMaHead`, `PMaDoorTile`, `PMaQuietButton`, `PMaTiszta` (`ios/Boop/Porcelan/Ma/PMaTiszta.swift`, `PMaBParts.swift`) | Every door card of Ma opens with one head: the clay icon small and bare (no disc or ring behind it), centred on the two lines beside it, the name, under it one short state in the area's hue, a chevron. Under the head at most one ring with one line, and at the foot one wide faint button; no well, tray or raised piece inside the card, no filled teal button. The state is a word he can act on („Mostanra kész”, „2 vár még ma”), never a second copy of the ring's number. The lead card, the three rings and the movement card keep their own form. Corners in the whole app: `PC.tileRadius` 20, `PC.wellRadius` 15; a card that zooms open passes `radius: PC.tileRadius` to `vkZoomSource`, or its clip keeps the old corner. Rejected: large card icons, icons hanging off the corner | `mezo-r36n9.584`, #341 |
+| Card head | `PCCardHead`, `PCCalmCard`, `PCQuietButton`, `PCQuietChevron`, `PCCalm` (`BoopDesign/Porcelan/PCCalm.swift`); Ma's `PMaDoorTile` | Every card about one subject, on every page, opens with one head inside the card (no `PCGroupHead` above it; that one stays over a carousel or a list): the clay icon small and bare (no disc or ring behind it), centred on the two lines beside it, the name, under it one short state in the area's hue, a chevron. On a page of its own, `PCCalmCard` is that head with the rows, chart or words under it (`pressed` for a card only read, `inset` for content without its own side padding, `quiet` for a grey line that explains instead of stating). Under the head at most one ring with one line, and at the foot one wide faint button; no well, tray or raised piece inside the card, no filled teal button. The state is a word he can act on („Mostanra kész”, „2 vár még ma”), never a second copy of the ring's number. The lead card, the three rings and the movement card keep their own form. Corners in the whole app: `PC.tileRadius` 20, `PC.wellRadius` 15; a card that zooms open passes `radius: PC.tileRadius` to `vkZoomSource`, or its clip keeps the old corner. Rejected: large card icons, icons hanging off the corner | `mezo-r36n9.584`, #341; every page `mezo-r36n9.592`, #345 |

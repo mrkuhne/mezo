@@ -110,7 +110,7 @@ public class RecipeWorkshopService {
     public WorkshopTurnResponse turn(UUID userId, WorkshopTurnRequest req) {
         RecipeWorkshopLlm port = requireAvailable();
 
-        String systemPrompt = buildSystemPrompt(userId, req.getGoal());
+        String systemPrompt = buildSystemPrompt(userId, req.getGoal()) + forbidden(userId);
         String userMessage = buildUserMessage(req);
 
         String answer = llmCallContextHolder.runWith(

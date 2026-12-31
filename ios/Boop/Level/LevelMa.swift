@@ -71,7 +71,7 @@ struct LevelMa: View {
                     .padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(VK.fg))
                     .contentShape(Capsule())
                 }
-                .buttonStyle(.plain).padding(.top, 4)
+                .buttonStyle(PCPlain()).padding(.top, 4)
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 28, style: .continuous)
@@ -149,7 +149,7 @@ struct LevelMa: View {
                             }
                             .padding(.vertical, 10).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain).accessibilityElement(children: .combine)
+                        .buttonStyle(PCPlain()).accessibilityElement(children: .combine)
                     }
                 }
             }

@@ -11,7 +11,7 @@ struct PAccountSheet: View {
     @Environment(TudasStore.self) private var tudas: TudasStore?
     @Environment(\.dismiss) private var dismiss
     /// „Mozgást észleltem" on Ma (mezo-r36n9.547); off = Atlas never asks.
-    @AppStorage("mozgas.eszleles") private var noticeMovement = true
+    @AppStorage(MovementNotifier.switchKey) private var noticeMovement = true
     @State private var askingSignOut = false
     @State private var tudasOpen = false
     @State private var replayOpen = false
@@ -27,18 +27,18 @@ struct PAccountSheet: View {
                     Button { tudasOpen = true } label: {
                         PCShelfRow(symbol: "brain", title: "Mit tud rólam Atlas", line: "Amit megjegyeztem rólad, és hol használom", opens: true)
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                 }
             }
             PCTray {
                 Button { replayOpen = true } label: {
                     PCShelfRow(symbol: "sunrise", title: Self.replayRowTitle, line: "Az első lépések újra, kitalált adatokkal. Semmi nem mentődik.", opens: true)
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
             }
             PCTray {
                 PCSwitchRow("Mozgás észlelése",
-                            line: "Rákérdezek arra a mozgásodra, amit nem rögzítettél.",
+                            line: "Rákérdezek arra a mozgásodra, amit nem rögzítettél, értesítésben is.",
                             symbol: "figure.walk", isOn: $noticeMovement)
             }
             HStack {
@@ -49,8 +49,8 @@ struct PAccountSheet: View {
             .padding(.top, 6)
         }
         .confirmationDialog("Kijelentkezel?", isPresented: $askingSignOut, titleVisibility: .visible) {
-            Button("Kijelentkezem", role: .destructive) { session.signOut() }
-            Button("Mégse", role: .cancel) {}
+            PCSystemButton("Kijelentkezem", role: .destructive) { session.signOut() }
+            PCSystemButton("Mégse", role: .cancel) {}
         }
         .fullScreenCover(isPresented: $tudasOpen) { TudasScreen() }
         .fullScreenCover(isPresented: $replayOpen) { PIndulasReplay(name: me.name) { replayOpen = false } }

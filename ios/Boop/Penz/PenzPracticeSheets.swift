@@ -117,13 +117,13 @@ struct PenzTradePlanSheet: View {
                 PenzPriceField(prompt: "Cél, ha van (nem kötelező)", text: $target, currency: cur)
             }
             PenzCard(label: "MOST LÉPEK BE") {
-                Toggle(isOn: $enterNow) {
+                Toggle(isOn: $enterNow.haptic()) {
                     Text("Már be is léptem").nkFont(15).foregroundStyle(VK.fg)
                 }
                 .tint(penzHue.glow)
                 if enterNow {
                     PenzPriceField(prompt: "A belépő ára", text: $entry, currency: cur)
-                    DatePicker("Mikor", selection: $entryDate, in: ...Date(), displayedComponents: .date)
+                    DatePicker("Mikor", selection: $entryDate.haptic(), in: ...Date(), displayedComponents: .date)
                         .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
                     Text("A belépő a havi keretből fogy; ha nem fér bele, szólok, mennyi fér még.")
                         .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
@@ -197,8 +197,8 @@ struct PenzTradeSheet: View {
             if let t = trade, done == nil { bar(t) }
         }
         .confirmationDialog("Elveted ezt a tervet?", isPresented: $confirmCancel, titleVisibility: .visible) {
-            Button("Elvetem", role: .destructive) { Task { await cancel() } }
-            Button("Mégse", role: .cancel) {}
+            PCSystemButton("Elvetem", role: .destructive) { Task { await cancel() } }
+            PCSystemButton("Mégse", role: .cancel) {}
         } message: {
             Text("A terv a naplóban marad elvetettként, de nem lesz belőle kereskedés.")
         }
@@ -238,7 +238,7 @@ struct PenzTradeSheet: View {
         PenzCard(label: "BELÉPEK") {
             PenzPriceField(prompt: "A belépő ára", text: $price, currency: t.currency)
                 .onAppear { if price.isEmpty, let e = t.plannedEntry { price = penzPriceInput(e) } }
-            DatePicker("Mikor", selection: $date, in: ...Date(), displayedComponents: .date)
+            DatePicker("Mikor", selection: $date.haptic(), in: ...Date(), displayedComponents: .date)
                 .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
             Text("A belépő a havi keretből fogy; ha nem fér bele, szólok, mennyi fér még.")
                 .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
@@ -247,7 +247,7 @@ struct PenzTradeSheet: View {
             Text("Elvetem a tervet").nkFont(14, .semibold).foregroundStyle(VK.fg.opacity(0.7))
                 .frame(maxWidth: .infinity).frame(height: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
     }
 
     // MARK: open → Záróár / Lezárom
@@ -260,7 +260,7 @@ struct PenzTradeSheet: View {
         if mode == "last" {
             PenzCard(label: "ZÁRÓÁR") {
                 PenzPriceField(prompt: "A mai záróár", text: $price, currency: t.currency)
-                DatePicker("Melyik napé", selection: $date, in: ...Date(), displayedComponents: .date)
+                DatePicker("Melyik napé", selection: $date.haptic(), in: ...Date(), displayedComponents: .date)
                     .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
                 Text("Ebből számolom, hol tart papíron. Élő árfolyamot nem figyelek.")
                     .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
@@ -268,7 +268,7 @@ struct PenzTradeSheet: View {
         } else {
             PenzCard(label: "LEZÁROM") {
                 PenzPriceField(prompt: "A kilépő ára", text: $price, currency: t.currency)
-                DatePicker("Mikor", selection: $date, in: ...Date(), displayedComponents: .date)
+                DatePicker("Mikor", selection: $date.haptic(), in: ...Date(), displayedComponents: .date)
                     .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
                 NKMono("MI VOLT EZ? (LEGALÁBB EGY)")
                 NKFlowRow(spacing: 8, rowSpacing: 8) {
@@ -280,11 +280,11 @@ struct PenzTradeSheet: View {
                                 .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(VK.fg.opacity(0.08))))
                                 .overlay(Capsule().stroke(VK.fg.opacity(on ? 0 : 0.14)))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                         .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
-                Toggle(isOn: $mistake) {
+                Toggle(isOn: $mistake.haptic()) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Hibának tartom").nkFont(15).foregroundStyle(VK.fg)
                         Text("A heti visszanézés ezekből keresi a leggyakoribb hibát.").nkFont(12).foregroundStyle(VK.fg.opacity(0.5))

@@ -88,19 +88,19 @@ struct MezoHomePage: View {
         }
         .confirmationDialog(confirm?.title ?? "", isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
                             titleVisibility: .visible, presenting: confirm) { c in
-            Button(c.button) { c.run() }
-            Button("Mégsem", role: .cancel) {}
+            PCSystemButton(c.button) { c.run() }
+            PCSystemButton("Mégsem", role: .cancel) {}
         } message: { c in Text(c.message) }
         .confirmationDialog("Felülírod a sablont?", isPresented: Binding(
             get: { saveRunning != nil }, set: { if !$0 { saveRunning = nil } }), titleVisibility: .visible,
                             presenting: saveRunning) { card in
-            Button("Mentés a sablonba") {
+            PCSystemButton("Mentés a sablonba") {
                 Task {
                     if await model.saveToTemplate(running: card) { show("A sablon frissült"); onChanged() }
                     else { show(model.lastError ?? MezociklusokModel.message(.server)) }
                 }
             }
-            Button("Mégsem", role: .cancel) {}
+            PCSystemButton("Mégsem", role: .cancel) {}
         } message: { card in
             Text("A „\(card.title)” sablon a mostani állapottal íródik felül. A későbbi indítások már így jönnek.")
         }

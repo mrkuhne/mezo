@@ -49,8 +49,8 @@ struct PMealComposer: View {
                 }
             }
             .confirmationDialog("Biztosan elveted? A vázlat és a fotó véglegesen törlődik.", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Elvetem", role: .destructive) { Task { await model.discardCard(); onDone(model.adopted ? .toast("Elvetettem") : nil) } }
-                Button("Mégsem", role: .cancel) {}
+                PCSystemButton("Elvetem", role: .destructive) { Task { await model.discardCard(); onDone(model.adopted ? .toast("Elvetettem") : nil) } }
+                PCSystemButton("Mégsem", role: .cancel) {}
             }
             .mealPhotoLibrary(isPresented: $showLibrary) { data in Task { await took(data) } }
             .fullScreenCover(isPresented: $showCamera) {

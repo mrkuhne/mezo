@@ -138,7 +138,7 @@ public struct NKBare<Content: View>: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Button("Újra", action: retry)
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                         .nkFont(13, .semibold)
                         .foregroundStyle(VK.fg)
                         .padding(.horizontal, 14).frame(height: 34)
@@ -282,7 +282,7 @@ public struct NKAreaPage<Content: View>: View {
                             Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(look.headInk ?? .white)
                                 .frame(width: 44, height: 44)
                         }
-                        .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
+                        .buttonStyle(PCPlain()).glassEffect(.clear.interactive(), in: .circle)
                         .accessibilityLabel("Vissza")
                     }
                     Text(name).nkFont(15, .medium).foregroundStyle(look.headInk ?? VK.fg.opacity(0.85)).lineLimit(1)
@@ -291,7 +291,7 @@ public struct NKAreaPage<Content: View>: View {
                         Button(action: a.action) {
                             NKGlyph(a.glyph, look.headInk ?? .white, size: 17).frame(width: 40, height: 40)
                         }
-                        .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
+                        .buttonStyle(PCPlain()).glassEffect(.clear.interactive(), in: .circle)
                         .accessibilityLabel(a.label)
                     }
                 }
@@ -397,14 +397,14 @@ public struct NKAreaBar: View {
             ForEach(tabs) { t in
                 item(glyph: t.glyph ?? Self.glyph(t.name), label: t.name, badge: t.badge, on: t.name == selected)
                     .contentShape(Rectangle())
-                    .onTapGesture { withAnimation(.easeInOut(duration: 0.22)) { selected = t.name } }
+                    .pcTap { withAnimation(.easeInOut(duration: 0.22)) { selected = t.name } }
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(t.name == selected ? [.isButton, .isSelected] : .isButton)
             }
             if let onAsk {
                 item(glyph: "chat-ink", label: "Boop", badge: 0, on: false)
                     .contentShape(Rectangle())
-                    .onTapGesture(perform: onAsk)
+                    .pcTap(perform: onAsk)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isButton)
             }
@@ -504,7 +504,7 @@ public struct NKAreaSubPage<Content: View>: View {
                                     Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(look.headInk ?? .white)
                                         .frame(width: 44, height: 44)
                                 }
-                                .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
+                                .buttonStyle(PCPlain()).glassEffect(.clear.interactive(), in: .circle)
                                 .accessibilityLabel("Vissza")
                             }
                             Text(crumb).nkFont(15, .medium).foregroundStyle(look.headInk ?? VK.fg.opacity(0.85)).lineLimit(1)
@@ -513,7 +513,7 @@ public struct NKAreaSubPage<Content: View>: View {
                                 Button(action: a.action) {
                                     NKGlyph(a.glyph, look.headInk ?? .white, size: 17).frame(width: 40, height: 40)
                                 }
-                                .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
+                                .buttonStyle(PCPlain()).glassEffect(.clear.interactive(), in: .circle)
                                 .accessibilityLabel(a.label)
                             }
                         }

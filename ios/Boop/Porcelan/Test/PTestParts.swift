@@ -23,15 +23,6 @@ func ptMetricHue(_ id: String) -> PCHue {
     }
 }
 
-/// A status as a small tinted glyph — the colour and the shape carry it, the words go to VoiceOver.
-struct PTStatusIcon: View {
-    let status: TestStatus
-    var body: some View {
-        PCSymbol(status.icon).font(.system(size: 16, weight: .semibold)).foregroundStyle(ptHue(status).text)
-            .accessibilityLabel(status.text)
-    }
-}
-
 /// One key reading under the figure: a readable SF Symbol in its hue's text colour, a one-word label, the value, a state
 /// dot. `today` pairs today's own weigh-in with the trend value in the same cell (a sun glyph marks it). The full label
 /// and the status words live in the accessibility label.
@@ -119,22 +110,18 @@ struct PTNightBars: View {
     }
 }
 
-/// A read-only reading card for one metric of a group: glyph seat and title, the value, its status, a quiet trend.
+/// A read-only reading card for one metric of a group: the shared head with its status, the value, a quiet trend.
 struct PTMetricTile: View {
     let metric: TestState.Metric
 
     var body: some View {
         let hue = ptMetricHue(metric.id)
-        PCTile(padding: 16, radius: PC.tileRadius, tint: hue == .neutral ? nil : hue) {
+        PCTile(padding: 18, radius: PC.tileRadius, tint: hue == .neutral ? nil : hue) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    PCGlyphSeat(metric.icon, hue: hue, size: 30)
-                    Text(metric.title).pcLabel().foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
-                    Spacer(minLength: 0)
-                    if let s = metric.status { PTStatusIcon(status: s) }
-                }
+                PCCardHead(fallback: metric.icon, hue: hue, name: metric.title, status: metric.status?.text,
+                           stateColor: metric.status.map { ptHue($0).text }, oneLine: true, end: .none)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(metric.value ?? "–").font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                    Text(metric.value ?? "–").font(PCFont.number(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                         .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText())
                     if metric.value != nil {
                         Text(metric.unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)

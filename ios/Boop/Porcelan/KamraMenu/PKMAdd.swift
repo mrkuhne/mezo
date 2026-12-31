@@ -292,7 +292,7 @@ struct PKMConfirm: View {
                 PCField("Márka, ha van", text: Binding(get: { m.food.brand ?? "" }, set: { m.food.brand = $0.isEmpty ? nil : $0 }), last: true)
             }
             menuRow("Csoport", value: NewPantryFood.categoryLabel(m.food.category) ?? "Egyéb") {
-                Picker("Csoport", selection: Binding(get: { m.food.category ?? "other" }, set: { m.food.category = $0 })) {
+                Picker("Csoport", selection: Binding(get: { m.food.category ?? "other" }, set: { m.food.category = $0 }).haptic()) {
                     ForEach(NewPantryFood.categories, id: \.key) { Text($0.label).tag($0.key) }
                 }
             }
@@ -312,7 +312,7 @@ struct PKMConfirm: View {
                 }
             }
             menuRow("Mennyire feldolgozott", value: m.food.nova.map { PKMNova.word($0) } ?? "nincs adat") {
-                Picker("Mennyire feldolgozott", selection: Binding(get: { m.food.nova ?? 0 }, set: { m.food.nova = $0 == 0 ? nil : $0 })) {
+                Picker("Mennyire feldolgozott", selection: Binding(get: { m.food.nova ?? 0 }, set: { m.food.nova = $0 == 0 ? nil : $0 }).haptic()) {
                     Text("nincs adat").tag(0)
                     ForEach(1...4, id: \.self) { Text("\($0) · \(PKMNova.word($0))").tag($0) }
                 }
@@ -397,7 +397,7 @@ struct PKMConfirm: View {
             .background { PCRaised(radius: PC.tileRadius) }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .pcOpenTap()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title).accessibilityValue(value).accessibilityAddTraits(.isButton)
     }

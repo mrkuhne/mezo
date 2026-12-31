@@ -28,6 +28,8 @@ import org.springframework.stereotype.Component;
  *   <li>propose — the smart-tier hypothesis loop, capped by {@code reflection.propose.max-per-night}. The costly
  *       step: it runs only on the tier's search nights (PRO Thursday and Sunday, mezo-r36n9.576) or a bought one,
  *       while the steps above follow the tier's upkeep nights.</li>
+ *   <li>wording — reword open hypothesis cards whose title is still a topic label (mezo-r36n9,
+ *       {@link HypothesisCardWordingService}), on every upkeep night; no model call once none is left.</li>
  * </ol>
  *
  * <p>Gated on the master {@code REFLECTION_SWITCH} as well as its own cron switch: three of its
@@ -54,6 +56,7 @@ public class ReflectionJob {
     private final HypothesisEvaluationService evaluationService;
     private final EffectLinkService effectLinkService;
     private final HypothesisPipelineService hypothesisPipelineService;
+    private final HypothesisCardWordingService hypothesisCardWordingService;
 
     @Scheduled(cron = "${mezo.companion.reflection.cron}")
     public void run() {
@@ -75,6 +78,8 @@ public class ReflectionJob {
             if (creditGate.allowsBackground(userId, CreditFeature.NIGHT_SEARCH, today)) {
                 step("propose", userId, () -> hypothesisPipelineService.run(userId, null));
             }
+            // last, so a label written tonight is reworded tonight (mezo-r36n9)
+            step("wording", userId, () -> hypothesisCardWordingService.reword(userId));
         });
     }
 

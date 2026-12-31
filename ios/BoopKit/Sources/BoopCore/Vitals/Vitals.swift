@@ -53,12 +53,16 @@ public struct VitalReading: Sendable, Equatable {
     public let calibrating: Calibrating?
     /// The median of the earlier days (your typical value); nil while calibrating. Wrist temperature is shown against it.
     public let baseline: Double?
+    /// The pulse is the night's (a ring writes no resting pulse, `mezo-r36n9.529`): every value here is, never mixed.
+    public let night: Bool
 
     public init(kind: VitalKind, today: Double?, series: [Double?], normal: ClosedRange<Double>?, calibrating: Calibrating?,
-                baseline: Double? = nil) {
+                baseline: Double? = nil, night: Bool = false) {
         self.kind = kind; self.today = today; self.series = series; self.normal = normal; self.calibrating = calibrating
-        self.baseline = baseline
+        self.baseline = baseline; self.night = night
     }
+
+    public var name: String { BodyItem.vital(kind).name(night: night) }
 
     /// Today's value minus your typical one (wrist temperature: „+0,3 °C"); nil when either is missing.
     public var deviation: Double? {
@@ -93,12 +97,19 @@ public func percentile(_ sorted: [Double], _ p: Double) -> Double {
 
 /// Every vital's reading from Health's daily rows (any order); `today` is the local day string (yyyy-MM-dd). Only the
 /// last `window` days count (the owner's call 2026-12-07: your usual range is the last 30 days).
-public func vitalReadings(_ days: [DayTotals], today: String, window: Int = 30) -> [VitalKind: VitalReading] {
+/// `nightPulses`: wake day → the night's pulse; it stands in for the resting pulse by the server's rule (`PulseBasis`).
+public func vitalReadings(_ days: [DayTotals], nightPulses: [String: Int] = [:], today: String, window: Int = 30) -> [VitalKind: VitalReading] {
     let first = vitalsDayNumber(today).map { vitalsDay($0 - (window - 1)) } ?? ""
-    let sorted = days.filter { $0.date <= today && $0.date >= first }.sorted { $0.date < $1.date }
+    var rows = days
+    let known = Set(days.map(\.date))
+    rows += nightPulses.keys.filter { !known.contains($0) }.map { DayTotals(date: $0) }   // a night with nothing else that day
+    let sorted = rows.filter { $0.date <= today && $0.date >= first }.sorted { $0.date < $1.date }
+    let lastResting = sorted.last { $0.restingHr != nil }?.date, lastNight = sorted.last { nightPulses[$0.date] != nil }?.date
+    let night = lastNight.map { $0 > lastResting ?? "" } ?? false
     var out: [VitalKind: VitalReading] = [:]
     for kind in VitalKind.allCases {
-        let series = sorted.map { kind.value($0) }
+        let byNight = night && kind == .restingHr
+        let series = sorted.map { byNight ? nightPulses[$0.date].map(Double.init) : kind.value($0) }
         // which index holds "today's" value
         var idx: Int? = nil
         if let last = sorted.indices.last, sorted[last].date == today, series[last] != nil {
@@ -114,7 +125,7 @@ public func vitalReadings(_ days: [DayTotals], today: String, window: Int = 30) 
             ? percentile(earlier, 0.2)...percentile(earlier, 0.8) : nil
         let calibrating = normal == nil ? VitalReading.Calibrating(have: earlier.count, need: vitalsDaysNeeded) : nil
         out[kind] = VitalReading(kind: kind, today: idx.flatMap { series[$0] }, series: series, normal: normal,
-                                 calibrating: calibrating, baseline: normal == nil ? nil : percentile(earlier, 0.5))
+                                 calibrating: calibrating, baseline: normal == nil ? nil : percentile(earlier, 0.5), night: byNight)
     }
     return out
 }

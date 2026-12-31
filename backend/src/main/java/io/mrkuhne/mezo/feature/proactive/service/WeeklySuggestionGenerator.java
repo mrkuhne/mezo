@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
+import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
@@ -139,7 +140,9 @@ public class WeeklySuggestionGenerator {
         String patterns = patternRepository
                 .findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(userId).stream()
                 // S6 (mezo-d6ivw.6): a forgotten observation never reaches a prompt again
-                .filter(p -> !p.isForgotten())
+                .filter(p -> !p.isForgotten() && !p.isSleepingCatalogPair())
+                // mezo-r36n9: a retired row (true by construction, or about the system) is no pattern of his
+                .filter(p -> !PatternEntity.STATUS_TRIVIAL.equals(p.getStatus()))
                 .map(p -> "- " + p.getTitle() + " (státusz: " + p.getStatus() + ")")
                 .collect(Collectors.joining("\n"));
         // mezo-ned9: ONE owner-local derivation feeds both dates on this path — `weekStart` is the

@@ -69,7 +69,7 @@ struct ScoreDetailContent {
             // without a server caption the ring's is the headline, which the dial already says
             baseline = ring.percent == nil ? "" : sum != nil ? (m?.caption ?? "") : ring.caption
             values = [sum.map(Self.sleepWeekValue) ?? Self.vitalValue(.hrv, "waveform.path.ecg", "Nyugalmi HRV", vitals),
-                      Self.vitalValue(.restingHr, "heart.fill", "Nyugalmi pulzus", vitals)]
+                      Self.vitalValue(.restingHr, "heart.fill", vitals[.restingHr]?.name ?? "Nyugalmi pulzus", vitals)]
             whyNoData = ring.percent == nil
                 ? "Ma még nincs elég adatom. Ha beírod a tegnapi alvásod a „+” gombbal, azonnal kiszámolom." : nil
             // the „why" card already says it when there is no score
@@ -77,7 +77,7 @@ struct ScoreDetailContent {
                 : m.flatMap { $0.sentence.isEmpty ? nil : Reading(title: $0.headline.isEmpty ? "Boop olvasata" : $0.headline, text: $0.sentence) }
             timeline = all.filter { [.sleep, .checkin, .workout, .sport].contains($0.kind) }
             trends = (sum == nil || hasHrv ? [Self.vitalTrend(.hrv, "waveform.path.ecg", "Nyugalmi HRV", vitals)] : [])
-                + [Self.vitalTrend(.restingHr, "heart.fill", "Nyugalmi pulzus", vitals)]
+                + [Self.vitalTrend(.restingHr, "heart.fill", vitals[.restingHr]?.name ?? "Nyugalmi pulzus", vitals)]
         case .alvas:
             hue = .alvas; tone = .alvas
             let m = brief?.metric(.alvas)
@@ -104,7 +104,7 @@ struct ScoreDetailContent {
                 Trend(icon: "moon.zzz.fill", title: "Mélyalvás · 7 nap", value: (deep.last ?? nil).map { "\(Int($0))" }, unit: "perc",
                       status: nil, series: deep, band: deepBand,
                       accessibility: "Mélyalvás az elmúlt hét napban" + ((deep.last ?? nil).map { ", tegnap \(Int($0)) perc" } ?? "")),
-                Self.vitalTrend(.restingHr, "heart.fill", "Nyugalmi pulzus", vitals),
+                Self.vitalTrend(.restingHr, "heart.fill", vitals[.restingHr]?.name ?? "Nyugalmi pulzus", vitals),
             ]
         case .terheles:
             hue = .terheles; tone = .terheles

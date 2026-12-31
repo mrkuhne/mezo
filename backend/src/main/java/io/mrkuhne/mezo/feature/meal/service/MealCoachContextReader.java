@@ -112,8 +112,10 @@ class MealCoachContextReader {
     PersonContext read(UUID userId, LocalDate date) {
         BiometricProfileEntity profile = profiles.findByCreatedByAndDeletedFalse(userId).orElse(null);
         // The weight as of that day — a later weigh-in must not leak into an earlier meal's prompt.
+        // Newest by its own day: an import may write an old weigh-in today (mezo-r36n9.585).
         BigDecimal weight = weights
-            .findFirstByCreatedByAndDeletedFalseAndDateBetweenOrderByCreatedAtDesc(userId, date.minusDays(30), date)
+            .findFirstByCreatedByAndDeletedFalseAndDateLessThanEqualOrderByDateDescCreatedAtDesc(userId, date)
+            .filter(w -> !w.getDate().isBefore(date.minusDays(30)))
             .map(WeightLogEntity::getWeightKg).orElse(null);
         GoalEntity goal = goals.findByCreatedByAndStatusAndDeletedFalse(userId, "active").stream()
             .findFirst().orElse(null);

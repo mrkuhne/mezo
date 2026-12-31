@@ -55,7 +55,7 @@ struct PenzActionRow: View {
                     .opacity(a.enabled ? 1 : 0.5)
                     .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .disabled(!a.enabled)
             }
         }
@@ -133,7 +133,7 @@ struct PenzMoreLink: View {
             }
             .padding(.top, 14).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
     }
 }
 
@@ -175,7 +175,7 @@ struct PenzCategoryChips: View {
                     .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(VK.fg.opacity(0.08))))
                     .overlay(Capsule().stroke(VK.fg.opacity(on ? 0 : 0.14)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }

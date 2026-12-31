@@ -1810,6 +1810,9 @@ mezo:
         max-per-night: 2
         # Days of text signals the search reads; the gap Sunday -> Thursday (tiers.PRO.night-search-days) is four.
         signal-days: 4
+      wording:
+        # Open hypothesis cards whose title is a topic label, reworded per night (one smart call each).
+        max-per-night: 30
       lifecycle:
         confirm-streak: 3
         refute-streak: 3
@@ -1910,6 +1913,10 @@ mezo:
       # those the costly similar-word score; similar words alone are looked for (over every memory) only when none is
       # found. Off = every matching memory is scored and every memory is checked for similar words, as before.
       bounded-word-search: ${MEZO_ATLAS_BOUNDED_WORD_SEARCH:false}
+      # mezo-r36n9.485.24 (needs forget-v2): a forget also hides earlier turns whose message or answer restates the
+      # forgotten thing, „jegyezd meg” brings a forgotten thing back, a rewrite of a summary that failed is retried until
+      # done, and undoing a person fact hides the message it came from. Off = the forget as before.
+      forget-complete: ${MEZO_ATLAS_FORGET_COMPLETE:false}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}

@@ -34,7 +34,7 @@ struct PChatAttachSheet: View {
 
     private func door(_ symbol: String, _ title: String, _ action: @escaping () -> Void, hue: PCHue = .neutral) -> some View {
         Button(action: action) { PCShelfRow(symbol: symbol, hue: hue, title: title) }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityLabel(title)
     }
 }

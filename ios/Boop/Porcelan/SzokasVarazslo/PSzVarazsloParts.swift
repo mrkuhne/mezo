@@ -86,9 +86,8 @@ struct PSzChainTile: View {
             .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             .opacity(locked && !picked ? 0.45 : 1)
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .disabled(locked)
-        .sensoryFeedback(.selection, trigger: picked)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(chain.title), \(chain.habits.count) szokás, \(full ? "tele, egy pihen" : "van hely")")
         .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
@@ -135,7 +134,7 @@ struct PSzIdeaTile: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 40)   // smaller: the clay lungs fall back to the drawn ones
+                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 40, disc: true)   // smaller: the clay lungs fall back to the drawn ones
                 Text(title).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -144,7 +143,7 @@ struct PSzIdeaTile: View {
             .background { if picked { PCPressed(radius: 18) } else { PCRaised(radius: 18) } }
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityLabel(title)
         .accessibilityHint("Ez lesz a tett")
         .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
@@ -175,7 +174,6 @@ struct PSzEffortRow: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 14)
-        .sensoryFeedback(.selection, trigger: picked)
     }
 
     private func grade(_ g: Int) -> some View {
@@ -196,7 +194,7 @@ struct PSzEffortRow: View {
             .background { if on { PCPressed(radius: 16) } else { PCRaised(radius: 16) } }
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityLabel("\(title) \(grades[g])")
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
@@ -212,7 +210,7 @@ struct PSzMetricChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 28)
+                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 28, disc: true)
                 Text(name).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink).lineLimit(2).minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
             }
@@ -220,7 +218,7 @@ struct PSzMetricChip: View {
             .background { if picked { PCPressed(radius: 22) } else { PCRaised(radius: 22) } }
             .contentShape(Capsule())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityLabel(name)
         .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
     }
@@ -265,7 +263,7 @@ struct PSzChainRope: View {
                     let row = bead(h.title, h.pcSymbol(rules.szHue), hue: hue, state: resting ? .resting : .plain, last: false)
                     if rules.needsPark {
                         Button { onPark(h.defId) } label: { row }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PCPlain())
                             .accessibilityLabel(resting ? "\(h.title), pihen" : h.title)
                             .accessibilityHint("koppints, ha ez pihenjen")
                     } else {
@@ -328,8 +326,8 @@ struct PSzVowRow: View {
             .background { if vowed { PCPressed(radius: PC.tileRadius) } else { PCRaised(radius: PC.tileRadius) } }
             .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
-        .buttonStyle(PCPress(tick: false))
-        .sensoryFeedback(.success, trigger: vowed) { _, on in on }
+        .buttonStyle(PCPress())
+        .pcHaptic(.success, trigger: vowed) { _, on in on }
         .accessibilityLabel("Vállalom: \(line.prefix(1).lowercased() + line.dropFirst())")
         .accessibilityAddTraits(vowed ? [.isButton, .isSelected] : .isButton)
     }

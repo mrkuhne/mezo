@@ -24,6 +24,18 @@ public enum MovementDetector {
     /// A ring reads the pulse about every five minutes: a reading stands for the minutes this near to it.
     static let pulseReach: TimeInterval = 5 * 60
 
+    // Raised pulse alone (skiing, cycling, rowing: hardly a step). Replayed on six real days, 2026-12-30: 11 of 13 long
+    // workouts found, no question without a workout (`mezo-r36n9.587`).
+    static let slot: TimeInterval = 5 * 60
+    static let pulseMinutes = 20
+    static let pulseBridge: TimeInterval = 10 * 60
+    /// No calm reading after it for this long: the ring was off or out of reach, it is taken as over.
+    static let pulseWait: TimeInterval = 2 * 3600
+    /// Raised five-minute averages it takes at least: a sparse pulse gives one reading to each.
+    static let pulseSlots = 3
+    /// Known time explains a movement from a quarter of it on.
+    static let share = 4.0
+
     /// What makes a pulse „raised" for him.
     public struct Body: Equatable, Sendable {
         public var age: Int?
@@ -69,15 +81,35 @@ public enum MovementDetector {
             .filter { $0.span.duration >= Double(minMinutes) * 60 && !isStroll($0.block, body: body, percent: percent) }
             .map { DetectedMovement(start: $0.span.start, end: $0.span.end, guess: kind(ofActivity: $0.block.activity),
                                     avgHr: $0.block.avgHr, kcal: $0.block.energy?.kcal) }
-        let detected = stretches(minutes, body: body, percent: percent)
-            .filter { m in !imported.contains { overlap($0.span, m.interval) > 0 } }
-
-        return (workouts + detected)
-            .filter { m in
-                m.start >= earliest && now.timeIntervalSince(m.end) >= settle
-                    && !logged.contains { overlap($0, m.interval) > 0 }
-                    && !answered.contains { overlap($0, m.interval) * 2 >= min($0.duration, m.interval.duration) }
+        func answeredAlready(_ m: DetectedMovement) -> Bool { answered.contains { explains($0, m.interval) } }
+        /// Nothing known in its time, and he has not answered it.
+        func free(_ m: DetectedMovement) -> Bool {
+            m.start >= earliest && !logged.contains { overlap($0, m.interval) > 0 } && !answeredAlready(m)
+        }
+        let stepped = stretches(minutes, body: body, percent: percent)
+        let known = stepped.filter { !free($0) }   // a walk already settled does not come back as its own pulse
+        let walks = stepped.filter { m in free(m) && !imported.contains { overlap($0.span, m.interval) > 0 } }
+        // Raised pulse alone. What is known explains a long stretch only where it fills a good part of it (`share`): the
+        // walk to the lift is not the day's skiing. The ring's own calm stroll says even less, it has to fill half.
+        let pulses: [DetectedMovement] = raisedPulse(minutes, body: body, percent: percent).compactMap { p in
+            var m = p.movement
+            guard p.closed || now.timeIntervalSince(m.end) >= pulseWait, m.start >= earliest, !answeredAlready(m) else { return nil }
+            func filled(_ spans: [DateInterval]) -> TimeInterval { covered(m.interval, by: spans) }
+            let strolls = imported.filter { isStroll($0.block, body: body, percent: percent) }.map(\.span)
+            let inside = workouts.filter { overlap($0.interval, m.interval) > 0 }
+            guard filled(logged + inside.map(\.interval)) * share < m.interval.duration, filled(strolls) * 2 < m.interval.duration,
+                  filled((walks + known).map(\.interval)) * 2 < m.interval.duration else { return nil }
+            if let named = inside.first(where: { $0.guess != .other && $0.guess != .walking }) {
+                m.guess = named.guess
+            } else if filled(stepped.map(\.interval)) * 2 >= m.interval.duration,
+                      let walk = stepped.filter({ overlap($0.interval, m.interval) > 0 }).max(by: { $0.interval.duration < $1.interval.duration }) {
+                m.guess = walk.guess   // mostly steps: a walk the ring filed in part
             }
+            return m
+        }
+        // One question for one time: the long stretch's once it is over, until then the walk's or the workout's.
+        let single = (workouts.filter(free) + walks).filter { s in !pulses.contains { overlap($0.interval, s.interval) > 0 } }
+        return (single + pulses).filter { now.timeIntervalSince($0.end) >= settle }
     }
 
     /// A ring files every short, calm walk as a workout by itself. Without a sport's name it needs the same raised pulse as
@@ -102,6 +134,24 @@ public enum MovementDetector {
         guard let start = b.startAt else { return nil }
         let end = b.endAt ?? start.addingTimeInterval(Double(b.minutes) * 60)
         return DateInterval(start: start, end: max(start, end))
+    }
+
+    /// `known` is the same movement as `m`, seen again: a later reading or the ring's own workout shifts its ends. A short one
+    /// inside a much longer one is not.
+    static func explains(_ known: DateInterval, _ m: DateInterval) -> Bool {
+        let shared = overlap(known, m)
+        return shared * 2 >= min(known.duration, m.duration) && shared * share >= m.duration
+    }
+
+    /// How much of `m` the spans fill, time that is in several of them counted once.
+    private static func covered(_ m: DateInterval, by spans: [DateInterval]) -> TimeInterval {
+        var reached = m.start, sum: TimeInterval = 0
+        for s in spans.sorted(by: { $0.start < $1.start }) {
+            let from = max(s.start, reached), to = min(s.end, m.end)
+            guard to > from else { continue }
+            sum += to.timeIntervalSince(from); reached = to
+        }
+        return sum
     }
 
     private static func overlap(_ a: DateInterval, _ b: DateInterval) -> TimeInterval {
@@ -129,11 +179,40 @@ public enum MovementDetector {
         return runs.filter { $0.count >= minMinutes }.map { run in
             let start = run[0].start, end = run[run.count - 1].start.addingTimeInterval(60)
             let all = minutes.filter { $0.start >= start && $0.start < end }
-            let pulses = all.compactMap(\.hr), kcal = all.reduce(0) { $0 + $1.kcal }
             let pace = run.reduce(0) { $0 + $1.steps } / Double(run.count)
             return DetectedMovement(start: start, end: end, guess: pace >= runSteps ? .running : .walking,
-                                    avgHr: pulses.isEmpty ? nil : Int((pulses.reduce(0, +) / Double(pulses.count)).rounded()),
-                                    kcal: kcal < 1 ? nil : Int(kcal.rounded()))
+                                    avgHr: average(all).map { Int($0.rounded()) }, kcal: energy(all))
         }
+    }
+
+    /// Runs of five-minute pulse averages above the bar, whatever the steps say. `closed`: a later reading shows it is over
+    /// (the pulse arrives in batches, so the newest reading may be the middle of the movement).
+    private static func raisedPulse(_ minutes: [MovementMinute], body: Body, percent: Int) -> [(movement: DetectedMovement, closed: Bool)] {
+        let read = minutes.filter { $0.hr != nil }
+        guard let newest = read.map(\.start).max() else { return [] }
+        let slots = Dictionary(grouping: read) { ($0.start.timeIntervalSinceReferenceDate / slot).rounded(.down) * slot }
+            .filter { _, m in body.raised(average(m)!, percent: percent) == true }
+            .keys.sorted().map { Date(timeIntervalSinceReferenceDate: $0) }
+        var runs: [[Date]] = []
+        for s in slots {
+            if let last = runs.last?.last, s.timeIntervalSince(last) - slot <= pulseBridge { runs[runs.count - 1].append(s) } else { runs.append([s]) }
+        }
+        return runs.compactMap { run in
+            let span = DateInterval(start: run[0], end: run[run.count - 1].addingTimeInterval(slot))
+            guard run.count >= pulseSlots, span.duration >= Double(pulseMinutes) * 60, Double(run.count) * slot * 2 >= span.duration else { return nil }
+            let all = minutes.filter { $0.start >= span.start && $0.start < span.end }
+            return (DetectedMovement(start: span.start, end: span.end, guess: .other, avgHr: average(all).map { Int($0.rounded()) }, kcal: energy(all)),
+                    newest >= span.end.addingTimeInterval(pulseBridge + slot))
+        }
+    }
+
+    private static func average(_ minutes: [MovementMinute]) -> Double? {
+        let pulses = minutes.compactMap(\.hr)
+        return pulses.isEmpty ? nil : pulses.reduce(0, +) / Double(pulses.count)
+    }
+
+    private static func energy(_ minutes: [MovementMinute]) -> Int? {
+        let kcal = minutes.reduce(0) { $0 + $1.kcal }
+        return kcal < 1 ? nil : Int(kcal.rounded())
     }
 }

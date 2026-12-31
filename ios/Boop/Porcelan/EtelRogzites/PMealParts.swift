@@ -116,8 +116,8 @@ struct PMealDoorRow: View {
                 Button(action: door.action) {
                     HStack(spacing: 12) {
                         PCSymbol(door.symbol, size: 26).foregroundStyle(PCHue.food.text)
-                            .frame(width: 46, height: 46).background(Circle().fill(PCHue.food.soft))
-                        Text(door.title).font(PCFont.tile).foregroundStyle(PC.ink)
+                            .frame(width: 42, height: 42)
+                        Text(door.title).font(PCCalm.says).foregroundStyle(PC.ink)
                             .lineLimit(1).minimumScaleFactor(0.75)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -242,7 +242,7 @@ struct PMealFoodCard<Lead: View>: View {
             .background { PCRaised(radius: PC.tileRadius) }
             .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
     }
 
     private var title: some View {
@@ -255,7 +255,7 @@ struct PMealFoodCard<Lead: View>: View {
 
     private var plus: some View {
         Image(systemName: "plus").font(.system(size: 16, weight: .bold, design: .rounded)).foregroundStyle(PC.actionText)
-            .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft))
+            .frame(width: 40, height: 40)
             .accessibilityHidden(true)
     }
 }
@@ -269,7 +269,7 @@ struct PMealGroupArt: View {
 
     var body: some View {
         Image(Self.picture(category)).resizable().scaledToFit().padding(size * 0.14)
-            .frame(width: size, height: size).background(Circle().fill(PCHue.food.soft))
+            .frame(width: size, height: size)
             .accessibilityHidden(true)
     }
 }
@@ -332,7 +332,7 @@ struct PMealWhenRow: View {
                 .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 58)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(model.kind == .drink ? "Mikor ittad" : "Mikor etted"): \(label)")
             .accessibilityHint(open ? "Bezárja a választást" : "Megnyitja az időpont választását")
@@ -359,9 +359,9 @@ struct PMealWhenRow: View {
                     .padding(.horizontal, 14)
                 }
                 if picking {
-                    DatePicker("Mikor etted", selection: Binding(get: { model.capturedAt }, set: { model.setTime($0) }),
+                    DatePicker("Mikor etted", selection: Binding(get: { model.capturedAt }, set: { model.setTime($0) }).haptic(),
                                in: model.earliestTime...BoopClock.now(), displayedComponents: [.date, .hourAndMinute])
-                        .datePickerStyle(.compact).labelsHidden().tint(PC.action)
+                        .datePickerStyle(.compact).labelsHidden().pcOpenTap().tint(PC.action)
                         .environment(\.locale, Locale(identifier: "hu_HU"))
                         .padding(.horizontal, 14).frame(minHeight: 44)
                 }

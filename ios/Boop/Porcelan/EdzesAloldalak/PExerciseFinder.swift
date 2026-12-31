@@ -115,7 +115,7 @@ struct PExerciseFinder<Top: View>: View {
                             Image(systemName: "xmark.circle.fill").font(.body).foregroundStyle(PC.ink3)
                                 .frame(width: 44, height: 44).contentShape(Rectangle())
                         }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .accessibilityLabel("Keresés törlése")
                     }
                 }
@@ -437,8 +437,7 @@ struct PFinderMuscleChip: View {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
-        .sensoryFeedback(.selection, trigger: on)
+        .buttonStyle(PCPress())
         .accessibilityLabel(badge.map { "\(title), \($0)" } ?? title)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
@@ -481,7 +480,7 @@ struct PFinderRow: View {
                 .padding(.leading, 16).padding(.vertical, 10)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityElement(children: .combine)
             .accessibilityValue(mode.isMulti && selected ? "kijelölve" : "")
             .accessibilityHint("Megnyitja az adatlapot")

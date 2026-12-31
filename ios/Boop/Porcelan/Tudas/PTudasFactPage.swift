@@ -31,7 +31,7 @@ struct PTudasDeck: View {
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.paging)
-                .scrollPosition(id: $page)
+                .scrollPosition(id: $page.hapticPage())
                 .scrollIndicators(.hidden)
                 .safeAreaInset(edge: .top, spacing: 0) { topBar(group).hidden().accessibilityHidden(true) }
                 topBar(group)

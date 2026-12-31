@@ -51,6 +51,7 @@ public struct PCCalendarSheet: View {
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 24).onEnded { g in
                 guard abs(g.translation.width) > 60, abs(g.translation.width) > abs(g.translation.height) * 1.5 else { return }
+                PCHaptics.play(.choice)
                 shift(g.translation.width < 0 ? 1 : -1)
             })
             PCSecondaryButton("Ma") { onPick(Date()); dismiss() }
@@ -60,7 +61,6 @@ public struct PCCalendarSheet: View {
         .padding(.horizontal, 20)
         .padding(.top, 26)
         .background { PCGround(lean: .pale) }
-        .sensoryFeedback(.selection, trigger: month)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
@@ -112,7 +112,7 @@ public struct PCCalendarSheet: View {
             .background { if picked { PCPressed(radius: 18, tint: hue).padding(.horizontal, 3) } }
             .contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .disabled(closed)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.spoken(day) + (today ? ", ma" : "") + (marked ? ", van bejegyzés" : ""))

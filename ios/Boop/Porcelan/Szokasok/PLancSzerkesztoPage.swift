@@ -82,11 +82,10 @@ struct PLancSzerkesztoPage: View {
 
     private func order(_ c: SzChainView) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Sorrend")
-            if c.habits.isEmpty {
-                PCWell { Text(c.emptyLine).font(PCFont.body).foregroundStyle(PC.ink2).frame(maxWidth: .infinity, alignment: .leading) }
-            } else {
-                PCTray {
+            PCCalmCard("Sorrend", icon: "list.bullet", hue: PSz.hue(c.hue), pressed: c.habits.isEmpty, inset: c.habits.isEmpty) {
+                if c.habits.isEmpty {
+                    Text(c.emptyLine).font(PCFont.body).foregroundStyle(PC.ink2).frame(maxWidth: .infinity, alignment: .leading)
+                } else {
                     ForEach(Array(c.habits.enumerated()), id: \.element.key) { i, h in
                         if i > 0 { PCRule(inset: 66) }
                         row(h, i, c)
@@ -152,8 +151,7 @@ struct PLancSzerkesztoPage: View {
 
     private func resting(_ c: SzChainView) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Most pihen")
-            PCTray {
+            PCCalmCard("Most pihen", icon: "moon.fill", hue: .sleep) {
                 ForEach(Array(c.resting.enumerated()), id: \.element.key) { i, h in
                     if i > 0 { PCRule(inset: 66) }
                     VStack(alignment: .leading, spacing: 8) {

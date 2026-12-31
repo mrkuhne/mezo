@@ -81,14 +81,17 @@ public record AtlasMemoryProperties(
         boolean singleStore,
         /** mezo-r36n9.485.50 — the word search scores a bounded number of memories (those sharing the most words) and looks
          *  for similar words over every memory only when none is found; only that rare case still grows with the memory. */
-        boolean boundedWordSearch) {
+        boolean boundedWordSearch,
+        /** mezo-r36n9.485.24 — a forget also hides the turns that only restated the thing, resumes a rewrite that failed
+         *  and can be taken back by „jegyezd meg” (read only with forget-v2). */
+        boolean forgetComplete) {
 
     @ConstructorBinding
     public AtlasMemoryProperties {
     }
 
     /**
-     * The shape before {@code single-store} (5.2b) and {@code bounded-word-search}, with both off: every caller written
+     * The shape before {@code single-store} (5.2b), {@code bounded-word-search} and {@code forget-complete}, all off: every caller written
      * before them keeps compiling and keeps meaning what it meant. Goes with the switch in 5.2c.
      */
     public AtlasMemoryProperties(
@@ -104,7 +107,7 @@ public record AtlasMemoryProperties(
                 structuredExtraction, decisionEngine, durableJobs, autoLearn, explicitRemember, userModel,
                 backgroundSynthesis, changeHistory, contextBudget, queryIntent, sensitivityGate, fastRecall,
                 forgetVetoSimilarity, decisionSameSimilarity, decisionAmbiguousSimilarity, vetoNearSimilarity,
-                vetoConflictGuard, userModelBudget, synthesisBudget, historyBudget, contextLimits, false, false);
+                vetoConflictGuard, userModelBudget, synthesisBudget, historyBudget, contextLimits, false, false, false);
     }
 
     /**
@@ -169,6 +172,11 @@ public record AtlasMemoryProperties(
      */
     public boolean autoLearnActive() {
         return autoLearn && decisionEngineActive() && forgetV2;
+    }
+
+    /** mezo-r36n9.485.24: completes the 1.3 forget — without {@code forget-v2} it is off. */
+    public boolean forgetCompleteActive() {
+        return forgetComplete && forgetV2;
     }
 
     /** 2.3: „jegyezd meg” needs the structured gate (subject self, asserted) — without it it is off. */

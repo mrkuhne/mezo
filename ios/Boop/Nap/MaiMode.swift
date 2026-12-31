@@ -120,7 +120,7 @@ struct KimeloBanner: View {
             Button(action: onLeave) {
                 Text("Kilépek").nkFont(13, .semibold).foregroundStyle(VK.fg.opacity(0.6))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PCPlain())
         }
         .padding(.horizontal, 14).frame(minHeight: 36)
         .glassEffect(.clear, in: .capsule)

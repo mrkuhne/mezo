@@ -77,7 +77,7 @@ struct EtelListCard: View {
                     .etelTone(.drink)
                     .contentShape(RoundedRectangle(cornerRadius: 26))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("Bevásárlólista, \(done) a \(live.count)-ből a kosárban")
                 .accessibilityAddTraits(.isButton)

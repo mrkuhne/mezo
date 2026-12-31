@@ -127,7 +127,7 @@ struct PRecipeImport: View {
     /// One of three, as the search page's modes: one raised tray, the chosen one pressed in.
     private var modes: some View {
         HStack(spacing: 4) { mode("Link", .link); mode("Szöveg", .text); mode("Fotó", .photo) }
-            .padding(5).background { PCRaised(radius: 25) }.sensoryFeedback(.selection, trigger: model.mode)
+            .padding(5).background { PCRaised(radius: 25) }
     }
 
     private func mode(_ title: String, _ m: RecipeImportModel.Mode) -> some View {
@@ -137,6 +137,6 @@ struct PRecipeImport: View {
                 .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, minHeight: 40)
                 .background { if on { PCPressed(radius: 20, tint: .food) } }.contentShape(Capsule())
         }
-        .buttonStyle(PCPress(tick: false)).accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+        .buttonStyle(PCPress()).accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }

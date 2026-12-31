@@ -494,7 +494,7 @@ struct PBlokkMuscleRows: View {
                                    swap: { sheet = .swap(r.row.id) },
                                    remove: { withAnimation(reduceMotion ? nil : .snappy) { ui.remove(r.row.id, from: model) } },
                                    technique: { pick(TechniquePick(day: index, exercise: r.index)) },
-                                   move: { _ in }, drag: DragGesture())
+                                   move: { _ in }, drag: DragGesture()) // haptic: none, the drag does nothing here
             }
         }
     }
@@ -504,7 +504,7 @@ struct PBlokkMuscleRows: View {
         Menu {
             ForEach(Array(draft.days.enumerated()), id: \.offset) { i, d in
                 if i != model.lockedDayIndex {
-                    Button(d.exercises.isEmpty ? "\(d.name), pihenőnap" : "\(d.name), \(d.title)") { sheet = .add(i, muscles: [muscle]) }
+                    PCSystemButton(d.exercises.isEmpty ? "\(d.name), pihenőnap" : "\(d.name), \(d.title)") { sheet = .add(i, muscles: [muscle]) }
                 }
             }
         } label: {
@@ -518,6 +518,7 @@ struct PBlokkMuscleRows: View {
             .background { PCPressed(radius: 34) }
             .contentShape(Capsule())
         }
+        .pcOpenTap()
         .accessibilityHint("Válaszd ki a napot")
     }
 }

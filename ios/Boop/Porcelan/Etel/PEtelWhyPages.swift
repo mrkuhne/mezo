@@ -73,17 +73,17 @@ struct PEtelWhyHead: View {
 /// A shelf of factors under a title; each row opens that factor.
 struct PEtelFactorShelf: View {
     let title: String
+    var icon = "chart.bar.fill"
     let factors: [KVFactor]
     let onFactor: (KVFactor) -> Void
     var body: some View {
         if !factors.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                PCGroupHead(title)
-                PCTray {
+                PCCalmCard(title, icon: icon, hue: .food) {
                     ForEach(Array(factors.enumerated()), id: \.element.id) { i, f in
                         if i > 0 { PCRule(inset: 66) }
                         Button { onFactor(f) } label: { PEtelFactorRow(factor: f) }
-                            .buttonStyle(PCPress(tick: false))
+                            .buttonStyle(PCPress())
                     }
                 }
             }
@@ -125,11 +125,10 @@ struct PEtelQualityPage: View {
                                    how: how, symbol: "leaf.fill")
         PEtelReadingPage(reading: reading, onClose: onClose) {
             if percent != nil {
-                PEtelFactorShelf(title: "Ami adta", factors: gave, onFactor: onFactor)
+                PEtelFactorShelf(title: "Ami adta", icon: "star.fill", factors: gave, onFactor: onFactor)
                 if !left.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        PCGroupHead("Itt maradt még pont")
-                        PCTray {
+                        PCCalmCard("Itt maradt még pont", icon: "target", hue: .food) {
                             ForEach(Array(left.enumerated()), id: \.element.factor.id) { i, l in
                                 if i > 0 { PCRule(inset: 66) }
                                 Button { onFactor(l.factor) } label: {
@@ -144,7 +143,7 @@ struct PEtelQualityPage: View {
                                     .accessibilityLabel("\(l.factor.name), még \(l.gap) pont maradt benne")
                                     .accessibilityAddTraits(.isButton)
                                 }
-                                .buttonStyle(PCPress(tick: false))
+                                .buttonStyle(PCPress())
                             }
                         }
                     }
@@ -182,16 +181,12 @@ struct PEtelGlucosePage: View {
                                    sentence: sentence, how: Self.how, symbol: "drop.fill")
         PEtelReadingPage(reading: reading, onClose: onClose) {
             if !model.meals.isEmpty {
+                PEtelGlucoseWell(model: model, onMeal: onMeal)
                 VStack(alignment: .leading, spacing: 14) {
-                    PCGroupHead("Így telt a nap", line: "Becslés az ételeidből, nem mérés.")
-                    PEtelGlucoseWell(model: model, onMeal: onMeal)
-                }
-                VStack(alignment: .leading, spacing: 14) {
-                    PCGroupHead("Étkezésenként")
-                    PCTray {
+                    PCCalmCard("Étkezésenként", icon: "fork.knife", hue: .food) {
                         ForEach(Array(model.meals.enumerated()), id: \.element.id) { i, m in
                             if i > 0 { PCRule(inset: 18) }
-                            Button { onMeal(m.id) } label: { row(m) }.buttonStyle(PCPress(tick: false))
+                            Button { onMeal(m.id) } label: { row(m) }.buttonStyle(PCPress())
                         }
                     }
                 }
@@ -227,7 +222,8 @@ struct PEtelGlucoseWell: View {
     let model: KVModel
     let onMeal: (UUID) -> Void
     var body: some View {
-        PCWell(padding: 14, radius: PC.tileRadius, tint: .sky) {
+        PCCalmCard("Így telt a nap", icon: "chart.line.uptrend.xyaxis", hue: .sky, status: "Becslés az ételeidből, nem mérés.", quiet: true,
+                   pressed: true, inset: true) {
             VStack(alignment: .leading, spacing: 12) {
                 PEtelGlucoseCurve(meals: model.meals, from: 6, to: 23, now: model.nowHour ?? 23, onMeal: onMeal)
                     .frame(height: 132)
@@ -260,10 +256,10 @@ struct PEtelFactorsPage: View {
     var body: some View {
         let all = KVFactor.all(model.factors)
         PEtelBackPage(title: "Minőségi tényezők", scene: "recept", onClose: onClose) {
-            PEtelFactorShelf(title: "Ami adott", factors: all.filter { $0.hasData && $0.points > 0 }, onFactor: onFactor)
+            PEtelFactorShelf(title: "Ami adott", icon: "star.fill", factors: all.filter { $0.hasData && $0.points > 0 }, onFactor: onFactor)
             PEtelFactorShelf(title: "Ami levont", factors: all.filter { $0.hasData && $0.points < 0 }, onFactor: onFactor)
-            PEtelFactorShelf(title: "Nem mozdított", factors: all.filter { $0.hasData && $0.points == 0 }, onFactor: onFactor)
-            PEtelFactorShelf(title: "Még nincs adat", factors: all.filter { !$0.hasData }, onFactor: onFactor)
+            PEtelFactorShelf(title: "Nem mozdított", icon: "scalemass.fill", factors: all.filter { $0.hasData && $0.points == 0 }, onFactor: onFactor)
+            PEtelFactorShelf(title: "Még nincs adat", icon: "clock.fill", factors: all.filter { !$0.hasData }, onFactor: onFactor)
         }
     }
 }

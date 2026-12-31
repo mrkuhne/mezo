@@ -449,11 +449,10 @@ extension WorkoutPlayer {
                             .background { if on { PCPressed(radius: 22, tint: PKozben.hue) } else { PCRaised(radius: 22) } }
                             .contentShape(Capsule())
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                     .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
                 }
             }
-            .sensoryFeedback(.selection, trigger: value.wrappedValue)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)

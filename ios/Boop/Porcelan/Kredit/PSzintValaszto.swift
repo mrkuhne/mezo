@@ -154,6 +154,6 @@ struct PSzintValaszto: View {
             Text(t).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText).underline()
                 .frame(minHeight: 44)
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
     }
 }

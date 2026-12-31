@@ -974,6 +974,29 @@ class WorkoutWindowQueryServiceIT extends AbstractIntegrationTest {
         return sportSessionRepository.saveAndFlush(s);
     }
 
+    @Test
+    void testPlannedRunsOn_shouldFollowTheBlocksWeeksAndSkips_whenAskedForADay() {
+        UUID owner = owner();
+        LocalDate start = LocalDate.of(2026, 12, 7); // a Monday
+        UUID blockId = running.createBlockAnchored(owner, start, 4, 1, 4, 2, "18:00").getId();
+        LocalDate lastWednesday = start.plusWeeks(3).plusDays(2);
+
+        assertThat(service.plannedRunsOn(owner, lastWednesday)).singleElement()
+            .satisfies(r -> assertThat(r.time()).isEqualTo(LocalTime.of(18, 0)));
+        // a block that is over, or has not begun, plans nothing
+        assertThat(service.plannedRunsOn(owner, lastWednesday.plusWeeks(1))).isEmpty();
+        UUID later = databasePopulator.populateUser("wwq-planned-runs-later@test.local");
+        running.createBlockAnchored(later, start, 4, 1, 1, 2, "18:00");
+        assertThat(service.plannedRunsOn(later, start.minusDays(5))).isEmpty();
+
+        plannedSkips.create(owner, lastWednesday, PlannedSkipEntity.Kind.RUN, null, null, "w4-sprint",
+            PlannedSkipEntity.Reason.TIRED);
+        assertThat(service.plannedRunsOn(owner, lastWednesday)).isEmpty();
+        // a skipped run that was done after all stays on the day
+        running.createRunLog(owner, blockId, 4, "w4-sprint", lastWednesday, 6, 8, null, null, 30);
+        assertThat(service.plannedRunsOn(owner, lastWednesday)).hasSize(1);
+    }
+
     private void withKcal(SportSessionEntity s, int kcal) {
         s.setKcal(kcal);
         sportSessionRepository.saveAndFlush(s);

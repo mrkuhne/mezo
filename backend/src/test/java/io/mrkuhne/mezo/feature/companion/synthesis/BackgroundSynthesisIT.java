@@ -179,6 +179,24 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         assertThat(llm.summaries.get()).isZero();
     }
 
+    /** mezo-r36n9.585: a stamp of an older form cannot be compared; it is taken stock of again, never paid for. */
+    @Test
+    void olderDigestFormIsStockedNotRewritten() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = yesterday.minusDays(5);
+        weights.createWeightLog(owner, day, new BigDecimal("80.0"));
+        DailySummaryEntity old = summaryPopulator.summary(owner, day, "A régi összefoglaló.");
+        old.setInputDigest("a".repeat(64));
+        dailySummaries.saveAndFlush(old);
+
+        night(owner);
+
+        DailySummaryEntity kept = dailySummaries.findByCreatedByAndSummaryDate(owner, day).orElseThrow();
+        assertThat(kept.getId()).isEqualTo(old.getId());
+        assertThat(kept.getInputDigest()).startsWith("2:");
+        assertThat(llm.summaries.get()).isZero();
+    }
+
     @Test
     void testNightly_shouldHideTheSummary_whenTheDaysDataIsGone() {
         UUID owner = users.createUser().getId();
@@ -225,14 +243,14 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
             weights.createWeightLog(owner, day, new BigDecimal("80.0"));
             summaryPopulator.summary(owner, day, "Elavult összefoglaló.");
         }
-        jdbc.update("update daily_summary set input_digest = 'stale' where created_by = ?", owner);
+        jdbc.update("update daily_summary set input_digest = '2:stale' where created_by = ?", owner);
 
         for (int nightNo = 1; nightNo <= 4; nightNo++) {
             llm.reset();
             night(owner);
             assertThat(llm.summaries.get()).as("rewrites on night " + nightNo).isEqualTo(5);
             assertThat(count("select count(*) from daily_summary where created_by = ? and not is_deleted"
-                    + " and input_digest = 'stale'", owner)).isEqualTo(20 - 5L * nightNo);
+                    + " and input_digest = '2:stale'", owner)).isEqualTo(20 - 5L * nightNo);
         }
         llm.reset();
         night(owner);

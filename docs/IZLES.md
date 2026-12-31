@@ -34,7 +34,8 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - **A szomszédos kártyák ne keveredjenek össze, de ne is üssenek el egymástól** („nem zavaró, hogy nagyon eltérő kártya designok vannak?”, 2026-12-11).
 - **Amit elindíthat vagy felülírhat, azt előbb megnézheti**; a gombok alul vannak (`mezo-r36n9.177`).
 - **Vissza lehet lépni** minden többlépéses folyamatban („nem tudok visszalépni”, #226).
-- **Finom mozgás és rezgés**, ahol értéket állít; a jelző azonnal kövesse az ujját (2026-12-10, #204).
+- **Finom mozgás**, ahol értéket állít; a jelző azonnal kövesse az ujját (2026-12-10, #204).
+- **Minden érintés rezeg, határozottan** („mindenre tennénk haptic feedbacket és erősebbet mint ami most van”, 2026-12-30, #343): a főgomb erősebb, a siker és a hiba külön érzés; egy érintés egy rezgés, görgetés közben semmi. Az alap érintés (menüváltás, megnyitás) se legyen gyenge: az első, éles koppanás „kicsit túl gyenge” volt.
 - **Látható változást a szimulátorban mutass**, kérés nélkül (`mezo-0jznu`).
 - **Minden meglévő funkció marad**, amikor a kinézet változik („anélkül, hogy bármi elveszne”, 2026-12-12). Elérhető marad, de nem kell minden elöl legyen (#292).
 
@@ -56,6 +57,9 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - Magyar, emberi, rövid. Statisztika helyett egész mondat arról, mit jelent neki (#237).
 - „Rutin” a neve, nem „Évad” (2026-12-11, `mezo-r36n9.317`); „Regeneráció”, nem „Forma” (2026-12-07).
 - A kísérő egyetlen hang, a neve Atlas; a szakértőket ő nevezi meg (#234).
+- Egy kártya, amire válaszolnia kell, egy róla szóló, megválaszolható mondattal kezd, alatta az, amit Atlas nála látott.
+  Témacímke („X és Y”), általános „Ha…, akkor…” elmélet és a rendszer saját mérési megjegyzése nem kártya
+  („A szövegekből nem értem, hogy mi a következtetés … mi a megfigyelés vagy mi a kérdés”, 2026-12-31, #346).
 
 ## A végleges arculat: Atlas · Porcelán (2026-12-18, #263)
 - **Eldőlt:** „megvan az elfogadott prototípus. a mostni Atlas Porcelán, ez lesz a végleges UI megoldás”. Az öt főoldal, a színek, a karakter, a rajzok, az ikonvilág és a szövegelrendezés végleges; a szabályai: [`kanon.md`](../.claude/skills/atepites/kanon.md). A többi terv (Kavics, Zúzmara, Harmat és társaik) lezárva.
@@ -92,7 +96,9 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - **Kártya az Oura módjára: egy kiemelő szín, doboz nélküli számok, egy halvány gomb** (2026-12-28, `mezo-r36n9.571`). A három, szélekig széthúzott sor pillekkel és két keretes gombbal bukott: „huhh mégsem jó. most valahogy nagyon ízléstelen”. Ami bejött („úristen nagyon tetszik!”): színes nap és idő · a nap vékony vonala · kcal, idő, pulzus kis vonalas ikonnal egy sorban · egy széles, halvány gomb, az elutasítás csak egy X a sarokban.
 - **Minden Ma-kártya egyforma fejet visel: kis agyag ikon, mellette a név, alatta egy színes, rövid állapot** (2026-12-30, #341, `mezo-r36n9.584`; az Oura kártyafeje után: „kisebb ikonok, a címszóval egy sorban, a címszó alatt pedig színnel jelölve van a rövid kis status jelző”). Két ikonstílusból az agyagot választotta („Agyag, mehet”). A nagy kártyaikon bukott („az ikonok is túl sok helyet foglalnak”), a kártya sarkán félig lelógó ikon is („egyáltalán kell-e ennyi ikon vagy ilyen formában”). Doboz nincs a dobozban, a kártya alján legfeljebb egy halvány, széles gomb; a mozgáskártyán nincs ikon.
 - **Az agyag ikon mögé nem kell kör a Ma-kártyák fejében** (2026-12-30, `mezo-r36n9.584`): „a körvonal nem kell az ikonok köré, az a vonalashoz volt menő”. Az ikon kicsi marad („csak a kicsi ikon legyen az agyag”), magában áll, a név és az állapot két sorához középre igazítva; a kör helyén nem nő meg.
+- **Ugyanez a kártyafej minden oldalon, az aloldalakon is** (2026-12-30, #345, `mezo-r36n9.592`: „át kéne ezt vezetni akkor minden oldalra”). A kártya címe a kártyában van, nem fölötte; külön cím csak lapozható sor, különálló kártyák vagy űrlap fölött marad. Az ikon mögött sehol nincs kör.
 - **A dobozok sarka egy kicsit kevésbé kerek, az egész appban** (2026-12-30, #341: „egy picit kevésbé lenne kerekített az összes doboz, maradjon kerekített de kevésbé”).
 - **A kártya legyen inkább magasabb, mint zsúfolt** (2026-12-27: „lehetnek a kártyák picit … hosszabbak vertikálisan és akkor szebben elfér az info rajta. Oura kártyák is nagyobbak”); a szív és a kör egymás mellett áll, nem egymás alatt.
 - **Egy összesítő szám mondja meg, mit számol, és a koppintás vigyen oda, ahol ez látszik** (2026-12-27, Egészség: „mi a 9 érték? az nekem nincs meg és ha rámegyek sem visz sehova”).
 - **Ami mögött olvasnivaló van, azon látszódjon** (2026-12-28, a Ma vezető kártyája: „nem látom, hogy rá kéne kattintani, hogy elolvassam hogy van ott üzenet valahogy ezt jelezni kéne”): beszédbuborékos „Új üzenet” jelzés nyíllal, olvasás után „Atlas üzenete”. **Nincs Atlas-jel és „Tegnap” gomb a kártyán** („simán napot váltasz a nap váltóval és elolvasdo a tegnapot”): a tegnapi nap a napváltóval nyílik.
+- **Halvány, rajzolt táj a Ma oldal tetején, és finom fény a haladást mutató körökön** (2026-12-31, három Bevel-képre: „nagyon tetszik hogy oldalakon vannak ilyen kis finom halvány hatterkepek”, „kapjanak egy subtle glow effektet”; a két változatból: „Mehet az A”): a vezető résznek nincs kártyája, a figura és az üzenet a tájban áll. Rajz, nem fotó. A fény a kör saját színe, csak a megtelt részé; a logó nem világít. Az első fény kevés volt („lehet picit fényesebb”), az A-ban az tetszik, „hogy már nem kártya”. A tájak legyenek színesek és gazdagok, de kis virágok nélkül („nem tetszenek”): inkább fák, pici ház füstölgő kéménnyel. A Ma három köre körül ne legyen rajz.

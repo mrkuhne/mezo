@@ -31,7 +31,7 @@ struct PMaFirstSteps: View {
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
         return Button { onOpen(step) } label: {
             layout {
-                PCGlyphSeat(step.symbol, hue: done ? .action : .neutral, size: 40)
+                PCGlyphSeat(step.symbol, hue: done ? .action : .neutral, size: 40, disc: true)
                 Text(step.title).font(PCFont.bodyStrong).foregroundStyle(done ? PC.ink2 : PC.ink)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -46,7 +46,7 @@ struct PMaFirstSteps: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, PC.tilePadding).padding(.vertical, 8).frame(minHeight: 58).contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .disabled(done)
         .accessibilityLabel(done ? "\(step.title), kész" : step.title)
         .accessibilityHint(done ? "" : step.line)

@@ -78,7 +78,7 @@ public class PeopleController implements PeopleApi {
 
     @Override
     public void undoPersonFact(UUID personId, UUID factId) {
-        facts().undo(currentUserId.get(), personId, factId);
+        facts().undoByOwner(currentUserId.get(), personId, factId);
     }
 
     @Override

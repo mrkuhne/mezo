@@ -114,12 +114,36 @@ struct VKSwipeBack: UIViewControllerRepresentable {
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
             guard let nav = navigationController, let pop = nav.interactivePopGestureRecognizer else { return }
+            PCPopHaptic.attach(to: nav, pop)
             if !(pop.delegate is VKSwipeBackGuard) {
                 let guardian = VKSwipeBackGuard(nav: nav)
                 objc_setAssociatedObject(nav, &VKSwipeBackGuard.key, guardian, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
                 pop.delegate = guardian
             }
             pop.isEnabled = true
+        }
+    }
+}
+
+/// The edge swipe back is felt when it goes through: a swipe he lets go of half-way is silent. One per navigation, for the
+/// room helper of Ma too (`RoomSwipeBack`).
+@MainActor public final class PCPopHaptic: NSObject {
+    nonisolated(unsafe) private static var key: UInt8 = 0
+    private weak var nav: UINavigationController?
+
+    public static func attach(to nav: UINavigationController, _ pop: UIGestureRecognizer) {
+        guard objc_getAssociatedObject(nav, &key) == nil else { return }
+        let me = PCPopHaptic()
+        me.nav = nav
+        objc_setAssociatedObject(nav, &key, me, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        pop.addTarget(me, action: #selector(swiped(_:)))
+    }
+
+    @objc private func swiped(_ g: UIGestureRecognizer) {
+        guard g.state == .began else { return }
+        // the pop starts in the same event, maybe after this target: look once it is running
+        DispatchQueue.main.async { [weak self] in
+            self?.nav?.transitionCoordinator?.notifyWhenInteractionChanges { if !$0.isCancelled { PCHaptics.play(.choice) } }
         }
     }
 }

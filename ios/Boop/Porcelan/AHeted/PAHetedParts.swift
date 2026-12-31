@@ -74,7 +74,7 @@ struct PAHetedDeck<Item: Identifiable, Page: View>: View {
                 }
                 .contentMargins(.horizontal, PC.margin, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $current, anchor: .leading)
+                .scrollPosition(id: $current.hapticPage(), anchor: .leading)
                 .scrollIndicators(.hidden)
                 .scrollClipDisabled()
                 .padding(.horizontal, -PC.margin)

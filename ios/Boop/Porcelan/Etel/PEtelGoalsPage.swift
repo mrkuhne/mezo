@@ -16,9 +16,9 @@ struct PEtelGoalsPage: View {
             Text("A célokat a korod, a súlyod és az edzésnapjaid alapján számoljuk az európai ajánlásból."
                  + (" A Rutinban módosítod őket."))
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
-            group("Energia és makrók", model.goalsEnergy)
-            group("Érd el", model.goalsTarget)
-            group("Ne lépd túl", model.goalsLimit)
+            group("Energia és makrók", icon: "flame.fill", model.goalsEnergy)
+            group("Érd el", icon: "target", model.goalsTarget)
+            group("Ne lépd túl", icon: "scalemass.fill", model.goalsLimit)
         }
         .sheet(item: $editing) { g in
             PEtelGoalEditor(goal: g, onSet: onSet) { editing = nil }
@@ -34,11 +34,10 @@ struct PEtelGoalsPage: View {
         #endif
     }
 
-    @ViewBuilder private func group(_ title: String, _ goals: [KVGoal]) -> some View {
+    @ViewBuilder private func group(_ title: String, icon: String, _ goals: [KVGoal]) -> some View {
         if !goals.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                PCGroupHead(title)
-                PCWell(padding: 0, radius: PC.tileRadius) { rows(goals) }
+                PCCalmCard(title, icon: icon, hue: .food, pressed: true) { rows(goals) }
             }
         }
     }

@@ -11,6 +11,7 @@ import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternEventRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.PatternDetectionService;
+import io.mrkuhne.mezo.feature.companion.service.PatternService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import io.mrkuhne.mezo.support.populator.MealPopulator;
@@ -19,6 +20,7 @@ import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
@@ -47,6 +49,8 @@ class PatternDetectionServiceIT extends AbstractIntegrationTest {
     @Autowired private KnowledgeFactRepository knowledgeFactRepository;
     @Autowired private PatternEventRepository patternEventRepository;
     @Autowired private PatternPopulator patternPopulator;
+    @Autowired private PatternService patternService;
+    @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private UserPopulator userPopulator;
     @Autowired private SleepLogPopulator sleepLogPopulator;
     @Autowired private CheckInPopulator checkInPopulator;
@@ -258,9 +262,102 @@ class PatternDetectionServiceIT extends AbstractIntegrationTest {
         assertThat(after.getN()).isEqualTo(frozenN);
         assertThat(after.getP()).isEqualByComparingTo(frozenP);
         assertThat(after.getLastDetectedAt()).isEqualTo(frozenDetectedAt);
-        assertThat(patternEventRepository
-                .findByCreatedByAndPatternIdAndDeletedFalseOrderByOccurredAtAsc(owner, proposed.getId()))
-                .isEmpty();
+        // mezo-r36n9.585: the numbers stay, the claim goes to sleep
+        assertThat(after.getStatus()).isEqualTo(PatternEntity.STATUS_DORMANT);
+        assertThat(eventKinds(owner, proposed)).containsExactly(PatternEventEntity.KIND_DORMANT);
+    }
+
+    private List<String> eventKinds(UUID owner, PatternEntity pattern) {
+        return patternEventRepository
+                .findByCreatedByAndPatternIdAndDeletedFalseOrderByOccurredAtAsc(owner, pattern.getId())
+                .stream().map(PatternEventEntity::getKind).toList();
+    }
+
+    private PatternEntity stressSleep(UUID owner) {
+        return patternRepository.findByCreatedByAndKindAndPairKeyAndDeletedFalse(
+                owner, PatternEntity.KIND_STATISTICAL, PAIR_KEY).orElseThrow();
+    }
+
+    private void eraseSleepLogs(UUID owner) {
+        jdbcTemplate.update("update sleep_log set is_deleted = true where created_by = ?", owner);
+    }
+
+    /** mezo-r36n9.585: a claim whose days are gone (deleted, corrected, too old) is not shown as current. */
+    @Test
+    void patternBelowTheGateTurnsDormant() {
+        UUID owner = userPopulator.createUser().getId();
+        seedAntiCorrelatedDays(owner, 10);
+        patternDetectionService.detect(owner);
+        assertThat(stressSleep(owner).getStatus()).isEqualTo(PatternEntity.STATUS_PROPOSED);
+        eraseSleepLogs(owner);
+
+        patternDetectionService.detect(owner);
+        patternDetectionService.detect(owner); // one switch, one event
+
+        PatternEntity asleep = stressSleep(owner);
+        assertThat(asleep.getStatus()).isEqualTo(PatternEntity.STATUS_DORMANT);
+        assertThat(eventKinds(owner, asleep))
+                .containsExactly(PatternEventEntity.KIND_SNAPSHOT, PatternEventEntity.KIND_DORMANT);
+    }
+
+    @Test
+    void dormantPatternRevivesWithData() {
+        UUID owner = userPopulator.createUser().getId();
+        PatternEntity row = patternPopulator.statistical(owner, PAIR_KEY, PatternEntity.STATUS_PROPOSED);
+        patternDetectionService.detect(owner);
+        assertThat(stressSleep(owner).getStatus()).isEqualTo(PatternEntity.STATUS_DORMANT);
+        seedAntiCorrelatedDays(owner, 10);
+
+        patternDetectionService.detect(owner);
+
+        PatternEntity revived = stressSleep(owner);
+        assertThat(revived.getId()).isEqualTo(row.getId());
+        assertThat(revived.getStatus()).isEqualTo(PatternEntity.STATUS_PROPOSED);
+        assertThat(revived.getN()).isEqualTo(10);
+        assertThat(revived.getR().doubleValue()).isLessThan(-0.9);
+    }
+
+    @Test
+    void monitoredPatternComesBackMonitored() {
+        UUID owner = userPopulator.createUser().getId();
+        patternPopulator.statistical(owner, PAIR_KEY, PatternEntity.STATUS_MONITORING);
+        patternDetectionService.detect(owner);
+        assertThat(stressSleep(owner).getStatus()).isEqualTo(PatternEntity.STATUS_DORMANT);
+        seedAntiCorrelatedDays(owner, 10);
+
+        patternDetectionService.detect(owner);
+
+        assertThat(stressSleep(owner).getStatus()).isEqualTo(PatternEntity.STATUS_MONITORING);
+    }
+
+    @Test
+    void confirmedAndRejectedStayFrozenWithoutData() {
+        UUID confirming = userPopulator.createUser().getId();
+        UUID rejecting = userPopulator.createUser().getId();
+        patternPopulator.statistical(confirming, PAIR_KEY, PatternEntity.STATUS_CONFIRMED);
+        patternPopulator.statistical(rejecting, PAIR_KEY, PatternEntity.STATUS_REJECTED);
+
+        patternDetectionService.detect(confirming);
+        patternDetectionService.detect(rejecting);
+
+        assertThat(stressSleep(confirming).getStatus()).isEqualTo(PatternEntity.STATUS_CONFIRMED);
+        assertThat(stressSleep(rejecting).getStatus()).isEqualTo(PatternEntity.STATUS_REJECTED);
+        assertThat(eventKinds(confirming, stressSleep(confirming))).isEmpty();
+    }
+
+    /** Asleep means out of sight; the prompts' twins are in HypothesisGatherContextIT and WeeklySuggestionGeneratorIT. */
+    @Test
+    void dormantStatisticalPatternIsNotOffered() {
+        UUID owner = userPopulator.createUser().getId();
+        PatternEntity asleep = patternPopulator.statistical(owner, PAIR_KEY, PatternEntity.STATUS_DORMANT);
+        PatternEntity awake = patternPopulator.statistical(owner, "weekend~late-meal-hour",
+                PatternEntity.STATUS_PROPOSED);
+        asleep.setTitle("Alvó minta");
+        awake.setTitle("Élő minta");
+        patternPopulator.save(asleep);
+        patternPopulator.save(awake);
+
+        assertThat(patternService.list(owner)).extracting(p -> p.getTitle()).containsExactly("Élő minta");
     }
 
     @Test

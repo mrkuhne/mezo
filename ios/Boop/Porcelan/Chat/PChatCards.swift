@@ -66,7 +66,7 @@ struct PChatActionCards: View {
             }
             .animation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.86), value: actions)
         }
-        .sensoryFeedback(.success, trigger: actions.filter { $0.rawStatus == "done" }.count) { old, new in new > old }
+        .pcHaptic(.success, trigger: actions.filter { $0.rawStatus == "done" }.count) { old, new in new > old }
     }
 }
 
@@ -516,7 +516,7 @@ struct PChatActionHero: View {
                         }
                         .frame(maxWidth: .infinity).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain).allowsHitTesting(open)
+                    .buttonStyle(PCPlain()).allowsHitTesting(open)
                     .accessibilityLabel(d.name + (d.to ? ", ide kerül" : d.from ? ", innen kerül el" : d.gym || d.other ? ", van edzés" : ", szabad"))
                     .accessibilityRemoveTraits(open ? [] : .isButton)
                 }
@@ -700,7 +700,7 @@ private struct PChatMultiCard: View {
                 HStack(spacing: 10) {
                     Button { if on { animated { opened = open ? nil : a.id } } } label: {
                         HStack(spacing: 12) {
-                            PCGlyphSeat(PChatLook.symbol(t), hue: on ? PChatLook.hue(t.kind) : .neutral, size: 38)
+                            PCGlyphSeat(PChatLook.symbol(t), hue: on ? PChatLook.hue(t.kind) : .neutral, size: 38, disc: true)
                                 .saturation(on ? 1 : 0)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(t.title).font(PCFont.label).foregroundStyle(PC.ink3)
@@ -714,12 +714,12 @@ private struct PChatMultiCard: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain).accessibilityHint(open ? "Bezárom a módosítást" : "Átírom")
+                    .buttonStyle(PCPlain()).accessibilityHint(open ? "Bezárom a módosítást" : "Átírom")
                     Button { animated { toggle(a.id, on) } } label: {
                         Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2)
                             .foregroundStyle(on ? PC.better : PC.ink3).frame(width: 44, height: 44).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain).accessibilityLabel(t.title + (on ? " nem kell" : " mégis kell"))
+                    .buttonStyle(PCPlain()).accessibilityLabel(t.title + (on ? " nem kell" : " mégis kell"))
                 }
                 if open {
                     if t.kind == .moveWorkout { PChatActionHero(text: t, editing: true, payload: payload) }
@@ -810,7 +810,7 @@ private struct PChatClosedCard: View {
             }
             .foregroundStyle(PC.actionText).frame(minHeight: 44).contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
     }
 
     private func word(_ s: ChatAction.Status) -> String {

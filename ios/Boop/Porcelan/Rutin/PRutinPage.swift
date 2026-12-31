@@ -45,14 +45,14 @@ struct PRutinPage: View {
         .navigationDestination(item: $openPart) { PRutinPartPage(part: $0).vkPage() }
         .confirmationDialog("Lezárod a Rutint?", isPresented: $confirmClose, titleVisibility: .visible) {
             if let block = runningBlock {
-                Button("Lezárom az edzésblokkal együtt", role: .destructive) { Task { await close(stopping: block) } }
+                PCSystemButton("Lezárom az edzésblokkal együtt", role: .destructive) { Task { await close(stopping: block) } }
                     .accessibilityHint("A Rutin és az edzésblokkod (\(block.title)) is ma véget ér")
-                Button("Csak a Rutint zárom le") { Task { await close(stopping: nil) } }
+                PCSystemButton("Csak a Rutint zárom le") { Task { await close(stopping: nil) } }
                     .accessibilityHint("Az edzésblokk fut tovább, az Edzésben továbbra is látod a napjait")
             } else {
-                Button("Lezárom", role: .destructive) { Task { await close(stopping: nil) } }
+                PCSystemButton("Lezárom", role: .destructive) { Task { await close(stopping: nil) } }
             }
-            Button("Mégse", role: .cancel) {}
+            PCSystemButton("Mégse", role: .cancel) {}
         } message: {
             if let block = runningBlock {
                 Text("A Rutin ma véget ér. Az edzésblokkod (\(block.title)) még fut: ha nem állítod le, az Edzés továbbra is mutatja a napjait. Az adataid megmaradnak.")
@@ -61,8 +61,8 @@ struct PRutinPage: View {
             }
         }
         .confirmationDialog("Leállítod az edzésblokkot?", isPresented: $confirmStopBlock, titleVisibility: .visible) {
-            Button("Leállítom", role: .destructive) { Task { await stopBlock() } }
-            Button("Mégse", role: .cancel) {}
+            PCSystemButton("Leállítom", role: .destructive) { Task { await stopBlock() } }
+            PCSystemButton("Mégse", role: .cancel) {}
         } message: { Text("Ma véget ér, az Edzés nem mutat több napot belőle. Az eddigi edzéseid megmaradnak.") }
         .task {
             await store?.load(); await suly?.load()
@@ -295,8 +295,7 @@ struct PRutinChainsTile: View {
                     HStack {
                         Text("Szokások").font(PCFont.tile).foregroundStyle(PC.ink)
                         Spacer(minLength: 8)
-                        PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
-                            .frame(width: 40, height: 40).background(PCSeatDisc(fill: PC.actionSoft, size: 40)).accessibilityHidden(true)
+                        PCQuietChevron().frame(height: 40)
                     }
                     if chains.allSatisfy({ $0.habits.isEmpty }) {
                         Text("Még nincs láncod. Építs egyet a reggeledre vagy az estédre.").font(PCFont.footnote)

@@ -160,8 +160,7 @@ struct PSzokasHabitPage: View {
 
     private func weeks(_ days: [SzStreakDay]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Az elmúlt 8 hét")
-            PCWell(padding: 16, radius: PC.tileRadius) {
+            PCCalmCard("Az elmúlt 8 hét", icon: "calendar", hue: .recovery, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 14) {
                     grid(days)
                     HStack(spacing: 14) {
@@ -226,8 +225,7 @@ struct PSzokasHabitPage: View {
 
     private var helps: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Ami segít neki")
-            PCWell(padding: 0, radius: PC.tileRadius) {
+            PCCalmCard("Ami segít neki", icon: "sparkles", hue: .recovery, pressed: true) {
                 VStack(spacing: 0) {
                     ForEach(Array(signals.enumerated()), id: \.offset) { k, s in
                         if k > 0 { PCRule(inset: 18) }

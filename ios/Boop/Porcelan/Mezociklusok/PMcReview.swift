@@ -47,7 +47,7 @@ extension WeekReviewDeck {
                 .accessibilityLabel("\(index + 1). lap \(mezoOf(count))")
             }
             .padding(.horizontal, PC.margin - 4).padding(.bottom, 8)
-            TabView(selection: $index) {
+            TabView(selection: $index.haptic()) {
                 ForEach(Array(muscles.enumerated()), id: \.element) { i, m in
                     PMcReviewMuscle(model: model, muscle: m) { pGo(i + 1) }.tag(i)
                 }
@@ -61,7 +61,6 @@ extension WeekReviewDeck {
         .background { PCGround(lean: PCTab.edzes.lean) }
         .environment(\.pcSkin, .edzes)
         .navigationBarBackButtonHidden()
-        .sensoryFeedback(.selection, trigger: index)
     }
 
     private func pWeek(_ review: WeekReview) -> String {
@@ -133,7 +132,7 @@ private struct PMcReviewMuscle: View {
                     }
                 }
             }
-            .sensoryFeedback(.success, trigger: open == 0)
+            .pcHaptic(.success, trigger: open == 0) { _, now in now }
         }
     }
 
@@ -183,7 +182,6 @@ private struct PMcReviewLine: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .animation(.snappy, value: decision)
-        .sensoryFeedback(.impact(weight: .light), trigger: decision)
     }
 
     private var why: String? {
@@ -297,15 +295,15 @@ private struct PMcReviewSummary: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if review.acceptedCount > 0 { PZarasSection("Ami változik") { PZarasCells(cells: cells(review), columns: 3) } }
-                PZarasSection("Izmonként") {
+                if review.acceptedCount > 0 { PZarasSection("Ami változik", icon: "chart.bar.fill") { PZarasCells(cells: cells(review), columns: 3) } }
+                PZarasSection("Izmonként", icon: "figure.stand") {
                     ForEach(Array(review.reviewMuscles.enumerated()), id: \.element) { i, m in
                         if i > 0 { PCRule(inset: 0) }
                         Button { onOpen(i) } label: { muscleRow(review, m) }.buttonStyle(PCPress())
                     }
                 }
                 if !review.days.isEmpty {
-                    PZarasSection("Hol érzed a héten") {
+                    PZarasSection("Hol érzed a héten", icon: "calendar") {
                         ForEach(Array(review.days.enumerated()), id: \.element.0) { i, day in
                             if i > 0 { PCRule(inset: 0) }
                             let n = review.acceptedOn(day: day.0)
@@ -374,8 +372,7 @@ extension WeekReviewEntrance {
             if review.isOpen {
                 let n = review.reviewMuscles.count
                 VStack(alignment: .leading, spacing: PC.gap) {
-                    PCGroupHead("A hét javaslata").padding(.horizontal, 4)
-                    PCTile {
+                    PCCalmCard("A hét javaslata", icon: "sparkles", hue: .load, inset: true) {
                         VStack(alignment: .leading, spacing: 14) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(n == 0 ? "Ezen a héten nem változna semmi" : "\(n) izomnál változna valami").font(PCFont.tile).foregroundStyle(PC.ink)

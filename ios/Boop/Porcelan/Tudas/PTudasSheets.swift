@@ -143,8 +143,7 @@ struct PTudasPauseSheet: View {
         PCSheetPage("Most ne tanulj", scene: "piheno", closeLabel: "Mégse", onClose: { dismiss() }) {
             PCAtlasNote(text: LearningPauseState.promise)
             VStack(alignment: .leading, spacing: PC.gap) {
-                PCGroupHead("Meddig?")
-                PCTray {
+                PCCalmCard("Meddig?", icon: "clock.fill", hue: .recovery) {
                     ForEach(Array(LearningPauseDuration.allCases.enumerated()), id: \.element.id) { i, d in
                         if i > 0 { PCRule() }
                         Button {
@@ -152,7 +151,7 @@ struct PTudasPauseSheet: View {
                         } label: {
                             PCShelfRow(title: PTudasLook.capitalized(d.title), opens: true)
                         }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .disabled(pause?.busy ?? true)
                     }
                 }
@@ -176,7 +175,7 @@ struct PTudasPauseStrip: View {
                     Text("Szünetel a tanulás · \(pause.label)").font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink)
                         .lineLimit(2).minimumScaleFactor(0.85)
                     Spacer(minLength: 4)
-                    Button("Újra tanulhatsz") { Task { await pause.resume() } }
+                    Button("Újra tanulhatsz") { Task { await pause.resume() } }.buttonStyle(PCPlain())
                         .font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(PC.actionText)
                         .frame(minHeight: 44)
                         .disabled(pause.busy)

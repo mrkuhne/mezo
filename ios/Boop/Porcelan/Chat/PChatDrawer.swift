@@ -38,7 +38,7 @@ struct PChatDrawer: View {
 
     var body: some View {
         ZStack(alignment: .leading) {
-            Color.black.opacity(0.32).ignoresSafeArea().onTapGesture(perform: onClose)
+            Color.black.opacity(0.32).ignoresSafeArea().pcTap(perform: onClose)
                 .accessibilityLabel("Lista bezárása").accessibilityAddTraits(.isButton)
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 10) {
@@ -110,21 +110,21 @@ struct PChatDrawer: View {
             .padding(.leading, 10).padding(.trailing, 44).padding(.top, 6).padding(.bottom, 8)
             // the panel is almost the whole width, so a swipe to the left closes it too
             .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in
-                if v.translation.width < -70, abs(v.translation.height) < abs(v.translation.width) { onClose() }
+                if v.translation.width < -70, abs(v.translation.height) < abs(v.translation.width) { PCHaptics.play(.choice); onClose() }
             })
             .accessibilityAction(.escape, onClose)
         }
         .alert("Átnevezés", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Cím", text: $newTitle)
-            Button("Mentés") { if let t = renaming { onRename(t, newTitle) }; renaming = nil }
-            Button("Mégse", role: .cancel) { renaming = nil }
+            PCSystemButton("Mentés") { if let t = renaming { onRename(t, newTitle) }; renaming = nil }
+            PCSystemButton("Mégse", role: .cancel) { renaming = nil }
         }
         .confirmationDialog("Felejtsem el azt is, amit ebből tanultam?",
                             isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible) {
-            Button("Törlés, és felejtsd el", role: .destructive) { if let t = deleting { onDelete(t, true) }; deleting = nil }
-            Button("Csak a beszélgetést törlöm", role: .destructive) { if let t = deleting { onDelete(t, false) }; deleting = nil }
-            Button("Mégse", role: .cancel) { deleting = nil }
+            PCSystemButton("Törlés, és felejtsd el", role: .destructive) { if let t = deleting { onDelete(t, true) }; deleting = nil }
+            PCSystemButton("Csak a beszélgetést törlöm", role: .destructive) { if let t = deleting { onDelete(t, false) }; deleting = nil }
+            PCSystemButton("Mégse", role: .cancel) { deleting = nil }
         }
     }
 
@@ -161,12 +161,12 @@ struct PChatDrawer: View {
             .background { if open { PCPressed(radius: 18).padding(.horizontal, 6) } }
             .contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityAddTraits(open ? .isSelected : [])
         .contextMenu {
             if !t.daily {
-                Button("Átnevezés") { newTitle = t.title; renaming = t }
-                Button("Törlés", role: .destructive) { deleting = t }
+                PCSystemButton("Átnevezés") { newTitle = t.title; renaming = t }
+                PCSystemButton("Törlés", role: .destructive) { deleting = t }
             }
         }
     }
@@ -225,7 +225,7 @@ struct PChatSearchResults: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityLabel(when.isEmpty ? "Találat: \(hit.snippet). \(name)" : "Találat: \(hit.snippet). \(name), \(when)")
     }
 

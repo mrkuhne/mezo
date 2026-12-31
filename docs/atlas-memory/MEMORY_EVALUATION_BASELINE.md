@@ -752,3 +752,22 @@ over today's 329 active memories; the shipped SQL, visibility check included, `f
 Same first five hits in the same order: 53 of 53. Same first twenty: 50 of 53, 6 memories missing in all (with 80 scored:
 51 and 2). 60 was chosen because it stays under 100 ms at twice the memories and equals the chat's candidate limit.
 Rows the `<%` filter added beyond the exact words over the memories of their own day: 0.
+
+## Switch set `forget-complete` (`mezo-r36n9.485.24`, 2026-12-31)
+
+`bounded-word-search` (production) plus `mezo.companion.atlas.forget-complete`. The suite asserts equality with `phase-4`
+(`mustEqualRow`). 21 baseline rows now.
+
+**When an earlier turn counts as restating a forgotten text** (`RestatingTurns.SIMILARITY`). Twenty Hungarian topics of the
+threshold corpus each got an invented answer with the fact inside a longer text, a message that only reinforces it, and one beside
+it (`restating-turns.json`; 132 recorded vectors, 1 993 tokens). Best piece per turn, before the number and negation guard:
+
+| Cosine from | Answers found (of 20) | Reinforcing messages (of 20) | Beside it (of 20) | Rewordings of the corpus (of 80) | Unrelated (of 12 480) |
+|---|---|---|---|---|---|
+| 0.86 (relearn veto) | 15 | 0 | 0 | 9 | 0 |
+| 0.80 | 15 | 2 | 0 | 22 | 0 |
+| **0.70 (chosen)** | **16** | **8** | **0** | **46** | **0** |
+| 0.65 | 17 | 9 | 2 | 63 | 0 |
+
+0.70 is the lowest step without a false hit. The closest message beside a fact stands at 0.69, so the margin is thin. A message
+that says it in quite other words („ma is bringával mentem be") is not found: 12 of 20 reinforcing messages and 4 of 20 answers.

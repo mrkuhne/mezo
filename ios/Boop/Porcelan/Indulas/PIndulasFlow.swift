@@ -46,7 +46,7 @@ struct PIndulasFlow: View {
         }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: model.page)
         .environment(\.pcFigureSex, model.sex ?? profileSex)
-        .sensoryFeedback(.error, trigger: model.problem) { _, now in now != nil }
+        .pcHaptic(.error, trigger: model.problem) { _, now in now != nil }
         .fullScreenCover(item: $launch, onDismiss: { Task { await model.finish() } }) { l in
             if let rutinHub { RutinWizardCover(launch: l, hub: rutinHub) }
         }
@@ -232,7 +232,7 @@ struct PIChoiceRow<Trailing: View>: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 if let pace { PIPaceSeat(level: pace, picked: picked) }
-                else { PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 42) }
+                else { PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 42, disc: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(PCFont.tile).foregroundStyle(PC.ink)
                     if let line {
@@ -253,7 +253,7 @@ struct PIChoiceRow<Trailing: View>: View {
             .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             .opacity(enabled ? 1 : 0.5)
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .disabled(!enabled)
         .accessibilityAddTraits(picked ? [.isSelected, .isButton] : .isButton)
     }
@@ -324,7 +324,6 @@ struct PINemPage: View {
                 tile("M", "Férfi")
                 tile("F", "Nő")
             }
-            .sensoryFeedback(.selection, trigger: m.sex)
         } foot: {
             PCStepFoot("Tovább", disabled: m.sex == nil) { m.next() }
         }
@@ -352,7 +351,7 @@ struct PINemPage: View {
             .background { if picked { PCPressed(radius: PC.tileRadius) } else { PCRaised(radius: PC.tileRadius) } }
             .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityLabel(name)
         .accessibilityAddTraits(picked ? [.isSelected, .isButton] : .isButton)
     }
@@ -363,7 +362,7 @@ struct PISzuletesPage: View {
     @Bindable var m: IndulasModel
     var body: some View {
         PCStepPage("Mikor születtél?", scene: "profil", mark: m.mark, onBack: m.backAction) {
-            DatePicker("Születési dátum", selection: $m.birth, in: Self.range, displayedComponents: .date)
+            DatePicker("Születési dátum", selection: $m.birth.haptic(), in: Self.range, displayedComponents: .date)
                 .datePickerStyle(.wheel).labelsHidden()
                 .environment(\.locale, Locale(identifier: "hu_HU"))
                 .frame(maxWidth: .infinity)

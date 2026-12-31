@@ -88,7 +88,7 @@ struct PCheckinQuestion: View {
             // a swipe to the right from the screen's left edge = back
             Color.clear.frame(width: 24).contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 20).onEnded { g in
-                    if g.translation.width > 60 { withAnimation(step) { onBack() } }
+                    if g.translation.width > 60 { PCHaptics.play(.choice); withAnimation(step) { onBack() } }
                 })
                 .accessibilityHidden(true)
         }
@@ -193,7 +193,6 @@ struct PCheckinQuestion: View {
                     }
                 }
                 .padding(.horizontal, PC.margin).padding(.bottom, 6)
-                .sensoryFeedback(.selection, trigger: picked)
                 // chips share a fixed page with the answer and the buttons: past AX1 they would push the buttons off
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 if q.kind == .pain {

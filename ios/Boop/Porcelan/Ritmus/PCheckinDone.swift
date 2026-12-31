@@ -132,7 +132,7 @@ struct PCheckinDone: View {
             if let kapacitas, kapacitas.weeks[monday] == nil { await kapacitas.loadWeek(monday: monday); refreshProposals() }
         }
         .onChange(of: morning?.brief) { _, b in summary?.briefChanged(b) }
-        .sensoryFeedback(.success, trigger: ringIn) { _, new in new && (summary?.celebrate ?? false) }
+        .pcHaptic(.success, trigger: ringIn) { _, new in new && (summary?.celebrate ?? false) }
         .onDisappear { note.leave() }
     }
 

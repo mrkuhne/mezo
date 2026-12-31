@@ -245,7 +245,7 @@ struct PEOScoreTiles: View {
     private func button(_ e: DimensionEntry, @ViewBuilder label: () -> some View) -> some View {
         let mark = e.id == extremes.weakest ? subject.weakest : e.id == extremes.strongest ? subject.strongest : nil
         return Button { onDimension(e) } label: { label() }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([e.name, e.points.map { "\($0) pont" } ?? "nincs adat", mark].compactMap { $0 }.joined(separator: ", "))
             .accessibilityHint("Megnyitja a szempont részleteit")
@@ -304,8 +304,7 @@ struct PEODoor: View {
                     Spacer(minLength: 0)
                     // the largest text sizes: no arrow, the words need the width (the tile opens)
                     if !typeSize.isAccessibilitySize {
-                        PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
-                            .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
+                        PCQuietChevron()
                     }
                 }
             }

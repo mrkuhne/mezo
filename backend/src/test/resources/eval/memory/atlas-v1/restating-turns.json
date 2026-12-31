@@ -1,0 +1,122 @@
+[
+ {
+  "id": "hu-tea",
+  "answer": "Ha rosszul alszol, nézd meg a koffeint is, hiszen minden délután zöld teát iszol. Talán elég lenne korábbra tenni.",
+  "said": "Megint ittam egy zöld teát délután, mint mindig.",
+  "other": "Vettem egy új bögrét a konyhába."
+ },
+ {
+  "id": "hu-kerekpar",
+  "answer": "Holnap esni fog. Mivel biciklivel jársz dolgozni, tegyél el egy esőkabátot.",
+  "said": "Ma is bringával mentem be a melóba, jó volt az idő.",
+  "other": "Defektes lett a szomszéd autója."
+ },
+ {
+  "id": "hu-nyelv",
+  "answer": "Szép terv! Olaszul tanulsz, úgyhogy egy római hétvége jó gyakorlás lenne.",
+  "said": "Ma este is olaszt tanultam egy órát.",
+  "other": "Néztem egy filmet franciául, felirattal."
+ },
+ {
+  "id": "hu-kutya",
+  "answer": "Vidd magaddal a sétára Morzsát is, a kutyádat, neki is jót tesz a mozgás.",
+  "said": "Elvittem a kutyámat, Morzsát az orvoshoz.",
+  "other": "A szomszéd macskája egész éjjel nyávogott."
+ },
+ {
+  "id": "hu-lakas",
+  "answer": "Mivel Egerben laksz, a Bükk félóra alatt elérhető, és ott hűvösebb is van.",
+  "said": "Itthon Egerben ma nagyon meleg volt.",
+  "other": "Jövő héten Szegedre utazom egy konferenciára."
+ },
+ {
+  "id": "hu-munka",
+  "answer": "Érthető, hogy fáradt vagy: tanárként dolgozol egy gimnáziumban, és most van az év vége.",
+  "said": "Ma hat órám volt a gimiben, tanítani néha fárasztó.",
+  "other": "A főnököm szerint jövőre több szabadság lesz."
+ },
+ {
+  "id": "hu-olvasas",
+  "answer": "Lefekvés előtt regényt olvasol, ez jó esti rutin. A telefont viszont tedd ki a szobából.",
+  "said": "Tegnap is elolvastam pár fejezetet a regényemből elalvás előtt.",
+  "other": "Lefekvés előtt sokat görgettem a telefonomat."
+ },
+ {
+  "id": "hu-futas",
+  "answer": "A maratonra készülsz, ezért ezen a héten inkább lassú kilométerek kellenek.",
+  "said": "Ma is mentem egy hosszút, hiszen készülök a maratonra.",
+  "other": "Új futócipőt láttam a boltban, de drága volt."
+ },
+ {
+  "id": "hu-hus",
+  "answer": "Legyen lencsefőzelék! Mivel nem eszel húst, fontos a fehérje.",
+  "said": "Az étteremben alig volt mit rendelnem, mert nem eszem húst.",
+  "other": "Vacsorára hideg húst vettem a vendégeknek."
+ },
+ {
+  "id": "hu-zongora",
+  "answer": "Zongorázol, szóval a kézfejed is kaphat nyújtást edzés után.",
+  "said": "Ma megint zongoráztam egy órát.",
+  "other": "Voltam egy zongorakoncerten a barátnőmmel."
+ },
+ {
+  "id": "hu-alvas",
+  "answer": "Este tízkor fekszel le, tehát hat óráig kényelmesen megvan a nyolc óra alvás.",
+  "said": "Tegnap is tízkor lefeküdtem.",
+  "other": "Tegnap este tízkor még a meccset néztem."
+ },
+ {
+  "id": "hu-nover",
+  "answer": "Kérdezd meg a nővéredet, Lillát, ő építész, biztosan tud segíteni.",
+  "said": "Beszéltem a nővéremmel, Lillával, épp egy házat tervez.",
+  "other": "Az építész szerint drága lesz a felújítás."
+ },
+ {
+  "id": "hu-kave",
+  "answer": "Naponta két kávét iszol, ez még belefér. Kettő után viszont ne igyál.",
+  "said": "Megvolt a szokásos két kávé ma is.",
+  "other": "A kávéfőző megint elromlott az irodában."
+ },
+ {
+  "id": "hu-horgaszat",
+  "answer": "A Tisza-tóra jársz horgászni, ott hétvégén szélcsend lesz.",
+  "said": "Hétvégén megint kint voltam horgászni a Tisza-tónál.",
+  "other": "Ettem egy jó halászlevet a Tisza partján."
+ },
+ {
+  "id": "hu-reggeli",
+  "answer": "Zabkását reggelizel, ezért délelőtt nem éhezel meg olyan gyorsan.",
+  "said": "Reggelire a szokásos zabkását ettem.",
+  "other": "Reggelire ma csak egy almát ettem."
+ },
+ {
+  "id": "hu-kert",
+  "answer": "Ne feledd meglocsolni! Paradicsomot termesztesz az erkélyen, és hőség lesz.",
+  "said": "Végre pirosodik a paradicsom az erkélyemen.",
+  "other": "Paradicsomos tésztát főztem vacsorára."
+ },
+ {
+  "id": "hu-vizsga",
+  "answer": "Júniusban lesz a jogosítványvizsgád, addig heti két vezetés jó ütem.",
+  "said": "Izgulok, júniusban vizsgázom a jogsira.",
+  "other": "Júniusban sok esküvőre vagyunk hivatalosak."
+ },
+ {
+  "id": "hu-jatek",
+  "answer": "Péntekenként társasjátékozol a barátaiddal, úgyhogy azt az estét hagyjuk szabadon.",
+  "said": "Pénteken megint társasoztunk a haverokkal.",
+  "other": "Pénteken a barátaimmal vacsoráztunk."
+ },
+ {
+  "id": "hu-auto",
+  "answer": "Tankolj előtte! Egy piros Skodával jársz, az elég takarékos.",
+  "said": "Szervizbe vittem a piros Skodámat.",
+  "other": "Láttam egy szép piros biciklit."
+ },
+ {
+  "id": "hu-stressz",
+  "answer": "A munkahelyi prezentációk előtt izgulsz, ezért próbálj ki egy légzőgyakorlatot.",
+  "said": "Megint izgultam a mai prezentáció előtt.",
+  "other": "Hosszú volt a mai megbeszélés, de jól ment."
+ }
+]

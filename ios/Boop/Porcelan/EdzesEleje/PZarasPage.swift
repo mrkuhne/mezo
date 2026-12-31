@@ -19,7 +19,7 @@ extension WorkoutCeremonyDetails {
             VStack(alignment: .leading, spacing: PC.groupGap) {
                 pLead
                 if !records.isEmpty {
-                    PZarasSection("Ez a tiéd mostantól") { PZarasRecords(records: records) }
+                    PZarasSection("Ez a tiéd mostantól", icon: "trophy.fill") { PZarasRecords(records: records) }
                         .modifier(PZarasArrival(pass: pass, from: CeremonyClock.record, length: 0.35))
                 }
                 pBody
@@ -45,7 +45,7 @@ extension WorkoutCeremonyDetails {
             // Up from the first frame. A tap anywhere during the pass only finishes it.
             if let pass, !pass.settled {
                 Color.clear.contentShape(Rectangle()).ignoresSafeArea()
-                    .onTapGesture { onSkip() }
+                    .pcTap { onSkip() }
                     .accessibilityHidden(true)
             }
         }
@@ -94,26 +94,26 @@ extension WorkoutCeremonyDetails {
         let numbers = PZarasFacts.numbers(totals: facts.totals,
                                           sentenceSaysSets: facts.subtitle != nil && session.progress.total > 0, block: block)
         return VStack(alignment: .leading, spacing: PC.groupGap) {
-            PZarasSection("Az edzés számokban") { PZarasCells(cells: numbers, pass: pass) }
+            PZarasSection("Az edzés számokban", icon: "chart.bar.fill") { PZarasCells(cells: numbers, pass: pass) }
             if !block.exercises.isEmpty {
-                PZarasSection("Gyakorlatok", line: [block.title, movementSpan(block)].compactMap { $0 }.joined(separator: " · ")) {
+                PZarasSection("Gyakorlatok", icon: "dumbbell.fill", line: [block.title, movementSpan(block)].compactMap { $0 }.joined(separator: " · ")) {
                     PZarasExercises(exercises: block.exercises)
                 }
             }
             pMuscles
             if let c = block.comparison {
-                PZarasSection("A legutóbbihoz képest",
+                PZarasSection("A legutóbbihoz képest", icon: "clock.fill",
                               line: "\((block.title ?? "Edzés")), \(pShortDate(c.date))") {
                     PZarasCells(cells: PZarasFacts.comparison(c), columns: 3)
                 }
             }
             pLoads
             if let heart = block.heart {
-                PZarasSection("Pulzus") {
+                PZarasSection("Pulzus", icon: "heart.fill") {
                     PZarasHeart(heart: heart, start: block.startAt, end: block.endAt).padding(.vertical, PC.tilePadding)
                 }
             } else if day != nil, block.id != localID {
-                PZarasSection("Pulzus") {
+                PZarasSection("Pulzus", icon: "heart.fill") {
                     Text(MovementCopy.heartMissing(block.device)).font(PCFont.body).foregroundStyle(PC.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 16)
@@ -140,14 +140,14 @@ extension WorkoutCeremonyDetails {
     /// The day's muscles once the day answer is there (sport counts too), this workout's until then.
     @ViewBuilder private var pMuscles: some View {
         if let day = pDay, Self.showsSummary(day), !day.muscles.isEmpty {
-            PZarasSection("Amit ma megdolgoztattál") {
+            PZarasSection("Amit ma megdolgoztattál", icon: "figure.stand") {
                 PZarasMuscles(heat: day.muscles.map { NKBodyHeat(muscle: $0.muscle, level: $0.level) },
                               rows: NapiMozgasSummaryCard.lines(day.muscles).prefix(5).map {
                                   .init(name: $0.name, value: $0.sets == 0 ? "sport" : "\($0.sets) szett", level: $0.level)
                               })
             }
         } else if !facts.muscleRows.isEmpty {
-            PZarasSection("Amit ma megdolgoztattál") {
+            PZarasSection("Amit ma megdolgoztattál", icon: "figure.stand") {
                 PZarasMuscles(heat: facts.heat, rows: facts.muscleRows.map {
                     .init(name: $0.name.capitalizedFirst, value: "\($0.sets) szett", level: $0.level)
                 })
@@ -176,11 +176,11 @@ extension WorkoutCeremonyDetails {
             }
             return out
         }()
-        if !rows.isEmpty { PZarasSection("Terhelés") { PZarasBars(rows: rows) } }
+        if !rows.isEmpty { PZarasSection("Terhelés", icon: "bolt.fill") { PZarasBars(rows: rows) } }
     }
 
     private func pNote(_ saved: String) -> some View {
-        PZarasSection("Hogy ment?") {
+        PZarasSection("Hogy ment?", icon: "star.fill") {
             Button(action: onNote) {
                 HStack(spacing: 14) {
                     PCSymbol("book.fill", size: 26).frame(width: 36)

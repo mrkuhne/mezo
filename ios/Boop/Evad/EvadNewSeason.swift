@@ -103,7 +103,7 @@ struct EvadNewSeason: View {
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .background(Capsule().fill(on ? VK.fg.opacity(0.92) : VK.fg.opacity(0.1)))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }

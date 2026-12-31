@@ -57,8 +57,8 @@ struct LevelRoom: View {
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
         .nkToast($toast)
         .confirmationDialog("Lecsatolod a Google-fiókot?", isPresented: $confirmDetach, titleVisibility: .visible) {
-            Button("Lecsatolás", role: .destructive) { Task { await detach() } }
-            Button("Mégse", role: .cancel) {}
+            PCSystemButton("Lecsatolás", role: .destructive) { Task { await detach() } }
+            PCSystemButton("Mégse", role: .cancel) {}
         } message: {
             Text(levelDetachMessage)
         }

@@ -11,7 +11,13 @@ final class BoopAppDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         if HealthKitReader.isAvailable {
-            Task { await HealthBackground.shared.registerObservers { await BackgroundSyncHost.syncIncremental() } }
+            Task {
+                await HealthBackground.shared.registerObservers {
+                    let done = await BackgroundSyncHost.syncIncremental()
+                    await MovementNotifier.checkInBackground()   // after the sync, so the ring's new workouts are known
+                    return done
+                }
+            }
         }
         let nc = NotificationCenter.default
         nc.addObserver(forName: .boopSignedIn, object: nil, queue: .main) { n in
@@ -24,6 +30,7 @@ final class BoopAppDelegate: NSObject, UIApplicationDelegate {
         nc.addObserver(forName: .boopSignedOut, object: nil, queue: .main) { n in
             let token = n.userInfo?["token"] as? String
             MainActor.assumeIsolated { BackgroundSyncHost.forget() }
+            SystemMovementRinger().clear()   // his movements do not stay on the lock screen for the next one
             guard let token else { return }
             // The session already cleared its token, so the DELETE carries the one that was just cleared.
             let client = makeClient(tokens: MemoryTokenStore(token))

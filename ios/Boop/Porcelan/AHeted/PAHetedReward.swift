@@ -33,8 +33,7 @@ struct PAHetedRewardPage: View {
 
                 if !summary.builtOn.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        PCGroupHead("Mostantól erre építek")
-                        PCWell(padding: 0, radius: PC.tileRadius) {
+                        PCCalmCard("Mostantól erre építek", icon: "sparkles", hue: .recovery, pressed: true) {
                             VStack(spacing: 0) {
                                 ForEach(Array(summary.builtOn.enumerated()), id: \.offset) { i, t in
                                     if i > 0 { PCRule(inset: 52) }
@@ -60,7 +59,7 @@ struct PAHetedRewardPage: View {
         }
         .scrollIndicators(.hidden)
         .background { PCGround(lean: PAHeted.tab.lean).ignoresSafeArea() }
-        .sensoryFeedback(.success, trigger: show)
+        .pcHaptic(.success, trigger: show) { _, now in now }
         .onAppear { withAnimation(reduceMotion ? nil : PCMotion.settle.delay(0.2)) { show = true } }
     }
 
