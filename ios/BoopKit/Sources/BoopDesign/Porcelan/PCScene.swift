@@ -132,19 +132,24 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
             let h = min(room * (whole ? 1 : zoom), g.size.width * ratio)
             Image(name, bundle: .main).resizable()
                 .frame(width: h / ratio, height: h)
+                // on a hill a whole figure throws a soft shadow, so it stands on the ground
+                .background(alignment: .bottom) {
+                    if bare && whole { Ellipse().fill(PC.shade(0.34)).frame(width: h / ratio * 0.72, height: 12).blur(radius: 5).offset(y: 3) }
+                }
                 // … and always down to the floor: a shorter figure moves down, a taller one is cut at the bottom only
                 .padding(.top, max(0, room - h))
                 .frame(width: g.size.width, height: g.size.height + rise, alignment: .top)
                 .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: hasFoot || bare ? 0 : PC.tileRadius, style: .continuous))
-                // with no edge to end on, a cut figure melts into the hill, or behind the see-through panel in front of it
-                .mask(LinearGradient(stops: [.init(color: .black, location: hasFoot ? 1 - 16 / max(16, g.size.height + rise) : 0.8),
-                                             .init(color: bare && !whole ? .clear : .black, location: 1)],
+                // with no edge to end on, a cut figure melts into the hill
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0.8),
+                                             .init(color: bare && !hasFoot && !whole ? .clear : .black, location: 1)],
                                      startPoint: .top, endPoint: .bottom))
                 .offset(y: -rise)
         }
         .containerRelativeFrame(.horizontal) { w, _ in (w - 2 * PC.margin) * share }
-        // reaches behind the foot's panel, so no strip of the card shows between the two
-        .padding(.bottom, hasFoot ? -12 : 0)
+        // reaches behind the foot's panel, so no strip of the card shows between the two; the see-through panel of a
+        // landscape would show the picture's lower edge, so there it ends at the panel
+        .padding(.bottom, hasFoot ? (bare ? -1 : -12) : 0)
         .padding(.trailing, hasFoot || PCFigure.wholeBody(scene) ? 12 : 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)

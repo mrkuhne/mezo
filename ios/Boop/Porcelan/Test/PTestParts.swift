@@ -59,8 +59,8 @@ struct PTReading: View {
                 }
                 // the last real weighing, under the trend
                 if let today {
-                    HStack(spacing: 4) {
-                        PCSymbol("sun.max.fill").font(.footnote.weight(.semibold)).foregroundStyle(PCHue.food.text)
+                    HStack(spacing: 6) {
+                        PCSymbol("sun.max.fill").font(.footnote.weight(.semibold)).dynamicTypeSize(...DynamicTypeSize.accessibility1).foregroundStyle(PCHue.food.text)
                         Text(today).font(PCFont.number(18, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
                         if let unit { Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2) }
                     }

@@ -39,7 +39,7 @@ struct PNaploPage: View {
     @State private var catchUpCover: NaploFourCover?
 
     var body: some View {
-        PCPage(tab: .naplo, lean: .pale) {
+        PCPage(tab: .naplo, lean: .pale, shelfAfter: 14) {
             PCHeader(isToday: selected == nil, day: selected.flatMap(pcDate), onCalendar: { if env != nil { calendarOpen = true } },
                      onSettings: openAccount, onToday: { pickDay(nil) })
         } content: {
@@ -191,6 +191,7 @@ struct PNaploPage: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Töltöm a naplódat")
+            .pcLandscape(.valley)
             if let aHeted { PNaploHetedDoor(store: aHeted, onOpen: onHeted) }
         }
     }

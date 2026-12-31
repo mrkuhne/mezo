@@ -100,6 +100,9 @@ struct PCLandscapeDrawing: Sendable {
         var sharp = false
         /// The evening light on the slopes of a sharp ridge.
         var slope: UInt32? = nil
+        /// Snow on what stands above `snowTo`.
+        var snow: UInt32? = nil
+        var snowTo: Double = 0
         /// The light along the edge, and where it is strongest (nil = towards the right side).
         var rim: UInt32? = nil
         var rimAt: Double? = nil
@@ -281,6 +284,7 @@ extension PCLandscapeDrawing {
                                         .init(color: c.opacity(0.1), location: 1)])
             ctx.stroke(edge, with: .linearGradient(line, startPoint: .zero, endPoint: across), lineWidth: 0.9)
         }
+        if let snow = ridge.snow { paintSnow(&ctx, hill, w, line: ridge.snowTo, snow) }
         if let rim = ridge.rim {
             ctx.stroke(edge, with: .linearGradient(Self.rimLight(PC.hex(rim), at: ridge.rimAt), startPoint: .zero, endPoint: across), lineWidth: 1)
         }

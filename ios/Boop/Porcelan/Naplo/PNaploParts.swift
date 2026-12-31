@@ -41,7 +41,7 @@ struct PNaploHero: View {
     var body: some View {
         // the lead card wears the page's own hue: the four beads and one row of actions (owner, 2026-12-17: no count, no object)
         Group {
-            if bare { beads.padding(.vertical, 6) } else { PCTile(padding: 16, tint: .sky) { beads } }
+            if bare { beads.padding(.top, 6).padding(.bottom, 18) } else { PCTile(padding: 16, tint: .sky) { beads } }
         }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: selected)
     }
