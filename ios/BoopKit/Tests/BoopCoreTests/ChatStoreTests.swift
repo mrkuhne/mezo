@@ -269,16 +269,20 @@ final class ChatStoreTests {
     @Test func refreshDuringAnAskKeepsTheQuestion() async throws {
         let made = UUID()
         stub.on("createConversation", .json(201, Self.conversation(made, title: "2026. november 10.")))
-        stub.on("sendMessage", .slowJson(200, Self.message("assistant", "Válasz."), ms: 400))
+        // The answer is parked on a gate, not on a 400 ms delay: under load the refresh used to land after it (mezo-r36n9.572).
+        let answer = StubGate()
+        stub.on("sendMessage", .gatedJson(200, Self.message("assistant", "Válasz."), gate: answer))
         let chat = store()
         let asking = Task { await chat.ask("Kérdés", online: true) }
         _ = await firstLine(chat)
+        await answer.reached()   // the question is on its way, the answer has not come
         for _ in 0..<2_000 where chat.conversationId(on: "2026-11-10") == nil { try? await Task.sleep(for: .milliseconds(1)) }
         stub.on("getDayContext", .json(200, Self.context))
         stub.on("listMessages", .json(200, "[]"))   // the server has not stored it yet
         await chat.refresh()
         #expect(chat.lines.map(\.text) == ["Kérdés"])
         #expect(chat.lines.first?.state == .sending)
+        answer.open()
         _ = await asking.value
         #expect(chat.lines.map(\.text) == ["Kérdés", "Válasz."])
     }
