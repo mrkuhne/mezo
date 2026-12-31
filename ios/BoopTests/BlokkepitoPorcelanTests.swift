@@ -22,6 +22,16 @@ import BoopCore
         #expect(PBlokkText.reserve(2).value == "2")
     }
 
+    /// Seven columns with two words spanning them grew wider than the card on the large phone.
+    @Test func theWeeksFillTheirWidthAndNeverMore() {
+        let column = PBlokkColumns.column(346, count: 7, spacing: 6)
+        #expect(abs(column * 7 + 6 * 6 - 346) < 0.01)
+        #expect(PBlokkColumns.span(0, count: 7) == (0, 2))
+        #expect(PBlokkColumns.span(2, count: 7) == (4, 2))
+        #expect(PBlokkColumns.span(3, count: 7) == (6, 1), "the light week stands alone")
+        #expect(PBlokkColumns.column(10, count: 9, spacing: 6) == 0)
+    }
+
     /// What the page lists before „Igazítsd a sávba" is exactly what the button then does.
     @Test func listedChangesAreTheOnesApplied() async throws {
         let m = await loaded()

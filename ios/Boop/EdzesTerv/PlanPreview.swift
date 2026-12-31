@@ -23,6 +23,12 @@ import BoopDesign
 //                                          only hinge and whose back only rows: Combhajlító + Hát hints, Mell silent
 //                                          (Tartás); why: the „miért?" open, added: the leg curl taken, none: no hint
 //                                          block just created, with „Mégsem, eldobom")
+//   -previewBlokkAB sablon|egy|fut|konnyu  two alternating weeks (mezo-r36n9.593): a template with them, a one-week
+//                                          template to turn them on in, a running block in its 3rd week (A), one in
+//                                          its light last week
+//   -previewBlokkValtott YES               turns the two weeks on when the builder opens
+//   -previewBlokkHossz 7 · -previewBlokkHet A|B · -previewBlokkLap masik|napok
+//                                          the block's length · the shown week · a day's „másik edzés" / „hol szerepel"
 //   -previewMezo nullarol                  nothing yet: „Rutin építése" opens the wizard, its finale starts the block
 //   -previewMezo tab|list|detail|detailClosed|restart|close|report|pending|save|offline|empty|load|muscle
 //                                          the Mezociklus tab (mezo-r36n9.177): the card + tiles (tab), Mezociklusaim,
@@ -272,15 +278,28 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                 return block
             case "replaceDayExercises":
                 let dayId = request.path?.split(separator: "/").dropLast().last.map(String.init)
+                let given = request.path?.split(separator: "=").dropFirst().last.map(String.init)
                 var days = block["days"] as? [[String: Any]] ?? []
-                if let i = days.firstIndex(where: { $0["id"] as? String == dayId }), let list = sentArray {
-                    days[i]["exercises"] = list.enumerated().map { n, e in
-                        var row = e; row["id"] = "\(dayId ?? "d")-\(n)-\(UUID().uuidString.prefix(4))"; return row
+                guard let i = days.firstIndex(where: { $0["id"] as? String == dayId }), let list = sentArray else { return nil }
+                if let given { days[i]["workoutKey"] = list.isEmpty ? nil : given }
+                let key = days[i]["workoutKey"] as? String
+                // The list goes to every day of the workout, each with rows of its own.
+                for d in days.indices where d == i || (key != nil && days[d]["workoutKey"] as? String == key) {
+                    days[d]["exercises"] = list.enumerated().map { n, e in
+                        var row = e; row["id"] = "\(days[d]["id"] ?? d)-\(n)-\(UUID().uuidString.prefix(4))"; return row
                     }
-                    block["days"] = days
-                    return days[i]
                 }
-                return nil
+                block["days"] = days
+                return days[i]
+            // A planned block takes another plan: its weeks, its curve and all its days.
+            case "updateMesocyclePlan":
+                for k in ["weeks", "phaseCurve"] { if let v = sent?[k] { block[k] = v } }
+                block["days"] = (sent?["days"] as? [[String: Any]] ?? []).enumerated().map { d, day in
+                    var out = day; out["id"] = "p\(d)"
+                    out["exercises"] = (day["exercises"] as? [[String: Any]] ?? []).enumerated().map { n, e in var r = e; r["id"] = "p\(d)-\(n)"; return r }
+                    return out
+                }
+                return block
             default: return nil
             }
         }
@@ -358,7 +377,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
              "days": days.map { d in var x = d; x.removeValue(forKey: "id"); return x }]
         }
         if Self.abState != nil {
-            return [t(0, block["title"] as? String ?? "", runs: 0, split: "5 napos", curve: ["MEV", "MAV", "MAV", "MAV", "MRV", "Deload"], days: base)]
+            return [t(0, block["title"] as? String ?? "", runs: 0, split: "5 napos",
+                      curve: Self.abState == "egy" ? ["MEV", "MAV", "MAV", "MAV", "MRV", "Deload"] : Self.rounds(7), days: base)]
         }
         return [t(0, "V-forma és kar", runs: 3, split: "5 napos", curve: ["MEV", "MAV", "MAV", "MAV", "MRV", "Deload"], days: base),
                 t(1, "Erő · Tél", runs: 0, split: "felső-alsó", curve: ["MEV", "MAV", "MRV", "MRV", "MRV", "Deload"], days: Array(base.prefix(4))),
@@ -366,7 +386,7 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                   days: Array(base.prefix(3)))].filter { !deletedTemplates.contains($0["id"] as? String ?? "") }
     }
 
-    // MARK: from nothing to a running block (SPIKE mezo-r36n9.593)
+    // MARK: from nothing to a running block (mezo-r36n9.593)
 
     /// `-previewMezo nullarol`: no block and no template; the Rutin wizard makes the template he picked, his saves are
     /// kept, and its finale leaves the block waiting for next Monday, where he can start it.
@@ -552,10 +572,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         return UserDefaults.standard.string(forKey: "previewBlokkHiany") == nil ? baseBlock() : hianyBlock()
     }
 
-    // MARK: A–B weeks (SPIKE mezo-r36n9.593)
+    // MARK: two alternating weeks (mezo-r36n9.593)
 
-    /// `-previewBlokkAB sablon|egy|fut|konnyu`: a template with two weeks, a one-week template (to turn it on), a running
-    /// block in its 3rd week (A), a running one in its light 6th week (B).
     static var abState: String? { UserDefaults.standard.string(forKey: "previewBlokkAB") }
     static let abTemplateId = "7e000000-0000-4000-8000-0000000000ab"
 
@@ -829,9 +847,17 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
     static func evaluate(_ req: [String: Any]) -> [String: Any] {
         let days = req["days"] as? [[String: Any]] ?? []
         let tiers = req["musclePriorities"] as? [String: String] ?? [:]
+        // Two alternating weeks: the answer is the asked week's, the day indices stay the whole plan's.
+        let asked = req["weekVariant"] as? String ?? "A"
+        func inWeek(_ d: Int, _ letter: String) -> Bool { (days[d]["weekVariant"] as? String).map { $0 == letter } ?? true }
+        func counted(_ letter: String) -> [String: Int] {
+            days.indices.filter { inWeek($0, letter) }.flatMap { (days[$0]["exercises"] as? [[String: Any]]) ?? [] }
+                .filter { $0["countsTowardVolume"] as? Bool != false && $0["type"] as? String != "plyo" }
+                .reduce(into: [:]) { $0[coarseMuscle($1["muscle"] as? String ?? ""), default: 0] += $1["workingSets"] as? Int ?? 0 }
+        }
         var perDay: [String: [Int: Int]] = [:]
         var rows: [String: [(Int, Int, Int)]] = [:] // muscle → (day, exercise, sets)
-        for (d, day) in days.enumerated() {
+        for (d, day) in days.enumerated() where inWeek(d, asked) {
             for (e, ex) in ((day["exercises"] as? [[String: Any]]) ?? []).enumerated() {
                 guard ex["countsTowardVolume"] as? Bool != false, ex["type"] as? String != "plyo" else { continue }
                 let m = coarseMuscle(ex["muscle"] as? String ?? "")
@@ -861,7 +887,7 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                             "proposal": proposal, "proposalBlocked": proposal.isEmpty && fit != "inside",
                             "basis": ["source": tier == "maintain" ? "maintain_third" : "landmarks_rp"]])
         }
-        let dayEvals: [[String: Any]] = days.enumerated().map { d, day in
+        let dayEvals: [[String: Any]] = days.enumerated().filter { inWeek($0.offset, asked) }.map { d, day in
             let ex = (day["exercises"] as? [[String: Any]]) ?? []
             let sets = ex.map { $0["workingSets"] as? Int ?? 0 }.reduce(0, +)
             let caps = perDay.compactMap { m, byDay -> [String: Any]? in
@@ -871,12 +897,13 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
             return ["dayIndex": d, "day": day["day"] as? String ?? "", "minutesEstimate": ex.isEmpty ? 0 : Self.minutes(ex, styled: req["trainingStyle"] != nil),
                     "sessionCapWarnings": caps, "exerciseCapWarnings": [], "sportSameDay": ["Hét", "Sze", "Pén"].contains(day["day"] as? String ?? "")]
         }
-        let weekly = muscles.reduce(into: [String: Int]()) { $0[$1["muscle"] as! String] = $1["weeklySets"] as? Int }
+        let known = Set(order.filter { landmarks[$0] != nil })
+        let weeks = ["A", "B"].map { counted($0).filter { known.contains($0.key) } }
         let phases = req["phaseCurve"] as? [String] ?? []
         // The server's path starts at the current week; only the A–B review needs that here.
         let first = abState == "fut" ? 2 : abState == "konnyu" ? 6 : 0
         let path: [[String: Any]] = phases.enumerated().dropFirst(first).map { w, phase in
-            let ms = weekly.reduce(into: [String: Int]()) { out, kv in
+            let ms = weeks[w % 2].reduce(into: [String: Int]()) { out, kv in
                 let tier = tiers[kv.key] ?? "grow"
                 // The first round is the base for A and for B; the sets grow from the third week on.
                 let up = days.count > 7 ? max(0, w - 1) : w
@@ -901,7 +928,7 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                                   "path": path, "recommendations": recs]
         if let target = req["sessionMinutesTarget"] as? Int {
             let peak = path.filter { $0["phase"] as? String != "Deload" }.compactMap { $0["total"] as? Int }.max() ?? 0
-            let trainingDays = days.filter { !((($0["exercises"] as? [[String: Any]]) ?? []).isEmpty) }.count
+            let trainingDays = days.indices.filter { inWeek($0, asked) && !((days[$0]["exercises"] as? [[String: Any]]) ?? []).isEmpty }.count
             out["budget"] = ["capacitySets": Self.capacity(target, days: trainingDays), "usedSets": peak,
                              "emphasizeCount": tiers.values.filter { $0 == "emphasize" }.count, "emphasizeMax": 2,
                              "raiseCost": muscles.reduce(into: [String: Int]()) { r, m in

@@ -16,7 +16,7 @@ final class DayEditUI {
     var sheet: DayEditSheet?
     /// The row taken off last, where it was — the undo line puts it back.
     var deleted: (row: DraftExercise, day: Int, index: Int)?
-    /// SPIKE (mezo-r36n9.593): what the day held after the delete. Another workout there, or an edit on a linked day,
+    /// What the day held after the delete. Another workout there, or an edit on a linked day,
     /// takes the undo line away.
     var deletedFrom: [String] = []
     var confirm = false

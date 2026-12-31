@@ -205,8 +205,7 @@ struct PBlokkWeeks: View {
         let path = model.evaluation?.path ?? []
         let peak = CGFloat(max(1, path.map(\.total).max() ?? 1))
         let n = max(1, draft.weeks)
-        return Grid(alignment: .bottom, horizontalSpacing: n > 8 ? 3 : 6, verticalSpacing: 5) {
-            GridRow {
+        return PBlokkColumns(count: n, spacing: n > 8 ? 3 : 6, rowSpacing: 5) {
             ForEach(1...n, id: \.self) { w in
                 let p = path.first { $0.week == w }
                 let light = w == draft.lightWeek
@@ -240,21 +239,17 @@ struct PBlokkWeeks: View {
                 .accessibilityLabel(label(w, p, light: light, locked: locked, techniques: draft.techniquesEnabled))
                 .accessibilityHint(locked || fixedWeeks != nil || draft.alternates ? "" : "Koppints, hogy könnyítő hét legyen")
             }
-            }
             // One word for a round: its A and B week are at the same step.
             if draft.alternates {
-                GridRow {
-                    ForEach(0..<(n + 1) / 2, id: \.self) { r in
-                        // One column is too narrow for the light week's word in large type; the line under the chart says it.
-                        Text(r < n / 2 ? PBlokkText.phase(draft.phaseCurve[safe: 2 * r] ?? "") : typeSize.isAccessibilitySize ? " " : "Könnyű")
-                            .font(.system(.caption2, design: .rounded)).foregroundStyle(PC.ink3)
-                            .lineLimit(1).minimumScaleFactor(0.55)
-                            .padding(.top, 5).frame(maxWidth: .infinity)
-                            .overlay(alignment: .top) { Capsule().fill(PC.ink3.opacity(0.35)).frame(height: 1.5).padding(.horizontal, 5) }
-                            .gridCellColumns(r == n / 2 ? 1 : 2)
-                    }
+                ForEach(0..<(n + 1) / 2, id: \.self) { r in
+                    // One column is too narrow for the light week's word in large type; the line under the chart says it.
+                    Text(r < n / 2 ? PBlokkText.phase(draft.phaseCurve[safe: 2 * r] ?? "") : typeSize.isAccessibilitySize ? " " : "Könnyű")
+                        .font(.system(.caption2, design: .rounded)).foregroundStyle(PC.ink3)
+                        .lineLimit(1).minimumScaleFactor(0.55)
+                        .padding(.top, 5).frame(maxWidth: .infinity)
+                        .overlay(alignment: .top) { Capsule().fill(PC.ink3.opacity(0.35)).frame(height: 1.5).padding(.horizontal, 5) }
+                        .accessibilityHidden(true)
                 }
-                .accessibilityHidden(true)
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -314,5 +309,44 @@ struct PBlokkWeeks: View {
         guard var d = model.draft else { return }
         change(&d)
         withAnimation(reduceMotion ? nil : .snappy) { model.draft = d }
+    }
+}
+
+/// Equal columns across the whole width, standing on one line; what comes after the first `count` views is a second row
+/// where each spans two columns, the last one what is left. (A `Grid` with spanning cells grew wider than its card.)
+struct PBlokkColumns: Layout {
+    let count: Int
+    let spacing: CGFloat
+    let rowSpacing: CGFloat
+
+    static func column(_ width: CGFloat, count: Int, spacing: CGFloat) -> CGFloat {
+        max(0, (width - spacing * CGFloat(count - 1)) / CGFloat(max(1, count)))
+    }
+
+    /// The first column and how many columns the second row's `i`th view takes.
+    static func span(_ i: Int, count: Int) -> (from: Int, columns: Int) { (2 * i, min(2, count - 2 * i)) }
+
+    private func rows(_ subviews: Subviews, _ column: CGFloat) -> (first: CGFloat, second: CGFloat) {
+        func height(_ v: LayoutSubview, _ columns: Int) -> CGFloat {
+            v.sizeThatFits(.init(width: column * CGFloat(columns) + spacing * CGFloat(columns - 1), height: nil)).height
+        }
+        return (subviews.prefix(count).map { height($0, 1) }.max() ?? 0,
+                subviews.dropFirst(count).enumerated().map { height($1, Self.span($0, count: count).columns) }.max() ?? 0)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 320, height: 0)).width
+        let r = rows(subviews, Self.column(width, count: count, spacing: spacing))
+        return CGSize(width: width, height: r.first + (r.second > 0 ? rowSpacing + r.second : 0))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let column = Self.column(bounds.width, count: count, spacing: spacing), r = rows(subviews, column)
+        for (i, v) in subviews.enumerated() {
+            let (from, columns) = i < count ? (i, 1) : Self.span(i - count, count: count)
+            let width = column * CGFloat(columns) + spacing * CGFloat(columns - 1)
+            v.place(at: CGPoint(x: bounds.minX + CGFloat(from) * (column + spacing), y: bounds.minY + r.first + (i < count ? 0 : rowSpacing)),
+                    anchor: i < count ? .bottomLeading : .topLeading, proposal: .init(width: width, height: nil))
+        }
     }
 }

@@ -21,7 +21,7 @@ struct MezoDetailPage: View {
     @State var openingEditor = false
     @State var menu = false
     /// The week of an A–B block on screen; nil = the one he is in, else A.
-    @State var pickedWeek: BlockWeek? = UserDefaults.standard.string(forKey: "previewBlokkHet").flatMap(BlockWeek.init(rawValue:))
+    @State var pickedWeek: BlockWeek?
     @Environment(\.dynamicTypeSize) var typeSize
     @State var deleting: MezoDeleteRequest?
 
@@ -38,10 +38,10 @@ struct MezoDetailPage: View {
         .sheet(isPresented: $menu) { porcelainMenu }
         .confirmationDialog(closed ? "Újrafuttatod: \(card.title)?" : "Elindítod: \(card.title)?",
                             isPresented: $confirmStart, titleVisibility: .visible) {
-            PCSystemButton(startTitle) { start() }
+            PCSystemButton(PMcWords.startTitle(card, model.starts(card))) { start() }
             PCSystemButton("Mégsem", role: .cancel) {}
         } message: {
-            Text(startMessage)
+            Text(PMcWords.startMessage(model.starts(card), running: model.groups.running))
         }
         .mezoDeleteConfirm($deleting, model: model) { ok, text in
             if ok { onDeleted(text) }
@@ -59,29 +59,9 @@ struct MezoDetailPage: View {
 
 // MARK: bottom bar
 
-    /// yyyy-MM-dd when two alternating weeks wait for a Monday (mezo-r36n9.593).
-    var startMonday: String? { if case .monday(let day) = model.starts(card) { day } else { nil } }
+    var waitsForMonday: String? { PMcWords.waits(card, model.starts(card)) }
 
-    /// A planned block of two alternating weeks has its Monday: until then there is nothing to tap.
-    var waitsForMonday: String? { card.kind == .planned ? startMonday.map { "\(mezoFromText($0)) fut, a váltott hetek hétfőn kezdődnek." } : nil }
-
-    var primaryTitle: String { card.kind == .closed ? "Újrafuttatás" : startTitle }
-
-    private var startTitle: String {
-        if startMonday != nil { return "Indítás hétfőtől" }
-        return card.kind == .planned ? "Indítás ma" : "Indítás"
-    }
-
-    private var startMessage: String {
-        guard let monday = startMonday else {
-            guard let running = model.groups.running else { return "Ma indul, az 1. héttől." }
-            return "A most \(running.kind == .paused ? "szünetelő" : "futó") „\(running.title)” lezárul, és megmarad a lezártak között."
-        }
-        let day = "\(mezoFromText(monday)) fut, a váltott hetek hétfőn kezdődnek."
-        guard let running = model.groups.running else { return day }
-        return running.kind == .paused ? day + " A szünetelő „\(running.title)” mellett nem indul el magától, akkor te indítod el."
-            : day + " A most futó „\(running.title)” addig tart."
-    }
+    var primaryTitle: String { card.kind == .closed ? "Újrafuttatás" : PMcWords.startTitle(card, model.starts(card)) }
 
     var deleteSub: String {
         switch card.kind {
@@ -100,7 +80,8 @@ struct MezoDetailPage: View {
             case .running, .paused: nil
             }
             guard let started else { return }
-            onStarted(started.status == "planned" ? "\(started.title) · \(mezoFromText(started.startDate ?? "")) fut" : "Elindult: \(started.title) · 1. hét")
+            let day = started.status == "planned" ? started.startDate.flatMap { creditDay(String($0.prefix(10))) } : nil
+            onStarted(day.map { "\(started.title) \($0) indul" } ?? "Elindult: \(started.title) · 1. hét")
         }
     }
 

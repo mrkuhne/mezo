@@ -86,7 +86,7 @@ enum EdzesFulFixture {
                                 phases: ["Alap", "Alap", "Építés", "Építés", "Csúcs", "Pihenőhét"],
                                 dateText: "nov. 23 – jan. 3")
         }
-        // SPIKE (mezo-r36n9.593): three full rounds and the light week
+        // three full rounds and the light week (mezo-r36n9.593)
         return EdzesFulMezo(title: "Egész test és kar", split: "Teljes test", week: ab == "konnyu" ? 7 : 3, weeks: 7,
                             loads: [0.45, 0.45, 0.72, 0.72, 1.0, 1.0, 0.3],
                             phases: ["Alap", "Alap", "Építés", "Építés", "Csúcs", "Csúcs", "Pihenőhét"],

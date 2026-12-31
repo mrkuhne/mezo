@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// SPIKE (mezo-r36n9.593): the two sheets of a day in a block with alternating weeks.
+// The two sheets of a day in a block with two alternating weeks (mezo-r36n9.593).
 
 enum PBlokkDaySheet: Identifiable {
     /// Which workout stands on this day.
