@@ -216,6 +216,35 @@ class GraphCandidateApiIT extends ApiIntegrationTest {
             .isEqualTo("Finomított cím");
     }
 
+    /** mezo-r36n9.606: „Pontosítom” edits the card's sentence, which may be longer than a node title. */
+    @Test
+    void testDecideGraphCandidate_shouldKeepHisWholeSentence_whenItIsLongerThanATitle() {
+        UUID owner = ownerId();
+        GraphNodeEntity candidate = graphPopulator.createCandidateNode(owner, GraphNodeEntity.KIND_LIFE_EVENT,
+            "Új munkahely", LocalDate.of(2026, 8, 21), Map.of("cardSentence", "Új munkahelyen kezdtem."));
+        assertThat(getForList(CANDIDATE, ownerAuthHeaders(), HttpStatus.OK, GraphNodeResponse.class))
+            .singleElement().satisfies(c -> assertThat(c.getCardSentence()).isEqualTo("Új munkahelyen kezdtem."));
+        String his = "Nem új munkahelyen kezdtem, hanem ".concat("nagyon ".repeat(28)).concat("új csapatban.");
+
+        GraphNodeResponse decided = postForBody("/api/companion/graph/node/" + candidate.getId() + "/decision",
+            Map.of("decision", "accept", "refinedTitle", his), ownerAuthHeaders(), HttpStatus.OK, GraphNodeResponse.class);
+
+        assertThat(decided.getTitle()).hasSizeLessThanOrEqualTo(120).startsWith("Nem új munkahelyen kezdtem");
+        assertThat(decided.getCardSentence()).isEqualTo(his);
+    }
+
+    @Test
+    void testDecideGraphCandidate_shouldKeepTheShortLabel_whenTheSentenceCameBackUnchanged() {
+        GraphNodeEntity candidate = graphPopulator.createCandidateNode(ownerId(), GraphNodeEntity.KIND_LIFE_EVENT,
+            "Új munkahely", LocalDate.of(2026, 8, 21), Map.of("cardSentence", "Új munkahelyen kezdtem."));
+
+        GraphNodeResponse decided = postForBody("/api/companion/graph/node/" + candidate.getId() + "/decision",
+            Map.of("decision", "accept", "refinedTitle", "Új munkahelyen kezdtem."), ownerAuthHeaders(), HttpStatus.OK,
+            GraphNodeResponse.class);
+
+        assertThat(decided.getTitle()).isEqualTo("Új munkahely");
+    }
+
     @Test
     void testDecideGraphCandidate_shouldApplyRefinedSummary_whenAcceptedWithRefinedSummary() {
         UUID owner = ownerId();

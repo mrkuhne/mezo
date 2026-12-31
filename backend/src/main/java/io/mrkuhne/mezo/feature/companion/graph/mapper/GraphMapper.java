@@ -3,17 +3,19 @@ package io.mrkuhne.mezo.feature.companion.graph.mapper;
 import io.mrkuhne.mezo.api.dto.GraphNodeResponse;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphProposedEdge;
+import io.mrkuhne.mezo.feature.companion.graph.entity.LifeEventCard;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", imports = LifeEventCard.class)
 public interface GraphMapper {
 
     @Mapping(target = "kind", expression = "java(GraphNodeResponse.KindEnum.fromValue(e.getKind()))")
     @Mapping(target = "status", expression = "java(GraphNodeResponse.StatusEnum.fromValue(e.getStatus()))")
+    @Mapping(target = "cardSentence", expression = "java(LifeEventCard.sentence(e.getMeta()))")
     @Mapping(target = "proposedEdgeCount", expression = "java(proposedEdgeCount(e))")
     GraphNodeResponse toResponse(GraphNodeEntity e);
 

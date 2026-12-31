@@ -17,10 +17,15 @@ public struct AHetedAsk: Codable, Equatable, Hashable, Identifiable, Sendable {
     public let eyebrow: String
     public let title: String
     public let detail: String?
-    public init(id: String, kind: Kind, eyebrow: String, title: String, detail: String? = nil) {
+    /// A merge proposal's originals, which „Igen” puts to rest (mezo-r36n9.606); nil for every other card, and in a
+    /// week cached before the field existed.
+    public let mergeSources: [String]?
+    public init(id: String, kind: Kind, eyebrow: String, title: String, detail: String? = nil, mergeSources: [String]? = nil) {
         self.id = id; self.kind = kind; self.eyebrow = eyebrow; self.title = title; self.detail = detail
+        self.mergeSources = mergeSources
     }
     public var isPattern: Bool { kind == .pattern }
+    public var isMerge: Bool { mergeSources != nil }
 }
 
 /// A tile of „A heted röviden”.
@@ -139,11 +144,12 @@ public func aHetedCandidateAsks(facts: [FactCandidate], events: [AHetedLifeEvent
     struct Row { let ask: AHetedAsk; let ownWeek: Bool; let at: Date }
     let factRows = facts.map { f in
         Row(ask: AHetedAsk(id: f.id, kind: .fact, eyebrow: factEyebrow(f.source), title: f.text,
-                           detail: proposalNote(relationLine: f.relationLine, replaces: f.replacesText) ?? f.evidence),
+                           detail: proposalNote(relationLine: f.relationLine, replaces: f.replacesText) ?? f.evidence,
+                           mergeSources: f.source == "merge" ? f.mergeSources : nil),
             ownWeek: f.source == "weekly_review" && f.weekStart == reviewed, at: f.createdAt ?? .distantPast)
     }
     let eventRows = events.map { e in
-        Row(ask: AHetedAsk(id: e.id, kind: .lifeEvent, eyebrow: "Életesemény", title: e.title, detail: e.summary),
+        Row(ask: AHetedAsk(id: e.id, kind: .lifeEvent, eyebrow: "Életesemény", title: e.cardSentence ?? e.title, detail: e.summary),
             ownWeek: false, at: e.createdAt ?? .distantPast)
     }
     return (factRows + eventRows)
@@ -152,10 +158,21 @@ public func aHetedCandidateAsks(facts: [FactCandidate], events: [AHetedLifeEvent
         .map(\.ask)
 }
 
+/// What „Igen” does on a merge card, above the facts it would replace.
+public func aHetedMergeLine(_ count: Int) -> String {
+    switch count {
+    case 1: "Ez a mondat lépne ennek a helyére:"
+    case 2: "Ez az egy mondat lépne e kettő helyére:"
+    case 3: "Ez az egy mondat lépne e három helyére:"
+    default: "Ez az egy mondat lépne ezek helyére:"
+    }
+}
+
 private func factEyebrow(_ source: String) -> String {
     switch source {
     case "weekly_review": "A heti átnézésből"
     case "chat": "Beszélgetésből"
+    case "merge": "Összevonnám"
     default: "Tanultam rólad"
     }
 }
@@ -223,4 +240,52 @@ public func aHetedReward(asks: [AHetedAsk], verdicts: [String: AHetedVerdict]) -
         aboutKept: about.filter { if case .refined = v($0) { true } else { v($0) == .yes } }.count,
         rejected: asks.filter { v($0) == .no }.count,
         builtOn: builtOn, waiting: asks.filter { v($0) == nil }.count)
+}
+
+/// The text with a soft hyphen at the Hungarian syllable breaks of its long words. The display face breaks a word that
+/// does not fit at any letter („Laktózérzéken / y"), and the system's own Hungarian breaks are wrong too often
+/// („neheze-bben", „érzéke-ny"). A soft hyphen shows only where the line really breaks.
+public func aHetedSoftHyphens(_ text: String, minLetters: Int = 10) -> String {
+    text.split(separator: " ", omittingEmptySubsequences: false)
+        .map { word in
+            // „szénhidrát-bevitel" breaks at its own hyphen, so its halves are handled one by one
+            word.split(separator: "-", omittingEmptySubsequences: false)
+                .map { $0.count >= minLetters ? hungarianSyllables(String($0)).map(glued).joined(separator: "\u{00AD}") : String($0) }
+                .joined(separator: "-")
+        }
+        .joined(separator: " ")
+}
+
+/// One syllable with a word joiner between its letters: iOS adds its own breaks beside the soft hyphens otherwise.
+private func glued(_ syllable: String) -> String { syllable.map(String.init).joined(separator: "\u{2060}") }
+
+/// The school rule: between two vowels the last consonant opens the next syllable, and a two-letter consonant (sz, gy…)
+/// is one. No break where the spelling would change („hosszú" is „hosz-szú") and none that leaves a single letter alone.
+/// A verb prefix before a vowel stays whole („meg-említ", „el-alszom", „fel-ébred"), and so does „élet-esemény".
+func hungarianSyllables(_ word: String) -> [String] {
+    let lower = word.lowercased()
+    for (prefix, starts) in [("meg", ["mega", "megá", "mege", "megé", "megi", "megí", "mego", "megö", "megu", "megú", "megü"]),
+                             ("el", ["elal"]), ("fel", ["feléb", "felál"]), ("élet", ["életese"])]
+    where lower.count > prefix.count + 2 && starts.contains(where: lower.hasPrefix) && !lower.hasPrefix("megint") {
+        return [String(word.prefix(prefix.count))] + hungarianSyllables(String(word.dropFirst(prefix.count)))
+    }
+    let letters = Array(word), low = letters.map { Character($0.lowercased()) }
+    let isVowel = low.map { "aáeéiíoóöőuúüű".contains($0) }
+    let pairs: Set<String> = ["cs", "dz", "gy", "ly", "ny", "sz", "ty", "zs"]
+    let vowels = low.indices.filter { isVowel[$0] }
+    var cuts: [Int] = []
+    for (a, b) in zip(vowels, vowels.dropFirst()) {
+        guard low[(a + 1)..<b].allSatisfy(\.isLetter) else { continue }
+        var cut = max(a + 1, b - 1)
+        // the z of „egészség" and „igazság" belongs to the letter before it, not to a zs
+        let suffix = b + 1 < low.count && low[b - 1] == "s" && low[b - 2] == "z" && "áé".contains(low[b]) && low[b + 1] == "g"
+        if b - a > 3, String(low[(b - 3)..<b]) == "dzs" {
+            cut = b - 3
+        } else if b - a > 2, !suffix, pairs.contains(String(low[(b - 2)..<b])) {
+            cut = b - 2
+            if b - a > 3, low[b - 3] == low[b - 2] { continue }   // ssz, ggy, nny: the spelling would change
+        }
+        if cut >= 2, letters.count - cut >= 2, cut - (cuts.last ?? 0) >= 2 { cuts.append(cut) }
+    }
+    return zip([0] + cuts, cuts + [letters.count]).map { String(letters[$0..<$1]) }
 }

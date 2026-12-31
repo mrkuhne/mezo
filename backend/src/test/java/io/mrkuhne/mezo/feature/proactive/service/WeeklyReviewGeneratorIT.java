@@ -249,7 +249,7 @@ class WeeklyReviewGeneratorIT extends AbstractIntegrationTest {
         UUID user = userPopulator.createUser("wr-lesson@test.local").getId();
         seedDay(user, WEEK_START.plusDays(1));
         seedMemoirWithSentinel(user, WEEK_START, reviewWith(
-                "[{\"text\":\"Edzés után többet alszol.\",\"category\":\"train\","
+                "[{\"text\":\"Edzés után többet alszom.\",\"category\":\"train\","
                         + "\"evidence\":\"5 nap\"},"
                         + "{\"text\":\"Jobb energia.\",\"category\":\"fuel\","
                         + "\"evidence\":null}]"));
@@ -266,7 +266,7 @@ class WeeklyReviewGeneratorIT extends AbstractIntegrationTest {
             assertThat(c.getUserDecision()).isNull();
         });
         assertThat(candidates).anySatisfy(c -> {
-            assertThat(c.getCandidateText()).isEqualTo("Edzés után többet alszol.");
+            assertThat(c.getCandidateText()).isEqualTo("Edzés után többet alszom.");
             assertThat(c.getCategory()).isEqualTo("train");
             assertThat(c.getEvidence()).isEqualTo("5 nap");
         });
@@ -286,7 +286,7 @@ class WeeklyReviewGeneratorIT extends AbstractIntegrationTest {
         UUID user = userPopulator.createUser("wr-lesson-owner@test.local").getId();
         seedDay(user, WEEK_START.plusDays(1));
         seedMemoirWithSentinel(user, WEEK_START, reviewWith(
-                "[{\"text\":\"Későn fekszel.\",\"category\":\"health\","
+                "[{\"text\":\"Későn fekszem.\",\"category\":\"health\","
                         + "\"owner\":\"szunya\"},"
                         + "{\"text\":\"Jobb hangulat.\",\"category\":\"train\"}]"));
 
@@ -295,7 +295,7 @@ class WeeklyReviewGeneratorIT extends AbstractIntegrationTest {
         List<LearnedFactEntity> candidates = learnedFactRepository.findByCreatedByAndDeletedFalse(user);
         assertThat(candidates).hasSize(2);
         assertThat(candidates).anySatisfy(c -> {
-            assertThat(c.getCandidateText()).isEqualTo("Későn fekszel.");
+            assertThat(c.getCandidateText()).isEqualTo("Későn fekszem.");
             assertThat(c.getOwner()).isEqualTo("szunya");
         });
         assertThat(candidates).anySatisfy(c -> {
@@ -433,7 +433,7 @@ class WeeklyReviewGeneratorIT extends AbstractIntegrationTest {
         UUID user = userPopulator.createUser("wr-lesson-rejected@test.local").getId();
         seedDay(user, WEEK_START.plusDays(1));
         seedMemoirWithSentinel(user, WEEK_START, reviewWith(
-                "[{\"text\":\"Röplabda után későn fekszel.\",\"category\":\"health\","
+                "[{\"text\":\"Röplabda után későn fekszem.\",\"category\":\"health\","
                         + "\"evidence\":\"4 este\"}]"));
         assertThat(generator.generate(user, WEEK_START)).isNotNull();
         LearnedFactEntity offered = learnedFactRepository.findByCreatedByAndDeletedFalse(user).get(0);
@@ -444,7 +444,7 @@ class WeeklyReviewGeneratorIT extends AbstractIntegrationTest {
         LocalDate nextWeek = WEEK_START.plusWeeks(1);
         seedDay(user, nextWeek.plusDays(1));
         seedMemoirWithSentinel(user, nextWeek, reviewWith(
-                "[{\"text\":\"Röplabda után későn fekszel.\",\"category\":\"health\","
+                "[{\"text\":\"Röplabda után későn fekszem.\",\"category\":\"health\","
                         + "\"evidence\":\"5 este\"}]"));
 
         assertThat(generator.generate(user, nextWeek)).isNotNull();
@@ -522,7 +522,7 @@ class WeeklyReviewGeneratorIT extends AbstractIntegrationTest {
         UUID user = userPopulator.createUser("wr-lesson-accept@test.local").getId();
         seedDay(user, WEEK_START.plusDays(1));
         seedMemoirWithSentinel(user, WEEK_START, reviewWith(
-                "[{\"text\":\"Edzés után korán fekszel.\",\"category\":\"train\","
+                "[{\"text\":\"Edzés után korán fekszem.\",\"category\":\"train\","
                         + "\"evidence\":\"3 edzésnap\"}]"));
         assertThat(generator.generate(user, WEEK_START)).isNotNull();
         LearnedFactEntity candidate = learnedFactRepository.findByCreatedByAndDeletedFalse(user).get(0);
@@ -534,7 +534,7 @@ class WeeklyReviewGeneratorIT extends AbstractIntegrationTest {
         assertThat(promotedId).isNotNull();
         assertThat(knowledgeFactRepository.findById(promotedId)).hasValueSatisfying(fact -> {
             assertThat(fact.getSource()).isEqualTo(KnowledgeFactEntity.SOURCE_WEEKLY_REVIEW);
-            assertThat(fact.getFactText()).isEqualTo("Edzés után korán fekszel.");
+            assertThat(fact.getFactText()).isEqualTo("Edzés után korán fekszem.");
             assertThat(fact.getCategory()).isEqualTo("train");
             assertThat(fact.isIncludeInPrompt()).isTrue();
         });

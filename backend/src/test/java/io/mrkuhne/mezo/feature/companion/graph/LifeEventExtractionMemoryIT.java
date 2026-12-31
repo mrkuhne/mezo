@@ -53,7 +53,7 @@ class LifeEventExtractionMemoryIT extends AbstractIntegrationTest {
     void testExtractFor_shouldAppendMemoryBlockAndAuditRun_whenAMemorySeededItemMatches() {
         UUID owner = userPopulator.createUser("life-event-memory-hit@test.local").getId();
         journalPopulator.createEntry(owner, DAY, scripted(
-                "[{\"title\":\"Új munkahely első napja\",\"summary\":\"Elkezdtem az új helyen.\",\"edges\":[]}]"),
+                "[{\"title\":\"Új munkahely első napja\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":\"Elkezdtem az új helyen.\",\"edges\":[]}]"),
                 JournalEntryEntity.SOURCE_QUICKINPUT);
         item(owner, "Tavaly is munkahelyet váltott ilyenkor.");
 
@@ -71,7 +71,7 @@ class LifeEventExtractionMemoryIT extends AbstractIntegrationTest {
     void testExtractFor_shouldStillPersist_whenMemoryEmbeddingFails() {
         UUID owner = userPopulator.createUser("life-event-memory-fail-embed@test.local").getId();
         journalPopulator.createEntry(owner, DAY, scripted(
-                "[{\"title\":\"Új munkahely első napja\",\"summary\":\"Elkezdtem az új helyen.\",\"edges\":[]}]")
+                "[{\"title\":\"Új munkahely első napja\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":\"Elkezdtem az új helyen.\",\"edges\":[]}]")
                 + " " + FakeEmbeddingAdapter.FAIL_EMBED,
                 JournalEntryEntity.SOURCE_QUICKINPUT);
         item(owner, "Tavaly is munkahelyet váltott ilyenkor.");

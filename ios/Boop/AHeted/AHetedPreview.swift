@@ -3,7 +3,8 @@ import Foundation
 import BoopCore
 
 /// Review launches for „A heted” (`-previewAHeted card|page|reward|empty|offline|naplo`, `-hetedAnswered N`,
-/// `-hetedHetiDone YES`, `-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti`). Invented content —
+/// `-hetedHetiDone YES`, `-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti`,
+/// `-hetedCard f1|m1|f2|e1|f4` = the „Jól tudom?” card in front). Invented content —
 /// never his own data.
 @MainActor enum AHetedPreview {
     static func store(flagsURL: URL?) -> AHetedStore {
@@ -62,13 +63,15 @@ import BoopCore
                           detail: "Amikor sokat sétálsz, gyakrabban nagyobb a vacsorád."),
             ],
             candidates: [
-                AHetedAsk(id: "f1", kind: .fact, eyebrow: "A heti átnézésből", title: "A hét második felében a kalóriabevitel következetesen a napi cél alá került, és ezzel együtt a fehérje is alacsonyabb szintre esett a hét közepéhez képest.",
-                          detail: "Péntektől vasárnapig három egymást követő napon a kalória a cél alatt maradt; a fehérje is kevesebb volt, mint a hét elején (például)."),
-                AHetedAsk(id: "e1", kind: .lifeEvent, eyebrow: "Életesemény", title: "Novemberben új munkahelyen kezdtél.",
-                          detail: "Ha igaz, ehhez mérem a hétköznapjaid változását."),
-                AHetedAsk(id: "f2", kind: .fact, eyebrow: "Beszélgetésből", title: "A kávét délután 2 után kerülöd, mert rontja az alvásod."),
-                AHetedAsk(id: "f3", kind: .fact, eyebrow: "A heti átnézésből", title: "Hétvégén később kelsz, de ugyanannyit alszol."),
-                AHetedAsk(id: "f4", kind: .fact, eyebrow: "Beszélgetésből", title: "A futás helyett most a kerékpárt szereted."),
+                AHetedAsk(id: "f1", kind: .fact, eyebrow: "A heti átnézésből", title: "Hosszú munkanap után később fekszem le.",
+                          detail: "Kedden és csütörtökön is este hétig dolgoztál, és mindkétszer éjfél után feküdtél le."),
+                AHetedAsk(id: "m1", kind: .fact, eyebrow: "Összevonnám", title: "Este nyolc után már nem iszom kávét, mert nehezebben alszom el tőle.",
+                          mergeSources: ["Este nyolc után nem iszom kávét.", "A késői kávétól nehezebben alszom el."]),
+                AHetedAsk(id: "f2", kind: .fact, eyebrow: "Beszélgetésből", title: "Laktózérzékeny vagyok.",
+                          detail: "Ezt írtad: „a tejtől mindig megfájdul a hasam, úgyhogy inkább zabitalt veszek”"),
+                AHetedAsk(id: "e1", kind: .lifeEvent, eyebrow: "Életesemény", title: "Új munkahelyen kezdtem.",
+                          detail: "Hétfőn azt írtad, hogy túl vagy az első napodon az új irodában."),
+                AHetedAsk(id: "f4", kind: .fact, eyebrow: "Beszélgetésből", title: "A futás helyett most a kerékpárt szeretem."),
             ],
             kept: [
                 AHetedPattern(id: "k1", title: "Rövid éjszaka után nehezebb az edzés", status: "confirmed", hits: 9),

@@ -2350,7 +2350,7 @@ components:
         category: { type: string, description: "'train' | 'fuel' | 'health' | 'life' — classified by the extractor at capture time" }
         source: { type: string, description: "'chat' (post-turn extraction, V1.2) | 'weekly_review' (the Monday weekly round's proposal, mezo-d20.7.6) | 'merge' (a weekly fact-merge proposal, S9 mezo-d6ivw.10) — the promoted knowledge fact inherits it" }
         owner: { type: string, enum: [szunya, mocor, falat, deru, mezo], description: "the character that brought the candidate — „<Név> hozta”" }
-        evidence: { type: string, nullable: true, description: 'What the candidate rests on, in the proposer''s own words (weekly candidates only — chat extraction does not produce one).' }
+        evidence: { type: string, nullable: true, description: 'What the candidate rests on, as one line for the card: the observed days of a weekly candidate, or his own quoted words („Ezt írtad: …”) for a chat candidate whose quote stands in a message still in use (mezo-r36n9.606). Null when unknown and for a merge, which carries mergeSources.' }
         weekStart: { type: string, format: date, nullable: true, description: 'The ISO Monday of the weekly review that proposed this candidate (null for chat-extracted ones).' }
         userDecision: { type: string, nullable: true, description: "'accept' | 'reject' | 'refine' | 'auto' — null while pending; 'auto' = Atlas 2.3 (mezo-r36n9.485.7): the code persisted it without a yes (risk policy or „jegyezd meg”), promotedFactId is the fact" }
         refinedText: { type: string, nullable: true, description: 'The user-edited wording when the decision was refine.' }

@@ -58,6 +58,10 @@ struct PAHetedPage: View {
                 .task {
                     if let to = UserDefaults.standard.string(forKey: "hetedScroll") {
                         try? await Task.sleep(for: .milliseconds(900)); proxy.scrollTo(to, anchor: .top)
+                        // the deck moves only after the page did: both at once left the page on top
+                        if let c = UserDefaults.standard.string(forKey: "hetedCard") {
+                            try? await Task.sleep(for: .milliseconds(900)); factPos = c
+                        }
                     }
                 }
                 #endif
@@ -378,16 +382,17 @@ struct PAHetedPage: View {
                 HStack(alignment: .top, spacing: 12) {
                     PCGlyphSeat(it.pcSymbol, hue: it.pcHue, size: 44)
                     if !it.isPattern {
-                        Text(it.eyebrow).font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
+                        PAHetedText(it.eyebrow).font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
                             .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
                 }
-                Text(it.title).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                PAHetedText(it.title).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if let d = it.detail, !d.isEmpty {
-                    Text(d).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
+                    PAHetedText(d).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
                 }
+                if let old = it.mergeSources, !old.isEmpty { PAHetedMergeSources(texts: old) }
                 if it.isPattern {
                     Button { evidence = it } label: {
                         HStack(spacing: 4) {
@@ -401,7 +406,7 @@ struct PAHetedPage: View {
                 }
                 Spacer(minLength: 0)
                 if let v {
-                    PAHetedStamp(verdict: v, kind: it.kind, canUndo: store.pending.contains(it.id)) {
+                    PAHetedStamp(verdict: v, kind: it.kind, merge: it.isMerge, canUndo: store.pending.contains(it.id)) {
                         withAnimation(reduceMotion ? nil : PCMotion.component) { store.undo(it.id) }
                     }
                     .transition(.opacity)
@@ -486,7 +491,7 @@ struct PAHetedPage: View {
         } label: {
             PCTile {
                 VStack(alignment: .leading, spacing: 14) {
-                    let pill = PCStatusPill(reviewed ? "Átnézted" : "A zárás előtt nézd át", hue: reviewed ? .recovery : .load)
+                    let pill = PCStatusPill(reviewed ? "Átnézted" : (typeSize.isAccessibilitySize ? "Nézd át" : "A zárás előtt nézd át"), hue: reviewed ? .recovery : .load)
                     if typeSize.isAccessibilitySize {
                         Text("Heti tanulás").font(PCFont.group).foregroundStyle(PC.ink)
                         pill
@@ -559,6 +564,8 @@ struct PAHetedPage: View {
                     .accessibilityLabel("\(PAHetedMarks.long[i]): \(PAHetedMarks.word(m))")
                 }
             }
+            // seven in a row cannot grow without end: they pushed the whole page wider than the smallest phone
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 14) { legends }
                 VStack(alignment: .leading, spacing: 4) { legends }

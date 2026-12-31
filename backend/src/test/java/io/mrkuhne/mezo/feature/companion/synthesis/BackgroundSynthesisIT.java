@@ -339,6 +339,20 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         assertThat(llm.judge.get()).as("a changed group is judged again").isEqualTo(2);
     }
 
+    /** mezo-r36n9.606: a real merge whose sentence he could not answer is asked for again, not lost. */
+    @Test
+    void testMerge_shouldAskAgain_whenOnlyTheWordingOfTheMergeWasDropped() {
+        UUID owner = users.createUser().getId();
+        fact(owner, "Reggel kávét iszom.", null);
+        fact(owner, "Este olvasni szoktam.", null);
+        llm.judgeAnswer = "{\"groups\":[{\"verdict\":\"combine\",\"members\":[1,2],\"sentence\":\"Kávé ↔ olvasás\"}]}";
+
+        assertThat(merge.runFor(owner).proposed()).isZero();
+        merge.runFor(owner);
+
+        assertThat(llm.judge.get()).isEqualTo(2);
+    }
+
     @Test
     void testMerge_shouldAskNothingTheWeekAfterAMerge() {
         UUID owner = users.createUser().getId();
@@ -1148,6 +1162,8 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         volatile boolean failMonth;
         volatile boolean blankRungs;
         volatile boolean blankSummaries;
+        /** What the merge judge answers instead of the fake's own rule. */
+        volatile String judgeAnswer;
         /** Every user message a background call sent to the model. */
         final java.util.List<String> inputs = new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -1162,6 +1178,7 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
             failMonth = false;
             blankRungs = false;
             blankSummaries = false;
+            judgeAnswer = null;
             inputs.clear();
         }
 
@@ -1196,6 +1213,9 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
             if (systemPrompt.startsWith(FactMergeJudge.MARKER)) {
                 judge.incrementAndGet();
                 run(duringJudge);
+                if (judgeAnswer != null) {
+                    return judgeAnswer;
+                }
             }
             if (systemPrompt.startsWith(KnowledgeRecheckService.RECHECK_MARKER)) {
                 run(duringRecheck);
