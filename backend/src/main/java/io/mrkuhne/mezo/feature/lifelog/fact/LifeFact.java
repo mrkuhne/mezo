@@ -9,7 +9,6 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.UnaryOperator;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -42,11 +41,9 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
             : Collections.unmodifiableMap(new EnumMap<>(measures));
     }
 
-    /** The same fact with the owner's own words sent through {@code words}: the note, and a headline that quotes him. */
-    public LifeFact withOwnWords(UnaryOperator<String> words) {
-        return new LifeFact(type, sourceId, day, at, status,
-            type.notePrivacy() == Privacy.INTIMATE ? words.apply(headline) : headline, detail,
-            note.isEmpty() ? note : words.apply(note), measures, recordedAt);
+    /** The same fact told with these words: a reader may keep some of the owner's own words closed. */
+    public LifeFact withWords(String shownHeadline, String shownNote) {
+        return new LifeFact(type, sourceId, day, at, status, shownHeadline, detail, shownNote, measures, recordedAt);
     }
 
     public static Builder of(FactType type, UUID sourceId, LocalDate day) {

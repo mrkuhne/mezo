@@ -33,6 +33,7 @@ import io.mrkuhne.mezo.support.populator.JournalPopulator;
 import io.mrkuhne.mezo.support.populator.MealPopulator;
 import io.mrkuhne.mezo.support.populator.MedicationDosePopulator;
 import io.mrkuhne.mezo.support.populator.MedicationPopulator;
+import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
 import io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator;
 import io.mrkuhne.mezo.support.populator.RunningPopulator;
 import io.mrkuhne.mezo.support.populator.SleepGoalPopulator;
@@ -51,6 +52,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -89,6 +91,8 @@ class ChatDayIT extends AbstractIntegrationTest {
     @Autowired private RunningPopulator running;
     @Autowired private JournalPopulator journal;
     @Autowired private LifeContext lifeContext;
+    @Autowired private MemoryItemPopulator memoryItems;
+    @Autowired private JdbcTemplate jdbc;
     @Autowired private BiometricProfilePopulator profiles;
     @Autowired private RecoveryPeriodPopulator recoveries;
     @Autowired private MedicationPopulator medications;
@@ -193,6 +197,20 @@ class ChatDayIT extends AbstractIntegrationTest {
         assertThat(chatDay.render(day, OpenAreas.NONE)).contains("Jó volt a reggeli séta.", SensitivityGate.CLOSED_PART)
             .doesNotContain("Összevesztem");
         assertThat(chatDay.render(day, OpenAreas.ALL)).contains("Összevesztem a párommal");
+    }
+
+    /** The words show nothing, the label his memory carries does. */
+    @Test
+    void aStoredLabelClosesHisWordsToo() {
+        UUID user = databasePopulator.populateUser("chat-day-label@test.local");
+        var entry = journal.createEntry(user, DAY, "Megint nem hívott vissza.", "quickinput");
+        var item = memoryItems.item(user, "journal_entry", entry.getId(), "emlék", DAY);
+        jdbc.update("update memory_item set sensitivity = 'relationship' where id = ?", item.getId());
+        Day day = chatDay.read(user, DAY, NOON);
+
+        assertThat(chatDay.render(day, OpenAreas.NONE)).contains(SensitivityGate.CLOSED_PART)
+            .doesNotContain("nem hívott vissza");
+        assertThat(chatDay.render(day, OpenAreas.ALL)).contains("Megint nem hívott vissza.");
     }
 
     @Test

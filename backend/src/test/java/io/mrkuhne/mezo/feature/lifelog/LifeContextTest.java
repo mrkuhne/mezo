@@ -326,17 +326,14 @@ class LifeContextTest {
 
     /** Atlas 4.2: a conversation may keep his words closed; what is watched for freshness must not depend on that. */
     @Test
-    void ownWordsGoThroughTheFilterButTheNumbersAndTheFingerprintStay() {
+    void theFactsGoThroughTheFilterButTheFingerprintStays() {
         log(LifeFact.of(FactType.CHECK_IN, UUID.randomUUID(), DAY).headline("Bejelentkezés: energia 4/10")
             .note("titkos hír").build());
-        log(LifeFact.of(FactType.DECISION, UUID.randomUUID(), DAY).headline("Döntés: titkos terv").build());
-        log(LifeFact.of(FactType.MEAL, UUID.randomUUID(), DAY).headline("titkos recept, 620 kcal").note("titkos íz")
-            .build());
 
-        RenderedContext filtered = context().assemble(USER, WEEK, DAY, words -> words.replace("titkos", "(zárt)"));
+        RenderedContext filtered = context().assemble(USER, WEEK, DAY,
+            facts -> facts.stream().map(f -> f.withWords(f.headline(), "(zárt)")).toList());
 
-        assertThat(filtered.text()).contains("energia 4/10", "(zárt) hír", "Döntés: (zárt) terv", "(zárt) íz")
-            .contains("titkos recept, 620 kcal").doesNotContain("titkos hír", "titkos terv", "titkos íz");
+        assertThat(filtered.text()).contains("energia 4/10", "(zárt)").doesNotContain("titkos hír");
         assertThat(filtered.fingerprint()).isEqualTo(assemble(WEEK).fingerprint());
     }
 

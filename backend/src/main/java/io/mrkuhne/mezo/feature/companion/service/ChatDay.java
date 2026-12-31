@@ -34,7 +34,6 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
@@ -83,6 +82,7 @@ public class ChatDay {
         FactType.CHECK_IN);
 
     private final LifeContext lifeContext;
+    private final SensitivityGate gate;
     private final SleepAnchorPort sleepAnchor;
     private final EffectivePlanService effectivePlan;
     private final SportService sportService;
@@ -149,12 +149,8 @@ public class ChatDay {
      */
     public String render(Day d, OpenAreas open) {
         return "\n\n" + workedOut(d) + "\n" + lifeContext.assemble(d.owner(), PROFILE, d.date(),
-            ownWords(open)).text() + "\n" + RULE;
-    }
-
-    /** His measurements are always his to ask about; the rest only as far as this conversation opened it. */
-    static UnaryOperator<String> ownWords(OpenAreas open) {
-        return text -> SensitivityGate.note(SensitivityGate.measurements(open), text);
+            facts -> gate.shown(d.owner(), SensitivityGate.measurements(open), SensitivityGate.CLOSED_PART, facts))
+            .text() + "\n" + RULE;
     }
 
     private static String workedOut(Day d) {

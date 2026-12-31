@@ -6,10 +6,18 @@ import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.repository.SensitivityQuery;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
+import io.mrkuhne.mezo.feature.lifelog.fact.Privacy;
 import io.mrkuhne.mezo.feature.people.repository.PersonRepository;
 import io.mrkuhne.mezo.feature.people.service.PersonNeedles;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +38,8 @@ public class SensitivityGate {
 
     /** Stands where a tool left a closed part of a stored text out. */
     public static final String CLOSED_PART = "[érzékeny rész kihagyva — csak akkor kérd le, ha a kérdés erről szól]";
+
+    private static final String QUOTE = ": ";
 
     private final AtlasMemoryProperties atlas;
     private final SensitivityQuery query;
@@ -93,6 +103,63 @@ public class SensitivityGate {
     /** {@code areas} with health open: for a note that stands next to measurements. Everything open stays so. */
     public static OpenAreas measurements(OpenAreas areas) {
         return areas.and(OpenAreas.PROACTIVE);
+    }
+
+    /**
+     * The facts of the common source as {@code areas} let them be told (mezo-r36n9.585): of the owner's own words the
+     * closed part is left out and {@code mark} stands for it („” in a message Atlas starts: it says nothing of it).
+     * Words he meant for himself are closed by the label their memory carries too: „Megint nem hívott vissza." shows
+     * nothing by itself.
+     */
+    public List<LifeFact> shown(UUID userId, OpenAreas areas, String mark, List<LifeFact> facts) {
+        if (areas.all()) {
+            return facts;
+        }
+        Map<UUID, String> labels = labels(userId, facts);
+        return facts.stream().map(fact -> {
+            String label = label(fact, labels.get(fact.sourceId()));
+            return fact.withWords(headline(areas, mark, label, fact), told(areas, mark, label, fact.note()));
+        }).toList();
+    }
+
+    private Map<UUID, String> labels(UUID userId, List<LifeFact> facts) {
+        Set<UUID> own = facts.stream().filter(SensitivityGate::own).map(LifeFact::sourceId).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        try {
+            return query.sourceLabels(userId, own);
+        } catch (RuntimeException e) {
+            log.warn("Atlas sensitivity gate: the labels of his notes could not be read — their words alone decide", e);
+            return Map.of();
+        }
+    }
+
+    private static boolean own(LifeFact fact) {
+        return fact.type().notePrivacy() == Privacy.INTIMATE;
+    }
+
+    /** What he wrote of a person is about that person, whoever labelled it or not. */
+    private static String label(LifeFact fact, String stored) {
+        return fact.type() == FactType.MENTION && (stored == null || Sensitivity.NONE.equals(stored))
+                ? Sensitivity.RELATIONSHIP : stored;
+    }
+
+    /** Only a decision is quoted in its short form („Döntés: …”): closed, the line still says there was one. */
+    private static String headline(OpenAreas areas, String mark, String label, LifeFact fact) {
+        int words = fact.headline().indexOf(QUOTE);
+        if (fact.type() != FactType.DECISION || words < 0) {
+            return fact.headline();
+        }
+        String told = told(areas, mark, label, fact.headline().substring(words + QUOTE.length()));
+        return fact.headline().substring(0, words) + (told.isEmpty() ? "" : QUOTE + told);
+    }
+
+    private static String told(OpenAreas areas, String mark, String label, String words) {
+        if (words == null || words.isBlank()) {
+            return words;
+        }
+        String part = areas.allowedPart(label, words);
+        return words.equals(part) ? words
+                : Stream.of(part == null ? "" : part, mark).filter(text -> !text.isEmpty()).collect(Collectors.joining(" "));
     }
 
     /** The whole prompt of a message Atlas starts, without what such a message never brings up. */

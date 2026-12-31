@@ -163,9 +163,10 @@ public class DayTools {
             }
         }
         OpenAreas areas = gate.forMeasurements(ctx);
+        UUID user = ToolContexts.userId(ctx);
         return "Napok, " + (first.equals(last) ? first : first + " – " + last)
             + (first.equals(asked) ? "" : " (egyszerre legfeljebb " + MAX_DAYS + " nap)") + ":\n"
-            + lifeContext.assemble(ToolContexts.userId(ctx), profile, last, words -> SensitivityGate.note(areas, words))
+            + lifeContext.assemble(user, profile, last, facts -> gate.shown(user, areas, SensitivityGate.CLOSED_PART, facts))
                 .text();
     }
 

@@ -62,16 +62,16 @@ public class LifeContext {
     }
 
     /**
-     * The same with the owner's own words sent through {@code ownWords} (a conversation may keep some closed). The
+     * The same with the facts told as {@code told} says (a message may keep some of the owner's own words closed). The
      * fingerprint is of the facts as they are, whatever is closed.
      */
     public RenderedContext assemble(UUID user, ContextProfile profile, LocalDate anchorDay,
-                                    UnaryOperator<String> ownWords) {
+                                    UnaryOperator<List<LifeFact>> told) {
         Facts read = readFacts(user, profile, anchorDay, profile::shows);
         List<String> unavailable = new ArrayList<>(read.unavailable());
         List<String> standing = readStanding(user, profile, anchorDay, unavailable);
         ContextRenderer.Result result = new ContextRenderer(profile, anchorDay, standing,
-            read.shown().stream().map(f -> f.withOwnWords(ownWords)).toList(), unavailable,
+            told.apply(read.shown()), unavailable,
             emptyDays(profile, anchorDay, read)).render();
         List<String> omitted = new ArrayList<>(result.omitted());
         unavailable.forEach(label -> omitted.add(label + ": nem elérhető"));
