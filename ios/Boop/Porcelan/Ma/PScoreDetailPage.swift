@@ -86,8 +86,8 @@ struct PScoreDetailPage: View {
 
     private var scene: String { switch kind { case .terheles: "terheles"; case .regeneracio: "regen"; case .alvas: "ebredes" } }
 
-    /// The landscape the dial and the figure stand in (owner, 2026-12-31). Alvás gets its own (`.night`, drawn and ready)
-    /// together with its new page (mezo-r36n9.595).
+    /// The landscape the dial and the figure stand in (owner, 2026-12-31). Alvás has a page of its own, with `.night`
+    /// (`PAlvasEjszakaPage`, mezo-r36n9.595).
     private var landscape: PCLandscapeScene? { switch kind { case .terheles: .peaks; case .regeneracio: .lake; case .alvas: nil } }
 
     private func hero(_ c: ScoreDetailContent) -> some View {
