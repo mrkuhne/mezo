@@ -61,7 +61,8 @@ class TableRegistryTest extends AbstractIntegrationTest {
             "learned_fact", "knowledge_fact", "knowledge_fact_revision", "knowledge_node", "knowledge_edge", "person_fact",
             "memory_item", "character_claim", "character_claim_revision", "character_observation", "character_dimension");
         put(Kind.AI_OUTPUT, "a text the AI wrote from the facts",
-            "boop_brief", "companion_message", "daily_summary", "period_summary", "day_review", "weekly_review",
+            "boop_brief", "boop_night_review", "companion_message", "daily_summary", "period_summary", "day_review",
+            "weekly_review",
             "weekly_suggestion", "memoir", "day_close_line_cache", "knowledge_portrait", "character_portrait_revision",
             "character_conference", "character_council_edition", "character_szakertok_day", "character_reply",
             "team_chat_line", "team_chat_thread", "team_edition", "team_edition_post", "meso_week_proposal",

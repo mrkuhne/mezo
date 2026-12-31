@@ -2,6 +2,10 @@ io.mrkuhne.mezo.feature.boop.service.BoopDayAssembler reads CalendarEventReposit
 io.mrkuhne.mezo.feature.boop.service.BoopDayAssembler reads DailyMetricRepository
 io.mrkuhne.mezo.feature.boop.service.BoopDayAssembler reads SleepLogRepository
 io.mrkuhne.mezo.feature.boop.service.BoopDayAssembler reads WearableWorkoutRepository
+io.mrkuhne.mezo.feature.boop.service.BoopNightService reads SleepLogRepository
+io.mrkuhne.mezo.feature.boop.service.NightEveningReader reads RunSessionLogRepository
+io.mrkuhne.mezo.feature.boop.service.NightEveningReader reads WaterLogRepository
+io.mrkuhne.mezo.feature.boop.service.NightEveningReader reads WearableWorkoutRepository
 io.mrkuhne.mezo.feature.boop.service.PlannedSessionFactReader reads SportScheduleSlotRepository
 io.mrkuhne.mezo.feature.capacity.service.BlockPlan reads WorkoutSessionRepository
 io.mrkuhne.mezo.feature.capacity.service.CapacityCalendarAdapter reads CalendarEventRepository
@@ -142,6 +146,7 @@ io.mrkuhne.mezo.feature.companion.service.PersonExtractionService reads RitualDa
 io.mrkuhne.mezo.feature.companion.service.PersonExtractionService reads SportSessionRepository
 io.mrkuhne.mezo.feature.companion.service.PersonExtractionService reads WorkoutSessionRepository
 io.mrkuhne.mezo.feature.companion.service.PersonalBaselineContext reads WeightLogRepository
+io.mrkuhne.mezo.feature.companion.service.RestatingTurns reads MentionRepository
 io.mrkuhne.mezo.feature.companion.service.WeightByDateSupport reads WeightLogRepository
 io.mrkuhne.mezo.feature.companion.tools.BiometricsTools reads CheckInRepository
 io.mrkuhne.mezo.feature.companion.tools.BiometricsTools reads SleepLogRepository

@@ -50,6 +50,8 @@ public enum AiFeature {
 
     // ---- the day and its texts
     BRIEF("boop_brief", new Rewrite(1, ON_READ), brief(), "verdicts"),
+    /** Written again by its own listener when the night or the evening before it changes. */
+    NIGHT_REVIEW("boop_brief", new Rewrite(1, OWN_JOB), night(), "night"),
     DAY_CLOSE_LINE("boop_day_close", new Rewrite(1, ON_READ), day("day_close_line"), "day_line"),
     CHECK_IN_LINE("boop_day_close", new Rewrite(1, ON_READ), day("check_in_line"), "checkin_line"),
     /** Today's is refreshed when it is read, a closed day's in the background. */
@@ -250,6 +252,14 @@ public enum AiFeature {
             .window(Window.nextDays(1), Detail.HEADLINE)
             .watchOnly(EnumSet.complementOf(EnumSet.of(FactType.DAILY_METRIC)),
                 "steps and pulse move with every sync of the watch");
+    }
+
+    /** The night, the evening before it and the morning it led to. */
+    private static ContextProfile night() {
+        return ContextProfile.of("night_review").window(Window.lastDays(2), Detail.FULL)
+            .watchOnly(EnumSet.of(FactType.SLEEP, FactType.MEAL, FactType.INTAKE_MARK, FactType.WATER, FactType.SPORT,
+                FactType.GYM, FactType.RUN, FactType.WATCH_WORKOUT, FactType.CHECK_IN, FactType.DAY_MARKER),
+                "the words are about the night and what could have touched it");
     }
 
     /** A finished period and nothing outside it, so a late log makes only its own period old. */
