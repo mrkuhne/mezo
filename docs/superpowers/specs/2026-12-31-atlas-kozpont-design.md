@@ -120,43 +120,55 @@ Header: wordmark · bell · gear. **No calendar:** nothing on this tab changes w
 | Hely | Mi | Honnan jön | Mit csinál |
 |---|---|---|---|
 | **Kiemelt** | „Így ismerlek”: a kép, amit Atlas rólad alkot, Atlas saját hangján, a rajzolt tájban, kártya nélkül | „Mit tud rólam Atlas” teteje | olvasható; ha még nincs kép: „A képet rólad még most rakom össze.” |
-| Elöl (csak ha van) | „Szünetel a tanulás · …” + „Újra tanulhatsz” | ugyanott | visszakapcsolja a tanulást |
+| a kép alatt (csak ha szünetel) | „Szünetel a tanulás · …” + „Újra tanulhatsz”, a vezető rész részeként | ugyanott | visszakapcsolja a tanulást |
 | Elöl (csak ha van) | „Igaz még?”: „N dolgot még csak egyszer hallottam. Nézzük át?” | ugyanott | megnyitja az átnézést |
 | Elöl | **A heted** kártya: a hét állapota („N gyors kérdés vár” vagy „Lezártad a hetet”) | a Napló ajtaja | megnyitja A heted oldalt |
 | Elöl | **Frissen tanultam**: lapozható sor az elmúlt két hét tényeivel | „Mit tud rólam Atlas” | kártya: a tény oldala (megerősítem · javítom · most ne használd · felejtsd el) |
-| Elöl | **Amit tudok rólad** ajtó: „N dolog · M ember” | a témánkénti számlálók helyett | megnyitja a tények oldalát (5.2) |
-| Elöl | **Amit észrevettem** ajtó: „N-re építek · M-et figyelek” | új | megnyitja a megfigyelések polcát (5.3) |
-| Elhagynám | a témánkénti számláló-pöttyök a kép alatt | „Mit tud rólam Atlas” | ugyanez a szám a tények oldalán minden témakártyán ott van |
+| Elöl | két ajtó egymás mellett, csak a címükkel: **Amit tudok rólad** · **Amit észrevettem** | új | megnyitja a tények oldalát (5.2), illetve a megfigyelések polcát (5.3) |
+| Elhagynám | a témánkénti számláló-pöttyök a kép alatt | „Mit tud rólam Atlas” | szám, amire senki nem lép; a tények oldalán minden témakártyán ott van |
 | Megszűnik | a „Bezárom” gomb | „Mit tud rólam Atlas” | az oldal már nem felugró lap, hanem fül |
 
 States: loading („Töltöm, amit tudok rólad”), empty („Még keveset tudok rólad” + its explanation), unreachable („Most
 nem érem el, mit tudok rólad” + „Újra”), offline („Nincs kapcsolat: ezt láttam legutóbb. Most nem tudsz rajta
-változtatni.”). The lead plus at most five groups (`elso-valtozat.md` §2): two of the six are conditional.
+változtatni.”). The lead plus four groups („Igaz még?”, A heted, Frissen tanultam, the two doors), one of them conditional
+(`elso-valtozat.md` §2 allows five). A door carries its name only (owner, 2026-12-22: „az ajtókártyákon elég a
+cím”); the A heted card keeps its state because he acts on it.
 
 ### 5.2 Amit tudok rólad — the facts page (today's page, one level down)
 
 Pushed from 5.1, back button in place of „Bezárom”. Unchanged inside: **Legtöbbet használom** · one card per topic ·
 **Még nem kellett** · **Korábban** · **Akikről meséltél** · the switch **„Most ne tanulj”** with its sheet · the fact
-deck with every field and action · the „Igaz még?” review · the „Elfelejtettem.” / „Visszavonom” toast. What left
+deck with every field and action · the „Elfelejtettem.” / „Visszavonom” toast. The „Igaz még?” entry is on the root
+only; the review it opens is unchanged. What left
 it: the portrait and „Frissen tanultam” (both on 5.1), the count chips (dropped).
 
 ### 5.3 Amit észrevettem — the observations shelf (new)
 
-Every observation he has already answered, and the answer can be changed at any time. New ones still arrive only
-in „A heted”, at most three a week; an unanswered one is never on the shelf.
+Everything Atlas has noticed about him and what it does with it now, with an answer he can give or change at any
+time. New ones still arrive only in „A heted”, at most three a week; one that is still waiting there is not on the
+shelf.
 
 | Hely | Mi | Mit csinál |
 |---|---|---|
-| **Kiemelt** | Atlas egy mondata arról, hány megfigyelésre épít és hányat figyel még | – |
-| Elöl | **Ezekre építek**: lapozható kártyák, amikre „Igaz” volt a válasz | kártya: a megfigyelés oldala |
-| Elöl | **Ezeket figyelem**: amikre „Figyeljük” volt a válasz | ugyanaz |
-| Elöl | **Nem rólad szól**: amiket elutasított | ugyanaz; innen visszahozható |
-| Ajtó mögött | a megfigyelés oldala: a mondat róla, mire alapozza Atlas, és a három válasz (Igaz · Figyeljük · Nem rólam szól), a mostani válasz kijelölve | a válasz azonnal átáll, négy másodpercig visszavonható, ahogy A heted oldalon |
+| **Kiemelt** | Atlas egy egész mondata arról, mire való az oldal és mit tehet itt; szám nincs benne | – |
+| Elöl | **Ezekre építek**: amit Atlas most igaznak vesz, témánként egy kártyán (a téma neve és az első néhány sor), ahogy a tények oldalán. Amire Atlas magától jutott és még nem kérdezte meg, azon halk jel van | sor: a téma megfigyelései lapozhatóan, mindegyik a saját oldalával |
+| Elöl | **Ezeket figyelem**: lapozható sor | kártya: a megfigyelés oldala |
+| Elöl | **Nem rólad szól**: lapozható sor azokkal, amiket ő utasított el | ugyanaz; innen visszahozható |
+| Ajtó mögött | **Amit elengedtem**: amit az adatai nem igazoltak, vagy amit Atlas régóta nem látott | saját oldal, ugyanilyen kártyákkal; innen is megválaszolható |
+| Ajtó mögött | a megfigyelés oldala: a mondat róla, mire alapozza Atlas, és a három válasz (Igaz · Figyeljük · Nem rólam szól), a mostani állapot kijelölve | a válasz azonnal átáll, négy másodpercig visszavonható, ahogy A heted oldalon |
 | Üres állapot | a leendő polc ikonja és címe, egy mondat arról, hogy hétfőn A heted hozza az elsőket | – |
 
-A card carries one sentence about him and one measure (the hits ring), per #346 and rule 5. The observation page is
-the one `mezo-r36n9.599` builds (`PAHetedObservationPage`); here it opens for an answered item too. The two
-read-only rows of A heted („Ezekre építek”, „Ezeket tesztelem tovább”) stay and gain a door to the shelf.
+**The group follows what Atlas does with the observation now, not who decided it** (`confirmed` · `monitoring` ·
+`rejected`; `refuted` and `dormant` behind the door): the nightly engine confirms on its own too
+(`PatternService.applyEngineConfirm`), and those are exactly what he must be able to see and overrule. Who confirmed
+is in the pattern's events (`CONFIRM_SOURCE_USER` / `_ENGINE`); the list gains that field if it lacks it.
+
+**The shelf is not small:** production holds 47 confirmed, 10 watched and 7 rejected observations (2026-12-31; also
+22 refuted and 12 dormant, 47 still unanswered). So the confirmed ones are grouped by topic, in the skeleton the
+facts page already uses (#291), and never run as one row of 47. A card carries one sentence about him and one
+measure (the hits ring), per #346 and rule 5. The observation page is the one `mezo-r36n9.599` builds
+(`PAHetedObservationPage`); here it opens for an answered item too. A heted keeps its two read-only rows („Ezekre
+építek”, „Ezeket tesztelem tovább”) and gains one permanent door to the shelf, drawn even when both rows are empty.
 Fact candidates („Jól tudom?”) are not on the shelf: an accepted one is a fact on 5.2, a rejected one is forgotten
 for good, as today (§10 C7).
 
@@ -173,7 +185,8 @@ shows with a brief or an unread day, and it switches to the Test tab). Built lik
 | Elöl (csak ha kell) | „Hét nap után látom, mi nálad a szokásos.” n / 7 · „Kapcsold össze” a kétlépéses összekötéssel | Test |
 | Ajtó mögött | „i”: mihez hasonlít az Egészségfigyelő | Test (ott csak felolvasva volt meg) |
 
-A past day shows the page as of that day, as the Test root does now.
+A past day shows the page as of that day, as the Test root does now. The card computes „today” by itself
+(`PMaEgeszsegTile`): it has to take the picked day and that day's brief. Without a brief it shows its existing gap texts.
 
 ### 5.5 Ma · Alvás — what joins the new page
 
@@ -198,15 +211,18 @@ The page of `mezo-r36n9.595` is the one sleep page. It gains what only the Test 
 |---|---|---|
 | **Kiemelt** | a nap négy bejelentkezése a fő gombbal, a pótlással és az új bejelentkezéssel; a kész pillanat részletei | nincs |
 | Elöl | a napló mezője és a nap sorai; múlt napon az esti zárás | nincs |
-| Elöl | **Tested** (új csoport): a figura · **Súly** kártya (trend, heti tempó, görbe, „Még X kg a célig”, „Mérés rögzítése”) · **Testadatok és célok** kártya (napi alap kalória, cél; „Kitöltöm lépésről lépésre”, az egyszeri emlékeztető) · **Testösszetétel** lapozható sor (testzsír, izomtömeg) | a Testről jön, a kártyák változatlanok |
+| Elöl | **Tested** (új csoport), két kártya: **Súly** (trend, heti tempó, görbe, „Még X kg a célig”, „Mérés rögzítése”) · **Testadatok és célok** (napi alap kalória, cél; a kártya saját, halk gombja „Kitöltöm lépésről lépésre”, csak ha hiányzik adat; az egyszeri emlékeztető) | a Testről jön, a kártyák változatlanok |
+| Ajtó mögött | **Testösszetétel** (testzsír és izomtömeg, 90 nap) | a Súly oldalon: a „Testzsír” kártya és a „Testösszetétel” lap ma is mutatja mindkettőt |
+| Elhagynám | a Test oldal vezető tömbje: a figura öt értékkel (Súly, Alvás, Testzsír, Pulzus, HRV) | mind az öt érték ott van a saját kártyáján vagy oldalán; a figura a Súly oldalon áll |
 | Elöl | **Amit rögzítesz**: Víz, Koffein, Alkohol, Kiegészítők, Sport | nincs |
 | Elöl | **Amit a nap hozott**: Lépés, Kardió, Kaja-pontszám, Stressz, és a napod átlagai lapozható sorban | nincs |
 | Elköltözik | „A heted” ajtó | az Atlas oldalra (5.1) |
 
 The Súly, Testadatok and Heti tanulás pages open from here exactly as they do from Test. The calendar marks a day
-with a weigh-in as a day with an entry. On a past day the Tested group shows that day's values (Testadatok stays
-live), as on Test. If the spike shows the page past two screens, „Amit a nap hozott” is the first candidate for a
-door of its own; he decides at the look.
+with a weigh-in as a day with an entry. On a past day the Súly card shows that day's values (Testadatok stays
+live), as on Test. Napló keeps one primary button (the check-in); every button in Tested is quiet. If the spike
+shows the page past two screens, „Amit a nap hozott” is the first candidate for a door of its own; he decides at
+the look.
 
 ## 6. The move list
 
@@ -219,11 +235,11 @@ or a VoiceOver read at the last slice (§11).
 |---|---|---|
 | 1, 8, 9 | wordmark, bell with count, gear | shared header of every tab, Atlas included |
 | 2–6 | „Ma” return, calendar button, month sheet, day cells with a **dot on weigh-in days** | Napló's and Ma's header (same sheet); the weigh-in dot joins Napló's entry marks. Not on Atlas |
-| 7 | past day: hero, Egészségfigyelő, Alvás, Súly, metric groups as of that day | Napló · Tested as of that day; Ma · Egészség as of that day; a past night from the Alvás page (last 14 by tap, older in Előzmények) |
-| 10 | body figure (by profile sex) | Napló · Tested |
+| 7 | past day: hero, Egészségfigyelő, Alvás, Súly, metric groups as of that day | Napló · Tested as of that day; Ma · Egészség as of that day; a past night from today's Alvás page (last 14 by tap, older in Előzmények): Ma's rings do not open on a past day (`PMaPage.swift:352-356`) |
+| 10 | body figure (by profile sex) | Elhagynám with the hero block (§5.6); the Súly page keeps its own figure |
 | 11–12 | Súly: trend with direction mark; latest scale value (VoiceOver: when measured) | Napló · Súly card (rows 31–36 carry the same values and labels) |
 | 13 | Alvás: last night, status | Ma · Alvás ring and page |
-| 14 | Testzsír | Napló · Testösszetétel tile (row 47) |
+| 14 | Testzsír | the Súly page: „Testzsír” card and Testösszetétel sheet |
 | 15–16 | Pulzus, HRV | Ma · Egészség · Szív és légzés (rows 50–51) |
 | 17–22 | Egészségfigyelő: bones, head with „Rendben” / „Van, ami eltér”, dial n/m, headline, the 7-day wait line, the VoiceOver-only sentence and off values | Ma · Egészség lead; the off values and the sentence become visible (lead and „i”) |
 | 24–26 | „Kapcsold össze” and the two-page connect flow | Ma · Egészség |
@@ -233,7 +249,7 @@ or a VoiceOver read at the last slice (§11).
 | 37 | „Mérés rögzítése” | Napló · Tested, on the card |
 | 38–42 | Testadatok card: goal pill, „N kcal a napi alapod”, empty line, base spark, VoiceOver source line and footnote | Napló · Tested, unchanged |
 | 43–45 | „Kitöltöm lépésről lépésre” (wizard cover), the one-time nudge with „Beállítom” and „Most nem” | Napló · Tested; Napló's root hosts the wizard cover and the nudge rule |
-| 46–48 | Testösszetétel: wait and empty lines, Testzsír · 90 nap, Izomtömeg · 90 nap | Napló · Tested |
+| 46–48 | Testösszetétel: wait and empty lines, Testzsír · 90 nap, Izomtömeg · 90 nap | the Súly page: „Testzsír” card and Testösszetétel sheet (90-day fat and muscle); the wait and empty lines move there if the sheet lacks them |
 | 49–53 | Szív és légzés: empty line, Nyugalmi / Éjszakai pulzus, HRV, Légzésszám, Véroxigén | Ma · Egészség |
 | 54–56 | Erőnlét és hőmérséklet: empty line, Csuklóhőmérséklet, VO₂max | Ma · Egészség |
 
@@ -324,16 +340,19 @@ door, moves to Atlas (5.1)** with both of its state texts.
    test and the phone's map change together (`OpenScreenActionHandler.java`, `PorcelanShell.swift:285-305`).
 4. **The bedtime reminder is re-scheduled in a permanent place.** `BedtimeReminder.refresh` runs at app start and
    whenever the setting or the target changes, no longer only from `MaiView`. A test that fails first.
-5. **A „no” after a „yes” takes full effect.** Rejecting an observation that was confirmed also retires the fact its
-   confirmation created (`backend/.../companion/service/PatternService.java:157-171` leaves it today). A test that
-   fails first. A „yes” after a „no” already works.
+5. **Only „Igaz” is built on.** Changing a confirmed observation to „Nem rólam szól” or to „Figyeljük” retires the
+   fact its confirmation created (`backend/.../companion/service/PatternService.java:157-171` leaves it today);
+   changing it back to „Igaz” brings that fact back (`promoteIfFirst`, :272, returns early once `promotedFactId` is
+   set, so today it would stay retired); rejecting a „changed” (drift) observation restores the fact it had
+   superseded. Three tests that fail first: yes → no → yes, yes → watch, drift → no.
 6. **VoiceOver.** The values that are only spoken today keep their labels at the new home: Test rows 12, 22, 27, 36,
    42; sleep rows A7, B4. A text dropped in §5 is dropped for VoiceOver too.
 7. **Stores and covers.** Napló's root loads what `TestTab` loads (weight with the reload on a new weigh-in, vitals,
    body data) and presents the wizard cover; the Egészség page presents the Health-connect cover.
-8. **The facts page outside a cover.** Its pending „forget” commits when the page disappears, the scene goes
-   inactive or the toast ends (`PTudasPage.swift:34-60`); a tab switch must count as disappearing. The fact deck is
-   an in-page overlay: on a tab it must cover the bar, or become a cover.
+8. **Outside a cover.** The Atlas root and the facts page both open the fact deck and can forget a fact. The pending
+   „forget” commits when the page disappears, the scene goes inactive or the toast ends (`PTudasPage.swift:34-60`);
+   a tab switch must count as disappearing, on both. The fact deck is an in-page overlay: on a tab it must cover the
+   bar, or become a cover. The „Igaz még?” review stays a full-screen cover.
 
 ## 8. Slices
 
@@ -341,11 +360,11 @@ Each is mergeable and leaves the app in one coherent state. Order follows what i
 
 | | Slice | Waits for | The app after it |
 |---|---|---|---|
-| S1 | **The shelf**: 5.3, the door from A heted's two rows, §7.5 on the server | `.599` and `.606` merged (both edit `PAHetedPage`, the AHeted core, `companion.yml`) | answers can be changed from A heted |
-| S2 | **The hub as a page**: 5.1 and 5.2, opened by today's two „Mit tud rólam Atlas” rows in place of the cover; the A heted card on it | S1 | the menu item opens the hub; Napló's door still there |
-| S3 | **Ma · Egészség**: 5.4, the card a permanent door; the Egészségfigyelő and two metric rows leave the Test root | `.603`, `.610` merged or agreed with (`PTestPage`, `PTestParts`) | Test = sleep card, weight, body data |
-| S4 | **Alvás**: 5.5, §7.4; the Test sleep card, page and room retire; sleep pointers of §6.5 | `.595` merged | sleep lives on Ma only; Test = weight and body data |
-| S5 | **The swap**, one merge: 5.6; the fifth tab becomes Atlas; the account row goes; A heted's door leaves Napló; §7.3; the old Test root is deleted; docs | S2–S4 | the final map |
+| S1 | **The shelf**: 5.3, one permanent door on A heted, §7.5 on the server | `.599` and `.606` merged (both edit `PAHetedPage`, the AHeted core, `companion.yml`) | answers can be changed from A heted |
+| S2 | **The hub as a page**: 5.1 and 5.2, opened by today's two „Mit tud rólam Atlas” rows in place of the cover, with a back button and swipe-back until S5 gives it the tab header; the A heted card on it | S1 | the menu item opens the hub; Napló's door still there |
+| S3 | **Ma · Egészség**: 5.4, the card a permanent door; the Egészségfigyelő, „Szív és légzés” and „Erőnlét és hőmérséklet” leave the Test root, Pulzus and HRV leave its hero | `.603`, `.610` merged or agreed with (`PTestPage`, `PTestParts`) | Test = sleep card, weight, body data |
+| S4 | **Alvás**: 5.5, §7.4; the Test sleep card, page and room retire, Alvás leaves the hero; sleep pointers of §6.5 | `.595` merged | sleep lives on Ma only; Test = weight and body data |
+| S5 | **The swap**, one merge: 5.6; the fifth tab becomes Atlas; the account row goes; A heted's door leaves Napló; §7.3; the old Test root and its hero block are deleted; docs | S2–S4 | the final map |
 
 The look (OK ②) is one spike round for all five screens, with the plan (OK ③), before S1 is built.
 
@@ -358,7 +377,9 @@ The look (OK ②) is one spike round for all five screens, with the plan (OK ③
   largest text size first.
 - **„Atlas” may read as the chat.** The lead says at once what the tab is; the chat keeps its bar on every page.
   If he reads it wrong at the spike, the label changes, nothing else.
-- **A thin shelf.** Production may hold few answered observations; the empty and one-item states are part of the spike.
+- **A full shelf.** 47 confirmed observations today: the spike is judged with real-looking volume (about fifty,
+  ten and seven), and with the empty and one-item states. How the „Atlas concluded this itself” mark reads is a
+  spike question.
 - **A rejected fact cannot be brought back from the app** (the server keeps a veto and no list). Out of scope here;
   filed as its own issue if he wants it.
 
@@ -377,12 +398,21 @@ The look (OK ②) is one spike round for all five screens, with the plan (OK ③
 | C7 | An answer to a fact candidate stays final | my call (§9) |
 | C8 | Moved pages keep their colours | my call |
 | C9 | The account row goes, the chat-settings row stays as a jump | my call |
-| C10 | The drops of §5 (count chips, past-night steps, waking figure, usual band) | proposed; his at the look OK |
+| C10 | The drops of §5 (count chips, the Test hero block, past-night steps, waking figure, usual band) | proposed; his at the look OK |
+| C11 | Only „Igaz” is built on: „Figyeljük” and „Nem rólam szól” both stop Atlas using it as a fact (§7.5) | my call, named to him |
+| C12 | The shelf shows what Atlas concluded by itself too, marked, because that is what he asked to see and overrule | my call, named to him |
+| C13 | Testösszetétel is reached through the Súly page, not from Napló's front | my call |
 
 **Earlier decisions this replaces:** #210 („bar unchanged”: the fifth tab is renamed) · #212 („no Minták page”: the
 shelf; the weekly rhythm stays) · #215 (opens from the chat settings and the account sheet: now a tab) · #228 and
 #233 (A heted's row on Napló: a card on Atlas) · #221 and #224 (the Test page and its head: retired) · #291 (one
 page: now a root and a facts page, contents kept).
+
+An independent reader checked this document before the owner saw it (2026-12-31) and found: a „yes” after a „no”
+would have left the fact retired; the shelf's groups mixed up his answer with the engine's own confirmations; counts
+on the door cards and a count sentence as the shelf's lead; six groups in front of the Atlas root; an overfull
+Tested group with a second filled button; the forget and deck rules named for one page only; no back button for the
+hub while it is still a pushed page; a shelf reachable only through rows that may be absent. All are resolved above.
 
 **Left to the builder:** file and type names, whether the Atlas root reuses `PTudasPage` parts or wraps them, how the
 shelf maps `refuted` and `dormant` into its three groups (every answered item appears exactly once), the route
@@ -392,7 +422,7 @@ case for the Egészség page, the fate of the `VKTab` enum.
 
 - [ ] Every row of §6.1–6.5 is ticked with a still or a VoiceOver read at its new home; the count is reported per table
 - [ ] No sleep, weight, body-data or „Mit tud rólam Atlas” element is left in two places; no visible „Test” tab
-- [ ] The shelf lists every answered observation once; changing an answer takes effect and can be undone for four seconds; §7.5 proven by a test that failed first
+- [ ] The shelf lists every observation Atlas builds on, watches or was told no to exactly once, the let-go ones behind their door; changing an answer takes effect and can be undone for four seconds; §7.5 proven by its three tests that failed first
 - [ ] Ma's Egészség card is drawn every day and opens the page, on a past day as of that day
 - [ ] The bedtime reminder is re-scheduled after a change without opening the Edzés tab (§7.4, test first)
 - [ ] The chat opens `atlas`, `egeszseg`, `alvas`, `suly`, `testadatok`, `a_heted`; an old `test` card still opens a page
