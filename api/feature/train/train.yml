@@ -3428,6 +3428,16 @@ components:
           type: boolean
         muscleAccent:
           type: boolean
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: "The week this day belongs to in a block that alternates two weeks ('A' odd block weeks, 'B' even ones); null = every week"
+        workoutKey:
+          type: string
+          format: uuid
+          nullable: true
+          description: Days with the same key hold the same workout (A–B blocks only); null = stands alone
     GymExercise:
       type: object
       required:
@@ -4444,6 +4454,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GymExerciseInput'
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: "The week this day belongs to in a block that alternates two weeks ('A' odd block weeks, 'B' even ones); null = every week"
+        workoutKey:
+          type: string
+          format: uuid
+          nullable: true
+          description: Days with the same key hold the same workout (A–B blocks only), so they must carry the same exercises; null = stands alone
     GymExerciseInput:
       type: object
       required:

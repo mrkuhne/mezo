@@ -29,6 +29,9 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSessionEn
     /** True when the run has any workout instance (a logged session of any status). */
     boolean existsByCreatedByAndMesocycleIdAndTemplateSessionIdIsNotNull(UUID createdBy, UUID mesocycleId);
 
+    /** Does this run alternate an A and a B week (mezo-r36n9.593)? Only template days carry a letter. */
+    boolean existsByCreatedByAndMesocycleIdAndWeekVariantIsNotNull(UUID createdBy, UUID mesocycleId);
+
     /** The instance a Boop as-planned booking made for this client ref (mezo-r36n9.161), if any. */
     Optional<WorkoutSessionEntity> findByCreatedByAndClientRef(UUID createdBy, UUID clientRef);
 

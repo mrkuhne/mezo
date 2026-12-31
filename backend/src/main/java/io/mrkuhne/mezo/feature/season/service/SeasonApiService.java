@@ -101,7 +101,7 @@ public class SeasonApiService {
     @Transactional
     public SeasonResponse approveRutin(UUID owner, RutinApprove body) {
         SeasonDraftJson draft = mapper.fromDto(body.getDraft());
-        if (draft.weeks() == null || draft.weeks() < RUTIN_MIN_WEEKS || draft.weeks() > RUTIN_MAX_WEEKS) {
+        if (draft.weeks() == null || !weeksFit(owner, body.getSeasonId(), draft)) {
             throw new SystemRuntimeErrorException(SystemMessage.field("VALIDATION_INVALID_VALUE", "weeks").build(),
                 HttpStatus.BAD_REQUEST);
         }
@@ -128,6 +128,17 @@ public class SeasonApiService {
             ? seasonService.apply(owner, body.getSeasonId(), draft, body.getFingerprint())
             : seasonService.activate(owner, seasonService.create(owner, draft).getId());
         return response(owner, season);
+    }
+
+    /** 4–8 weeks, or full rounds when the block alternates two weeks; a running Rutin may always keep its length. */
+    private boolean weeksFit(UUID owner, UUID seasonId, SeasonDraftJson draft) {
+        int weeks = draft.weeks();
+        if (seasonId != null && seasonRepository.findByIdAndCreatedBy(seasonId, owner)
+                .filter(s -> s.getWeeks() == weeks).isPresent()) {
+            return true;
+        }
+        return trainPort.alternates(owner, draft.block()) ? trainPort.fullRounds(weeks)
+            : weeks >= RUTIN_MIN_WEEKS && weeks <= RUTIN_MAX_WEEKS;
     }
 
     /**
@@ -258,6 +269,6 @@ public class SeasonApiService {
                 block = linked.get(i);
             }
         }
-        return mapper.toResponse(s, previewService.currentDraft(owner, s), block);
+        return mapper.toResponse(s, previewService.currentDraft(owner, s), block, trainPort.alternates(owner, s.getDraft(), block));
     }
 }

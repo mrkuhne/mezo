@@ -17,6 +17,7 @@ import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
 import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.feature.train.service.PlannedSkipService;
+import io.mrkuhne.mezo.feature.train.service.Rounds;
 import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
 import io.mrkuhne.mezo.feature.train.repository.SportScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.service.BlockDayArrangeService;
@@ -208,6 +209,24 @@ public class SeasonTrainAdapter implements SeasonTrainPort {
     @Override
     public Optional<Block> mesocycle(UUID owner, UUID mesocycleId) {
         return mesocycleRepository.findByIdAndCreatedByAndDeletedFalse(mesocycleId, owner).map(SeasonTrainAdapter::block);
+    }
+
+    @Override
+    public boolean alternates(UUID owner, SeasonDraftJson.Block block) {
+        if (block == null || block.source() == null) {
+            return false;
+        }
+        if ("template".equals(block.source())) {
+            return block.templateId() != null && mesoTemplateService.alternates(owner, block.templateId());
+        }
+        UUID run = block.mesocycleId() != null || !"adopt".equals(block.source()) ? block.mesocycleId()
+            : activeMesocycle(owner).map(Block::id).orElse(null);
+        return run != null && workoutSessionRepository.existsByCreatedByAndMesocycleIdAndWeekVariantIsNotNull(owner, run);
+    }
+
+    @Override
+    public boolean fullRounds(int weeks) {
+        return Rounds.allowed(weeks);
     }
 
     @Override

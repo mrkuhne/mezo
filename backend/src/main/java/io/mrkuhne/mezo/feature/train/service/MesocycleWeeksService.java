@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.feature.train.entity.MesoWeekProposalEntity;
 import io.mrkuhne.mezo.feature.train.repository.MesoWeekProposalRepository;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.TrainingYearBlockRepository;
+import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.techcore.persistence.OwnershipGuard;
@@ -44,6 +45,7 @@ public class MesocycleWeeksService {
     private final MesocycleRepository mesocycles;
     private final MesoWeekProposalRepository proposals;
     private final TrainingYearBlockRepository yearBlocks;
+    private final WorkoutSessionRepository sessions;
     private final TrainService trainService;
     private final ApplicationEventPublisher events;
     private final ObjectProvider<Clock> clock;
@@ -62,13 +64,26 @@ public class MesocycleWeeksService {
         boolean consolidation = !ramp.isEmpty() && ramp.stream().allMatch("MEV"::equals);
         LocalDate today = today();
         int current = startedWeek(run, today);
+        if (sessions.existsByCreatedByAndMesocycleIdAndWeekVariantIsNotNull(owner, id)) {
+            // full rounds, and the last week is the light one: nothing else to choose (mezo-r36n9.593)
+            if (!Rounds.canBe(weeks, curve, current) || (lightWeek != null && lightWeek != weeks)) {
+                throw refused(AbTemplate.ROUNDS_INVALID);
+            }
+            return save(owner, run, weeks, Rounds.curve(curve, weeks, current), today);
+        }
         boolean rangeOk = consolidation ? weeks >= 1 && weeks <= 3 : weeks >= 4 && weeks <= 8;
         if (!rangeOk || weeks < current + 1 || (lightWeek != null && (lightWeek < 1 || lightWeek <= current))) {
-            throw invalid();
+            throw refused(WEEKS_INVALID);
         }
         // a light week already under way (a started week holds Deload) is spent: never a second one
         boolean lightSpent = curve.stream().limit(current).anyMatch(DELOAD::equals);
         Integer light = lightWeek == null || lightSpent ? null : Math.min(lightWeek, weeks);
+        return save(owner, run, weeks, curve(curve, weeks, light, current), today);
+    }
+
+    /** Writes the new length and curve, and everything that follows them: the end, open proposals, the year block. */
+    private MesocycleResponse save(UUID owner, MesocycleEntity run, int weeks, List<String> curve, LocalDate today) {
+        UUID id = run.getId();
         LocalDate newEnd = run.getStartDate().plusWeeks(weeks);
         mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, "planned").stream()
             .filter(p -> !p.getId().equals(id) && p.getStartDate() != null)
@@ -79,7 +94,7 @@ public class MesocycleWeeksService {
                     SystemMessage.error(WEEKS_OVERLAP).params(List.of(p.getTitle())).build(), HttpStatus.CONFLICT);
             });
 
-        run.setPhaseCurve(curve(curve, weeks, light, current));
+        run.setPhaseCurve(curve);
         run.setWeeks(weeks);
         run.setEndDate(newEnd);
         if ("active".equals(run.getStatus())) {
@@ -136,7 +151,7 @@ public class MesocycleWeeksService {
         return LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZONE));
     }
 
-    private static SystemRuntimeErrorException invalid() {
-        return new SystemRuntimeErrorException(SystemMessage.error(WEEKS_INVALID).build(), HttpStatus.UNPROCESSABLE_CONTENT);
+    private static SystemRuntimeErrorException refused(String code) {
+        return new SystemRuntimeErrorException(SystemMessage.error(code).build(), HttpStatus.UNPROCESSABLE_CONTENT);
     }
 }

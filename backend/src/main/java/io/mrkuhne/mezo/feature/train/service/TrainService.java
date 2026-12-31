@@ -40,6 +40,7 @@ import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.techcore.persistence.OwnershipGuard;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -84,6 +85,8 @@ public class TrainService {
 
     /** 409 on a structural day save while that day's workout runs (mezo-r36n9.116). */
     public static final String TRAIN_DAY_WORKOUT_RUNNING = "TRAIN_DAY_WORKOUT_RUNNING";
+    /** 400: a block that alternates two weeks starts on a Monday (mezo-r36n9.593). */
+    static final String WEEK_VARIANT_MONDAY = "TRAIN_WEEK_VARIANT_MONDAY";
 
     private final MesocycleRepository mesocycleRepository;
     private final MuscleGroupVolumeLogRepository volumeLogRepository;
@@ -251,6 +254,12 @@ public class TrainService {
      */
     @Transactional
     MesocycleResponse stampRun(UUID createdBy, StampSource src) {
+        List<MesoDayInput> days = src.days() != null ? src.days() : List.of();
+        boolean alternates = days.stream().anyMatch(d -> d.getWeekVariant() != null);
+        if (alternates && src.startDate().getDayOfWeek() != DayOfWeek.MONDAY) {
+            // the A and the B week are calendar weeks: from another day the letters would slip against them
+            throw new SystemRuntimeErrorException(SystemMessage.error(WEEK_VARIANT_MONDAY).build(), HttpStatus.BAD_REQUEST);
+        }
         requireSeason(createdBy, src.startDate());
         // Lock order (mezo-r36n9.113): the active year plan's row first — as a block PATCH does — and only then the
         // mesocycles and year blocks this start archives, supersedes and links.
@@ -293,7 +302,7 @@ public class TrainService {
         MesocycleEntity saved = mesocycleRepository.save(m);
 
         // Template days + exercises — orderIndex pinned by array order.
-        List<MesoDayInput> days = src.days() != null ? src.days() : List.of();
+        Map<UUID, UUID> workoutKeys = new HashMap<>(); // the run's own keys, one for one with the plan's
         for (int d = 0; d < days.size(); d++) {
             MesoDayInput dayInput = days.get(d);
             WorkoutSessionEntity day = new WorkoutSessionEntity();
@@ -304,6 +313,10 @@ public class TrainService {
             day.setMuscle(dayInput.getMuscle() != null ? dayInput.getMuscle() : "");
             day.setMuscleAccent(Boolean.TRUE.equals(dayInput.getMuscleAccent()));
             day.setNote(dayInput.getNote());
+            day.setWeekVariant(dayInput.getWeekVariant());
+            if (alternates && dayInput.getWorkoutKey() != null) {
+                day.setWorkoutKey(workoutKeys.computeIfAbsent(dayInput.getWorkoutKey(), k -> UUID.randomUUID()));
+            }
             day.setOrderIndex(d);
             WorkoutSessionEntity savedDay = workoutSessionRepository.save(day);
 
@@ -992,6 +1005,8 @@ public class TrainService {
             .note(s.getNote())
             .current("active".equals(s.getStatus()) ? Boolean.TRUE : null)
             .muscleAccent(s.isMuscleAccent() ? Boolean.TRUE : null)
+            .weekVariant(s.getWeekVariant())
+            .workoutKey(s.getWorkoutKey())
             .build();
     }
 

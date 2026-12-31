@@ -295,7 +295,8 @@ public class ProposeTools {
     }
 
     @Tool(name = "propose_rutin", description = "Vázlatkártyát készít egy új Rutinhoz (cél, súly, edzésnapok, étel, alvás "
-            + "4–8 hétre), vagy a futó Rutin módosításához. A kártya a végigvezetőbe viszi át, ott nézi át és fogadja el. "
+            + "4–8 hétre; ha a futó mezociklus két hetet váltogat, 5, 7 vagy 9 hétre), vagy a futó Rutin módosításához. "
+            + "A kártya a végigvezetőbe viszi át, ott nézi át és fogadja el. "
             + "Súlycélhoz, edzésnapok vagy napi kalória átállításához is ez való. A kalóriát az app számolja. "
             + "Csak azt add meg, amit a user mondott vagy amit feltételezel; a többit az app kitölti abból, amit tud.")
     public String rutin(

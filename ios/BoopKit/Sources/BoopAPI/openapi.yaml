@@ -4840,7 +4840,9 @@ paths:
         '422':
           description: >-
             TRAIN_MESO_WEEKS_INVALID — the weeks cut the current week, the light
-            week is not ahead, or the weeks are out of range
+            week is not ahead, or the weeks are out of range;
+            TRAIN_MESO_ROUNDS_INVALID — a block that alternates two weeks takes
+            only full rounds and is closed in its light week
           content:
             application/json:
               schema:
@@ -10995,13 +10997,8 @@ paths:
         morning/sleep/weight/midday/evening
       description: >-
         Returns the day's persisted companion-feed messages in generation order.
-        For TODAY the cron-kind miss-recovery lazily generates: morning always
-        (its cron is dawn — by any read it has elapsed); midday/evening once
-        their fire-time (derived from the SAME cron the job runs on) has passed.
-        Event-triggered kinds (sleep/weight) are born from their events, never
-        from this miss-recovery. Past dates never generate. An empty array is
-        the honest empty state (never a 404 — this is a list endpoint, the P1
-        precedent).
+        A read never generates (mezo-r36n9.574). An empty array is the honest
+        empty state (never a 404 — this is a list endpoint, the P1 precedent).
       parameters:
         - name: date
           in: query
@@ -11023,6 +11020,39 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/FeedMessageResponse'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/proactive/daily-messages:
+    get:
+      tags:
+        - Proactive
+      operationId: getDailyMessages
+      summary: >-
+        Atlas's morning, midday and evening messages of one day, and the days
+        that have any (mezo-r36n9.574)
+      description: >-
+        What the app shows on Ma's lead card. Persisted messages only, a read
+        never generates; an empty list means there is none (yet). `days` is the
+        look-back index over the whole history.
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: The app's local date; defaults to the server's today.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The day's messages in the order of the day (possibly none)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyMessagesResponse'
         '401':
           description: Missing or invalid token
           content:
@@ -22523,6 +22553,20 @@ components:
           type: boolean
         muscleAccent:
           type: boolean
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: >-
+            The week this day belongs to in a block that alternates two weeks
+            ('A' odd block weeks, 'B' even ones); null = every week
+        workoutKey:
+          type: string
+          format: uuid
+          nullable: true
+          description: >-
+            Days with the same key hold the same workout (A–B blocks only); null
+            = stands alone
     GymExercise:
       type: object
       required:
@@ -23811,6 +23855,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GymExerciseInput'
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: >-
+            The week this day belongs to in a block that alternates two weeks
+            ('A' odd block weeks, 'B' even ones); null = every week
+        workoutKey:
+          type: string
+          format: uuid
+          nullable: true
+          description: >-
+            Days with the same key hold the same workout (A–B blocks only), so
+            they must carry the same exercises; null = stands alone
     GymExerciseInput:
       type: object
       required:
@@ -27262,11 +27320,16 @@ components:
       properties:
         weeks:
           type: integer
-          description: 'New total weeks (4–8, or 1–3 for a consolidation block)'
+          description: >-
+            New total weeks (4–8, 1–3 for a consolidation block, 5/7/9 for a
+            block that alternates two weeks)
         lightWeek:
           type: integer
           nullable: true
-          description: 1-based light (deload) week; null = no light week
+          description: >-
+            1-based light (deload) week; null = no light week. A block that
+            alternates two weeks always ends in its light week: null or the last
+            week only
     RenameMesocycleDayRequest:
       type: object
       required:
@@ -36856,6 +36919,54 @@ components:
         actionKey:
           type: string
         at:
+          type: string
+          format: date-time
+    DailyMessagesResponse:
+      type: object
+      required:
+        - date
+        - messages
+        - days
+      properties:
+        date:
+          type: string
+          format: date
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyMessageResponse'
+        days:
+          type: array
+          description: 'Every day that has at least one of these messages, oldest first.'
+          items:
+            type: string
+            format: date
+    DailyMessageResponse:
+      type: object
+      required:
+        - part
+        - title
+        - body
+        - generatedAt
+      properties:
+        part:
+          type: string
+          enum:
+            - morning
+            - midday
+            - evening
+        title:
+          type: string
+        lead:
+          type: string
+          description: >-
+            One sentence for the lead card; absent when none fits (the card then
+            shows the title).
+        body:
+          type: array
+          items:
+            type: string
+        generatedAt:
           type: string
           format: date-time
     FeedMessageResponse:
@@ -46726,6 +46837,11 @@ components:
           type: string
           format: uuid
           nullable: true
+        blockAlternates:
+          type: boolean
+          description: >-
+            The block alternates an A and a B week, so the length goes by full
+            rounds (5, 7 or 9 weeks)
         rules:
           $ref: '#/components/schemas/SeasonRules'
         draft:

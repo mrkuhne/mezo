@@ -17,7 +17,9 @@ import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -292,8 +294,12 @@ public class SeasonService {
         if (block == null || block.source() == null) {
             return;
         }
-        boolean later = s.getStartDate().isAfter(LocalDate.now());
-        LocalDate start = later ? s.getStartDate() : LocalDate.now();
+        LocalDate start = s.getStartDate().isAfter(LocalDate.now()) ? s.getStartDate() : LocalDate.now();
+        if (!"adopt".equals(block.source()) && trainPort.alternates(owner, block)) {
+            // an A–B block starts on a Monday (mezo-r36n9.593); until then the running block goes on
+            start = start.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
+        }
+        boolean later = start.isAfter(LocalDate.now());
         UUID mesoId = switch (block.source()) {
             case "adopt" -> block.mesocycleId() != null ? block.mesocycleId()
                 : trainPort.activeMesocycle(owner).map(SeasonTrainPort.Block::id).orElse(null);

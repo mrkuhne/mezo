@@ -505,6 +505,7 @@ components:
         goalId: { type: string, format: uuid }
         sleepNeedMin: { type: integer, nullable: true }
         mesocycleId: { type: string, format: uuid, nullable: true }
+        blockAlternates: { type: boolean, description: 'The block alternates an A and a B week, so the length goes by full rounds (5, 7 or 9 weeks)' }
         rules: { $ref: '#/components/schemas/SeasonRules' }
         draft: { $ref: '#/components/schemas/SeasonDraft' }
     SeasonBand:

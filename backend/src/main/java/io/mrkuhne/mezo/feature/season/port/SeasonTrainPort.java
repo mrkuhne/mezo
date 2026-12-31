@@ -86,6 +86,19 @@ public interface SeasonTrainPort {
 
     Optional<Block> mesocycle(UUID owner, UUID mesocycleId);
 
+    /** Does the block the draft names (a template, a run, or with "adopt" and no id the running one) alternate an A
+     *  and a B week (mezo-r36n9.593)? False for no block. */
+    boolean alternates(UUID owner, SeasonDraftJson.Block block);
+
+    /** The same for a season: the block its draft holds (a planned one is linked only on its day), else the linked run. */
+    default boolean alternates(UUID owner, SeasonDraftJson draft, UUID linked) {
+        SeasonDraftJson.Block held = draft == null ? null : draft.block();
+        return alternates(owner, held != null ? held : linked == null ? null : new SeasonDraftJson.Block("adopt", linked, null));
+    }
+
+    /** A length an alternating block can have: full rounds and one light week. */
+    boolean fullRounds(int weeks);
+
     /** Starts an active block from a template on {@code startDate}; returns the new mesocycle id. */
     /**
      * Stamps a run from the template. {@code planned} = a start in the future: the run waits as {@code planned} and

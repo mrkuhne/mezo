@@ -55,4 +55,14 @@ public class TrainingYearPlanPopulator {
         }
         return p;
     }
+
+    /** The running first block of a fresh plan, filled by this mesocycle; returns the block's id (mezo-r36n9.593). */
+    public UUID runningBlock(UUID owner, UUID mesocycleId, LocalDate monday, int weeks) {
+        TrainingYearPlanEntity p = plan(owner, monday, "back+biceps");
+        TrainingYearBlockEntity b = blocks.findByPlanIdAndDeletedFalseOrderByOrdinalAsc(p.getId()).get(0);
+        b.setMesocycleId(mesocycleId);
+        b.setStatus(TrainingYearBlockEntity.RUNNING);
+        b.setWeeks(weeks);
+        return blocks.saveAndFlush(b).getId();
+    }
 }

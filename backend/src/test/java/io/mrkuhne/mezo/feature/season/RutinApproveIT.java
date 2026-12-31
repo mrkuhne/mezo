@@ -1,10 +1,6 @@
 package io.mrkuhne.mezo.feature.season;
 
-import io.mrkuhne.mezo.feature.season.service.SeasonService;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
+import io.mrkuhne.mezo.api.dto.DietSettingsResponse;
 import io.mrkuhne.mezo.api.dto.RutinApprove;
 import io.mrkuhne.mezo.api.dto.RutinGoalOverride;
 import io.mrkuhne.mezo.api.dto.SeasonPreview;
@@ -17,18 +13,27 @@ import io.mrkuhne.mezo.feature.season.mapper.SeasonMapper;
 import io.mrkuhne.mezo.feature.season.port.SeasonSleepPort;
 import io.mrkuhne.mezo.feature.season.repository.SeasonRepository;
 import io.mrkuhne.mezo.feature.season.service.SeasonApiService;
+import io.mrkuhne.mezo.feature.season.service.SeasonService;
+import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
+import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
+import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.fixture.AbBlock;
+import io.mrkuhne.mezo.support.populator.MesoTemplatePopulator;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
-import io.mrkuhne.mezo.api.dto.DietSettingsResponse;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Rutin (mezo-r36n9.317): the one-call approve, the nutrition mode and the weekday preview. */
 @Transactional
@@ -44,6 +49,9 @@ class RutinApproveIT extends AbstractIntegrationTest {
     @Autowired private FuelSettingsService fuelSettings;
     @Autowired private EntityManager em;
     @Autowired private SeasonService seasonService;
+    @Autowired private MesoTemplateService templates;
+    @Autowired private MesoTemplatePopulator templatePopulator;
+    @Autowired private MesocycleRepository mesocycles;
     @Autowired private io.mrkuhne.mezo.feature.nutrition.service.DietSettingsService dietSettings;
 
     private static SeasonDraftJson rutin(int weeks, String mode, Integer sleepMinutes) {
@@ -166,6 +174,58 @@ class RutinApproveIT extends AbstractIntegrationTest {
         assertThatThrownBy(() -> api.approveRutin(owner, body(rutin(12, "by_day", null)).mealsPerDay(5)))
             .isInstanceOf(SystemRuntimeErrorException.class);
         assertThat(seasonRepository.findActive(owner)).isEmpty();
+    }
+
+    // ── a block that alternates two weeks (mezo-r36n9.593) ──
+
+    private static SeasonDraftJson withTemplate(int weeks, UUID template) {
+        return rutin(weeks, "by_day", null).withBlock(new SeasonDraftJson.Block("template", null, template));
+    }
+
+    @Test
+    void aBlockOfAlternatingWeeksGivesTheRutinItsFullRounds() {
+        UUID owner = fixture.owner("rutin-ab@test.local");
+        UUID template = templates.create(owner, AbBlock.template(9)).getId();
+
+        SeasonResponse out = api.approveRutin(owner, body(withTemplate(9, template)).mealsPerDay(4));
+        em.flush();
+
+        assertThat(out.getWeeks()).isEqualTo(9);
+        assertThat(out.getBlockAlternates()).isTrue();
+        MesocycleEntity run = mesocycles.findById(
+            seasonRepository.findById(out.getId()).orElseThrow().getDraft().block().mesocycleId()).orElseThrow();
+        assertThat(run.getStartDate()).as("today or the next Monday")
+            .isEqualTo(LocalDate.now().with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY)));
+    }
+
+    @Test
+    void theLengthFollowsTheBlocksOwnRule() {
+        UUID owner = fixture.owner("rutin-ab-weeks@test.local");
+        UUID alternating = templates.create(owner, AbBlock.template(7)).getId();
+        UUID oneWeek = templatePopulator.template(owner).getId();
+
+        assertThatThrownBy(() -> api.approveRutin(owner, body(withTemplate(8, alternating)).mealsPerDay(4)))
+            .isInstanceOf(SystemRuntimeErrorException.class);
+        assertThatThrownBy(() -> api.approveRutin(owner, body(withTemplate(9, oneWeek)).mealsPerDay(4)))
+            .isInstanceOf(SystemRuntimeErrorException.class);
+        assertThat(seasonRepository.findActive(owner)).isEmpty();
+    }
+
+    /** Changing something else on a running Rutin never fails on a length he did not touch. */
+    @Test
+    void aRunningRutinKeepsTheLengthItHas() {
+        UUID owner = fixture.owner("rutin-ab-keep@test.local");
+        SeasonResponse first = api.approveRutin(owner, body(rutin(8, "by_day", null)).mealsPerDay(4));
+        em.flush();
+        assertThat(first.getBlockAlternates()).isFalse();
+        UUID template = templates.create(owner, AbBlock.template(7)).getId();
+
+        SeasonDraftJson next = withTemplate(8, template);
+        SeasonResponse out = api.approveRutin(owner, body(next).seasonId(first.getId())
+            .fingerprint(api.preview(owner, first.getId(), mapper.toDto(next)).getFingerprint()).mealsPerDay(4));
+
+        assertThat(out.getWeeks()).isEqualTo(8);
+        assertThat(out.getBlockAlternates()).isTrue();
     }
 
     @Test

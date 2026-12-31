@@ -4840,7 +4840,9 @@ paths:
         '422':
           description: >-
             TRAIN_MESO_WEEKS_INVALID — the weeks cut the current week, the light
-            week is not ahead, or the weeks are out of range
+            week is not ahead, or the weeks are out of range;
+            TRAIN_MESO_ROUNDS_INVALID — a block that alternates two weeks takes
+            only full rounds and is closed in its light week
           content:
             application/json:
               schema:
@@ -22551,6 +22553,20 @@ components:
           type: boolean
         muscleAccent:
           type: boolean
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: >-
+            The week this day belongs to in a block that alternates two weeks
+            ('A' odd block weeks, 'B' even ones); null = every week
+        workoutKey:
+          type: string
+          format: uuid
+          nullable: true
+          description: >-
+            Days with the same key hold the same workout (A–B blocks only); null
+            = stands alone
     GymExercise:
       type: object
       required:
@@ -23839,6 +23855,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GymExerciseInput'
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: >-
+            The week this day belongs to in a block that alternates two weeks
+            ('A' odd block weeks, 'B' even ones); null = every week
+        workoutKey:
+          type: string
+          format: uuid
+          nullable: true
+          description: >-
+            Days with the same key hold the same workout (A–B blocks only), so
+            they must carry the same exercises; null = stands alone
     GymExerciseInput:
       type: object
       required:
@@ -27290,11 +27320,16 @@ components:
       properties:
         weeks:
           type: integer
-          description: 'New total weeks (4–8, or 1–3 for a consolidation block)'
+          description: >-
+            New total weeks (4–8, 1–3 for a consolidation block, 5/7/9 for a
+            block that alternates two weeks)
         lightWeek:
           type: integer
           nullable: true
-          description: 1-based light (deload) week; null = no light week
+          description: >-
+            1-based light (deload) week; null = no light week. A block that
+            alternates two weeks always ends in its light week: null or the last
+            week only
     RenameMesocycleDayRequest:
       type: object
       required:
@@ -46797,6 +46832,11 @@ components:
           type: string
           format: uuid
           nullable: true
+        blockAlternates:
+          type: boolean
+          description: >-
+            The block alternates an A and a B week, so the length goes by full
+            rounds (5, 7 or 9 weeks)
         rules:
           $ref: '#/components/schemas/SeasonRules'
         draft:

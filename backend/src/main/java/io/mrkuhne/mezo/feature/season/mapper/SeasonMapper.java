@@ -185,7 +185,7 @@ public class SeasonMapper {
     }
 
     /** {@code current} = the season as it stands (live slots once active); {@code mesocycleId} = its block. */
-    public SeasonResponse toResponse(SeasonEntity s, SeasonDraftJson current, UUID mesocycleId) {
+    public SeasonResponse toResponse(SeasonEntity s, SeasonDraftJson current, UUID mesocycleId, boolean blockAlternates) {
         return SeasonResponse.builder()
             .id(s.getId())
             .title(s.getTitle())
@@ -196,6 +196,7 @@ public class SeasonMapper {
             .goalId(s.getGoalId())
             .sleepNeedMin(s.getSleepNeedMin())
             .mesocycleId(mesocycleId)
+            .blockAlternates(blockAlternates)
             .rules(SeasonRules.builder()
                 .processedFoodMaxNova(s.getProcessedFoodMaxNova())
                 .deloadMaintain(s.isDeloadMaintain())
