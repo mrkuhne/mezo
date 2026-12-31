@@ -42,7 +42,7 @@ class LearningPauseGraphIT extends AbstractIntegrationTest {
 
     private static String scripted(String title) {
         return "Ma elkezdtem az új munkahelyemen. [fake-life-events:[{\"title\":\"" + title
-                + "\",\"summary\":\"Elkezdtem az új helyen.\",\"edges\":[]}]]";
+                + "\",\"sentence\":\"Új munkahelyen kezdtem.\",\"summary\":\"Elkezdtem az új helyen.\",\"edges\":[]}]]";
     }
 
     @Test

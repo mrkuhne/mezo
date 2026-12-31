@@ -37,7 +37,7 @@ class LearningPauseReviewsIT extends AbstractIntegrationTest {
     @Autowired private UserPopulator users;
 
     private static LessonProposal lesson() {
-        return new LessonProposal("Edzés után korábban fekszel.", "train", "3 edzésnap", null);
+        return new LessonProposal("Edzés után korábban fekszem.", "train", "3 edzésnap", null);
     }
 
     @Test
