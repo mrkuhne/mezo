@@ -10026,6 +10026,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  '/api/companion/pattern/{patternId}/observation':
+    get:
+      tags:
+        - CompanionObservation
+      operationId: getPatternObservation
+      summary: >-
+        Everything behind one pattern, day by day (mezo-r36n9.599): the days
+        that speak for it or against it, a few of them with their values, and
+        how the comparison is made. Computed on read from the row's own test
+        plan; nothing is stored and no language model is called.
+      parameters:
+        - name: patternId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The evidence behind the pattern
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatternObservationResponse'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: 'Not found, foreign, or forgotten'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   '/api/companion/observation/{patternId}':
     delete:
       tags:
@@ -35826,6 +35862,133 @@ components:
           type: string
           nullable: true
           description: observation / user_reply / revised szövege.
+    PatternObservationResponse:
+      type: object
+      required:
+        - basis
+        - need
+        - strong
+        - days
+        - examples
+        - trend
+        - method
+      properties:
+        basis:
+          type: string
+          pattern: ^(days|notes)$
+          description: >-
+            days = two series followed day by day (a test plan exists); notes =
+            read from his entries, there is nothing to count.
+        need:
+          type: integer
+          description: >-
+            Days with both sides known that the test asks for (the plan's minN);
+            0 on notes.
+        strong:
+          type: boolean
+          description: >-
+            The nightly test's own rule holds right now: enough days, a clear
+            link, the expected direction.
+        effectWord:
+          type: string
+          nullable: true
+          description: The claimed side of the effect in plain words („hosszabb alvás”).
+        causeLabel:
+          type: string
+          nullable: true
+          description: The days with the cause („Több lépés után”).
+        otherLabel:
+          type: string
+          nullable: true
+          description: The other days („Kevesebb lépés után”).
+        days:
+          type: array
+          description: Oldest first; every day of the window with at least one side known.
+          items:
+            $ref: '#/components/schemas/PatternObservationDay'
+        examples:
+          type: array
+          description: >-
+            Newest first, at most five days with their values. On notes, and
+            while no day has both sides, the dated entries the pattern came
+            from.
+          items:
+            $ref: '#/components/schemas/PatternObservationExample'
+        since:
+          type: string
+          format: date
+          nullable: true
+          description: The day the pattern was first noticed.
+        trend:
+          type: array
+          description: >-
+            Share of supporting days in the earlier and the later half; empty
+            until there are twice `need` days.
+          items:
+            type: number
+            format: double
+        reasoning:
+          type: string
+          nullable: true
+          description: 'Why the link is plausible, in the pattern''s own words.'
+        alternative:
+          type: string
+          nullable: true
+          description: 'Another explanation, when one is stored.'
+        method:
+          type: array
+          description: 'How the comparison is made, one sentence each.'
+          items:
+            type: string
+        missing:
+          type: string
+          nullable: true
+          description: 'Which days are left out and why, in one or two sentences.'
+    PatternObservationDay:
+      type: object
+      required:
+        - date
+      properties:
+        date:
+          type: string
+          format: date
+          description: The cause's day; the effect is read lagDays later.
+        cause:
+          type: boolean
+          nullable: true
+          description: Did the cause happen; null = nothing recorded or not comparable.
+        effect:
+          type: boolean
+          nullable: true
+          description: >-
+            Did the CLAIMED effect show (for an expected decrease: the low
+            side); null = nothing recorded or not comparable.
+    PatternObservationExample:
+      type: object
+      required:
+        - date
+        - lines
+      properties:
+        date:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatternObservationLine'
+    PatternObservationLine:
+      type: object
+      required:
+        - icon
+        - text
+      properties:
+        icon:
+          type: string
+          description: >-
+            Open vocabulary: sleep | training | food | mind | body | weight |
+            water | steps | habit | text | calendar | other.
+        text:
+          type: string
     AlignedDayResponse:
       type: object
       required:
