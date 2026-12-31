@@ -15898,6 +15898,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  /api/boop/night:
+    get:
+      tags:
+        - Boop
+      operationId: getBoopNight
+      summary: >-
+        The night the user woke from on that day, the nights before it, and
+        Atlas's written evaluation of it
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: >-
+            The client's local calendar date: today or a past day (a date after
+            today in the owner zone, or an impossible one, is a 400)
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        '200':
+          description: >-
+            The nights and the evaluation; answers at once, a missing evaluation
+            is written in the background
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoopNight'
+        '400':
+          description: Invalid date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   /api/boop/session-time:
     put:
       tags:
@@ -43525,6 +43564,101 @@ components:
         max:
           type: integer
           nullable: true
+    BoopNight:
+      type: object
+      description: Read model of the sleep page (mezo-r36n9.595).
+      required:
+        - date
+        - nights
+        - reviewState
+      properties:
+        date:
+          type: string
+          description: YYYY-MM-DD
+        nights:
+          type: array
+          description: >-
+            The logged nights of the 30 days ending on `date`, oldest first; a
+            day without a night is left out.
+          items:
+            $ref: '#/components/schemas/BoopNightRow'
+        reviewState:
+          type: string
+          description: >-
+            `ready` (the evaluation is final), `writing` (the model is at it:
+            `review` holds the rule words, ask again in a few seconds) or `none`
+            (no night on that day, or a past day that never got one). An open
+            string on purpose: a reader treats a value it does not know as
+            `ready`.
+        review:
+          allOf:
+            - $ref: '#/components/schemas/BoopNightReview'
+          nullable: true
+    BoopNightRow:
+      type: object
+      required:
+        - date
+        - totalMin
+        - hypnogram
+      properties:
+        date:
+          type: string
+          description: 'YYYY-MM-DD, the day of waking'
+        bedtime:
+          type: string
+          nullable: true
+          description: 'HH:mm; null when the night was logged without times'
+        wakeup:
+          type: string
+          nullable: true
+          description: 'HH:mm; null when the night was logged without times'
+        totalMin:
+          type: integer
+          description: Minutes asleep
+        inBedMin:
+          type: integer
+          nullable: true
+        deepMin:
+          type: integer
+          nullable: true
+        remMin:
+          type: integer
+          nullable: true
+        lightMin:
+          type: integer
+          nullable: true
+        awakeMin:
+          type: integer
+          nullable: true
+        sleepingHr:
+          type: integer
+          nullable: true
+          description: The night's own average pulse; null when the device sent none
+        hypnogram:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoopHypnogramSegment'
+    BoopNightReview:
+      type: object
+      required:
+        - headline
+        - paragraphs
+        - aiWords
+      properties:
+        headline:
+          type: string
+          description: 'What kind of night it was, one short sentence'
+        paragraphs:
+          type: array
+          items:
+            type: string
+        tonight:
+          type: string
+          nullable: true
+          description: The one thing to do this evening
+        aiWords:
+          type: boolean
+          description: 'False for the rule words (no model, a failed or refused answer)'
     BoopSleep:
       type: object
       nullable: true

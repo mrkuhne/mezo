@@ -104,6 +104,30 @@ class BoopContractIT extends ApiIntegrationTest {
         assertHasFieldError(future, "date", "VALIDATION_INVALID_VALUE");
     }
 
+    /** mezo-r36n9.595: a past day's nights without an evaluation; times and stages may be missing, never invented. */
+    @Test
+    void testGetNight_shouldReturnTheOwnersNights_whenAuthenticated() throws Exception {
+        RegisteredUser u = registerUser("Boop night");
+        sleepLogs.createSleepLog(u.id(), LocalDate.parse(DATE), new BigDecimal("7.00"), 7); // no times, no stages
+
+        JsonNode night = objectMapper.readTree(getForBody("/api/boop/night?date=" + DATE, u.headers(), HttpStatus.OK,
+            String.class));
+        assertThat(night.get("reviewState").asString()).isEqualTo("none");
+        assertThat(night.get("nights")).hasSize(1);
+        JsonNode row = night.get("nights").get(0);
+        assertThat(row.get("totalMin").asInt()).isEqualTo(420);
+        assertThat(row.get("bedtime").isNull()).isTrue();
+        assertThat(row.get("deepMin").isNull()).isTrue();
+        assertThat(row.get("hypnogram")).isEmpty();
+
+        RegisteredUser other = registerUser("Boop night other");
+        assertThat(objectMapper.readTree(getForBody("/api/boop/night?date=" + DATE, other.headers(), HttpStatus.OK,
+            String.class)).get("nights")).isEmpty();
+        getForBody("/api/boop/night?date=" + DATE, null, HttpStatus.UNAUTHORIZED, String.class);
+        assertHasFieldError(getForBody("/api/boop/night?date=2099-01-01", u.headers(), HttpStatus.BAD_REQUEST,
+            String.class), "date", "VALIDATION_INVALID_VALUE");
+    }
+
     @Test
     void testRegenerate_shouldReturn409WithTheLimitCode_whenCalledAFourthTime() {
         RegisteredUser u = registerUser("Boop regen");
