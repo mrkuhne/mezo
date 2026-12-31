@@ -44,6 +44,8 @@ public enum PC {
     // The five area hues: the same lightness and chroma (OKLCH 0.70 / 0.115; honey a step lighter, as yellow must be),
     // only the hue turns — so no area outshouts another and all sit on the one ground.
     static let teal = pair(0x27B5A9, 0x5BCDC1), tealText = pair(0x015D56, 0x9CE0D8), tealTint = pair(0xD8F4F0, 0x13363E)
+    // SPIKE (mezo-r36n9.607.1): a sixth hue for Párom, the rose turned to pink at the same lightness and chroma.
+    static let blush = pair(0xD67FA2, 0xED9BBB), blushText = pair(0x773853, 0xF8BFD3), blushTint = pair(0xFEE6EE, 0x412831)
     static let honey = pair(0xDDA741, 0xDBB066), honeyText = pair(0x694900, 0xE9CD9D), honeyTint = pair(0xF9EBD4, 0x3B2E18)
     static let blue = pair(0x64A3E3, 0x83BDF8), blueText = pair(0x205282, 0xAFD5FE), blueTint = pair(0xE0EFFE, 0x203244)
     static let rose = pair(0xDB8469, 0xF2A086), roseText = pair(0x7B3B27, 0xFBC2B0), roseTint = pair(0xFFE7E0, 0x422921)
@@ -114,6 +116,8 @@ public struct PCHue: Sendable, Equatable {
     /// Test · Alvás.
     public static let lavender = PCHue(strong: PC.violet, soft: PC.violet.opacity(0.18), text: PC.violetText, tint: PC.violetTint)
     public static let sleep = lavender
+    /// SPIKE (mezo-r36n9.607.1): Párom.
+    public static let blush = PCHue(strong: PC.blush, soft: PC.blush.opacity(0.18), text: PC.blushText, tint: PC.blushTint)
     /// The three macros borrow from the five: no sixth colour.
     public static let protein = load
     public static let carbs = food
@@ -142,6 +146,8 @@ public struct PCSkin: Sendable {
     public static let naplo = page(.sky)
     public static let edzes = page(.load)
     public static let test = page(.lavender)
+    /// SPIKE (mezo-r36n9.607.1): Párom.
+    public static let parom = page(.blush)
 }
 
 private struct PCSkinKey: EnvironmentKey { static let defaultValue = PCSkin.ma }

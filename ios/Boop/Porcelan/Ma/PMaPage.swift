@@ -42,6 +42,11 @@ struct PMaPage: View {
     @State private var szokasWizard: SzWizardLaunch?
     @State private var rutinLaunch: RutinLaunch?
     @State private var rutinPage = false
+    #if DEBUG
+    /// THROWAWAY spike (mezo-r36n9.607.1): the Párom card and its page inside the real Ma.
+    @AppStorage("paromMa") private var paromOn = false
+    @State private var paromPage = false
+    #endif
     @State private var rutinZoom = "rutin-card"
     @State private var connecting = false
     @Environment(\.accessibilityReduceTransparency) private var solid
@@ -102,7 +107,7 @@ struct PMaPage: View {
             section(.tanulas)
             #if DEBUG
             // THROWAWAY spike (mezo-r36n9.607.1): the Párom card where the plan puts it, `-paromMa YES`.
-            if UserDefaults.standard.bool(forKey: "paromMa") { PSMaCard(onOpen: {}) }
+            if paromOn { PSMaCard(onOpen: { paromPage = true }) }
             #endif
             doors
             // today's reminders, only when something rings today (mezo-r36n9.421.78)
@@ -157,6 +162,9 @@ struct PMaPage: View {
         .task(id: suly?.snapshot?.logs.isEmpty == false) { await applyFirstRunPlan() }
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
         .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinDoor.page(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
+        #if DEBUG
+        .navigationDestination(isPresented: $paromPage) { PSInApp(onBack: { paromPage = false }).vkPage() }
+        #endif
         .animation(reduceMotion ? nil : PCMotion.component, value: testadatok?.card)
         // a day change is never animated over the whole page: it would morph every text while the week's seat slides
         .onChange(of: scenePhase) { _, p in

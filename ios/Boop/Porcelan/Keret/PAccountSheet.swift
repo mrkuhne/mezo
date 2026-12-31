@@ -15,6 +15,10 @@ struct PAccountSheet: View {
     @State private var askingSignOut = false
     @State private var tudasOpen = false
     @State private var replayOpen = false
+    #if DEBUG
+    /// THROWAWAY spike (mezo-r36n9.607.1): the Párom row where the build will put it.
+    @State private var paromSetup = false
+    #endif
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The first run again, on invented data, nothing saved (Átépítés 30 · Belépés és indulás, `mezo-r36n9.421.18`).
     static let replayRowTitle = "Indulás megnézése"
@@ -30,6 +34,14 @@ struct PAccountSheet: View {
                     .buttonStyle(PCPress())
                 }
             }
+            #if DEBUG
+            PCTray {
+                Button { paromSetup = true } label: {
+                    PCShelfRow(symbol: "heart.circle.fill", title: "Párom", line: "Naponta egy ötlet, a párod ciklusához igazítva", opens: true)
+                }
+                .buttonStyle(PCPress())
+            }
+            #endif
             PCTray {
                 Button { replayOpen = true } label: {
                     PCShelfRow(symbol: "sunrise", title: Self.replayRowTitle, line: "Az első lépések újra, kitalált adatokkal. Semmi nem mentődik.", opens: true)
@@ -54,6 +66,12 @@ struct PAccountSheet: View {
         }
         .fullScreenCover(isPresented: $tudasOpen) { TudasScreen() }
         .fullScreenCover(isPresented: $replayOpen) { PIndulasReplay(name: me.name) { replayOpen = false } }
+        #if DEBUG
+        .fullScreenCover(isPresented: $paromSetup) {
+            PSSetup(start: 0, onClose: { paromSetup = false },
+                    onDone: { UserDefaults.standard.set(true, forKey: "paromMa"); paromSetup = false; dismiss() })
+        }
+        #endif
     }
 
     /// Who is signed in: read, never tapped, so it is pressed in.

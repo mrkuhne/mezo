@@ -37,7 +37,7 @@ struct PSAccountSheetStill: View {
             }
             PCTray {
                 Button { setup = true } label: {
-                    PCShelfRow(symbol: "heart.fill", title: "Párom", line: "Naponta egy ötlet, a párod ciklusához igazítva", opens: true)
+                    PCShelfRow(symbol: "heart.circle.fill", title: "Párom", line: "Naponta egy ötlet, a párod ciklusához igazítva", opens: true)
                 }
                 .buttonStyle(PCPress())
             }
@@ -55,7 +55,7 @@ struct PSAccountSheetStill: View {
 
 /// The setup (spec §4): who · the partner knows · the last start day · regular or not · what this is not.
 /// One question a page, back on every page (`kanon.md` §10, step run).
-private struct PSSetup: View {
+struct PSSetup: View {
     let start: Int
     let onClose: () -> Void
     let onDone: () -> Void
@@ -84,6 +84,7 @@ private struct PSSetup: View {
             }
         }
         .environment(\.pcStepClose, PCStepClose(onClose))
+        .environment(\.pcSkin, .parom)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // above it the control leaves the first screen on the SE
         .onAppear { step = start; if start > 1 { knows = true }; if start > 2 { regular = true } }
     }
@@ -225,7 +226,7 @@ struct PSMaCard: View {
         Button(action: onOpen) {
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 16) {
-                    PCCardHead(fallback: "sparkles", hue: .recovery, name: "Párom",
+                    PCCardHead(fallback: "heart.circle.fill", hue: .blush, name: "Párom",
                                status: "Valószínűleg a menstruáció előtti napok")
                     Text(PSTips.today.text).font(PCCalm.says).foregroundStyle(PC.ink)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)

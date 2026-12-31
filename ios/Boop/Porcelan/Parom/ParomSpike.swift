@@ -51,11 +51,11 @@ enum PSKind: String, CaseIterable {
     }
     var symbol: String {
         switch self {
-        case .food: "fork.knife"
-        case .chore: "checklist"
-        case .quiet: "cup.and.saucer.fill"
-        case .together: "heart.fill"
-        case .words: "bubble.left.fill"
+        case .food: "fork.knife.circle.fill"
+        case .chore: "list.clipboard"
+        case .quiet: "cup.and.saucer"
+        case .together: "heart.circle.fill"
+        case .words: "bubble.left.circle.fill"
         }
     }
 }
@@ -108,6 +108,27 @@ enum PSState: String, CaseIterable, Identifiable {
 
 enum PSRoute: Hashable {
     case page(PSState), worked(empty: Bool), startDays, known, setup, tips, ma
+}
+
+/// The spike inside the real app: Ma's card opens it, its doors push on Ma's own navigation.
+struct PSInApp: View {
+    /// Back is the caller's flag: reading `dismiss` in a pushed page made the navigation update without end.
+    let onBack: () -> Void
+    @State private var route: PSRoute?
+    private var state: PSState { PSState(rawValue: UserDefaults.standard.string(forKey: "parom") ?? "") ?? .full }
+    var body: some View {
+        ParomSpikePage(state: state, open: nil, onBack: onBack, go: { route = $0 })
+            .navigationDestination(item: $route) { r in
+                Group {
+                    switch r {
+                    case .worked(let empty): PSWorkedPage(empty: empty, onBack: { route = nil })
+                    case .startDays: PSStartDaysPage(onBack: { route = nil })
+                    default: PSKnownPage(onBack: { route = nil })
+                    }
+                }
+                .vkPage()
+            }
+    }
 }
 
 /// The spike's root: a menu of every screen and state, or one of them opened straight for a still.

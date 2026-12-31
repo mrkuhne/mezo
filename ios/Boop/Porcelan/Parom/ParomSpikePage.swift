@@ -55,6 +55,7 @@ struct ParomSpikePage: View {
                 case .when: PSWhenSheet(preset: state != .nincs && state != .nemtudom) { sheet = nil }
                 }
             }
+            .environment(\.pcSkin, .parom)
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it the sheet's long words break mid-word
             .pcSheetStyle(s == .when && !typeSize.isAccessibilitySize ? [.medium] : [.medium, .large])
         }
@@ -103,18 +104,18 @@ struct ParomSpikePage: View {
     private var doors: some View {
         PCTray {
             Button { go(.worked(empty: false)) } label: {
-                PCShelfRow(symbol: "star.fill", hue: .recovery, title: "Ami eddig bejött", opens: true)
+                PCShelfRow(symbol: "star.circle.fill", hue: .blush, title: "Ami eddig bejött", opens: true)
             }
             .buttonStyle(PCPress())
             PCRule()
             Button { go(.known) } label: {
-                PCShelfRow(symbol: "brain", hue: .recovery, title: "Amit Atlas tud \(PSFix.name)ról", opens: true)
+                PCShelfRow(symbol: "brain", hue: .blush, title: "Amit Atlas tud \(PSFix.name)ról", opens: true)
             }
             .buttonStyle(PCPress())
             if state != .rendszertelen && state != .nincs {
                 PCRule()
                 Button { go(.startDays) } label: {
-                    PCShelfRow(symbol: "clock.arrow.circlepath", hue: .recovery, title: "Korábbi kezdőnapok", opens: true)
+                    PCShelfRow(symbol: "clock.circle.fill", hue: .blush, title: "Korábbi kezdőnapok", opens: true)
                 }
                 .buttonStyle(PCPress())
             }
@@ -132,11 +133,11 @@ private struct PSIdeaCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        PCTile(padding: PCCalm.padding, tint: .recovery, lead: true) {
+        PCTile(padding: PCCalm.padding, tint: .blush, lead: true) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
                     PCSymbol(tip.kind.symbol, size: 18).accessibilityHidden(true)
-                    Text("Mai ötlet").font(PCCalm.state).foregroundStyle(PCHue.recovery.text)
+                    Text("Mai ötlet").font(PCCalm.state).foregroundStyle(PCHue.blush.text)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Mai ötlet, \(tip.kind.name.lowercased())")
@@ -216,7 +217,7 @@ private struct PSCycleCard: View {
         let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 18))
         PCTile(padding: PCCalm.padding) {
             VStack(alignment: .leading, spacing: 16) {
-                PCCardHead(fallback: "calendar", hue: .recovery, name: "\(PSFix.name) ciklusa", status: status,
+                PCCardHead(fallback: "calendar.circle.fill", hue: .blush, name: "\(PSFix.name) ciklusa", status: status,
                            quiet: !known, end: .none)
                     .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 row {
@@ -230,7 +231,7 @@ private struct PSCycleCard: View {
                             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                         if state == .keves {
                             PCWaitLine([PCWaitCount(have: 1, need: 3, unit: "kezdőnap")],
-                                       sentence: "A harmadik után \(PSFix.name) saját ciklushosszával számolok.", hue: .recovery)
+                                       sentence: "A harmadik után \(PSFix.name) saját ciklushosszával számolok.", hue: .blush)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -252,7 +253,7 @@ struct PSCycleRing: View {
     private var bands: [PCWovenBand] {
         PSStage.allCases.map { s in
             PCWovenBand(from: s.span.lowerBound, to: s.span.upperBound,
-                        color: current == s ? PCHue.recovery.strong : PCHue.recovery.strong.mix(with: PC.ground, by: 0.80))
+                        color: current == s ? PCHue.blush.strong : PCHue.blush.strong.mix(with: PC.ground, by: 0.80))
         }
     }
 
@@ -269,7 +270,7 @@ struct PSCycleRing: View {
                         .offset(y: -mid).rotationEffect(.degrees(s.span.lowerBound * 360))
                 }
                 // where the period starts
-                PCSymbol("drop.fill", size: line * 0.95)
+                PCSymbol("drop.circle.fill", size: line * 0.95)
                     .offset(x: line * 0.62, y: -mid)
                 if let today {
                     let a = Angle.degrees(today * 360 - 90)
@@ -398,7 +399,7 @@ struct PSWorkedPage: View {
             if empty {
                 PCWell(padding: 18, radius: PC.tileRadius) {
                     HStack(alignment: .top, spacing: 12) {
-                        PCGlyphSeat("star.fill", hue: .recovery, size: 40).opacity(0.6)
+                        PCGlyphSeat("star.circle.fill", hue: .blush, size: 40).opacity(0.6)
                         Text("Ha egy ötletre azt mondod, bejött, itt gyűjtöm össze, szakaszonként.")
                             .font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -406,11 +407,11 @@ struct PSWorkedPage: View {
                 }
             } else {
                 ForEach(groups, id: \.0) { stage, tips in
-                    PCCalmCard(stage.words, icon: "calendar", hue: .recovery, pressed: true) {
+                    PCCalmCard(stage.words, icon: "calendar.circle.fill", hue: .blush, pressed: true) {
                         ForEach(Array(tips.enumerated()), id: \.offset) { i, tip in
                             if i > 0 { PCRule(inset: 16) }
                             HStack(alignment: .top, spacing: 12) {
-                                PCGlyphSeat(tip.kind.symbol, hue: .recovery, size: 34)
+                                PCGlyphSeat(tip.kind.symbol, hue: .blush, size: 34)
                                 Text(tip.text).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                                     .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 7)
                             }
@@ -502,7 +503,7 @@ struct PSTipsGallery: View {
                             PCSymbol(tip.kind.symbol, size: 18).accessibilityHidden(true)
                             Text([tip.stage?.words ?? "Rendszeres ciklus nélkül", tip.kind.name, tip.learned ? "\(PSFix.name)nál bevált" : nil]
                                 .compactMap { $0 }.joined(separator: " · "))
-                                .font(PCCalm.state).foregroundStyle(PCHue.recovery.text).fixedSize(horizontal: false, vertical: true)
+                                .font(PCCalm.state).foregroundStyle(PCHue.blush.text).fixedSize(horizontal: false, vertical: true)
                         }
                         Text(tip.text).font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                     }

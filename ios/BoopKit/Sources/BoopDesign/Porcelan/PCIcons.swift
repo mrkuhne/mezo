@@ -42,6 +42,10 @@ public enum PCIconSet {
         // the habit wizard's choices (round s24i, row 29b)
         "mouth.fill": "fogkefe", "iphone": "telefon", "hand.raised.fill": "okol", "face.smiling.inverse": "tukor",
         "tshirt.fill": "ruha",
+        // SPIKE (mezo-r36n9.607.1): Párom's pink stand-ins (recoloured copies, no new picture).
+        "heart.circle.fill": "parom-sziv", "drop.circle.fill": "parom-csepp", "cup.and.saucer": "parom-bogre",
+        "fork.knife.circle.fill": "parom-etel", "list.clipboard": "parom-teendo", "bubble.left.circle.fill": "parom-szavak",
+        "star.circle.fill": "parom-csillag", "clock.circle.fill": "parom-ora", "calendar.circle.fill": "parom-naptar",
     ]
     /// DEBUG `-pcIcons NO` shows the drawn symbols again, to compare.
     public static let on = UserDefaults.standard.object(forKey: "pcIcons") == nil || UserDefaults.standard.bool(forKey: "pcIcons")
