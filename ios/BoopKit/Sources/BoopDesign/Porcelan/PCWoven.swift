@@ -124,8 +124,8 @@ private struct PCWovenLight: View {
 struct PCWovenGlow: View, Equatable {
     /// How strong the light is: it has to be felt, not seen as an outline.
     static let strength = 0.8
-    /// How far the light goes past the ring.
-    static func reach(_ line: CGFloat) -> CGFloat { line * 1.6 }
+    /// The room the light has past the ring: the blur runs out inside it, or a large ring shows a square edge.
+    static func reach(_ line: CGFloat) -> CGFloat { line * 2.2 }
 
     let bands: [PCWovenBand]
     let shown: Double
