@@ -66,8 +66,10 @@ The numbers of the estimate are **starting proposals, not measured**. They live 
    (how it estimates · settings · „Mikor jött meg?”), the two door pages, `PParomSetup` (five steps), `PParomMaCard`;
    one row in `Keret/PAccountSheet.swift`; the card in `Ma/PMaPage.swift` after the weekly-learning card; „Amit Atlas
    tud” pushes the existing person page. Every state of the look: not enough data, unknown, no regular cycle,
-   loading, error, offline. A DEBUG preview root (`-previewParom`) replaces the spike; the three spike files and
-   the `-paromMa` hook are deleted.
+   loading, error, offline. The page is **a registered route of the shell** (pushed, with swipe-back): a
+   `navigationDestination(isPresented:)` hung on Ma's own stack in the spike, so the build does not use one there.
+   A DEBUG preview root (`-previewParom`) replaces the spike; the three spike files and the DEBUG hooks in
+   `PMaPage`, `PAccountSheet` and `RootView` are deleted.
    Changed by the look review (2026-12-31) and kept in the build: the setup asks „Rendszeres a ciklusa?” before the
    start day and skips the day when the answer is no; no day is preselected anywhere a start day is first entered;
    the ring shows four separate stages, a drop where the period starts and a dot with „ma”; no ring while the stage
@@ -77,8 +79,14 @@ The numbers of the estimate are **starting proposals, not measured**. They live 
    same daily cap as the wall's rings (`Nap/WallNotifier.swift`), text „Van egy ötletem mára.”, the tap opens the
    Párom page; rescheduled at app open and after every start day; switching off or „Mindent törlök” removes the queue.
    Tests: the planner as a pure function (what is queued for which day, nothing when unknown or off).
-7. **Icons** — two new clay icons (Párom, the cycle) by `kepek.md` §5.3, about 2 cents from the picture budget
-   (11.64 of 13 USD spent); set beside five existing ones before keeping.
+7. **Colour and icons** (owner, 2026-12-31, after the first look: „fontos, hogy egy rózsazsínes csajosabb mutatója
+   legyen és cuki kis ikonjai”) — Párom gets its **own pink hue**, a sixth one beside the five area hues: `PCHue.blush`
+   and `PCSkin.parom` in `BoopDesign/Porcelan/PCTokens.swift`, the kit's rose turned to pink at the same lightness
+   and strength, so it does not outshout the others. It colours the lead card, the ring, the state line and the
+   marks; the main button keeps the app's own action colour. `kanon.md` §2 gets the line (it says five hues today).
+   The **pink icon set** is nine recoloured copies of existing clay icons (heart, drop, mug, food, clipboard, speech
+   bubble, star, clock, calendar; `pc-ico-parom-*`, keys in `PCIconSet.keys`, a line in `kepek.md`): no picture is
+   generated, nothing is spent. Newly drawn icons only on his word (about 1 cent each from the picture budget).
 8. **Own walk + review** — every changed screen on the smallest iPhone at the largest text, VoiceOver, swipe-back,
    empty state, reduced motion; then the fresh-context review on the most capable model, Critical and Important fixed.
 9. **Docs** — `docs/features/partner.md` (new), `docs/features/boop-ios.md`, the feature index row, roadmap row and
@@ -114,7 +122,8 @@ The numbers of the estimate are **starting proposals, not measured**. They live 
 | `BoopCore/Ritmus/Outbox.swift`, `RitmusClient.swift` | three new kinds | nobody |
 | `Porcelan/Ma/PMaPage.swift` | the card | `mezo-r36n9.603` („mire való” lines) is writing it: the card goes in as one separate block, added last, after a rebase |
 | `Porcelan/Keret/PAccountSheet.swift` | one row | nobody |
-| `ios/Boop/RootView.swift` | the DEBUG preview root, the notification tap | `mezo-r36n9.495` lists it, untouched since 2026-12-18 |
+| `BoopDesign/Porcelan/PCTokens.swift`, `PCIcons.swift`, `kanon.md`, `kepek.md` | the pink hue and the pink icon keys | nobody lists them; the Porcelán epic (`mezo-r36n9.421`) is their home: one small additive block each |
+| `ios/Boop/RootView.swift`, the shell's route list | the DEBUG preview root, the notification tap, the Párom route | `mezo-r36n9.495` lists it, untouched since 2026-12-18 |
 | `companion/service/Sensitivity.java`, `StructuredFactGate.java` and their tests | task 10 | free: the Atlas memória session answered that nothing of its work touches them (its open PR 701 changes `FactExtractionService`, `PersonFactExtractionService`, `PersonFactService`, `PersonFactRepository`, `MentionDetectionService`: refresh from main if task 10 has to touch one of those); „A heted” (`.599`, `.606`) owns other companion files |
 
 **The two AI sessions were told on 2026-12-31** what task 10 changes and in which files.
@@ -161,6 +170,7 @@ The numbers of the estimate are **starting proposals, not measured**. They live 
 3. **Telepítés a telefonodra.**
 4. **A közös fájlok** módosítása a 4. pont szerint, köztük a Ma oldal, a fiók lap és az AI ténykapuja (utolsó
    feladatként, friss fő ágon).
-5. **Két új agyag ikon**, nagyjából 2 cent a meglévő képkeretből.
+5. **Új, hatodik szín az appban:** a Párom saját rózsaszínje (a többi terület színe nem változik). A rózsaszín
+   ikonok a meglévők átszínezett másolatai, pénzbe nem kerülnek.
 
 Nem része: a telefonodon és a szerveren lévő adataid módosítása. Az első valódi kezdőnapot te írod be az appban.
