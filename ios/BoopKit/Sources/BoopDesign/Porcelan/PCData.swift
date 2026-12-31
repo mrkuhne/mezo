@@ -258,7 +258,16 @@ public struct PCCarousel<Item: Identifiable, Page: View>: View {
                 .padding(.vertical, -14)
                 .pcNarrow()   // a card in a swipe row keeps its width: the next one has to show
                 if items.count > 1 {
-                    PCDots(count: items.count, index: items.firstIndex { $0.id == current } ?? 0)
+                    let at = items.firstIndex { $0.id == current } ?? 0
+                    PCDots(count: items.count, index: at)
+                        // with no edge of the next page in sight, VoiceOver turns the pages here, as on the system's dots
+                        .accessibilityElement()
+                        .accessibilityLabel("Lapok").accessibilityValue("\(at + 1). lap, összesen \(items.count)")
+                        .accessibilityAdjustableAction { turn in
+                            let next = turn == .increment ? at + 1 : at - 1
+                            if items.indices.contains(next) { withAnimation(PCMotion.component) { current = items[next].id } }
+                        }
+                        .accessibilityHidden(!bare)
                 }
             }
             .onAppear { if current == nil { current = items.first?.id } }   // so the very first swipe is felt too
