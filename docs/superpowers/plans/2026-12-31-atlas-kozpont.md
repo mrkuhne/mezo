@@ -58,9 +58,9 @@ One `feat/atlas-kozpont-s<n>` branch per slice, cut from fresh `origin/main`.
   ha visszaállítod „Igaz”-ra, újra használja. (Ma 47 megerősített megfigyelés tényét használja; ezekhez nem nyúlok.)
 - **Az app telepítése a telefonodra** minden lépés után, amelyik látható változást hoz (ehhez a telefonnak feloldva,
   a géphez csatlakoztatva kell lennie; ha nem az, a telepítés marad az egyetlen hátralévő tétel).
-- **Más, még futó munkák fájljai:** az S1 a megfigyelés-oldal (`.599`) és a „Jól tudom?” (`.606`), az S3 a „mire való”
-  sorok (`.603`) és a tájak (`.610`), az S4 az új Alvás oldal (`.595`) beolvasztása **után** épül, az ő fájljaikra.
-  Amíg valamelyik nincs bent a fő ágban, a tőle független lépéssel haladok; az ő águkhoz nem nyúlok.
+- **Mások ma beolvasztott munkáira építek** (a megfigyelés oldala, a „Jól tudom?”, a „mire való” sorok, a rajzolt
+  tájak, az új Alvás oldal): ezek már a fő ágban vannak, tehát nincs mire várni. Ha közben egy másik futó munka
+  ugyanahhoz a fájlhoz nyúl, vele egyeztetek, az ő ágához nem nyúlok.
 - **Amit a jóváhagyott képeken elhagytunk** (spec §5 *Elhagynám*): a témánkénti darabszám-címkék a portré alatt, a
   Test oldal öt értékes fejléce, az elmúlt éjszaka lépésszáma, az ébrenlét külön száma, a „szokásos sáv” felirat.
 - **Korábbi döntések, amiket ez felülír:** #210, #212, #215, #221, #224, #228, #233, #291 (spec §10).
@@ -69,18 +69,15 @@ One `feat/atlas-kozpont-s<n>` branch per slice, cut from fresh `origin/main`.
 
 ## Order and waits
 
-| Slice | Needs on main | If the wait is still open |
-|---|---|---|
-| S1 shelf | `.599` (`feat/atlas-megfigyeles-oldal`), `.606` (`feat/atlas-jol-tudom`) | do S1 Task 1–2 (server only, free of their files except `companion.yml`: rebase that one hunk) and go on with S3 or S4 |
-| S2 hub page | S1 | build it with the „Amit észrevettem” door left out; the door joins with S1 |
-| S3 Egészség | `.603` (`feat/atlas-mire-valo`), `.610` (`feat/atlas-tajak-fulek`) | go on with another slice |
-| S4 Alvás | `.595` (`feat/atlas-alvas-oldal`) | Task 9 (the reminder) is free of it: do that first |
-| S5 swap | S2, S3, S4 | always last |
+The five pieces of work this plan waited for all reached `main` on 2026-12-31 evening (`.599` the observation page,
+`.606` „Jól tudom?”, `.603` „mire való”, `.610` the drawn landscapes, `.595` the Alvás page), so the slices run in
+order: **S1 → S2 → S3 → S4 → S5**, each on fresh `origin/main`. S5 is always last.
 
-Check before each slice: `git fetch -q origin && for b in feat/atlas-megfigyeles-oldal feat/atlas-jol-tudom feat/atlas-mire-valo feat/atlas-tajak-fulek feat/atlas-alvas-oldal; do echo "$b $(git rev-list --count origin/main..origin/$b 2>/dev/null || echo merged-or-gone)"; done`.
-A wait is settled with that session directly (`SendMessage` to its session id), never by touching its branch.
-**Step 0 of every slice:** re-read the anchors this plan names (`grep -n` the type or function name): the files moved
-while this plan was written, and line numbers below are as of `origin/main` `e41a77aaa5`.
+Other sessions keep landing on `main`: fetch right before every merge and rebase (CLAUDE.md §Parallel sessions).
+If a session is found editing a file a slice needs, it is settled with that session directly (`SendMessage` to its
+session id), never by touching its branch; meanwhile the next slice that does not need the file goes first.
+**Step 0 of every slice:** re-read the anchors this plan names (`grep -n` the type or function name): line numbers
+below are as of `e41a77aaa5` plus the then-unmerged branches, and the files have moved since.
 
 ## Review Focus
 
@@ -287,7 +284,7 @@ a shelf change is no weekly answer. Cached list first, fresh behind it (`ServerC
   `enum EszrevettemList: Hashable { case topic(String), letGo }`
 - Modify: `ios/Boop/Porcelan/PorcelanShell.swift` (pushed pages ~:234-275; DEBUG route `-pOpen eszrevettem`)
 - Modify: `ios/Boop/RootView.swift` (build `EszrevettemStore` next to `AHetedStore` ~:261, `onSaved` reloads it; `.environment`)
-- Modify: `ios/Boop/Porcelan/AHeted/PAHetedObservationPage.swift` (from `.599`): usable for an answered observation:
+- Modify: `ios/Boop/Porcelan/AHeted/PAHetedObservationPage.swift`: usable for an answered observation:
   the current answer shown as chosen, a change calls back, the stamp and „Visszavonom” as on the weekly page
 - Modify: `ios/Boop/Porcelan/AHeted/PAHetedPage.swift`: one permanent door row „Amit észrevettem” under the read-only
   kept/watched rows (:431-463), drawn also when both lists are empty; `PAHetedPage` gains `onShelf: () -> Void`
@@ -357,7 +354,7 @@ environment as the page does today. The fact deck and the review are presented b
 
 **Interfaces — Produces:** `PAtlasPage(asTab: Bool, isFront: Bool, onBack: (() -> Void)?, onFacts: () -> Void,
 onShelf: (() -> Void)?, onHeted: () -> Void)`. `asTab: false` in this slice (back button, swipe-back);
-`onShelf == nil` hides the „Amit észrevettem” door (S1 not on main yet).
+`onShelf` is optional only so the page can be previewed without a shelf store.
 
 **Content:** spec §5.1 exactly, top to bottom: lead (`PTudasPortrait`, no card, in the drawn landscape) ·
 `PTudasReviewStrip` only when the review queue is not empty · the „A heted” card · `PTudasFreshRow` · the two door
@@ -447,7 +444,7 @@ computed there from the morning brief and the reminder settings. Sign-out cancel
 
 ### Task 10: What joins the Alvás page
 
-**Files (as merged from `.595`; re-check spec §6.2 against the merged page first):**
+**Files (re-check spec §6.2 against the merged page first):**
 - Modify: `ios/Boop/Porcelan/Alvas/PAlvasEjszakaPage.swift`: `tonightPart` (:199) becomes one card holding the
   server-written advice first, then the wind-down and bedtime lines („Esti levezetés 21:45-kor”, „Lefekvés
   22:15-kor”; when recovery asks: „Korai lefekvés 21:45-kor. Ma pihenj többet.”), the tonight tip and the switch
