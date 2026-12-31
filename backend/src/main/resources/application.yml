@@ -590,13 +590,13 @@ mezo:
       # mezo.character.team-chat.expiry-cron); off = the TeamChatExpiryJob bean does not exist
       team-chat-expiry-job:
         enabled: true
-      # "Most ne tanulj" (mezo-rrjxe): stamps expired learning pauses, sends "Újra figyelek" and the 3-day
-      # reminder of an open-ended pause; off = the LearningPauseExpiryJob bean does not exist
       # What was logged, edited or deleted, told to every listener (mezo-r36n9.585)
       fact-change-job:
         enabled: true
         delay: PT5S
         compact-cron: "0 50 3 * * *"
+      # "Most ne tanulj" (mezo-rrjxe): stamps expired learning pauses, sends "Újra figyelek" and the 3-day
+      # reminder of an open-ended pause; off = the LearningPauseExpiryJob bean does not exist
       learning-pause-expiry-job:
         enabled: true
         cron: "0 */10 * * * *"

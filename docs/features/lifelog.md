@@ -114,7 +114,7 @@ model directly binds `CallLabels.direct()`.
 
 - **Facts are read at query time**, there is no copy: volumes are small and a copy would be a second truth.
 - **A finding is never evidence** and never makes a text stale; only facts enter the fingerprint.
-- `INTIMATE` types (journal, gratitude, needs, notes) are left out of the planning helpers only.
+- `INTIMATE` types (journal, gratitude, needs, decisions, notes) are left out of the planning helpers only.
 - `wearable_workout`, `daily_metric` and `calendar_event` have no soft-delete filter on the entity: keep `DeletedFalse`
   in their queries.
 - **Deferred to the later slices:** the shared rewrite gate, the findings shelf, the series built from `Measure`, the

@@ -33,7 +33,7 @@ public enum FactType {
     RECOVERY("kímélő mód", "recovery_period", "recovery_day_release"),
     JOURNAL("naplóbejegyzés", Privacy.INTIMATE, Privacy.INTIMATE, "journal_entry"),
     GRATITUDE("hála", Privacy.INTIMATE, Privacy.INTIMATE, "gratitude_entry"),
-    DECISION("döntés", Privacy.NORMAL, Privacy.INTIMATE, "decision_entry"),
+    DECISION("döntés", Privacy.INTIMATE, Privacy.INTIMATE, "decision_entry"),
     INTENTION("napi szándék", "intention_focus", "daily_intention"),
     HABIT("szokás", "habit_day"),
     RITUAL("esti rituálé", Privacy.NORMAL, Privacy.INTIMATE, "ritual_day"),

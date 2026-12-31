@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.fact.Measure;
 import io.mrkuhne.mezo.techcore.text.HuText;
+import io.mrkuhne.mezo.techcore.text.SafeTruncate;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -175,7 +176,7 @@ final class ContextRenderer {
             return "";
         }
         String words = oneLine(fact.note()).replace('”', '’');
-        return "saját szavaival: „" + (words.length() <= maxChars ? words : words.substring(0, maxChars) + "…") + "”";
+        return "saját szavaival: „" + (words.length() <= maxChars ? words : SafeTruncate.truncate(words, maxChars) + "…") + "”";
     }
 
     private static String oneLine(String text) {

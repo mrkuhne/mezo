@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.companion.service.MetricKey;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
 import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactStatus;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.fact.Measure;
@@ -78,6 +79,17 @@ class SkiTest extends AbstractIntegrationTest {
                 }));
             });
         });
+    }
+
+    /** The status is not printed, so a plan has to say in its words that it has not happened (a calendar event is a time). */
+    @Test
+    void aPlanSaysThatItIsAPlan() {
+        UUID owner = samples.owner();
+        samples.facts(today).values().forEach(sample -> sample.accept(owner));
+
+        assertThat(factReaders.stream().filter(r -> r.type() != FactType.CALENDAR_EVENT)
+            .flatMap(r -> r.read(owner, today, today).stream()).filter(f -> f.status() == FactStatus.PLANNED))
+            .isNotEmpty().allSatisfy(f -> assertThat(f.headline()).startsWith("Terv: "));
     }
 
     @Test

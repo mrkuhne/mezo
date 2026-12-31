@@ -70,7 +70,9 @@ begin
     execute format('insert into fact_change (created_by, fact_type, day_from, day_to, changed_at, processed_at)'
         || ' select r.created_by, %L, d.day_from, d.day_to, max(r.created_at), now()'
         || ' from %s r cross join lateral (%s) d(day_from, day_to)'
-        || ' where r.created_by is not null and (to_jsonb(r) ->> ''is_deleted'') is distinct from ''true'''
+        -- not every table has a key to the user: a row left behind must not stop the migration
+        || ' where exists (select 1 from app_user u where u.id = r.created_by)'
+        || ' and (to_jsonb(r) ->> ''is_deleted'') is distinct from ''true'''
         || ' group by r.created_by, d.day_from, d.day_to', fact_type, source, days);
 end
 $fn$;

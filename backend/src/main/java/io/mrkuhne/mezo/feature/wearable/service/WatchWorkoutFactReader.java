@@ -80,11 +80,12 @@ public class WatchWorkoutFactReader implements FactReader {
             .at(ownerClock.timeOn(w.getDate(), w.getStartAt()))
             .headline(headline.toString())
             .detail(sameAsLogged ? "ugyanaz, mint a naplózott mozgás" : "")
-            .measure(Measure.DURATION_MIN, minutes)
-            .measure(Measure.KCAL, w.getKcal())
-            .measure(Measure.DISTANCE_M, w.getDistanceM())
-            .measure(Measure.AVG_HR, w.getAvgHr())
+            // the logged one counts: what adds up must not be there twice
+            .measure(Measure.DURATION_MIN, sameAsLogged ? null : minutes)
+            .measure(Measure.KCAL, sameAsLogged ? null : w.getKcal())
+            .measure(Measure.DISTANCE_M, sameAsLogged ? null : w.getDistanceM())
             .measure(Measure.COUNT, sameAsLogged ? null : 1)
+            .measure(Measure.AVG_HR, w.getAvgHr())
             .recordedAt(w.getCreatedAt())
             .build();
     }

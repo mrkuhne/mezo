@@ -108,6 +108,16 @@ class LifeContextTest {
         assertThat(assemble(WEEK).text()).contains("„" + "a".repeat(1_000) + "…”", "„" + "b".repeat(120) + "…”");
     }
 
+    /** Half an emoji is not a character: the provider would get a broken one with every prompt. */
+    @Test
+    void aCutNoteNeverEndsInHalfAnEmoji() {
+        log(LifeFact.of(FactType.JOURNAL, UUID.randomUUID(), DAY).headline("Napló").note("a".repeat(999) + "🙂🙂").build());
+        log(LifeFact.of(FactType.JOURNAL, UUID.randomUUID(), DAY.minusDays(1)).headline("Napló")
+            .note("b".repeat(119) + "🙂🙂").build());
+
+        assertThat(assemble(WEEK).text()).contains("„" + "a".repeat(999) + "…”", "„" + "b".repeat(119) + "…”");
+    }
+
     @Test
     void aWorkedOutNumberIsShownAsTheAppsOwn() {
         log(LifeFact.of(FactType.SPORT, UUID.randomUUID(), DAY).headline("Séta, 40 perc")

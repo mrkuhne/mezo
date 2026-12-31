@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.train.service;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.port.FactReader;
+import io.mrkuhne.mezo.feature.lifelog.service.OwnerClock;
 import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class RecoveryFactReader implements FactReader {
 
     private final RecoveryPeriodService recoveries;
+    private final OwnerClock ownerClock;
 
     @Override
     public FactType type() {
@@ -32,6 +34,9 @@ public class RecoveryFactReader implements FactReader {
     @Transactional(readOnly = true)
     public List<LifeFact> read(UUID user, LocalDate from, LocalDate to) {
         Map<LocalDate, RecoveryPeriodEntity> days = new TreeMap<>(recoveries.fuelDays(user, from, to));
+        LocalDate today = ownerClock.today();
+        // how long it still lasts is not known: the days ahead are no facts yet
+        days.entrySet().removeIf(d -> d.getValue().getEndedOn() == null && d.getKey().isAfter(today));
         if (days.isEmpty()) {
             return List.of();
         }

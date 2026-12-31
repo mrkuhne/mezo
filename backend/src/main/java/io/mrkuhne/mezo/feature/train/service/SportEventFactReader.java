@@ -46,7 +46,7 @@ public class SportEventFactReader implements FactReader {
         return LifeFact.of(FactType.SPORT_EVENT, e.getId(), e.getDate())
             .at(HuText.clock(e.getTime()))
             .status(FactStatus.PLANNED)
-            .headline("Egyszeri sportesemény: " + SportKindNames.of(e.getSport())
+            .headline("Terv: egyszeri sportesemény, " + SportKindNames.of(e.getSport())
                 + ("match".equals(e.getKind()) ? ", meccs" : "")
                 + (e.getDurationMin() == null ? "" : ", " + e.getDurationMin() + " perc"))
             .detail(String.join(", ", parts))

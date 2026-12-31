@@ -282,6 +282,24 @@ class FactChangeSignalIT extends AbstractIntegrationTest {
             .containsExactly("WATER 2026-06-10 2026-06-14 19:00:00 true");
     }
 
+    /** Not every table has a key to the user: one row left behind by a deleted user must not stop the new version. */
+    @Test
+    void aRowOfAUserWhoIsGoneDoesNotStopTheFill() {
+        withoutConstraints("water_log");
+        insert("water_log", Map.of("log_date", DAY));
+        for (String event : List.of("ins", "upd", "del")) {
+            jdbc.execute("drop trigger trg_fact_change_water_" + event + " on water_log");
+        }
+        jdbc.update("update water_log set created_by = ? where id = ?", UUID.randomUUID(),
+            insert("water_log", Map.of("log_date", DAY.minusDays(1))));
+        forgetSignals();
+
+        jdbc.queryForList("select fact_change_attach('water_log', 'WATER', 'select r.log_date, r.log_date')");
+
+        assertThat(jdbc.queryForList("select day_from from fact_change where fact_type = 'WATER' and created_by = ?",
+            LocalDate.class, owner)).containsExactly(DAY);
+    }
+
     @Test
     void theDayInTheDatabaseIsTheDayOfTheApp() {
         ZoneId app = ZoneId.of(zone.zone());

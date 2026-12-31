@@ -403,12 +403,16 @@ class FactReadersIT extends AbstractIntegrationTest {
     @Test
     void watchWorkoutThatIsALoggedOneIsNotCountedTwice() {
         train.createSportSessionAt(user, DAY, "18:00", 60);
-        watchWorkouts.createWorkout(user, "hk-2", DAY, "Volleyball", at(18, 1), at(19, 0));
+        WearableWorkoutEntity w = watchWorkouts.createWorkout(user, "hk-2", DAY, "Volleyball", at(18, 1), at(19, 0));
+        w.setKcal(480);
+        w.setDistanceM(900);
+        w.setAvgHr(131);
 
         LifeFact fact = only(FactType.WATCH_WORKOUT);
 
+        assertThat(fact.headline()).contains("59 perc", "480 kcal");
         assertThat(fact.detail()).isEqualTo("ugyanaz, mint a naplózott mozgás");
-        assertThat(fact.measures()).as("the logged one counts").doesNotContainKey(Measure.COUNT);
+        assertThat(fact.measures()).as("what adds up is counted at the logged one").containsOnlyKeys(Measure.AVG_HR);
     }
 
     @Test
@@ -456,7 +460,7 @@ class FactReadersIT extends AbstractIntegrationTest {
 
         assertThat(fact.status()).isEqualTo(FactStatus.PLANNED);
         assertThat(fact.at()).isEqualTo(LocalTime.of(19, 0));
-        assertThat(fact.headline()).isEqualTo("Egyszeri sportesemény: röplabda, meccs, 90 perc");
+        assertThat(fact.headline()).isEqualTo("Terv: egyszeri sportesemény, röplabda, meccs, 90 perc");
         staysOutWhenItShould(FactType.SPORT_EVENT);
     }
 
@@ -523,6 +527,16 @@ class FactReadersIT extends AbstractIntegrationTest {
                 tuple(DAY, "Kímélő mód: beteg, 2. nap, erre a napra feloldotta"));
         softDelete(FactType.RECOVERY);
         assertThat(read(FactType.RECOVERY, DAY, DAY)).isEmpty();
+    }
+
+    /** How long he will be ill nobody knows: next week's plan must not read it as fact. */
+    @Test
+    void aRecoveryThatStillLastsIsToldUntilToday() {
+        LocalDate today = LocalDate.now(ZONE);
+        recoveries.open(user, PlannedSkipEntity.Reason.ILLNESS, today.minusDays(1), RecoveryPeriodEntity.Estimate.TODAY);
+
+        assertThat(read(FactType.RECOVERY, today.minusDays(3), today.plusDays(7))).extracting(LifeFact::day)
+            .containsExactly(today.minusDays(1), today);
     }
 
     @Test

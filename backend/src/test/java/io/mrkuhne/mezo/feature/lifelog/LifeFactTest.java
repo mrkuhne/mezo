@@ -66,6 +66,7 @@ class LifeFactTest {
         assertThat(FactType.JOURNAL.privacy()).isEqualTo(Privacy.INTIMATE);
         assertThat(FactType.GRATITUDE.privacy()).isEqualTo(Privacy.INTIMATE);
         assertThat(FactType.NEEDS.privacy()).isEqualTo(Privacy.INTIMATE);
+        assertThat(FactType.DECISION.privacy()).as("its headline is his own sentence").isEqualTo(Privacy.INTIMATE);
         assertThat(FactType.CHECK_IN.privacy()).isEqualTo(Privacy.NORMAL);
         assertThat(FactType.CHECK_IN.notePrivacy()).isEqualTo(Privacy.INTIMATE);
         assertThat(FactType.JOURNAL.notePrivacy()).isEqualTo(Privacy.INTIMATE);
