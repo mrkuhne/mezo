@@ -18,6 +18,7 @@ struct AtlasDemoApp: App {
 }
 
 struct DemoRoot: View {
+    @State private var toast: String?
     @State private var path: [DemoScreen] = {
         if let s = UserDefaults.standard.string(forKey: "demo"), let screen = DemoScreen(rawValue: s) { return [screen] }
         return []
@@ -31,6 +32,8 @@ struct DemoRoot: View {
             }
             .navigationDestination(for: DemoScreen.self) { $0.page }
         }
+        .environment(\.demoOpen, DemoOpen { toast = "Itt nyílna: \($0)" })
+        .modifier(PCToast(text: $toast))
     }
 }
 

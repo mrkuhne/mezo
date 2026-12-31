@@ -6,7 +6,7 @@ import BoopDesign
 // Walks are not counted as training. Example data invented.
 
 private enum ReviewState: String, DemoState {
-    case month, year, trainingWeek, restWeek, sparse, dataOff, loading
+    case month, year, custom, trainingWeek, restWeek, sparse, dataOff, loading
 
     var label: String {
         switch self {
@@ -15,6 +15,7 @@ private enum ReviewState: String, DemoState {
         case .sparse: "Kevés adat"
         case .month: "Hónap"
         case .year: "Év"
+        case .custom: "Egyéni időszak"
         case .dataOff: "Kikapcsolt adat és szünet"
         case .loading: "Betöltés"
         }
@@ -25,7 +26,8 @@ private enum ReviewState: String, DemoState {
         case .trainingWeek: "Egy sűrű edzéshét jelenetekben elmesélve: az összefoglaló nagyobb, a legvégén pedig csendes lezárás jön."
         case .restWeek: "Pihenős héten kevesebb jelenet van, és a hangnem nyugodt: a pihenés itt nem kudarc."
         case .sparse: "Ha alig írtál fel valamit, Atlas ezt mondja ki, és azt, mit érdemes naplózni. Ez nem hibaképernyő."
-        case .month: "A hónap ugyanígy épül fel, de a trend az előző hónaphoz hasonlít."
+        case .month: "A hónap ugyanígy épül fel, de a trend az előző hónaphoz hasonlít. A heti rész a Heti tanulásban már megvan; a hónap, az év és az egyéni időszak az új."
+        case .custom: "Te választod meg az elejét és a végét; az összehasonlítás az előző, ugyanilyen hosszú időszakkal történik."
         case .year: "Az évnél új jelenet is van: a „Pillanatok”, az év emlékezetes pillanataival."
         case .dataOff: "Itt két dolog maradt ki: a kikapcsolt alvás, és a „Most ne tanulj” szünet napjai. A visszatekintés kimondja, mi hiányzik."
         case .loading: "A cím már látszik, és minden várt jelenetnek van helyőrzője."
@@ -90,16 +92,16 @@ private let reviewTraining = ReviewPack(
     title: "Dec. 7–13.", prev: "az előző héthez képest",
     lead: "Sűrű edzéshét volt: négyszer edzettél, és közben az alvásod is stabil maradt.",
     numbers: [ReviewNumber(label: "Edzés", value: "4", unit: "alkalom", before: "3", good: true),
-              ReviewNumber(label: "Alvás átlag", value: "7:24", unit: "óra", before: "7:12", good: true),
+              ReviewNumber(label: "Alvás átlag", value: "7,4", unit: "óra", before: "7,2", good: true),
               ReviewNumber(label: "Nyugalmi pulzus", value: "56", unit: "/perc", before: "57", good: true),
               ReviewNumber(label: "Lépés naponta", value: "8 420", before: "8 720", good: false)],
     trend: ReviewChart(title: "Alvás éjszakánként", status: "Stabil, egy rövid éjszakával", symbol: "moon.fill", hue: .lavender,
                        values: [7.6, 7.75, 7.5, 7.6, 5.67, 7.9, 7.8], labels: ["H", "K", "Sze", "Cs", "P", "Szo", "V"], average: 7.4,
                        format: { String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",") },
-                       spoken: "Alvás óra naponta, átlag 7 óra 24 perc, pénteken 5 óra 40 perc"),
+                       spoken: "Alvás óra naponta, átlag 7,4 óra, pénteken 5,7 óra"),
     events: [ReviewEvent(when: "Hétfő", title: "Felsőtest edzés", detail: "62 perc, a szokásosnál nehezebb", symbol: "dumbbell.fill", hue: .load),
              ReviewEvent(when: "Szerda", title: "Hosszú futás", detail: "7 km, könnyű tempóban", symbol: "figure.run", hue: .recovery),
-             ReviewEvent(when: "Péntek", title: "Rövid éjszaka", detail: "5 óra 40 perc alvás", symbol: "moon.fill", hue: .lavender)],
+             ReviewEvent(when: "Péntek", title: "Rövid éjszaka", detail: "5,7 óra alvás", symbol: "moon.fill", hue: .lavender)],
     milestones: ["Először emelted 80 kg-ra a fekvenyomást.", "Három hete egyetlen edzés sem maradt ki."],
     routines: [("Esti nyújtás", 0.71), ("Reggeli kitöltés", 0.86)],
     quote: "Szerdán nagyon jól esett a futás, pedig nem volt kedvem.",
@@ -109,13 +111,13 @@ private let reviewRest = ReviewPack(
     title: "Nov. 30. – dec. 6.", prev: "a megelőző héthez képest",
     lead: "Pihenős hét volt: egyszer edzettél, és a regenerálódásra jutott idő. Ez a terv része.",
     numbers: [ReviewNumber(label: "Edzés", value: "1", unit: "alkalom", before: "3"),
-              ReviewNumber(label: "Alvás átlag", value: "7:48", unit: "óra", before: "7:23", good: true),
+              ReviewNumber(label: "Alvás átlag", value: "7,8", unit: "óra", before: "7,4", good: true),
               ReviewNumber(label: "Nyugalmi pulzus", value: "55", unit: "/perc", before: "57", good: true),
               ReviewNumber(label: "Lépés naponta", value: "6 900", before: "8 000")],
     trend: ReviewChart(title: "Alvás éjszakánként", status: "Több pihenés", symbol: "moon.fill", hue: .lavender,
                        values: [7.5, 8.2, 7.9, 7.6, 7.4, 8.1, 7.9], labels: ["H", "K", "Sze", "Cs", "P", "Szo", "V"], average: 7.8,
                        format: { String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",") },
-                       spoken: "Alvás óra naponta, átlag 7 óra 48 perc"),
+                       spoken: "Alvás óra naponta, átlag 7,8 óra"),
     events: [ReviewEvent(when: "Kedd", title: "Pihenőnap", detail: "Nincs edzés, hosszabb alvás", symbol: "bed.double.fill", hue: .recovery),
              ReviewEvent(when: "Csütörtök", title: "Könnyű séta", detail: "45 perc, nem számít edzésnek", symbol: "figure.walk", hue: .recovery)],
     routines: [("Esti nyújtás", 0.57), ("Reggeli kitöltés", 0.71)],
@@ -126,7 +128,7 @@ private let reviewMonth = ReviewPack(
     title: "November", prev: "az októberhez képest",
     lead: "Egyenletes hónap volt: 13 edzés, jó alvás, és két kisebb kihagyás a hónap közepén.",
     numbers: [ReviewNumber(label: "Edzés", value: "13", unit: "alkalom", before: "11", good: true),
-              ReviewNumber(label: "Alvás átlag", value: "7:18", unit: "óra", before: "7:10", good: true),
+              ReviewNumber(label: "Alvás átlag", value: "7,3", unit: "óra", before: "7,2", good: true),
               ReviewNumber(label: "Nyugalmi pulzus", value: "57", unit: "/perc", before: "58", good: true),
               ReviewNumber(label: "Kitöltött nap", value: "22", unit: "nap", before: "18", good: true)],
     trend: ReviewChart(title: "Edzések hetente", status: "Összesen 13, séta nélkül", symbol: "dumbbell.fill", hue: .load,
@@ -144,7 +146,7 @@ private let reviewCustom = ReviewPack(
     title: "Nov. 10. – dec. 4.", prev: "az előző, ugyanilyen hosszú időszakhoz képest",
     lead: "Ebben az időszakban egyenletesen edzettél, a kihagyás a beteg napokra esett.",
     numbers: [ReviewNumber(label: "Edzés", value: "11", unit: "alkalom", before: "10", good: true),
-              ReviewNumber(label: "Alvás átlag", value: "7:20", unit: "óra", before: "7:11", good: true),
+              ReviewNumber(label: "Alvás átlag", value: "7,3", unit: "óra", before: "7,2", good: true),
               ReviewNumber(label: "Nyugalmi pulzus", value: "57", unit: "/perc", before: "58", good: true),
               ReviewNumber(label: "Kitöltött nap", value: "19", unit: "nap", before: "16", good: true)],
     trend: ReviewChart(title: "Edzések hetente", status: "Összesen 11, séta nélkül", symbol: "dumbbell.fill", hue: .load,
@@ -160,7 +162,7 @@ private let reviewYear = ReviewPack(
     title: "2026", prev: "2025-höz képest",
     lead: "Az év a ritmus megtalálásáról szólt: több edzés, rendszeresebb alvás, és egyre több naplózott nap.", certainty: .medium,
     numbers: [ReviewNumber(label: "Edzés", value: "118", unit: "alkalom", before: "87", good: true),
-              ReviewNumber(label: "Alvás átlag", value: "7:09", unit: "óra", before: "6:48", good: true),
+              ReviewNumber(label: "Alvás átlag", value: "7,2", unit: "óra", before: "6,8", good: true),
               ReviewNumber(label: "Nyugalmi pulzus", value: "57", unit: "/perc", before: "60", good: true),
               ReviewNumber(label: "Naplózott nap", value: "241", unit: "nap", before: "153", good: true)],
     trend: ReviewChart(title: "Edzések havonta", status: "Összesen 118, séta nélkül", symbol: "dumbbell.fill", hue: .load,
@@ -184,15 +186,13 @@ private enum ReviewScene: String {
 }
 
 struct ReviewScreen: View {
-    @State private var state = ReviewState.initial(.month)
-    @State private var custom = UserDefaults.standard.bool(forKey: "demoCustom")
+    @State private var state = ReviewState.initial(UserDefaults.standard.bool(forKey: "demoCustom") ? .custom : .month)
     @State private var toast: String?
     @State private var pick: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         DemoPage(screen: .review, state: $state) { s in
-            periodPicker(s)
             if s == .loading {
                 Text(reviewTraining.title).font(PCFont.display(28)).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
@@ -203,42 +203,14 @@ struct ReviewScreen: View {
             }
         }
         .modifier(PCToast(text: $toast))
-        .onChange(of: state) { _, s in
-            pick = nil
-            if s != .month { custom = false }
-        }
-    }
-
-    // MARK: Period
-
-    private func periodPicker(_ s: ReviewState) -> some View {
-        let selected: String = switch s {
-        case .month: custom ? "Egyéni" : "Hónap"
-        case .year: "Év"
-        default: "Hét"
-        }
-        return VStack(alignment: .leading, spacing: 4) {
-            DemoFlow(spacing: 8) {
-                ForEach(["Hét", "Hónap", "Év", "Egyéni"], id: \.self) { p in
-                    PCChip(p, selected: p == selected) {
-                        custom = p == "Egyéni"
-                        state = switch p {
-                        case "Hét": .trainingWeek
-                        case "Év": .year
-                        default: .month
-                        }
-                    }
-                }
-            }
-            DemoFinePrint(text: "A heti rész a Heti tanulásban már megvan; a hónap, az év és az egyéni időszak az új.")
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .onChange(of: state) { _, _ in pick = nil }
     }
 
     private func pack(_ s: ReviewState) -> ReviewPack {
         switch s {
         case .restWeek, .dataOff: reviewRest
-        case .month: custom ? reviewCustom : reviewMonth
+        case .month: reviewMonth
+        case .custom: reviewCustom
         case .year: reviewYear
         default: reviewTraining
         }
@@ -249,8 +221,8 @@ struct ReviewScreen: View {
         case .trainingWeek: [.numbers, .trend, .events, .milestones, .discoveries, .experiments, .routines, .wrote, .watch, .next]
         case .restWeek: [.numbers, .trend, .events, .routines, .wrote, .watch, .next]
         case .sparse: [.next]
-        case .month: custom ? [.numbers, .trend, .events, .milestones, .routines, .watch, .next]
-            : [.numbers, .trend, .events, .milestones, .discoveries, .experiments, .routines, .watch, .next]
+        case .custom: [.numbers, .trend, .events, .milestones, .routines, .watch, .next]
+        case .month: [.numbers, .trend, .events, .milestones, .discoveries, .experiments, .routines, .watch, .next]
         case .year: [.numbers, .trend, .events, .milestones, .moments, .discoveries, .routines, .wrote, .watch, .next]
         case .dataOff: [.numbers, .trend, .watch, .next]
         case .loading: []
@@ -262,7 +234,7 @@ struct ReviewScreen: View {
     @ViewBuilder private func storyboard(_ s: ReviewState) -> some View {
         let p = pack(s)
         hero(s, p)
-        if s == .month && custom { customRange }
+        if s == .custom { customRange }
         if s == .dataOff { dataOffNote }
         ForEach(scenes(s), id: \.self) { sc in scene(sc, s, p) }
     }
@@ -310,7 +282,7 @@ struct ReviewScreen: View {
                 DemoCardHead(symbol: "lock.fill", title: "Mi maradt ki", status: "Alvás és 2 szünetes nap", hue: .neutral)
                 Text("Az alvás ki van kapcsolva, ezért kimaradt. 2 nap „Most ne tanulj” szünet nem számít bele, és az akkor írt jegyzeteid sem kerülnek a szövegbe.")
                     .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                PCSecondaryButton(typeSize.isAccessibilitySize ? "Beállítás" : "Adathasználat beállítása", symbol: "gearshape") {}
+                PCSecondaryButton(typeSize.isAccessibilitySize ? "Beállítás" : "Adathasználat beállítása", symbol: "gearshape") { toast = "Itt nyílna: Adathasználat" }
             }
         }
     }

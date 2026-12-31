@@ -35,7 +35,7 @@ enum DemoScreen: String, CaseIterable, Hashable, Identifiable {
         case .safety: "Minden javaslat és beírás átmegy egy egészségvédelmi ellenőrzésen."
         case .vision: "Lelet, mérlegkép, táblázat beolvasása előnézettel; mozdulatelemzés."
         case .review: "A hét, a hónap vagy az év jelenetekben, bizonyítékokkal."
-        case .interaction: "Bármire rábökhetsz, és arról beszélgettek tovább."
+        case .interaction: "Egy grafikonról, felfedezésről vagy edzésről indíthatsz beszélgetést."
         }
     }
 

@@ -67,7 +67,8 @@ struct DemoVerdictPill: View {
 // MARK: - The page frame
 
 /// What a tap on a card that would open another page does in the demo: a short „Itt nyílna: …" notice, so nothing
-/// raised is dead. `@Environment(\.demoOpen) private var open` then `Button { open("Szokások") } label: { … }`.
+/// raised is dead. Set once at the root (`DemoRoot`), so any view, a screen struct included, can read it:
+/// `@Environment(\.demoOpen) private var open` then `Button { open("Szokások") } label: { … }`.
 struct DemoOpen {
     let action: (String) -> Void
     init(_ action: @escaping (String) -> Void = { _ in }) { self.action = action }
@@ -90,7 +91,6 @@ struct DemoPage<S: DemoState, Content: View>: View {
     @ViewBuilder let content: (S) -> Content
     @Environment(\.dismiss) private var dismiss
     @State private var auditOpen = false
-    @State private var toast: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -112,8 +112,6 @@ struct DemoPage<S: DemoState, Content: View>: View {
             }
             content(state)
         }
-        .environment(\.demoOpen, DemoOpen { toast = "Itt nyílna: \($0)" })
-        .modifier(PCToast(text: $toast))
         .navigationBarBackButtonHidden()
         .sheet(isPresented: $auditOpen) { DemoAuditSheet(screen: screen).pcSheetStyle([.medium, .large]) }
         .task { if UserDefaults.standard.bool(forKey: "demoAudit") { auditOpen = true } }
@@ -197,9 +195,10 @@ struct DemoExplain<Trailing: View>: View {
                 Image(systemName: "rectangle.dashed").font(.caption.weight(.semibold))
                 Text("Bemutató").font(PCFont.label)
                 Spacer(minLength: 8)
-                trailing()
+                if !typeSize.isAccessibilitySize { trailing() }
             }
             .foregroundStyle(PC.ink3)
+            if typeSize.isAccessibilitySize { trailing() }
             Text(note).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             if let fix {
                 let layout = typeSize.isAccessibilitySize
@@ -315,12 +314,13 @@ struct DemoOfflineLine: View {
 struct DemoDataOff: View {
     let domain: String
     let text: String
+    @Environment(\.demoOpen) private var open
     var body: some View {
         PCTile {
             VStack(alignment: .leading, spacing: 12) {
                 DemoCardHead(symbol: "lock.fill", title: "Kikapcsolva: \(domain)", status: "Ebből semmit nem használ", hue: .neutral)
                 Text(text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                PCSecondaryButton("Adathasználat beállítása", symbol: "gearshape") {}
+                PCSecondaryButton("Adathasználat beállítása", symbol: "gearshape") { open("Adathasználat beállítása") }
             }
         }
     }
@@ -331,12 +331,13 @@ struct DemoError: View {
     let title: String
     let text: String
     var retry: String? = "Újra"
+    @Environment(\.demoOpen) private var open
     var body: some View {
         PCTile {
             VStack(alignment: .leading, spacing: 12) {
                 DemoCardHead(symbol: "exclamationmark.triangle", title: title, hue: .load)
                 Text(text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                if let retry { PCSecondaryButton(retry, symbol: "arrow.clockwise") {} }
+                if let retry { PCSecondaryButton(retry, symbol: "arrow.clockwise") { open("újrapróbálás") } }
             }
         }
     }

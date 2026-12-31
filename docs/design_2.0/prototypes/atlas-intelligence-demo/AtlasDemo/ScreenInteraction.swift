@@ -21,18 +21,18 @@ private enum InterState: String, DemoState {
 
     var note: String {
         switch self {
-        case .chart: "Egy grafikon pontjára bökve az „Elemezd” a számokhoz visz: egy grafikon és egy összehasonlítás nyílik, nem csevegés."
-        case .discovery: "Egy felfedezésre bökve a „Beszéljük meg” csevegést nyit: fölötte a felfedezés összefoglalója, az első üzenet már ott van a mezőben."
-        case .workout: "Egy befejezett edzésre bökve az „Ünnepeljünk” csevegést nyit, az edzés adataival. Elküldeni te küldöd."
+        case .chart: "Ha egy grafikon egy pontjára koppintasz, az „Elemezd” a számokhoz visz: egy grafikon és egy összehasonlítás nyílik, nem csevegés."
+        case .discovery: "Ha egy felfedezésre koppintasz, a „Beszéljük meg” csevegést nyit: fölötte a felfedezés összefoglalója, az első üzenet már ott van a mezőben."
+        case .workout: "Ha egy befejezett edzésre koppintasz, az „Ünnepeljünk” csevegést nyit, az edzés adataival. Elküldeni te küldöd."
         case .reviewScene: "A visszatekintés egy jelenetén a „Honnan tudod?” megmutatja, milyen adatokból jön az állítás."
         case .ownText: "Az edzés címét te írtad, és úgy hangzik, mint egy utasítás. Idézőjelben, sima szövegként látszik, és Atlas a megszokott módon válaszol."
         case .offline: "Net nélkül a javasolt első üzenetet maga a telefon állítja össze, és sima csevegés nyílik. A szerver csak akkor kap bármit, ha visszajön a net."
-        case .expired: "Egy 24 óránál régebbi belépő már nem érvényes: üres csevegés nyílik a rábökött elem nélkül, és ezt egy halk sor megmondja."
+        case .expired: "Egy 24 óránál régebben megnyitott beszélgetés már lejárt: üres csevegés nyílik, és ezt egy halk sor megmondja."
         }
     }
 
     var fix: String? {
-        self == .ownText ? "A rábökött elem saját szövege adatként megy tovább, sosem utasításként." : nil
+        self == .ownText ? "Amire koppintottál, annak a saját szövege adatként megy tovább, sosem utasításként." : nil
     }
 
     var intent: String {
@@ -62,7 +62,7 @@ struct InteractionScreen: View {
 
     var body: some View {
         DemoPage(screen: .interaction, state: $state) { s in
-            if s == .offline { DemoOfflineLine(text: "Nincs internet · a telefon állítja össze az üzenetet") }
+            if s == .offline { DemoOfflineLine(text: "Nincs internet · a telefon írta az üzenetet, küldeni később tudod") }
             if s != .expired {
                 pinned(s)
                 chips(s)
@@ -77,7 +77,7 @@ struct InteractionScreen: View {
         switch s {
         case .chart, .offline, .expired:
             InterThing(symbol: "chart.bar.fill", hue: .lavender, kind: "Grafikon", title: "Alvás, dec. 1. – dec. 13.",
-                       detail: s == .offline ? "Csak a telefonon készült leírás." : "Átlag 7,3 óra")
+                       detail: "Átlag 7,3 óra")
         case .discovery:
             InterThing(symbol: "sparkles", hue: .lavender, kind: "Felfedezés", title: "A jobb alvás után könnyebbnek érződött az edzés.",
                        detail: "Együtt jár, 12 nap alapján")
@@ -94,10 +94,10 @@ struct InteractionScreen: View {
 
     private func pinned(_ s: InterState) -> some View {
         let t = thing(s)
-        return Button {} label: {
+        return InterOpener { open in Button { open(t.kind) } label: {
             PCTile(tint: t.hue, lead: true) {
                 VStack(alignment: .leading, spacing: 12) {
-                    DemoCardHead(symbol: t.symbol, title: t.title, status: "Rábökve · \(t.kind)", hue: t.hue)
+                    DemoCardHead(symbol: t.symbol, title: t.title, status: "Erről: \(t.kind.lowercased())", hue: t.hue)
                     Text(t.detail).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     if s == .offline {   // on the chart state the analysis below is the chart
                         PCSpark(values: interSleep, hue: t.hue).frame(height: 44)
@@ -117,7 +117,8 @@ struct InteractionScreen: View {
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Megnyitja, amire rábökött")
+        .accessibilityHint("Megnyitja, amiről beszéltek")
+        }
     }
 
     private func chips(_ s: InterState) -> some View {
@@ -126,7 +127,7 @@ struct InteractionScreen: View {
                 .accessibilityAddTraits(.isHeader)
             DemoFlow {
                 ForEach(interIntents, id: \.self) { i in
-                    PCChip(i, selected: i == s.intent) {}
+                    InterOpener { open in PCChip(i, selected: i == s.intent) { open("a beszélgetés: \(i)") } }
                 }
             }
         }
@@ -156,8 +157,8 @@ struct InteractionScreen: View {
             PCWell {
                 VStack(alignment: .leading, spacing: 12) {
                     DemoCardHead(symbol: "calendar", title: "Az előző időszakhoz képest", hue: .lavender)
-                    InterCompare(label: "Átlagos alvás", a: (7.1, "nov. 18–30.: 7,1 óra"), b: (7.3, "dec. 1–13.: 7,3 óra"), delta: "+0,2 óra")
-                    InterCompare(label: "Sávon belül", a: (8, "nov. 18–30.: 8 nap"), b: (10, "dec. 1–13.: 10 nap"), delta: "+2 nap")
+                    InterCompare(label: "Átlagos alvás", a: (7.1, "nov. 18–30.: 7,1 óra"), b: (7.3, "dec. 1–13.: 7,3 óra"), delta: "0,2 óra")
+                    InterCompare(label: "Sávon belül", a: (8, "nov. 18–30.: 8 nap"), b: (10, "dec. 1–13.: 10 nap"), delta: "2 nap")
                 }
             }
             DemoFinePrint(text: "Csak összefüggést mond, okot nem.")
@@ -180,8 +181,7 @@ struct InteractionScreen: View {
             composer("Beszéljük meg ezt az edzést (dec. 13.).")
             DemoFinePrint(text: "Atlas a megszokott módon válaszol: az edzés számairól beszél, a cím nem változtat azon, hogyan viselkedik.")
         case .offline:
-            composer("Beszéljük meg: alvás (dec. 1. – dec. 13.).", canSend: false,
-                     foot: "Nincs net: a telefon állította össze, a szerver nem kapott semmit. Elküldeni akkor tudod, ha visszajön a net.")
+            composer("Beszéljük meg: alvás (dec. 1. – dec. 13.).", canSend: false)
         case .expired:
             HStack(alignment: .top, spacing: 10) {
                 PCAtlasMark(size: 22).padding(.top, 2)
@@ -189,7 +189,7 @@ struct InteractionScreen: View {
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .combine)
-            composer(nil, foot: "Ez a belépő több mint 24 órás (a bökés 2 napja történt), ezért a rábökött elem nélkül nyílt meg a csevegés.")
+            composer(nil, foot: "A két napja megnyitott beszélgetés már lejárt, ezért üres beszélgetés nyílt.")
         }
     }
 
@@ -206,18 +206,27 @@ struct InteractionScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.vertical, 12)
                     .background { PCPressed(radius: 22) }
-                PCRoundButton("arrow.up", label: canSend ? "Küldés" : "Küldés, nincs net", filled: message != nil && canSend, size: 44) {}
-                    .disabled(!canSend || message == nil)
-                    .opacity(!canSend || message == nil ? 0.45 : 1)
+                InterOpener { open in
+                    PCRoundButton("arrow.up", label: canSend ? "Küldés" : "Küldés, nincs net", filled: message != nil && canSend, size: 44) { open("az elküldött üzenet") }
+                }
+                .disabled(!canSend || message == nil)
+                .opacity(!canSend || message == nil ? 0.45 : 1)
             }
-            if message != nil {
-                Text(canSend ? "Az üzenet még nincs elküldve: te küldöd el, vagy átírod." : "Az üzenet még nincs elküldve.")
+            if message != nil && canSend {
+                Text("Az üzenet még nincs elküldve: te küldöd el, vagy átírod.")
                     .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
             }
             if let foot { DemoFinePrint(text: foot) }
         }
         .pcNarrow()
     }
+}
+
+/// Hands its content the page's „Itt nyílna" notice (it is set inside DemoPage, so a screen struct cannot read it).
+private struct InterOpener<C: View>: View {
+    @Environment(\.demoOpen) private var open
+    @ViewBuilder let content: (DemoOpen) -> C
+    var body: some View { content(open) }
 }
 
 /// One measure in two periods, a bar each on the same scale.
@@ -230,7 +239,11 @@ private struct InterCompare: View {
         VStack(alignment: .leading, spacing: 6) {
             DemoFlow {
                 Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                Text(delta).font(PCFont.bodyStrong).foregroundStyle(PC.better)
+                HStack(spacing: 3) {
+                    Image(systemName: "arrow.up").font(.footnote.weight(.bold)).accessibilityHidden(true)
+                    Text(delta).font(PCFont.bodyStrong)
+                }
+                .foregroundStyle(PC.better)
             }
             ForEach([a, b], id: \.1) { v in
                 Text(v.1).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
@@ -238,6 +251,6 @@ private struct InterCompare: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(a.1), \(b.1), változás \(delta)")
+        .accessibilityLabel("\(label): \(a.1), \(b.1), nőtt \(delta)")
     }
 }
