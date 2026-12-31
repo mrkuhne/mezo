@@ -123,7 +123,7 @@ private struct PCWovenLight: View {
 /// (`mezo-r36n9.586`). Its frame is the ring's, `reach` wider on every side.
 struct PCWovenGlow: View, Equatable {
     /// How strong the light is: it has to be felt, not seen as an outline.
-    static let strength = 0.55
+    static let strength = 0.8
     /// How far the light goes past the ring.
     static func reach(_ line: CGFloat) -> CGFloat { line * 1.6 }
 
