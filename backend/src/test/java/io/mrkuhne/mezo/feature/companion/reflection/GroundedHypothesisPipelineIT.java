@@ -57,6 +57,38 @@ class GroundedHypothesisPipelineIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testRun_shouldPublishNothing_whenTheCritiqueSaysItIsAboutTheSystem() {
+        UUID owner = users.createUser().getId();
+        var journal = journals.createEntry(owner, LocalDate.now().minusDays(2), "Munka után kimerültem.", "quickinput");
+        // grounded, uncontradicted and actionable, so only aboutPerson can stop it (mezo-r36n9)
+        String critique = mapper.writeValueAsString(Map.of("statistical", .1, "confounders", .2,
+                "l3align", .4, "actionability", .8, "grounded", true, "contradicted", false,
+                "actionable", true, "aboutPerson", false, "reasoning", "A mérésről szól."));
+        summaries.summary(owner, LocalDate.now().minusDays(1), "Nap. [fake-hypotheses:"
+                + proposal("journal_entry:" + journal.getId(), false,
+                        Map.of("title", "Állandó egy kész szokás [fake-critique:" + critique + "]")) + "]");
+
+        assertThat(pipeline.run(owner, null)).isZero();
+        assertThat(patterns.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)).isEmpty();
+    }
+
+    @Test
+    void testForDay_shouldHideTheDailyCard_whenItsRowWasRetired() {
+        UUID owner = users.createUser().getId();
+        var journal = journals.createEntry(owner, LocalDate.now().minusDays(2), "Munka után kimerültem.", "quickinput");
+        seed(owner, "journal_entry:" + journal.getId(), false);
+        pipeline.run(owner, null);
+        assertThat(feed.forDay(owner, LocalDate.now())).hasSize(1);
+        var row = patterns.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner).getFirst();
+
+        row.setStatus(io.mrkuhne.mezo.feature.companion.entity.PatternEntity.STATUS_TRIVIAL);
+        patterns.saveAndFlush(row);
+
+        // mezo-r36n9: retired as "about the system" (or true by construction) → no card to answer
+        assertThat(feed.forDay(owner, LocalDate.now())).isEmpty();
+    }
+
+    @Test
     void testRun_shouldRejectForeignSource_whenCritiqueClaimsGrounding() {
         UUID owner = users.createUser().getId();
         var foreign = journals.createEntry(users.createUser().getId(), LocalDate.now().minusDays(2), "Munka után kimerültem.", "quickinput");

@@ -2,7 +2,7 @@
 title: Proactive layer (companion feed, weekly prose, predictions, experiments, workout challenges)
 type: feature-domain
 status: complete
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [proactive, companion-feed, ai, llm, backend, phase-4]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/proactive
@@ -290,7 +290,7 @@ this redesign and remain as shipped.
 - **`WeeklySuggestionGenerator`** — the same hybrid idiom, one tier up: a **pure-code gather**
   composes the V0.3 `ContextSnapshotAssembler` (current state) + V1.1 facts block + **the prior
   week's `daily_summary` narratives (strictly BEFORE `week_start`)** + the confirmed/monitored
-  pattern list (without forgotten ones and, since `mezo-r36n9.585`, without catalog patterns whose data has stopped) → **ONE smart-tier `CompanionLlm.completeSmart` (Gemini Pro) call** → plain HU prose
+  pattern list (without forgotten ones, since `mezo-r36n9.585` without catalog patterns whose data has stopped, and since 2026-12-31 without retired `trivial` rows, `mezo-r36n9`) → **ONE smart-tier `CompanionLlm.completeSmart` (Gemini Pro) call** → plain HU prose
   (3-5 sentences, 2-3 actionable suggestions, invent-no-numbers, never suggest a med-dose change),
   `strip()`ped and persisted. **Empty prior week OR blank answer ⇒ NO row** (honest absence);
   existing row ⇒ returned untouched (idempotent, no LLM call). Gather = pure code, prose = pure LLM

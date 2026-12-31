@@ -17,6 +17,7 @@ import io.mrkuhne.mezo.feature.companion.service.PersonFactExtractionService;
 import io.mrkuhne.mezo.feature.companion.service.DailySummaryService;
 import io.mrkuhne.mezo.feature.companion.service.GearClassifier;
 import io.mrkuhne.mezo.feature.companion.service.PeriodSummaryService;
+import io.mrkuhne.mezo.feature.companion.reflection.service.HypothesisCardWordingService;
 import io.mrkuhne.mezo.feature.companion.service.HypothesisPipelineService;
 import io.mrkuhne.mezo.feature.companion.service.MesoReviewGenerator;
 import io.mrkuhne.mezo.feature.companion.service.merge.FactMergeJudge;
@@ -519,6 +520,10 @@ public class FakeCompanionLlm implements CompanionLlm {
     /** Scripted revision (V3.2): {@code [fake-revise:{…}]} planted in the hypothesis title. */
     public static final Pattern REVISE_SENTINEL =
             Pattern.compile("\\[fake-revise:(\\{.*?\\})]", Pattern.DOTALL);
+
+    /** mezo-r36n9: scripts {@code HypothesisCardWordingService}'s answer from the card text; absent = no answer. */
+    public static final Pattern WORDING_SENTINEL =
+            Pattern.compile("\\[fake-wording:(\\{.*?\\})]", Pattern.DOTALL);
 
     /** Scripted text signal (Reflexió S1, mezo-eq85.1): {@code [[SIGNAL:{…}]]} in the entry text
      *  returns that JSON verbatim; without it the default below is a sure, mildly positive signal. */
@@ -1696,6 +1701,10 @@ public class FakeCompanionLlm implements CompanionLlm {
         }
         if (systemPrompt.startsWith(HypothesisPipelineService.REVISE_MARKER)) {
             Matcher m = REVISE_SENTINEL.matcher(userMessage.split("KONTEXTUS:", 2)[0]);
+            return m.find() ? m.group(1) : "{}";
+        }
+        if (systemPrompt.startsWith(HypothesisCardWordingService.WORDING_MARKER)) {
+            Matcher m = WORDING_SENTINEL.matcher(userMessage);
             return m.find() ? m.group(1) : "{}";
         }
         if (systemPrompt.startsWith(PROFILE_MARKER_MIRROR)) {

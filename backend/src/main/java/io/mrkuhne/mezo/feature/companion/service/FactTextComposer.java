@@ -31,6 +31,13 @@ public final class FactTextComposer {
         if (PatternEntity.KIND_STATISTICAL.equals(kind) || mechanism == null || mechanism.isBlank()) {
             return title;
         }
+        // mezo-r36n9: a hypothesis card now states its claim in the title and tells what was seen
+        // in the mechanism. He said „Igaz" to the claim, so the claim is the fact. A quick notice's
+        // title is the mechanism's own first sentence; that one keeps the two-sentence form below.
+        if (endsLikeSentence(title) && title.length() <= MAX_CHARS
+                && !mechanism.strip().startsWith(title.strip())) {
+            return title.strip();
+        }
         String[] sentences = splitSentences(mechanism.strip().replaceAll("\\s+", " "));
         String text = sentences[0];
         if (sentences.length > 1 && text.length() + 1 + sentences[1].length() <= PAIR_MAX_CHARS) {
@@ -38,6 +45,16 @@ public final class FactTextComposer {
         }
         String result = text.length() <= MAX_CHARS ? text : cut(text);
         return isBalanced(result) ? result : title;
+    }
+
+    /** Does the text end like a sentence (closing quotes aside)? A topic label („X és Y") does not. */
+    public static boolean endsLikeSentence(String text) {
+        if (text == null) return false;
+        String rest = text.strip();
+        while (!rest.isEmpty() && "\"”»'’)".indexOf(rest.charAt(rest.length() - 1)) >= 0) {
+            rest = rest.substring(0, rest.length() - 1).stripTrailing();
+        }
+        return !rest.isEmpty() && ".!?…".indexOf(rest.charAt(rest.length() - 1)) >= 0;
     }
 
     /**
