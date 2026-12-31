@@ -13,6 +13,13 @@ public enum PCFigure {
     public static func name(_ scene: String, sex: String?) -> String? {
         // no sex known (sign-in, a fresh account): a picture of the two of them where the scene has one, else none
         let who: String = switch sex { case "M": "m"; case "F": "f"; default: "p" }
+        #if DEBUG
+        // Proof round mezo-r36n9.611 (throwaway): `-pcCast porc|robot` shows the candidate cast where it has a picture.
+        if let cast = UserDefaults.standard.string(forKey: "pcCast") {
+            let tail = cast == "robot" ? "robot-c" : "porc-a-\(who == "p" ? "m" : who)"
+            if let n = ["pc-fig-\(scene)-\(tail)", "pc-fig-reggel-\(tail)"].first(where: { PCObject.exists($0) }) { return n }
+        }
+        #endif
         return ["pc-fig-\(scene)-\(who)", "pc-fig-\(scene)-p"].first { PCObject.exists($0) }
     }
 }

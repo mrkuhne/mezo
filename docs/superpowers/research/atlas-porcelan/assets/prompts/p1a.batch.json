@@ -1,0 +1,180 @@
+{
+ "round": "p1",
+ "round_cap_usd": 1.5,
+ "jobs": [
+  {
+   "id": "pc-fig-porc-a-m-p1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Proba"
+   ],
+   "purpose": "Proof round: identity picture porc-a-m",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Keep image 1 exactly: the same man, face shape, hairstyle, build, pose, bowl and framing. Change only the material. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The clothes stay matte slate blue and off-white, the bowl of salad stays in colour. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/p1/pc-fig-porc-a-m-p1.png"
+  },
+  {
+   "id": "pc-fig-porc-a-f-p1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Proba"
+   ],
+   "purpose": "Proof round: identity picture porc-a-f",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Keep image 1 exactly: the same woman, face shape, hairstyle, build, pose, bowl and framing. Change only the material. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The clothes stay matte slate blue and off-white, the bowl of salad stays in colour. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/p1/pc-fig-porc-a-f-p1.png"
+  },
+  {
+   "id": "pc-fig-porc-b-m-p1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Proba"
+   ],
+   "purpose": "Proof round: identity picture porc-b-m",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Keep image 1 exactly: the same man, face shape, hairstyle, build, pose, bowl and framing. Change only the material. The person is a figure made of one single material: smooth matte unglazed cream-white bisque porcelain. The skin and the hair are the same cream-white porcelain, with no skin colour and no hair colour at all; the hair is sculpted in soft waves from that same porcelain. The clothes are sculpted from the same porcelain: the top in a very pale matte slate-blue tint, the trousers cream-white. The bowl of salad stays in colour. The face is alive: the eyes are finely painted like on a porcelain figurine, with clear slate-grey irises, dark pupils and one bright catchlight each, both pointing at exactly the same spot; a small warm smile with natural tension around the eyes and mouth. Never a blank or absent stare. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/p1/pc-fig-porc-b-m-p1.png"
+  },
+  {
+   "id": "pc-fig-robot-a-p1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Proba"
+   ],
+   "purpose": "Proof round: identity picture robot-a",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Replace the man in image 1 with a friendly humanoid robot of adult human proportions in the same pose, holding the same bowl of salad in both hands, the same framing. Its body is a smooth rounded cream-white matte porcelain shell with soft slate-blue joints at the neck, shoulders, elbows and wrists and a slate-blue panel across the torso. In the middle of the chest sits one small flat ring emblem, woven from five soft pastel bands: turquoise, honey yellow, blue, coral and lavender. The head is a soft rounded porcelain shape with a dark glossy oval face screen showing two warm softly glowing oval eyes that look down at the bowl with a gentle, curious expression. Two complete hands with five rounded fingers each. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/p1/pc-fig-robot-a-p1.png"
+  },
+  {
+   "id": "pc-fig-robot-b-p1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Proba"
+   ],
+   "purpose": "Proof round: identity picture robot-b",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Replace the man in image 1 with a calm, elegant android of adult human proportions in the same pose, holding the same bowl of salad in both hands, the same framing. It has a sculpted cream-white porcelain face with gentle human features, fine seam lines along the jaw and the temples, and no hair: a smooth porcelain head with a slate-blue band running over the crown. Its eyes are glass with slate-grey irises and a bright catchlight, looking down at the bowl with a small warm smile. The body is a cream-white porcelain shell with slate-blue soft panels at the torso and the joints. In the middle of the chest sits one small flat ring emblem, woven from five soft pastel bands: turquoise, honey yellow, blue, coral and lavender. Two complete hands with five fingers each. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/p1/pc-fig-robot-b-p1.png"
+  },
+  {
+   "id": "pc-fig-robot-c-p1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Proba"
+   ],
+   "purpose": "Proof round: identity picture robot-c",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Replace the man in image 1 with a small friendly companion robot, compact and softly rounded, standing in the same place and holding the same bowl of salad in both hands, the same framing from the hips up. A large rounded cream-white matte porcelain head with a wide dark glossy visor showing two big warm softly glowing round eyes that look down at the bowl happily; a short rounded cream-white body with slate-blue arms and a slate-blue belt. In the middle of the chest sits one small flat ring emblem, woven from five soft pastel bands: turquoise, honey yellow, blue, coral and lavender. Two complete rounded hands with four soft fingers each. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 1, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/p1/pc-fig-robot-c-p1.png"
+  }
+ ]
+}

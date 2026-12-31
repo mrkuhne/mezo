@@ -1,0 +1,66 @@
+{
+ "round": "p1",
+ "round_cap_usd": 1.5,
+ "jobs": [
+  {
+   "id": "pc-fig-iras-robot-c-2-p1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Proba"
+   ],
+   "purpose": "Proof round: iras with robot-c",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot sits cross-legged on the floor and writes with a wooden pencil in an open off-white notebook resting on the lap, looking at the tip of the pencil. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/ref-iras-m.png",
+     "raw/p1/pc-fig-robot-c-p1.png"
+    ]
+   },
+   "out": "raw/p1/pc-fig-iras-robot-c-2-p1.png"
+  },
+  {
+   "id": "pc-fig-etel-robot-c-2-p1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Proba"
+   ],
+   "purpose": "Proof round: etel with robot-c",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 shows the pose, the props, the clothes and the framing to keep. Replace the person in it with the robot from image 2: exactly the same character, materials, colours, head and face as in image 2, nothing of the person of image 1 remains. The robot stands and holds an off-white bowl of colourful salad in both hands at chest height, looking down at the food with appetite. It wears no clothes at all, no jumper, no trousers, no socks, no shoes of image 1: its whole body, arms, legs and feet are its own porcelain shell and slate-blue joints exactly as in image 2. Its eyes are alive and look at what it is doing; the dark visor shows only the two eyes, no mouth and no reflection. Every hand complete. Do not keep the bowl of image 2 unless the scene has one. Soft matte 3D render in the same sculpted clay-and-porcelain style and the same soft key light from the upper left as image 2, grown-up and calm, not a cartoon, not a toy, not a photo. Plain flat very light grey background, no cast shadow, generous empty margin on every side, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/ref-etel-m.png",
+     "raw/p1/pc-fig-robot-c-p1.png"
+    ]
+   },
+   "out": "raw/p1/pc-fig-etel-robot-c-2-p1.png"
+  }
+ ]
+}
