@@ -154,7 +154,7 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
     void aRunningWorkoutKeepsEveryDayOfItsPlan() {
         MesocycleEntity run = run(1);
         Workout a = new Workout(run, "A1 A5 B3", ROW, "back", 3);
-        train.createWorkoutInstance(owner, a.days.get(0));
+        train.createWorkoutInstance(owner, a.days.get(0), LocalDate.now(), "active");
 
         // the change is asked for on another day, but it would take the rows from under the running workout
         assertThatThrownBy(() -> save(run, a, 1, false, input("Húzódzkodás", "back", 3)))
@@ -201,7 +201,7 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
     void aChangeKeptForTheBlockIsKeptOnEveryDay() {
         MesocycleEntity run = run(1);
         Workout a = new Workout(run, "A1 A5 B3", ROW, "back", 3, CURL, "biceps", 3);
-        WorkoutSessionEntity open = train.createWorkoutInstance(owner, a.days.get(1));
+        WorkoutSessionEntity open = train.createWorkoutInstance(owner, a.days.get(1), LocalDate.now(), "active");
 
         changeService.change(owner, open.getId(), change("Húzódzkodás", a.rows.get(1).get(0).getId()));
         changeService.change(owner, open.getId(), change("Tárogatás", null));
@@ -254,7 +254,10 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
         assertThat(split.day()).extracting(SlotHistory.Instance::id).containsExactly(monday.getId());
         assertThat(split.shared()).extracting(SlotHistory.Instance::id)
             .containsExactly(wednesday.getId(), monday.getId());
-        assertThat(split.days()).extracting(SlotHistory.DayBest::current).containsExactly(true, false);
+        // one record per workout, each on its day of the same week, in week order
+        assertThat(split.days()).extracting(SlotHistory.DayBest::templateSessionId)
+            .containsExactly(b.days.get(1).getId(), a.days.get(1).getId());
+        assertThat(split.days()).extracting(SlotHistory.DayBest::current).containsExactly(false, true);
         assertThat(split.days()).extracting(SlotHistory.DayBest::best).doesNotContainNull();
     }
 

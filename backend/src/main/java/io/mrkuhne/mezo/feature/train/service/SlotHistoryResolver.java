@@ -27,6 +27,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +36,9 @@ import org.springframework.stereotype.Service;
  * {@link ExerciseHistoryResolver#identityKey identity}): weekdays, order, labels and exercise row ids change on
  * edits and are never keys. Deleted exercise rows still resolve the identity; deleted instances and sets, open
  * workouts and other users' data never count.
+ *
+ * <p>In a block that alternates two weeks the day of a slot is its workout (mezo-r36n9.593): every day of one workout
+ * key shares one history, one split place and one day best.
  *
  * <p>{@link #load} makes at most four reads, however many slots it gets.
  */
@@ -58,8 +62,16 @@ public class SlotHistoryResolver {
     /** A completed instance with its block day; both ids are null when it is not a block day's workout. */
     private record Trained(Instance instance, UUID dayId, UUID blockId) { }
 
-    /** The live template days of the requested blocks, what they plan, and the custom sessions found among them. */
-    private record Blocks(List<WorkoutSessionEntity> days, Map<UUID, Set<String>> plannedByDay, Set<UUID> custom) { }
+    /**
+     * The live template days of the requested blocks, what they plan, and the custom sessions found among them.
+     * {@code firstDay}: a day that shares its workout with others -> the one day that stands for them all.
+     */
+    private record Blocks(List<WorkoutSessionEntity> days, Map<UUID, Set<String>> plannedByDay, Set<UUID> custom,
+                          Map<UUID, UUID> firstDay) {
+        UUID place(UUID dayId) {
+            return firstDay.getOrDefault(dayId, dayId);
+        }
+    }
 
     /** The history of every slot, keyed by exercise row id. Slots that are not on a block day are {@code SHARED}. */
     public Map<UUID, SlotHistory> load(UUID createdBy, List<Slot> slots) {
@@ -109,7 +121,7 @@ public class SlotHistoryResolver {
         Set<UUID> blockIds = slots.stream().map(Slot::templateDay).filter(SlotHistoryResolver::isBlockDay)
             .map(WorkoutSessionEntity::getMesocycleId).collect(Collectors.toSet());
         if (blockIds.isEmpty()) {
-            return new Blocks(List.of(), Map.of(), Set.of());
+            return new Blocks(List.of(), Map.of(), Set.of(), Map.of());
         }
         // Filtered by block id only: the result holds the days AND their instances.
         List<WorkoutSessionEntity> days = new ArrayList<>();
@@ -129,7 +141,17 @@ public class SlotHistoryResolver {
                 plannedByDay.computeIfAbsent(e.getWorkoutSessionId(), k -> new HashSet<>()).add(keyOf(e));
             }
         }
-        return new Blocks(days, plannedByDay, custom);
+        return new Blocks(days, plannedByDay, custom, firstDays(days, slots));
+    }
+
+    private static Map<UUID, UUID> firstDays(List<WorkoutSessionEntity> days, List<Slot> slots) {
+        Map<List<UUID>, UUID> byWorkout = new HashMap<>();
+        Map<UUID, UUID> out = new HashMap<>();
+        Stream.concat(days.stream(), slots.stream().map(Slot::templateDay).filter(SlotHistoryResolver::isBlockDay))
+            .filter(d -> d.getWorkoutKey() != null)
+            .forEach(d -> out.put(d.getId(), byWorkout.computeIfAbsent(
+                List.of(d.getMesocycleId(), d.getWorkoutKey()), k -> d.getId())));
+        return out;
     }
 
     /** Each identity's completed instances, newest first (query order). */
@@ -154,29 +176,30 @@ public class SlotHistoryResolver {
         List<Instance> shared = trained.stream().map(Trained::instance).toList();
         Best allTimeBest = best(shared);
         Set<UUID> split = isBlockDay(slotDay) ? splitDays(slotDay, key, trained, blocks) : Set.of();
+        List<Instance> day = onDay(trained, slotDay.getId(), blocks);
         if (split.size() < 2) {
-            return new SlotHistory(Scope.SHARED, Source.SHARED, shared, onDay(trained, slotDay.getId()), allTimeBest,
-                List.of(), rangeByRow);
+            return new SlotHistory(Scope.SHARED, Source.SHARED, shared, day, allTimeBest, List.of(), rangeByRow);
         }
-        List<Instance> day = onDay(trained, slotDay.getId());
         return new SlotHistory(Scope.DAY, source(shared, day), shared, day, allTimeBest,
             dayBests(slotDay, split, trained, blocks), rangeByRow);
     }
 
-    /** The days of the slot's own block that plan or ever trained the identity, dropped days included (spec §5.2). */
+    /** The places of the slot's own block that plan or ever trained the identity, dropped days included (spec §5.2). */
     private static Set<UUID> splitDays(WorkoutSessionEntity slotDay, String key, List<Trained> trained, Blocks blocks) {
         UUID blockId = slotDay.getMesocycleId();
         Set<UUID> split = new HashSet<>();
-        split.add(slotDay.getId());
+        split.add(blocks.place(slotDay.getId()));
         blocks.days().stream()
             .filter(d -> blockId.equals(d.getMesocycleId()))
             .map(WorkoutSessionEntity::getId)
             .filter(id -> blocks.plannedByDay().getOrDefault(id, Set.of()).contains(key))
+            .map(blocks::place)
             .forEach(split::add);
         trained.stream()
             .filter(t -> blockId.equals(t.blockId()))
             .map(Trained::dayId)
             .filter(Objects::nonNull)
+            .map(blocks::place)
             .forEach(split::add);
         return split;
     }
@@ -196,23 +219,35 @@ public class SlotHistoryResolver {
         return stale ? Source.DAY_STALE : Source.DAY;
     }
 
-    /** The split's live days plus the slot's own, in block order (spec §5.6). */
+    /** The split's live days plus the slot's own, in block order (spec §5.6); of a workout on many days one. */
     private static List<DayBest> dayBests(WorkoutSessionEntity slotDay, Set<UUID> split, List<Trained> trained,
                                           Blocks blocks) {
         List<WorkoutSessionEntity> days = new ArrayList<>(blocks.days());
         if (days.stream().noneMatch(d -> d.getId().equals(slotDay.getId()))) {
             days.add(slotDay);
         }
-        return days.stream()
-            .filter(d -> split.contains(d.getId()))
+        Map<UUID, WorkoutSessionEntity> byPlace = new HashMap<>();
+        days.stream().filter(d -> split.contains(blocks.place(d.getId())))
+            .sorted(Comparator.comparingInt((WorkoutSessionEntity d) -> nearness(d, slotDay))
+                .thenComparingInt(WorkoutSessionEntity::getOrderIndex))
+            .forEach(d -> byPlace.putIfAbsent(blocks.place(d.getId()), d));
+        return byPlace.values().stream()
             .sorted(Comparator.comparingInt(WorkoutSessionEntity::getOrderIndex))
             .map(d -> new DayBest(d.getId(), d.getDayLabel(), d.getId().equals(slotDay.getId()),
-                best(onDay(trained, d.getId()))))
+                best(onDay(trained, d.getId(), blocks))))
             .toList();
     }
 
-    private static List<Instance> onDay(List<Trained> trained, UUID dayId) {
-        return trained.stream().filter(t -> dayId.equals(t.dayId())).map(Trained::instance).toList();
+    /** Which day names a workout: the slot's own, else one of its week, else any. */
+    private static int nearness(WorkoutSessionEntity day, WorkoutSessionEntity slotDay) {
+        return day.getId().equals(slotDay.getId()) ? 0
+            : Objects.equals(day.getWeekVariant(), slotDay.getWeekVariant()) ? 1 : 2;
+    }
+
+    private static List<Instance> onDay(List<Trained> trained, UUID dayId, Blocks blocks) {
+        UUID place = blocks.place(dayId);
+        return trained.stream().filter(t -> t.dayId() != null && place.equals(blocks.place(t.dayId())))
+            .map(Trained::instance).toList();
     }
 
     /** The record order: heaviest, then most reps, then the earliest date. A missing weight is never a record. */

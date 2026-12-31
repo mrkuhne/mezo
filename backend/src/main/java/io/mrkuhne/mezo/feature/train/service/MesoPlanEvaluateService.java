@@ -50,7 +50,8 @@ import org.springframework.transaction.annotation.Transactional;
  * The plan evaluator's two entry points (volume engine v2 S2): {@code POST /meso-plans/evaluate} measures a
  * draft plan, {@code GET /mesocycles/{id}/evaluation} measures a run's own template days. Both read the
  * owner's deficit and sport schedule; neither ever writes. The run's {@code path} is the arc's planned line
- * ({@link VolumeArcService#plannedPath}) — one computation, two readers.
+ * ({@link VolumeArcService#plannedPath}) — one computation, two readers. In a plan of two alternating weeks the
+ * muscles, days and budget are of one week: the asked one of a draft, the current one of a run (mezo-r36n9.593).
  */
 @Service
 @RequiredArgsConstructor
@@ -119,6 +120,8 @@ public class MesoPlanEvaluateService {
         List<String> sportGroups = SportGroups.normalize(req.getSportGroups(), props.baselines().keySet());
 
         boolean optsIn = techniquePlanService.optsIn(req);
+        boolean alternates = req.getDays().stream().anyMatch(d -> d.getWeekVariant() != null);
+        String week = !alternates ? null : WeekVariant.B.equals(req.getWeekVariant()) ? WeekVariant.B : WeekVariant.A;
         List<PlanEvaluator.PlanDay> days = new ArrayList<>();
         for (MesoDayInput d : req.getDays()) {
             List<PlanEvaluator.PlanExercise> list = new ArrayList<>();
@@ -131,7 +134,7 @@ public class MesoPlanEvaluateService {
                         Boolean.TRUE.equals(x.getChallenge()), optsIn, techniqueProps.capWeight()),
                     x.getRestSec()));
             }
-            days.add(new PlanEvaluator.PlanDay(d.getDay(), list));
+            days.add(new PlanEvaluator.PlanDay(d.getDay(), list, null, d.getWeekVariant(), workout(d.getWorkoutKey())));
         }
         List<String> phaseCurve = req.getPhaseCurve().stream().map(MesoPlanEvaluateRequest.PhaseCurveEnum::getValue).toList();
         if (phaseCurve.size() != req.getWeeks()) {
@@ -143,7 +146,7 @@ public class MesoPlanEvaluateService {
         boolean deficit = ctx.deficit();
         PlanEvaluator.Input input = new PlanEvaluator.Input(req.getWeeks(), phaseCurve, days,
             priorities, sportGroups == null ? Set.of() : new HashSet<>(sportGroups), deficit,
-            req.getSessionMinutesTarget(), sportWeekdays(slots), props, req.getTrainingStyle() != null);
+            req.getSessionMinutesTarget(), sportWeekdays(slots), props, req.getTrainingStyle() != null, week);
         PlanEvaluator.Result result = PlanEvaluator.evaluate(input);
         EvaluatorTechniques.Shown shown = optsIn
             ? EvaluatorTechniques.ofProjection(techniquePlanService.planDraft(userId, req)) : null;
@@ -165,6 +168,7 @@ public class MesoPlanEvaluateService {
                 .forEach(e -> bySession.computeIfAbsent(e.getWorkoutSessionId(), k -> new ArrayList<>()).add(e));
         }
         boolean optsIn = techniquePlanService.optsIn(run);
+        String week = WeekVariant.alternates(templateDays) ? WeekVariant.ofWeek(run.getCurrentWeek()) : null;
         List<PlanEvaluator.PlanDay> days = new ArrayList<>();
         List<PlannedTechnique> storedTechniques = new ArrayList<>();
         List<PlannedChallenge> storedChallenges = new ArrayList<>();
@@ -172,9 +176,10 @@ public class MesoPlanEvaluateService {
             List<PlanEvaluator.PlanExercise> list = new ArrayList<>();
             List<ExerciseEntity> rows = bySession.getOrDefault(s.getId(), List.of());
             int dayIndex = s.getOrderIndex() == null ? 0 : s.getOrderIndex();   // as TemplatePlan
+            boolean now = week == null || s.getWeekVariant() == null || week.equals(s.getWeekVariant());
             for (int i = 0; i < rows.size(); i++) {
                 ExerciseEntity e = rows.get(i);
-                if (optsIn) {
+                if (optsIn && now) {
                     PlannedTechnique stored = EvaluatorTechniques.storedTechnique(dayIndex, i, e);
                     if (stored != null) storedTechniques.add(stored);
                     if (e.isChallenge()) storedChallenges.add(EvaluatorTechniques.challenge(dayIndex, i));
@@ -185,7 +190,8 @@ public class MesoPlanEvaluateService {
                     TechniqueRules.capExtra(e, run.isTechniquesEnabled(), techniqueProps.capWeight()),
                     e.getRestSec()));
             }
-            days.add(new PlanEvaluator.PlanDay(s.getDayLabel(), list, dayIndex));
+            days.add(new PlanEvaluator.PlanDay(s.getDayLabel(), list, dayIndex, s.getWeekVariant(),
+                workout(s.getWorkoutKey())));
         }
         List<String> phaseCurve = run.getPhaseCurve() == null ? List.of() : run.getPhaseCurve();
 
@@ -195,7 +201,7 @@ public class MesoPlanEvaluateService {
         PlanEvaluator.Input input = new PlanEvaluator.Input(run.getWeeks(), phaseCurve, days,
             run.getMusclePriorities(),
             run.getSportGroups() == null ? Set.of() : new HashSet<>(run.getSportGroups()),
-            deficit, null, sportWeekdays(slots), props, run.getTrainingStyle() != null);
+            deficit, null, sportWeekdays(slots), props, run.getTrainingStyle() != null, week);
         PlanEvaluator.Result result = PlanEvaluator.evaluate(input);
         EvaluatorTechniques.Shown shown = optsIn
             ? EvaluatorTechniques.ofRun(techniquePlanService.planRun(userId, run), run.getCurrentWeek(),
@@ -203,6 +209,10 @@ public class MesoPlanEvaluateService {
             : null;
         return toResponse(deficit, result, slots, run.getSportGroups() == null,
             volumeArcService.plannedPath(userId, run, run.getCurrentWeek()), run, shown, TierBudget.of(input, result));
+    }
+
+    private static String workout(UUID key) {
+        return key == null ? null : key.toString();
     }
 
     private static Set<Integer> sportWeekdays(List<SportScheduleSlotEntity> slots) {

@@ -15,8 +15,10 @@ import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -37,6 +39,9 @@ import org.springframework.stereotype.Service;
  * gets an empty projection and no write. Index convention (same as {@link TemplatePlan} and the evaluator):
  * {@code dayIndex} = the run day's {@code orderIndex} (a draft day's position), {@code exerciseIndex} = the row's
  * position in that day's full row list, non-counting rows included.
+ *
+ * <p>In a block that alternates two weeks (mezo-r36n9.593) a week is planned from its own days, each workout once, on
+ * its first day of that week; a projection then names the pick on every day the exercise comes.
  */
 @Service
 @RequiredArgsConstructor
@@ -50,6 +55,7 @@ public class TechniquePlanService {
     private final ExerciseStyler styler;
     private final VolumeProperties volumeProps;
     private final TrainTechniqueProperties techniqueProps;
+    private final LinkedRows linkedRows;
 
     /** The run gets the planner: it has a training style and the techniques flag on. */
     public boolean optsIn(MesocycleEntity run) {
@@ -92,9 +98,9 @@ public class TechniquePlanService {
         Base base = readRun(createdBy, run, null).base();
         List<TechniquePlanner.Week> weeks = new ArrayList<>();
         for (int w = 1; w <= run.getWeeks(); w++) {
-            weeks.add(TechniquePlanner.plan(inputFor(base, w, WeekProposalService.isDeloadPhase(run, w))));
+            weeks.add(projected(base, w, WeekProposalService.isDeloadPhase(run, w)));
         }
-        return new Projection(List.copyOf(weeks), TechniqueRecommender.recommend(base.days(), techniqueProps.planner()));
+        return new Projection(List.copyOf(weeks), recommendations(base));
     }
 
     /** The draft's week as the planner sees it (draft rows get deterministic ids, see {@link #draftRowId}). */
@@ -116,9 +122,20 @@ public class TechniquePlanService {
         List<String> curve = phaseCurve(req);
         List<TechniquePlanner.Week> weeks = new ArrayList<>();
         for (int w = 1; w <= req.getWeeks(); w++) {
-            weeks.add(TechniquePlanner.plan(inputFor(base, w, WeekProposalService.isDeloadPhase(curve, w))));
+            weeks.add(projected(base, w, WeekProposalService.isDeloadPhase(curve, w)));
         }
-        return new Projection(List.copyOf(weeks), TechniqueRecommender.recommend(base.days(), techniqueProps.planner()));
+        return new Projection(List.copyOf(weeks), recommendations(base));
+    }
+
+    private List<TechniqueRecommender.Recommendation> recommendations(Base base) {
+        return TechniqueRecommender.recommend(base.days().stream().map(Day::plan).toList(), techniqueProps.planner());
+    }
+
+    private TechniquePlanner.Week projected(Base base, int week, boolean deloadWeek) {
+        TechniquePlanner.Week planned = TechniquePlanner.plan(inputFor(base, week, deloadWeek));
+        return new TechniquePlanner.Week(base.onEveryDay(planned.techniques(), week),
+            base.onEveryDay(planned.challenges(), week), planned.warnings(), planned.remainingByDay(),
+            planned.perGroup());
     }
 
     /**
@@ -137,9 +154,11 @@ public class TechniquePlanService {
             if (!TechniquePlanner.SOURCE_PLANNER.equals(pick.source())) continue;
             ExerciseEntity row = state.rowsById().get(pick.id());
             if (row == null) continue;
-            row.setChallenge(true);
-            row.setTechniqueSource(TechniquePlanner.SOURCE_PLANNER);
-            changed.add(row);
+            linkedRows.of(row).forEach(copy -> {
+                copy.setChallenge(true);
+                copy.setTechniqueSource(TechniquePlanner.SOURCE_PLANNER);
+                changed.add(copy);
+            });
         }
         if (!changed.isEmpty()) {
             exerciseRepository.saveAll(changed);
@@ -149,8 +168,38 @@ public class TechniquePlanService {
     // ── snapshot reads ──────────────────────────────────────────────────────────
 
     /** Week-independent part of the planner input, read once per call. */
-    private record Base(List<TechniquePlanner.PlanDay> days, Map<String, String> priorities, Set<String> sportGroups,
-                        boolean deficit) {}
+    private record Base(List<Day> days, Map<String, String> priorities, Set<String> sportGroups, boolean deficit) {
+
+        private List<Day> in(int week) {
+            String letter = WeekVariant.ofWeek(week);
+            return days.stream().filter(d -> d.letter() == null || d.letter().equals(letter)).toList();
+        }
+
+        /** The week's days; of a workout that comes more than once in it only the first. */
+        List<TechniquePlanner.PlanDay> workouts(int week) {
+            Map<UUID, TechniquePlanner.PlanDay> seen = new LinkedHashMap<>();
+            in(week).forEach(d -> seen.merge(d.workout(), d.plan(), (first, again) -> new TechniquePlanner.PlanDay(
+                first.dayIndex(), first.sportDay() || again.sportDay(), first.rows())));
+            return List.copyOf(seen.values());
+        }
+
+        /** The picks of a workout's first day of the week, on every day it comes in that week. */
+        List<TechniquePlanner.Pick> onEveryDay(List<TechniquePlanner.Pick> picks, int week) {
+            List<Day> all = in(week);
+            Map<Integer, UUID> workoutOf = new HashMap<>();
+            all.forEach(d -> workoutOf.put(d.plan().dayIndex(), d.workout()));
+            return picks.stream().flatMap(p -> all.stream()
+                    .filter(d -> d.workout().equals(workoutOf.get(p.dayIndex()))
+                        && p.exerciseIndex() < d.plan().rows().size())
+                    .map(d -> new TechniquePlanner.Pick(d.plan().dayIndex(), p.exerciseIndex(),
+                        d.plan().rows().get(p.exerciseIndex()).id(), p.technique(), p.source(), p.reason())))
+                .sorted(Comparator.comparingInt(TechniquePlanner.Pick::dayIndex)
+                    .thenComparingInt(TechniquePlanner.Pick::exerciseIndex)).toList();
+        }
+    }
+
+    /** One day of the plan: its week (null = every week) and its workout (a day without a key is one of its own). */
+    private record Day(TechniquePlanner.PlanDay plan, String letter, UUID workout) {}
 
     private record RunState(Base base, Map<UUID, ExerciseEntity> rowsById) {}
 
@@ -172,7 +221,7 @@ public class TechniquePlanService {
         TrainingStyle block = TrainingStyle.fromWire(run.getTrainingStyle());
         Map<UUID, Integer> sets = overlay == null ? Map.of() : overlay;
 
-        List<TechniquePlanner.PlanDay> days = new ArrayList<>();
+        List<Day> days = new ArrayList<>();
         Map<UUID, ExerciseEntity> rowsById = new HashMap<>();
         for (WorkoutSessionEntity s : templateDays) {
             int dayIndex = s.getOrderIndex() == null ? 0 : s.getOrderIndex();   // as TemplatePlan
@@ -188,8 +237,8 @@ public class TechniquePlanService {
                         e.isCountsTowardVolume()),
                     Technique.fromWire(e.getTechnique()), e.getTechniqueSource(), e.isChallenge()));
             }
-            days.add(new TechniquePlanner.PlanDay(dayIndex, sportDay(s.getDayLabel(), sportWeekdays),
-                List.copyOf(planRows)));
+            days.add(new Day(new TechniquePlanner.PlanDay(dayIndex, sportDay(s.getDayLabel(), sportWeekdays),
+                List.copyOf(planRows)), s.getWeekVariant(), s.getWorkoutKey() == null ? s.getId() : s.getWorkoutKey()));
         }
         Base base = new Base(List.copyOf(days), run.getMusclePriorities() == null ? Map.of() : run.getMusclePriorities(),
             run.getSportGroups() == null ? Set.of()
@@ -210,7 +259,7 @@ public class TechniquePlanService {
         TrainingStyle block = req.getTrainingStyle() == null ? null
             : TrainingStyle.fromWire(req.getTrainingStyle().getValue());
 
-        List<TechniquePlanner.PlanDay> days = new ArrayList<>();
+        List<Day> days = new ArrayList<>();
         for (int d = 0; d < reqDays.size(); d++) {
             MesoDayInput day = reqDays.get(d);
             List<GymExerciseInput> exercises = day.getExercises() == null ? List.of() : day.getExercises();
@@ -229,7 +278,8 @@ public class TechniquePlanService {
                     effective(exerciseStyle, type, x.getCatalogId(), block, stability, counts),
                     technique, draftSource(x, technique, challenge), challenge));
             }
-            days.add(new TechniquePlanner.PlanDay(d, sportDay(day.getDay(), sportWeekdays), List.copyOf(rows)));
+            days.add(new Day(new TechniquePlanner.PlanDay(d, sportDay(day.getDay(), sportWeekdays), List.copyOf(rows)),
+                day.getWeekVariant(), day.getWorkoutKey() == null ? draftRowId(d, -1) : day.getWorkoutKey()));
         }
         List<String> sportGroups = SportGroups.normalize(req.getSportGroups(), volumeProps.baselines().keySet());
         return new Base(List.copyOf(days), PriorityTier.normalize(req.getMusclePriorities()),
@@ -251,7 +301,7 @@ public class TechniquePlanService {
     }
 
     private TechniquePlanner.Input inputFor(Base base, int week, boolean deloadWeek) {
-        return new TechniquePlanner.Input(week, deloadWeek, base.days(), base.priorities(), base.sportGroups(),
+        return new TechniquePlanner.Input(week, deloadWeek, base.workouts(week), base.priorities(), base.sportGroups(),
             base.deficit(), volumeProps.bands().exerciseCap(), volumeProps.bands().sessionCap(),
             techniqueProps.capWeight(), techniqueProps.planner());
     }

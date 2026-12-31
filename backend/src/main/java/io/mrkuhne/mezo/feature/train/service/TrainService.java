@@ -104,6 +104,7 @@ public class TrainService {
     private final TrainProperties trainProperties;
     // The volume log is derived from the plan (volume engine v2): recomputed after plan writes.
     private final VolumeLedger volumeLedger;
+    private final LinkedRows linkedRows;
     private final TierChangeProposalService tierChangeProposals;
     private final VolumeProperties volumeProperties;
     // mezo-r36n9.81: week 1's planner challenges on a styled + techniques-enabled run at start.
@@ -592,6 +593,11 @@ public class TrainService {
         return replaceDayExercises(createdBy, mesoId, dayId, inputs, false);
     }
 
+    /**
+     * In a block that alternates two weeks the list goes to every day of the day's workout (mezo-r36n9.593), and the 409
+     * covers a workout running on any of them. {@code separate} takes this day out of its workout first: from then on it
+     * is one of its own. No effect in a one-week block.
+     */
     @Transactional
     public MesoDay replaceDayExercises(UUID createdBy, UUID mesoId, UUID dayId, List<GymExerciseInput> inputs,
                                        boolean separate) {
@@ -601,41 +607,62 @@ public class TrainService {
             workoutSessionRepository.findById(dayId)
                 .filter(s -> mesoId.equals(s.getMesocycleId())),
             createdBy);
-
-        // Full-list replace: soft-delete the current rows (@SQLDelete flips is_deleted), then
-        // insert the new list with orderIndex pinned by array order.
-        List<ExerciseEntity> old = exerciseRepository
-            .findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(createdBy, List.of(dayId));
-        List<ExerciseEntity> fresh = new ArrayList<>(inputs.size());
-        for (int i = 0; i < inputs.size(); i++) {
-            fresh.add(toExerciseEntity(createdBy, dayId, inputs.get(i), i));
+        boolean unnamed = day.getWorkoutKey() == null && !inputs.isEmpty();   // a rest day that gets its first exercise
+        if (day.getWeekVariant() != null && (separate || unnamed)) {
+            day.setWorkoutKey(UUID.randomUUID());
+            workoutSessionRepository.save(day);
         }
-        CatalogAttributes.Lookup stability = styler.styleRows(fresh, old, block, inputs);
-        techniqueGuard.validateRows(fresh); // before any write: a 400 leaves the day untouched
-        int[] keep = matchByIdentity(old, fresh);
+        List<DaySave> saves = linkedRows.days(createdBy, day).stream()
+            .map(d -> daySave(createdBy, d, inputs, block)).toList();
         // A running workout's logged sets point at these rows: only the in-place path keeps them valid.
-        if (keep == null && workoutSessionRepository
-                .existsByCreatedByAndTemplateSessionIdAndStatus(createdBy, dayId, "active")) {
+        if (saves.stream().anyMatch(s -> s.keep() == null && workoutSessionRepository
+                .existsByCreatedByAndTemplateSessionIdAndStatus(createdBy, s.day().getId(), "active"))) {
             throw new SystemRuntimeErrorException(
                 SystemMessage.error(TRAIN_DAY_WORKOUT_RUNNING).build(), HttpStatus.CONFLICT);
         }
-        List<ExerciseEntity> saved;
-        if (keep != null) {
-            // the styled fresh row (technique, challenge, overrides, orderIndex = its array index) goes onto
-            // the stored row it keeps
-            for (int i = 0; i < fresh.size(); i++) {
-                copyEditable(fresh.get(i), old.get(keep[i]));
+        MesoDay response = null;
+        for (DaySave save : saves) {
+            List<ExerciseEntity> saved = write(save);
+            if (save.day().getId().equals(dayId)) {
+                response = toDay(day, saved, mediaByCatalogOf(saved), block, save.stability());
             }
-            // `old` was loaded in the OLD order and a reorder only re-pinned orderIndex: sort for the response
-            saved = new ArrayList<>(exerciseRepository.saveAll(old));
-            saved.sort(Comparator.comparingInt(ExerciseEntity::getOrderIndex));
-        } else {
-            exerciseRepository.deleteAll(old);
-            saved = exerciseRepository.saveAll(fresh);
         }
         volumeLedger.sync(createdBy, mesoId);
         eventPublisher.publishEvent(new BlockDaysChanged(createdBy));
-        return toDay(day, saved, mediaByCatalogOf(saved), block, stability);
+        return response;
+    }
+
+    /** One day's full-list replace, checked and styled, nothing written yet; {@code keep} null = delete and insert. */
+    private record DaySave(WorkoutSessionEntity day, List<ExerciseEntity> old, List<ExerciseEntity> fresh, int[] keep,
+                           CatalogAttributes.Lookup stability) {}
+
+    private DaySave daySave(UUID createdBy, WorkoutSessionEntity day, List<GymExerciseInput> inputs, TrainingStyle block) {
+        List<ExerciseEntity> old = exerciseRepository
+            .findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(createdBy, List.of(day.getId()));
+        List<ExerciseEntity> fresh = new ArrayList<>(inputs.size());
+        for (int i = 0; i < inputs.size(); i++) {
+            fresh.add(toExerciseEntity(createdBy, day.getId(), inputs.get(i), i));
+        }
+        CatalogAttributes.Lookup stability = styler.styleRows(fresh, old, block, inputs);
+        techniqueGuard.validateRows(fresh); // before any write: a 400 leaves the day untouched
+        return new DaySave(day, old, fresh, matchByIdentity(old, fresh), stability);
+    }
+
+    /** Soft-deletes the current rows (@SQLDelete flips is_deleted) and inserts the new list, or updates in place. */
+    private List<ExerciseEntity> write(DaySave save) {
+        if (save.keep() == null) {
+            exerciseRepository.deleteAll(save.old());
+            return exerciseRepository.saveAll(save.fresh());
+        }
+        // the styled fresh row (technique, challenge, overrides, orderIndex = its array index) goes onto
+        // the stored row it keeps
+        for (int i = 0; i < save.fresh().size(); i++) {
+            copyEditable(save.fresh().get(i), save.old().get(save.keep()[i]));
+        }
+        // `old` was loaded in the OLD order and a reorder only re-pinned orderIndex: sort for the response
+        List<ExerciseEntity> saved = new ArrayList<>(exerciseRepository.saveAll(save.old()));
+        saved.sort(Comparator.comparingInt(ExerciseEntity::getOrderIndex));
+        return saved;
     }
 
     // ── Saját edzés (custom workout templates, mezo-ws2x) ─────────────────────────
