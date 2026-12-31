@@ -589,6 +589,12 @@ public class TrainService {
      */
     @Transactional
     public MesoDay replaceDayExercises(UUID createdBy, UUID mesoId, UUID dayId, List<GymExerciseInput> inputs) {
+        return replaceDayExercises(createdBy, mesoId, dayId, inputs, false);
+    }
+
+    @Transactional
+    public MesoDay replaceDayExercises(UUID createdBy, UUID mesoId, UUID dayId, List<GymExerciseInput> inputs,
+                                       boolean separate) {
         MesocycleEntity meso = ownedMesoOrThrow(createdBy, mesoId);
         TrainingStyle block = TrainingStyle.fromWire(meso.getTrainingStyle());
         WorkoutSessionEntity day = OwnershipGuard.ownedOrThrow(

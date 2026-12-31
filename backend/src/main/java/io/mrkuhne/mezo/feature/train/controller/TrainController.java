@@ -343,8 +343,9 @@ public class TrainController implements TrainApi {
     }
 
     @Override
-    public MesoDay replaceDayExercises(UUID id, UUID dayId, List<GymExerciseInput> gymExerciseInput) {
-        return service.replaceDayExercises(currentUserId.get(), id, dayId, gymExerciseInput);
+    public MesoDay replaceDayExercises(UUID id, UUID dayId, List<GymExerciseInput> gymExerciseInput, Boolean separate) {
+        return service.replaceDayExercises(currentUserId.get(), id, dayId, gymExerciseInput,
+            Boolean.TRUE.equals(separate));
     }
 
     @Override

@@ -2,7 +2,6 @@ package io.mrkuhne.mezo.feature.train.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
 import io.mrkuhne.mezo.feature.train.entity.MesoWeekProposalEntity;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
 import io.mrkuhne.mezo.feature.train.entity.MuscleGroupVolumeLogEntity;
@@ -15,10 +14,9 @@ import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.MuscleGroupVolumeLogRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.fixture.AbWorkout;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -32,8 +30,6 @@ import org.springframework.beans.factory.annotation.Autowired;
  * and the heavier of the two weeks keeps the ceiling.
  */
 class WeekProposalAbIT extends AbstractIntegrationTest {
-
-    private static final List<String> LABELS = List.of("Hét", "Kedd", "Sze", "Csü", "Pén", "Szo", "Vas");
 
     @Autowired WorkoutService workoutService;
     @Autowired WeekProposalService proposals;
@@ -53,58 +49,9 @@ class WeekProposalAbIT extends AbstractIntegrationTest {
         owner = databasePopulator.populateUser("ab-review@test.local");
     }
 
-    /** One workout: its days ({@code "A1"} = week A, Monday) and one exercise per given name. */
-    private final class Workout {
-        final UUID key = UUID.randomUUID();
-        final List<WorkoutSessionEntity> days = new ArrayList<>();
-        final List<List<ExerciseEntity>> rows = new ArrayList<>();
-
-        /** @param exercises name, muscle, sets — again and again */
+    private final class Workout extends AbWorkout {
         Workout(MesocycleEntity run, String places, Object... exercises) {
-            for (String place : places.split(" ")) {
-                int weekday = place.charAt(1) - '1';
-                WorkoutSessionEntity day = train.createWorkoutSession(owner, run.getId(), LABELS.get(weekday), "gym",
-                    (place.charAt(0) == 'A' ? 0 : 7) + weekday, "active");
-                day.setWeekVariant(place.substring(0, 1));
-                day.setWorkoutKey(key);
-                days.add(sessions.saveAndFlush(day));
-                List<ExerciseEntity> of = new ArrayList<>();
-                for (int i = 0; i < exercises.length; i += 3) {
-                    ExerciseEntity e = train.createExercise(owner, day.getId(), (String) exercises[i],
-                        (String) exercises[i + 1], "compound");
-                    e.setWorkingSets((Integer) exercises[i + 2]);
-                    e.setOrderIndex(i / 3);
-                    of.add(train.save(e));
-                }
-                rows.add(of);
-            }
-        }
-
-        /** The sets of its {@code exercise}-th exercise on every day it stands on. */
-        List<Integer> sets(int exercise) {
-            return rows.stream().map(r -> exerciseRepository.findById(r.get(exercise).getId()).orElseThrow()
-                .getWorkingSets()).toList();
-        }
-
-        /** Every planned set logged on each of its days in {@code week}. */
-        List<WorkoutSessionEntity> done(MesocycleEntity run, int week) {
-            List<WorkoutSessionEntity> out = new ArrayList<>();
-            String letter = WeekVariant.ofWeek(week);
-            for (int d = 0; d < days.size(); d++) {
-                if (!letter.equals(days.get(d).getWeekVariant())) {
-                    continue;
-                }
-                LocalDate date = run.getStartDate().plusDays(7L * (week - 1) + days.get(d).getOrderIndex() % 7);
-                WorkoutSessionEntity instance = train.createWorkoutInstance(owner, days.get(d), date, "completed");
-                int i = 0;
-                for (ExerciseEntity e : rows.get(d)) {
-                    for (int s = 0; s < exerciseRepository.findById(e.getId()).orElseThrow().getWorkingSets(); s++) {
-                        train.createLoggedSet(owner, e.getId(), instance.getId(), i++, "60", 8, 2);
-                    }
-                }
-                out.add(instance);
-            }
-            return out;
+            super(new Store(owner, train, sessions, exerciseRepository), run, places, exercises);
         }
     }
 
