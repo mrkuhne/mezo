@@ -89,6 +89,31 @@ decision) → merge → deploy → install → live check of an existing block, 
 
 The server goes out before the phone: the fields are optional, and only the new app can create an A–B block.
 
+## What the spike and its reviews settled (2026-12-30, for the real build)
+
+The spike branch `spike/atlas-ab-hetek` is the picture to match, its code is thrown away. Write these test-first:
+
+- **Row ids are per day** (`base#dayId`). Linked days hold the same rows; one shared id sent every tap, delete and advice
+  to the first of the days, also after the switch was turned off. Stored AI notes are keyed by exercise id: key by base.
+- **One change may touch two linked days at once** („Igazítsd a sávba”): merge row by row, each edited row once.
+- **A proposal counts occurrences**: +1 on a linked workout lands on every day it stands on in that week (Step 3).
+- **Advice, coverage hints, the budget and the header pill speak of the shown week**; coverage is asked again when the
+  week changes; the pill names the other week when only that one is outside its band.
+- **The running workout locks every day with the same key**, not only today's row.
+- **Undo** lives only while the day still holds the workout it was deleted from.
+- `templateBody` and `dayInput` must carry week and key; a B day's temporary id (`…-b`) never reaches the server.
+- The start sheet offers Mondays only for an A–B block. The Edzés card's fallback path carries the letter too.
+- The largest text size: the detail page's day rows and foot buttons stack; „a legnehezebb A héten” may not be cut.
+
+Deviations from the spec's wording, shown with the look: „Külön másolat” is behind „N napon szerepel” (not a day menu);
+the training card's
+head line says „3. hét · most az A hét” (the letter alone read as „the week”; no pill since the calm card, #345); on the detail page the switch sits in the
+*Napok* card.
+
+Since 2026-12-30 every card has one calm head (#345) and every touch is felt (#343): the switch rows, the week switch and
+the confirmations use `PCSystemButton`, `.pcHaptic(.choice, …)` and `PCCardHead`; `node scripts/lint-ios-haptics.mjs` is
+part of the gates.
+
 ## Amire most adsz engedélyt (shown with the look)
 
 Merge, deploy, phone install; one new template with the five-day plan above in his own account, not started (rollback:
