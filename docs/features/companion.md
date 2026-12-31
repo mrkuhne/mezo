@@ -21,11 +21,13 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > - **Open rows:** `ReflectionJob`'s new last step, `wording` (upkeep nights), runs `HypothesisCardWordingService.reword`: a `proposed`/`monitoring` row of the hypothesis loop (reflection-owned, not a drift, not a quick notice, no promoted fact) whose title does not end like a sentence is said again by the smart model from its title, mechanism and newest `observation` event, at most `reflection.wording.max-per-night` (30) a night, call kind `companion_hypothesis`/`reword`. A reworded title always ends like a sentence, so the step is idempotent; an unparseable answer is asked again the next night, within the cap. `pair_key`/`hypothesis_key` do not change.
 > - **About the system, unanswered:** an open row with no `user_reply` event that the model marks `aboutPerson: false` turns `trivial` with a `trivial` event (the publication gate run late; the status does not tell, the engine itself moves a row to `monitoring`). A row he answered is only reworded; `confirmed`/`rejected` rows are never touched. A `trivial` row is now also kept out of the daily card inbox (`ObservationFeedService`) and of the weekly suggestion prompt (`WeeklySuggestionGenerator`).
 > - **The fact of a confirmed card is its claim:** `FactTextComposer.compose` returns the title when it ends like a sentence and is not the mechanism's own first sentence (a quick notice keeps the two-sentence form); older label-titled rows still mint from the mechanism.
+
 > **2026-12-31 — the forgetting is finished (`mezo-r36n9.485.24`, switch `mezo.companion.atlas.forget-complete`
 > / `MEZO_ATLAS_FORGET_COMPLETE`, needs `forget-v2`, off).** With the switch on: a forget also hides earlier chat turns that
 > only restated the thing (`RestatingTurns`); an explicit „jegyezd meg" lifts the refusal and Atlas learns it again
 > (`ForgetService.liftVetoes`); a restatement stops the turn's auto-learning; a summary whose rewrite failed is owed until
-> written (`ForgetPropagationListener.payOwedSummaries`, nightly); the undo on a person's page hides the message the fact came
+> written (`ForgetPropagationListener.payOwedSummaries`, nightly; given up after failing on seven days, counted in
+> `daily_summary` / `period_summary` `.rewrite_failures`); the undo on a person's page hides the message the fact came
 > from (`PersonFactUndoForgetListener`). Rules: [`MEMORY_LIFECYCLE_SPEC.md`](../atlas-memory/MEMORY_LIFECYCLE_SPEC.md)
 > §The rest of the forget. Tests: `ForgetCompleteIT`, `ForgetCompleteOffIT`, `AtlasRestatingTurnsTest`.
 
