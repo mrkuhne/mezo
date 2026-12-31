@@ -111,6 +111,19 @@ head line says „3. hét · most az A hét” (the letter alone read as „the 
 detail page the switch sits in the *Napok* card; a rest day of an A–B block has one way in, „Edzés erre a napra” (its sheet
 holds „Új edzés”), so „Gyakorlat hozzáadása” and its sentence stand there only once a workout is on the day.
 
+**The Rutin wizard (found 2026-12-31, the owner could not go from nothing to an A–B block).** A new block is made only by
+the Rutin wizard, and its approve starts it; a running block cannot be switched. So the wizard's *Mezociklus* step holds the
+„Váltott hetek” switch too (off, like everywhere), and its *Napok* and *Izmok* steps show the week switch once it is on. For
+the build: the approve starts the block from the template with letters and keys (Step 1 covers the copy, add an IT that goes
+through `POST /api/seasons/rutin`); a draft that came from the chat may say „ma indul”, an A–B block still starts on a Monday,
+so the approve moves it to the next one and the recap says so; „Indítás ma” on a planned A–B block follows the same rule;
+choosing another programme on the *Program* step makes a new one-week template, as today. The switch copied B rows without
+their stored technique and overrides: match a B row to the row it was copied from (`rowKey`).
+Words that differ inside the wizard: the switch says „A következő lépésben írhatod át a B hetet.” (there is no *Napok* tab
+there), the recap's training row adds „váltott hetek”, and main's own „A Mezociklus résznél bekapcsolhatod.” on the *Napok*
+step gets the wizard's wording too. Walked 2026-12-31 from an empty account to a running block, with the switch on and off
+(review launch `-previewMezo nullarol`); with it off no letter and no week switch appears anywhere.
+
 Since 2026-12-30 every card has one calm head (#345) and every touch is felt (#343): the switch rows, the week switch and
 the confirmations use `PCSystemButton`, `.pcHaptic(.choice, …)` and `PCCardHead`; `node scripts/lint-ios-haptics.mjs` is
 part of the gates.

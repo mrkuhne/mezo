@@ -51,6 +51,7 @@ own plan.
 | Builder · Napok | „Külön másolat” | ajtó mögött (the day's menu) |
 | Builder · Izmok | amounts for the chosen week | elöl |
 | Builder · Mezociklus | „Váltott hetek” on/off | elöl |
+| Rutin wizard · Mezociklus step | the same „Váltott hetek” on/off, off by default (2026-12-31: the wizard is the only way to a new block) | elöl |
 | Edzés | „A hét” next to the week number | elöl |
 | Mezociklus detail | the other week's days | ajtó mögött |
 | — | swapping A and B by hand, three or more alternating weeks, different sets for one workout in A and in B | elhagynám |
