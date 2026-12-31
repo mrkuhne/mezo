@@ -1276,7 +1276,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Proof still to come:** the first real chat questions after the switch. `memory_retrieval_run.retriever_trace` must show
   `lexical` without TIMEOUT for `CHAT_AMBIENT`.
 
-### 2026-12-31 · the forgetting is finished, off · (mezo-r36n9.485.24)
+### 2026-12-31 · the forgetting is finished, off · (mezo-r36n9.485.24, decision #350)
 
 - **What changed:** switch `mezo.companion.atlas.forget-complete` (`MEZO_ATLAS_FORGET_COMPLETE`, needs `forget-v2`, off).
   Earlier turns that only restated the forgotten thing are hidden too; an explicit „jegyezd meg” takes the refusal back; a
