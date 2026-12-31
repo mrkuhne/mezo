@@ -16,7 +16,7 @@ key_files:
 related: [boop-ios, companion, _platform-language, train]
 ---
 
-> **2026-12-31 — reviewed after `mezo-r36n9.595` (no capacity change).** The `boop` package and `boop.yml` gained `GET /api/boop/night` (the sleep page, [`boop-ios.md`](boop-ios.md)); a night longer than its own bed-to-wake span is cut when it is stored.
+> **2026-12-31 — reviewed after `mezo-r36n9.595` (no capacity change).** The `boop` package and `boop.yml` gained `GET /api/boop/night` (the sleep page, [`boop-ios.md`](boop-ios.md)); a night longer than its own bed-to-wake span is cut when it is stored. The wording of the night's evaluation is not capacity's either.
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `DayAdjustmentFactReader`
 > and `CapacityStandingReader` offer the day's adjustment and carrying capacity to the common source; the scoring

@@ -52,7 +52,7 @@ public class NightReviewWriter {
              jelent a pihenésére nézve. Ha a szakaszokról nincs adat, mondd ki egyszerűen, és ne találgass.
           3. Mi lehet mögötte, és mire számítson ma (erő, figyelem, éhség, a mai edzés, ha van). Okot csak a megadott
              tényekből mondj (például késői lefekvés, esti edzés vagy étkezés), és csak lehetőségként. Ha a tényekben
-             nincs ilyen, ne keress okot.
+             nincs ilyen, ne keress okot, és ezt ne is említsd.
         tonight: egy vagy két mondat: az az egy dolog, amit ma este tehet, a lefekvési célja idejével, ha van.
         A „Ma este” felirat ott áll fölötte, ezért ne ezzel kezdd.
         before: 2–4 egész mondat arról, ami a lefekvés előtt történt, a [Lefekvés előtt] sor alapján. Ez egy külön
@@ -66,7 +66,8 @@ public class NightReviewWriter {
         - Ne használj nyilat, zárójelet, jelet, felsorolást, emojit és szakszót. A REM neve: álmodós szakasz. A pontszámot
           ne említsd.
         - Ne dicsérj és ne vigasztalj üres mondattal, ne ijesztgess, ne adj orvosi véleményt.
-        - Ha valamihez még nincs elég korábbi éjszaka, ne hasonlítsd hozzá.""";
+        - Ha valamihez még nincs elég korábbi éjszaka, ne hasonlítsd hozzá.
+        - Hozzá beszélsz, nem erről a feladatról: a „tények”, a sorok és a jelek szó szerint ne szerepeljenek a szövegben.""";
 
     private final ObjectProvider<CompanionLlm> companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
