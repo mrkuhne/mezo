@@ -336,17 +336,16 @@ struct PAHetedObservationPage: View {
 
     private static let choices: [(String, AHetedVerdict)] = [("Igaz", .yes), ("Figyeljük", .watch), ("Nem rólam szól", .no)]
 
-    private var ifTrue: String {
-        if case .ready(let obs) = phase, let t = obs.ifTrue { return t }
-        return "Számolok vele, amikor tanácsot adok."
-    }
+    /// What the server does with a confirmed pattern, the same for every one: it becomes a fact about him that the chat,
+    /// the weekly suggestions and the reviews read. No promise beyond that.
+    private static let ifTrue = "Megjegyzem rólad, és számolok vele, amikor beszélgetünk, és amikor heti javaslatot adok."
 
     private var decision: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let v = store.verdicts[ask.id] {
                 PAHetedStamp(verdict: v, kind: ask.kind, canUndo: store.pending.contains(ask.id), undo: onUndo)
             } else {
-                PCAtlasNote(title: "Ha igaznak jelölöd", text: ifTrue)
+                PCAtlasNote(title: "Ha igaznak jelölöd", text: Self.ifTrue)
                 PAHetedChoices { ForEach(Self.choices, id: \.0) { c in choice(c) } }
                 .disabled(!canAnswer)
                 .opacity(canAnswer ? 1 : 0.5)

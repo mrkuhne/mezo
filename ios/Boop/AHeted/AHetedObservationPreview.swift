@@ -36,7 +36,6 @@ import BoopCore
                     .init(symbol: "figure.run", text: "Futás, 6 km"), .init(symbol: "bed.double.fill", text: "8 óra 5 perc alvás")]),
             ],
             since: key(monday, row: 0, of: rows, day: 2), trend: [0.42, 0.48, 0.55, 0.61, 0.70, 0.76],
-            ifTrue: "Rövid éjszakák után edzést javaslok aznapra, és a heti tervedben számolok vele.",
             reasoning: "Az edzésnapok éjszakáin átlagosan fél órával többet alszol. Pihenőnapok után ez sokkal ritkább.",
             alternative: "Lehet, hogy edzésnapokon egyszerűen korábban fekszel le, és ettől hosszabb az alvás.",
             method: ["Edzésnap: amikor rögzített edzésed vagy sportod volt.",
@@ -59,7 +58,6 @@ import BoopCore
                     .init(symbol: "shoeprints.fill", text: "11 100 lépés"), .init(symbol: "fork.knife", text: "Vacsora: 480 kcal")]),
             ],
             since: key(monday, row: 0, of: rows, day: 0), trend: [0.50, 0.52, 0.47, 0.55, 0.50, 0.56],
-            ifTrue: "Sokat mozgós napokon nagyobb vacsorával számolok, és ehhez igazítom a nap többi étkezését.",
             reasoning: "Azokon a napokon, amikor sokat sétálsz, este gyakrabban eszel a szokásosnál többet.",
             alternative: "Lehet, hogy ezeken a napokon későn ebédelsz, és a vacsora pótolja, ami napközben kimaradt.",
             method: ["Sok lépés: amikor a szokásosnál többet léptél.",
@@ -79,7 +77,6 @@ import BoopCore
             examples: [day(1, 6, "18:50", "friss"), day(1, 4, "21:40", "fáradt"), day(1, 0, "19:10", "friss"),
                        day(0, 4, "21:15", "friss"), day(0, 2, "21:30", "fáradt")],
             since: key(monday, row: 0, of: rows, day: 2),
-            ifTrue: "Este nyolc után szólok, ha még nem vacsoráztál, és könnyebb vacsorát ajánlok.",
             reasoning: "Ha este kilenc után eszel, másnap reggel alacsonyabbra jelölöd az energiádat.",
             method: ["Késői vacsora: az utolsó étkezés este kilenc után volt.",
                      "Reggeli energia: amit a reggeli bejelentkezésben jelölsz."],
@@ -97,7 +94,6 @@ import BoopCore
                     .init(symbol: "checklist", text: "Bejelentkezés: feszült"), .init(symbol: "fork.knife", text: "Nasi 22:10")]),
             ],
             since: key(monday, row: 1, of: rows, day: 4),
-            ifTrue: "Nehéz napokon előre ajánlok egy esti nasit, ami belefér a napodba.",
             reasoning: "Két olyan napon is nassoltál este, amikor feszültnek írtad magad.",
             alternative: "Lehet, hogy ezeken a napokon egyszerűen keveset ettél napközben.")
     }

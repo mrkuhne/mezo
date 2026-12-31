@@ -82,8 +82,6 @@ public struct AHetedObservation: Equatable, Sendable {
     public let since: String?
     /// How strong the link was week by week, oldest first.
     public let trend: [Double?]
-    /// What Atlas does differently once he marks it true.
-    public let ifTrue: String?
     public let reasoning: String?
     public let alternative: String?
     public let method: [String]
@@ -91,10 +89,10 @@ public struct AHetedObservation: Equatable, Sendable {
 
     public init(basis: Basis = .days, need: Int = 8, strong: Bool = false, effectWord: String = "", days: [AHetedObsDay] = [],
                 compare: [AHetedObsCompare] = [], examples: [AHetedObsExample] = [], since: String? = nil, trend: [Double?] = [],
-                ifTrue: String? = nil, reasoning: String? = nil, alternative: String? = nil, method: [String] = [],
+                reasoning: String? = nil, alternative: String? = nil, method: [String] = [],
                 missing: String? = nil) {
         self.basis = basis; self.need = max(1, need); self.strong = strong; self.effectWord = effectWord; self.days = days
-        self.compare = compare; self.examples = examples; self.since = since; self.trend = trend; self.ifTrue = ifTrue
+        self.compare = compare; self.examples = examples; self.since = since; self.trend = trend
         self.reasoning = reasoning; self.alternative = alternative; self.method = method; self.missing = missing
     }
 
