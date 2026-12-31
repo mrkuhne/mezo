@@ -126,12 +126,7 @@ private struct PSSetup: View {
         PCStepPage("Mikor jött meg neki legutóbb?",
                    why: "Elég a kezdőnap. Korábbiakat később is beírhatsz.",
                    mark: mark(3), onBack: back) {
-            HStack(spacing: 8) {
-                PCChip("Ma", selected: dayPick == 0) { dayPick = 0 }
-                PCChip("Tegnap", selected: dayPick == 1) { dayPick = 1 }
-                PCChip("Másik nap", selected: dayPick == 2) { dayPick = 2 }
-                Spacer(minLength: 0)
-            }
+            PSDayChips(pick: $dayPick)
             if dayPick == 2 {
                 PCWell(padding: 8) {
                     DatePicker("Kezdőnap", selection: $day.haptic(), in: ...Date(), displayedComponents: .date)
@@ -160,8 +155,10 @@ private struct PSSetup: View {
 
     /// A yes/no gate: two big raised tiles, the picked one pressed in.
     private func gate(_ title: String, symbol: String, picked: Bool, _ pick: @escaping () -> Void) -> some View {
-        Button(action: pick) {
-            VStack(spacing: 12) {
+        let big = typeSize.isAccessibilitySize
+        let stack = big ? AnyLayout(HStackLayout(spacing: 14)) : AnyLayout(VStackLayout(spacing: 12))
+        return Button(action: pick) {
+            stack {
                 Image(systemName: symbol).font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(picked ? PC.onAction : PC.ink)
                     .frame(width: 44, height: 44)
@@ -170,7 +167,8 @@ private struct PSSetup: View {
                 Text(title).font(PCFont.tile).foregroundStyle(PC.ink).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, minHeight: 124).padding(.horizontal, 10).padding(.vertical, 14)
+            .frame(maxWidth: .infinity, minHeight: big ? 64 : 124, alignment: big ? .leading : .center)
+            .padding(.horizontal, big ? 16 : 10).padding(.vertical, 14)
             .background { if picked { PCPressed(radius: PC.tileRadius) } else { PCRaised() } }
         }
         .buttonStyle(PCPress())

@@ -56,7 +56,7 @@ struct ParomSpikePage: View {
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // above it the sheet's long words break mid-word
-            .pcSheetStyle(s == .when ? [.medium] : [.medium, .large])
+            .pcSheetStyle(s == .when && !typeSize.isAccessibilitySize ? [.medium] : [.medium, .large])
         }
         .onAppear {
             switch open {
@@ -222,7 +222,7 @@ private struct PSCycleCard: View {
                 row {
                     if known {
                         PSCycleRing(current: .before, today: 19.5 / 28)
-                            .frame(width: 124, height: 124)
+                            .frame(width: big ? 184 : 124, height: big ? 184 : 124)
                             .accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: 10) {
@@ -265,7 +265,7 @@ struct PSCycleRing: View {
                 PCWovenRing(bands: bands, shown: 1, line: line)
                 // the four stages stand apart
                 ForEach(PSStage.allCases, id: \.self) { s in
-                    Capsule().fill(PC.ground).frame(width: 4, height: line + 4)
+                    Capsule().fill(PC.ground).frame(width: 3, height: line - 2)
                         .offset(y: -mid).rotationEffect(.degrees(s.span.lowerBound * 360))
                 }
                 // where the period starts
@@ -276,7 +276,7 @@ struct PSCycleRing: View {
                     Circle().fill(Color.white).frame(width: line * 0.62, height: line * 0.62)
                         .overlay(Circle().stroke(Color.black.opacity(0.35), lineWidth: 1))
                         .offset(x: cos(a.radians) * mid, y: sin(a.radians) * mid)
-                    Text("ma").font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink)
+                    Text("ma").font(.system(size: side * 0.115, weight: .semibold)).foregroundStyle(PC.ink)   // a chart mark: it grows with the ring
                         .fixedSize()
                         .offset(x: cos(a.radians) * (mid - line - 8), y: sin(a.radians) * (mid - line - 8))
                 }
@@ -367,12 +367,8 @@ private struct PSWhenSheet: View {
 
     var body: some View {
         PCSheetPage("Mikor jött meg?", onClose: onClose) {
-            HStack(spacing: 8) {
-                PCChip("Ma", selected: pick == 0) { pick = 0; calendar = false }
-                PCChip("Tegnap", selected: pick == 1) { pick = 1; calendar = false }
-                PCChip("Másik nap", selected: pick == 2) { pick = 2; calendar = true }
-                Spacer(minLength: 0)
-            }
+            PSDayChips(pick: $pick)
+                .onChange(of: pick) { _, new in calendar = new == 2 }
             if calendar {
                 PCWell(padding: 8) {
                     DatePicker("Kezdőnap", selection: $day.haptic(), in: ...Date(), displayedComponents: .date)
@@ -514,6 +510,22 @@ struct PSTipsGallery: View {
                 }
                 .accessibilityElement(children: .combine)
             }
+        }
+    }
+}
+/// The three ways to name a start day: side by side, under each other when the text is large.
+struct PSDayChips: View {
+    @Binding var pick: Int?
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var body: some View {
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        HStack(spacing: 0) {
+            row {
+                PCChip("Ma", selected: pick == 0) { pick = 0 }
+                PCChip("Tegnap", selected: pick == 1) { pick = 1 }
+                PCChip("Másik nap", selected: pick == 2) { pick = 2 }
+            }
+            Spacer(minLength: 0)
         }
     }
 }
