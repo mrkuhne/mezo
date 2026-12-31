@@ -221,14 +221,22 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
             .doesNotContain("Terv: edzés");
     }
 
-    /** The usual time of the gym was told as today's plan; it only says how many workouts a week he means. */
+    /** The usual time of the gym is no plan for today, but no reason to call it an easy day either (mezo-r36n9.585). */
     @Test
     void plan_shouldBeNone_forAUsualTimeSlot() {
         trainPopulator.createGymSlot(owner, dayOfWeek(today), "17:30");
 
-        assertThat(render(today)).contains("mára nincs gym-edzés a tervben", "gym ezen a naptári héten (hétfőtől): "
+        assertThat(render(today)).contains("mára nincs gym-edzés a tervben, a szokásos edzésideje viszont ma is 17:30"
+                + " (hogy edz-e, azt ő tudja)", "gym ezen a naptári héten (hétfőtől): "
                 + "0 elvégzett edzés (a futás és a sport nem ide számít), a terv heti 1 alkalom")
-            .doesNotContain("Terv: edzés", "17:30");
+            .doesNotContain("Terv: edzés");
+    }
+
+    @Test
+    void plan_shouldNotNameTheUsualTimeOfAnotherDay() {
+        trainPopulator.createGymSlot(owner, dayOfWeek(today.plusDays(1)), "17:30");
+
+        assertThat(render(today)).contains("mára nincs gym-edzés a tervben;");
     }
 
     /** mezo-d58h.5: the lighter day he just asked for must not be contradicted; another day's stays its own. */

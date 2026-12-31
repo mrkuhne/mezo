@@ -274,6 +274,16 @@ class StandingReadersIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void usualTimesNameTheDaysOfTheGymAndOfEverySport() {
+        train.createGymSlot(user, 2, "10:00");
+        train.createGymSlot(user, 0, "18:00");
+        train.createScheduleSlot(user, 1, "19:30", 90, "training");
+
+        assertThat(only(StandingType.TRAINING_TIMES).headline())
+            .isEqualTo("gym: hétfő 18:00, szerda 10:00; röplabda: kedd 19:30");
+    }
+
+    @Test
     void protocolNamesWhatHeTakesAndWhen() {
         UUID protocol = protocols.createActiveProtocol(user).getId();
         ProtocolItemEntity evening = protocols.createProtocolItem(user, protocol,

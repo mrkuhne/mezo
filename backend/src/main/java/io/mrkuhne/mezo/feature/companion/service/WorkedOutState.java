@@ -131,13 +131,21 @@ class WorkedOutState {
             + count(moved, IS_GYM.and(f -> !f.day().isBefore(monday)))
             + " elvégzett edzés (a futás és a sport nem ide számít), a terv heti " + planned + " alkalom"));
         if (!effectivePlan.plannedSessions(user, day, day).containsKey(day)) {
-            parts.add("mára nincs gym-edzés a tervben");
+            parts.add("mára nincs gym-edzés a tervben" + usualTime(user, day));
         }
         if (runningBlocks.findByCreatedByAndStatusAndDeletedFalse(user, "active").isEmpty()) {
             parts.add("futásra nincs heti terv");
         }
         restOfWeek(user, day).ifPresent(parts::add);
         return "[Edzés] " + String.join("; ", parts);
+    }
+
+    /** A day off the plan with his usual hour on it was told as an easy day while he was on his way to the gym. */
+    private String usualTime(UUID user, LocalDate day) {
+        String times = gymSchedule.getSchedule(user).stream()
+            .filter(s -> s.getDayOfWeek() != null && s.getDayOfWeek() == day.getDayOfWeek().getValue() - 1)
+            .map(GymScheduleSlotResponse::getTime).collect(Collectors.joining(", "));
+        return times.isEmpty() ? "" : ", a szokásos edzésideje viszont ma is " + times + " (hogy edz-e, azt ő tudja)";
     }
 
     private static long count(List<LifeFact> facts, Predicate<LifeFact> which) {

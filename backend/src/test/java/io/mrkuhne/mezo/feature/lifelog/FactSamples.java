@@ -178,6 +178,7 @@ public class FactSamples {
         });
         samples.put(StandingType.MESOCYCLE, train::createActiveMeso);
         samples.put(StandingType.RUNNING_BLOCK, o -> running.createBlockAnchored(o, today, 4, 1, 1, dow(today), "07:00"));
+        samples.put(StandingType.TRAINING_TIMES, o -> train.createGymSlot(o, dow(today), "18:15"));
         samples.put(StandingType.PROTOCOL, o -> protocols.createProtocolItem(o, protocols.createActiveProtocol(o).getId(),
             pantry.createSupplement(o, "Magnézium").getId(), "bedtime", null));
         samples.put(StandingType.MEDICATION, medications::createMedication);

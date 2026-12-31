@@ -49,7 +49,7 @@ final class AdviceAreas {
             EnumSet.of(StandingType.TARGETS, StandingType.PROTOCOL)),
         new Area(List.of("edzes", "gym", "sport", "futas", "terheles", "mozgas", "szett", "pihenonap"),
             EnumSet.of(GYM, RUN, SPORT, WATCH_WORKOUT, SPORT_EVENT, PLANNED_SESSION, SKIP, DAILY_METRIC),
-            EnumSet.of(StandingType.MESOCYCLE, StandingType.RUNNING_BLOCK)),
+            EnumSet.of(StandingType.MESOCYCLE, StandingType.RUNNING_BLOCK, StandingType.TRAINING_TIMES)),
         new Area(List.of("cel", "suly", "fogy", "tomeg"), EnumSet.of(WEIGHT),
             EnumSet.of(StandingType.GOAL, StandingType.WEIGHT_TREND, StandingType.SEASON)),
         new Area(List.of("gyogyszer", "dozis"), EnumSet.of(FactType.MEDICATION), EnumSet.of(StandingType.MEDICATION)),
