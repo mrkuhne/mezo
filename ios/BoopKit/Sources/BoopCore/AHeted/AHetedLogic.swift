@@ -241,3 +241,29 @@ public func aHetedReward(asks: [AHetedAsk], verdicts: [String: AHetedVerdict]) -
         rejected: asks.filter { v($0) == .no }.count,
         builtOn: builtOn, waiting: asks.filter { v($0) == nil }.count)
 }
+
+/// The text with a soft hyphen at every Hungarian syllable break of its long words. The display face breaks a word that
+/// does not fit at any letter („Laktózérzéken / y"); a soft hyphen shows only where the line really breaks.
+public func aHetedSoftHyphens(_ text: String, minLetters: Int = 10) -> String {
+    let hu = Locale(identifier: "hu_HU") as CFLocale
+    guard CFStringIsHyphenationAvailableForLocale(hu) else { return text }
+    return text.split(separator: " ", omittingEmptySubsequences: false).map { part -> String in
+        guard part.count >= minLetters else { return String(part) }
+        let word = NSMutableString(string: String(part))
+        let source = String(part) as NSString
+        let whole = CFRange(location: 0, length: source.length)
+        var from = source.length   // where the next break is searched before
+        var end = source.length    // where the piece after it ends
+        while true {
+            let next = CFStringGetHyphenationLocationBeforeIndex(source as CFString, from, whole, 0, hu, nil)
+            guard next != kCFNotFound, next > 0, next < from else { break }
+            from = next
+            // iOS offers „érzéke-ny" too: a piece without a vowel is not a syllable
+            let piece = source.substring(with: NSRange(location: next, length: end - next)).lowercased()
+            guard piece.contains(where: { "aáeéiíoóöőuúüű".contains($0) }) else { continue }
+            word.insert("\u{00AD}", at: next)
+            end = next
+        }
+        return word as String
+    }.joined(separator: " ")
+}

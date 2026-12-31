@@ -127,6 +127,7 @@ struct PAHetedStamp: View {
 /// Under a merge proposal: the facts its one sentence would replace, each on its own line (mezo-r36n9.606).
 struct PAHetedMergeSources: View {
     let texts: [String]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -136,7 +137,8 @@ struct PAHetedMergeSources: View {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Circle().fill(PCHue.recovery.text).frame(width: 6, height: 6).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
                         .accessibilityHidden(true)
-                    Text(t).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
+                    Text(typeSize.isAccessibilitySize ? aHetedSoftHyphens(t) : t).accessibilityLabel(t)
+                        .font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
                 }
             }
         }

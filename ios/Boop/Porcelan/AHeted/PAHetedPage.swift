@@ -149,7 +149,7 @@ struct PAHetedPage: View {
             Spacer(minLength: 8)
             pager("chevron.left", "Előző hét", target: older)
             Text(store.range(monday)).font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
-                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.5)
+                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
                 .accessibilityLabel("A heted, \(store.range(monday))").accessibilityAddTraits(.isHeader)
             pager("chevron.right", "Következő hét", target: newer)
         }
@@ -334,6 +334,9 @@ struct PAHetedPage: View {
         }
     }
 
+    /// At the largest text a long word is wider than the card: it breaks at a syllable, with its hyphen.
+    private func flow(_ t: String) -> String { typeSize.isAccessibilitySize ? aHetedSoftHyphens(t) : t }
+
     private func deckHead(_ title: String, _ list: [AHetedAsk]) -> some View {
         let answered = list.filter { store.verdicts[$0.id] != nil }.count
         return HStack(alignment: .firstTextBaseline) {
@@ -387,10 +390,11 @@ struct PAHetedPage: View {
                     }
                     Spacer(minLength: 8)
                 }
-                Text(it.title).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                Text(flow(it.title)).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                    .accessibilityLabel(it.title)
                     .fixedSize(horizontal: false, vertical: true)
                 if let d = it.detail, !d.isEmpty {
-                    Text(d).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
+                    Text(flow(d)).accessibilityLabel(d).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
                 }
                 if let old = it.mergeSources, !old.isEmpty { PAHetedMergeSources(texts: old) }
                 if it.isPattern {
@@ -491,7 +495,7 @@ struct PAHetedPage: View {
         } label: {
             PCTile {
                 VStack(alignment: .leading, spacing: 14) {
-                    let pill = PCStatusPill(reviewed ? "Átnézted" : "A zárás előtt nézd át", hue: reviewed ? .recovery : .load)
+                    let pill = PCStatusPill(reviewed ? "Átnézted" : (typeSize.isAccessibilitySize ? "Nézd át" : "A zárás előtt nézd át"), hue: reviewed ? .recovery : .load)
                     if typeSize.isAccessibilitySize {
                         Text("Heti tanulás").font(PCFont.group).foregroundStyle(PC.ink)
                         pill
@@ -564,6 +568,8 @@ struct PAHetedPage: View {
                     .accessibilityLabel("\(PAHetedMarks.long[i]): \(PAHetedMarks.word(m))")
                 }
             }
+            // seven in a row cannot grow without end: they pushed the whole page wider than the smallest phone
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 14) { legends }
                 VStack(alignment: .leading, spacing: 4) { legends }

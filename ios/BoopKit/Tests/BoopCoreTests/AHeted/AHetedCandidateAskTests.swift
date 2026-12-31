@@ -46,4 +46,15 @@ struct AHetedCandidateAskTests {
         let old = #"{"id":"f1","kind":"fact","eyebrow":"Beszélgetésből","title":"T.","hits":0,"misses":0,"evidence":[]}"#
         #expect(try JSONDecoder().decode(AHetedAsk.self, from: Data(old.utf8)).mergeSources == nil)
     }
+
+    @Test func aLongWordBreaksAtItsSyllables_shortOnesAndTheTextStayAsTheyAre() {
+        // which breaks the system knows differs by platform; every piece has to be a syllable
+        let pieces = aHetedSoftHyphens("Laktózérzékeny vagyok.").components(separatedBy: " ")[0].components(separatedBy: "\u{00AD}")
+        #expect(pieces.count >= 3 && pieces.joined() == "Laktózérzékeny")
+        #expect(pieces.allSatisfy { p in p.contains { "aáeéiíoóöőuúüű".contains($0) } })
+        let text = "Este nyolc után már nem iszom kávét, mert nehezebben alszom el tőle."
+        #expect(aHetedSoftHyphens(text).replacingOccurrences(of: "\u{00AD}", with: "") == text)
+        #expect(aHetedSoftHyphens("Este nyolc után.") == "Este nyolc után.")
+        #expect(aHetedSoftHyphens("") == "")
+    }
 }
