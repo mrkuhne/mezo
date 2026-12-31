@@ -304,7 +304,8 @@ struct KajaRoot: View {
 
     @ViewBuilder private var page: some View {
         if let model, !ReviewSwitch.holdLoading {
-            PEtelPage(model: model, stale: store?.stale ?? false, onClose: onClose,
+            // the note waits for a failed read: a cached day being refreshed is not „no net"
+            PEtelPage(model: model, stale: ReviewSwitch.stale || (store.map { $0.stale && !$0.loading } ?? false), onClose: onClose,
                       onCalendar: { calendarOpen = true },
                       onOpen: { s in sub = s },
                       onMeal: openMeal,

@@ -34,19 +34,15 @@ struct PEtelPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        PCPage(tab: .etel, lean: nil) {
+        PCPage(tab: .etel, lean: nil, shelfAfter: 14) {
             PCHeader(isToday: model.isToday, day: pcDate(model.date), onCalendar: onCalendar, onSettings: openAccount, onToday: onToday) {
                 // pushed as a room (not the tab root) the page keeps a way back
                 if !tabRoot { PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onClose) }
             }
         } content: {
-            if stale {
-                Label { Text("Nincs net — a legutóbb mentett állapot") } icon: { PCSymbol("wifi.slash") }
-                    .font(PCFont.footnote).foregroundStyle(PC.ink3).padding(.top, -12)
-            }
             // what he ate first, then what the app thinks of it (owner, 2026-12-17)
             VStack(spacing: PC.gap) {
-                energy
+                energy.pcLandscape(.fields)
                 macros
             }
             if !pending.isEmpty { PEtelJobCards(cards: pending, online: online, onAction: onCard) }
@@ -153,14 +149,21 @@ struct PEtelPage: View {
                                                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         // the page's scene: the number has the left side, the person with the bowl the right one, the figures stand in front
         return PCSceneCard(hue: .food, scene: "etel", object: "pc-obj-etel", fallback: "fork.knife") {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(huInt(model.eaten)).font(PCFont.number(54, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
-                    .contentTransition(.numericText())
-                Text(goal > 0 ? "/ \(huInt(goal)) kcal" : "kcal").font(PCFont.number(18, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2)
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(huInt(model.eaten)).font(PCFont.number(54, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                        .contentTransition(.numericText())
+                    Text(goal > 0 ? "/ \(huInt(goal)) kcal" : "kcal").font(PCFont.number(18, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2)
+                }
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Energia: \(huInt(model.eaten)) kilokalória" + (goal > 0 ? ", cél \(huInt(goal))" : ""))
+                // inside the scene, under the number it speaks about: above it the landscape would cover it
+                if stale {
+                    Label { Text("Nincs net — a legutóbb mentett állapot").fixedSize(horizontal: false, vertical: true) } icon: { PCSymbol("wifi.slash") }
+                        .font(PCFont.footnote).foregroundStyle(PC.ink)
+                }
             }
-            .lineLimit(1).minimumScaleFactor(0.6)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Energia: \(huInt(model.eaten)) kilokalória" + (goal > 0 ? ", cél \(huInt(goal))" : ""))
         } foot: {
             VStack(alignment: .leading, spacing: 14) {
                 if goal > 0 { PCBar(fraction: Double(model.eaten) / Double(goal), hue: .food, height: 12) }
@@ -296,12 +299,12 @@ struct PEtelStateFace: View {
     private var waiting: Bool { (loading && problem == nil) || ReviewSwitch.holdLoading }
 
     var body: some View {
-        PCPage(tab: .etel, lean: nil) {
+        PCPage(tab: .etel, lean: nil, shelfAfter: 14) {
             PCHeader(isToday: isToday, day: shown, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday) {
                 if !tabRoot { PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onClose) }
             }
         } content: {
-            if waiting { PEtelSkeleton() } else { errorTile }
+            if waiting { PEtelSkeleton() } else { errorTile.padding(.top, 40).padding(.bottom, 90).pcLandscape(.fields) }
         }
     }
 
@@ -326,22 +329,29 @@ struct PEtelStateFace: View {
 struct PEtelSkeleton: View {
     var body: some View {
         VStack(spacing: PC.gap) {
-            VStack(spacing: 14) {
-                PCBone(width: 168, height: 168, radius: 84)
-                PCBone(width: 130, height: 18)
-                PCBone(width: 220, height: 12)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(PC.tilePadding)
-            .pcCard { PCRaised(tint: .food) }
-            HStack(spacing: PC.gap) {
-                PCBone(height: 96, radius: PC.tileRadius)
-                PCBone(height: 96, radius: PC.tileRadius)
-            }
-            PCBone(height: 68, radius: PC.tileRadius)
+            PEtelLeadBones().pcLandscape(.fields)
+            PCBone(height: 104, radius: PC.tileRadius)
             PCBone(height: 150, radius: PC.tileRadius)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("A nap betöltése folyamatban")
+    }
+}
+
+/// The day's energy while it loads, in its own shape: the number on the hills, the panel with the bar under it.
+private struct PEtelLeadBones: View {
+    @Environment(\.pcOnLandscape) private var bare
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                PCBone(width: 150, height: 44)
+                PCBone(width: 104, height: 16)
+            }
+            .padding(.leading, bare ? PC.tilePadding : 0)
+            .frame(maxWidth: .infinity, minHeight: 178, alignment: .leading)
+            PCBone(height: 150, radius: PC.tileRadius)
+        }
+        .padding(.top, bare ? 13 : 0)   // the scene card's own room for the figure's head
+        .pcCard(padding: bare ? 0 : PC.tilePadding) { if bare { Color.clear } else { PCRaised(tint: .food) } }
     }
 }

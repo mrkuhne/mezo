@@ -39,7 +39,7 @@ struct PNaploPage: View {
     @State private var catchUpCover: NaploFourCover?
 
     var body: some View {
-        PCPage(tab: .naplo, lean: .pale) {
+        PCPage(tab: .naplo, lean: .pale, shelfAfter: 14) {
             PCHeader(isToday: selected == nil, day: selected.flatMap(pcDate), onCalendar: { if env != nil { calendarOpen = true } },
                      onSettings: openAccount, onToday: { pickDay(nil) })
         } content: {
@@ -191,6 +191,7 @@ struct PNaploPage: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Töltöm a naplódat")
+            .pcLandscape(.valley)
             if let aHeted { PNaploHetedDoor(store: aHeted, onOpen: onHeted) }
         }
     }
@@ -209,22 +210,26 @@ struct PNaploPage: View {
             previous: NaploDayAverages.previousDays(d).map { env.ledger.ledger(for: $0).checkIns })
 
         // hero: the four moments on the plinth
-        PNaploHero(
-            moments: moments, calendar: env.calendar, checkIns: ledger.checkIns,
-            detail: { c in
-                PNaploCheckInDetail(heading: "\(CheckinDone.slotName(c.slot).uppercased()) · \(CheckinFlow.clock(c.capturedAt, env.calendar))",
-                                    pending: env.showsPending(c, date: d), answers: CheckinDone.answers(c), note: c.note,
-                                    snapshot: CheckinDone.figures(c))
-            },
-            onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
-            onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
-            onNew: isToday ? { openPick(.cover(.checkin)) } : nil)
+        // both stand in the page's landscape, without a card (owner, 2026-12-31)
+        VStack(spacing: PC.gap) {
+            PNaploHero(
+                moments: moments, calendar: env.calendar, checkIns: ledger.checkIns,
+                detail: { c in
+                    PNaploCheckInDetail(heading: "\(CheckinDone.slotName(c.slot).uppercased()) · \(CheckinFlow.clock(c.capturedAt, env.calendar))",
+                                        pending: env.showsPending(c, date: d), answers: CheckinDone.answers(c), note: c.note,
+                                        snapshot: CheckinDone.figures(c))
+                },
+                onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
+                onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
+                onNew: isToday ? { openPick(.cover(.checkin)) } : nil)
 
-        // writing comes right after the check-ins (owner, 2026-12-17)
-        PNaploJournalWell(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
-                              saving: saving, problem: journalProblem,
-                              onSave: { Task { await saveJournal(env) } }, onLonger: { journalOpen = true },
-                              isToday: isToday)
+            // writing comes right after the check-ins (owner, 2026-12-17)
+            PNaploJournalWell(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
+                                  saving: saving, problem: journalProblem,
+                                  onSave: { Task { await saveJournal(env) } }, onLonger: { journalOpen = true },
+                                  isToday: isToday)
+        }
+        .pcLandscape(.valley)
 
         // a closed past day's evening (row 11 `mezo-r36n9.421.11`, owner 2026-12-19)
         if !isToday, let close = ledger.close { PNaploEveningSummary(close: close, day: ledger) }

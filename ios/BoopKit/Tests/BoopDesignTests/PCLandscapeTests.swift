@@ -7,9 +7,11 @@ import SwiftUI
     /// The lead's first line starts 14 points under its top when the headline is long or the text large; the ridge's own
     /// edge may run through the line's empty top.
     @Test func theHillsReachAboveTheWords() throws {
-        let far = try #require(PCLandscapeDrawing.dusk.ridges.first)
         let line = Double(PCLandscape.rise) + 14
-        for k in 0...100 { #expect(far.top(Double(k) / 100) <= line) }
+        for drawing in [PCLandscapeDrawing.dusk, .fields, .valley, .canyon, .aurora] {
+            let far = try #require(drawing.ridges.first)
+            for k in 0...100 { #expect(far.top(Double(k) / 100) <= line) }
+        }
     }
 
     /// The scatter is the drawing's own: the same stars and reeds at every painting, and always inside the picture.
@@ -28,7 +30,8 @@ import SwiftUI
     /// Ma's house stands left of the figure on the narrowest phone (measured on the six figures' opaque pixels).
     @Test func theHouseIsNotBehindTheFigure() throws {
         let house = try #require(PCLandscapeDrawing.dusk.ridges.compactMap(\.house).first)
-        let nearestArm = 256.0
+        // este, male: the picture that reaches furthest left, unmirrored since mezo-r36n9.610
+        let nearestArm = 232.0
         #expect(house * 375 + 9.5 < nearestArm)
     }
 }

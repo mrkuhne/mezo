@@ -30,10 +30,10 @@ struct PTestPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        PCPage(tab: .test, lean: nil) {
+        PCPage(tab: .test, lean: nil, shelfAfter: 14) {
             PCHeader(isToday: isToday, day: day, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday)
         } content: {
-            hero
+            hero.pcLandscape(.aurora)
             summary
             sleepGroup
             weightGroup

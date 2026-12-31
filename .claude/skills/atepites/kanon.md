@@ -41,9 +41,13 @@ This section wins over every older line here that speaks of white cards, a light
    On Ma the lead has no card: the figure and the message stand in the page's drawn landscape (`.pcLandscape(.dusk)`; owner,
    2026-12-31, #348). Drawn, never a photo; the words must stand on the hills, not on the sky.
    The figure stands right, the words left; nothing is drawn around the three rings, which have no card. Terhelés and
-   Regeneráció have their own (`.peaks`, `.lake`), Alvás `.night`. Rich colours and small details (pines, a tiny
-   house) at the edges, never flowers. The numbers: `PCLandscapeDrawings.swift`, exported by
-   `docs/superpowers/research/atlas-tajak/export.cjs`; change the drawing there, not in Swift.
+   Regeneráció have their own (`.peaks`, `.lake`), Alvás `.night`. The other four tabs have
+   their own too: Étel `.fields`, Napló `.valley`, Edzés `.canyon`, Test `.aurora`. The figure looks towards the words: never
+   mirror a picture. Inside a landscape `pcOnLandscape` is true: a lead that has a pane elsewhere draws none there (and gets it
+   back under Reduce Transparency), only a foot panel with numbers keeps its own. Rich colours and small details (pines, a tiny
+   house) at the edges, never flowers. The numbers of the first four: `PCLandscapeDrawings.swift`, exported by
+   `docs/superpowers/research/atlas-tajak/export.cjs` (change the drawing there, not in Swift); the tabs' four are drawn in
+   Swift, `PCLandscapeTabs.swift`.
 3. **One coloured card per page**, in the page's hue: a tint counts only with `lead: true` or on a `PCSceneCard`. All
    other cards are clear glass; colour lives in rings, bars and icons.
 4. **Another area's data wears its own hue, on its mark only** (Regeneráció teal, Terhelés rose, Alvás violet;

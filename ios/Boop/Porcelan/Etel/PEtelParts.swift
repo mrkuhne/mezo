@@ -16,6 +16,9 @@ extension PCHue {
 struct PEtelNetScale: View {
     let net: Double
     @Environment(\.pcSkin) private var skin
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// At the largest text only the ends and the middle: five would break in two.
+    private var marks: [String] { typeSize.isAccessibilitySize ? ["−1500", "0", "+1500"] : ["−1500", "−750", "0", "+750", "+1500"] }
     var body: some View {
         VStack(spacing: 8) {
             GeometryReader { geo in
@@ -34,8 +37,8 @@ struct PEtelNetScale: View {
             }
             .frame(height: 20)
             HStack {
-                ForEach(["−1500", "−750", "0", "+750", "+1500"], id: \.self) { t in
-                    Text(t).font(.system(.caption2, design: .rounded)).monospacedDigit().foregroundStyle(PC.ink2)
+                ForEach(marks, id: \.self) { t in
+                    Text(t).font(.system(.caption2, design: .rounded)).monospacedDigit().foregroundStyle(PC.ink2).lineLimit(1).fixedSize()
                     if t != "+1500" { Spacer() }
                 }
             }
