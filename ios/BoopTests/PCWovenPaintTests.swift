@@ -31,7 +31,7 @@ import BoopDesign
         try await Task.sleep(for: .seconds(1.5))
         #expect(PCWoven.paintings <= 6, "six rings, painted \(PCWoven.paintings) times")
         // the old light may be painted once more as it fades out
-        #expect(PCWoven.glowPaintings <= 12, "six lights, painted \(PCWoven.glowPaintings) times")
+        #expect((6...12).contains(PCWoven.glowPaintings), "six lights, painted \(PCWoven.glowPaintings) times")
     }
 
     private struct Shares: View {
@@ -55,6 +55,6 @@ import BoopDesign
         PCWoven.glowPaintings = 0
         host.rootView = Shares(first: 0.5)
         try await Task.sleep(for: .seconds(1))
-        #expect(PCWoven.glowPaintings <= 2, "one light, painted \(PCWoven.glowPaintings) times")
+        #expect((1...2).contains(PCWoven.glowPaintings), "one light, painted \(PCWoven.glowPaintings) times")
     }
 }

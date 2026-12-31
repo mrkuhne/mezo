@@ -310,9 +310,16 @@ struct PMaPage: View {
         // the three rings stand in the landscape without a card (owner, 2026-12-31), pressed-in on a past day, where they
         // open nothing; without the landscape („Reduce Transparency") they are on a card
         return Group {
-            if pastDay == nil, !solid { row.pcNarrow() } else if pastDay == nil { PCTile(padding: 0) { row } } else { PCWell(padding: 0, radius: PC.tileRadius) { row } }
+            if pastDay == nil, !solid {
+                // at the largest sizes the rows reach 14 points into the page's margin: the zoom source clips each row to
+                // its own frame, and the ring's light needs that room (its ring still starts on the text's line)
+                row.pcNarrow().padding(.horizontal, typeSize.isAccessibilitySize ? -Self.bigRowRoom : 0)
+            } else if pastDay == nil { PCTile(padding: 0) { row } } else { PCWell(padding: 0, radius: PC.tileRadius) { row } }
         }
     }
+
+    /// The side room of a reading's row at the largest text sizes.
+    private static let bigRowRoom: CGFloat = 14
 
     private func scoreTile(_ ring: ScoreRing) -> some View {
         let big = typeSize.isAccessibilitySize
@@ -336,7 +343,7 @@ struct PMaPage: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.vertical, 10).padding(.horizontal, big ? (pastDay == nil && !solid ? 0 : 14) : 2)
+            .padding(.vertical, 10).padding(.horizontal, big ? Self.bigRowRoom : 2)
         }
     }
 
