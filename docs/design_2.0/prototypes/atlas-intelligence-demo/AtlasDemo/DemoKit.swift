@@ -83,7 +83,8 @@ struct DemoPage<S: DemoState, Content: View>: View {
                 HStack(spacing: 10) {
                     PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular) { dismiss() }
                     Text(screen.title).font(PCFont.group).foregroundStyle(PC.ink)
-                        .lineLimit(typeSize.isAccessibilitySize ? 3 : 2).minimumScaleFactor(0.85)
+                        .lineLimit(2).minimumScaleFactor(0.85)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
