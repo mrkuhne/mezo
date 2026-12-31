@@ -77,7 +77,7 @@ struct AgentScreen: View {
 
     var body: some View {
         DemoPage(screen: .agent, state: $state) { s in
-            if s == .offline { DemoOfflineLine(text: "Nincs internet · a tervet nem lehet megerősíteni") }
+            if s == .offline { DemoOfflineLine(text: "Nincs net · a tervet most nem lehet megerősíteni, hogy semmi ne íródjon el félig.") }
             request
             PCAtlasNote(text: intro(s))
             if closed {
@@ -199,8 +199,8 @@ struct AgentScreen: View {
     /// One quiet line on the whole plan; what a row or the card's head already says is not repeated.
     @ViewBuilder private func footer(_ s: AgentState) -> some View {
         switch s {
-        case .proposed: EmptyView()
-        case .offline: line("lock.fill", "Net nélkül nem erősíthető meg: így biztos, hogy semmi nem íródik el félig.")
+        // offline is explained once, by the line at the top of the page
+        case .proposed, .offline: EmptyView()
         case .running: line("hourglass", "Sorban futnak a lépések, ez pár másodperc.")
         case .done: line("clock.arrow.circlepath", "24 óráig visszavonható.")
         case .partial: line("clock.arrow.circlepath", "A sikertelen lépést 24 óráig újra lehet próbálni.")

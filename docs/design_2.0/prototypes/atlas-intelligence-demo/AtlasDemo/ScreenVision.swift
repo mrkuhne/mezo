@@ -415,10 +415,10 @@ struct VisionScreen: View {
         PCTile(tint: .food, lead: true) {
             VStack(alignment: .leading, spacing: 14) {
                 DemoCardHead(symbol: "clock", title: "Mára elfogytak az elemzések", status: "Holnap újra próbálhatod", hue: .food)
-                PCDial(value: 5, max: 5, hue: .food, size: 140, valueText: "5/5", unit: "ma", parts: 5,
+                PCDial(value: 5, max: 5, hue: .load, size: 140, valueText: "5/5", unit: "ma", parts: 5,
                        accessibilityName: "Ma elhasznált mozdulatelemzés")
                     .frame(maxWidth: .infinity)
-                Text("Naponta legfeljebb 5 mozdulatelemzést készítek, és ma mind az 5 megvolt.")
+                Text("Naponta legfeljebb 5 mozdulatelemzést készítek.")
                     .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 PCSecondaryButton(fit("Holnapra emlékeztess", "Emlékeztess"), symbol: "bell") { toast = "Például: holnap reggel szólok" }
             }

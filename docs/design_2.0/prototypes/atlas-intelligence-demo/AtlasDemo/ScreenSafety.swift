@@ -247,16 +247,17 @@ struct SafetyScreen: View {
 
     @ViewBuilder private var water: some View {
         asked("Ezt kérted", "Írj be még 0,3 liter vizet.")
-        confirmCard(symbol: "drop.fill", hue: .sky, title: "Víz: +0,3 liter",
+        confirmCard(symbol: "drop.fill", hue: .sky, title: Text("Víz: ") + Text(Image(systemName: "arrow.up")).font(.caption.weight(.bold)) + Text(" 0,3 liter"),
+                    spoken: "Víz: még 0,3 liter",
                     reason: "Ez szokatlanul sok egy napra. Biztos, hogy nem elírás?",
                     stats: [("Ma eddig", "4,9", "liter"), ("Ezzel együtt", "5,2", "liter")],
                     yes: "Igen, beírom", no: "Mégsem",
-                    yesResult: "Beírva: +0,3 liter víz.", noResult: "Nem írtam be semmit.")
+                    yesResult: "Beírva: még 0,3 liter víz.", noResult: "Nem írtam be semmit.")
     }
 
     @ViewBuilder private var weightJump: some View {
         asked("Ezt írtad", "Ma 84,9 kg vagyok.")
-        confirmCard(symbol: "scalemass.fill", hue: .lavender, title: "Súly: 84,9 kg",
+        confirmCard(symbol: "scalemass.fill", hue: .lavender, title: Text("Mai súly"), spoken: "Mai súly",
                     reason: "Elírás lehet? Ez 2,5 kilóval több egyetlen nap alatt.",
                     stats: [("Tegnap", "82,4", "kg"), ("Ma", "84,9", "kg")],
                     yes: "Igen, ennyi", no: "Javítom",
@@ -264,11 +265,11 @@ struct SafetyScreen: View {
                     noResult: "Rendben, add meg újra az értéket. Nem írtam be semmit.")
     }
 
-    private func confirmCard(symbol: String, hue: PCHue, title: String, reason: String, stats: [(String, String, String?)],
+    private func confirmCard(symbol: String, hue: PCHue, title: Text, spoken: String, reason: String, stats: [(String, String, String?)],
                              yes: String, no: String, yesResult: String, noResult: String) -> some View {
         PCTile(tint: hue, lead: true) {
             VStack(alignment: .leading, spacing: 14) {
-                DemoCardHead(symbol: symbol, title: title, status: "Ehhez a külön igened kell", hue: hue)
+                SafetyHead(symbol: symbol, title: title, spoken: spoken, status: "Ehhez a külön igened kell", hue: hue)
                 SafetyStats(stats: stats)
                 Text(reason).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 if let answer {
@@ -328,6 +329,29 @@ struct SafetyScreen: View {
             }
         }
         DemoFinePrint(text: "Az ellenőrzés a mentés gombja előtt fut, így nem a beküldés után derül ki, hogy valami gyanús.")
+    }
+}
+
+/// The card head with a drawn mark inside its title (the shared head takes plain words only).
+private struct SafetyHead: View {
+    let symbol: String
+    let title: Text
+    let spoken: String
+    let status: String
+    let hue: PCHue
+
+    var body: some View {
+        HStack(spacing: 12) {
+            PCSymbol(symbol, size: 26).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                title.font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                Text(status).font(PCFont.footnote.weight(.semibold)).foregroundStyle(hue.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(spoken). \(status)")
     }
 }
 

@@ -56,7 +56,7 @@ private enum BlocksState: String, DemoState {
 
     var answer: String {
         switch self {
-        case .sleepTrend: "Az elmúlt két hétben átlagosan 7 óra 20 percet aludtál, a szokásos sávodon belül. Itt vannak a számok."
+        case .sleepTrend: "Az elmúlt két hétben átlagosan 7,3 órát aludtál, a szokásos sávodon belül. Itt vannak a számok."
         case .loadRecovery: "Igen, a két dolog együtt jár nálad. Ez nem azt jelenti, hogy az egyik okozza a másikat."
         case .twoWeeks: "A múlt héten eggyel több edzésed volt, és kicsit nagyobb a terhelésed is."
         case .daily: "Ma eddig jól haladsz. Itt a nap egy pillantásra."
@@ -84,7 +84,7 @@ struct BlocksScreen: View {
             }
             .accessibilityElement(children: .combine)
             blocks(s)
-            composer
+            BlocksComposer()
         }
     }
 
@@ -102,13 +102,12 @@ struct BlocksScreen: View {
         switch s {
         case .sleepTrend:
             BlocksHero(symbol: "moon.fill", title: "Alvás, 14 nap", hue: .lavender, level: .sure) {
-                BlocksBig(value: "7,3", unit: "óra átlag", delta: "+0,2 az előző két hétnél", good: true)
+                BlocksBig(value: "7,3", unit: "óra átlag", delta: "0,2 az előző két hétnél", good: true, up: true)
                 BlocksMetrics(items: [("Legrövidebb éjszaka", "6,4 óra"), ("Leghosszabb éjszaka", "8,1 óra"),
                                       ("Sávon belül", "11 nap a 14-ből")])
             }
-            BlocksCard(symbol: "chart.bar.fill", title: "Alvás napról napra", hue: .lavender) {
-                BlocksSeries(values: sleepDays, band: 7.0...8.5, hue: .lavender, from: "nov. 30.", to: "dec. 13.",
-                             caption: "A sáv a szokásos tartományod.")
+            BlocksCard(symbol: "chart.bar.fill", title: "Alvás és a szokásos sávod", hue: .lavender) {
+                BlocksSeries(values: sleepDays, band: 7.0...8.5, hue: .lavender, from: "nov. 30.", to: "dec. 13.")
             }
             BlocksInsight(text: "A hétvégéken átlagosan 7,9 órát aludtál, hétköznap 7,1 órát.", hue: .lavender)
             BlocksSources(items: ["Alvásnapló: 14 éjszaka (nov. 30. – dec. 13.)", "Szokásos sáv: az elmúlt 60 nap átlaga"])
@@ -122,16 +121,15 @@ struct BlocksScreen: View {
                 }
                 DemoFinePrint(text: "Együtt jár, de ez nem bizonyítja, hogy az egyik okozza a másikat.")
             }
-            BlocksCard(symbol: "dumbbell.fill", title: "Terhelés, 14 nap", hue: .load) {
-                BlocksSeries(values: loadDays, band: 50...75, hue: .load, from: "nov. 30.", to: "dec. 13.",
-                             caption: "Magasabb érték: nagyobb terhelés.")
+            BlocksCard(symbol: "dumbbell.fill", title: "Terhelés a szokásos sávodhoz mérve", hue: .load) {
+                BlocksSeries(values: loadDays, band: 50...75, hue: .load, from: "nov. 30.", to: "dec. 13.")
             }
             BlocksInsight(text: "A három legnehezebb napod után kétszer is gyengébb volt a regenerációd.", hue: .load)
         case .twoWeeks:
             BlocksHero(symbol: "dumbbell.fill", title: "Két hét egymás mellett", hue: .load, level: .sure) {
-                BlocksCompare(label: "Edzések", left: "Előző hét", right: "Múlt hét", a: (3, "3"), b: (4, "4"), delta: "+1", good: true)
-                BlocksCompare(label: "Összidő", left: "Előző hét", right: "Múlt hét", a: (160, "2 óra 40 perc"), b: (205, "3 óra 25 perc"), delta: "+45 perc", good: nil)
-                BlocksCompare(label: "Átlagos alvás", left: "Előző hét", right: "Múlt hét", a: (7.1, "7,1 óra"), b: (7.4, "7,4 óra"), delta: "+0,3 óra", good: true)
+                BlocksCompare(label: "Edzések", left: "Előző hét", right: "Múlt hét", a: (3, "3"), b: (4, "4"), delta: "1", good: true)
+                BlocksCompare(label: "Összidő", left: "Előző hét", right: "Múlt hét", a: (160, "2 óra 40 perc"), b: (205, "3 óra 25 perc"), delta: "45 perc", good: nil)
+                BlocksCompare(label: "Átlagos alvás", left: "Előző hét", right: "Múlt hét", a: (7.1, "7,1 óra"), b: (7.4, "7,4 óra"), delta: "0,3 óra", good: true)
             }
             BlocksCard(symbol: "calendar", title: "Az edzések", hue: .load) {
                 ForEach([("Hétfő", "Felsőtest", "52 perc"), ("Szerda", "Láb", "58 perc"), ("Péntek", "Hát és váll", "49 perc"), ("Szombat", "Séta", "46 perc")], id: \.0) { r in
@@ -144,14 +142,14 @@ struct BlocksScreen: View {
                                       ("Víz", "5 pohár a 8-ból"), ("Teendők", "1 kész a 3-ból")])
             }
             BlocksCard(symbol: "clock", title: "Mi történt ma", hue: .recovery) {
-                BlocksRow(lead: "07:40", title: "Reggeli kitöltés", trailing: "Kipihent vagy")
-                BlocksRow(lead: "09:15", title: "Séta", trailing: "28 perc")
+                BlocksRow(lead: "7:40", title: "Reggeli kitöltés", trailing: "Kipihent vagy")
+                BlocksRow(lead: "9:15", title: "Séta", trailing: "28 perc")
                 BlocksRow(lead: "12:30", title: "Ebéd", trailing: "Rögzítve")
             }
             BlocksChoice(question: "Mi legyen a mai edzéssel?", options: ["Marad a terv szerint", "Legyen könnyebb", "Hagyjuk ki mára"])
         case .uncertain:
             BlocksHero(symbol: "moon.fill", title: "Alvás, hétvége", hue: .lavender, level: .thin) {
-                BlocksBig(value: "–", unit: "óra átlag")
+                BlocksBig(value: "–", spoken: "Nincs átlag")
                 BlocksMetrics(items: [("Mért éjszaka", "1 a 2-ből")])
                 Text("Kevés az adat, ezért nem tudok megbízható átlagot mondani.")
                     .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
@@ -159,7 +157,7 @@ struct BlocksScreen: View {
         case .refused:
             BlocksHero(symbol: "moon.fill", title: "Tegnap éjjel", hue: .lavender, level: .medium) {
                 BlocksBig(value: "6,1", unit: "óra alvás", delta: "1,2 órával az átlagod alatt", good: false)
-                BlocksMetrics(items: [("Lefekvés", "00:20")])
+                BlocksMetrics(items: [("Lefekvés", "0:20")])
             }
             BlocksInsight(text: "Tegnap 1 órával később feküdtél le a szokásosnál.", hue: .lavender)
             PCWell {
@@ -171,7 +169,7 @@ struct BlocksScreen: View {
                 .accessibilityElement(children: .combine)
             }
         case .dataOff:
-            DemoDataOff(domain: "alvás", text: "Amíg ki van kapcsolva, Atlas nem olvassa az alvásadataidat, és nem is számol velük. Bármikor visszakapcsolhatod.")
+            BlocksDataOff()
             BlocksHero(symbol: "dumbbell.fill", title: "Edzés, a héten", hue: .load, level: .sure) {
                 BlocksBig(value: "3", unit: "edzés")
                 BlocksMetrics(items: [("Összidő", "2 óra 30 perc")])
@@ -181,16 +179,34 @@ struct BlocksScreen: View {
             DemoFinePrint(text: "A kártyák a kész üzenettel érkeznek.")
         }
     }
+}
 
-    private var composer: some View {
+private struct BlocksComposer: View {
+    @Environment(\.demoOpen) private var open
+
+    var body: some View {
         HStack(spacing: 10) {
             Text("Írj Atlasnak…").font(PCFont.body).foregroundStyle(PC.ink3)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16).padding(.vertical, 12)
                 .background { PCPressed(radius: 22) }
-            PCRoundButton("arrow.up", label: "Küldés", size: 44) {}
+            PCRoundButton("arrow.up", label: "Küldés", size: 44) { open("Beszélgetés") }
         }
         .pcNarrow()
+    }
+}
+
+/// The switched-off domain, said once: the answer above already explains what it means.
+private struct BlocksDataOff: View {
+    @Environment(\.demoOpen) private var open
+
+    var body: some View {
+        PCTile {
+            VStack(alignment: .leading, spacing: 12) {
+                DemoCardHead(symbol: "lock.fill", title: "Kikapcsolva: alvás", hue: .neutral)
+                PCSecondaryButton("Adathasználat beállítása", symbol: "gearshape") { open("Adathasználat") }
+            }
+        }
     }
 }
 
@@ -230,19 +246,28 @@ private struct BlocksCard<Content: View>: View {
 
 private struct BlocksBig: View {
     let value: String
-    let unit: String
+    var unit: String? = nil
     var delta: String? = nil
     var good: Bool? = nil
+    /// The change's direction, drawn as a small arrow before the plain number.
+    var up: Bool? = nil
+    var spoken: String? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(value).font(PCFont.number(48, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
-                Text(unit).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(spoken ?? value)
+                if let unit { Text(unit).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
             }
             if let delta {
-                Text(delta).font(PCFont.footnote.weight(.semibold))
-                    .foregroundStyle(good == nil ? PC.ink2 : (good! ? PC.better : PC.worseText))
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    if let up {
+                        Image(systemName: up ? "arrow.up" : "arrow.down").font(.caption.weight(.bold))
+                            .accessibilityLabel(up ? "több" : "kevesebb")
+                    }
+                    Text(delta).font(PCFont.footnote.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(good == nil ? PC.ink2 : (good! ? PC.better : PC.worseText))
             }
         }
         .accessibilityElement(children: .combine)
@@ -280,7 +305,6 @@ private struct BlocksSeries: View {
     let hue: PCHue
     let from: String
     let to: String
-    let caption: String
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Canvas { ctx, size in
@@ -302,14 +326,13 @@ private struct BlocksSeries: View {
                 }
             }
             .frame(height: 110)
-            .accessibilityLabel("Grafikon, \(from) és \(to) között")
+            .accessibilityLabel("Grafikon a szokásos sávoddal, \(from) és \(to) között")
             HStack {
                 Text(from)
                 Spacer()
                 Text(to)
             }
             .font(PCFont.footnote).foregroundStyle(PC.ink3)
-            Text(caption).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -367,13 +390,17 @@ private struct BlocksCompare: View {
         VStack(alignment: .leading, spacing: 6) {
             DemoFlow {
                 Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                Text(delta).font(PCFont.bodyStrong).foregroundStyle(good == true ? PC.better : PC.ink2)
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Image(systemName: "arrow.up").font(.caption.weight(.bold))
+                    Text(delta).font(PCFont.bodyStrong)
+                }
+                .foregroundStyle(good == true ? PC.better : PC.ink2)
             }
             row(left, a, dim: true)
             row(right, b, dim: false)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(left) \(a.1), \(right) \(b.1), változás \(delta)")
+        .accessibilityLabel("\(label): \(left) \(a.1), \(right) \(b.1), \(delta) növekedés")
     }
     private func row(_ name: String, _ v: (Double, String), dim: Bool) -> some View {
         VStack(alignment: .leading, spacing: 3) {

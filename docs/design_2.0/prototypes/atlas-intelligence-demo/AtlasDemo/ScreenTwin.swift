@@ -72,7 +72,7 @@ private enum TwinSection: CaseIterable {
 }
 
 private enum TwinAction: String, CaseIterable {
-    case confirm = "Megerősítem", fix = "Javítom", reject = "Elutasítom", forget = "Elfelejteni"
+    case confirm = "Megerősítem", fix = "Javítom", reject = "Elutasítom", forget = "Elfelejtem"
 
     var symbol: String {
         switch self {
@@ -126,7 +126,7 @@ private let twinNodes: [TwinNode] = [
              evidence: ["9 edzés közül 7 reggel volt", "Reggeli edzés után jobb a kedved a naplód szerint"],
              usedBy: ["Heti terv", "Visszatekintés"], history: ["2026. nov. 18. · Először feljegyeztem"],
              dots: (7, 9, "7 reggeli edzés a 9-ből")),
-    TwinNode(id: "calc", label: "Átlagos alvásod 7 óra 20 perc.", section: .facts, kind: "Számolt", source: "Számolt a naplódból",
+    TwinNode(id: "calc", label: "Átlagos alvásod 7,3 óra.", section: .facts, kind: "Számolt", source: "Számolt a naplódból",
              confirmation: "Számolt érték", cert: .sure, symbol: "moon.fill", hue: .lavender, sleep: true, actions: [.fix, .forget],
              evidence: ["Az elmúlt 30 nap éjszakái", "26 napról van adat"], usedBy: ["Visszatekintés", "Kezdőlap"],
              history: ["Hetente újraszámolom"],
@@ -298,7 +298,7 @@ struct TwinScreen: View {
                         Button { forget(n) } label: {
                             HStack(spacing: 5) {
                                 Image(systemName: "eye.slash").font(.caption.weight(.semibold))
-                                Text("Elfelejteni").font(PCFont.label)
+                                Text("Elfelejtem").font(PCFont.label)
                             }
                             .foregroundStyle(PC.ink2)
                             .padding(.horizontal, 12).frame(minHeight: 32)
@@ -309,7 +309,7 @@ struct TwinScreen: View {
                         .buttonStyle(PCPress())
                         .disabled(offline)
                         .opacity(offline ? 0.45 : 1)
-                        .accessibilityLabel("Elfelejteni: \(n.label)")
+                        .accessibilityLabel("Elfelejtem: \(n.label)")
                     }
                 }
                 .padding(.leading, 50).padding(.top, 4)
@@ -412,11 +412,10 @@ struct TwinScreen: View {
     // MARK: data use, withheld, empty
 
     private var withheldCard: some View {
-        let hidden = Set(twinNodes.filter(\.sleep).map(\.kind)).sorted().joined(separator: ", ")
-        return PCTile {
+        PCTile {
             VStack(alignment: .leading, spacing: 12) {
                 DemoCardHead(symbol: "lock.fill", title: "Kikapcsolva: alvás", status: "Ebből semmit nem használok", hue: .neutral)
-                Text("Az alvást tartalmazó sorokat nem mutatom. Érintett fajták: \(hidden.lowercased()).")
+                Text("Most nem mutatom, amit az alvásodból számoltam vagy megfigyeltem, amit erről megerősítettél, és az ide tartozó visszavont feltevést sem.")
                     .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 PCSecondaryButton("Adathasználat beállítása", symbol: "gearshape") { sleepAllowed = false; state = .dataUse }
             }
