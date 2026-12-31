@@ -14,7 +14,10 @@ public struct PCWovenBand: Equatable, Sendable {
 public enum PCWoven {
     #if DEBUG
     /// How often the bands were painted: the tests watch that filling a ring does not paint them again (`mezo-r36n9.586`).
-    nonisolated(unsafe) public static var paintings = 0
+    /// Counted by the ring's line width: other rings of the app are on screen while a test watches its own.
+    nonisolated(unsafe) public static var paintings: [CGFloat: Int] = [:]
+    /// The same for the light around them.
+    nonisolated(unsafe) public static var glowPaintings: [CGFloat: Int] = [:]
     #endif
     /// The mark's own number of bands.
     public static let whole = 5
@@ -69,19 +72,98 @@ public struct PCWovenRing: View {
     public var body: some View {
         let drawable = bands.filter { $0.to > $0.from }
         ZStack {
-            if let first = drawable.first {
+            PCWovenLight(bands: drawable, shown: shown, line: line)
+            PCWovenBands(bands: drawable, shown: shown, line: line)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The bands of a ring without the light around them.
+private struct PCWovenBands: View {
+    let bands: [PCWovenBand]
+    let shown: Double
+    let line: CGFloat
+
+    var body: some View {
+        ZStack {
+            if let first = bands.first {
                 // the round tail, under the bands
                 PCWovenReach(shown: shown, line: line, part: .tail).fill(first.color)
-                PCWovenPaint(bands: drawable, line: line, seam: false).equatable()
+                PCWovenPaint(bands: bands, line: line, seam: false).equatable()
                     .mask { PCWovenReach(shown: shown, line: line, part: .bands) }
                 // a full turn: the last head again past 12 o'clock, over the first band, so the overlap runs all the way round
                 if shown >= PCWoven.full {
-                    PCWovenPaint(bands: drawable, line: line, seam: true).equatable()
+                    PCWovenPaint(bands: bands, line: line, seam: true).equatable()
                         .mask { PCWovenReach(shown: shown, line: line, part: .seam) }
                 }
             }
         }
-        .accessibilityHidden(true)
+    }
+}
+
+/// The light a ring's filled part gives off; a new value fades its own light in while the bands glide there.
+private struct PCWovenLight: View {
+    let bands: [PCWovenBand]
+    let shown: Double
+    let line: CGFloat
+    @Environment(\.accessibilityReduceTransparency) private var solid
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        if shown > 0.0005, !bands.isEmpty, !solid, contrast == .standard {
+            PCWovenGlow(bands: bands, shown: shown, line: line).equatable()
+                .padding(-PCWovenGlow.reach(line))
+                .id([shown] + bands.map(\.to)).transition(.opacity)
+        }
+    }
+}
+
+/// The soft light around the filled part of a ring, each stretch in its own band's colour (owner, 2026-12-31: „subtle glow
+/// effekt"). Painted for the value it ends at, never on the frames between: a blur on every frame would stutter
+/// (`mezo-r36n9.586`). Its frame is the ring's, `reach` wider on every side.
+struct PCWovenGlow: View, Equatable {
+    /// How strong the light is: it has to be felt, not seen as an outline.
+    static let strength = 0.8
+    /// The room the light has past the ring: the blur runs out inside it, or a large ring shows a square edge.
+    static func reach(_ line: CGFloat) -> CGFloat { line * 2.2 }
+
+    let bands: [PCWovenBand]
+    let shown: Double
+    let line: CGFloat
+
+    /// The stretches that shine: the bands cut at the value, a full ring whole.
+    static func lit(_ bands: [PCWovenBand], shown: Double) -> [PCWovenBand] {
+        let end = shown >= PCWoven.full ? 1 : shown
+        return bands.filter { $0.from < end }.map { PCWovenBand(from: $0.from, to: min($0.to, end), color: $0.color) }
+    }
+
+    var body: some View {
+        Canvas { ctx, size in
+            #if DEBUG
+            PCWoven.glowPaintings[line, default: 0] += 1
+            #endif
+            let s = min(size.width, size.height) - 2 * Self.reach(line), r = (s - line) / 2
+            guard r > 0 else { return }
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let lit = Self.lit(bands, shown: min(shown, shown >= PCWoven.full ? 1 : PCWoven.mostOpen(line: line, radius: r)))
+            // around the ring only: on the empty groove it would close a ring that is nearly full
+            let groove = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+                .strokedPath(StrokeStyle(lineWidth: line - 1))
+            ctx.clip(to: groove, options: .inverse)
+            ctx.opacity = Self.strength
+            ctx.addFilter(.blur(radius: line * 0.62))
+            ctx.drawLayer { layer in
+                // from the last to the first, as the bands lie
+                for (i, b) in lit.enumerated().reversed() {
+                    var arc = Path()
+                    arc.addArc(center: c, radius: r, startAngle: .degrees(b.from * 360 - 90), endAngle: .degrees(b.to * 360 - 90), clockwise: false)
+                    let end = shown < PCWoven.full && (i == 0 || i == lit.count - 1)
+                    layer.stroke(arc, with: .color(b.color), style: StrokeStyle(lineWidth: line * 1.15, lineCap: end ? .round : .butt))
+                }
+            }
+        }
+        .allowsHitTesting(false)
     }
 }
 
@@ -95,7 +177,7 @@ private struct PCWovenPaint: View, Equatable {
     var body: some View {
         Canvas { ctx, size in
             #if DEBUG
-            PCWoven.paintings += 1
+            PCWoven.paintings[line, default: 0] += 1
             #endif
             let s = min(size.width, size.height), c = CGPoint(x: size.width / 2, y: size.height / 2), r = (s - line) / 2
             var ring = Path(ellipseIn: CGRect(x: c.x - s / 2, y: c.y - s / 2, width: s, height: s))
@@ -162,23 +244,44 @@ struct PCWovenReach: Shape {
 }
 
 /// A whole cut into three shares (the macros of a day): the cuts glide when the shares change.
-public struct PCShareRing: View, Animatable {
-    var first: Double
-    var second: Double
+public struct PCShareRing: View {
+    let first: Double
+    let second: Double
     let colors: [Color]
     let line: CGFloat
     public init(first: Double, second: Double, colors: [Color], line: CGFloat) {
         self.first = first; self.second = second; self.colors = colors; self.line = line
     }
 
-    public nonisolated var animatableData: AnimatablePair<Double, Double> {
+    static func bands(_ first: Double, _ second: Double, _ colors: [Color]) -> [PCWovenBand] {
+        let cut = first + second
+        return [PCWovenBand(from: 0, to: first, color: colors[0]), PCWovenBand(from: first, to: cut, color: colors[1]),
+                PCWovenBand(from: cut, to: 1, color: colors[2])]
+    }
+
+    public var body: some View {
+        ZStack {
+            // the light belongs to where the cuts end up: blurred again on every frame of the glide it would stutter
+            PCWovenLight(bands: Self.bands(first, second, colors).filter { $0.to > $0.from }, shown: 1, line: line)
+            PCShareBands(first: first, second: second, colors: colors, line: line)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The three gliding shares themselves.
+struct PCShareBands: View, Animatable {
+    var first: Double
+    var second: Double
+    let colors: [Color]
+    let line: CGFloat
+
+    nonisolated var animatableData: AnimatablePair<Double, Double> {
         get { AnimatablePair(first, second) }
         set { first = newValue.first; second = newValue.second }
     }
 
-    public var body: some View {
-        let cut = first + second
-        PCWovenRing(bands: [PCWovenBand(from: 0, to: first, color: colors[0]), PCWovenBand(from: first, to: cut, color: colors[1]),
-                            PCWovenBand(from: cut, to: 1, color: colors[2])], line: line)
+    var body: some View {
+        PCWovenBands(bands: PCShareRing.bands(first, second, colors).filter { $0.to > $0.from }, shown: 1, line: line)
     }
 }

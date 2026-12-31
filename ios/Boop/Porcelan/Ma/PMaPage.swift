@@ -44,6 +44,7 @@ struct PMaPage: View {
     @State private var rutinPage = false
     @State private var rutinZoom = "rutin-card"
     @State private var connecting = false
+    @Environment(\.accessibilityReduceTransparency) private var solid
     @State private var kaja: KajaDay?
     @State private var pastBrief: Brief?
     @State private var pastFailed = false
@@ -66,23 +67,28 @@ struct PMaPage: View {
     private var unread: Bool { brief == nil && !waiting }
 
     var body: some View {
-        PCPage(tab: .ma, lean: lean) {
+        PCPage(tab: .ma, lean: lean, shelfAfter: 14) {   // the shelf waits for the lead's first line: the sky is behind the header
             PCHeader(isToday: pastDay == nil, day: pastDay, onCalendar: { calendarOpen = true }, onSettings: openAccount,
                      onToday: { pick(nil) })
         } content: {
-            if let brief {
-                atlasNote(brief)
-            } else if message != nil, waiting || problemNote != nil {
-                // his message does not need the brief: it leads while the brief is on its way or cannot be reached
-                atlasNote(nil)
-            } else if waiting {
-                PMaSkeleton().transition(.opacity)
-            } else if let note = problemNote {
-                // no brief, no sentence: what is wrong and what to do is the page's lead
-                problemLead(note)
-            } else if pastDay == nil {
-                emptyTile(Self.previewLearning ?? napEmptyState(link))
+            // one lead in every state, the landscape behind it
+            VStack(alignment: .leading, spacing: PC.groupGap) {
+                if let brief {
+                    atlasNote(brief)
+                } else if message != nil, waiting || problemNote != nil {
+                    // his message does not need the brief: it leads while the brief is on its way or cannot be reached
+                    atlasNote(nil)
+                } else if waiting {
+                    PMaSkeleton().transition(.opacity)
+                } else if let note = problemNote {
+                    // no brief, no sentence: what is wrong and what to do is the page's lead
+                    problemLead(note)
+                } else if pastDay == nil {
+                    emptyTile(Self.previewLearning ?? napEmptyState(link))
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .pcLandscape(.dusk)
             if pastDay == nil, noticeMovement, let movement = mozgas?.movement {
                 PMaMozgasCard(movement: movement, waiting: mozgas?.waiting ?? [], onAnswer: { movementOpen = movement },
                               onDismiss: dismissMovement)
@@ -290,7 +296,7 @@ struct PMaPage: View {
 
     // MARK: - The three readings
 
-    /// Terhelés · Regeneráció · Alvás: three bare rings on one card, rows under each other at the largest sizes.
+    /// Terhelés · Regeneráció · Alvás: three bare rings side by side, rows under each other at the largest sizes.
     private var readings: some View {
         let rings = dailyScores(brief)
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
@@ -301,19 +307,19 @@ struct PMaPage: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 8)
-        // with a score to read, one line on what the three measure
-        let card = VStack(spacing: 0) {
-            row
-            if rings.contains(where: { $0.percent != nil }) {
-                PCAbout(PAbout.scores(isToday: pastDay == nil))
-                    .padding(.horizontal, PCCalm.rowInset).padding(.bottom, PCCalm.padding)
-            }
-        }
-        // one card, the three rings bare on it: raised on the live day (each opens its page), pressed-in on a past one
+        // the three rings stand in the landscape without a card (owner, 2026-12-31), pressed-in on a past day, where they
+        // open nothing; without the landscape („Reduce Transparency") they are on a card
         return Group {
-            if pastDay == nil { PCTile(padding: 0) { card } } else { PCWell(padding: 0, radius: PC.tileRadius) { card } }
+            if pastDay == nil, !solid {
+                // at the largest sizes the rows reach 14 points into the page's margin: the zoom source clips each row to
+                // its own frame, and the ring's light needs that room (its ring still starts on the text's line)
+                row.pcNarrow().padding(.horizontal, typeSize.isAccessibilitySize ? -Self.bigRowRoom : 0)
+            } else if pastDay == nil { PCTile(padding: 0) { row } } else { PCWell(padding: 0, radius: PC.tileRadius) { row } }
         }
     }
+
+    /// The side room of a reading's row at the largest text sizes.
+    private static let bigRowRoom: CGFloat = 14
 
     private func scoreTile(_ ring: ScoreRing) -> some View {
         let big = typeSize.isAccessibilitySize
@@ -333,11 +339,11 @@ struct PMaPage: View {
                         Spacer(minLength: 0)
                     }
                 } else {
-                    VStack(spacing: 0) { dial; name.lineLimit(1).minimumScaleFactor(0.8) }
+                    VStack(spacing: 0) { dial; name.lineLimit(1).minimumScaleFactor(0.7) }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.vertical, 10).padding(.horizontal, big ? 14 : 6)
+            .padding(.vertical, 10).padding(.horizontal, big ? Self.bigRowRoom : 2)
         }
     }
 
@@ -675,18 +681,22 @@ extension PCHue {
 
 /// The first brief is on its way: quiet bones in the shape of what comes, never a made-up number.
 struct PMaSkeleton: View {
+    @Environment(\.accessibilityReduceTransparency) private var solid
+
     var body: some View {
-        VStack(alignment: .leading, spacing: PC.gap) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 12) { PCBone(width: 34, height: 34, radius: 17); PCBone(width: 80, height: 11) }
-                PCBone(width: 220, height: 18)
-                PCBone(height: 12); PCBone(height: 12); PCBone(width: 180, height: 12)
+        // the lead's own shape in the landscape (chip, headline, sentence, button), so nothing jumps when it arrives
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 8) { PCBone(width: 34, height: 34, radius: 17); PCBone(width: 104, height: 12) }
+                PCBone(width: 190, height: 24)
             }
-            .padding(PC.tilePadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .pcCard { PCRaised() }
-            PCBone(height: 150, radius: PC.tileRadius)
+            .frame(height: 184)
+            VStack(alignment: .leading, spacing: 10) { PCBone(height: 12); PCBone(width: 180, height: 12) }
+            PCBone(height: 52, radius: 14).padding(.top, 20)
         }
+        .padding(PC.tilePadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pcCard { if solid { PCRaised() } else { Color.clear } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("A nap betöltése folyamatban")
     }

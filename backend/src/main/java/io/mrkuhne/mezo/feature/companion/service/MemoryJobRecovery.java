@@ -110,7 +110,8 @@ public class MemoryJobRecovery {
                     return;
                 }
                 ForgetPayload forgotten = forgetPayload(job.payload());
-                jobs.run(job, () -> listener.replay(job.owner(), forgotten.days(), forgotten.vetoIds()), clock);
+                jobs.run(job, () -> listener.replay(job.owner(), forgotten.days(), forgotten.vetoIds(),
+                        forgotten.at()), clock);
             }
             default -> {
                 log.warn("Memory job {} has an unknown kind {} — abandoned", job.id(), job.kind());
@@ -149,12 +150,13 @@ public class MemoryJobRecovery {
     }
 
     /** A forget job's payload: its days and its own veto ids (never text). */
-    private record ForgetPayload(Set<LocalDate> days, List<UUID> vetoIds) {
+    private record ForgetPayload(Set<LocalDate> days, List<UUID> vetoIds, Instant at) {
     }
 
     private ForgetPayload forgetPayload(String payload) {
         Set<LocalDate> days = new HashSet<>();
         List<UUID> vetoIds = new ArrayList<>();
+        Instant at = Instant.now(); // a job written before the time was stored
         if (payload != null && !payload.isBlank()) {
             JsonNode node = objectMapper.readTree(payload);
             for (JsonNode day : node.path("days")) {
@@ -163,7 +165,10 @@ public class MemoryJobRecovery {
             for (JsonNode id : node.path("vetoIds")) {
                 vetoIds.add(UUID.fromString(id.asString()));
             }
+            if (node.hasNonNull("at")) {
+                at = Instant.parse(node.path("at").asString());
+            }
         }
-        return new ForgetPayload(days, vetoIds);
+        return new ForgetPayload(days, vetoIds, at);
     }
 }

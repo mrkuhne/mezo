@@ -66,6 +66,7 @@ public class MemoryJobWriter {
         List<String> keys = event.vetoTexts().stream().filter(t -> t != null && !t.isBlank())
                 .map(MemoryForgetVetoEntity::factTextVetoKey).distinct().toList();
         List<String> vetoIds = forgetQuery.vetoIds(event.userId(), keys).stream().map(UUID::toString).toList();
-        return objectMapper.writeValueAsString(Map.of("days", days, "vetoIds", vetoIds));
+        return objectMapper.writeValueAsString(Map.of("days", days, "vetoIds", vetoIds, "at",
+                event.at().toString()));
     }
 }

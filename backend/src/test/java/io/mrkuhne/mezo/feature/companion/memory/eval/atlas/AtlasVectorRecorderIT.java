@@ -45,6 +45,7 @@ class AtlasVectorRecorderIT {
     @Test
     void record_shouldAddEveryMissingVectorToTheFixture() throws Exception {
         TreeSet<String> wanted = new TreeSet<>(AtlasThresholdCorpus.texts());
+        wanted.addAll(AtlasRestatingTurnsTest.texts());
         for (String row : List.of("real-vectors", "real-vectors-tuned")) {
             if (Files.exists(missingFile(row))) {
                 wanted.addAll(MAPPER.readValue(missingFile(row).toFile(), new TypeReference<List<String>>() { }));

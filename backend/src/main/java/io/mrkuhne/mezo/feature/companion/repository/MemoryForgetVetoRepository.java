@@ -9,6 +9,9 @@ public interface MemoryForgetVetoRepository extends JpaRepository<MemoryForgetVe
 
     boolean existsByCreatedByAndDomainAndVetoKeyAndDeletedFalse(UUID createdBy, String domain, String vetoKey);
 
+    List<MemoryForgetVetoEntity> findByCreatedByAndDomainAndVetoKeyInAndDeletedFalse(UUID createdBy, String domain,
+                                                                                     java.util.Collection<String> vetoKeys);
+
     List<MemoryForgetVetoEntity> findByCreatedByAndDomainAndDeletedFalse(UUID createdBy, String domain);
 
     /**
