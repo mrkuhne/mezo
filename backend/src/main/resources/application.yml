@@ -595,6 +595,11 @@ mezo:
         enabled: true
         delay: PT5S
         compact-cron: "0 50 3 * * *"
+      # Stored AI texts follow a late log (mezo-r36n9.585; limits: mezo.lifelog.freshness); off = the FreshnessJob bean
+      # does not exist
+      freshness-job:
+        enabled: true
+        delay: PT1M
       # "Most ne tanulj" (mezo-rrjxe): stamps expired learning pauses, sends "Újra figyelek" and the 3-day
       # reminder of an open-ended pause; off = the LearningPauseExpiryJob bean does not exist
       learning-pause-expiry-job:
@@ -752,6 +757,11 @@ mezo:
   # Boop morning brief (mezo-r36n9.7) — binds BoopProperties. steps-goal = a full "mozgás" score;
   # regen-per-day = manual regenerations of one day's brief (the 4th is a 409
   # BOOP_REGENERATE_LIMIT_REACHED).
+  lifelog:
+    # A stored text (day review, weekly review, memoir) is written again when a fact behind it changed (mezo-r36n9.585)
+    freshness:
+      debounce: 10m          # after the last change: three logs in a row are one rewrite
+      rewrites-per-day: 20   # the rest is written the next day, the newest first
   boop:
     steps-goal: 9000
     regen-per-day: 3

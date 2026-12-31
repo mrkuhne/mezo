@@ -9,12 +9,14 @@ import io.mrkuhne.mezo.feature.lifelog.repository.FactChangeRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -66,15 +68,24 @@ public class FactChangeDispatcher {
         }
     }
 
+    /** A kind this version does not know (an older server after a newer one) must not hold back everything after it. */
+    private static <E extends Enum<E>> Optional<E> known(Class<E> kind, String name) {
+        Optional<E> found = Arrays.stream(kind.getEnumConstants()).filter(type -> type.name().equals(name)).findFirst();
+        if (found.isEmpty()) {
+            log.warn("A change of the unknown kind {} was skipped", name);
+        }
+        return found;
+    }
+
     private static FactsChangedEvent event(UUID owner, List<FactChangeEntity> entries) {
         Set<FactType> types = EnumSet.noneOf(FactType.class);
         Set<StandingType> standing = EnumSet.noneOf(StandingType.class);
         for (FactChangeEntity entry : entries) {
             String type = entry.getFactType();
             if (type.startsWith(FactChangeEntity.STANDING_PREFIX)) {
-                standing.add(StandingType.valueOf(type.substring(FactChangeEntity.STANDING_PREFIX.length())));
+                known(StandingType.class, type.substring(FactChangeEntity.STANDING_PREFIX.length())).ifPresent(standing::add);
             } else {
-                types.add(FactType.valueOf(type));
+                known(FactType.class, type).ifPresent(types::add);
             }
         }
         List<FactChangeEntity> dated = entries.stream().filter(e -> e.getDayFrom() != null).toList();

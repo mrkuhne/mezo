@@ -101,6 +101,18 @@ class FactChangeDispatcherIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void aKindThisVersionDoesNotKnowHoldsNothingBack() {
+        note("SOMETHING_NEWER", DAY, DAY);
+        note("standing.SOMETHING_NEWER", null, null);
+        water(owner, DAY);
+
+        dispatcher(heard::add).dispatch();
+
+        assertThat(heard).singleElement().satisfies(event -> assertThat(event.types()).containsExactly(FactType.WATER));
+        assertThat(untold()).isZero();
+    }
+
+    @Test
     void afterAMonthTheNewestEntryOfADayAndTypeStays() {
         for (int daysAgo : List.of(70, 50, 40)) {
             old("WATER", DAY, daysAgo);
