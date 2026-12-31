@@ -67,11 +67,13 @@ public struct NightPage: Sendable, Equatable {
     /// Oldest first; a day without a night is left out.
     public let nights: [Night]
     public let review: NightReview?
+    /// What happened before he went to bed; nil when the night has no bedtime.
+    public let before: NightBefore?
     /// The long evaluation is being written; `review` holds the short rule words meanwhile.
     public let writing: Bool
 
-    public init(date: String, nights: [Night], review: NightReview? = nil, writing: Bool = false) {
-        self.date = date; self.nights = nights; self.review = review; self.writing = writing
+    public init(date: String, nights: [Night], review: NightReview? = nil, before: NightBefore? = nil, writing: Bool = false) {
+        self.date = date; self.nights = nights; self.review = review; self.before = before; self.writing = writing
     }
 
     /// The night he woke from on the page's day.
@@ -89,6 +91,11 @@ extension NightPage {
                   },
                   review: p.review.map { r in
                       NightReview(headline: r.value1.headline, paragraphs: r.value1.paragraphs, tonight: r.value1.tonight)
+                  },
+                  before: p.before.map { b in
+                      NightBefore(says: b.value1.says, items: b.value1.items.map {
+                          .init(kind: $0.kind, time: $0.time, title: $0.title, text: $0.text, notable: $0.notable)
+                      }, notSeen: b.value1.notSeen)
                   },
                   // an unknown state reads as ready: what there is, is shown
                   writing: p.reviewState == "writing")

@@ -13,7 +13,9 @@ private func nightJSON(date: String = "2026-11-10", state: String = "ready", hea
     #"""
     {"date":"\#(date)","nights":[\#(nightRow("2026-11-08", bed: nil, wake: nil, total: 420, stages: false)),\#(nightRow(date))],
      "reviewState":"\#(state)",
-     "review":{"headline":"\#(headline)","paragraphs":["Első.","Második."],"tonight":"Ma este 22:30-kor feküdj le.","aiWords":true}}
+     "review":{"headline":"\#(headline)","paragraphs":["Első.","Második."],"tonight":"Ma este 22:30-kor feküdj le.","aiWords":true},
+     "before":{"says":"Későn értél haza.","items":[{"kind":"load","title":"Napi terhelés","text":"Könnyű napod volt.","notable":false},
+       {"kind":"bedtime","time":"23:05","title":"Lefekvés","text":"Később a szokásosnál.","notable":true}],"notSeen":"Nem írtál be étkezést."}}
     """#
 }
 
@@ -60,6 +62,8 @@ struct NightStoreTests {
         #expect(page.night?.deepMin == 80)
         #expect(page.review?.paragraphs == ["Első.", "Második."])
         #expect(page.review?.tonight == "Ma este 22:30-kor feküdj le.")
+        #expect(page.before?.says == "Későn értél haza." && page.before?.notSeen == "Nem írtál be étkezést.")
+        #expect(page.before?.items.map(\.time) == [nil, "23:05"] && page.before?.notableCount == 1)
         #expect(!s.failed && !s.loading && !s.waiting)
         // the pulse is asked for this night alone: 23:05 the evening before to 06:17
         #expect(reader.asked.count == 1)
@@ -155,10 +159,12 @@ struct NightChartTests {
 
     @Test func theAxisLeavesRoomForTheBedAndWakeTimes() {
         let t = NightAxis.ticks(bedtime: "23:05", minutes: 432)
-        #expect(t.map(\.label) == ["01:00", "03:00"])
+        #expect(t.map(\.label) == ["02:00", "04:00"])   // the middle of the night, not its first half
         #expect(t.allSatisfy { $0.at > 0.22 && $0.at < 0.78 })
-        let long = NightAxis.ticks(bedtime: "21:30", minutes: 660)
-        #expect(long.count <= 3)
+        #expect(NightAxis.ticks(bedtime: "00:35", minutes: 395).map(\.label) == ["03:00", "05:00"])
+        #expect(NightAxis.ticks(bedtime: "21:30", minutes: 660).map(\.label) == ["00:00", "03:00", "06:00"])
+        #expect(NightAxis.ticks(bedtime: "02:00", minutes: 300).map(\.label) == ["04:00", "05:00"])
+        #expect(NightAxis.ticks(bedtime: "02:50", minutes: 30).count <= 1)
         #expect(NightAxis.ticks(bedtime: "xx", minutes: 400).isEmpty)
     }
 

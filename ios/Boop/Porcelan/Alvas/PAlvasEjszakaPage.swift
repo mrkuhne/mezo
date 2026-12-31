@@ -3,7 +3,7 @@ import BoopCore
 import BoopDesign
 
 /// ATLAS · Porcelán — the sleep page behind Ma's sleep score (`mezo-r36n9.595`). Last night first, as steps through its
-/// stages; then what Atlas makes of it; then the fortnight, the rhythm of going to bed, and the month's trends.
+/// stages; then what Atlas makes of it and what happened before it; then the fortnight, the rhythm of going to bed, and the month's trends.
 /// Everything but the two score pages' shared frame lives here: the score itself stands beside Atlas's words.
 struct PAlvasEjszakaPage: View {
     let onBack: () -> Void
@@ -45,6 +45,7 @@ struct PAlvasEjszakaPage: View {
             PCPageLead("Alvás", scene: "alvas", height: 128)
             lead
             evaluation
+            if let night = page?.night, let before = page?.before { PAlvasElotteCard(before: before, night: night) }
             history
         }
         // read again when the night changes under the page: one written by hand here, or a sync that corrected it

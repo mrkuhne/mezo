@@ -5,6 +5,11 @@
 	<!-- Keys Xcode's generated Info.plist cannot emit from INFOPLIST_KEY_* build settings (merged with the generated ones). -->
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Az Atlas az általad beállított ébresztőket így tudja megszólaltatni, akkor is, ha le van zárva a telefon.</string>
+	<!-- Only for the hour of darkness on the sleep page; the approximate place is enough and stays on the phone. -->
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Az Atlas a hozzávetőleges helyzetedből számolja ki, mikor sötétedik be nálad. A helyzeted a telefonodon marad.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<!-- The app is always dark (owner, 2026-12-27): system panels, alerts and the launch screen too. -->

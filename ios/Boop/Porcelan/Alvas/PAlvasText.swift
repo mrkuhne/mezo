@@ -103,6 +103,38 @@ enum PAlvasText {
         return s + (short ? " Miért lett ilyen rövid, és mit tegyek ma este?" : " Mi segített, és mire figyeljek ma este?")
     }
 
+    // MARK: - The hours before the night
+
+    static func beforeStatus(_ b: NightBefore) -> String {
+        b.notableCount == 0 ? "Nem látok semmi feltűnőt" : "\(b.notableCount) dolog számíthatott"
+    }
+
+    static func symbol(_ i: NightBefore.Item) -> String {
+        switch i.kind {
+        case "bedtime": "bed.double.fill"
+        case "dusk": "sunset.fill"
+        case "training": i.title == "Röplabda" ? "volleyball.fill" : i.title == "Edzés" ? "dumbbell.fill" : "figure.run"
+        case "load": "bolt.fill"
+        case "meal": "fork.knife"
+        case "drink", "caffeine": "mug.fill"
+        case "water": "drop.fill"
+        case "alcohol": "wineglass.fill"
+        case "stress": "brain.fill"
+        case "pulse": "waveform.path.ecg"
+        default: "clock.fill"
+        }
+    }
+
+    static func spoken(_ i: NightBefore.Item) -> String {
+        [i.notable ? "Számíthatott." : nil, i.title + (i.time.map { ", \($0)." } ?? "."), i.text].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// What is missing from the evening, in one place.
+    static func leftOut(_ notSeen: String?, darknessRefused: Bool) -> String? {
+        let parts = [notSeen, darknessRefused ? "Azt, hogy mikor sötétedett be, a helyzeted nélkül nem tudom." : nil].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
     private static let calendar: Calendar = {
         var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC") ?? .gmt; return c
     }()

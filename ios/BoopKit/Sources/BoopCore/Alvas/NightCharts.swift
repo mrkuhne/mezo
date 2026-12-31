@@ -9,18 +9,22 @@ public struct NightAxis: Sendable, Equatable {
         public let at: Double
         public let label: String
     }
-    /// Whole hours far enough from both ends for the bed and wake times to stand there.
+    /// Whole hours far enough from both ends for the bed and wake times to stand there, at an even step that keeps them
+    /// apart, and as near the middle as that step allows.
     public static func ticks(bedtime: String, minutes: Int, most: Int = 3) -> [Tick] {
         guard let start = clockMinutes(bedtime), minutes > 0 else { return [] }
-        let first = (start / 60 + 1) * 60
-        let hours = stride(from: first, to: start + minutes, by: 60).filter { h in
-            let at = Double(h - start) / Double(minutes)
-            return at > 0.22 && at < 0.78
+        func at(_ h: Int) -> Double { Double(h - start) / Double(minutes) }
+        let hours = stride(from: (start / 60 + 1) * 60, to: start + minutes, by: 60).filter { at($0) > 0.22 && at($0) < 0.78 }
+        guard !hours.isEmpty else { return [] }
+        var step = 1
+        while Double(step * 60) / Double(minutes) < 0.2 || (hours.count + step - 1) / step > most { step += 1 }
+        let sets = (0..<min(step, hours.count)).map { from in stride(from: from, to: hours.count, by: step).map { hours[$0] } }
+        // the fullest set, then the one that stands most in the middle
+        let best = sets.min { a, b in
+            func off(_ s: [Int]) -> Double { abs(s.map(at).reduce(0, +) / Double(s.count) - 0.5) }
+            return a.count != b.count ? a.count > b.count : off(a) < off(b)
         }
-        let step = max(1, Int((Double(hours.count) / Double(most)).rounded(.up)))
-        return hours.enumerated().filter { $0.offset % step == 0 }.map { _, h in
-            Tick(at: Double(h - start) / Double(minutes), label: String(format: "%02d:00", h / 60 % 24))
-        }
+        return (best ?? []).map { Tick(at: at($0), label: String(format: "%02d:00", $0 / 60 % 24)) }
     }
 }
 
