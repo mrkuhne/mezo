@@ -30,8 +30,8 @@ import org.springframework.stereotype.Component;
  * it — so the turns are read. Each message and answer is cut into sentences and clauses: a whole answer is about many
  * things, and one sentence of it would never come near the forgotten text's vector.
  *
- * <p>A piece counts when it contains the forgotten text word for word, or reaches {@code forget-veto-similarity} — unless
- * a fact he still wants known is at least as close to it: then it is that fact's sentence. Reads only; throws when the
+ * <p>A piece counts when it contains the forgotten text word for word or is close to it ({@link #restates}) — unless a
+ * fact he still wants known is at least as close to it: then it is that fact's sentence. Reads only; throws when the
  * embedding provider is down (the propagation job is retried).
  */
 @Slf4j
@@ -42,6 +42,12 @@ public class RestatingTurns {
 
     /** Turns read per forget, the closest first. */
     static final int MAX_TURNS = 500;
+    /**
+     * Cosine from which a piece restates the forgotten text, measured on real vectors of invented turns
+     * (AtlasRestatingTurnsTest). Lower than the relearn veto on purpose: that one silently drops what he says NOW, this
+     * one takes an old turn out of the memory search, and a rewording left behind brings the forgotten thing back.
+     */
+    public static final double SIMILARITY = 0.70;
     /** Texts per embedding request. */
     private static final int BATCH = 256;
     private static final int MIN_WORDS = 2;
@@ -108,8 +114,11 @@ public class RestatingTurns {
     private Set<String> closeTo(UUID userId, List<String> forgotten, Map<String, float[]> vectors) {
         Map<String, Double> close = new HashMap<>();
         vectors.forEach((piece, vector) -> {
-            double best = best(vector, forgotten, vectors);
-            if (best >= atlas.forgetVetoSimilarity() && !forgotten.contains(piece)) {
+            double best = forgotten.contains(piece) ? -1 : forgotten.stream().mapToDouble(text -> {
+                double cosine = FactNeighbourLookup.dot(vector, vectors.get(text));
+                return restates(text, piece, cosine, atlas.forgetVetoSimilarity()) ? cosine : -1;
+            }).max().orElse(-1);
+            if (best > 0) {
                 close.put(piece, best);
             }
         });
@@ -128,6 +137,14 @@ public class RestatingTurns {
             }
         });
         return out;
+    }
+
+    /**
+     * Whether {@code piece} at {@code cosine} says the {@code forgotten} text again. Under the relearn veto a piece whose
+     * numbers or negation differ is another statement („napi 3 kávé” / „napi 2 kávé”).
+     */
+    public static boolean restates(String forgotten, String piece, double cosine, double veto) {
+        return cosine >= veto || cosine >= SIMILARITY && !FactNeighbourLookup.saidDiffers(forgotten, piece);
     }
 
     private static double best(float[] vector, List<String> texts, Map<String, float[]> vectors) {
@@ -150,7 +167,7 @@ public class RestatingTurns {
     }
 
     /** The sentences of {@code text} and, where a sentence has several, its clauses; each as a veto key is written. */
-    static List<String> pieces(String text) {
+    public static List<String> pieces(String text) {
         Set<String> out = new LinkedHashSet<>();
         for (String line : text == null ? new String[0] : text.split("\\R")) {
             for (String sentence : RememberIntent.sentencesOf(MARKUP.matcher(line).replaceAll(" "))) {

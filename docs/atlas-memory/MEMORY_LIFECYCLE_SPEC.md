@@ -79,6 +79,24 @@ receipt on the iPhone); tool results stored with a later, unforgotten reply are 
 a raw message the user restates in a later conversation stays in that conversation's own
 transcript; the thresholds are measured on recorded production vectors (4.5, `MEMORY_EVALUATION_BASELINE.md` §Real vectors and the thresholds).
 
+### The rest of the forget (`mezo-r36n9.485.24`, switch `forget-complete`, needs `forget-v2`)
+
+- **Turns that only restated it.** After the veto vectors, `RestatingTurns` reads up to 500 of the owner's visible turns, the
+  closest to the forgotten text first. A message or answer is cut into sentences and clauses. A piece counts when it holds the
+  forgotten text word for word, or its cosine is at least 0.70 with the same numbers and negation, or at least
+  `forget-veto-similarity`. It does not count when a fact he still wants known is at least as close. The turn is then hidden
+  like a source turn (`extraction_blocked`, mentions); it stays visible in the chat.
+- **„Jegyezd meg" takes the refusal back.** Only for a fact whose verified quote lies in the request. The refusals it restates
+  (word for word, or by meaning with the same numbers and negation) are soft-deleted in the transaction that learns it. What the
+  forget removed stays gone. A person fact he once took back becomes active again, with this message as its source. When the
+  texts cannot be compared, only the word-for-word refusal is lifted and the turn learns nothing without a yes.
+- **A restatement outside such a request** stops the turn's auto-learning, as a near hit does.
+- **A rewrite that failed is owed.** Summaries are hidden before the turns are. Every hidden day or rung without a living
+  successor is written again, whichever run hid it; a rung waits for its days. A failure fails the job (retried), and the nightly
+  run pays what is left, at most `synthesis-budget.refresh-per-night` days and as many rungs.
+- **Undo on a person's page** also hides the message the fact came from and cleans the bell and the day's summary. The text is
+  refused word for word only: an undo often means „this is wrong", and a paraphrase guard would drop the correction in silence.
+
 ## What never becomes a candidate (2.1, `mezo-r36n9.485.5`, switch `structured-extraction`)
 
 The extractor labels each fact; `StructuredFactGate` (code) decides. Dropped before any `learned_fact` row exists,
