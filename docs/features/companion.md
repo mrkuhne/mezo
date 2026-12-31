@@ -4408,7 +4408,8 @@ NARRATIVE itself (that's proactive-owned, [proactive.md §1 "WR"](proactive.md))
   transcript reads as Mezo genuinely speaking first, not answering a hidden scripted question.
   **Swallow-and-log on any failure** (bad LLM call, blank answer): the conversation simply stays
   empty, exactly as a plain `createConversation()` call would leave it — a broken opening turn never
-  fails the create request. **`mezo-ozri.8`:** the call is wrapped in
+  fails the create request. Since `mezo-r36n9.585` it is `AiFeature.CHAT_OPENING`: the chat's own day, without the people
+  he wrote about. **`mezo-ozri.8`:** the call is wrapped in
   `LlmCallContextHolder.runWith(companion_chat / opening_turn / conversation:<id>)` like every other
   LLM entry point — it shipped untagged, so it booked as `feature='unknown'` in the cost reports AND
   bypassed the per-user USD cap (`mezo-ozri.6`), whose gate lives inside `runWith`. An over-budget

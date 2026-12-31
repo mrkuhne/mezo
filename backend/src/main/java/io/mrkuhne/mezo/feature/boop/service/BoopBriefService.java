@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.boop.port.BoopCapacityPort;
 import io.mrkuhne.mezo.feature.boop.repository.BoopBriefRepository;
 import io.mrkuhne.mezo.feature.boop.service.BoopScores.Scores;
 import io.mrkuhne.mezo.feature.boop.service.BoopVerdictWriter.Verdicts;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
@@ -95,13 +96,14 @@ public class BoopBriefService {
     private final BoopScores scores;
     private final ZoneId zone;
     private final LifeContext lifeContext;
+    private final SensitivityGate gate;
     /** When the rewrite of a day's words last started: one at a time, and a failed one waits like a young text. */
     private final Map<String, Instant> rewrites = new ConcurrentHashMap<>();
 
     public BoopBriefService(BoopDayAssembler assembler, BoopVerdictWriter verdictWriter, BoopBriefMapper mapper,
                             BoopCapacityPort capacityPort, BoopBriefRepository briefs, BoopBriefStore store, ObjectMapper objectMapper,
                             BoopProperties props, WearableProperties wearableProperties,
-                            LifeContext lifeContext) {
+                            LifeContext lifeContext, SensitivityGate gate) {
         this.assembler = assembler;
         this.verdictWriter = verdictWriter;
         this.mapper = mapper;
@@ -113,6 +115,7 @@ public class BoopBriefService {
         this.scores = new BoopScores(props);
         this.zone = ZoneId.of(wearableProperties.zone());
         this.lifeContext = lifeContext;
+        this.gate = gate;
     }
 
     public BoopBrief get(UUID owner, LocalDate date) {
@@ -282,7 +285,9 @@ public class BoopBriefService {
             : EnergyCurveModel.hourly(s.forma(), sessionTime, lunch(day), capacity.hourly19());
         Verdicts plain = verdictWriter.rules(day, s, localNow);
         Verdicts rules = capacity == null ? plain : plain.withCapacityReason(capacity.reasonFacts());
-        String logged = lifeContext.assemble(owner, AiFeature.BRIEF.profile().orElseThrow(), day.date()).text();
+        // nobody asked for these words: the parts of his own words that only a question opens stay out (Atlas 4.2)
+        String logged = lifeContext.assemble(owner, AiFeature.BRIEF.profile().orElseThrow(), day.date(), facts ->
+            gate.shown(owner, SensitivityGate.measurements(gate.proactive()), SensitivityGate.CLOSED_PART, facts)).text();
         return new Words(rules, verdictWriter.ask(day, s, localNow, rules, capacity, logged),
             (v, at) -> keepBreakdown(closed, mapper.toBrief(day, s, v, hourly, timing, capacity, props.stepsGoal(), at)));
     }

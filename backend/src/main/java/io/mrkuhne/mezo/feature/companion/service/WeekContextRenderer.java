@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
 import io.mrkuhne.mezo.feature.lifelog.context.Detail;
 import io.mrkuhne.mezo.feature.lifelog.context.Window;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -60,9 +61,10 @@ public class WeekContextRenderer {
 
     /**
      * The block for one anchored conversation's turn, on {@code today}; {@code areas} are the sensitive parts this
-     * conversation opened. Never throws — degrades to {@code ""}.
+     * conversation opened, {@code people}: may the ones he wrote about come up. Never throws — degrades to {@code ""}.
      */
-    public String render(UUID userId, String contextKind, LocalDate contextDate, LocalDate today, OpenAreas areas) {
+    public String render(UUID userId, String contextKind, LocalDate contextDate, LocalDate today, OpenAreas areas,
+                         boolean people) {
         try {
             boolean day = "day".equals(contextKind);
             LocalDate weekStart = contextDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
@@ -83,7 +85,7 @@ public class WeekContextRenderer {
                         .findFirst()
                         .ifPresent(weekDay -> b.append(MeWeekService.renderDayLine(weekDay)).append('\n'));
             }
-            return b.append(happened(userId, weekStart, day ? contextDate : null, today, areas)).toString();
+            return b.append(happened(userId, weekStart, day ? contextDate : null, today, areas, people)).toString();
         } catch (RuntimeException e) {
             log.warn("Week context skipped for user {} (kind={}, date={}) — the turn continues"
                     + " without [Heti adatok]", userId, contextKind, contextDate, e);
@@ -92,7 +94,8 @@ public class WeekContextRenderer {
     }
 
     /** What was logged then (mezo-r36n9.585), without the days the conversation holds anyway; the chosen day whole. */
-    private String happened(UUID userId, LocalDate monday, LocalDate chosen, LocalDate today, OpenAreas areas) {
+    private String happened(UUID userId, LocalDate monday, LocalDate chosen, LocalDate today, OpenAreas areas,
+                            boolean people) {
         int lastOld = (int) Math.min(6, ChronoUnit.DAYS.between(monday, today) + TOLD_FROM - 1);
         ContextProfile profile = lastOld < 0 ? HAPPENED : HAPPENED.window(new Window(0, lastOld), Detail.HEADLINE);
         if (chosen != null && chosen.isBefore(today)) {
@@ -101,6 +104,9 @@ public class WeekContextRenderer {
         }
         if (profile.firstDay().isEmpty()) {
             return "";
+        }
+        if (!people) {
+            profile = profile.exclude(FactType.MENTION, "Atlas never brings up a person first");
         }
         return "\nMi történt akkor:\n" + lifeContext.assemble(userId, profile, monday, facts ->
             gate.shown(userId, SensitivityGate.measurements(areas), SensitivityGate.CLOSED_PART, facts)).text() + "\n";

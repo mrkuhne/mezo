@@ -6,12 +6,14 @@ import io.mrkuhne.mezo.feature.companion.service.ChatDay;
 import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.lifelog.FactSamples;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
@@ -51,6 +53,29 @@ class ChatDayParityIT extends AbstractIntegrationTest {
     @Autowired private ChatDay chatDay;
 
     private final LocalDate today = LocalDate.now(FactSamples.ZONE);
+
+    /** The facts reach back a week, the chain counts a month. */
+    @Test
+    void theHabitsOfTheMonthAreStillCounted() {
+        UUID user = samples.owner();
+
+        assertThat(chatDay.render(chatDay.read(user, today), OpenAreas.ALL))
+            .contains("[Napi gyakorlat] szokás-lánc: reggeli 0, esti 0 tökéletes nap (30 nap)");
+    }
+
+    /** Kihagyás S3: a sick day has no calorie target to print, only what was eaten. */
+    @Test
+    void aSickDayHasNoTarget() {
+        UUID user = samples.owner();
+        samples.facts(today).get(FactType.MEAL).accept(user);
+        samples.standing(today).get(StandingType.RECOVERY).accept(user);
+
+        ChatDay.Day day = chatDay.read(user, today);
+
+        assertThat(chatDay.render(day, OpenAreas.ALL)).contains("Étkezés eddig: 1 étkezés").doesNotContain("(cél ");
+        assertThat(chatDay.chips(day)).filteredOn(c -> c.key().equals("fuel")).singleElement()
+            .satisfies(c -> assertThat(c.sub()).isNull());
+    }
 
     @TestFactory
     Stream<DynamicTest> everyLineOfTheOldBlockIsStillTold() {

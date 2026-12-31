@@ -204,7 +204,8 @@ class WorkedOutState {
     // ------------------------------------------------------------------ habits
 
     /** {@code HabitService} has its own switch, so it is read through a provider; no line without it. */
-    private Optional<String> practice(UUID user) {
+    /** How the habit chain held in the last 30 days; empty while the habits are switched off. */
+    Optional<String> practice(UUID user) {
         HabitService service = habits.getIfAvailable();
         HabitSummaryResponse chain = service == null ? null : service.summary(user);
         return chain == null ? Optional.empty()

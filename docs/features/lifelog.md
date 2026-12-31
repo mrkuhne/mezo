@@ -127,8 +127,15 @@ model directly binds `CallLabels.direct()`.
   `WorkoutTimeOverrideRepository`, not from `SessionTimeService`).
 - **A prompt may still hold worked-out lines** (score, target against eaten, the usual value, Ütközés): comparisons, not
   facts. A fact goes through the context only, or it would stand there twice.
-- **Moved so far:** the readers listed in §5. `PromptCaptureIT` checks CHAT, BRIEF, MESSAGE, PREDICTION, CHALLENGE and
-  EXPERIMENT; ADVICE is checked by `FeedContextAssemblerIT` and `AdviceAreasTest`. The rest is counted by
+- **What Atlas writes unasked** (the words of Ma, a message, the first words of an anchored conversation) leaves people
+  out of its profile and passes the facts through `SensitivityGate.shown(…, gate.proactive(), …)`; the fingerprint is
+  still taken over everything the feature watches, so the closed words can make a text stale without being told.
+- **The context is read before a transaction opens** where something of his is saved in it (a chat turn, a decision): a
+  failed query ends the transaction it runs in, and the save with it. `FailedReadKeepsTheWriteIT` pins it. The opening
+  turn and „Mélyebben” still read inside theirs: nothing he typed is lost there and both can be repeated.
+- **A sick day has no food target** (`TargetsStandingReader`, `ChatDay`), on the road it is only for orientation.
+- **Moved so far:** the readers listed in §5. `PromptCaptureIT` checks CHAT, CHAT_OPENING, BRIEF, MESSAGE, PREDICTION,
+  CHALLENGE and EXPERIMENT; ADVICE is checked by `FeedContextAssemblerIT` and `AdviceAreasTest`. The rest is counted by
   `PromptCaptureIT.STILL_TO_MOVE`, which can only get shorter.
 - **Deferred to the later slices:** the shared rewrite gate, the findings shelf, the series built from `Measure`, the
   phone's day signal, and deleting the old collectors.

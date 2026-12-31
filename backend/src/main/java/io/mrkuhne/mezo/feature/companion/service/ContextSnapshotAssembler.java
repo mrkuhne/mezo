@@ -64,8 +64,9 @@ public class ContextSnapshotAssembler {
     }
 
     /** Only the worked-out lines, for the chat: it reads the day itself through {@link ChatDay}. */
-    public String workedOut(UUID user, LocalDate day, OpenAreas areas) {
-        return HEADER + day + "):\n" + workedOut.lines(user, profile(AiFeature.CHAT), day, areas);
+    public String workedOut(AiFeature feature, UUID user, LocalDate day, OpenAreas areas) {
+        return HEADER + day + "):\n" + workedOut.lines(user,
+            profile(feature).exclude(FactType.HABIT, "the day block next to it tells the chain"), day, areas);
     }
 
     /** What holds for longer than a day, and nothing of the diary or of today's plan. */

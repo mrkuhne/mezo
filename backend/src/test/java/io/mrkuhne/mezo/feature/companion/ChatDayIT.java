@@ -157,7 +157,7 @@ class ChatDayIT extends AbstractIntegrationTest {
             .contains("Napi fókusz: Ügyfélprezentáció", "Napi fókusz: Negyedik cél")
             .contains("Edzés ma: Röpi 19:00, 90 perc. Holnap: Röpimeccs 18:00, 90 perc")
             .contains("Zabkása boop", "Étkezés eddig: 1 étkezés, 520 kcal")
-            .contains("Lefekvési cél: 23:15", "testsúlycél: ", "[Boop válaszszabály]");
+            .contains("Lefekvési cél: 23:15", "testsúlycél: ");
         // the whole block, seven days and the longer-lived states with it, stays under 4 000 tokens (chars/3, no tokenizer)
         assertThat(block.length() / 3).isLessThan(4000);
     }

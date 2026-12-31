@@ -46,7 +46,7 @@ class WeekContextRendererIT extends AbstractIntegrationTest {
     }
 
     private String week(LocalDate day, OpenAreas areas) {
-        return renderer.render(owner, "week", day, today, areas);
+        return renderer.render(owner, "week", day, today, areas, true);
     }
 
     @Test
@@ -62,7 +62,7 @@ class WeekContextRendererIT extends AbstractIntegrationTest {
     void theChosenDayIsToldInDetail() {
         logged(wednesday, FactType.MEAL);
 
-        assertThat(renderer.render(owner, "day", wednesday, today, OpenAreas.ALL))
+        assertThat(renderer.render(owner, "day", wednesday, today, OpenAreas.ALL, true))
             .contains("A KIJELÖLT NAP: " + wednesday, "Csirkemell");
     }
 
@@ -71,14 +71,14 @@ class WeekContextRendererIT extends AbstractIntegrationTest {
         logged(today, FactType.MEAL);
 
         assertThat(week(today, OpenAreas.ALL)).contains("Heti összesítés: ").doesNotContain("12:40 ");
-        assertThat(renderer.render(owner, "day", today, today, OpenAreas.ALL)).doesNotContain("Csirkemell");
+        assertThat(renderer.render(owner, "day", today, today, OpenAreas.ALL, true)).doesNotContain("Csirkemell");
     }
 
     @Test
     void aChosenDayOfTheLastWeekIsToldInDetailToo() {
         logged(today.minusDays(1), FactType.MEAL);
 
-        assertThat(renderer.render(owner, "day", today.minusDays(1), today, OpenAreas.ALL)).contains("Csirkemell");
+        assertThat(renderer.render(owner, "day", today.minusDays(1), today, OpenAreas.ALL, true)).contains("Csirkemell");
     }
 
     @Test

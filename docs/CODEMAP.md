@@ -1003,9 +1003,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **other:** `AiFeature`, `ContextProfile`, `DerivedOperation`, `Detail`, `FactReader`, `FactStatus`, `FactType`,
     `FreshnessPolicy`, `LearningPausePort`, `LifeFact`, `Measure`, `Privacy`, `RenderedContext`, `StandingFact`,
     `StandingReader`, `StandingType`, `Window`
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/lifelog` — 6 IT + 6 unit
-  - **ITs:** `FactChangeDispatcherIT`, `FactChangeSignalIT`, `FactReadersIT`, `LifeContextIT`, `PromptCaptureIT`,
-    `StandingReadersIT`
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/lifelog` — 7 IT + 6 unit
+  - **ITs:** `FactChangeDispatcherIT`, `FactChangeSignalIT`, `FactReadersIT`, `FailedReadKeepsTheWriteIT`,
+    `LifeContextIT`, `PromptCaptureIT`, `StandingReadersIT`
   - **populators:** `BiometricProfilePopulator`, `CalendarEventPopulator`, `CheckInPopulator`, `DailyMetricPopulator`,
     `DayAdjustmentPopulator`, `DayClosePopulator`, `DayMarkerPopulator`, `ExerciseDiscomfortPopulator`,
     `ExperimentDayPopulator`, `ExperimentPopulator`, `GoalPopulator`, `HabitPopulator`, `IntakeDayMarkPopulator`,

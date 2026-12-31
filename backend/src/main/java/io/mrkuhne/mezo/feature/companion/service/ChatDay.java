@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.api.dto.SportEventResponse;
 import io.mrkuhne.mezo.api.dto.SportScheduleSlotResponse;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepAnchorPort;
 import io.mrkuhne.mezo.feature.companion.SessionTimeOverrideSource;
+import io.mrkuhne.mezo.feature.companion.tools.FuelModeText;
 import io.mrkuhne.mezo.feature.intention.service.IntentionFactReader;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
@@ -86,6 +87,7 @@ public class ChatDay {
     private final WorkoutWindowQueryService workoutWindows;
     private final FuelDayService fuelDays;
     private final OwnerToday ownerToday;
+    private final WorkedOutState state;
     /** Boop's moved session time; absent bean = no override. */
     private final ObjectProvider<SessionTimeOverrideSource> sessionTimeOverrides;
 
@@ -123,7 +125,8 @@ public class ChatDay {
             .filter(s -> s.time() == null || nowTime == null || s.time().isAfter(nowTime)).toList();
         List<LifeFact> checkIns = on(facts, FactType.CHECK_IN, date).toList();
         FuelDayResponse fuel = fuelDays.getDay(owner, date);
-        MacroSet targets = fuel.getTargets();
+        // Kihagyás S3: a day that is not judged has no target to print next to what he ate
+        MacroSet targets = FuelModeText.isUnjudged(fuel) ? null : fuel.getTargets();
 
         return new Day(owner, date, nowTime, slept(facts, date), slept(facts, date.minusDays(1)),
             whole(on(facts, FactType.DAILY_METRIC, date), Measure.RESTING_HR), usual(facts, date, Measure.RESTING_HR),
@@ -140,13 +143,19 @@ public class ChatDay {
     }
 
     /**
-     * The block after the conversation's stable prompt: what is worked out for today, then the shared context, then the
-     * answer rule. {@code open} says which sensitive parts of his own words this conversation opened.
+     * The block after the conversation's stable prompt: what is worked out for today, then the shared context.
+     * {@code open} says which sensitive parts of his own words this conversation opened.
      */
     public String render(Day d, OpenAreas open) {
-        return "\n\n" + workedOut(d) + "\n" + lifeContext.assemble(d.owner(), PROFILE, d.date(),
+        return render(AiFeature.CHAT, d, open);
+    }
+
+    /** The same block as {@code feature} may tell it: the opening words leave people out. */
+    public String render(AiFeature feature, Day d, OpenAreas open) {
+        return "\n\n" + workedOut(d) + state.practice(d.owner()).map(line -> "\n" + line).orElse("") + "\n"
+            + lifeContext.assemble(d.owner(), feature.profile().orElseThrow(), d.date(),
             facts -> gate.shown(d.owner(), SensitivityGate.measurements(open), SensitivityGate.CLOSED_PART, facts))
-            .text() + "\n" + RULE;
+            .text();
     }
 
     private static String workedOut(Day d) {

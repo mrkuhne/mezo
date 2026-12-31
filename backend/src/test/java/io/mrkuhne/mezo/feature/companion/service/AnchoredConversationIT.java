@@ -9,11 +9,14 @@ import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.companion.repository.AiConversationRepository;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
+import io.mrkuhne.mezo.feature.lifelog.FactSamples;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDate;
@@ -28,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Mezo opening message. A plain (no-body / no-context) create stays exactly as before.
  */
 @ActiveProfiles("companion-fake")
+@Import(FactSamples.class)
 class AnchoredConversationIT extends AbstractIntegrationTest {
 
     @Autowired private ConversationService conversationService;
@@ -36,6 +40,7 @@ class AnchoredConversationIT extends AbstractIntegrationTest {
     @Autowired private AiMessageRepository messageRepository;
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private CheckInPopulator checkInPopulator;
+    @Autowired private FactSamples samples;
 
     private CreateConversationRequest dayRequest(LocalDate date) {
         return CreateConversationRequest.builder()
@@ -98,6 +103,25 @@ class AnchoredConversationIT extends AbstractIntegrationTest {
         assertThat(conversation.getTitle()).isNull();
         AiConversationEntity persisted = conversationRepository.findById(conversation.getId()).orElseThrow();
         assertThat(persisted.getTitle()).isNull();
+    }
+
+    /** The opening words are Atlas's own, so they are never about a person; the owner's first question may be. */
+    @Test
+    void openingTurnNeverBringsUpAPersonFirst() {
+        UUID userId = samples.owner();
+        LocalDate today = LocalDate.now(FactSamples.ZONE);
+        LocalDate old = today.minusWeeks(3);
+        samples.facts(today).get(FactType.MENTION).accept(userId);
+        samples.facts(old).get(FactType.MENTION).accept(userId);
+        samples.facts(old).get(FactType.SPORT).accept(userId);
+
+        ConversationResponse conversation = conversationService.create(userId, weekRequest(old));
+
+        assertThat(messages(conversation.getId(), userId).getFirst().getContent()).contains("Mozgás: síelés")
+                .doesNotContain("Anna").doesNotContain("Teszt említés");
+        assertThat(chatService.sendMessage(userId, conversation.getId(),
+                io.mrkuhne.mezo.api.dto.SendMessageRequest.builder().content("Mi volt akkor?").build()).getContent())
+                .contains("Anna");
     }
 
     @Test

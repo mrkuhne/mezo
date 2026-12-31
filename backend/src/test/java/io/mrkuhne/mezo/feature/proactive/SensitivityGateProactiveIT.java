@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.proactive;
 import static io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator.axisVector;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.boop.service.BoopBriefService;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
@@ -10,6 +11,7 @@ import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryItemRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.proactive.service.AdviceCandidate;
 import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.proactive.service.AdviceProseGenerator;
@@ -68,6 +70,7 @@ class SensitivityGateProactiveIT extends AbstractIntegrationTest {
     private static final String LABELLED = "Zselyke napokig nem válaszolt az üzenetre.";
 
     @Autowired private CompanionMessageGenerator messages;
+    @Autowired private BoopBriefService briefs;
     @Autowired private FeedGenerationService feed;
     @Autowired private WeeklySuggestionGenerator suggestions;
     @Autowired private WeeklyReviewGenerator reviews;
@@ -110,6 +113,16 @@ class SensitivityGateProactiveIT extends AbstractIntegrationTest {
         messages.generateMorning(user, TODAY);
 
         assertClosed(llm.lastUserMessage()).contains("Reggel tízet futott.", "Lefekvés előtt olvasott.");
+    }
+
+    /** The words of Ma are written unasked, and stay on the page for a whole day. */
+    @Test
+    void testWordsOfMa_shouldCarryNoClosedNote() {
+        checkIns.createCheckIn(user, TODAY, "06:30", 4, 2, QUARREL);
+
+        briefs.get(user, TODAY);
+
+        assertClosed(llm.lastUserMessage()).contains("Bejelentkezés: energia 4/10", SensitivityGate.CLOSED_PART);
     }
 
     @Test

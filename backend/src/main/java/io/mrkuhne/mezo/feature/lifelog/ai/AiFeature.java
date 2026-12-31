@@ -33,8 +33,9 @@ import java.util.Set;
 public enum AiFeature {
 
     // ---- conversation
-    CHAT("companion_chat", new Live(), talk("chat"), "send", "stream", "answer", "answer_replan", "opening_turn",
-        "memory_read"),
+    CHAT("companion_chat", new Live(), talk("chat"), "send", "stream", "answer", "answer_replan", "memory_read"),
+    /** The first words of a conversation about a week or a day: he has not asked anything yet. */
+    CHAT_OPENING("companion_chat", new Live(), begun(talk("chat_opening")), "opening_turn"),
     /** Decides what the answer needs before it is written. */
     CHAT_PLAN("companion_chat", new Live(), talk("chat_plan"), "plan", "plan_replan", "conversation_plan"),
     CHAT_ATTACHMENT("companion_chat", reads("one picture or file he sent"), null, "photo_note", "file_note"),
@@ -49,7 +50,7 @@ public enum AiFeature {
     TRANSCRIPTION("companion", reads("one voice message"), null, "transcribe"),
 
     // ---- the day and its texts
-    BRIEF("boop_brief", new Rewrite(1, ON_READ), brief(), "verdicts"),
+    BRIEF("boop_brief", new Rewrite(1, ON_READ), begun(brief()), "verdicts"),
     /** Written again by its own listener when the night or the evening before it changes. */
     NIGHT_REVIEW("boop_brief", new Rewrite(1, OWN_JOB), night(), "night"),
     DAY_CLOSE_LINE("boop_day_close", new Rewrite(1, ON_READ), day("day_close_line"), "day_line"),

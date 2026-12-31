@@ -42,6 +42,7 @@ import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.RecordingToolCallback;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmBudgetLevel;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -351,8 +352,8 @@ public class ChatService {
     public TurnDay turnDay(UUID userId, UUID conversationId, SendMessageRequest request) {
         AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
         LocalDate today = today(conversation);
-        return new TurnDay(today, dayBlock(userId, conversation, today,
-                conversation.isBoop() ? gate.forQuestion(userId, conversationId, request.getContent()) : OpenAreas.NONE));
+        return new TurnDay(today, dayBlock(AiFeature.CHAT, userId, conversation, today,
+                gate.forQuestion(userId, conversationId, request.getContent())));
     }
 
     /** {@code day}: what {@link #turnDay} read; null = it is read here. */
@@ -469,10 +470,17 @@ public class ChatService {
 
     @Transactional
     public MessageResponse sendMessage(UUID userId, UUID conversationId, SendMessageRequest request) {
-        return sendMessage(userId, conversationId, request, false);
+        return sendMessage(userId, conversationId, request, null, false);
     }
 
-    private MessageResponse sendMessage(UUID userId, UUID conversationId, SendMessageRequest request, boolean prepaid) {
+    /** {@code day}: what {@link #turnDay} read before this transaction; null = it is read here. */
+    @Transactional
+    public MessageResponse sendMessage(UUID userId, UUID conversationId, SendMessageRequest request, TurnDay day) {
+        return sendMessage(userId, conversationId, request, day, false);
+    }
+
+    private MessageResponse sendMessage(UUID userId, UUID conversationId, SendMessageRequest request, TurnDay day,
+            boolean prepaid) {
         // mezo-r36n9.313: the question's photos are checked first (ownership, at most four) and bound for the turn
         List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
         UUID fileId = chatFileService.validate(userId, conversationId, request.getFileId());
@@ -482,7 +490,7 @@ public class ChatService {
         AnswerMode mode = gated.mode();
         TurnImages photos = turnBinding(userId, conversationId, request.getContent(), photoIds, fileId);
         MessageResponse response = photos.bind(
-                () -> mode.bind(() -> sendMessageInMode(userId, conversationId, request, mode, photoIds, fileId)));
+                () -> mode.bind(() -> sendMessageInMode(userId, conversationId, request, mode, photoIds, fileId, day)));
         return chatCreditGate == null ? response : chatCreditGate.withOffer(response, gated);
     }
 
@@ -524,23 +532,23 @@ public class ChatService {
         SendMessageRequest again = SendMessageRequest.builder().content(question.getContent())
                 .mode(SendMessageRequest.ModeEnum.THINKING)
                 .photoIds(new java.util.ArrayList<>(question.getPhotoIds())).build();
-        return sendMessage(userId, conversationId, again, true);
+        return sendMessage(userId, conversationId, again, null, true);
     }
 
     private MessageResponse sendMessageInMode(UUID userId, UUID conversationId, SendMessageRequest request,
-            AnswerMode mode, List<UUID> photoIds, UUID fileId) {
+            AnswerMode mode, List<UUID> photoIds, UUID fileId, TurnDay day) {
         AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
 
         // Prompt order: see assembleSystemPrompt. The history travels as real prior messages
         // (mezo-q71s), not a transcript inside the system prompt.
-        LocalDate today = today(conversation);
+        LocalDate today = day == null ? today(conversation) : day.today();
         // Window BEFORE persisting the new message — the current content travels as the user param.
         // Atlas 1.3: forget first, so with forget-v2 the turn being forgotten is already out of the window it answers in
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
         List<Turn> window = historyFor(userId, conversation);
         // mezo-r36n9.313: routing and memory query rewriting never see the turn's photos
         RoutedContext routed = TurnImages.NONE.bind(
-                () -> routeAndAssemble(userId, conversation, request.getContent(), window, today, forgotten, mode, null));
+                () -> routeAndAssemble(userId, conversation, request.getContent(), window, today, forgotten, mode, day));
         TurnGear gear = routed.gear();
         ChatMemoryPayload memory = routed.memory();
         String systemPrompt = routed.systemPrompt();
@@ -676,10 +684,10 @@ public class ChatService {
             AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
             LocalDate today = today(conversation);
             String systemPrompt = stableSystemPrompt(userId, conversation);
-            String day = dayBlock(userId, conversation, today, gate.proactive());
+            String day = dayBlock(AiFeature.CHAT_OPENING, userId, conversation, today, gate.proactive());
             String turnCtx = conversationProperties.enabled()
                     ? conversationContext(userId, conversation, today, day, "")
-                    : turnContext(userId, conversation, today, day,
+                    : turnContext(AiFeature.CHAT_OPENING, userId, conversation, today, day,
                     knowledgeFactService.renderPromptBlock(userId), "", "", gate.proactive());
             // mezo-ozri.8: tagged like every other LLM entry point. Without this the turn books as
             // feature='unknown' in the cost reports AND — since mezo-ozri.6 — it is the one chat
@@ -687,7 +695,7 @@ public class ChatService {
             // refusal there throws, and the catch below swallows it: an out-of-budget account
             // simply gets a silent, empty conversation instead of a 429 on a turn it never asked for.
             String answer = llmCallContextHolder.runWith(
-                    LlmCallContext.of(AiFeature.CHAT, "opening_turn", "conversation", conversationId),
+                    LlmCallContext.of(AiFeature.CHAT_OPENING, "opening_turn", "conversation", conversationId),
                     () -> conversationProperties.enabled()
                             ? companionLlm.completeSmart(systemPrompt, turnCtx, List.of(), KICKOFF_PROMPT)
                             : companionLlm.complete(
@@ -744,11 +752,13 @@ public class ChatService {
     }
 
     /** What the owner's life gives a turn: the week the conversation is about, if any, then the shared day. */
-    private String dayBlock(UUID userId, AiConversationEntity conversation, LocalDate today, OpenAreas areas) {
+    private String dayBlock(AiFeature feature, UUID userId, AiConversationEntity conversation, LocalDate today,
+            OpenAreas areas) {
         // mezo-r36n9.585: the shared context tells today, the days before and the longer-lived states
         DailyMessagesSource written = conversation.isBoop() ? dailyMessages.getIfAvailable() : null;
-        return promptPersona.render(userId, anchoredBlock(userId, conversation, today, areas))
-            + chatDay.render(chatDay.read(userId, today), areas)
+        return promptPersona.render(userId, anchoredBlock(feature, userId, conversation, today, areas))
+            + chatDay.render(feature, chatDay.read(userId, today), areas)
+            + (conversation.isBoop() ? "\n" + ChatDay.RULE : "")
             + (written == null ? "" : written.chatBlock(userId, today));
     }
 
@@ -791,7 +801,7 @@ public class ChatService {
         QueryEmbedding embedding = askScope ? null : startRecallEmbedding(userContent, history, mode);
         // Atlas 4.2 (sensitivity-gate): which areas this question opens, decided once for every block of the turn
         OpenAreas areas = gate.forQuestion(userId, conversation.getId(), userContent);
-        String day = turnDay == null ? dayBlock(userId, conversation, today, areas) : turnDay.block();
+        String day = turnDay == null ? dayBlock(AiFeature.CHAT, userId, conversation, today, areas) : turnDay.block();
         PeopleRecall.Result people = recallPeople(userId, userContent, today, areas);
         String blocks = askScope
                 ? chatMemoryBlocks.forgetScopeBlock(userId) + chatMemoryBlocks.pauseBlock(userId)
@@ -831,7 +841,7 @@ public class ChatService {
         String facts = recalls ? knowledgeFactService.renderPromptBlock(userId, areas) : "";
         String turnContext = gear == TurnGear.CHAT
                 ? chatGearContext(userId, today, day, blocks)
-                : turnContext(userId, conversation, today, day, facts,
+                : turnContext(AiFeature.CHAT, userId, conversation, today, day, facts,
                         memory.memoriesBlock(), blocks, areas);
         return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people, "",
                 history, null);
@@ -1327,6 +1337,7 @@ public class ChatService {
      * and its {@code system=[…]} echo all depend on that identity.
      */
     private String turnContext(
+            AiFeature feature,
             UUID userId,
             AiConversationEntity conversation,
             LocalDate today,
@@ -1335,7 +1346,7 @@ public class ChatService {
             String memoriesBlock,
             String memoryBlocks,
             OpenAreas areas) {
-        return promptPersona.render(userId, contextSnapshotAssembler.workedOut(userId, today, areas)
+        return promptPersona.render(userId, contextSnapshotAssembler.workedOut(feature, userId, today, areas)
                 + day
                 + fenced("Megerősített tények", factsBlock)
                 + fenced("Új minták", knowledgeFactService.renderNewPatternFactsBlock(userId))
@@ -1359,9 +1370,11 @@ public class ChatService {
     }
 
     /** mezo-p2tr: "" for a plain conversation (no anchor); the [Heti adatok] block otherwise. */
-    private String anchoredBlock(UUID userId, AiConversationEntity conversation, LocalDate today, OpenAreas areas) {
+    private String anchoredBlock(AiFeature feature, UUID userId, AiConversationEntity conversation, LocalDate today,
+            OpenAreas areas) {
         return conversation.getContextKind() == null ? "" : weekContextRenderer.render(userId,
-                conversation.getContextKind(), conversation.getContextDate(), today, areas);
+                conversation.getContextKind(), conversation.getContextDate(), today, areas,
+                feature.profile().orElseThrow().shows(FactType.MENTION));
     }
 
     /**

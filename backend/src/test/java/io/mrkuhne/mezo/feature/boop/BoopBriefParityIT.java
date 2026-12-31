@@ -98,6 +98,15 @@ class BoopBriefParityIT extends AbstractIntegrationTest {
         assertThat(prompt(user)).doesNotContain("Megbeszélés");
     }
 
+    /** Atlas never brings up a person first. */
+    @Test
+    void theWordsAreNotAboutThePeopleHeWroteAbout() {
+        UUID user = samples.owner();
+        samples.facts(DAY).get(FactType.MENTION).accept(user);
+
+        assertThat(prompt(user)).doesNotContain("Anna").doesNotContain("Teszt említés");
+    }
+
     /** The timetable is of the days since it was made; the sample is made now. */
     private void plannedBefore(LocalDate day) {
         jdbc.update("update sport_schedule_slot set created_at = ?", Timestamp.valueOf(day.minusDays(30).atStartOfDay()));

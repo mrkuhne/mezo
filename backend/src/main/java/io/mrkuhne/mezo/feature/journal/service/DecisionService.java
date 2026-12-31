@@ -21,7 +21,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Decision journal lifecycle (Phase 5 W1.4, bd mezo-b3pp.4, spec §5.4): create — freezing the
@@ -47,15 +49,21 @@ public class DecisionService {
     private final ApplicationEventPublisher eventPublisher;
     private final ObjectProvider<DecisionContextPort> decisionContextPort;
     private final JournalProperties journalProperties;
+    private final PlatformTransactionManager transactionManager;
 
-    @Transactional
+    /** The snapshot is read before the transaction opens: a source that cannot be read must not lose his decision. */
     public DecisionEntryResponse create(UUID userId, CreateDecisionEntryRequest request) {
+        DecisionContextEnvelope snapshot = captureSnapshot(userId);
+        return new TransactionTemplate(transactionManager).execute(status -> save(userId, request, snapshot));
+    }
+
+    private DecisionEntryResponse save(UUID userId, CreateDecisionEntryRequest request, DecisionContextEnvelope snapshot) {
         LocalDate decidedOn = request.getDecidedOn() == null ? LocalDate.now() : request.getDecidedOn();
         DecisionEntryEntity e = new DecisionEntryEntity();
         e.setCreatedBy(userId);
         e.setDecidedOn(decidedOn);
         e.setDecisionText(request.getDecisionText());
-        e.setContextSnapshot(captureSnapshot(userId));
+        e.setContextSnapshot(snapshot);
         e.setReviewDue(decidedOn.plusDays(journalProperties.decisionReviewDays()));
         DecisionEntryEntity saved = repository.saveAndFlush(e);
         eventPublisher.publishEvent(new DecisionEntrySavedEvent(saved.getId()));

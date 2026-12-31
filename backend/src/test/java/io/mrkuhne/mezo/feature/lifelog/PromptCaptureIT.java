@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.mrkuhne.mezo.api.dto.CreateConversationRequest;
+import io.mrkuhne.mezo.api.dto.CreateConversationRequestContext;
 import io.mrkuhne.mezo.api.dto.CreateConversationRequest.ChannelEnum;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.boop.service.BoopBriefService;
@@ -62,8 +63,8 @@ import org.springframework.transaction.annotation.Transactional;
 class PromptCaptureIT extends AbstractIntegrationTest {
 
     /** Features whose prompt is the shared context; {@link #scenarios} proves each. */
-    private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT, AiFeature.BRIEF, AiFeature.MESSAGE,
-        AiFeature.PREDICTION, AiFeature.CHALLENGE, AiFeature.EXPERIMENT);
+    private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT, AiFeature.CHAT_OPENING,
+        AiFeature.BRIEF, AiFeature.MESSAGE, AiFeature.PREDICTION, AiFeature.CHALLENGE, AiFeature.EXPERIMENT);
 
     /** An advice reads only the kinds its own suggestion is about, so there is no one text to look for here. */
     private static final Map<AiFeature, String> CHECKED_ELSEWHERE =
@@ -103,6 +104,8 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         scenarios.put(AiFeature.CHAT, o -> chat.sendMessage(o,
             conversations.create(o, new CreateConversationRequest().channel(ChannelEnum.BOOP)).getId(),
             SendMessageRequest.builder().content("Milyen napom van ma?").build()));
+        scenarios.put(AiFeature.CHAT_OPENING, o -> conversations.create(o, CreateConversationRequest.builder()
+            .context(CreateConversationRequestContext.builder().kind("day").date(today).build()).build()));
         scenarios.put(AiFeature.BRIEF, o -> briefs.get(o, today));
         scenarios.put(AiFeature.DAY_CLOSE_LINE, o -> dayCloses.dayLine(o, today));
         scenarios.put(AiFeature.MESSAGE, o -> messages.generateSleepReaction(o, today));
