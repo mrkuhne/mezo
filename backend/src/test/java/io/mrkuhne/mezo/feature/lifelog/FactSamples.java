@@ -68,9 +68,9 @@ import org.springframework.context.annotation.Import;
 @TestComponent
 @Import({DayClosePopulator.class, DayMarkerPopulator.class, ExperimentDayPopulator.class, IntakeDayMarkPopulator.class})
 @RequiredArgsConstructor
-class FactSamples {
+public class FactSamples {
 
-    static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
+    public static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
 
     private final UserPopulator users;
     private final BiometricProfilePopulator profiles;
@@ -110,7 +110,7 @@ class FactSamples {
     private final LifeGoalPopulator lifeGoals;
 
     /** How each kind is logged; the day is the owner's today. */
-    Map<FactType, Consumer<UUID>> facts(LocalDate today) {
+    public Map<FactType, Consumer<UUID>> facts(LocalDate today) {
         Map<FactType, Consumer<UUID>> samples = new EnumMap<>(FactType.class);
         samples.put(FactType.MEAL, o -> meals.createMealWithItems(o, today, "lunch", at(today, 12, 40), List.of(
             new MealPopulator.Line("Csirkemell", "320", "40", "0", "8", (short) 1))));
@@ -167,7 +167,7 @@ class FactSamples {
     }
 
     /** What holds for longer than a day. */
-    Map<StandingType, Consumer<UUID>> standing(LocalDate today) {
+    public Map<StandingType, Consumer<UUID>> standing(LocalDate today) {
         Map<StandingType, Consumer<UUID>> samples = new EnumMap<>(StandingType.class);
         samples.put(StandingType.PROFILE, profiles::create);
         samples.put(StandingType.GOAL, o -> { }); // the season below brings its own goal
@@ -192,7 +192,7 @@ class FactSamples {
         return Collections.unmodifiableMap(samples);
     }
 
-    UUID owner() {
+    public UUID owner() {
         return users.createUser("facts-" + UUID.randomUUID() + "@mezo.local").getId();
     }
 

@@ -236,27 +236,6 @@ public class ContextSnapshotAssembler {
     }
 
     /**
-     * mezo-r36n9.477 (owner 2026-12-14: „pótold”) — the snapshot parts the Boop chat's „Ma” and „Elmúlt napok”
-     * blocks do not carry, sent with every Boop turn: profile + weigh-in + weight trend, the goal, season, capacity,
-     * life goals, the mesocycle with kímélő mód / comeback, the daily practice and the medication. Today's plan,
-     * food, sleep and check-ins stay in {@code BoopDayContext} (no second, differently worded copy).
-     */
-    public String renderBoopBackground(UUID userId, LocalDate today) {
-        StringBuilder meso = new StringBuilder();
-        mesoLine(meso, userId, today);
-        kimeloModLine(meso, userId, today);
-        return "\n[Háttér — Boop látja] Hosszabb távú állapot; a mai nap és az előző napok a fenti blokkokban.\n"
-                + profileBlock(userId, today, true) + '\n'
-                + goalBlock(userId, today) + '\n'
-                + seasonLines(userId, today)
-                + capacityLines(userId, today)
-                + lifeGoalLine(userId, today)
-                + meso + '\n'
-                + practiceBlock(userId, today) + '\n'
-                + medicationBlock(userId, today) + '\n';
-    }
-
-    /**
      * The standing state for a text that plans the week after a closed one (mezo-r36n9.573): profile, goal, season,
      * mesocycle with kímélő mód / comeback, and medication; nothing of today's diary or plan.
      */
@@ -278,7 +257,7 @@ public class ContextSnapshotAssembler {
         return b.isEmpty() ? "" : "[Edzés] " + b.substring(2);
     }
 
-    /** „[Edzés] mezociklus: X — 3/8. hét (split)” — shared by {@link #trainBlock} and the Boop background. */
+    /** „[Edzés] mezociklus: X — 3/8. hét (split)” — shared by {@link #trainBlock} and {@link #renderStanding}. */
     private void mesoLine(StringBuilder b, UUID userId, LocalDate today) {
         b.append("[Edzés] mezociklus: ");
         MesocycleEntity meso = mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(userId, "active")

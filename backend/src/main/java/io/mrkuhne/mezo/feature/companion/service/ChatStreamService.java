@@ -102,7 +102,9 @@ public class ChatStreamService {
         // mezo-r36n9.453: the fast-path verdict is a provider call — resolved before prepareTurn's transaction opens
         // mezo-r36n9.458: the tier gate (a 402 here is a normal HTTP error, before the stream starts)
         ChatCreditGate.Gated gated = chatService.gateTurn(userId, request, chatService.modeFor(request), false);
-        ChatService.PreparedTurn turn = chatService.prepareTurn(userId, conversationId, request, gated.mode());
+        // mezo-r36n9.585: the day is read before prepareTurn's transaction opens
+        ChatService.PreparedTurn turn = chatService.prepareTurn(userId, conversationId, request, gated.mode(),
+                chatService.turnDay(userId, conversationId, request));
         // V0.5: per-turn audit — tool calls executed during the stream land in the done row
         ToolCallAudit audit = toolRegistry.newTurnAudit();
 

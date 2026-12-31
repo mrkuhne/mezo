@@ -324,6 +324,45 @@ class LifeContextTest {
         assertThat(learning.fingerprint()).isNotEqualTo(assemble(WEEK).fingerprint());
     }
 
+    /** Atlas 4.2: a conversation may keep his words closed; what is watched for freshness must not depend on that. */
+    @Test
+    void ownWordsGoThroughTheFilterButTheNumbersAndTheFingerprintStay() {
+        log(LifeFact.of(FactType.CHECK_IN, UUID.randomUUID(), DAY).headline("Bejelentkezés: energia 4/10")
+            .note("titkos hír").build());
+        log(LifeFact.of(FactType.DECISION, UUID.randomUUID(), DAY).headline("Döntés: titkos terv").build());
+        log(LifeFact.of(FactType.MEAL, UUID.randomUUID(), DAY).headline("titkos recept, 620 kcal").note("titkos íz")
+            .build());
+
+        RenderedContext filtered = context().assemble(USER, WEEK, DAY, words -> words.replace("titkos", "(zárt)"));
+
+        assertThat(filtered.text()).contains("energia 4/10", "(zárt) hír", "Döntés: (zárt) terv", "(zárt) íz")
+            .contains("titkos recept, 620 kcal").doesNotContain("titkos hír", "titkos terv", "titkos íz");
+        assertThat(filtered.fingerprint()).isEqualTo(assemble(WEEK).fingerprint());
+    }
+
+    @Test
+    void theFactsOfAWindowComeInTheOrderTheyHappened() {
+        LifeFact later = LifeFact.of(FactType.MEAL, UUID.randomUUID(), DAY).at(LocalTime.of(18, 0))
+            .headline("Vacsora").build();
+        LifeFact earlier = LifeFact.of(FactType.SLEEP, UUID.randomUUID(), DAY).at(LocalTime.of(7, 0))
+            .headline("Alvás").build();
+        log(later);
+        log(earlier);
+        log(LifeFact.of(FactType.WATER, UUID.randomUUID(), DAY).headline("Víz").build());
+
+        assertThat(context().facts(USER, Set.of(FactType.MEAL, FactType.SLEEP), DAY, DAY))
+            .containsExactly(earlier, later);
+    }
+
+    /** A number worked out from half of the facts would be wrong without a word: the caller hears of it. */
+    @Test
+    void aFailingReaderFailsThePlainQuery() {
+        broken.add(FactType.MEAL);
+
+        assertThatThrownBy(() -> context().facts(USER, Set.of(FactType.MEAL), DAY, DAY))
+            .isInstanceOf(RuntimeException.class);
+    }
+
     private void meal(String at, String headline) {
         log(LifeFact.of(FactType.MEAL, UUID.randomUUID(), DAY).at(at == null ? null : LocalTime.parse(at))
             .headline(headline).build());

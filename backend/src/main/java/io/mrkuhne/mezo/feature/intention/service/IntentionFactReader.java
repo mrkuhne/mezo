@@ -19,6 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class IntentionFactReader implements FactReader {
 
+    /** A focus begins with this; the rest is what the owner wrote. */
+    public static final String FOCUS = "Napi fókusz: ";
+
     private final IntentionFocusRepository focuses;
     private final DailyIntentionRepository days;
 
@@ -33,7 +36,7 @@ public class IntentionFactReader implements FactReader {
         List<LifeFact> facts = new ArrayList<>();
         focuses.findByCreatedByAndFocusDateBetweenAndDeletedFalseOrderByFocusDateAsc(user, from, to)
             .forEach(f -> facts.add(LifeFact.of(FactType.INTENTION, f.getId(), f.getFocusDate())
-                .headline("Napi fókusz: " + f.getText().strip()).recordedAt(f.getCreatedAt()).build()));
+                .headline(FOCUS + f.getText().strip()).recordedAt(f.getCreatedAt()).build()));
         days.findByCreatedByAndIntentionDateBetweenAndDeletedFalseOrderByIntentionDateAsc(user, from, to).stream()
             .filter(d -> words(d.getReflection()) != null)
             .forEach(d -> facts.add(LifeFact.of(FactType.INTENTION, d.getId(), d.getIntentionDate())

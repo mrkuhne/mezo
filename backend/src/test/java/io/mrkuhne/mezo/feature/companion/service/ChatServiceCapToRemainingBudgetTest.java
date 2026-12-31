@@ -73,7 +73,7 @@ class ChatServiceCapToRemainingBudgetTest {
         mock(ChatMemoryBlocks.class),
         mock(ObjectProvider.class),
         new ObjectMapper(),
-        mock(BoopDayContext.class),
+        mock(ChatDay.class),
         mock(OwnerToday.class),
         mock(ObjectProvider.class),
         mock(FastPathClassifier.class),

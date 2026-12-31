@@ -17,11 +17,13 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -56,10 +58,20 @@ public class LifeContext {
 
     /** Everything the feature reads about the owner, as of {@code anchorDay}. */
     public RenderedContext assemble(UUID user, ContextProfile profile, LocalDate anchorDay) {
+        return assemble(user, profile, anchorDay, UnaryOperator.identity());
+    }
+
+    /**
+     * The same with the owner's own words sent through {@code ownWords} (a conversation may keep some closed). The
+     * fingerprint is of the facts as they are, whatever is closed.
+     */
+    public RenderedContext assemble(UUID user, ContextProfile profile, LocalDate anchorDay,
+                                    UnaryOperator<String> ownWords) {
         Facts read = readFacts(user, profile, anchorDay, profile::shows);
         List<String> unavailable = new ArrayList<>(read.unavailable());
         List<String> standing = readStanding(user, profile, anchorDay, unavailable);
-        ContextRenderer.Result result = new ContextRenderer(profile, anchorDay, standing, read.shown(), unavailable,
+        ContextRenderer.Result result = new ContextRenderer(profile, anchorDay, standing,
+            read.shown().stream().map(f -> f.withOwnWords(ownWords)).toList(), unavailable,
             emptyDays(profile, anchorDay, read)).render();
         List<String> omitted = new ArrayList<>(result.omitted());
         unavailable.forEach(label -> omitted.add(label + ": nem elérhető"));
@@ -75,6 +87,15 @@ public class LifeContext {
     public String fingerprint(UUID user, ContextProfile profile, LocalDate anchorDay) {
         Facts read = readFacts(user, profile, anchorDay, profile::watches);
         return read.unavailable().isEmpty() ? FactFingerprint.of(read.shown()) : null;
+    }
+
+    /**
+     * The facts themselves, for a number worked out from them; in the order they happened. A kind that cannot be read
+     * fails the call: a number from half of the facts would be wrong without a word.
+     */
+    public List<LifeFact> facts(UUID user, Set<FactType> types, LocalDate from, LocalDate to) {
+        return types.stream().map(factReaders::get).filter(Objects::nonNull)
+            .flatMap(reader -> reader.read(user, from, to).stream()).sorted(ORDER).toList();
     }
 
     private Facts readFacts(UUID user, ContextProfile profile, LocalDate anchorDay, Predicate<FactType> wanted) {

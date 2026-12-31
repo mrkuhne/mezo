@@ -85,16 +85,6 @@ io.mrkuhne.mezo.feature.companion.reflection.service.TextSignalCatchUpService re
 io.mrkuhne.mezo.feature.companion.reflection.service.TextSignalCatchUpService reads JournalEntryRepository
 io.mrkuhne.mezo.feature.companion.reflection.service.TextSignalListener reads GratitudeEntryRepository
 io.mrkuhne.mezo.feature.companion.reflection.service.TextSignalListener reads JournalEntryRepository
-io.mrkuhne.mezo.feature.companion.service.BoopDayContext reads CalendarEventRepository
-io.mrkuhne.mezo.feature.companion.service.BoopDayContext reads CheckInRepository
-io.mrkuhne.mezo.feature.companion.service.BoopDayContext reads CheckInSnapshotRepository
-io.mrkuhne.mezo.feature.companion.service.BoopDayContext reads DailyMetricRepository
-io.mrkuhne.mezo.feature.companion.service.BoopDayContext reads MealRepository
-io.mrkuhne.mezo.feature.companion.service.BoopDayContext reads RunSessionLogRepository
-io.mrkuhne.mezo.feature.companion.service.BoopDayContext reads SleepLogRepository
-io.mrkuhne.mezo.feature.companion.service.BoopDayContext reads SportSessionRepository
-io.mrkuhne.mezo.feature.companion.service.BoopDayContext reads WeightLogRepository
-io.mrkuhne.mezo.feature.companion.service.BoopDayContext reads WorkoutSessionRepository
 io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler reads CheckInRepository
 io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler reads RunSessionLogRepository
 io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler reads SleepLogRepository

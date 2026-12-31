@@ -126,7 +126,7 @@ class BoopChannelChatIT extends AbstractIntegrationTest {
         for (MessageResponse answer : java.util.List.of(first, second)) {
             assertThat(answer.getContent())
                 .contains(BLOCK_HEADER + " " + ownerToday.today())
-                .contains("Lépés ma eddig: 4 210")
+                .contains("Az app mai adatai eddig a percig", "4 210 lépés")
                 .contains("Te vagy Boop")
                 .contains("nevezd meg a forrását");
         }
