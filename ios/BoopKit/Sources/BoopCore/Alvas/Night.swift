@@ -1,0 +1,103 @@
+import Foundation
+import BoopAPI
+
+/// One logged night (`mezo-r36n9.595`): the sleep page's plain mirror of the server's `BoopNightRow`.
+/// Optional = the device or the hand entry did not say.
+public struct Night: Sendable, Equatable, Identifiable {
+    /// The day of waking, `yyyy-MM-dd`.
+    public let date: String
+    /// `HH:mm`; nil when the night was logged without times.
+    public let bedtime: String?, wakeup: String?
+    /// Minutes asleep.
+    public let totalMin: Int
+    public let inBedMin: Int?, deepMin: Int?, remMin: Int?, lightMin: Int?, awakeMin: Int?
+    /// The night's own average pulse.
+    public let sleepingHr: Int?
+    /// 0 awake · 1 REM · 2 light · 3 deep, in order; empty for a night logged by hand.
+    public let hypnogram: [Brief.Segment]
+    public var id: String { date }
+
+    public init(date: String, bedtime: String? = nil, wakeup: String? = nil, totalMin: Int, inBedMin: Int? = nil,
+                deepMin: Int? = nil, remMin: Int? = nil, lightMin: Int? = nil, awakeMin: Int? = nil, sleepingHr: Int? = nil,
+                hypnogram: [Brief.Segment] = []) {
+        self.date = date; self.bedtime = bedtime; self.wakeup = wakeup; self.totalMin = totalMin; self.inBedMin = inBedMin
+        self.deepMin = deepMin; self.remMin = remMin; self.lightMin = lightMin; self.awakeMin = awakeMin
+        self.sleepingHr = sleepingHr; self.hypnogram = hypnogram
+    }
+
+    /// The brief's own copy of last night: what the page shows until (or without) the nights' answer.
+    public init(_ s: Brief.Sleep, date: String) {
+        self.init(date: date, bedtime: s.bedtime, wakeup: s.wakeup, totalMin: s.totalMin, deepMin: s.deepMin, remMin: s.remMin,
+                  lightMin: s.lightMin, awakeMin: s.awakeMin, sleepingHr: s.sleepingHr, hypnogram: s.hypnogram)
+    }
+
+    /// Minutes from lying down to getting up, when both clock times are known.
+    public var spanMin: Int? {
+        guard let b = bedtime.flatMap(clockMinutes), let w = wakeup.flatMap(clockMinutes) else { return nil }
+        let d = (w - b + 1440) % 1440
+        return d == 0 ? nil : d
+    }
+
+    /// Minutes in each stage (awake, REM, light, deep): the device's own sums, or the steps' where it sent none.
+    /// Nil when the night has no stages at all.
+    public var stageMinutes: [Int]? {
+        let own = [awakeMin, remMin, lightMin, deepMin]
+        // a night's awake minutes alone say nothing about its stages
+        if own[1...].contains(where: { ($0 ?? 0) > 0 }) { return own.map { $0 ?? 0 } }
+        guard hypnogram.contains(where: { $0.stage > 0 && $0.minutes > 0 }) else { return nil }
+        let sums = Dictionary(grouping: hypnogram, by: \.stage).mapValues { $0.map(\.minutes).reduce(0, +) }
+        return (0..<4).map { sums[$0] ?? 0 }
+    }
+}
+
+/// Atlas's written evaluation of the night.
+public struct NightReview: Sendable, Equatable {
+    public let headline: String
+    public let paragraphs: [String]
+    /// The one thing to do this evening.
+    public let tonight: String?
+    public init(headline: String, paragraphs: [String], tonight: String? = nil) {
+        self.headline = headline; self.paragraphs = paragraphs; self.tonight = tonight
+    }
+}
+
+/// The sleep page's read: the nights up to a day, and the evaluation of that day's night.
+public struct NightPage: Sendable, Equatable {
+    public let date: String
+    /// Oldest first; a day without a night is left out.
+    public let nights: [Night]
+    public let review: NightReview?
+    /// The long evaluation is being written; `review` holds the short rule words meanwhile.
+    public let writing: Bool
+
+    public init(date: String, nights: [Night], review: NightReview? = nil, writing: Bool = false) {
+        self.date = date; self.nights = nights; self.review = review; self.writing = writing
+    }
+
+    /// The night he woke from on the page's day.
+    public var night: Night? { nights.last { $0.date == date } }
+}
+
+extension NightPage {
+    init(_ p: Components.Schemas.BoopNight) {
+        self.init(date: p.date,
+                  nights: p.nights.map { n in
+                      Night(date: n.date, bedtime: n.bedtime, wakeup: n.wakeup, totalMin: n.totalMin, inBedMin: n.inBedMin,
+                            deepMin: n.deepMin, remMin: n.remMin, lightMin: n.lightMin, awakeMin: n.awakeMin,
+                            sleepingHr: n.sleepingHr,
+                            hypnogram: n.hypnogram.map { Brief.Segment(stage: $0.stage, minutes: $0.minutes) })
+                  },
+                  review: p.review.map { r in
+                      NightReview(headline: r.value1.headline, paragraphs: r.value1.paragraphs, tonight: r.value1.tonight)
+                  },
+                  // an unknown state reads as ready: what there is, is shown
+                  writing: p.reviewState == "writing")
+    }
+}
+
+/// „23:05" → minutes since midnight; nil when it is no clock time.
+public func clockMinutes(_ hhmm: String) -> Int? {
+    let p = hhmm.split(separator: ":")
+    guard p.count >= 2, let h = Int(p[0]), let m = Int(p[1]), (0..<24).contains(h), (0..<60).contains(m) else { return nil }
+    return h * 60 + m
+}

@@ -1,0 +1,179 @@
+import Foundation
+import Testing
+@testable import BoopCore
+
+private func nightRow(_ date: String, bed: String? = "23:05", wake: String? = "06:17", total: Int = 398, stages: Bool = true) -> String {
+    let clock = "\(bed.map { #""bedtime":"\#($0)","# } ?? "")\(wake.map { #""wakeup":"\#($0)","# } ?? "")"
+    let parts = stages ? #""deepMin":80,"remMin":88,"lightMin":230,"awakeMin":34,"sleepingHr":52,"# : ""
+    let steps = stages ? #"{"stage":2,"minutes":230},{"stage":3,"minutes":80},{"stage":0,"minutes":34},{"stage":1,"minutes":88}"# : ""
+    return #"{"date":"\#(date)",\#(clock)\#(parts)"totalMin":\#(total),"hypnogram":[\#(steps)]}"#
+}
+
+private func nightJSON(date: String = "2026-11-10", state: String = "ready", headline: String = "Nyugodt éjszaka") -> String {
+    #"""
+    {"date":"\#(date)","nights":[\#(nightRow("2026-11-08", bed: nil, wake: nil, total: 420, stages: false)),\#(nightRow(date))],
+     "reviewState":"\#(state)",
+     "review":{"headline":"\#(headline)","paragraphs":["Első.","Második."],"tonight":"Ma este 22:30-kor feküdj le.","aiWords":true}}
+    """#
+}
+
+private final class PulseReader: HealthReader, @unchecked Sendable {
+    var asked: [DateInterval] = []
+    func sleepSamples(from: Date, to: Date) async throws -> [SleepSample] { [] }
+    func sleepChanges(anchor: Data?, from: Date) async throws -> HealthChange<SleepSample> { HealthChange(added: [], deletedIds: [], anchor: nil) }
+    func dayTotals(from: Date, to: Date, calendar: Calendar) async throws -> [DayTotals] { [] }
+    func workoutChanges(anchor: Data?, from: Date) async throws -> HealthChange<WorkoutSample> { HealthChange(added: [], deletedIds: [], anchor: nil) }
+    func sampleChanges(_ metric: HealthMetric, anchor: Data?, from: Date) async throws -> HealthChange<HealthSampleValue> { HealthChange(added: [], deletedIds: [], anchor: nil) }
+    func heartRate(during intervals: [DateInterval]) async throws -> HeartRateStats? { nil }
+    func readSamples(_ metric: HealthMetric, from: Date, to: Date) async throws -> [HealthSampleValue] { [] }
+    func heartRateBuckets(from: Date, to: Date) async throws -> [HeartRateBucket] {
+        asked.append(DateInterval(start: from, end: to))
+        return (0..<60).map { i in
+            let s = from.addingTimeInterval(Double(i) * 300)
+            return HeartRateBucket(start: s, end: s.addingTimeInterval(300), avg: i == 30 ? 46 : 54, min: 44, max: 60)
+        }
+    }
+}
+
+@MainActor
+struct NightStoreTests {
+    private let stub = StubTransport()
+    private let reader = PulseReader()
+    private final class Count { var signedOut = 0 }
+    private let count = Count()
+    private var budapest: Calendar {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Europe/Budapest")!; return c
+    }
+
+    private func store(cache: ServerCache? = nil) -> NightStore {
+        let c = count
+        return NightStore(client: makeClient(tokens: MemoryTokenStore("t"), transport: stub), reader: reader, cache: cache,
+                          calendar: budapest, pause: { _ in }, onUnauthorized: { c.signedOut += 1 })
+    }
+
+    @Test func readsTheNightsTheReviewAndThePulse() async throws {
+        stub.on("getBoopNight", .json(200, nightJSON()))
+        let s = store()
+        await s.load(day: "2026-11-10")
+        let page = try #require(s.page)
+        #expect(page.nights.map(\.date) == ["2026-11-08", "2026-11-10"])
+        #expect(page.night?.deepMin == 80)
+        #expect(page.review?.paragraphs == ["Első.", "Második."])
+        #expect(page.review?.tonight == "Ma este 22:30-kor feküdj le.")
+        #expect(!s.failed && !s.loading && !s.waiting)
+        // the pulse is asked for this night alone: 23:05 the evening before to 06:17
+        #expect(reader.asked.count == 1)
+        #expect(reader.asked.first?.duration == 432 * 60)
+        #expect(reader.asked.first?.end == budapest.date(from: DateComponents(year: 2026, month: 11, day: 10, hour: 6, minute: 17)))
+        #expect(s.pulse?.lowest?.bpm == 46)
+    }
+
+    @Test func asksAgainWhileTheEvaluationIsBeingWritten() async {
+        stub.on("getBoopNight", .json(200, nightJSON(state: "writing", headline: "Rövid szavak")))
+        stub.on("getBoopNight", .json(200, nightJSON(state: "writing", headline: "Rövid szavak")))
+        stub.on("getBoopNight", .json(200, nightJSON(headline: "Hosszú értékelés")))
+        let s = store()
+        await s.load(day: "2026-11-10")
+        #expect(stub.ops.count == 3)
+        #expect(s.page?.review?.headline == "Hosszú értékelés")
+        #expect(!s.waiting)
+        #expect(reader.asked.count == 1)   // the same night's pulse is read once
+    }
+
+    @Test func theShortWordsStayWhenTheEvaluationNeverComes() async {
+        for _ in 0...NightStore.waits.count { stub.on("getBoopNight", .json(200, nightJSON(state: "writing", headline: "Rövid szavak"))) }
+        let s = store()
+        await s.load(day: "2026-11-10")
+        #expect(stub.ops.count == NightStore.waits.count + 1)
+        #expect(s.page?.review?.headline == "Rövid szavak")
+        #expect(!s.waiting && !s.loading)
+    }
+
+    @Test func anUnknownStateIsReadAsReady() async {
+        stub.on("getBoopNight", .json(200, nightJSON(state: "valami-uj")))
+        let s = store()
+        await s.load(day: "2026-11-10")
+        #expect(stub.ops.count == 1)
+        #expect(s.page?.writing == false)
+    }
+
+    @Test func theSavedDayShowsWhenTheServerIsAway() async {
+        let cache = ServerCache(directory: FileManager.default.temporaryDirectory.appendingPathComponent("night-\(UUID().uuidString)"))
+        stub.on("getBoopNight", .json(200, nightJSON()))
+        await store(cache: cache).load(day: "2026-11-10")
+        stub.on("getBoopNight", .fail(URLError(.notConnectedToInternet)))
+        let next = store(cache: cache)
+        await next.load(day: "2026-11-10")
+        #expect(next.page?.night?.totalMin == 398)
+        #expect(next.failed)
+        // another day's saved page is not today's
+        stub.on("getBoopNight", .fail(URLError(.notConnectedToInternet)))
+        await next.load(day: "2026-11-11")
+        #expect(next.page == nil && next.pulse == nil)
+    }
+
+    @Test func anExpiredSignInHandsOver() async {
+        stub.on("getBoopNight", .status(401))
+        let s = store()
+        await s.load(day: "2026-11-10")
+        #expect(count.signedOut == 1)
+        #expect(s.page == nil)
+    }
+}
+
+struct NightChartTests {
+    private func night(_ date: String, _ bed: String?, _ wake: String?, _ total: Int = 400) -> Night {
+        Night(date: date, bedtime: bed, wakeup: wake, totalMin: total)
+    }
+
+    @Test func theSpanCrossesMidnight() {
+        #expect(night("2026-11-10", "23:05", "06:17").spanMin == 432)
+        #expect(night("2026-11-10", "00:35", "07:10").spanMin == 395)
+        #expect(night("2026-11-10", nil, "07:10").spanMin == nil)
+    }
+
+    @Test func stagesComeFromTheSumsOrTheSteps() {
+        #expect(Night(date: "d", totalMin: 400, deepMin: 80, remMin: 90, lightMin: 230, awakeMin: 20).stageMinutes == [20, 90, 230, 80])
+        let steps = Night(date: "d", totalMin: 100, hypnogram: [.init(stage: 2, minutes: 60), .init(stage: 0, minutes: 5), .init(stage: 3, minutes: 40)])
+        #expect(steps.stageMinutes == [5, 0, 60, 40])
+        // a night written in by hand has none, even when the awake minutes are known
+        #expect(Night(date: "d", totalMin: 400).stageMinutes == nil)
+        #expect(Night(date: "d", totalMin: 400, awakeMin: 12).stageMinutes == nil)
+    }
+
+    @Test func theAxisLeavesRoomForTheBedAndWakeTimes() {
+        let t = NightAxis.ticks(bedtime: "23:05", minutes: 432)
+        #expect(t.map(\.label) == ["1", "2", "3", "4", "5"])
+        #expect(t.allSatisfy { $0.at > 0.14 && $0.at < 0.86 })
+        let long = NightAxis.ticks(bedtime: "21:30", minutes: 660)
+        #expect(long.count <= 5)
+        #expect(NightAxis.ticks(bedtime: "xx", minutes: 400).isEmpty)
+    }
+
+    @Test func everyDayHasItsPlace() {
+        let days = nightDays([night("2026-11-08", "23:00", "07:00"), night("2026-11-10", "23:00", "07:00")], endingOn: "2026-11-10", count: 4)
+        #expect(days.map(\.date) == ["2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10"])
+        #expect(days.map { $0.night != nil } == [false, true, false, true])
+        #expect(averageSleep(days) == nil)   // two nights are no average
+        // over a month's end and the clock change
+        #expect(nightDays([], endingOn: "2026-11-01", count: 3).map(\.date) == ["2026-10-30", "2026-10-31", "2026-11-01"])
+        #expect(nightDays([], endingOn: "2026-10-26", count: 3).map(\.date) == ["2026-10-24", "2026-10-25", "2026-10-26"])
+    }
+
+    @Test func theRhythmPutsBothSidesOfMidnightOnOneScale() throws {
+        let days = nightDays([night("2026-11-08", "23:20", "06:50"), night("2026-11-09", "00:40", "07:30"), night("2026-11-10", "23:00", "06:40")],
+                             endingOn: "2026-11-10", count: 5)
+        let r = try #require(NightRhythm(days, target: "22:30"))
+        #expect(r.top == 600)       // 22:00
+        #expect(r.bottom == 1200)   // 08:00
+        #expect(r.averageBed == "23:40")
+        #expect(r.marks.first?.label == "22")
+        #expect(r.fraction(NightRhythm.afterNoon("03:00")!) == 0.5)
+        #expect(NightRhythm(nightDays([night("2026-11-10", nil, nil)], endingOn: "2026-11-10", count: 5), target: "22:30") == nil)
+    }
+
+    @Test func aFewReadingsAreNoCurve() {
+        #expect(NightPulse((0..<11).map { .init(at: Double($0) / 11, bpm: 50) }) == nil)
+        #expect(NightPulse((0..<12).map { .init(at: Double($0) / 12, bpm: 50) })?.average == 50)
+    }
+}
