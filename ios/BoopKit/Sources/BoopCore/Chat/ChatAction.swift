@@ -49,6 +49,30 @@ public struct ChatAction: Equatable, Identifiable, Sendable, Codable {
         case dayClose = "day_close", moveWorkout = "move_workout", workoutTime = "workout_time"
         case skipWorkout = "skip_workout", skipMeal = "skip_meal", openScreen = "open_screen"
         case customWorkout = "custom_workout", questions
+
+        /// What the card's write moves on the pages (`DayChanges`), exhaustive like `OutboxKind.dayKinds`. A correction
+        /// or a removal can be of any log.
+        public var dayKinds: Set<DayKind> {
+            switch self {
+            case .water: [.water]
+            case .weight: [.weight]
+            case .journal: [.journal]
+            case .checkin: [.checkIn]
+            case .meal, .skipMeal, .recipe, .pantry, .foodSettings: [.meal]
+            case .menu: [.plan, .meal]
+            case .recovery: [.plan, .movement, .meal]
+            case .habit: [.habit]
+            case .tick: [.habit, .supplement]
+            case .experiment: [.plan]
+            case .sport: [.movement]
+            case .supplement: [.supplement]
+            case .fix, .remove: [.meal, .water, .supplement, .weight, .sleep, .checkIn, .movement, .journal, .habit]
+            case .sportEvent, .moveWorkout, .workoutTime, .skipWorkout, .customWorkout: [.plan, .movement]
+            case .dayClose: [.dayClose]
+            // a door, a question, and the guided flow that refreshes its own
+            case .openScreen, .questions, .rutin: []
+            }
+        }
     }
     public enum Status: String, Sendable {
         case pending, done, undone, dismissed, superseded, expired
