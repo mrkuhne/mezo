@@ -3,13 +3,15 @@ package io.mrkuhne.mezo.feature.companion;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.appnotification.repository.AppNotificationRepository;
 import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
+import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.companion.service.DailySummaryService;
-import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
+import io.mrkuhne.mezo.feature.lifelog.FactSamples;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.people.entity.PersonEntity;
 import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
@@ -17,21 +19,22 @@ import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
 import io.mrkuhne.mezo.support.populator.IntentionPopulator;
-import io.mrkuhne.mezo.support.populator.MentionPopulator;
 import io.mrkuhne.mezo.support.populator.MealPopulator;
+import io.mrkuhne.mezo.support.populator.MentionPopulator;
 import io.mrkuhne.mezo.support.populator.PersonPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.ActiveProfiles;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 
 /**
  * V2.2 generation flow over the fake LLM: the deterministic digest carries real day-facts into
@@ -45,11 +48,15 @@ import java.util.UUID;
  * {@link AbstractIntegrationTest}.
  */
 @ActiveProfiles("companion-fake")
+@Import(FactSamples.class)
 class DailySummaryServiceIT extends AbstractIntegrationTest {
 
     private static final LocalDate DAY = LocalDate.of(2026, 6, 20);
 
+    private final LocalDate yesterday = LocalDate.now(FactSamples.ZONE).minusDays(1);
+
     @Autowired private DailySummaryService dailySummaryService;
+    @Autowired private FactSamples samples;
     @Autowired private DailySummaryRepository dailySummaryRepository;
     @Autowired private AppNotificationRepository appNotificationRepository;
     @Autowired private DailySummaryPopulator dailySummaryPopulator;
@@ -91,7 +98,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         String narrative = dailySummaryService.generate(owner, DAY).getNarrative();
 
-        assertThat(narrative).contains("Étkezés: ").contains("kímélő nap (nincs értékelve)")
+        assertThat(narrative).contains("Étkezés összesen: ").contains("kímélő nap (nincs értékelve)")
             .doesNotContainPattern("\\d+/\\d+ kcal").doesNotContainPattern("\\d+/\\d+ g");
     }
 
@@ -101,7 +108,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
         mealPopulator.createBareMeal(owner, DAY, "lunch");
 
         assertThat(dailySummaryService.generate(owner, DAY).getNarrative())
-            .containsPattern("Étkezés: \\S+/\\S+ kcal").doesNotContain("kímélő nap");
+            .containsPattern("Étkezés összesen: \\S+/\\S+ kcal").doesNotContain("kímélő nap");
     }
 
     @Test
@@ -118,13 +125,13 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         assertThat(summary.getNarrative())
                 .contains("Nyugtalan éjszaka")
-                .contains("Említés (positive)")
+                .contains("Említés: Anna")
                 .contains("Teszt említés.")
-                .contains("Napi szándék-reflexió: részben");
+                .contains("Napi szándék sikerült: részben");
     }
 
     @Test
-    void testGenerate_shouldCapQualityField_whenNoteLongerThanConfig() {
+    void hisOwnWordsAreToldWhole() {
         UUID owner = userPopulator.createUser().getId();
         String longNote = "a".repeat(250);
         sleepLogPopulator.createSleepLog(owner, DAY, "23:00", "06:30",
@@ -132,8 +139,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         DailySummaryEntity summary = dailySummaryService.generate(owner, DAY);
 
-        assertThat(summary.getNarrative()).contains("a".repeat(200));
-        assertThat(summary.getNarrative()).doesNotContain("a".repeat(201));
+        assertThat(summary.getNarrative()).contains(longNote);
     }
 
     /**
@@ -160,7 +166,8 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         DailySummaryEntity summary = dailySummaryService.generate(owner, DAY);
 
-        assertThat(summary.getNarrative()).contains("Előző éjszakai alvás: 7,2 óra").doesNotContain("minőség");
+        assertThat(summary.getNarrative()).contains("Alvás a megelőző éjjel: 7,2 óra")
+                .doesNotContain("minőség");
     }
 
     /**
@@ -219,7 +226,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         String narrative = dailySummaryService.generate(owner, DAY).getNarrative();
 
-        assertThat(narrative).contains("Check-in (20:00): hangulat 3/10, fáj: derék 7/10, emésztés 4/10, "
+        assertThat(narrative).contains("20:00 Bejelentkezés: hangulat 3/10, fáj: derék 7/10, emésztés 4/10, "
                 + "kapcsolódás 8/10, a nap: 6/10")
                 .doesNotContain("energia").doesNotContain("null");
     }
@@ -247,7 +254,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
         UUID owner = userPopulator.createUser().getId();
         trainPopulator.createSportSession(owner, DAY);
 
-        assertThat(dailySummaryService.inputDigest(owner, DAY)).startsWith("2:").hasSize(64);
+        assertThat(dailySummaryService.inputDigest(owner, DAY)).startsWith("3:").hasSize(64);
     }
 
     @Test
@@ -293,7 +300,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         String narrative = dailySummaryService.generate(owner, DAY).getNarrative();
 
-        assertThat(narrative).contains("Sport: ").doesNotContain("intenzitás");
+        assertThat(narrative).contains("60 perc").doesNotContain("intenzitás");
     }
 
     /**
@@ -309,7 +316,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         String narrative = dailySummaryService.generate(owner, DAY).getNarrative();
 
-        assertThat(narrative).contains("Súly: 83,7 kg").doesNotContain("83.694").doesNotContain("83.7");
+        assertThat(narrative).contains("83,7 kg").doesNotContain("83.694").doesNotContain("83.7");
     }
 
     @Test
@@ -321,7 +328,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         assertThat(summary.getNarrative())
                 .doesNotContain("Említés")
-                .doesNotContain("Napi szándék-reflexió");
+                .doesNotContain("Napi szándék");
     }
 
     @Test
@@ -338,7 +345,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
         assertThat(summary.getNarrative())
                 // mezo-a64t: the weight and the sleep hours are Hungarian-decimal now, and the
                 // fake echoes the digest verbatim — so the narrative carries them exactly
-                .contains("Súly: 104,5 kg").contains("Előző éjszakai alvás: 7,2 óra")
+                .contains("104,5 kg").contains("Alvás a megelőző éjjel: 7,2 óra")
                 .contains("minőség 4/10").contains(DAY.toString());
         assertThat(dailySummaryRepository.findByCreatedByAndSummaryDate(owner, DAY)).isPresent();
         assertThat(appNotificationRepository.findByCreatedByAndReadAtIsNullAndDeletedFalse(owner))
@@ -354,6 +361,46 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         assertThat(dailySummaryService.generate(owner, DAY)).isNull();
         assertThat(dailySummaryRepository.findByCreatedByAndSummaryDate(owner, DAY)).isEmpty();
+    }
+
+    /** The watch, the calendar and the timetable fill every day by themselves: nothing he did, so nothing to remember. */
+    @Test
+    void aDayWithOnlyWhatCameByItselfHasNoSummary() {
+        for (FactType type : List.of(FactType.DAILY_METRIC, FactType.PLANNED_SESSION, FactType.CALENDAR_EVENT,
+                FactType.NEEDS, FactType.HABIT)) {
+            UUID owner = samples.owner();
+            samples.facts(yesterday).get(type).accept(owner);
+
+            assertThat(dailySummaryService.inputDigest(owner, yesterday)).as(type.name()).isNull();
+            assertThat(dailySummaryService.generate(owner, yesterday)).as(type.name()).isNull();
+        }
+    }
+
+    /** What he wrote or logged for the day later is late data, whatever its kind. */
+    @Test
+    void everyLateLogMovesTheDigest() {
+        for (FactType type : List.of(FactType.JOURNAL, FactType.WATER, FactType.SUPPLEMENT, FactType.GRATITUDE,
+                FactType.WATCH_WORKOUT)) {
+            UUID owner = samples.owner();
+            samples.facts(yesterday).get(FactType.WEIGHT).accept(owner);
+            String before = dailySummaryService.inputDigest(owner, yesterday);
+            samples.facts(yesterday).get(type).accept(owner);
+
+            assertThat(dailySummaryService.inputDigest(owner, yesterday)).as(type.name()).isNotEqualTo(before);
+        }
+    }
+
+    /** The watch goes on correcting the totals of past days by itself: that alone is no reason to write again. */
+    @Test
+    void correctedWatchTotalsDoNotMoveTheDigest() {
+        UUID owner = samples.owner();
+        samples.facts(yesterday).get(FactType.WEIGHT).accept(owner);
+        String before = dailySummaryService.inputDigest(owner, yesterday);
+
+        samples.facts(yesterday).get(FactType.DAILY_METRIC).accept(owner);
+
+        assertThat(dailySummaryService.inputDigest(owner, yesterday)).isEqualTo(before);
+        assertThat(dailySummaryService.generate(owner, yesterday).getNarrative()).contains("8 432 lépés");
     }
 
     @Test

@@ -193,7 +193,7 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
 
         DailySummaryEntity kept = dailySummaries.findByCreatedByAndSummaryDate(owner, day).orElseThrow();
         assertThat(kept.getId()).isEqualTo(old.getId());
-        assertThat(kept.getInputDigest()).startsWith("2:");
+        assertThat(kept.getInputDigest()).startsWith("3:");
         assertThat(llm.summaries.get()).isZero();
     }
 
@@ -243,14 +243,14 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
             weights.createWeightLog(owner, day, new BigDecimal("80.0"));
             summaryPopulator.summary(owner, day, "Elavult összefoglaló.");
         }
-        jdbc.update("update daily_summary set input_digest = '2:stale' where created_by = ?", owner);
+        jdbc.update("update daily_summary set input_digest = '3:stale' where created_by = ?", owner);
 
         for (int nightNo = 1; nightNo <= 4; nightNo++) {
             llm.reset();
             night(owner);
             assertThat(llm.summaries.get()).as("rewrites on night " + nightNo).isEqualTo(5);
             assertThat(count("select count(*) from daily_summary where created_by = ? and not is_deleted"
-                    + " and input_digest = '2:stale'", owner)).isEqualTo(20 - 5L * nightNo);
+                    + " and input_digest = '3:stale'", owner)).isEqualTo(20 - 5L * nightNo);
         }
         llm.reset();
         night(owner);

@@ -16,6 +16,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm.Turn;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
 import io.mrkuhne.mezo.feature.companion.service.ConversationService;
+import io.mrkuhne.mezo.feature.companion.service.DailySummaryService;
 import io.mrkuhne.mezo.feature.companion.service.DayReviewService;
 import io.mrkuhne.mezo.feature.dayclose.service.DayCloseService;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
@@ -72,7 +73,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT, AiFeature.CHAT_OPENING,
         AiFeature.BRIEF, AiFeature.MESSAGE, AiFeature.PREDICTION, AiFeature.CHALLENGE, AiFeature.EXPERIMENT,
         AiFeature.DAY_CLOSE_LINE, AiFeature.CHECK_IN_LINE, AiFeature.DAY_REVIEW, AiFeature.MEMOIR,
-        AiFeature.WEEKLY_REVIEW, AiFeature.WEEKLY_SUGGESTION);
+        AiFeature.WEEKLY_REVIEW, AiFeature.WEEKLY_SUGGESTION, AiFeature.DAILY_SUMMARY);
 
     /** An advice reads only the kinds its own suggestion is about, so there is no one text to look for here. */
     private static final Map<AiFeature, String> CHECKED_ELSEWHERE =
@@ -84,7 +85,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             .filter(f -> !CHECKED_ELSEWHERE.containsKey(f)).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 33;
+    private static final int STILL_TO_MOVE_AT_MOST = 32;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
@@ -104,6 +105,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     @Autowired private TrainPopulator train;
     @Autowired private CheckInPopulator checkIns;
     @Autowired private DailySummaryPopulator summaries;
+    @Autowired private DailySummaryService dailySummaries;
     @Autowired private DayReviewService days;
     @Autowired private MemoirGenerator memoirs;
     @Autowired private WeeklyReviewGenerator reviews;
@@ -115,7 +117,8 @@ class PromptCaptureIT extends AbstractIntegrationTest {
 
     /** The last day of a text about a period that is over; every other text is about today. */
     private final Map<AiFeature, LocalDate> closed = Map.of(AiFeature.DAY_REVIEW, yesterday, AiFeature.MEMOIR, yesterday,
-        AiFeature.WEEKLY_REVIEW, yesterday, AiFeature.WEEKLY_SUGGESTION, yesterday);
+        AiFeature.WEEKLY_REVIEW, yesterday, AiFeature.WEEKLY_SUGGESTION, yesterday,
+        AiFeature.DAILY_SUMMARY, yesterday.minusDays(1));
 
     /** What makes each feature write. */
     @BeforeEach
@@ -145,6 +148,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         scenarios.put(AiFeature.MEMOIR, o -> memoirs.generate(o, yesterday.minusDays(6)));
         scenarios.put(AiFeature.WEEKLY_REVIEW, o -> reviews.generate(o, yesterday.minusDays(6)));
         scenarios.put(AiFeature.WEEKLY_SUGGESTION, o -> suggestions.generate(o, today));
+        scenarios.put(AiFeature.DAILY_SUMMARY, o -> dailySummaries.generate(o, yesterday.minusDays(1)));
     }
 
     private void confirmedPattern(UUID owner) {

@@ -63,7 +63,8 @@ public enum AiFeature {
     DAY_REVIEW("day_review", new Rewrite(AiFeature.REWRITE_DAYS, BACKGROUND),
         begun(closed("day_review", 1, Detail.FULL)), "narrate"),
     DAILY_SUMMARY("companion_daily_summary", new Rewrite(AiFeature.REWRITE_DAYS, OWN_JOB),
-        closed("daily_summary", 1, Detail.FULL).learns(), "narrative"),
+        closed("daily_summary", 1, Detail.FULL).learns()
+            .withoutStanding("it is a memory of that day: what he aims at now says nothing about it"), "narrative"),
     WEEKLY_SUMMARY("companion_consolidation", new Rewrite(AiFeature.REWRITE_DAYS, OWN_JOB),
         closed("weekly_summary", 7, Detail.HEADLINE).learns(), "weekly"),
     MONTHLY_SUMMARY("companion_consolidation", new Rewrite(AiFeature.REWRITE_DAYS, OWN_JOB),
@@ -295,8 +296,9 @@ public enum AiFeature {
     /** A finished period and nothing outside it, so a late log makes only its own period old. */
     private static ContextProfile closed(String name, int days, Detail detail) {
         return ContextProfile.of(name).window(Window.lastDays(days), detail)
-            .watchOnly(EnumSet.complementOf(EnumSet.of(FactType.PLANNED_SESSION)),
-                "a timetable changed today says nothing new about a day that is over");
+            .watchOnly(EnumSet.complementOf(EnumSet.of(FactType.PLANNED_SESSION, FactType.DAILY_METRIC)),
+                "a timetable changed today says nothing new about a day that is over, and the watch corrects the totals "
+                    + "of past days for a week by itself");
     }
 
     private static ContextProfile weeks(String name, int weeks) {
