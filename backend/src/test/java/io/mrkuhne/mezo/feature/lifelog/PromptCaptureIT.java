@@ -21,6 +21,8 @@ import io.mrkuhne.mezo.feature.companion.service.DayReviewService;
 import io.mrkuhne.mezo.feature.dayclose.service.DayCloseService;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -48,6 +50,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
@@ -84,6 +88,10 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         AiFeature.ADVICE, "FeedContextAssemblerIT and AdviceAreasTest",
         AiFeature.WEEKLY_SUMMARY, "BackgroundSynthesisIT: from the summaries of its days",
         AiFeature.MONTHLY_SUMMARY, "BackgroundSynthesisIT: from the summaries of its weeks");
+
+    /** What a text about one hour leaves out: the water of a day is one sum, it has no hour. */
+    private static final Map<AiFeature, Predicate<LifeFact>> NOT_OF_AN_HOUR =
+        Map.of(AiFeature.CHECK_IN_LINE, fact -> fact.type() == FactType.WATER);
 
     /** Features that still collect the owner's day themselves (Tasks 14–21 of the plan empty it). */
     private static final Set<AiFeature> STILL_TO_MOVE = EnumSet.copyOf(
@@ -182,7 +190,9 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             s.getValue().accept(owner);
             em.flush();
 
-            RenderedContext expected = context.assemble(owner, feature.profile().orElseThrow(), day);
+            Predicate<LifeFact> leftOut = NOT_OF_AN_HOUR.getOrDefault(feature, fact -> false);
+            RenderedContext expected = context.assemble(owner, feature.profile().orElseThrow(), day, leftOut.negate(),
+                UnaryOperator.identity());
             List<Call> calls = recorder.calls().stream().filter(c -> feature.feature().equals(c.label().feature())
                 && feature.operations().contains(c.label().operation())).toList();
             assertThat(calls).as("the scenario makes " + feature + " write; recorded: " + recorder.calls().stream()
