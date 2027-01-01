@@ -152,21 +152,34 @@ import Testing
         #expect(DayKind.named("standing.PROFILE") == anything)   // who he is is behind everything
     }
 
-    /// The delivery told the pages already: the server's new version of the same day is not a second reload.
+    /// The delivery told the pages already: the server's new version of the same kind is not a second reload.
     @Test func aDeliveryIsNotToldTwice() async {
         let hub = await hub()
-        let before = hub.stamp(day, ignoring: [.meal])
+        let before = hub.stamp(day)
         server.days[day]?["MEAL"] = "b"
-        server.days[day]?["WATER"] = "b"   // the meal's drink
         hub.changed(day, [.meal])
         hub.wroteElsewhere()
         await settled(hub)
-        #expect(hub.stamp(day, ignoring: [.meal]) == before)
+        #expect(hub.stamp(day) == before + 1)
         // and it is known by now: the next question finds nothing new
-        let after = hub.stamp(day)
         hub.wroteElsewhere()
         await settled(hub)
-        #expect(hub.stamp(day) == after)
+        #expect(hub.stamp(day) == before + 1)
+    }
+
+    /// What the server worked out from the delivered log, or wrote about it, is news: the meal's drink, the day's text.
+    @Test func whatTheServerAddedToADeliveryIsTold() async {
+        let hub = await hub()
+        let texts = hub.stamp(anyDay: [.texts]), water = hub.stamp(day, only: [.water]), meal = hub.stamp(day, only: [.meal])
+        server.days[day]?["MEAL"] = "b"
+        server.days[day]?["WATER"] = "b"
+        server.days[day]?["TEXT"] = "a"
+        hub.changed(day, [.meal])
+        hub.wroteElsewhere()
+        await settled(hub)
+        #expect(hub.stamp(anyDay: [.texts]) != texts)
+        #expect(hub.stamp(day, only: [.water]) != water)
+        #expect(hub.stamp(day, only: [.meal]) == meal + 1)
     }
 
     /// The queue delivered a meal and a card wrote a sport on the same day: the pages of sport are told as well.
@@ -235,6 +248,24 @@ import Testing
         await hub.start()
         await settled(hub)
         #expect(hub.stamp(day) != before)
+    }
+
+    /// A log of the queue that arrives while the very first answer is on its way said itself what it touched: the pages
+    /// that were just opened are not all read a second time.
+    @Test func aDeliveryDuringTheFirstQuestionIsOnlyItself() async {
+        let server = server, box = HubBox(), day = day
+        let hub = DayChanges(settle: .milliseconds(20), today: { "2026-11-18" }) { from, to in
+            await box.hub?.changed(day, [.meal])
+            await box.hub?.wroteElsewhere()
+            await MainActor.run { box.hub = nil }
+            return try await server.answer(from, to)
+        }
+        box.hub = hub
+        await hub.start()
+        await settled(hub)
+        #expect(hub.stamp(day, only: [.meal]) == 1)
+        #expect(hub.stamp("2026-11-17") == 0)
+        #expect(hub.stamp(day, only: [.movement]) == 0)
     }
 
     @Test func withoutAStartingPointEveryDayIsReadAgain() async {

@@ -33,6 +33,22 @@ struct KapacitasStoreTests {
         FileManager.default.temporaryDirectory.appendingPathComponent("kap-\(tag)-\(UUID().uuidString)")
     }
 
+    /// Two parts of a page ask for the same week at once: one read. A change that arrives meanwhile is read after it.
+    @Test func aChangeDuringAReadOfTheWeekIsReadAgain() async {
+        let stub = StubTransport(), gate = StubGate()
+        stub.on("getCapacityWeek", .gatedJson(200, Self.weekJSON(), gate: gate))
+        stub.on("getCapacityWeek", .json(200, Self.weekJSON(status: "accepted")))
+        let store = KapacitasStore(client: Self.client(stub), cache: nil)
+        let first = Task { await store.loadWeek(monday: Self.monday) }
+        await gate.reached()
+        await store.loadWeek(monday: Self.monday)
+        await store.loadWeek(monday: Self.monday, force: true)
+        gate.open()
+        await first.value
+        #expect(stub.ops.count == 2)
+        #expect(store.weeks[Self.monday]?.proposals.first?.status == "accepted")
+    }
+
     @Test func weekFallsBackToCache() async throws {
         final class Clock: @unchecked Sendable { var now = Date(timeIntervalSince1970: 1_795_089_600) }
         let clock = Clock()

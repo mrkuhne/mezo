@@ -108,6 +108,33 @@ struct HealthSyncTests {
                           value: value, sourceName: "Apple Watch", sourceBundle: "com.apple.health.x", device: "Watch7,1")
     }
 
+    /// The pages hear of a sync whichever client it uploads with: an engine built by a background wake is used on by the
+    /// open app. A run that broke off halfway may have sent a part.
+    @Test func aRunSaysThatItUploaded() async {
+        okEverything()
+        store.set(true, forKey: "boop.calendar.backfilled.v2.\(user)")
+        health.nights = night(9)
+        let s = sync()
+        var told = 0
+        s.onUploaded = { told += 1 }
+        await s.syncAll()
+        #expect(told == 1)
+        _ = await s.syncIncremental()
+        #expect(told == 2)
+        await s.syncCalendar()
+        #expect(told == 3)
+    }
+
+    @Test func aRunThatBrokeOffSaysItToo() async {
+        stub.on("ingestSleepNights", .fail(URLError(.networkConnectionLost)))
+        health.nights = night(9)
+        let s = sync()
+        var told = 0
+        s.onUploaded = { told += 1 }
+        #expect(await s.syncIncremental() == false)
+        #expect(told == 1)
+    }
+
     @Test func firstRunReadsSixtyDays() async {
         okEverything()
         await sync().syncAll()

@@ -20,6 +20,7 @@ public final class EvadStore {
     /// Why the last read gave no answer (nil while an answer — fresh, cached or "no season" — is on screen).
     public private(set) var problem: PlanFetchError?
     public private(set) var loading = false
+    @ObservationIgnored private var reloadAgain = false
     /// This week so far, Monday → yesterday (the Évad orb and the Most tab); nil on Monday or before the first read.
     public private(set) var week: EvadAdherenceResponse?
     /// How old `week` is when it came from the cache; nil for a fresh read.
@@ -63,9 +64,20 @@ public final class EvadStore {
         }
         let retryable = problem == nil || problem == .offline || problem == .server
         guard force || (overview == nil && !empty && retryable) || offline else { return }
-        guard !loading else { return }
+        if loading {
+            if force { reloadAgain = true }
+            return
+        }
         loading = true
-        defer { loading = false }
+        // A forced read that arrived meanwhile runs after this one: its data may be newer than this answer.
+        repeat {
+            reloadAgain = false
+            await read(client)
+        } while reloadAgain
+        loading = false
+    }
+
+    private func read(_ client: EvadClient) async {
         do throws(PlanFetchError) {
             let fresh = try await client.overview()
             overview = fresh; overviewAge = nil; empty = false; offline = false; problem = nil

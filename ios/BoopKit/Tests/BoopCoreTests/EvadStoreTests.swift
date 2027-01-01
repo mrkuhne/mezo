@@ -32,6 +32,21 @@ struct EvadStoreTests {
         #expect(later.ageText == "5 órás adat")
     }
 
+    /// A change that arrives while the season is being read: the answer on its way may be older, so it is read again.
+    @Test func aChangeDuringAReadIsReadAgain() async {
+        let stub = StubTransport(), gate = StubGate()
+        stub.on("getSeasonOverview", .gatedJson(200, EvadFixtures.overviewJSON(), gate: gate))
+        stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))
+        let store = EvadStore(client: EvadClient(raw: EvadClientTests.raw(stub)), cache: nil)
+        let first = Task { await store.load() }
+        await gate.reached()
+        await store.load(force: true)
+        gate.open()
+        await first.value
+        #expect(stub.ops.count == 2)
+        #expect(!store.loading)
+    }
+
     @Test func offlineWithoutCacheSaysSo() async {
         let stub = StubTransport()
         stub.on("getSeasonOverview", .fail(URLError(.notConnectedToInternet)))

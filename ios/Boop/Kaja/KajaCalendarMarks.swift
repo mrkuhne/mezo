@@ -1,6 +1,26 @@
 import Foundation
 import BoopCore
 
+/// The weeks read for the calendar's marks, and which of them must be asked again.
+struct KajaMarkWeeks {
+    private(set) var weeks: [String: [KajaDay.WeekDay]] = [:]
+    private var old: Set<String> = []
+
+    /// A saved or deleted meal can change a past day's score: every week is asked again, its marks stay until then.
+    mutating func outdated() { old = Set(weeks.keys) }
+
+    /// Of these weeks the ones to ask: a past week once, the current one each time.
+    func wanted(_ mondays: [String], current: String?) -> [String] {
+        mondays.filter { weeks[$0] == nil || old.contains($0) || $0 == current }
+    }
+
+    /// The weeks that were read; one that could not be keeps its old marks.
+    mutating func take(_ got: [String: [KajaDay.WeekDay]]) {
+        weeks.merge(got) { _, new in new }
+        old.subtract(got.keys)
+    }
+}
+
 /// The Étel calendar's marks in Porcelán (mezo-r36n9.421.5): the days that have a food score. Since the week strip is
 /// gone (#267) the calendar is where the scored days show. One server read returns a whole Monday-to-Sunday week, so
 /// the month the calendar opens on needs one read per week of it.

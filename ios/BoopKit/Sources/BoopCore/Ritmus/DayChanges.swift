@@ -77,6 +77,8 @@ public final class DayChanges {
     @ObservationIgnored private let today: () -> String
     @ObservationIgnored private let ask: Versions?
     @ObservationIgnored private var known: Answer?
+    /// The very first answer, when something was written while it was on its way.
+    @ObservationIgnored private var overtaken: Answer?
     @ObservationIgnored private var delivered: [String: Set<DayKind>] = [:]
     /// Writes seen since the last round, and how many of them were deliveries of the queue (each is a write too).
     @ObservationIgnored private var writes = 0
@@ -104,7 +106,8 @@ public final class DayChanges {
         defer { starting = false }
         guard let answer = await versions() else { return }
         // something was written meanwhile: this answer may already hold it, so the round that follows must not trust it
-        if known == nil, seenWrites == seen { known = answer }
+        guard known == nil else { return }
+        if seenWrites == seen { known = answer } else { overtaken = answer }
     }
 
     /// The server took a log of this day.
@@ -189,8 +192,9 @@ public final class DayChanges {
         for (day, kinds) in news { bump(day, kinds) }
         if !news.isEmpty { told = upTo; rounds += 1 }
         guard let answer = await versions() else { return }
-        let before = known
-        known = answer
+        // a log of the queue said itself what it touched: only an answer overtaken by something else is no starting point
+        let before = known ?? (alone ? overtaken : nil)
+        known = answer; overtaken = nil
         guard let before else {
             // nobody knows what moved since the app started without an answer
             for kind in DayKind.anything { everyDay[kind, default: 0] += 1; anyDay[kind, default: 0] += 1 }
@@ -200,9 +204,13 @@ public final class DayChanges {
         // at midnight the asked days move on by one: a day only one of the answers covers did not change
         let from = max(before.from, answer.from), to = min(before.to, answer.to)
         var moved: [String: Set<DayKind>] = [:]
-        for day in Set(before.days.keys).union(answer.days.keys) where day >= from && day <= to && !(alone && news[day] != nil) {
+        for day in Set(before.days.keys).union(answer.days.keys) where day >= from && day <= to {
             let was = before.days[day] ?? [:], now = answer.days[day] ?? [:]
-            for name in Set(was.keys).union(now.keys) where was[name] != now[name] { moved[day, default: []].formUnion(DayKind.named(name)) }
+            var kinds: Set<DayKind> = []
+            for name in Set(was.keys).union(now.keys) where was[name] != now[name] { kinds.formUnion(DayKind.named(name)) }
+            // what the queue delivered was told above; what the server added to it (a text, a derived log) was not
+            if alone, let told = news[day] { kinds.subtract(told) }
+            if !kinds.isEmpty { moved[day] = kinds }
         }
         guard !moved.isEmpty else { return }
         for (day, kinds) in moved { bump(day, kinds) }

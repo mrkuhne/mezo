@@ -44,7 +44,7 @@ struct KajaRoot: View {
     @State private var kamraSheet: KamraSheet?
     @State private var calendarOpen = false
     /// Porcelán (mezo-r36n9.421.5): the week reads behind the calendar's marks, by their Monday.
-    @State private var markWeeks: [String: [KajaDay.WeekDay]] = [:]
+    @State private var marks = KajaMarkWeeks()
     @State private var toast: String?
     /// How many changes of the day had been told when the page last read: what it already holds is not read again.
     @State private var readAt = -1
@@ -386,7 +386,7 @@ struct KajaRoot: View {
         // the shown day's week is the freshest read: it replaces the same days of an older week read
         let shown = store?.day?.week ?? []
         let fresh = Set(shown.map(\.date))
-        return KajaCalendarMarks.scored(markWeeks.values.map { $0.filter { !fresh.contains($0.date) } } + [shown])
+        return KajaCalendarMarks.scored(marks.weeks.values.map { $0.filter { !fresh.contains($0.date) } } + [shown])
     }
 
     /// The weeks of the shown day's month, read in parallel; a past week is read once, the current one each time.
@@ -395,14 +395,14 @@ struct KajaRoot: View {
         let shown = store?.date ?? today
         let thisWeek = KajaCalendarMarks.weekReads(selected: today, today: today, calendar: cal).last
         let wanted = KajaCalendarMarks.weekReads(selected: shown, today: today, calendar: cal)
-            .filter { markWeeks[$0] == nil || $0 == thisWeek }
-        guard !wanted.isEmpty else { return }
+        let asked = marks.wanted(wanted, current: thisWeek)
+        guard !asked.isEmpty else { return }
         var got: [String: [KajaDay.WeekDay]] = [:]
         await withTaskGroup(of: (String, [KajaDay.WeekDay]?).self) { g in
-            for monday in wanted { g.addTask { (monday, try? await food.kajaDay(monday).week) } }
+            for monday in asked { g.addTask { (monday, try? await food.kajaDay(monday).week) } }
             for await (monday, week) in g { if let week { got[monday] = week } }
         }
-        markWeeks.merge(got) { _, new in new }
+        marks.take(got)
     }
 
     /// Keeps the job cards fresh while the page is open: every 2 s while Boop is still analysing, else every 15 s.
@@ -438,7 +438,8 @@ struct KajaRoot: View {
 
     private func reload() async {
         readAt = ritmus?.days.reports ?? 0
-        markWeeks = [:]   // a saved or deleted meal can change a past day's score: the marks are read again
+        marks.outdated()
+        if calendarOpen { Task { await loadMarks() } }
         await store?.refresh()
         if let food, let d = store?.date { await etel.loadDay(food: food, now: date(d)); await etel.loadWords(food: food) }
     }
