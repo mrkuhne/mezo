@@ -63,7 +63,8 @@ public class DayCloseLineWriter {
 
         Most töltött ki egy napközbeni kitöltést. Mondj egy mondatot róla: vesd össze az energiáját a nap \
         korábbi kitöltéseivel, ha vannak, és ha van órás adat (pulzus, HRV a szokotthoz képest, lépés, \
-        alvás), arra is utalhatsz.""";
+        alvás), arra is utalhatsz. A nap naplója csak háttér: legfeljebb egy dolgot említs belőle, úgy, ahogy \
+        ott áll, és ne mondd, hogy attól ilyen az energiája.""";
 
     private static final String[] RATING_WORDS = {"nehéz", "inkább nehéz", "rendben", "jó", "remek"};
 

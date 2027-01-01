@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.dayclose.service.DayCloseService;
 import io.mrkuhne.mezo.feature.lifelog.FactSamples;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.RecordingCompanionLlm;
 import io.mrkuhne.mezo.support.populator.IntentionPopulator;
@@ -116,6 +117,21 @@ class DayCloseLineIT extends AbstractIntegrationTest {
         service.checkInLine(user, today, "08:00");
 
         assertThat(prompts()).singleElement().asString().contains("7 óra", "19:30").doesNotContain("Csirkemell");
+    }
+
+    /** One sentence about how he is at that hour: his weight goal and his targets only drew it away. */
+    @Test
+    void theSentenceAfterACheckInLeavesHisGoalsOut() {
+        log(FactType.CHECK_IN, today);
+        log(FactType.SLEEP, today);
+        samples.standing(today).get(StandingType.GOAL).accept(user);
+        samples.standing(today).get(StandingType.TARGETS).accept(user);
+        em.flush();
+        recorder.forget();
+
+        service.checkInLine(user, today, "08:00");
+
+        assertThat(prompts()).singleElement().asString().contains("7 óra").doesNotContain("Ami most érvényes");
     }
 
     /** The water of a day is one sum without an hour, so it cannot be told of eight in the morning. */

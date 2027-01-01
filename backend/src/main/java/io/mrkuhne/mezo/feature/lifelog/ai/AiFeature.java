@@ -58,7 +58,8 @@ public enum AiFeature {
         .exclude(FactType.DAY_CLOSE, "the prompt tells the close itself"), "day_line"),
     CHECK_IN_LINE("boop_day_close", new Rewrite(1, ON_READ), sentence("check_in_line")
         .exclude(FactType.CHECK_IN, "the prompt tells the day's check-ins itself")
-        .exclude(FactType.DAILY_METRIC, "the check-in keeps the watch's numbers of its own hour"), "checkin_line"),
+        .exclude(FactType.DAILY_METRIC, "the check-in keeps the watch's numbers of its own hour")
+        .withoutStanding("one sentence about how he is at that hour: goals and targets draw it away"), "checkin_line"),
     /** A day gets its words once it is over; the open day shows its numbers only. */
     DAY_REVIEW("day_review", new Rewrite(AiFeature.REWRITE_DAYS, BACKGROUND),
         begun(closed("day_review", 1, Detail.FULL)), "narrate"),
