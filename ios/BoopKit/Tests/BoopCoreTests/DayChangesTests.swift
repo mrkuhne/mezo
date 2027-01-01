@@ -6,11 +6,13 @@ import Testing
 
 /// The server's side of the hub: what it answers about the days, and how often it was asked.
 @MainActor private final class FakeVersions {
-    var days: [String: String] = ["2026-11-17": "a", "2026-11-18": "a", "2026-11-19": "a"]
+    /// What of each day has which version, as the server names the kinds.
+    var days: [String: [String: String]] = ["2026-11-17": ["MEAL": "a"], "2026-11-18": ["MEAL": "a", "WATER": "a", "SPORT": "a"],
+                                            "2026-11-19": ["MEAL": "a"]]
     var down = false
     private(set) var asked: [ClosedRange<String>] = []
 
-    func answer(_ from: String, _ to: String) throws -> [String: String] {
+    func answer(_ from: String, _ to: String) throws -> [String: [String: String]] {
         asked.append(from...to)
         if down { throw URLError(.notConnectedToInternet) }
         return days
@@ -88,7 +90,7 @@ import Testing
     @Test func editedSportBumpsItsDay() async {
         let hub = await hub()
         let before = (hub.stamp(day), hub.stamp("2026-11-17"))
-        server.days[day] = "b"
+        server.days[day]?["SPORT"] = "b"
         hub.wroteElsewhere()
         await settled(hub)
         #expect(hub.stamp(day) != before.0)
@@ -98,8 +100,8 @@ import Testing
     @Test func moveBumpsBothDays() async {
         let hub = await hub()
         let before = (hub.stamp(day), hub.stamp("2026-11-17"), hub.stamp("2026-11-19"))
-        server.days[day] = "b"
-        server.days["2026-11-17"] = "b"
+        server.days[day]?["SPORT"] = "b"
+        server.days["2026-11-17"]?["SPORT"] = "b"
         hub.wroteElsewhere()
         await settled(hub)
         #expect(hub.stamp(day) != before.0)
@@ -119,18 +121,43 @@ import Testing
     @Test func aChangeFromElsewhereNeverReloadsMoney() async {
         let hub = await hub()
         let before = (hub.stamp(anyDay: [.money]), hub.stamp(anyDay: [.weight]))
-        server.days[day] = "b"
+        server.days[day]?["SOMETHING_NEW"] = "b"
         hub.wroteElsewhere()
         await settled(hub)
         #expect(hub.stamp(anyDay: [.money]) == before.0)
         #expect(hub.stamp(anyDay: [.weight]) != before.1)
     }
 
+    /// A glass of water does not read the sport week, the plans and the scale again.
+    @Test func onlyWhatMovedIsTold() async {
+        let hub = await hub()
+        let others: Set<DayKind> = Set(DayKind.allCases).subtracting([.water])
+        let before = (hub.stamp(anyDay: [.water]), hub.stamp(anyDay: others))
+        server.days[day]?["WATER"] = "b"
+        hub.wroteElsewhere()
+        await settled(hub)
+        #expect(hub.stamp(anyDay: [.water]) != before.0)
+        #expect(hub.stamp(anyDay: others) == before.1)
+    }
+
+    /// What the server's kinds are on the phone; a kind this app does not know yet can be anything.
+    @Test func everyKindOfTheServerIsSomethingHere() {
+        let known = ["MEAL", "INTAKE_MARK", "WATER", "SUPPLEMENT", "MEDICATION", "WEIGHT", "SLEEP", "CHECK_IN", "SPORT", "GYM", "RUN",
+                     "WATCH_WORKOUT", "DAILY_METRIC", "CALENDAR_EVENT", "SPORT_EVENT", "PLANNED_SESSION", "SKIP", "RECOVERY", "JOURNAL",
+                     "GRATITUDE", "DECISION", "INTENTION", "HABIT", "RITUAL", "DAY_CLOSE", "DAY_MARKER", "NEEDS", "MENTION",
+                     "EXPERIMENT_DAY", "DAY_ADJUSTMENT", "TEXT", "standing.TARGETS", "standing.PROTOCOL"]
+        let anything = Set(DayKind.allCases).subtracting([.money])
+        for name in known { #expect(!DayKind.named(name).isEmpty && DayKind.named(name) != anything, "\(name)") }
+        #expect(DayKind.named("SOMETHING_NEW") == anything)
+        #expect(DayKind.named("standing.PROFILE") == anything)   // who he is is behind everything
+    }
+
     /// The delivery told the pages already: the server's new version of the same day is not a second reload.
     @Test func aDeliveryIsNotToldTwice() async {
         let hub = await hub()
         let before = hub.stamp(day, ignoring: [.meal])
-        server.days[day] = "b"
+        server.days[day]?["MEAL"] = "b"
+        server.days[day]?["WATER"] = "b"   // the meal's drink
         hub.changed(day, [.meal])
         hub.wroteElsewhere()
         await settled(hub)
@@ -146,7 +173,8 @@ import Testing
     @Test func aCardBesideADeliveryIsStillTold() async {
         let hub = await hub()
         let before = hub.stamp(anyDay: [.movement])
-        server.days[day] = "b"
+        server.days[day]?["MEAL"] = "b"
+        server.days[day]?["SPORT"] = "b"
         hub.changed(day, [.meal])
         hub.wroteElsewhere()   // the delivery's own write
         hub.wroteElsewhere()   // the card's
@@ -154,16 +182,28 @@ import Testing
         #expect(hub.stamp(anyDay: [.movement]) != before)
     }
 
+    /// „Mehet mind”: one answer's cards are written by one call, so a second write in the same moment still counts.
+    @Test func theCardsOfOneAnswerAreOneWrite() async {
+        let hub = await hub()
+        let before = hub.stamp(anyDay: [.movement])
+        server.days[day]?["SPORT"] = "b"
+        hub.changed([day: [.meal, .journal], "2026-11-17": [.meal]])
+        hub.wroteElsewhere()   // the cards' own write
+        hub.wroteElsewhere()   // an edit elsewhere
+        await settled(hub)
+        #expect(hub.stamp(anyDay: [.movement]) != before)
+    }
+
     /// Past midnight the asked days move on by one: what fell off the edge, or came in, is no news.
     @Test func midnightIsNotAChange() async {
         nonisolated(unsafe) var today = "2026-11-18"
-        server.days = ["2026-10-05": "a", "2026-11-18": "a"]   // the first one is 44 days back
+        server.days = ["2026-10-05": ["MEAL": "a"], "2026-11-18": ["MEAL": "a"]]   // the first one is 44 days back
         let server = server
         let hub = DayChanges(settle: .milliseconds(20), today: { today }) { from, to in
             try await server.answer(from, to).filter { $0.key >= from && $0.key <= to }
         }
         await hub.start()
-        server.days["2026-12-06"] = "a"   // 17 days ahead of the new day, only now within reach
+        server.days["2026-12-06"] = ["MEAL": "a"]   // 17 days ahead of the new day, only now within reach
         today = "2026-11-19"
         let before = hub.stamp(anyDay: [.meal])
         hub.wroteElsewhere()
@@ -210,7 +250,7 @@ import Testing
     @Test func aQuestionThatFailedIsCaughtUpByTheNextOne() async {
         let hub = await hub()
         let before = hub.stamp(day)
-        server.days[day] = "b"
+        server.days[day]?["MEAL"] = "b"
         server.down = true
         hub.wroteElsewhere()
         await settled(hub)
@@ -219,6 +259,56 @@ import Testing
         hub.wroteElsewhere()
         await settled(hub)
         #expect(hub.stamp(day) != before)
+    }
+
+    // MARK: Back to the app
+
+    /// A text rewritten in the night, a weigh-in from the watch: nothing was written here, the return to the app asks.
+    @Test func comingBackFindsWhatChangedMeanwhile() async {
+        let hub = await hub()
+        let before = hub.stamp(day)
+        server.days[day]?["TEXT"] = "b"
+        hub.look()
+        await settled(hub)
+        #expect(hub.stamp(day) != before)
+    }
+
+    /// The launch itself brings the app to the front while the first answer is still on its way: that is no reload.
+    @Test func openingTheAppIsNotAReload() async {
+        let server = server, box = HubBox()
+        let hub = DayChanges(settle: .milliseconds(20), today: { "2026-11-18" }) { from, to in
+            await box.hub?.look()
+            return try await server.answer(from, to)
+        }
+        box.hub = hub
+        await hub.start()
+        await settled(hub)
+        #expect(hub.stamp(day) == 0)
+        #expect(server.asked.count == 1)
+    }
+
+    @Test func comingBackAfterAFailedStartReadsEverythingAgain() async {
+        server.down = true
+        let hub = await hub()
+        let before = hub.stamp(day)
+        server.down = false
+        hub.look()
+        await settled(hub)
+        #expect(hub.stamp(day) != before)
+    }
+
+    /// A page that read its day again right after its own write is not sent a second time for it.
+    @Test func aPageThatAlreadyReadAfterTheWriteKnows() async {
+        let hub = await hub()
+        server.days[day]?["MEAL"] = "b"
+        hub.wroteElsewhere()
+        let read = hub.reports   // the page reads now
+        await settled(hub)
+        #expect(hub.told <= read)
+        server.days[day]?["MEAL"] = "c"
+        hub.wroteElsewhere()
+        await settled(hub)
+        #expect(hub.told > read)
     }
 
     // MARK: What still waits on the phone

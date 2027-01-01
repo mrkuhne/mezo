@@ -62,7 +62,8 @@ public struct ChatAction: Equatable, Identifiable, Sendable, Codable {
             case .menu: [.plan, .meal]
             case .recovery: [.plan, .movement, .meal]
             case .habit: [.habit]
-            case .tick: [.habit, .supplement]
+            // also an item of the shopping list
+            case .tick: [.habit, .supplement, .plan]
             case .experiment: [.plan]
             case .sport: [.movement]
             case .supplement: [.supplement]
