@@ -14,6 +14,7 @@ import io.mrkuhne.mezo.feature.proactive.service.WeeklySuggestionGenerator;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.RecordingCompanionLlm;
 import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
+import io.mrkuhne.mezo.support.populator.IntentionPopulator;
 import io.mrkuhne.mezo.support.populator.JournalPopulator;
 import jakarta.persistence.EntityManager;
 import java.time.DayOfWeek;
@@ -71,6 +72,7 @@ class RewriteSideEffectsIT extends AbstractIntegrationTest {
     @Autowired private WeeklyReviewGenerator reviews;
     @Autowired private WeeklySuggestionGenerator suggestions;
     @Autowired private DayReviewService days;
+    @Autowired private IntentionPopulator intentions;
 
     private final LocalDate yesterday = LocalDate.now(FactSamples.ZONE).minusDays(1);
     private final LocalDate monday = LocalDate.now(FactSamples.ZONE)
@@ -91,7 +93,7 @@ class RewriteSideEffectsIT extends AbstractIntegrationTest {
         scenarios.put(AiFeature.DAY_REVIEW, new Scenario("day_review", yesterday, yesterday, o -> {
             Map<FactType, Consumer<UUID>> logs = samples.facts(yesterday);
             List.of(FactType.MEAL, FactType.SLEEP, FactType.CHECK_IN).forEach(type -> logs.get(type).accept(o));
-            journal.createEntry(o, yesterday, "[fake-day-review:{\"narrative\":[\"Nyugodt nap.\"]}]", "quickinput");
+            intentions.focus(o, yesterday, "[fake-day-review:{\"narrative\":[\"Nyugodt nap.\"]}]"); // told after the journal
             days.assemble(o, yesterday);
         }, "[fake-day-review:{\"narrative\":[\"Az esti séta.\"]}]", "Az esti séta."));
     }
