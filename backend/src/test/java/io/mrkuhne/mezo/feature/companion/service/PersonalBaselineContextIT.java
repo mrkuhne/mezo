@@ -92,7 +92,7 @@ class PersonalBaselineContextIT extends AbstractIntegrationTest {
         UUID user = users.populateUser("baseline-maintain@test.local");
         goals.createGoal(user, "maintain", "active");
         assertThat(context(user)).contains("Aktív testsúlycél: súlytartás (recomp: testsúly tartása mellett erő- és izomgyarapodás, hízás nélkül) (maintain)", "Célsúly: nincs rögzítve")
-                .doesNotContain("80.00 kg", "0 kcal");
+                .doesNotContain("80.00 kg", " 0 kcal");
     }
 
     @Test
