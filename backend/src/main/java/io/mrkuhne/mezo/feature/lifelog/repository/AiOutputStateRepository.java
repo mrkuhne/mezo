@@ -17,7 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 public interface AiOutputStateRepository extends JpaRepository<AiOutputStateEntity, UUID> {
 
     String ROW = "select new io.mrkuhne.mezo.feature.lifelog.entity.AiOutputState(s.id, s.createdBy, s.aiFeature,"
-        + " s.periodStart, s.fingerprint, s.form, s.changedAt, s.triedOn, s.tries, s.failures) from AiOutputStateEntity s";
+        + " s.periodStart, s.fingerprint, s.form, s.changedAt, s.triedOn, s.tries, s.failures,"
+        + " s.writtenAt) from AiOutputStateEntity s";
 
     /** {@code features} are the known ones: a row of a feature that no longer exists is never read. */
     @Query(ROW + " where s.aiFeature in :features and s.periodStart >= :since")
@@ -28,6 +29,11 @@ public interface AiOutputStateRepository extends JpaRepository<AiOutputStateEnti
 
     @Query(ROW + " where s.aiFeature in :features and s.changedAt <= :before order by s.periodStart desc, s.aiFeature")
     List<AiOutputState> changedBefore(Collection<AiFeature> features, Instant before);
+
+    /** Has nobody written the text since its row was read? */
+    @Query("select count(s) > 0 from AiOutputStateEntity s where s.id = :id and s.writtenAt = :writtenAt"
+        + " and coalesce(s.fingerprint, '') = coalesce(:fingerprint, '')")
+    boolean asItWas(UUID id, String fingerprint, Instant writtenAt);
 
     @Query("select coalesce(sum(s.tries), 0) from AiOutputStateEntity s where s.createdBy = :owner and s.triedOn = :day")
     int triesOn(UUID owner, LocalDate day);

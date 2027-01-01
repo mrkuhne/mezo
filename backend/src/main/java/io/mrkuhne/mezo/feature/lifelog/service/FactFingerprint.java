@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 /**
  * A short sign of a set of facts: it changes when something was logged, edited or deleted, and only then. The order of
- * the rows, the moment of saving and what the app works out by itself (a meal's score) are not in it.
+ * the rows, the moment of saving and what the app works out by itself (a meal's score, a habit the night settles) are not in it.
  */
 final class FactFingerprint {
 
@@ -21,7 +21,7 @@ final class FactFingerprint {
     }
 
     static String of(List<LifeFact> facts) {
-        String signed = facts.stream().map(FactFingerprint::sign).sorted().collect(Collectors.joining(FACT));
+        String signed = facts.stream().filter(fact -> !fact.settled()).map(FactFingerprint::sign).sorted().collect(Collectors.joining(FACT));
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(signed.getBytes(StandardCharsets.UTF_8)));

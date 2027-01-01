@@ -10,6 +10,7 @@ import io.mrkuhne.mezo.support.populator.UserPopulator;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -103,6 +104,19 @@ class LogFreshnessProbeIT extends AbstractIntegrationTest {
         samples.facts(day).get(FactType.PLANNED_SESSION).accept(owner);
 
         assertThat(marked(owner, day)).isFalse();
+    }
+
+    /** Opening the habits page makes the day's rows, and a sweep finds the people in an old entry: he logged nothing. */
+    @Test
+    void whatTheAppWritesByItselfMarksNothing() {
+        LocalDate day = LocalDate.now().minusDays(1);
+        UUID owner = samples.owner();
+        for (FactType type : List.of(FactType.HABIT, FactType.NEEDS, FactType.MENTION, FactType.WATCH_WORKOUT)) {
+            samples.facts(day).get(type).accept(owner);
+            jdbc.update("delete from fact_change where created_by = ? and fact_type <> ?", owner, type.name());
+
+            assertThat(marked(owner, day)).as(type.name()).isFalse();
+        }
     }
 
     private UUID logged(FactType type, LocalDate day) {

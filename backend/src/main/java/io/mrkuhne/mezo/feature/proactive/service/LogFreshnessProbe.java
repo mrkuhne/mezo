@@ -28,9 +28,13 @@ import org.springframework.stereotype.Service;
         havingValue = "true")
 public class LogFreshnessProbe {
 
-    /** Not what he logs: the watch and the calendar send theirs by themselves, a plan and its adjusting are not days. */
+    /**
+     * Not what he logs: the watch and the calendar send theirs by themselves, a plan and its adjusting are not days, and
+     * the app makes the rows of the day's habits and needs when a page is opened and finds the people in an entry later.
+     */
     private static final List<String> LOGGED = EnumSet.complementOf(EnumSet.of(FactType.DAILY_METRIC,
-            FactType.CALENDAR_EVENT, FactType.PLANNED_SESSION, FactType.DAY_ADJUSTMENT)).stream()
+            FactType.WATCH_WORKOUT, FactType.CALENDAR_EVENT, FactType.PLANNED_SESSION, FactType.DAY_ADJUSTMENT,
+            FactType.HABIT, FactType.NEEDS, FactType.MENTION)).stream()
             .map(FactType::name).toList();
 
     private final FactChangeRepository changes;

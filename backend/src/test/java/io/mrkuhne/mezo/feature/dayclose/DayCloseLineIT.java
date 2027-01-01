@@ -3,11 +3,13 @@ package io.mrkuhne.mezo.feature.dayclose;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.api.dto.DayCloseRequest;
+import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.dayclose.service.DayCloseService;
 import io.mrkuhne.mezo.feature.lifelog.FactSamples;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.RecordingCompanionLlm;
+import io.mrkuhne.mezo.support.populator.IntentionPopulator;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.List;
@@ -28,6 +30,7 @@ class DayCloseLineIT extends AbstractIntegrationTest {
     @Autowired private DayCloseService service;
     @Autowired private FactSamples samples;
     @Autowired private RecordingCompanionLlm recorder;
+    @Autowired private IntentionPopulator intentions;
     @Autowired private EntityManager em;
 
     private final LocalDate today = LocalDate.now(FactSamples.ZONE);
@@ -62,6 +65,18 @@ class DayCloseLineIT extends AbstractIntegrationTest {
 
         assertThat(prompts()).hasSize(2);
         assertThat(prompts().getLast()).contains("Csirkemell");
+    }
+
+    @Test
+    void theOldSentenceStands_whenTheNewOneCannotBeWritten() {
+        close(today);
+        String first = service.dayLine(user, today);
+
+        intentions.focus(user, today, FakeCompanionLlm.FAIL_COMPLETE);
+        em.flush();
+
+        assertThat(service.dayLine(user, today)).isEqualTo(first);
+        assertThat(prompts()).as("it was asked for").hasSize(2);
     }
 
     /** The phone sends the evening's journal entry after the close, and the watch its steps all night. */
@@ -101,6 +116,19 @@ class DayCloseLineIT extends AbstractIntegrationTest {
         service.checkInLine(user, today, "08:00");
 
         assertThat(prompts()).singleElement().asString().contains("7 óra", "19:30").doesNotContain("Csirkemell");
+    }
+
+    /** The water of a day is one sum without an hour, so it cannot be told of eight in the morning. */
+    @Test
+    void theSentenceAfterACheckInStands_whenSomethingHappensLaterThatDay() {
+        log(FactType.CHECK_IN, today);
+        service.checkInLine(user, today, "08:00");
+
+        log(FactType.MEAL, today);
+        log(FactType.WATER, today);
+        service.checkInLine(user, today, "08:00");
+
+        assertThat(prompts()).singleElement().asString().doesNotContain("Víz:");
     }
 
     private void log(FactType type, LocalDate day) {

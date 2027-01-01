@@ -197,6 +197,21 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         assertThat(llm.summaries.get()).isZero();
     }
 
+    /** The older form could rest on what is no log of his; such a summary does not vanish because the form changed. */
+    @Test
+    void olderDigestFormOfADayWithoutALogIsKept() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = yesterday.minusDays(5);
+        DailySummaryEntity old = summaryPopulator.summary(owner, day, "A régi összefoglaló.");
+        old.setInputDigest("a".repeat(64));
+        dailySummaries.saveAndFlush(old);
+
+        night(owner);
+
+        assertThat(dailySummaries.findByCreatedByAndSummaryDate(owner, day)).isPresent();
+        assertThat(llm.summaries.get()).isZero();
+    }
+
     @Test
     void testNightly_shouldHideTheSummary_whenTheDaysDataIsGone() {
         UUID owner = users.createUser().getId();

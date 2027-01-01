@@ -26,9 +26,12 @@ import org.springframework.http.HttpStatus;
  * @param recordedAt when it was logged (a late log is later than its day)
  * @param kind       the code of what it was where one type holds several (the sport's), for whoever counts facts; ""
  *                   without one. The texts already say it in words
+ * @param settled    the app settled it by itself, from another log or because the day was over: it is told, but no text
+ *                   is written again for it
  */
 public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at, FactStatus status, String headline,
-                       String detail, String note, Map<Measure, Double> measures, Instant recordedAt, String kind) {
+                       String detail, String note, Map<Measure, Double> measures, Instant recordedAt, String kind,
+                       boolean settled) {
 
     public LifeFact {
         if (type == null || day == null || headline == null || headline.isBlank()) {
@@ -47,7 +50,7 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
     /** The same fact told with these words: a reader may keep some of the owner's own words closed. */
     public LifeFact withWords(String shownHeadline, String shownNote) {
         return new LifeFact(type, sourceId, day, at, status, shownHeadline, detail, shownNote, measures, recordedAt,
-            kind);
+            kind, settled);
     }
 
     public static Builder of(FactType type, UUID sourceId, LocalDate day) {
@@ -57,7 +60,8 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
     /** The same fact for a reader the owner's own words are not for. */
     public LifeFact withoutNote() {
         return note.isEmpty() ? this
-            : new LifeFact(type, sourceId, day, at, status, headline, detail, "", measures, recordedAt, kind);
+            : new LifeFact(type, sourceId, day, at, status, headline, detail, "", measures, recordedAt, kind,
+                settled);
     }
 
     /** Fills a fact step by step; an unknown (null) value is simply left out. */
@@ -73,6 +77,7 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
         private String note;
         private Instant recordedAt;
         private String kind;
+        private boolean settled;
 
         private Builder(FactType type, UUID sourceId, LocalDate day) {
             this.type = type;
@@ -122,8 +127,15 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
             return this;
         }
 
+        /** Not something the owner did or said: the app worked it out by itself. */
+        public Builder settled(boolean value) {
+            settled = value;
+            return this;
+        }
+
         public LifeFact build() {
-            return new LifeFact(type, sourceId, day, at, status, headline, detail, note, measures, recordedAt, kind);
+            return new LifeFact(type, sourceId, day, at, status, headline, detail, note, measures, recordedAt, kind,
+                settled);
         }
     }
 }

@@ -212,7 +212,8 @@ public class DayCloseService {
 
     /**
      * Boop's sentence about the closed day; 404 when the day is not closed, 503 when the model is not there. What he
-     * logs later for today or yesterday has it written again the next time it is read; an older one stands.
+     * logs later for today or yesterday has it written again the next time it is read; an older one stands, and so does
+     * the old one while no new one can be written.
      */
     public String dayLine(UUID owner, LocalDate date) {
         Optional<DayCloseEntity> row = repository.findByCreatedByAndCloseDate(owner, date);
@@ -225,9 +226,9 @@ public class DayCloseService {
             if (close.getBoopLine() != null && prompt.stands(close.getBoopLineHash())) {
                 return close.getBoopLine();
             }
-            String line = lineWriter.write(prompt).orElseThrow(DayCloseService::lineUnavailable);
-            repository.storeLine(close.getId(), owner, close.getUpdatedAt(), line, prompt.key());
-            return line;
+            Optional<String> line = lineWriter.write(prompt);
+            line.ifPresent(text -> repository.storeLine(close.getId(), owner, close.getUpdatedAt(), text, prompt.key()));
+            return line.or(() -> Optional.ofNullable(close.getBoopLine())).orElseThrow(DayCloseService::lineUnavailable);
         }
         DayCloseResponse web = get(owner, date).orElseThrow(() -> new SystemRuntimeErrorException(
             SystemMessage.error("DAY_CLOSE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));

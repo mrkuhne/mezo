@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.proactive.service;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
 import io.mrkuhne.mezo.feature.lifelog.port.RewritableText;
+import io.mrkuhne.mezo.feature.lifelog.service.OwnerClock;
 import io.mrkuhne.mezo.feature.proactive.repository.WeeklySuggestionRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.credit.CreditFeature;
@@ -24,15 +25,18 @@ public class WeeklySuggestionText implements RewritableText {
 
     private final WeeklySuggestionRepository suggestions;
     private final WeeklySuggestionGenerator generator;
+    private final OwnerClock clock;
 
     @Override
     public AiFeature feature() {
         return AiFeature.WEEKLY_SUGGESTION;
     }
 
+    /** The one of a week that is over is not written again: it would speak of the goals of today. */
     @Override
     public List<StoredText> stored(LocalDate since) {
-        return suggestions.findByWeekStartGreaterThanEqual(since).stream()
+        LocalDate running = clock.today().minusDays(6);
+        return suggestions.findByWeekStartGreaterThanEqual(since.isBefore(running) ? running : since).stream()
                 .map(suggestion -> new StoredText(suggestion.getCreatedBy(), suggestion.getWeekStart())).toList();
     }
 
