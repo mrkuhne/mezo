@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.lifelog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.companion.service.DayReviewService;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.port.FactsChangedEvent;
@@ -69,7 +70,9 @@ class RewriteSideEffectsIT extends AbstractIntegrationTest {
     @Autowired private MemoirGenerator memoirs;
     @Autowired private WeeklyReviewGenerator reviews;
     @Autowired private WeeklySuggestionGenerator suggestions;
+    @Autowired private DayReviewService days;
 
+    private final LocalDate yesterday = LocalDate.now(FactSamples.ZONE).minusDays(1);
     private final LocalDate monday = LocalDate.now(FactSamples.ZONE)
         .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(1);
     private final Map<AiFeature, Scenario> scenarios = new EnumMap<>(AiFeature.class);
@@ -85,6 +88,12 @@ class RewriteSideEffectsIT extends AbstractIntegrationTest {
         scenarios.put(AiFeature.WEEKLY_SUGGESTION, new Scenario("weekly_suggestion", monday.plusDays(7),
             monday.plusDays(6), o -> suggestions.generate(o, monday.plusDays(7)), "[fake-weekly:Sétálj este.]",
             "Sétálj este."));
+        scenarios.put(AiFeature.DAY_REVIEW, new Scenario("day_review", yesterday, yesterday, o -> {
+            Map<FactType, Consumer<UUID>> logs = samples.facts(yesterday);
+            List.of(FactType.MEAL, FactType.SLEEP, FactType.CHECK_IN).forEach(type -> logs.get(type).accept(o));
+            journal.createEntry(o, yesterday, "[fake-day-review:{\"narrative\":[\"Nyugodt nap.\"]}]", "quickinput");
+            days.assemble(o, yesterday);
+        }, "[fake-day-review:{\"narrative\":[\"Az esti séta.\"]}]", "Az esti séta."));
     }
 
     @TestFactory

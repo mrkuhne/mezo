@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.mrkuhne.mezo.api.dto.CreateConversationRequest;
-import io.mrkuhne.mezo.api.dto.CreateConversationRequestContext;
 import io.mrkuhne.mezo.api.dto.CreateConversationRequest.ChannelEnum;
+import io.mrkuhne.mezo.api.dto.CreateConversationRequestContext;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.boop.service.BoopBriefService;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
@@ -16,6 +16,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm.Turn;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
 import io.mrkuhne.mezo.feature.companion.service.ConversationService;
+import io.mrkuhne.mezo.feature.companion.service.DayReviewService;
 import io.mrkuhne.mezo.feature.dayclose.service.DayCloseService;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
@@ -25,10 +26,14 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.proactive.service.ChallengeGenerator;
 import io.mrkuhne.mezo.feature.proactive.service.CompanionMessageGenerator;
 import io.mrkuhne.mezo.feature.proactive.service.ExperimentProposalGenerator;
+import io.mrkuhne.mezo.feature.proactive.service.MemoirGenerator;
 import io.mrkuhne.mezo.feature.proactive.service.PredictionGenerator;
+import io.mrkuhne.mezo.feature.proactive.service.WeeklyReviewGenerator;
+import io.mrkuhne.mezo.feature.proactive.service.WeeklySuggestionGenerator;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.RecordingCompanionLlm;
 import io.mrkuhne.mezo.support.RecordingCompanionLlm.Call;
+import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
 import io.mrkuhne.mezo.support.populator.PatternPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import jakarta.persistence.EntityManager;
@@ -64,7 +69,8 @@ class PromptCaptureIT extends AbstractIntegrationTest {
 
     /** Features whose prompt is the shared context; {@link #scenarios} proves each. */
     private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT, AiFeature.CHAT_OPENING,
-        AiFeature.BRIEF, AiFeature.MESSAGE, AiFeature.PREDICTION, AiFeature.CHALLENGE, AiFeature.EXPERIMENT);
+        AiFeature.BRIEF, AiFeature.MESSAGE, AiFeature.PREDICTION, AiFeature.CHALLENGE, AiFeature.EXPERIMENT,
+        AiFeature.DAY_REVIEW, AiFeature.MEMOIR, AiFeature.WEEKLY_REVIEW, AiFeature.WEEKLY_SUGGESTION);
 
     /** An advice reads only the kinds its own suggestion is about, so there is no one text to look for here. */
     private static final Map<AiFeature, String> CHECKED_ELSEWHERE =
@@ -76,7 +82,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             .filter(f -> !CHECKED_ELSEWHERE.containsKey(f)).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 39;
+    private static final int STILL_TO_MOVE_AT_MOST = 35;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
@@ -94,11 +100,21 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     @Autowired private ExperimentProposalGenerator experiments;
     @Autowired private PatternPopulator patterns;
     @Autowired private TrainPopulator train;
+    @Autowired private DailySummaryPopulator summaries;
+    @Autowired private DayReviewService days;
+    @Autowired private MemoirGenerator memoirs;
+    @Autowired private WeeklyReviewGenerator reviews;
+    @Autowired private WeeklySuggestionGenerator suggestions;
 
     private final LocalDate today = LocalDate.now(FactSamples.ZONE);
+    private final LocalDate yesterday = today.minusDays(1);
     private final Map<AiFeature, Consumer<UUID>> scenarios = new EnumMap<>(AiFeature.class);
 
-    /** What makes each feature write; its text is about the owner's today. */
+    /** The last day of a text about a period that is over; every other text is about today. */
+    private final Map<AiFeature, LocalDate> closed = Map.of(AiFeature.DAY_REVIEW, yesterday, AiFeature.MEMOIR, yesterday,
+        AiFeature.WEEKLY_REVIEW, yesterday, AiFeature.WEEKLY_SUGGESTION, yesterday);
+
+    /** What makes each feature write. */
     @BeforeEach
     void scenarios() {
         scenarios.put(AiFeature.CHAT, o -> chat.sendMessage(o,
@@ -118,6 +134,10 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             confirmedPattern(o);
             experiments.propose(o);
         });
+        scenarios.put(AiFeature.DAY_REVIEW, o -> days.assemble(o, yesterday));
+        scenarios.put(AiFeature.MEMOIR, o -> memoirs.generate(o, yesterday.minusDays(6)));
+        scenarios.put(AiFeature.WEEKLY_REVIEW, o -> reviews.generate(o, yesterday.minusDays(6)));
+        scenarios.put(AiFeature.WEEKLY_SUGGESTION, o -> suggestions.generate(o, today));
     }
 
     private void confirmedPattern(UUID owner) {
@@ -136,14 +156,16 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         return scenarios.entrySet().stream().map(s -> DynamicTest.dynamicTest(s.getKey().name(), () -> {
             AiFeature feature = s.getKey();
             UUID owner = samples.owner();
-            samples.facts(today).values().forEach(sample -> sample.accept(owner));
+            LocalDate day = closed.getOrDefault(feature, today);
+            samples.facts(day).values().forEach(sample -> sample.accept(owner));
+            summaries.summary(owner, yesterday);
             em.flush();
             recorder.forget();
 
             s.getValue().accept(owner);
             em.flush();
 
-            RenderedContext expected = context.assemble(owner, feature.profile().orElseThrow(), today);
+            RenderedContext expected = context.assemble(owner, feature.profile().orElseThrow(), day);
             List<Call> calls = recorder.calls().stream().filter(c -> feature.feature().equals(c.label().feature())
                 && feature.operations().contains(c.label().operation())).toList();
             assertThat(calls).as("the scenario makes " + feature + " write; recorded: " + recorder.calls().stream()

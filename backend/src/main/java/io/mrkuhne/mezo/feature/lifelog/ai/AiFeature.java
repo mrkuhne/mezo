@@ -56,9 +56,9 @@ public enum AiFeature {
     NIGHT_REVIEW("boop_brief", new Rewrite(1, OWN_JOB), night(), "night"),
     DAY_CLOSE_LINE("boop_day_close", new Rewrite(1, ON_READ), day("day_close_line"), "day_line"),
     CHECK_IN_LINE("boop_day_close", new Rewrite(1, ON_READ), day("check_in_line"), "checkin_line"),
-    /** Today's is refreshed when it is read, a closed day's in the background. */
-    DAY_REVIEW("day_review", new Rewrite(AiFeature.REWRITE_DAYS, BACKGROUND), closed("day_review", 1, Detail.FULL),
-        "narrate"),
+    /** A day gets its words once it is over; the open day shows its numbers only. */
+    DAY_REVIEW("day_review", new Rewrite(AiFeature.REWRITE_DAYS, BACKGROUND),
+        begun(closed("day_review", 1, Detail.FULL)), "narrate"),
     DAILY_SUMMARY("companion_daily_summary", new Rewrite(AiFeature.REWRITE_DAYS, OWN_JOB),
         closed("daily_summary", 1, Detail.FULL).learns(), "narrative"),
     WEEKLY_SUMMARY("companion_consolidation", new Rewrite(AiFeature.REWRITE_DAYS, OWN_JOB),

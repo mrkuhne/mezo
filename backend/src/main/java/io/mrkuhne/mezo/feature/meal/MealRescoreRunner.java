@@ -35,7 +35,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>A cache-oldal nem itt van: a {@code weekly_score} sorokat egy egyszeri Liquibase changeset
  * üríti (a frissesség-próba {@code created_at}-et olvas, egy re-score viszont UPDATE), a
- * {@code day_review} pedig az {@code inputsHash}-en keresztül magától invalidálódik.
+ * {@code day_review} szövege marad: a pontszámot nem említi, a számait az oldal minden olvasáskor frissen adja.
  */
 @Slf4j
 @Component

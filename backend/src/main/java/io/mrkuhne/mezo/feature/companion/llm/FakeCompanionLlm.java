@@ -665,6 +665,13 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final Pattern WEEKLY_REVIEW_SENTINEL =
             Pattern.compile("\\[fake-review:(\\{.*})]", Pattern.DOTALL);
 
+    /** How DayReviewService's two prompts begin. */
+    public static final String DAY_REVIEW_MARKER_MIRROR = "Egy fitness-app napi értékelő rétege vagy";
+
+    /** Scripted day review: {@code [fake-day-review:{…}]} in something he logged that day, the last one wins. */
+    public static final Pattern DAY_REVIEW_SENTINEL =
+            Pattern.compile(".*\\[fake-day-review:(\\{.*?})]", Pattern.DOTALL);
+
     /** Mirror of DiagnosisGenerator.DIAGNOSIS_MARKER (feature/proactive) — LITERAL, cycle rule. */
     public static final String DIAGNOSIS_MARKER_MIRROR = "FARADTSAG-DIAGNOZIS-FELADAT";
 
@@ -1552,6 +1559,12 @@ public class FakeCompanionLlm implements CompanionLlm {
             Matcher m = MEMOIR_SENTINEL.matcher(userMessage);
             return m.find() ? m.group(1)
                     : "{\"title\":\"Fake memoir\",\"body\":\"FAKE-MEMOIR-NARRATÍVA\",\"anchors\":[]}";
+        }
+        if (systemPrompt.startsWith(DAY_REVIEW_MARKER_MIRROR)) {
+            Matcher m = DAY_REVIEW_SENTINEL.matcher(userMessage);
+            if (m.find()) {
+                return m.group(1);
+            }
         }
         if (systemPrompt.startsWith(WEEKLY_REVIEW_MARKER_MIRROR)) {
             Matcher m = WEEKLY_REVIEW_SENTINEL.matcher(userMessage);

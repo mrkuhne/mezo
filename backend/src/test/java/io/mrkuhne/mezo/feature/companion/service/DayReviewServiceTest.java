@@ -3,17 +3,21 @@ package io.mrkuhne.mezo.feature.companion.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.mrkuhne.mezo.api.dto.DayEvaluationResponse;
-import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightTrendService;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepTargetPort;
+import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightTrendService;
 import io.mrkuhne.mezo.feature.companion.config.DayEvaluationProperties;
 import io.mrkuhne.mezo.feature.companion.config.DayReviewWarmupProperties;
 import io.mrkuhne.mezo.feature.companion.entity.DayReviewEntity;
 import io.mrkuhne.mezo.feature.companion.repository.DayReviewRepository;
 import io.mrkuhne.mezo.feature.companion.service.DayEvaluationEngine.DayEvaluation;
 import io.mrkuhne.mezo.feature.companion.service.DayEvaluationEngine.DayInputs;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
+import io.mrkuhne.mezo.feature.lifelog.service.AiOutputStates;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import java.math.BigDecimal;
@@ -25,7 +29,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
-import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,7 +47,7 @@ import tools.jackson.databind.ObjectMapper;
  * <ul>
  *   <li>the cache actually caches — a second read with unchanged inputs makes ZERO further LLM
  *       calls (the fake port counts them, so a lost cache cannot pass);</li>
- *   <li>an {@code inputsHash} mismatch regenerates — one more call, and the row is rewritten;</li>
+ *   <li>a day that moved keeps its words on a read; {@code rewrite} writes them again into the same row;</li>
  *   <li>the clamp is real: {@code delta: 9} reaches the response as {@code +5}, and {@code base}
  *       stays visible next to the corrected {@code score};</li>
  *   <li>an adjustment with no reason is DISCARDED entirely, never defaulted to a bare delta;</li>
@@ -280,7 +283,12 @@ class DayReviewServiceTest {
     /** The single in-memory day_review row — the repository mock reads and writes through it. */
     private final AtomicReference<DayReviewEntity> stored = new AtomicReference<>();
 
-    private final LoggedMovements loggedMovements = org.mockito.Mockito.mock(LoggedMovements.class);
+    @Mock private ContextSnapshotAssembler contexts;
+    @Mock private SensitivityGate gate;
+    @Mock private AiOutputStates states;
+
+    private static final RenderedContext FACTS =
+        new RenderedContext("- 12:25 síelés, 70 perc", "f".repeat(64), Map.of(), List.of());
     private DayReviewService service;
     /** A dense, fully-scoreable closed day; individual tests mutate it before calling. */
     private DayInputs inputs;
@@ -303,32 +311,37 @@ class DayReviewServiceTest {
         });
         when(metricSeriesService.series(any(), any(), any(), any())).thenReturn(Map.of());
         when(weightTrendService.computeTrend(USER)).thenReturn(null);
+        when(contexts.facts(eq(AiFeature.DAY_REVIEW), eq(USER), any(), any())).thenReturn(FACTS);
 
         ObjectProvider<DayReviewLlm> provider = provider(fakeLlm);
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
             dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
-            provider, new ObjectMapper(), new LlmCallContextHolder(), loggedMovements,
+            provider, new ObjectMapper(), new LlmCallContextHolder(), contexts, gate, states,
                 new DayReviewWarmupProperties("-", 3));
     }
 
-    /** mezo-r36n9.581: a session logged later rewrites the day's words, and the model is told what it was. */
+    /** The model reads all he logged for the day, and what it was written from is noted once. */
     @Test
-    void testInputsHash_shouldMoveOnlyWithALoggedMovement_andTheModelReadsIt() throws Exception {
-        String skiing = "síelés 12:25, 70 perc";
+    void testAssemble_shouldSendTheDaysDiary_andNoteWhatItWasWrittenFrom() {
         fakeLlm.answer = answer("""
             {"narrative":["Szöveg."],"dimensionNotes":{},"highlights":[],"adjustment":null}""");
         service.assemble(USER, DAY);
         service.assemble(USER, DAY);
-        assertThat(fakeLlm.calls).isEqualTo(1);
 
-        when(loggedMovements.day(USER, DAY)).thenReturn(List.of(skiing));
-        service.assemble(USER, DAY);
-        assertThat(fakeLlm.calls).isEqualTo(2);
+        assertThat(fakeLlm.lastUserMessage).contains("A nap naplója (", FACTS.text());
+        verify(states).written(USER, AiFeature.DAY_REVIEW, DAY, FACTS.fingerprint());
+    }
 
-        assertThat(fakeLlm.lastUserMessage).contains("Elvégzett sport és mozgás ezen a napon").contains("- " + skiing);
-        DayEvaluationEngine.DayEvaluation none = new DayEvaluationEngine.DayEvaluation(DAY, null, List.of());
-        assertThat(DayReviewService.inputsHash(none, List.of(skiing)))
-            .isNotEqualTo(DayReviewService.inputsHash(none, List.of()));
+    /** A source that was down leaves no fingerprint: the text is written, and written again once it can be read. */
+    @Test
+    void testAssemble_shouldStillWrite_whenASourceWasDown() {
+        when(contexts.facts(any(), any(), any(), any()))
+            .thenReturn(new RenderedContext("- víz: 1 l", null, Map.of(), List.of("WEIGHT")));
+        fakeLlm.answer = answer("""
+            {"narrative":["Szöveg."],"dimensionNotes":{},"highlights":[],"adjustment":null}""");
+
+        assertThat(service.assemble(USER, DAY).getNarrative()).containsExactly("Szöveg.");
+        verify(states).written(USER, AiFeature.DAY_REVIEW, DAY, null);
     }
 
     // --- (a) generate once, then serve from cache --------------------------------------------
@@ -362,7 +375,6 @@ class DayReviewServiceTest {
     void testAssemble_shouldServeTheStoredTextAndNeverWrite_whenTheDayIsOlderThanTheCatchUp() {
         fakeLlm.answer = answer("{\"narrative\":[\"Első.\"],\"dimensionNotes\":{},\"highlights\":[],\"adjustment\":null}");
         service.assemble(USER, DAY);
-        stored.get().setInputsHash("an older wording's key");
         LocalDate old = LocalDate.now().minusDays(5);
         when(dayScoreService.inputsFor(eq(USER), eq(old), any())).thenAnswer(i -> inputs);
         when(dayReviewRepository.findByCreatedByAndDate(USER, old)).thenAnswer(i -> Optional.ofNullable(stored.get()));
@@ -469,7 +481,7 @@ class DayReviewServiceTest {
     void testAssemble_shouldHaveNoReviewId_whenPortAbsent() {
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
             dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
-            provider(null), new ObjectMapper(), new LlmCallContextHolder(), loggedMovements,
+            provider(null), new ObjectMapper(), new LlmCallContextHolder(), contexts, gate, states,
                 new DayReviewWarmupProperties("-", 3));
 
         assertThat(service.assemble(USER, DAY).getReviewId()).isNull();
@@ -484,61 +496,52 @@ class DayReviewServiceTest {
         assertThat(service.assemble(USER, today).getReviewId()).isNull();
     }
 
-    // --- (b) an inputs change regenerates -----------------------------------------------------
+    // --- (b) a day that moved ----------------------------------------------------------------
 
+    /** He never waits for a call because of what he logged: the old words stand until the new ones are ready. */
     @Test
-    void testAssemble_shouldRegenerate_whenInputsHashChanged() {
+    void testAssemble_shouldServeTheStoredWordsAtOnce_whenTheDayMoved() {
         fakeLlm.answer = answer("""
             {"narrative":["Régi."],"dimensionNotes":{},"highlights":[],"adjustment":null}""");
         service.assemble(USER, DAY);
-        assertThat(fakeLlm.calls).isEqualTo(1);
-        String hashBefore = stored.get().getInputsHash();
-
-        // The day's numbers moved (a retroactively logged sleep) -> the cached prose is stale.
         inputs = DayInputsBuilder.from(inputs).sleepH(4.0).sleepQuality1to10(3).build();
+
+        assertThat(service.assemble(USER, DAY).getNarrative()).containsExactly("Régi.");
+        assertThat(fakeLlm.calls).isEqualTo(1);
+    }
+
+    @Test
+    void testRewrite_shouldSaveNewWordsIntoTheSameRow_onlyWhenItIsToldTo() {
+        fakeLlm.answer = answer("""
+            {"narrative":["Régi."],"dimensionNotes":{},"highlights":[],"adjustment":null}""");
+        String before = service.assemble(USER, DAY).getReviewId() + "";
         fakeLlm.answer = answer("""
             {"narrative":["Új."],"dimensionNotes":{},"highlights":[],"adjustment":null}""");
 
-        DayEvaluationResponse regenerated = service.assemble(USER, DAY);
-
-        assertThat(fakeLlm.calls).isEqualTo(2);
-        assertThat(regenerated.getNarrative()).containsExactly("Új.");
-        assertThat(stored.get().getInputsHash()).isNotEqualTo(hashBefore);
-    }
-
-    /**
-     * The facts are IN the key (review round 2, Minor). Dimension scores are integers 0..100, so a
-     * retroactively corrected macro can move a fact the narrative quotes ("300 g · 80 g" ->
-     * "320 g · 80 g") while leaving every dimension score, status and the base untouched. A
-     * score-only key would keep serving prose quoting the old grams.
-     */
-    @Test
-    void testAssemble_shouldRegenerate_whenOnlyAFactMovedAndNoScoreDid() {
-        fakeLlm.answer = answer("""
-            {"narrative":["300 g szenhidrat."],"dimensionNotes":{},"highlights":[],
-             "adjustment":null}""");
-        DayEvaluationResponse before = service.assemble(USER, DAY);
-        assertThat(fakeLlm.calls).isEqualTo(1);
-        String hashBefore = stored.get().getInputsHash();
-
-        // carbs 300 -> 320 g against a 300 g target: still inside the .15 carb/fat band, so
-        // carbFatFit stays 1.0 and nutrition stays 100 -- only the "c · f" FACT moved.
-        inputs = DayInputsBuilder.from(inputs).carbsG(320.0).build();
-        fakeLlm.answer = answer("""
-            {"narrative":["320 g szenhidrat."],"dimensionNotes":{},"highlights":[],
-             "adjustment":null}""");
+        Runnable save = service.rewrite(USER, DAY, FACTS).orElseThrow();
+        assertThat(service.assemble(USER, DAY).getNarrative()).containsExactly("Régi.");
+        save.run();
 
         DayEvaluationResponse after = service.assemble(USER, DAY);
-
-        // no score, status or base moved -- the fact alone did
-        assertThat(after.getBase()).isEqualTo(before.getBase());
-        assertThat(after.getDimensions()).extracting("id", "score", "status")
-            .containsExactlyElementsOf(before.getDimensions().stream()
-                .map(d -> org.assertj.core.groups.Tuple.tuple(d.getId(), d.getScore(), d.getStatus()))
-                .toList());
-        assertThat(stored.get().getInputsHash()).isNotEqualTo(hashBefore);
+        assertThat(after.getNarrative()).containsExactly("Új.");
+        assertThat(after.getReviewId() + "").isEqualTo(before);
         assertThat(fakeLlm.calls).isEqualTo(2);
-        assertThat(after.getNarrative()).containsExactly("320 g szenhidrat.");
+    }
+
+    @Test
+    void testRewrite_shouldBeEmpty_whenTheAnswerIsUnusableOrNobodyAnswers() {
+        fakeLlm.answer = "ez nem json egyáltalán";
+        assertThat(service.rewrite(USER, DAY, FACTS)).isEmpty();
+    }
+
+    /** He deleted the logs: such a day shows no words, so there is nothing to pay for. */
+    @Test
+    void testRewrite_shouldAskNobody_whenTheDayIsNoLongerScored() {
+        when(dayScoreService.inputsFor(eq(USER), eq(DAY), any())).thenReturn(
+            new DayInputsBuilder().date(DAY).closed(true).priorBaseScores(List.of()).build());
+
+        assertThat(service.rewrite(USER, DAY, FACTS)).isPresent();
+        assertThat(fakeLlm.calls).isZero();
     }
 
     // --- (c) the clamp is real ----------------------------------------------------------------
@@ -632,7 +635,7 @@ class DayReviewServiceTest {
     void testAssemble_shouldServeDeterministicWithEmptyNarrative_whenPortAbsent() {
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
             dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
-            provider(null), new ObjectMapper(), new LlmCallContextHolder(), loggedMovements,
+            provider(null), new ObjectMapper(), new LlmCallContextHolder(), contexts, gate, states,
                 new DayReviewWarmupProperties("-", 3));
 
         DayEvaluationResponse response = service.assemble(USER, DAY);
@@ -811,18 +814,7 @@ class DayReviewServiceTest {
             .doesNotContain("hangulat", "saját napértékelés");
     }
 
-    // --- warmer voice (mezo-yjzhw.2): the prompt version rides in the cache key ---------------
-
-    @Test
-    void testInputsHash_shouldDependOnThePromptVersion_whenTheVoiceChanges() throws Exception {
-        DayEvaluation evaluation = new DayEvaluationEngine(props).evaluate(denseClosedDay());
-
-        String hash = DayReviewService.inputsHash(evaluation, List.of());
-
-        // the pre-v2 key had no prompt line: recompute it the old way and prove the key moved,
-        // so every cached review regenerates once in the new voice
-        assertThat(hash).isNotEqualTo(DayReviewService.legacyInputsHashForTest(evaluation));
-    }
+    // --- warmer voice (mezo-yjzhw.2) ----------------------------------------------------------
 
     @Test
     void testSystemPrompt_shouldBanTheBureaucraticRegister_whenWritingTheReview() {
@@ -836,9 +828,7 @@ class DayReviewServiceTest {
     @Test
     void testSystemPrompt_shouldKeepPointsOutOfTheNarrative_whenTheAppShowsNoScore() {
         // Boop a napról (mezo-r36n9.327, decision #213): the app shows the prose without the score,
-        // so the narrative and the highlights must never talk about points; the bump regenerates
-        // every cached review once in the new wording
-        assertThat(DayReviewService.PROMPT_VERSION).isEqualTo("v4-boop");
+        // so the narrative and the highlights must never talk about points
         assertThat(DayReviewService.SYSTEM_PROMPT)
             .contains("a narrative és a highlights SOHA nem említ pontot")
             .contains("1-3 rövid mondat")
