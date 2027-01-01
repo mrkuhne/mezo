@@ -182,6 +182,8 @@ struct PMaPage: View {
             }
         }
         .task(id: MessageKey(day: messageDay, active: scenePhase == .active, ready: dayMessages != nil)) { await loadMessages() }
+        // a message written again since (`TEXT` of the day): shown with the next look, not at the next minute
+        .onDayChange(messageDay, only: [.texts]) { await dayMessages?.load(messageDay, force: true) }
         .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
         .task(id: movementKey) { await lookForMovement() }
         #if DEBUG
