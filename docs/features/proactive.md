@@ -36,7 +36,7 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 > **2027-01-01 — The weekly review, the memoir and the weekly suggestion follow a late log (`mezo-r36n9.585`, [`lifelog.md`](lifelog.md)).**
 > - **Written again by itself:** `WeeklyReviewText`, `MemoirText` and `WeeklySuggestionText` hand their weeks to the shared gate. When something he logs, edits or deletes changes a fact of the week, the text is written again in the background, for two weeks; the old one stands until then. A full review is only ever replaced by a full one (`shortForm` in the day-notes envelope marks the short kind). The lessons of the week, the notification and his rating come from the first writing and stay.
 > - **What they read:** every logged fact of the week through `LifeContext`, next to the computed comparisons. `WeeklyReviewContextSources` keeps only what the source does not have (patterns, events, people, the score).
-> - **`LogFreshnessProbe`** asks the change log (`fact_change`), so an edit, a deletion and every kind of log count, not four kinds of new rows. A weight diagnosis that exists is returned with `stale: true` instead of a 409.
+> - **`LogFreshnessProbe`** asks the change log (`fact_change`), so an edit, a deletion and every kind of log count, not four kinds of new rows. What the app writes by itself does not (watch, calendar, plan, the rows of the day's habits and needs, people found in an entry). A weight diagnosis that exists is returned with `stale: true` instead of a 409.
 
 > **2026-12-28 — The weekly texts know the week's movements (`mezo-r36n9.581`).** `WeeklyReviewGenerator` (payload and `weekFacts`, so the number guard accepts the figures) and `MemoirGenerator` get an „ELVÉGZETT SPORT ÉS MOZGÁS” section, `ClosedWeekTotals` the kinds and minutes behind „egyéb sport”. These texts are written once: a session logged after the week's text was made does not rewrite it.
 
@@ -2185,7 +2185,8 @@ model-cited candidates.
 **`LogFreshnessProbe`** (`service/`, `mezo-hqfi.1`) — extracted from `WeeklyReviewService#isStale`
 and generalised from an ISO week to an arbitrary `[from, to]`; both the weekly review and the
 diagnosis share it. Since `mezo-r36n9.585` it asks `fact_change`: did any fact of these days change after this moment. New
-rows, edits, deletions and imports of every kind of log count (this closed bd `mezo-hszs`). It stays best-effort: false on
+rows, edits, deletions and imports of every kind of log count (this closed bd `mezo-hszs`); rows the app makes itself do
+not (watch, calendar, plan, `habit_day`, `needs_day`, `mention`), or opening the habits page would look like a log. It stays best-effort: false on
 any failure.
 
 ### Configuration

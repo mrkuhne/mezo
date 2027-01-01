@@ -154,7 +154,15 @@ model directly binds `CallLabels.direct()`.
 - **The rewrite gate (`FreshnessGate`):** a change of a fact wakes it, ten minutes after the last one; it compares fingerprints
   and lets the feature write its own text. Two weeks back, at most 20 rewrites a day for one person, three failures and
   the text stays as it is for that day, the same credit right as the first writing. Only the text changes: no notification, no lesson,
-  no new memory entry, his rating stays. A text that changed facts under it while it was being written is not stored.
+  no new memory entry, his rating stays. A text that changed facts under it while it was being written is not stored,
+  and neither is one whose owner asked for a new one himself meanwhile. The right to write is asked before the facts
+  are read: a refused text is looked at every minute.
+- **What the app settles by itself rewrites nothing** (`LifeFact.settled`): a habit closed as missed by the night or
+  ticked from another log is told in the texts, but it is not in the fingerprint. Only what he ticks himself is. A
+  reader whose rows change without him marks them so; otherwise every closed text would be written again each night.
+- **A text about an hour of the day** (the sentence after a check-in) neither tells nor signs what came later: the
+  `about` filter of `LifeContext.assemble`. The day's water is one sum without an hour, so it is left out of that one.
+- **The suggestion of a week that is over stays:** it would speak of the goals of today.
 - **A text notes itself in `AiOutputStates`,** never through `FreshnessGate`: the gate holds every `RewritableText`, so that would
   be a bean cycle.
 - **Not watched, only told:** the plan and the watch's day totals in texts about a closed day (the watch corrects eight days
