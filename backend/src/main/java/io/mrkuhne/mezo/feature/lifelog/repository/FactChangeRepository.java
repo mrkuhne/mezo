@@ -40,4 +40,24 @@ public interface FactChangeRepository extends JpaRepository<FactChangeEntity, Lo
            and (newer.changed_at, newer.id) > (old.changed_at, old.id)
         """, nativeQuery = true)
     int compactBefore(Instant before);
+
+    /**
+     * When each day changed last, and how often: a save that started earlier may become visible later, and then only
+     * the count moves. A change without a day (a new weekly slot, a new goal) belongs to every day.
+     */
+    @Query(value = """
+        select cast(d.day as date) as day, max(c.changed_at) as changed_at, count(*) as changes
+          from generate_series(cast(:from as timestamp), cast(:to as timestamp), interval '1 day') d(day)
+          join fact_change c on c.created_by = :user
+               and (c.day_from is null
+                    or c.day_from <= cast(d.day as date) and (c.day_to is null or c.day_to >= cast(d.day as date)))
+         group by d.day
+        """, nativeQuery = true)
+    List<ChangedDay> changedDays(UUID user, LocalDate from, LocalDate to);
+
+    interface ChangedDay {
+        LocalDate getDay();
+        Instant getChangedAt();
+        long getChanges();
+    }
 }

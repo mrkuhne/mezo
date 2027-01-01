@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.lifelog.repository;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.entity.AiOutputState;
 import io.mrkuhne.mezo.feature.lifelog.entity.AiOutputStateEntity;
+import io.mrkuhne.mezo.feature.lifelog.entity.WrittenText;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
@@ -26,6 +27,11 @@ public interface AiOutputStateRepository extends JpaRepository<AiOutputStateEnti
 
     @Query(ROW + " where s.createdBy = :owner and s.aiFeature in :features and s.periodStart >= :since")
     List<AiOutputState> ofOwner(UUID owner, Collection<AiFeature> features, LocalDate since);
+
+    @Query("select new io.mrkuhne.mezo.feature.lifelog.entity.WrittenText(s.aiFeature, s.periodStart, s.writtenAt)"
+        + " from AiOutputStateEntity s where s.createdBy = :owner and s.aiFeature in :features"
+        + " and s.periodStart between :from and :to order by s.aiFeature, s.periodStart")
+    List<WrittenText> writtenTexts(UUID owner, Collection<AiFeature> features, LocalDate from, LocalDate to);
 
     @Query(ROW + " where s.aiFeature in :features and s.changedAt <= :before order by s.periodStart desc, s.aiFeature")
     List<AiOutputState> changedBefore(Collection<AiFeature> features, Instant before);
