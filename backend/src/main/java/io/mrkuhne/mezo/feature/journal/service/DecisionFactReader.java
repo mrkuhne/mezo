@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.fact.Measure;
 import io.mrkuhne.mezo.feature.lifelog.port.FactReader;
 import io.mrkuhne.mezo.feature.lifelog.service.OwnerClock;
+import io.mrkuhne.mezo.techcore.text.HuText;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The decisions as facts (mezo-r36n9.585). What it led to is a fact of the review's own day: on the day of the decision
- * nobody knew it.
+ * nobody knew it. It says when he decided, or an old decision he looked back on today is told as today's.
  */
 @Service
 @RequiredArgsConstructor
@@ -51,7 +52,8 @@ public class DecisionFactReader implements FactReader {
         LocalDate day = ownerClock.dayOf(d.getReviewedAt());
         return LifeFact.of(FactType.DECISION, d.getId(), day)
             .at(ownerClock.timeOn(day, d.getReviewedAt()))
-            .headline("Döntés kimenete: " + d.getDecisionText().strip()
+            .headline((day.equals(d.getDecidedOn()) ? "Döntés kimenete: "
+                : "Korábbi döntés (" + HuText.day(d.getDecidedOn()) + ") kimenete: ") + d.getDecisionText().strip()
                 + (d.getOutcomeRating() == null ? "" : ", " + d.getOutcomeRating() + "/" + OUTCOME_MAX))
             .note(d.getOutcomeText())
             .measure(Measure.OUTCOME, d.getOutcomeRating())

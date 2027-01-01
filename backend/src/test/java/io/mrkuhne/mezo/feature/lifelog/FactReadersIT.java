@@ -18,9 +18,9 @@ import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
 import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity;
 import io.mrkuhne.mezo.feature.train.entity.ReadinessChoiceEntity;
 import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity;
+import io.mrkuhne.mezo.feature.train.entity.RunSessionLogEntity;
 import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
-import io.mrkuhne.mezo.feature.train.entity.RunSessionLogEntity;
 import io.mrkuhne.mezo.feature.wearable.entity.DailyMetricEntity;
 import io.mrkuhne.mezo.feature.wearable.entity.WearableWorkoutEntity;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -58,9 +58,9 @@ import io.mrkuhne.mezo.support.populator.WaterLogPopulator;
 import io.mrkuhne.mezo.support.populator.WearableWorkoutPopulator;
 import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
 import io.mrkuhne.mezo.support.populator.WorkoutDayAdjustmentPopulator;
+import io.mrkuhne.mezo.techcore.text.HuText;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
-import io.mrkuhne.mezo.techcore.text.HuText;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -600,7 +600,8 @@ class FactReadersIT extends AbstractIntegrationTest {
             .satisfies(f -> assertThat(f.headline()).isEqualTo("Döntés: Korábban fekszem"))
             .satisfies(f -> assertThat(f.measures()).as("not known that day").doesNotContainKey(Measure.OUTCOME));
         LifeFact outcome = only(FactType.DECISION);
-        assertThat(outcome.headline()).isEqualTo("Döntés kimenete: Korábban fekszem, 4/5");
+        assertThat(outcome.headline()).as("it was not decided today")
+            .isEqualTo("Korábbi döntés (" + HuText.day(DAY.minusDays(14)) + ") kimenete: Korábban fekszem, 4/5");
         assertThat(outcome.at()).isEqualTo(LocalTime.of(9, 30));
         assertThat(outcome.note()).isEqualTo("bevált");
         assertThat(outcome.measures()).containsEntry(Measure.OUTCOME, 4.0);
