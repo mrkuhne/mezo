@@ -994,18 +994,18 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/lifelog`
   - **sub-features:** `ai`, `context`, `fact`, `port`
-  - **entities→tables:** `FactChangeEntity`→`fact_change`
-  - **repositories:** `FactChangeRepository`
-  - **services:** `ContextRenderer`, `FactChangeDispatcher`, `FactChangeJob`, `FactFingerprint`, `LifeContext`,
-    `OwnerClock`
-  - **config:** `OwnerZoneProperties`
+  - **entities→tables:** `AiOutputStateEntity`→`ai_output_state`, `FactChangeEntity`→`fact_change`
+  - **repositories:** `AiOutputStateRepository`, `FactChangeRepository`
+  - **services:** `AiOutputStates`, `ContextRenderer`, `FactChangeDispatcher`, `FactChangeJob`, `FactFingerprint`,
+    `FreshnessGate`, `FreshnessJob`, `LifeContext`, `OwnerClock`
+  - **config:** `FreshnessProperties`, `OwnerZoneProperties`
   - **events/listeners:** `FactChangeListener`, `FactsChangedEvent`
-  - **other:** `AiFeature`, `ContextProfile`, `DerivedOperation`, `Detail`, `FactReader`, `FactStatus`, `FactType`,
-    `FreshnessPolicy`, `LearningPausePort`, `LifeFact`, `Measure`, `Privacy`, `RenderedContext`, `StandingFact`,
-    `StandingReader`, `StandingType`, `Window`
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/lifelog` — 7 IT + 6 unit
+  - **other:** `AiFeature`, `AiOutputState`, `ContextProfile`, `DerivedOperation`, `Detail`, `FactReader`,
+    `FactStatus`, `FactType`, `FreshnessPolicy`, `LearningPausePort`, `LifeFact`, `Measure`, `Privacy`,
+    `RenderedContext`, `RewritableText`, `StandingFact`, `StandingReader`, `StandingType`, `Window`
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/lifelog` — 8 IT + 6 unit
   - **ITs:** `FactChangeDispatcherIT`, `FactChangeSignalIT`, `FactReadersIT`, `FailedReadKeepsTheWriteIT`,
-    `LifeContextIT`, `PromptCaptureIT`, `StandingReadersIT`
+    `FreshnessGateIT`, `LifeContextIT`, `PromptCaptureIT`, `StandingReadersIT`
   - **populators:** `BiometricProfilePopulator`, `CalendarEventPopulator`, `CheckInPopulator`, `DailyMetricPopulator`,
     `DayAdjustmentPopulator`, `DayClosePopulator`, `DayMarkerPopulator`, `ExerciseDiscomfortPopulator`,
     `ExperimentDayPopulator`, `ExperimentPopulator`, `GoalPopulator`, `HabitPopulator`, `IntakeDayMarkPopulator`,
@@ -1632,10 +1632,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `TechniquePlanService`, `TechniquePlanner`, `TechniquePrescriber`, `TechniqueRecommender`,
     `TechniqueRefineRequested`, `TechniqueRules`, `TechniqueWeights`, `TemplatePlan`, `TierBudget`,
     `TierChangeProposalService`, `TimingObservation`, `TimingObservationExtractor`, `TimingProfileListener`,
-    `TimingProfileService`, `TrainService`, `TrainingStyle`, `VolumeArcService`, `VolumeBands`, `VolumeDecider`,
-    `VolumeLedger`, `VolumePath`, `VolumeProgressionService`, `WarmupRule`, `WatchWorkoutEnergyPort`,
-    `WeekProposalDecisionService`, `WeekProposalQueryService`, `WeekProposalService`, `WeeklyPin`,
-    `WeeklyScheduledActivityService`, `WeeklySignalReader`, `WeightGapService`, `WeightSnapper`,
+    `TimingProfileService`, `TrainService`, `TrainingStyle`, `TrainingTimesStandingReader`, `VolumeArcService`,
+    `VolumeBands`, `VolumeDecider`, `VolumeLedger`, `VolumePath`, `VolumeProgressionService`, `WarmupRule`,
+    `WatchWorkoutEnergyPort`, `WeekProposalDecisionService`, `WeekProposalQueryService`, `WeekProposalService`,
+    `WeeklyPin`, `WeeklyScheduledActivityService`, `WeeklySignalReader`, `WeightGapService`, `WeightSnapper`,
     `WorkoutAutoCloseService`, `WorkoutEnergyService`, `WorkoutExerciseChangeService`, `WorkoutFinishedEvent`,
     `WorkoutService`, `WorkoutWindowQueryService`, `YearGenerator`, `YearPlanAssembler`, `YearPlanLinker`,
     `YearPlanService`, `YearReconciler`, `YearRules`, `YearSchedule`

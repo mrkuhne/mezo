@@ -353,7 +353,10 @@ class ChatDayIT extends AbstractIntegrationTest {
 
         Day day = chatDay.read(user, DAY, halfPastFive);
 
-        assertThat(chatDay.render(day, OpenAreas.ALL)).contains("Edzés (Csü) 18:30").doesNotContain("17:00");
+        // the usual hour may stand among the standing facts; what is told of today is the moved one only
+        assertThat(chatDay.render(day, OpenAreas.ALL).lines().filter(line -> !line.contains("szokásos edzésidők")))
+            .anySatisfy(line -> assertThat(line).startsWith("Edzés ma: Edzés (Csü) 18:30"))
+            .noneSatisfy(line -> assertThat(line).contains("17:00"));
         assertThat(chatDay.chips(day)).filteredOn(c -> c.key().equals("session")).singleElement()
             .satisfies(c -> assertThat(c.value()).isEqualTo("18:30"));
         assertThat(chatDay.questions(day)).contains("Mennyit egyek az edzés előtt?", "Mire figyeljek ma az edzésen?");
