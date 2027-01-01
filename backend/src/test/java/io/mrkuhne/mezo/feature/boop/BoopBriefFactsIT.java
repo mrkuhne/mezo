@@ -132,6 +132,7 @@ class BoopBriefFactsIT extends AbstractIntegrationTest {
         model.holdBoopBriefCalls(held);
         log(user, FactType.WATER);
         service.get(user, DAY, LATER);
+        await(() -> held.getNumberWaiting() == 1); // the rewrite runs on another thread: let it reach the model first
         model.holdBoopBriefCalls(null);
 
         log(user, FactType.SPORT);
