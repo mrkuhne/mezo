@@ -107,7 +107,9 @@ strings are the keys of cost history and of the model settings; never rename one
   which one.
 - **A longer-lived state:** the same with `StandingType` / `StandingReader`.
 - **A new AI feature:** an `AiFeature` constant with a policy and, if it writes about him, a profile and a scenario in
-  `PromptCaptureIT`. Leave a type out only with `exclude(type, "reason")`.
+  `PromptCaptureIT`. Leave a type out only with `exclude(type, "reason")`. Keep a type but not the owner's own words with
+  `withoutWords(type, "reason")`: the chat tells that a person was mentioned, the sentence itself is in the conversation,
+  its recall or the people block.
 - **A new table that is not a fact:** one line in `TableRegistryTest`, with its kind and reason.
 
 ## 8. Testing

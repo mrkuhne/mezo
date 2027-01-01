@@ -120,7 +120,7 @@ class AnchoredConversationIT extends AbstractIntegrationTest {
         assertThat(messages(conversation.getId(), userId).getFirst().getContent()).contains("Mozgás: síelés")
                 .doesNotContain("Anna").doesNotContain("Teszt említés");
         assertThat(chatService.sendMessage(userId, conversation.getId(),
-                io.mrkuhne.mezo.api.dto.SendMessageRequest.builder().content("Mi volt akkor?").build()).getContent())
+                io.mrkuhne.mezo.api.dto.SendMessageRequest.builder().content("Mi volt azon a héten?").build()).getContent())
                 .contains("Anna");
     }
 

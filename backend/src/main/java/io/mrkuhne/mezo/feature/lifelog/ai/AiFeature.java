@@ -33,11 +33,12 @@ import java.util.Set;
 public enum AiFeature {
 
     // ---- conversation
-    CHAT("companion_chat", new Live(), talk("chat"), "send", "stream", "answer", "answer_replan", "memory_read"),
+    CHAT("companion_chat", new Live(), conversation("chat"), "send", "stream", "answer", "answer_replan",
+        "memory_read"),
     /** The first words of a conversation about a week or a day: he has not asked anything yet. */
     CHAT_OPENING("companion_chat", new Live(), begun(talk("chat_opening")), "opening_turn"),
     /** Decides what the answer needs before it is written. */
-    CHAT_PLAN("companion_chat", new Live(), talk("chat_plan"), "plan", "plan_replan", "conversation_plan"),
+    CHAT_PLAN("companion_chat", new Live(), conversation("chat_plan"), "plan", "plan_replan", "conversation_plan"),
     CHAT_ATTACHMENT("companion_chat", reads("one picture or file he sent"), null, "photo_note", "file_note"),
     CHAT_ATTRIBUTION("companion_chat", reads("a finished answer and the sources it was given"), null,
         "answer_attribution", "council_attribution"),
@@ -45,7 +46,7 @@ public enum AiFeature {
     CHAT_GEAR("companion_chat", reads("one message: is it about his own data"), null, "gear"),
     CHAT_FAST_PATH("chat_fast_path", reads("one message: does it need the whole chain"), null, "classify"),
     /** The answer written again because a check failed; it gets the answer's own prompt. */
-    CHAT_RETRY("companion_advisor", new Live(), talk("chat_retry"), "retry"),
+    CHAT_RETRY("companion_advisor", new Live(), conversation("chat_retry"), "retry"),
     CHAT_CHECK("companion_advisor", reads("a finished answer and the facts it was given"), null, "verdict_check"),
     TRANSCRIPTION("companion", reads("one voice message"), null, "transcribe"),
 
@@ -241,6 +242,11 @@ public enum AiFeature {
     private static ContextProfile talk(String name) {
         return ContextProfile.of(name).window(Window.lastDays(7), Detail.HEADLINE).window(Window.TODAY, Detail.FULL)
             .window(Window.nextDays(1), Detail.FULL);
+    }
+
+    /** His words about a person are in the conversation, in its recall or in what Atlas knows of them. */
+    private static ContextProfile conversation(String name) {
+        return talk(name).withoutWords(FactType.MENTION, "one request would say the same sentence twice");
     }
 
     /** The days before these stand in it already, one line a day; told twice, an old day was told as today's. */

@@ -293,6 +293,17 @@ class LifeContextTest {
         assertThat(context().fingerprint(USER, WEEK, DAY)).isNull();
     }
 
+    /** His words about a person stand in the conversation itself; told again as a fact, one request says them twice. */
+    @Test
+    void aKindCanBeToldWithoutItsWords() {
+        log(LifeFact.of(FactType.MENTION, UUID.randomUUID(), DAY).headline("Említés: Anna").note("Anna ma költözik.").build());
+        ContextProfile profile = WEEK.withoutWords(FactType.MENTION, "a beszélgetés mondja");
+
+        assertThat(assemble(WEEK).text()).contains("Említés: Anna", "Anna ma költözik.");
+        assertThat(assemble(profile).text()).contains("Említés: Anna").doesNotContain("Anna ma költözik.");
+        assertThatThrownBy(() -> WEEK.withoutWords(FactType.MENTION, " ")).isInstanceOf(SystemRuntimeErrorException.class);
+    }
+
     @Test
     void planningHelpersGetNeitherIntimateFactsNorIntimateNotes() {
         log(LifeFact.of(FactType.JOURNAL, UUID.randomUUID(), DAY).headline("Napló: nehéz nap").build());
