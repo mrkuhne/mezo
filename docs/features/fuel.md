@@ -15,6 +15,9 @@ key_files:
 related: [_platform-data-layer, _platform-design-system, train, today, _platform-notifications, goal-engine, me, character, season]
 ---
 
+> **2027-01-01 — closed texts follow a late meal (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** An edited, added or deleted meal has the day's words, the
+> memoir and the weekly texts written again; they read it from the change log, so the old "changed after" query is gone.
+>
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Meals, water, supplements,
 > targets, protocol and profile have one reader each for the common source; the database notes the changed day (the
 > coach's own text on a meal does not count as a change). Details: [`lifelog.md`](lifelog.md).

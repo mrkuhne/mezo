@@ -16,6 +16,8 @@ key_files:
 related: [season, _platform-data-layer, _platform-design-system, today, fuel, me, companion, ../research/concepts/personalized-exercise-selection.md]
 ---
 
+> **2027-01-01 — closed texts follow a late workout (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** The "changed after" read of `LoggedMovements` is gone.
+>
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Gym sessions, sports, runs,
 > one-off events, skips and recovery days have one reader each for the common source; the block, the running block and
 > the way back after an illness (`RecoveryStandingReader`) are longer-lived states there. A recovery period that still
