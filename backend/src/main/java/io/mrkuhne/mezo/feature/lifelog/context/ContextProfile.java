@@ -18,30 +18,33 @@ import org.springframework.http.HttpStatus;
  * written reason; everything else is in by itself, so a kind of data added next year reaches it without an edit here.
  *
  * @param excluded       the kinds left out, each with its reason
+ * @param wordless       the kinds told without the owner's own words, each with its reason
  * @param intimateReason why the intimate kinds and notes are left out; null when they are in
  * @param watched        the kinds whose change makes the written text old; null means every kind it shows
  * @param learning       learns from the owner, so the days and words of a learning pause are not for it
  */
 public record ContextProfile(String name, Map<Window, Detail> windows, Map<Enum<?>, String> excluded,
-                             String intimateReason, Set<FactType> watched, String watchReason, boolean learning,
-                             int budgetChars) {
+                             Map<FactType, String> wordless, String intimateReason, Set<FactType> watched,
+                             String watchReason, boolean learning, int budgetChars) {
 
     private static final int DEFAULT_BUDGET_CHARS = 16_000;
 
     public ContextProfile {
         windows = Collections.unmodifiableMap(new LinkedHashMap<>(windows));
         excluded = Collections.unmodifiableMap(new LinkedHashMap<>(excluded));
+        wordless = Collections.unmodifiableMap(new LinkedHashMap<>(wordless));
         watched = watched == null ? null : Set.copyOf(watched);
     }
 
     public static ContextProfile of(String name) {
-        return new ContextProfile(name, Map.of(), Map.of(), null, null, null, false, DEFAULT_BUDGET_CHARS);
+        return new ContextProfile(name, Map.of(), Map.of(), Map.of(), null, null, null, false, DEFAULT_BUDGET_CHARS);
     }
 
     public ContextProfile window(Window window, Detail detail) {
         Map<Window, Detail> next = new LinkedHashMap<>(windows);
         next.put(window, detail);
-        return new ContextProfile(name, next, excluded, intimateReason, watched, watchReason, learning, budgetChars);
+        return new ContextProfile(name, next, excluded, wordless, intimateReason, watched, watchReason,
+            learning, budgetChars);
     }
 
     public ContextProfile exclude(FactType type, String reason) {
@@ -52,21 +55,33 @@ public record ContextProfile(String name, Map<Window, Detail> windows, Map<Enum<
         return excluding(type, reason);
     }
 
+    /** The kind is told, his own words about it are not: the feature has them from somewhere else. */
+    public ContextProfile withoutWords(FactType type, String reason) {
+        Map<FactType, String> next = new LinkedHashMap<>(wordless);
+        next.put(type, required(reason));
+        return new ContextProfile(name, windows, excluded, next, intimateReason, watched, watchReason,
+            learning, budgetChars);
+    }
+
     public ContextProfile withoutIntimate(String reason) {
-        return new ContextProfile(name, windows, excluded, required(reason), watched, watchReason, learning, budgetChars);
+        return new ContextProfile(name, windows, excluded, wordless, required(reason), watched, watchReason,
+            learning, budgetChars);
     }
 
     /** Shows everything, but only a change of these makes the text old. */
     public ContextProfile watchOnly(Set<FactType> types, String reason) {
-        return new ContextProfile(name, windows, excluded, intimateReason, types, required(reason), learning, budgetChars);
+        return new ContextProfile(name, windows, excluded, wordless, intimateReason, types, required(reason),
+            learning, budgetChars);
     }
 
     public ContextProfile learns() {
-        return new ContextProfile(name, windows, excluded, intimateReason, watched, watchReason, true, budgetChars);
+        return new ContextProfile(name, windows, excluded, wordless, intimateReason, watched, watchReason,
+            true, budgetChars);
     }
 
     public ContextProfile budgetChars(int chars) {
-        return new ContextProfile(name, windows, excluded, intimateReason, watched, watchReason, learning, chars);
+        return new ContextProfile(name, windows, excluded, wordless, intimateReason, watched, watchReason,
+            learning, chars);
     }
 
     public boolean shows(FactType type) {
@@ -79,7 +94,7 @@ public record ContextProfile(String name, Map<Window, Detail> windows, Map<Enum<
     }
 
     public boolean showsNoteOf(FactType type) {
-        return intimateReason == null || type.notePrivacy() != Privacy.INTIMATE;
+        return !wordless.containsKey(type) && (intimateReason == null || type.notePrivacy() != Privacy.INTIMATE);
     }
 
     public boolean watches(FactType type) {
@@ -108,7 +123,8 @@ public record ContextProfile(String name, Map<Window, Detail> windows, Map<Enum<
     private ContextProfile excluding(Enum<?> type, String reason) {
         Map<Enum<?>, String> next = new LinkedHashMap<>(excluded);
         next.put(type, required(reason));
-        return new ContextProfile(name, windows, next, intimateReason, watched, watchReason, learning, budgetChars);
+        return new ContextProfile(name, windows, next, wordless, intimateReason, watched, watchReason,
+            learning, budgetChars);
     }
 
     private static String required(String reason) {
