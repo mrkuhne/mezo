@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -13,6 +13,9 @@ key_files:
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
 
+
+> **2027-01-01 — the rewrite engine of stored AI texts (`mezo-r36n9.585`).** One new techcore switch constant,
+> `FRESHNESS_JOB_SWITCH`, for the job behind `feature/lifelog`'s `FreshnessGate`. No text is registered with it yet, so it writes nothing.
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `feature/lifelog` is a new
 > slice that imports no other feature: domains implement its reader ports, AI features call it. `techcore/text/HuText`

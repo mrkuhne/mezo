@@ -217,6 +217,30 @@ class StandingReadersIT extends AbstractIntegrationTest {
         assertThat(day.c()).as("a swapped number would show").isNotEqualTo(day.f());
     }
 
+    /** Kihagyás S3: on a day of rest the numbers stay out, or the words measure him against them. */
+    @Test
+    void aSickDayHasNoTargetToMeasureHimBy() {
+        recoveries.open(user, PlannedSkipEntity.Reason.STOMACH, DAY, RecoveryPeriodEntity.Estimate.FEW_DAYS);
+
+        StandingFact fact = only(StandingType.TARGETS);
+
+        assertThat(fact.headline()).isEqualTo("ma nincs: kímélő nap, az evést ne mérd semmihez és ne említs hiányt");
+    }
+
+    /** On the road the numbers are an estimate. */
+    @Test
+    void aTravelDaysNumbersAreOnlyForOrientation() {
+        recoveries.open(user, PlannedSkipEntity.Reason.TRAVEL, DAY, RecoveryPeriodEntity.Estimate.FEW_DAYS);
+        assertThat(only(StandingType.TARGETS).headline()).contains(" kcal, ").endsWith("ne kérd számon)");
+    }
+
+    @Test
+    void anInjuredDaysNumbersAreNoDeficit() {
+        recoveries.open(user, PlannedSkipEntity.Reason.INJURY, DAY, RecoveryPeriodEntity.Estimate.FEW_DAYS);
+
+        assertThat(only(StandingType.TARGETS).headline()).contains(" kcal, ").endsWith("a fehérje a fő cél)");
+    }
+
     @Test
     void seasonSaysItsRulesWithoutTheOldPrefix() {
         UUID owner = seasons.owner("standing-season@mezo.test");
@@ -247,6 +271,16 @@ class StandingReadersIT extends AbstractIntegrationTest {
         assertThat(only(StandingType.RUNNING_BLOCK).headline()).isEqualTo("Anchored blokk, 2/4. hét");
         assertThat(read(StandingType.RUNNING_BLOCK, LocalDate.of(2026, 5, 31))).isEmpty();
         assertThat(read(StandingType.RUNNING_BLOCK, LocalDate.of(2026, 6, 29))).isEmpty();
+    }
+
+    @Test
+    void usualTimesNameTheDaysOfTheGymAndOfEverySport() {
+        train.createGymSlot(user, 2, "10:00");
+        train.createGymSlot(user, 0, "18:00");
+        train.createScheduleSlot(user, 1, "19:30", 90, "training");
+
+        assertThat(only(StandingType.TRAINING_TIMES).headline())
+            .isEqualTo("gym: hétfő 18:00, szerda 10:00; röplabda: kedd 19:30");
     }
 
     @Test

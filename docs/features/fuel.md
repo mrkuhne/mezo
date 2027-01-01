@@ -367,7 +367,7 @@ Its look is the area stylesheet `styles/folyadek-fuel-trendek.css` (prefix `.fr-
 
 | Consumer | Behaviour |
 |---|---|
-| `ContextSnapshotAssembler.fuelBlock`, `FuelTools` (day/week), `MealCoachPrompt` | no „eaten/target" line on an unjudged day — a guidance/estimate line via the shared `FuelModeText`; MAINTENANCE quotes the served maintenance target; „Kihagyott étkezés: <slot> (<ok>)" on a skip day of any mode except GUIDANCE (`MealCoachPrompt.remaining` clamps at 0) |
+| `WorkedOutState`'s `[Mai üzemanyag]` line, `FuelTools` (day/week), `MealCoachPrompt` | no „eaten/target" line on an unjudged day — a guidance/estimate line via the shared `FuelModeText`; MAINTENANCE quotes the served maintenance target; „Kihagyott étkezés: <slot> (<ok>)" on a skip day of any mode except GUIDANCE (`MealCoachPrompt.remaining` clamps at 0) |
 | `MeWeekService`, `DailySummaryService`, `EditionCandidateCollector` | an unjudged day hands **no target** to the LLM/feed: the week line prints eaten values + „ · kímélő nap (nincs értékelve)" (`MeWeekDay.unjudgedDay`, `kcalTarget`/`proteinTargetG` null), the daily digest writes „Étkezés: X kcal, fehérje Y g, …" + the same tag, the edition post omits „A napi célod …" (`FuelDayService.isUnjudgedDay` via `TeamEditionReads.unjudgedDay`) |
 | `DayScoreService.judgedTargets` | nutrition dimension neutral on unjudged days; on a skip day the kcal fit is measured against `target − Σ skipped kcal` |
 | `FlagEvaluator` | under-eating, logging-gap and meal-rhythm flags → `unavailable(RECOVERY_MODE)` while a period is open (seven rules now silenced in total); `LoadFuelMismatchRule` skips unjudged days (pairing loop); `LoggingGapRule` excuses every recovery-mode date after the last log (any mode, incl. MAINTENANCE); `MealRhythmDriftRule` drops meals on those dates |
@@ -732,8 +732,6 @@ VITE_USE_MOCK=true pnpm test    # mock mode — BOTH modes must be green
 When Slice C lands, add MSW handlers so real-mode hook tests exercise `fuelApi`, and add backend ITs per the references above.
 
 ## 9. Decisions, gotchas & deferred
-
-> **2026-12-14 (`mezo-r36n9.468`):** `MealRepository.findFirstByCreatedByAndDeletedFalseAndMealDateBetweenOrderByMealDateDescCreatedAtDesc` — the latest day with a meal in a window, read by Boop's `[Elmúlt napok]` block (`BoopDayContext.renderRecent`, [`companion.md`](companion.md)) when today has no meal yet. Read-only; no fuel behaviour changed.
 
 - **Meals and water from the chat (`mezo-r36n9.407`).** The meal card drafts with `MealAiDraftService.draft`, which no longer holds a transaction while the AI answers (two short ones around the call), through `preview`, which writes nothing: a catalogue food reaches the shelf only with the tap; undo deletes the meal only if it is untouched ([`companion.md`](companion.md) §Action cards).
 - **Even nutrition mode on a kímélő maintenance day** (`mezo-r36n9.317`): `DayTargetProjector.even` adds a negative daily energy balance back to the week's kcal (a surplus stays), so the served target is maintenance, still floored at BMR.

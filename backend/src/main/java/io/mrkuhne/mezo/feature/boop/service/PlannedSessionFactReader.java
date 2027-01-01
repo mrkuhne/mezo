@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.boop.service;
 
+import io.mrkuhne.mezo.feature.boop.entity.WorkoutTimeOverrideEntity;
+import io.mrkuhne.mezo.feature.boop.repository.WorkoutTimeOverrideRepository;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactStatus;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
@@ -18,10 +20,12 @@ import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
 import io.mrkuhne.mezo.techcore.text.HuText;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * The day's plan as facts (mezo-r36n9.585): the gym session with everything the owner changed on it, the weekly sport
  * slots and the prescribed runs, without what was skipped. It lives here because the moved start time does
- * ({@link SessionTimeService}). A past day is told only by a plan that already existed that day: the timetable keeps no
+ * ({@link SessionTimeService} writes it). A past day is told only by a plan that already existed that day: the timetable keeps no
  * history, and yesterday's plan must not be rewritten by today's edit.
  */
 @Service
@@ -39,7 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PlannedSessionFactReader implements FactReader {
 
     private final EffectivePlanService effectivePlan;
-    private final SessionTimeService movedTimes;
+    private final WorkoutTimeOverrideRepository movedTimes;
     private final SportScheduleSlotRepository sportSlots;
     private final SportSlotSkipService sportSkips;
     private final WorkoutWindowQueryService workoutWindows;
@@ -54,9 +58,11 @@ public class PlannedSessionFactReader implements FactReader {
     @Transactional(readOnly = true)
     public List<LifeFact> read(UUID user, LocalDate from, LocalDate to) {
         List<LifeFact> facts = new ArrayList<>();
+        Map<LocalDate, LocalTime> moved = movedTimes.findByCreatedByAndDateBetween(user, from, to).stream()
+            .collect(Collectors.toMap(WorkoutTimeOverrideEntity::getDate, WorkoutTimeOverrideEntity::getTime));
         effectivePlan.plannedSessions(user, from, to).forEach((day, session) -> {
             if (existed(session.template().getCreatedAt(), day)) {
-                facts.add(gym(user, day, session));
+                facts.add(gym(day, session, Optional.ofNullable(moved.get(day))));
             }
         });
         addSport(facts, user, from, to);
@@ -74,10 +80,10 @@ public class PlannedSessionFactReader implements FactReader {
         return plannedAt == null || !ownerClock.dayOf(plannedAt).isAfter(day);
     }
 
-    private LifeFact gym(UUID user, LocalDate day, PlannedSession session) {
+    private static LifeFact gym(LocalDate day, PlannedSession session, Optional<LocalTime> movedTo) {
         String label = session.label() == null || session.label().isBlank() ? "" : ", " + session.label().strip();
         return planned(session.template().getId(), day)
-            .at(session.time(movedTimes.movedTime(user, day)))
+            .at(session.time(movedTo))
             .headline("Terv: edzés" + label + (session.minutes() == null ? "" : ", " + session.minutes() + " perc"))
             .detail(session.exercises().stream().map(e -> line(session, e)).collect(Collectors.joining(", ")))
             .measure(Measure.DURATION_MIN, session.minutes())

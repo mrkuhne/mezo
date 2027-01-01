@@ -159,6 +159,16 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
         assertThat(prompt(UNRELATED)).doesNotContain(QUARREL);
     }
 
+    /** The streamed answer reads its day before the turn: an older conversation opens the same areas there. */
+    @Test
+    void testStreamedTurn_shouldTellTheNoteItsQuestionIsAbout() {
+        checkIns.createCheckIn(user, ownerToday.today(), "07:00", 4, 2, QUARREL);
+        UUID conversation = conversations.conversation(user).getId();
+
+        assertThat(streamedDay(conversation, "Megint veszekedtem Zselykével.")).contains(QUARREL);
+        assertThat(streamedDay(conversations.conversation(user).getId(), UNRELATED)).doesNotContain(QUARREL);
+    }
+
     // ---- the blocks other channels read --------------------------------------------------------------------------
 
     /** Atlas 5.2a: a failed recall leaves the facts, and only those the question opens. */
@@ -296,7 +306,7 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
         turn(opened, "Megint veszekedtem Zselykével.");
 
         assertThat(contextTools.personalContext("today", context(closed)))
-                .contains("megjegyzés: ", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
+                .contains("Bejelentkezés: energia 3/10", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
         assertThat(contextTools.personalContext("today", context(opened))).contains(CHECKIN_NOTE);
         assertThat(snapshots.renderWithoutBiometrics(user, ownerToday.today())).doesNotContain("veszekedtünk");
     }
@@ -334,6 +344,10 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
 
     private ChatService.PreparedTurn turn(UUID conversation, String question) {
         return chat.prepareTurn(user, conversation, SendMessageRequest.builder().content(question).build());
+    }
+
+    private String streamedDay(UUID conversation, String question) {
+        return chat.turnDay(user, conversation, SendMessageRequest.builder().content(question).build()).block();
     }
 
     private ToolContext context(UUID conversation) {

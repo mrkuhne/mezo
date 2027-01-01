@@ -414,7 +414,7 @@ number lines are **left out** (never guessed) and the overview says only the wee
 
 | Consumer | Where | What |
 |---|---|---|
-| Chat snapshot | `ContextSnapshotAssembler` — **both** variants, right after the goal block | `render` |
+| Common source | `SeasonStandingReader` — the standing „évad" lines every prompt reads ([`lifelog.md`](lifelog.md)) | `render` |
 | Morning brief | `BoopDayAssembler` → `BoopDay.seasonRules` → `BoopPrompts` (after *[Lefekvési cél]*) | `render` |
 | Meal coach | `MealCoachContextReader.PersonContext.seasonRules` → `MealCoachPrompt` („AZ ÉVAD SZABÁLYAI …" block; absent without a season, never a „nincs adat" line) | `render` |
 | `get_season` tool | companion `SeasonTools` — `scope=overview` (default) → `overview`, `scope=rules` → `render`; „Évad: nincs aktív évad" without one | both |

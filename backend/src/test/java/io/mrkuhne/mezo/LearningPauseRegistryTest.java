@@ -51,6 +51,9 @@ class LearningPauseRegistryTest {
 
     /** Fully qualified class name to classification. */
     static final Map<String, Entry> REGISTRY = Map.ofEntries(
+            // writes a text again, skips a period the owner paused as a whole; nothing is learned from a rewrite
+            Map.entry("io.mrkuhne.mezo.feature.lifelog.service.FreshnessJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.lifelog.service.FreshnessGate", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.lifelog.service.FactChangeJob", neutral()), // says which day changed, keeps no content
             // ---- online learners, gated in B1
             Map.entry("io.mrkuhne.mezo.feature.companion.service.FactExtractionListener", Entry.learns("LearningPauseChatIT")),

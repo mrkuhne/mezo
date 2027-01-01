@@ -16,6 +16,8 @@ public enum StandingType {
         "season_menu_week", "season_menu_meal"),
     MESOCYCLE("edzésblokk", "mesocycle", "exercise"),
     RUNNING_BLOCK("futóblokk", "running_block"),
+    /** The usual hours of the week; what is planned for a day is {@link FactType#PLANNED_SESSION}, which owns the tables. */
+    TRAINING_TIMES("szokásos edzésidők"),
     PROTOCOL("étrend-kiegészítő rend", "protocol", "protocol_item"),
     MEDICATION("gyógyszer", "medication"),
     SLEEP_GOAL("alváscél", "sleep_goal"),

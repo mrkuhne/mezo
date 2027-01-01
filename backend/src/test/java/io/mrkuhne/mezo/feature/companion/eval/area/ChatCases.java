@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.eval.area;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.api.dto.MessageResponse;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.api.dto.StreamError;
@@ -139,7 +141,7 @@ public class ChatCases implements AreaCases {
             check.put("total", mustMention.size());
         }
         return new Result(stored.getContent(), check, ModelCompareItem.lookupsOf(stored),
-            snapshot.render(user, c.asOf()));
+            snapshot.render(AiFeature.CHAT, user, c.asOf(), OpenAreas.ALL));
     }
 
     /** One hit among the {@code |}-joined alternatives is enough; case and non-breaking spaces are ignored. */

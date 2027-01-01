@@ -174,7 +174,8 @@ public class ExperimentProposalGenerator {
         // MedicationCycleService#deriveToday between the two midnights. This gather has no other date
         // of its own, so there is nothing here for the snapshot day to disagree with.
         LocalDate ownerToday = LocalDate.now(MedicationCycleService.MEDICATION_ZONE);
-        StringBuilder payload = new StringBuilder(contextSnapshotAssembler.render(userId, ownerToday));
+        StringBuilder payload = new StringBuilder(contextSnapshotAssembler.render(AiFeature.EXPERIMENT, userId,
+                ownerToday));
         payload.append(knowledgeFactService.renderPromptBlock(userId));
         // Memória mindenhol S9 (mezo-eq85.9): the CONFIRMED-pattern candidates' own titles ARE the
         // memory query — same shape as PredictionGenerator's.

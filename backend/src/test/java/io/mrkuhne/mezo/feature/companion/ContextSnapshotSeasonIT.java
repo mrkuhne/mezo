@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.season.SeasonFixture;
 import io.mrkuhne.mezo.feature.season.service.SeasonService;
@@ -31,28 +32,16 @@ class ContextSnapshotSeasonIT extends AbstractIntegrationTest {
     void snapshotIncludesSeasonBlockOnce() {
         UUID owner = fixture.owner("snapshot-season@test.local");
         LocalDate today = LocalDate.now();
-        assertThat(assembler.render(owner, today)).doesNotContain("[Rutin]");
+        assertThat(assembler.render(AiFeature.MESSAGE, owner, today)).doesNotContain("- évad: ");
 
         seasonService.activate(owner, seasonService.create(owner, SeasonFixture.draft()).getId());
         em.flush();
 
-        for (String snapshot : List.of(assembler.render(owner, today), assembler.renderWithoutBiometrics(owner, today))) {
-            List<String> lines = snapshot.lines().toList();
-            int goal = indexOf(lines, "[Cél] ");
-            int first = indexOf(lines, "[Rutin] ");
-            assertThat(first).isEqualTo(goal + 1);
-            assertThat(lines.stream().filter(l -> l.startsWith("[Rutin] ") && l.contains("Őszi évad · ")).count())
-                .isEqualTo(1);
-            assertThat(lines.stream().filter(l -> l.contains("NOVA ≤")).count()).isEqualTo(1);
+        for (String snapshot : List.of(assembler.render(AiFeature.MESSAGE, owner, today),
+                assembler.renderWithoutBiometrics(owner, today))) {
+            List<String> season = snapshot.lines().filter(l -> l.startsWith("- évad: ")).toList();
+            assertThat(season).filteredOn(l -> l.contains("Őszi évad · ")).hasSize(1);
+            assertThat(season).filteredOn(l -> l.contains("NOVA ≤")).hasSize(1);
         }
-    }
-
-    private static int indexOf(List<String> lines, String prefix) {
-        for (int i = 0; i < lines.size(); i++) {
-            if (lines.get(i).startsWith(prefix)) {
-                return i;
-            }
-        }
-        return -1;
     }
 }

@@ -17,11 +17,13 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -56,10 +58,20 @@ public class LifeContext {
 
     /** Everything the feature reads about the owner, as of {@code anchorDay}. */
     public RenderedContext assemble(UUID user, ContextProfile profile, LocalDate anchorDay) {
+        return assemble(user, profile, anchorDay, UnaryOperator.identity());
+    }
+
+    /**
+     * The same with the facts told as {@code told} says (a message may keep some of the owner's own words closed). The
+     * fingerprint is of the facts as they are, whatever is closed.
+     */
+    public RenderedContext assemble(UUID user, ContextProfile profile, LocalDate anchorDay,
+                                    UnaryOperator<List<LifeFact>> told) {
         Facts read = readFacts(user, profile, anchorDay, profile::shows);
         List<String> unavailable = new ArrayList<>(read.unavailable());
-        List<String> standing = readStanding(user, profile, anchorDay, unavailable);
-        ContextRenderer.Result result = new ContextRenderer(profile, anchorDay, standing, read.shown(), unavailable,
+        List<String> standing = readStanding(user, profile::shows, anchorDay, unavailable);
+        ContextRenderer.Result result = new ContextRenderer(profile, anchorDay, standing,
+            told.apply(read.shown()), unavailable,
             emptyDays(profile, anchorDay, read)).render();
         List<String> omitted = new ArrayList<>(result.omitted());
         unavailable.forEach(label -> omitted.add(label + ": nem elérhető"));
@@ -75,6 +87,25 @@ public class LifeContext {
     public String fingerprint(UUID user, ContextProfile profile, LocalDate anchorDay) {
         Facts read = readFacts(user, profile, anchorDay, profile::watches);
         return read.unavailable().isEmpty() ? FactFingerprint.of(read.shown()) : null;
+    }
+
+    /**
+     * The facts themselves, for a number worked out from them; in the order they happened. A kind that cannot be read
+     * fails the call: a number from half of the facts would be wrong without a word.
+     */
+    public List<LifeFact> facts(UUID user, Set<FactType> types, LocalDate from, LocalDate to) {
+        return types.stream().map(factReaders::get).filter(Objects::nonNull)
+            .flatMap(reader -> reader.read(user, from, to).stream()).sorted(ORDER).toList();
+    }
+
+    /** Only what holds for longer than a day, one „- címke: …” line each; "" when nothing of these does. */
+    public String standing(UUID user, Set<StandingType> types, LocalDate asOf) {
+        List<String> unavailable = new ArrayList<>();
+        List<String> lines = readStanding(user, types::contains, asOf, unavailable);
+        if (!unavailable.isEmpty()) {
+            lines.add("Nem elérhető most: " + String.join(", ", unavailable) + ".");
+        }
+        return String.join("\n", lines);
     }
 
     private Facts readFacts(UUID user, ContextProfile profile, LocalDate anchorDay, Predicate<FactType> wanted) {
@@ -113,10 +144,11 @@ public class LifeContext {
         return new Facts(byPause.get(false), hidden, unavailable);
     }
 
-    private List<String> readStanding(UUID user, ContextProfile profile, LocalDate asOf, List<String> unavailable) {
+    private List<String> readStanding(UUID user, Predicate<StandingType> wanted, LocalDate asOf,
+                                      List<String> unavailable) {
         List<String> lines = new ArrayList<>();
         standingReaders.forEach((type, reader) -> {
-            if (!profile.shows(type)) {
+            if (!wanted.test(type)) {
                 return;
             }
             try {
@@ -124,7 +156,7 @@ public class LifeContext {
                     lines.add(ContextRenderer.line(type.label() + ": " + fact.headline(), fact.detail()));
                 }
             } catch (RuntimeException e) {
-                log.warn("Reading standing {} for context {} failed", type, profile.name(), e);
+                log.warn("Reading standing {} failed", type, e);
                 unavailable.add(type.label());
             }
         });

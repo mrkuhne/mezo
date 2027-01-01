@@ -90,9 +90,9 @@ ADR: [`0034-measurable-life-goals.md`](../decisions/0034-measurable-life-goals.m
   block in `WeeklyReviewContextSources`, windowed to the reviewed week by `mezo-a9os` (see
   [`proactive.md`](proactive.md) §3).
 - **Companion embedding (`mezo-iizd.10`, ✅ shipped):** `LifeGoalCompanionAdapter` implements the
-  companion-owned `LifeGoalSource` port; the `[Célok]` block rides both `ContextSnapshotAssembler
-  .render` (chat) and `.renderWithoutBiometrics` (morning message), and `get_life_goals` is a new
-  chat tool — see §5.
+  companion-owned `LifeGoalSource` port; `LifeGoalStandingReader` puts the goals into the common
+  source as the standing state „életcélok" (chat, messages, the morning one too), and
+  `get_life_goals` is a chat tool — see §5.
 - **Knowledge-graph `GOAL` node (`mezo-iizd.11`, ✅ shipped):** an active life goal promotes to a
   `KIND_GOAL` node, `source_kind = life_goal` — separate from the weight-goal's `source_kind =
   goal` — via the `LifeGoalGraphSource` port (companion-owned, `lifegoal`-implemented) and
@@ -688,8 +688,7 @@ permissive than the real API:
   (`feature/lifegoal/service`, `LIFEGOAL_SWITCH`-gated) implements the companion-owned
   `companion/LifeGoalSource` port (`summary`/`details`), read straight from `LifeGoalProgressService
   .today`/`.progress` + the active-goal/pillar repositories — no new query surface. It feeds
-  `ContextSnapshotAssembler`'s `[Célok]` block (BOTH the chat turn and the biometrics-free morning
-  message — a deliberate 2026-09-05 design decision, unlike the chat-only `[Emberek]` precedent)
+  `LifeGoalStandingReader` (the „életcélok" lines of the common source, the morning message too)
   and the `get_life_goals` chat tool's rich per-goal view. See [`companion.md`](companion.md)'s
   "Célok a chat pillanatképben" section for the full write-up. STRICTLY read-only: the adapter
   never emits, never writes, and never calls `LifeGoalTriggerService` — it re-runs the SAME pure
@@ -999,9 +998,8 @@ correctly in every golden while being invisible in the app (§9).
   tallying `0 találat-nap`, on both sides of the wire).
 - **Companion embedding SHIPPED** (`mezo-iizd.10`, spec §5–§7): the `companion/LifeGoalSource`
   port + `LifeGoalCompanionAdapter` (`LIFEGOAL_SWITCH`-gated, strictly read-only, never emits)
-  feed the `[Célok]` snapshot block into BOTH `ContextSnapshotAssembler.render` (chat) and
-  `.renderWithoutBiometrics` (morning message — a deliberate departure from the chat-only
-  `[Emberek]` precedent, see [`companion.md`](companion.md)) and the `get_life_goals` chat tool
+  feed the „életcélok" standing lines (`LifeGoalStandingReader`, every prompt that does not exclude them,
+  the morning message too) and the `get_life_goals` chat tool
   — see §5. **Gotcha — the "ma él" (live today) re-evaluation is a documented simplification, not
   the real trigger engine:** the adapter re-runs `LifeGoalTriggerRules`'s pure predicates
   privately (no `LifeGoalTriggerService` call, no emit, no `dedupKey`) to answer "is this
@@ -1083,9 +1081,9 @@ LifeGoalEvalJobSwitchOffIT, LifeGoalTriggerIT, LifeGoalSignalsLivenessIT}.java`;
 `backend/src/main/java/io/mrkuhne/mezo/feature/companion/LifeGoalSource.java` (the companion-owned
 port); `backend/src/main/java/io/mrkuhne/mezo/feature/lifegoal/service/LifeGoalCompanionAdapter.java`
 (`LIFEGOAL_SWITCH`-gated implementation — read-only, re-runs `LifeGoalTriggerRules` privately for
-"ma él", never emits); `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/
-LifeGoalSnapshotBlock.java` + `feature/companion/tools/{LifeGoalText, LifeGoalTools}.java` (the
-`[Célok]` snapshot block + `get_life_goals` tool — full write-up in [`companion.md`](companion.md)).
+"ma él", never emits); `backend/src/main/java/io/mrkuhne/mezo/feature/lifegoal/service/
+LifeGoalStandingReader.java` + `feature/companion/tools/{LifeGoalText, LifeGoalTools}.java` (the
+standing lines + `get_life_goals` tool — full write-up in [`companion.md`](companion.md)).
 **Tests** — `backend/src/test/java/io/mrkuhne/mezo/feature/lifegoal/LifeGoalCompanionAdapterIT.java`
 (incl. the documented `ritual_missed`/delayed-plan simplifications).
 

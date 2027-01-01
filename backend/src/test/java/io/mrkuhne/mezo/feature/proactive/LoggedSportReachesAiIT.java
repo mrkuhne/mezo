@@ -2,8 +2,10 @@ package io.mrkuhne.mezo.feature.proactive;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.feature.companion.service.BoopDayContext;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.companion.service.ChatDay;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.proactive.service.MemoirGenerator;
 import io.mrkuhne.mezo.feature.proactive.service.WeeklyReviewGenerator;
 import io.mrkuhne.mezo.feature.proactive.service.WeeklySuggestionGenerator;
@@ -32,7 +34,7 @@ class LoggedSportReachesAiIT extends AbstractIntegrationTest {
     private static final LocalDate DAY = WEEK_START.plusDays(2);
     private static final String SKIING = "síelés 12:25, 70 perc, intenzitás 6/10, 480 kcal";
 
-    @Autowired private BoopDayContext dayContext;
+    @Autowired private ChatDay chatDay;
     @Autowired private ContextSnapshotAssembler snapshot;
     @Autowired private MemoirGenerator memoir;
     @Autowired private WeeklyReviewGenerator review;
@@ -62,22 +64,25 @@ class LoggedSportReachesAiIT extends AbstractIntegrationTest {
     void theChatSeesWhatWasDoneToday_inClockOrder_andOnTheNextDays() {
         UUID owner = owner("skiing", "walking");
 
-        assertThat(dayContext.render(dayContext.assemble(owner, DAY)))
-            .contains("Elvégzett edzés, sport és mozgás ma: séta 09:10, 33 perc; " + SKIING + ".");
-        assertThat(dayContext.renderRecent(owner, dayContext.assemble(owner, DAY.plusDays(1)))).contains(SKIING);
+        String today = chat(owner, DAY);
+        assertThat(today).contains("09:10 Mozgás: séta, 33 perc", "Mozgás: síelés, 70 perc");
+        assertThat(today.indexOf("Mozgás: séta")).isLessThan(today.indexOf("Mozgás: síelés"));
+        assertThat(chat(owner, DAY.plusDays(1))).contains("Mozgás: síelés, 70 perc");
     }
 
     @Test
     void aDayWithNothingLoggedSaysSo() {
-        assertThat(dayContext.render(dayContext.assemble(owner(), DAY)))
-            .contains("Elvégzett edzés, sport és mozgás ma: nincs beírva.");
+        assertThat(chat(owner(), DAY)).contains("Nincs bejegyzés ezeken a napokon");
+    }
+
+    private String chat(UUID owner, LocalDate day) {
+        return chatDay.render(chatDay.read(owner, day), OpenAreas.ALL);
     }
 
     @Test
     void theSnapshotNamesTodaysMovement_andNeverTheRawKind() {
-        assertThat(snapshot.render(owner("skiing"), DAY))
-            .contains("sport: 1 alkalom (" + SKIING + ")")
-            .contains("sport és futás napra: " + DAY + " Sze " + SKIING)
+        assertThat(snapshot.render(AiFeature.MESSAGE, owner("skiing"), DAY))
+            .contains("sport: 1 alkalom;", "Mozgás: síelés, 70 perc")
             .doesNotContain("skiing");
     }
 

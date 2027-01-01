@@ -61,8 +61,8 @@ class FeedContextAssemblerIT extends AbstractIntegrationTest {
 
         var result = assembler.assemble(user, today, Instant.parse("2026-09-23T10:00:00Z"), "midday", "");
 
-        assertThat(result.text()).contains("[Mai naplóbejegyzések", "Reggel óta egy falatot sem ettem.")
-                .doesNotContain("Tegnapi bejegyzés.");
+        assertThat(result.text()).contains("2026-09-23, szerda:\n- Naplóbejegyzés; saját szavaival: „Reggel óta egy falatot sem ettem.”",
+                "2026-09-22, kedd:\n- Naplóbejegyzés; saját szavaival: „Tegnapi bejegyzés.”");
     }
 
     @Test

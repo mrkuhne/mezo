@@ -12,7 +12,7 @@ import java.util.function.Function;
 
 /**
  * The day figures Boop's chat quotes (Boop B3, mezo-r36n9.13) — ONE place for the 14-day usual, the
- * rounding and the clock/number formats, shared by {@link BoopDayContext} (the "Ma" block, the chips) and
+ * rounding and the clock/number formats, shared by {@link ChatDay} (the "Ma" block, the chips) and
  * {@code DayTools} (get_wearable / get_calendar), so the block and a tool never print one value two ways.
  */
 public final class DayFigures {

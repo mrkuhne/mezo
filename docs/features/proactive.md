@@ -17,6 +17,8 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Every message, review and
 > proposal call is named by an `AiFeature` constant with a freshness rule; the experiment days have a reader for the
 > common source. The texts still collect their own data until slice 3–4. Details: [`lifelog.md`](lifelog.md).
+> Slice 3 (2027-01-01): the messages, advice, predictions, challenges and experiments read from it, the usual training
+> hours of the week included; the weekly texts follow in slice 4.
 
 > **2026-12-28 — Atlas's three messages of the day are back, for the iPhone app (`mezo-r36n9.574`, decision #340).** `feed-job` is on again.
 > - **Made on time, never by a read.** `CompanionMessageJob.tick` (`feed.tick-cron`, every ten minutes) asks `DailyMessageMaker.makeDue` for the one message due now: **morning** once the night's sleep arrived (from 05:00; at 11:00 without it), **midday** 12:30–17:00, **evening** 20:30–23:50. `NightArrivedListener` starts the morning one as soon as a sleep log of today is saved. Past its window a message is left out. `ProactiveFeedService` no longer generates anything (the lazy miss-recovery and `lazy-retry-minutes` are gone).
@@ -166,7 +168,7 @@ this redesign and remain as shipped.
 
 - **The problem it solves** (design spec §1): the old dawn `BriefingJob` (05:45) ran BEFORE the
   morning sleep-log write, so the briefing either narrated stale (yesterday's) sleep or needed the
-  since-retired `refreshIfStale` regen path to correct itself later; the snapshot's `[Profil]` block
+  since-retired `refreshIfStale` regen path to correct itself later; the snapshot's profile block
   quoted the smoothed EWMA trend as "your weight" instead of the actual weigh-in (fixed separately,
   see [companion.md](companion.md)); and `FuelDayService`'s kcal targets came from static config
   instead of the goal engine (fixed separately, see [fuel.md](fuel.md) §10). The fix: **generate
@@ -185,7 +187,7 @@ this redesign and remain as shipped.
     `ContextSnapshotAssembler.renderWithoutBiometrics(userId, date)` (NOT `.render`) — sleep/weight
     are stripped **at the source**, not just prompt-forbidden, because a prompt instruction alone
     cannot stop the model from seeing and leaking numbers that are still in the payload (see
-    [companion.md](companion.md) for the two-variant assembler). Ref candidates: `Goal`/`Workout`/
+    [companion.md](companion.md) for the assembler). Ref candidates: `Goal`/`Workout`/
     `FuelDay`/`Medication` — deliberately **no** `WeightTrend`/`Sleep` candidate. Gate: empty
     `daily_summary` window (`feed.past-days`) ⇒ no row. **Since Reflexió S4 (`mezo-eq85.4`) the
     gather also appends the `ÉSZREVÉTEL` block** — one deterministic Hungarian sentence about what
@@ -294,7 +296,7 @@ this redesign and remain as shipped.
   **partial** unique index (one LIVE suggestion per user+week; soft-delete + reinsert = regeneration,
   the `briefing` precedent) — but W1 has **no regeneration path** (weekly cadence, §9 decision i).
 - **`WeeklySuggestionGenerator`** — the same hybrid idiom, one tier up: a **pure-code gather**
-  composes the V0.3 `ContextSnapshotAssembler` (current state) + V1.1 facts block + **the prior
+  composes what holds for longer (`ContextSnapshotAssembler.standing`) + V1.1 facts block + **the prior
   week's `daily_summary` narratives (strictly BEFORE `week_start`)** + the confirmed/monitored
   pattern list (without forgotten ones, since `mezo-r36n9.585` without catalog patterns whose data has stopped, and since 2026-12-31 without retired `trivial` rows, `mezo-r36n9`) → **ONE smart-tier `CompanionLlm.completeSmart` (Gemini Pro) call** → plain HU prose
   (3-5 sentences, 2-3 actionable suggestions, invent-no-numbers, never suggest a med-dose change),
@@ -1318,7 +1320,7 @@ generateSleepReaction(userId, date)                      @Transactional
   1. existing row (kind=sleep, date)? ⇒ return untouched
   2. gate: latest sleep log dated >= date-1 ? else return null   (the grounding event IS the gate —
                                                                     no daily_summary window check)
-  3. gather: ContextSnapshotAssembler.render (FULL — sleep IS the topic) + facts +
+  3. gather: ContextSnapshotAssembler.render(MESSAGE) (sleep IS the topic) + facts +
        earlierMessagesBlock(today's already-persisted messages, "ne ismételd") +
        "MOST RÖGZÍTETT ALVÁS" (duration/quality/awakenings — quality against ToolText.RATING_MAX,
        the contract's 1..10, NOT the "/5" that stood here until mezo-b6zt)
@@ -1362,7 +1364,7 @@ snapshot actually rendered.** `MORNING_CANDIDATES`/`SLEEP_CANDIDATES`/`WEIGHT_CA
 hardcoded lists, but the DATA behind them is not, and until this fix the whole list was offered to
 the model regardless of what the snapshot contained. The shipped consequence: a morning card whose
 body correctly said „Gyógyszerre vonatkozó adat nincs rögzítve" — the snapshot had honestly
-rendered `[Gyógyszer] nincs adat` — still shipped a „Gyógyszer ×1" chip in its „Amire épült" row.
+said no medication was recorded — still shipped a „Gyógyszer ×1" chip in its „Amire épült" row.
 A grounding row that can assert a provenance the snapshot explicitly DENIED is unfalsifiable, and
 letting the user audit where a claim came from is that row's only purpose.
 
@@ -1370,9 +1372,10 @@ letting the user audit where a claim came from is that row's only purpose.
 presentCandidates(candidates, snapshot):            service/CompanionMessageGenerator.java  (static)
   keep ref where rendered(snapshot, SNAPSHOT_PROBES.get(ref.kind()))
 
-SNAPSHOT_PROBES = { Goal: "[Cél] ", Workout: "[Edzés] mezociklus: ", FuelDay: "[Mai üzemanyag] ",
-                    Medication: "[Gyógyszer] ", Sleep: "[Regeneráció] alvás",
-                    WeightTrend: "; súlytrend: " }        ── keyed by ref KIND, so a kind shared
+SNAPSHOT_PROBES = { Goal: "\n- testsúlycél: ", Workout: "\n- edzésblokk: ",
+                    FuelDay: "\n[Mai üzemanyag] ", Medication: "\n- gyógyszer: ",
+                    Sleep: "\n- Alvás a megelőző éjjel",
+                    WeightTrend: "\n- súlytrend: " }    ── keyed by ref KIND, so a kind shared
                                                               across lists has exactly ONE probe
 rendered(snapshot, probe):
   probe == null ⇒ false                                 ── FAIL-CLOSED (no probe = absent)
@@ -1399,13 +1402,15 @@ Four properties are the point, and each is a defect if inverted:
   are built FROM rows that rendered), so this map gives the hardcoded lists the same property rather
   than a second mechanism.
 
-**The coupling this buys, and it is a real one:** the probe literals are `ContextSnapshotAssembler`'s
-block markers, owned in another package. Renaming a marker there silently costs that source ALL its
-chips — nothing fails, the cards just quietly stop citing it, which is indistinguishable from the
-model choosing not to. The unit test asserts every hardcoded kind HAS a probe, not that a probe
-MATCHES anything, so it cannot catch a rename; `Workout` appears to have no end-to-end cover at all.
-Tracked as bd `mezo-qp1x` (render a real snapshot for a fully-populated user and assert every probe
-literal is found — better still, expose the markers as constants the probes reference).
+**The coupling this buys, and it is a real one:** the probes are line beginnings printed by the common
+source and `WorkedOutState`, owned in other packages (the standing lines take their label from
+`StandingType`, the sleep line from `SleepFactReader`, `[Mai üzemanyag]` from `WorkedOutState`).
+Renaming one silently costs that source all its chips — nothing fails, the cards just stop citing it.
+`CompanionFeedCandidatePresenceTest` asserts that every hardcoded kind has a probe, not that a probe
+matches a real snapshot (bd `mezo-qp1x`).
+
+**The morning message's question to the memory** is built from the snapshot's goal, training block and
+plan lines, plus the last day's summary.
 
 **The weekly-suggestion read (W1 — persisted row · lazy generate; NO staleness/regen):**
 
@@ -1443,7 +1448,7 @@ generate(userId, weekStart)                             WeeklySuggestionGenerato
   2. gather(userId, weekStart)                           WeeklySuggestionGenerator.java:84  PURE CODE, LLM-free
        priorWeek = daily_summary with summaryDate in [weekStart-7, weekStart)   (STRICTLY before week_start)
        priorWeek.isEmpty() ⇒ return null                 ── THE EMPTINESS GATE (§9 gotcha d)
-       payload = ContextSnapshotAssembler.renderProfileAndGoal (profile + goal only, nothing of today)
+       payload = ContextSnapshotAssembler.standing (what holds for longer, nothing of today's diary or plan)
                + KnowledgeFactService.renderPromptBlock   (V1.1 top-N confirmed facts)
                + "A LEZÁRT HÉT" prior-week narratives (oldest first, day names)
                + ClosedWeekTotals                         (the closed week counted and averaged in code)
@@ -2280,7 +2285,7 @@ Proactive is a **Phase-4 domain that reads from companion + the other features, 
 
 ### 5.1 Proactive → Companion (✅ wired — read-only, one-way)
 `CompanionMessageGenerator` composes three companion capabilities per kind:
-`ContextSnapshotAssembler.render(userId, date)` for `sleep`/`weight`/`midday`/`evening` — but
+`ContextSnapshotAssembler.render(AiFeature.MESSAGE, userId, date)` for `sleep`/`weight`/`midday`/`evening` — but
 `.renderWithoutBiometrics(userId, date)` for `morning` (the sleep/weight strip-at-source, see §1) —
 `KnowledgeFactService.renderPromptBlock(userId)` (V1.1 top-N facts),
 `DailySummaryRepository.findByCreatedByAndSummaryDateGreaterThanEqualOrderBySummaryDateDesc(…)`
@@ -3006,15 +3011,15 @@ Integration-first, over the fixed `mezo_test` DB (or Testcontainers); the fake L
   `generatePeopleObservation` persists a message built from the week's per-person aggregates /
   returns null with no mention this week (the data gate) / idempotent on a second call. **The
   2026-09-08 morning-feed slice added three:** `generateMorning` does NOT offer a source whose
-  snapshot block rendered as `nincs adat` (`mezo-4jux` — the payload must state `[Gyógyszer] nincs
-  adat` AND, precisely because it does, must not offer `Medication`; the four out-of-range
+  snapshot line is absent (`mezo-4jux` — with no `- gyógyszer:` line in the payload, `Medication`
+  must not be offered; the four out-of-range
   `refIndexes` in the same fixture exercise `resolveRefs` as the second belt); `generateSleepReaction`
   renders sleep quality against the contract's 1..10 (`mezo-b6zt` — never `8/5`);
   `generateWeightReaction` renders the measurement, EWMA trend and weekly rate with Hungarian
   decimals at the quantity's precision (`mezo-a64t`).
 - **`CompanionFeedCandidatePresenceTest` (9, pure unit — `proactive/service/`)** — the
   `presentCandidates` filter over hand-written snapshot lines in `ContextSnapshotAssembler`'s exact
-  shape (`mezo-4jux`): the source that rendered as `nincs adat` is not offered, every source that
+  shape (`mezo-4jux`): a source that did not render is not offered, every source that
   rendered IS, a brand-new account offers only the fuel day, a block missing from this snapshot
   variant entirely is absence rather than "offer it anyway" (fail-closed), sleep is offered only
   when the night rendered, `WeightTrend` only once a trend line exists (a first-ever weigh-in has
@@ -3356,7 +3361,7 @@ integration level), `frontend/src/app/router.weeklyRedirect.test.tsx` (the `/ins
   JUnit parallelism would make the flip visible to concurrent tests (noted on the class).
   - Three gather tests (`ChallengeGenerator`, `ExperimentProposalGenerator`,
     `WeeklySuggestionGenerator`) assert the snapshot header date IS the owner-local day and that the
-    `[Gyógyszer]` cycle day equals `MedicationCycleService#deriveToday`'s; the weekly one also pins
+    medication cycle day equals `MedicationCycleService#deriveToday`'s; the weekly one also pins
     that the snapshot day falls INSIDE `[weekStart, weekStart+6]`. Before the fix all three failed
     deterministically (header `2026-09-06` vs `2026-09-05`, `ciklus 4. nap` vs `3.`).
   - A fourth pins the gate/stamp half: with the default zone a day off, `ChallengeGenerator.generate`
@@ -3947,11 +3952,11 @@ integration level), `frontend/src/app/router.weeklyRedirect.test.tsx` (the `/ins
 - **(mm) The three self-dating gathers render the snapshot for the OWNER-local day, not the JVM
   default's (`mezo-ned9`, the `mezo-8h2s` follow-up).** `ChallengeGenerator.gather`,
   `ExperimentProposalGenerator.gather` and `WeeklySuggestionGenerator.gather` are the only proactive
-  callers that mint their own "today" for `ContextSnapshotAssembler.render(userId, today)`; all
+  callers that mint their own "today" for `ContextSnapshotAssembler`; all
   three passed a zero-arg `LocalDate.now()`, which is the JVM default zone — **UTC on CI and in the
   k3s containers**, while every other medication read derives its day in
   `MedicationCycleService.MEDICATION_ZONE` (`Europe/Budapest`). Between the two midnights the
-  `[Gyógyszer]` block in the LLM payload therefore showed a cycle day one off the one the Fuel
+  medication line in the LLM payload therefore showed a cycle day one off the one the Fuel
   screen shows — the model contradicting the UI on the user's own medication. All three now pass
   `LocalDate.now(MedicationCycleService.MEDICATION_ZONE)`.
   **ONE derivation per path, not a relocated split.** Simply zoning the `render(...)` argument would

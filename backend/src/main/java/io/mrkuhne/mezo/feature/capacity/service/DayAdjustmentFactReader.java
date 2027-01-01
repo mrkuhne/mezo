@@ -60,6 +60,7 @@ public class DayAdjustmentFactReader implements FactReader {
             .forEach(d -> facts.add(LifeFact.of(FactType.DAY_ADJUSTMENT, d.getId(), d.getDate())
                 .headline("Módosítás: gyakorlatonként " + Math.abs(d.getSetDelta()) + " sorozattal "
                     + (d.getSetDelta() < 0 ? "kevesebb" : "több"))
+                .detail("a terv sorozatszámai már ezzel számolnak")
                 .recordedAt(d.getCreatedAt()).build()));
         choices.findByCreatedByAndDateBetweenAndDeletedFalse(user, from, to).forEach(c -> facts.add(choice(c)));
         facts.sort(Comparator.comparing(LifeFact::day).thenComparing(LifeFact::headline));

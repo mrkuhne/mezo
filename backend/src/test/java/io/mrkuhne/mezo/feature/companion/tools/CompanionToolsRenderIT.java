@@ -2,6 +2,8 @@ package io.mrkuhne.mezo.feature.companion.tools;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.companion.entity.RefsEnvelope;
@@ -766,11 +768,10 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
     /**
      * mezo-4qu: the tool and the chat snapshot can both land in the SAME prompt, so a day may never
      * render differently in the two. The zero-exercise template day is the shape that used to make
-     * them contradict each other outright ("gym: pihenőnap" vs "gym (Push)"); both now go through
-     * {@code ToolText.gymLine}, and this test is what keeps a future edit from re-splitting them.
+     * them contradict each other outright ("gym: pihenőnap" vs "gym (Push)").
      */
     @Test
-    void testDayRender_shouldMatchSnapshotExactly_whenTemplateDayHasNoExercises() {
+    void testDayRender_shouldAgreeWithTheSnapshot_whenTemplateDayHasNoExercises() {
         UUID owner = userPopulator.createUser().getId();
         LocalDate today = LocalDate.now();
         String todayLabel = WorkoutService.HU_DAY_LABELS.get(today.getDayOfWeek().getValue() - 1);
@@ -780,17 +781,16 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
         trainPopulator.createWorkoutSession(owner, meso.getId(), todayLabel, "Rest", 0, "planned");
 
         String toolOut = trainTools.getTrainingPlan("today", null, ctx(owner));
-        String snapshot = contextSnapshotAssembler.render(owner, today);
-        String maSegment = snapshot.substring(snapshot.indexOf("Ma (terv):"), snapshot.indexOf("Ma eddig naplózva:"));
+        String snapshot = contextSnapshotAssembler.render(AiFeature.CHAT, owner, today, OpenAreas.ALL);
 
         // one gym rendering, one rest criterion: neither side may call this day a gym day
         assertThat(toolOut).contains("pihenőnap (gym)").doesNotContain("gym (");
-        assertThat(maSegment).contains("pihenőnap (gym)").doesNotContain("gym (");
+        assertThat(snapshot).contains("mára nincs gym-edzés a tervben").doesNotContain("Terv: edzés");
     }
 
     /** The gym-day counterpart of the rest-day pin above — same label, same shape, both renderers. */
     @Test
-    void testDayRender_shouldMatchSnapshotExactly_whenTemplateDayHasExercises() {
+    void testDayRender_shouldAgreeWithTheSnapshot_whenTemplateDayHasExercises() {
         UUID owner = userPopulator.createUser().getId();
         LocalDate today = LocalDate.now();
         String todayLabel = WorkoutService.HU_DAY_LABELS.get(today.getDayOfWeek().getValue() - 1);
@@ -800,11 +800,11 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
         trainPopulator.createExercise(owner, template.getId(), "Fekvenyomás", 0);
 
         String toolOut = trainTools.getTrainingPlan("today", null, ctx(owner));
-        String snapshot = contextSnapshotAssembler.render(owner, today);
+        String snapshot = contextSnapshotAssembler.render(AiFeature.CHAT, owner, today, OpenAreas.ALL);
 
-        String gymFragment = "gym (" + todayLabel + "): Fekvenyomás 3×6-8";
-        assertThat(toolOut).contains(gymFragment);
-        assertThat(snapshot).contains(gymFragment);
+        assertThat(toolOut).contains("gym (" + todayLabel + "): Fekvenyomás 3×6-8");
+        assertThat(snapshot).contains("Terv: edzés, " + todayLabel, "Fekvenyomás 3 sorozat, 6–8 ismétlés")
+            .doesNotContain("mára nincs gym-edzés");
     }
 
     @Test

@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.journal.service.DecisionContextPort;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -26,6 +27,7 @@ public class DecisionContextAssemblerAdapter implements DecisionContextPort {
 
     @Override
     public String render(UUID userId, LocalDate today) {
-        return contextSnapshotAssembler.render(userId, today, OpenAreas.ALL); // stored with his decision, not shown
+        // what the chat would see that day; stored with his decision, not shown
+        return contextSnapshotAssembler.render(AiFeature.CHAT, userId, today, OpenAreas.ALL);
     }
 }

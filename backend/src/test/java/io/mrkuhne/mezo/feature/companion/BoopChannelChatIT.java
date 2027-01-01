@@ -126,7 +126,7 @@ class BoopChannelChatIT extends AbstractIntegrationTest {
         for (MessageResponse answer : java.util.List.of(first, second)) {
             assertThat(answer.getContent())
                 .contains(BLOCK_HEADER + " " + ownerToday.today())
-                .contains("Lépés ma eddig: 4 210")
+                .contains("Az app mai adatai eddig a percig", "4 210 lépés")
                 .contains("Te vagy Boop")
                 .contains("nevezd meg a forrását");
         }
@@ -157,7 +157,7 @@ class BoopChannelChatIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void webChannelUnchanged() {
+    void webChannelKeepsItsOwnVoiceAndReadsTheSameDay() {
         UUID user = databasePopulator.populateUser("boop-chat-web@test.local");
         AiConversationEntity conversation = conversationPopulator.conversation(user);
         AiMessageEntity old = messagePopulator.message(conversation, "user", "TEGNAPI-KERDES");
@@ -170,7 +170,7 @@ class BoopChannelChatIT extends AbstractIntegrationTest {
         assertThat(conversationRepository.findById(created)).get()
             .extracting(AiConversationEntity::getChannel).isEqualTo("web");
         assertThat(answer.getContent()).contains("TEGNAPI-KERDES").contains("Te vagy a mezo")
-            .doesNotContain(BLOCK_HEADER).doesNotContain("Te vagy Boop");
+            .contains(BLOCK_HEADER).doesNotContain("Te vagy Boop").doesNotContain("Te Boop vagy");
     }
 
     @Test

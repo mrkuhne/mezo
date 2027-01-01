@@ -33,8 +33,9 @@ import java.util.Set;
 public enum AiFeature {
 
     // ---- conversation
-    CHAT("companion_chat", new Live(), talk("chat"), "send", "stream", "answer", "answer_replan", "opening_turn",
-        "memory_read"),
+    CHAT("companion_chat", new Live(), talk("chat"), "send", "stream", "answer", "answer_replan", "memory_read"),
+    /** The first words of a conversation about a week or a day: he has not asked anything yet. */
+    CHAT_OPENING("companion_chat", new Live(), begun(talk("chat_opening")), "opening_turn"),
     /** Decides what the answer needs before it is written. */
     CHAT_PLAN("companion_chat", new Live(), talk("chat_plan"), "plan", "plan_replan", "conversation_plan"),
     CHAT_ATTACHMENT("companion_chat", reads("one picture or file he sent"), null, "photo_note", "file_note"),
@@ -49,7 +50,7 @@ public enum AiFeature {
     TRANSCRIPTION("companion", reads("one voice message"), null, "transcribe"),
 
     // ---- the day and its texts
-    BRIEF("boop_brief", new Rewrite(1, ON_READ), brief(), "verdicts"),
+    BRIEF("boop_brief", new Rewrite(1, ON_READ), begun(brief()), "verdicts"),
     /** Written again by its own listener when the night or the evening before it changes. */
     NIGHT_REVIEW("boop_brief", new Rewrite(1, OWN_JOB), night(), "night"),
     DAY_CLOSE_LINE("boop_day_close", new Rewrite(1, ON_READ), day("day_close_line"), "day_line"),
@@ -74,20 +75,20 @@ public enum AiFeature {
         .watchOnly(Set.of(FactType.MEAL), "the verdict of a meal is about that meal"), "verdict"),
 
     // ---- messages, predictions, offers
-    MESSAGE("proactive_feed", new Snapshot("a message stays as it was sent"), talk("message"), "morning", "midday",
+    MESSAGE("proactive_feed", new Snapshot("a message stays as it was sent"), begun(message()), "morning", "midday",
         "evening", "sleep", "weight", "people", "hydration", "advice", "intervention", "setup"),
-    ADVICE("proactive_advice", new Snapshot("an advice stays as it was sent"), talk("advice"), "sustained_stress",
+    ADVICE("proactive_advice", new Snapshot("an advice stays as it was sent"), begun(talk("advice")), "sustained_stress",
         "sleep_debt", "momentum_at_risk", "recovery_needed", "all_healthy", "logging_gap", "missed_workouts",
         "acute_bad_day", "load_fuel_mismatch", "rapid_weight_loss", "joint_overuse", "ignored_nudge", "late_eating",
         "protocol_lapse", "meal_rhythm_drift", "energy_dip_meal_timing", "persistent_pain", "poor_restedness",
         "craving_streak", "motivation_slump", "missing_sleep_goal", "plan_feasibility", "question_feature_abandonment",
         "question_flat_feedback"),
     PREDICTION("proactive_prediction", new Snapshot("a prediction is measured against what it said"),
-        weeks("prediction", 2), "generate"),
+        begun(weeks("prediction", 2)), "generate"),
     CHALLENGE("proactive_challenge", new Snapshot("what he accepted does not change under him"),
-        weeks("challenge", 2), "generate"),
+        begun(weeks("challenge", 2)), "generate"),
     EXPERIMENT("proactive_experiment", new Snapshot("what he accepted does not change under him"),
-        weeks("experiment", 2), "generate"),
+        begun(weeks("experiment", 2)), "generate"),
     DIAGNOSIS("proactive_diagnosis", new OnDemand(), weeks("diagnosis", 2), "generate"),
     QUARTERLY("companion_quarterly", new Snapshot("a finished quarter is told once"),
         closed("quarterly", 31, Detail.HEADLINE).learns(), "season_candidates"),
@@ -106,7 +107,7 @@ public enum AiFeature {
         weeks("expert_prediction", 2), "szakertok-prediction"),
     TEAM_EDITION("character_edition", reads("the posts already chosen for the evening, to give them a voice"), null,
         "voice"),
-    TEAM_CHAT("team_chat", new Snapshot("what an expert said in the chat stays said"), talk("team_chat"), "open",
+    TEAM_CHAT("team_chat", new Snapshot("what an expert said in the chat stays said"), begun(talk("team_chat")), "open",
         "resolve"),
     TEAM_CHAT_REPLY("team_chat", new Live(), talk("team_chat_reply"), "reply"),
 
@@ -236,10 +237,21 @@ public enum AiFeature {
         return new Extraction("it reads " + what);
     }
 
-    /** Talks with him about now: today in full, the week behind in short, tomorrow's plans. */
+    /** Talks with him about now: today and tomorrow's plans in full, the week behind in short. */
     private static ContextProfile talk(String name) {
         return ContextProfile.of(name).window(Window.lastDays(7), Detail.HEADLINE).window(Window.TODAY, Detail.FULL)
-            .window(Window.nextDays(1), Detail.HEADLINE);
+            .window(Window.nextDays(1), Detail.FULL);
+    }
+
+    /** The days before these stand in it already, one line a day; told twice, an old day was told as today's. */
+    private static ContextProfile message() {
+        return ContextProfile.of("message").window(Window.lastDays(2), Detail.HEADLINE)
+            .window(Window.TODAY, Detail.FULL).window(Window.nextDays(1), Detail.FULL);
+    }
+
+    /** A text Atlas begins: people come up only when he brings them up. */
+    private static ContextProfile begun(ContextProfile profile) {
+        return profile.exclude(FactType.MENTION, "Atlas never brings up a person first");
     }
 
     /** The day it is about and what is planned for the next one. */
@@ -271,7 +283,8 @@ public enum AiFeature {
 
     private static ContextProfile weeks(String name, int weeks) {
         return ContextProfile.of(name).window(Window.lastDays(7 * weeks), Detail.HEADLINE)
-            .window(Window.TODAY, Detail.FULL).window(Window.nextDays(7), Detail.HEADLINE);
+            .window(Window.TODAY, Detail.FULL).window(Window.nextDays(7), Detail.HEADLINE)
+            .window(Window.nextDays(1), Detail.FULL);
     }
 
     /** Draws conclusions about him, so a pause of learning hides those days from it. */

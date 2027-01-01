@@ -27,7 +27,7 @@ public class OwnerClock {
     }
 
     public LocalDate today() {
-        return LocalDate.now(now().withZone(zone()));
+        return LocalDate.now(clock().withZone(zone()));
     }
 
     /** The clock time to the minute, or null without an instant. */
@@ -44,7 +44,11 @@ public class OwnerClock {
         return at == null ? null : at.atZone(zone()).toLocalDate();
     }
 
-    private Clock now() {
+    public Instant now() {
+        return clock().instant();
+    }
+
+    private Clock clock() {
         return clockProvider.getIfAvailable(Clock::systemUTC);
     }
 

@@ -1,7 +1,15 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
 import io.mrkuhne.mezo.feature.companion.service.DayFigures;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
+import io.mrkuhne.mezo.feature.lifelog.context.Detail;
+import io.mrkuhne.mezo.feature.lifelog.context.Window;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
+import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.feature.wearable.entity.CalendarEventEntity;
 import io.mrkuhne.mezo.feature.wearable.entity.DailyMetricEntity;
 import io.mrkuhne.mezo.feature.wearable.repository.CalendarEventRepository;
@@ -11,9 +19,13 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -35,10 +47,15 @@ import org.springframework.stereotype.Component;
 public class DayTools {
 
     private static final int WEEK = 7;
+    private static final Locale HU = Locale.of("hu");
+    /** About a month of short days; what does not fit is named by the shared context. */
+    private static final int MAX_CHARS = 24_000;
 
     private final DailyMetricRepository dailyMetrics;
     private final CalendarEventRepository calendarEvents;
     private final OwnerToday ownerToday;
+    private final LifeContext lifeContext;
+    private final SensitivityGate gate;
 
     @Tool(name = "get_wearable", description = "Az óra (Apple Health) napi adatai: lépés, nyugalmi pulzus, "
             + "HRV, aktív kalória, a 14 napos szokott értékhez mérve. scope=today (alapértelmezés): a mai nap "
@@ -109,6 +126,48 @@ public class DayTools {
                 + " perc)" + (e.getEndAt().isAfter(now) ? "" : " — elmúlt"));
         }
         return "Naptár, ma (" + today + "), címek nélkül:\n" + String.join("\n", lines);
+    }
+
+    /** More days than this do not fit into one answer: the summaries and the comparing tool are for those. */
+    static final int MAX_DAYS = 31;
+
+    @Tool(name = "get_days", description = "Bármelyik nap vagy időszak minden naplózott adata, időrendben: étkezés, víz, "
+            + "étrend-kiegészítő, súly, alvás, bejelentkezés, mozgás, edzés, óraadat, naptár, napló, szokás, kihagyás és "
+            + "minden más. from és to: ÉÉÉÉ-HH-NN (egy naphoz elég a from; legfeljebb 31 nap). kinds: csak ezek a fajták, "
+            + "például [\"víz\", \"étkezés\"]. Használd, ha egy régebbi nap vagy egy olyan adat kell, amire nincs külön "
+            + "eszköz.")
+    public String days(@ToolParam(required = false, description = "első nap, YYYY-MM-DD") LocalDate from,
+            @ToolParam(required = false, description = "utolsó nap, YYYY-MM-DD") LocalDate to,
+            @ToolParam(required = false, description = "a kért adatfajták neve, üresen minden") List<String> kinds,
+            ToolContext ctx) {
+        LocalDate start = from != null ? from : to != null ? to : ownerToday.today();
+        LocalDate end = to != null ? to : start;
+        LocalDate last = end.isBefore(start) ? start : end;
+        LocalDate asked = end.isBefore(start) ? end : start;
+        LocalDate first = asked.isBefore(last.minusDays(MAX_DAYS - 1L)) ? last.minusDays(MAX_DAYS - 1L) : asked;
+        List<String> wanted = kinds == null ? List.of() : kinds.stream().filter(Objects::nonNull)
+            .map(k -> k.strip().toLowerCase(HU)).filter(k -> !k.isEmpty()).toList();
+        List<String> known = Arrays.stream(FactType.values()).map(FactType::label).toList();
+        List<String> unknown = wanted.stream().filter(k -> !known.contains(k)).toList();
+        if (!unknown.isEmpty()) {
+            return "Ismeretlen adatfajta: " + String.join(", ", unknown) + ". Használható: " + String.join(", ", known) + ".";
+        }
+        ContextProfile profile = ContextProfile.of("get_days")
+            .window(Window.lastDays((int) ChronoUnit.DAYS.between(first, last) + 1), Detail.FULL).budgetChars(MAX_CHARS);
+        for (StandingType type : StandingType.values()) {
+            profile = profile.exclude(type, "az eszköz napokat mond el, nem állapotokat");
+        }
+        if (!wanted.isEmpty()) {
+            for (FactType type : FactType.values()) {
+                profile = wanted.contains(type.label()) ? profile : profile.exclude(type, "nem ezt kérdezte");
+            }
+        }
+        OpenAreas areas = gate.forMeasurements(ctx);
+        UUID user = ToolContexts.userId(ctx);
+        return "Napok, " + (first.equals(last) ? first : first + " – " + last)
+            + (first.equals(asked) ? "" : " (egyszerre legfeljebb " + MAX_DAYS + " nap)") + ":\n"
+            + lifeContext.assemble(user, profile, last, facts -> gate.shown(user, areas, SensitivityGate.CLOSED_PART, facts))
+                .text();
     }
 
     private static String dayLine(DailyMetricEntity m) {
