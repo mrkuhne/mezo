@@ -20,7 +20,7 @@ public class LifelogController implements LifelogApi {
     @Override
     public List<DayVersion> getDayVersions(LocalDate from, LocalDate to) {
         return dayVersions.versions(currentUserId.get(), from, to).entrySet().stream()
-            .map(day -> DayVersion.builder().date(day.getKey()).version(day.getValue()).build())
+            .map(day -> DayVersion.builder().date(day.getKey()).kinds(day.getValue()).build())
             .toList();
     }
 }

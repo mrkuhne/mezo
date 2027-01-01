@@ -28,11 +28,11 @@ class LifelogApiIT extends ApiIntegrationTest {
     @Autowired private AiOutputStates texts;
     @Autowired private JdbcTemplate jdbc;
 
-    private Map<LocalDate, String> versions(RegisteredUser user, LocalDate from, LocalDate to) {
+    private Map<LocalDate, Map<String, String>> versions(RegisteredUser user, LocalDate from, LocalDate to) {
         List<DayVersion> days = getForList("/api/lifelog/versions?from=" + from + "&to=" + to, user.headers(),
             HttpStatus.OK, DayVersion.class);
         assertThat(days).extracting(DayVersion::getDate).isSorted();
-        return days.stream().collect(Collectors.toMap(DayVersion::getDate, DayVersion::getVersion));
+        return days.stream().collect(Collectors.toMap(DayVersion::getDate, DayVersion::getKinds));
     }
 
     @Test
@@ -41,20 +41,26 @@ class LifelogApiIT extends ApiIntegrationTest {
         assertThat(versions(user, DAY, DAY)).isEmpty();
 
         samples.facts(DAY).get(FactType.WATER).accept(user.id());
-        Map<LocalDate, String> logged = versions(user, DAY.minusDays(1), DAY);
+        Map<LocalDate, Map<String, String>> logged = versions(user, DAY.minusDays(1), DAY);
         assertThat(logged).as("only the day of the log").containsOnlyKeys(DAY);
+        assertThat(logged.get(DAY)).as("only what was logged").containsOnlyKeys("WATER");
         assertThat(versions(user, DAY, DAY)).as("nothing happened").isEqualTo(logged);
 
+        samples.facts(DAY).get(FactType.SLEEP).accept(user.id());
+        Map<String, String> slept = versions(user, DAY, DAY).get(DAY);
+        assertThat(slept).as("the water did not move").containsOnlyKeys("WATER", "SLEEP").containsAllEntriesOf(logged.get(DAY));
+
         jdbc.update("delete from water_log where created_by = ?", user.id());
-        Map<LocalDate, String> deleted = versions(user, DAY, DAY);
-        assertThat(deleted.get(DAY)).isNotEqualTo(logged.get(DAY));
+        Map<String, String> deleted = versions(user, DAY, DAY).get(DAY);
+        assertThat(deleted.get("WATER")).isNotEqualTo(slept.get("WATER"));
+        assertThat(deleted.get("SLEEP")).isEqualTo(slept.get("SLEEP"));
 
         texts.written(user.id(), AiFeature.DAY_REVIEW, DAY, "facts");
-        Map<LocalDate, String> written = versions(user, DAY, DAY);
-        assertThat(written.get(DAY)).isNotEqualTo(deleted.get(DAY));
+        Map<String, String> written = versions(user, DAY, DAY).get(DAY);
+        assertThat(written).containsOnlyKeys("WATER", "SLEEP", "TEXT").containsAllEntriesOf(deleted);
 
         texts.written(user.id(), AiFeature.DAY_REVIEW, DAY, "other facts");
-        assertThat(versions(user, DAY, DAY).get(DAY)).isNotEqualTo(written.get(DAY));
+        assertThat(versions(user, DAY, DAY).get(DAY).get("TEXT")).isNotEqualTo(written.get("TEXT"));
     }
 
     @Test
