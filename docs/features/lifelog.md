@@ -78,7 +78,11 @@ row per stored text, the signature of the facts it was written from and how ofte
 `FactType` or `standing.<StandingType>`; `day_to` null with a `day_from` = still open; no day at all = a standing change.
 One row per (transaction, owner, type, days). `fact_change_attach(table, type, days, ignored)` creates the three triggers
 of a table and notes the existing days as already processed. `owner_day(timestamptz)` holds the zone; a test compares it
-with `mezo.wearable.zone`. No HTTP API yet (`GET /api/lifelog/versions` comes with slice 5).
+with `mezo.wearable.zone`. 
+
+**`GET /api/lifelog/versions?from&to`** (at most 62 days) answers `[{date, kinds: {<FactType | standing.X | TEXT>: version}}]`:
+which kind of thing of which day moved last, from `fact_change` and, as `TEXT`, from the texts of `ai_output_state`. No
+content, one query each; the phone compares it with the answer before (`DayVersions`, `LifelogController`).
 
 ## 5. Integrations
 
@@ -96,6 +100,9 @@ with `mezo.wearable.zone`. No HTTP API yet (`GET /api/lifelog/versions` comes wi
   [`day-markers`](day-markers.md), [`needs`](needs.md), [`capacity`](capacity.md), [`season`](season.md),
   [`lifegoal`](lifegoal.md), [`proactive`](proactive.md) (experiment days).
 - **Labels:** [`companion.md`](companion.md) (`LlmCallContextHolder`, `llm_log_history`).
+
+**The phone** has its own half of the same rule: `DayChanges` in BoopCore, one place that says „this day changed”
+(boop-ios.md §3).
 
 ## 6. How to use it (consume)
 
@@ -182,5 +189,6 @@ model directly binds `CallLabels.direct()`.
 - `feature/lifelog/service/{LifeContext,ContextRenderer,FactFingerprint,FactChangeDispatcher,FactChangeJob}.java`
 - `feature/lifelog/service/{FreshnessGate,FreshnessJob,AiOutputStates}.java`, `feature/lifelog/port/RewritableText.java`
 - `feature/lifelog/{fact,context,port}` — the vocabulary and the ports
+- `api/feature/lifelog/lifelog.yml`, `feature/lifelog/controller/LifelogController.java`, `service/DayVersions.java`
 - `db/changelog/1.1.0/script/202612301400…fact_change.sql`, `202612301410…fact_change_triggers.sql`
 - `src/test/java/…/feature/lifelog`, `src/test/resources/lifelog/ai-labels.txt`
