@@ -144,7 +144,7 @@ struct ChatActionStoreTests {
         let script = Script()
         script.confirm = { id, _ in
             if id == "c2" { throw PlanFetchError.server }
-            return card("water", [:], id: id, status: "done")
+            return card(id == "c3" ? "meal" : "water", [:], id: id, status: "done")
         }
         let s = await open([card("water", [:]), card("weight", [:], id: "c2"), card("meal", [:], id: "c3")], script)
         var written: [[String]] = []
