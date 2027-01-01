@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.lifelog.service;
 
 import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
 import io.mrkuhne.mezo.feature.lifelog.context.Detail;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactStatus;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.fact.Measure;
@@ -29,6 +30,9 @@ final class ContextRenderer {
 
     private static final int NOTE_MAX_CHARS = 1_000;
     private static final int OLDER_NOTE_MAX_CHARS = 120;
+    /** Without it a text says "in the evening" of an entry that has no hour. */
+    private static final String NO_HOUR =
+        "Ahol nem áll óra, ott nem tudni, mikor történt: napszakot és sorrendet ne írj hozzá.";
     private static final Pattern BREAKS = Pattern.compile("[\\s\\p{Cc}\\p{Cf}\\u2028\\u2029]+");
 
     private final ContextProfile profile;
@@ -114,6 +118,11 @@ final class ContextRenderer {
             parts.add("Ami most érvényes:\n" + String.join("\n", standing));
         }
         shown.forEach((day, how) -> parts.add(section(day, how)));
+        if (shown.entrySet().stream().filter(s -> s.getValue() != Shown.COUNT)
+            .flatMap(s -> days.get(s.getKey()).stream())
+            .anyMatch(f -> f.at() == null && f.status() != FactStatus.PLANNED)) {
+            parts.add(NO_HOUR);
+        }
         if (!emptyDays.isEmpty()) {
             String what = profile.leavesFactsOut() ? "Nincs ide tartozó bejegyzés " : "Nincs bejegyzés ";
             parts.add(what + (emptyDays.size() == 1 ? "erre a napra: " : "ezeken a napokon: ")
