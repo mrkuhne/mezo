@@ -17,6 +17,7 @@ related: [dayclose, day-markers, boop-ios, me, companion, ritual, _platform-data
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Journal entries, gratitude
 > and reviewed decisions have one reader each for the common source; journal and gratitude are `INTIMATE` there: the
 > planning helpers do not get them. Details: [`lifelog.md`](lifelog.md).
+> Since 2027-01-01 a decision he looked back on is told as an old one of its own day, with the day of the look back.
 
 > **2026-12-23 — reviewed after Atlas 4.2 (`mezo-r36n9.485.13`, no journal change).** Entries projected into `memory_item` can get a sensitivity and a topic label there; the entry itself is not touched.
 

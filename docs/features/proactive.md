@@ -17,6 +17,8 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Every message, review and
 > proposal call is named by an `AiFeature` constant with a freshness rule; the experiment days have a reader for the
 > common source. The texts still collect their own data until slice 3–4. Details: [`lifelog.md`](lifelog.md).
+> Slice 3 (2027-01-01): the messages, advice, predictions, challenges and experiments read from it, the usual training
+> hours of the week included; the weekly texts follow in slice 4.
 
 > **2026-12-28 — Atlas's three messages of the day are back, for the iPhone app (`mezo-r36n9.574`, decision #340).** `feed-job` is on again.
 > - **Made on time, never by a read.** `CompanionMessageJob.tick` (`feed.tick-cron`, every ten minutes) asks `DailyMessageMaker.makeDue` for the one message due now: **morning** once the night's sleep arrived (from 05:00; at 11:00 without it), **midday** 12:30–17:00, **evening** 20:30–23:50. `NightArrivedListener` starts the morning one as soon as a sleep log of today is saved. Past its window a message is left out. `ProactiveFeedService` no longer generates anything (the lazy miss-recovery and `lazy-retry-minutes` are gone).

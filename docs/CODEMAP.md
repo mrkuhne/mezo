@@ -990,7 +990,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### lifelog
 
-*BE* · read next: [docs/features/lifelog.md](features/lifelog.md) (updated 2026-12-31, in-progress)
+*BE* · read next: [docs/features/lifelog.md](features/lifelog.md) (updated 2027-01-01, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/lifelog`
   - **sub-features:** `ai`, `context`, `fact`, `port`
