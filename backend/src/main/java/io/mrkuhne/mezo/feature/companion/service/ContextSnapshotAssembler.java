@@ -4,11 +4,14 @@ import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
 import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactStatus;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
@@ -75,8 +78,19 @@ public class ContextSnapshotAssembler {
      * on works out its own numbers, so there are no worked-out lines here.
      */
     public RenderedContext facts(AiFeature feature, UUID user, LocalDate lastDay, OpenAreas areas) {
+        return facts(feature, user, lastDay, areas, null);
+    }
+
+    /** The same for a text about an hour of {@code lastDay}: what happened after {@code until} is not told. */
+    public RenderedContext facts(AiFeature feature, UUID user, LocalDate lastDay, OpenAreas areas, LocalTime until) {
         OpenAreas notes = SensitivityGate.measurements(areas);
-        return lifeContext.assemble(user, profile(feature), lastDay, facts -> gate.shown(user, notes, "", facts));
+        return lifeContext.assemble(user, profile(feature), lastDay, facts -> gate.shown(user, notes, "",
+            facts.stream().filter(f -> until == null || !happenedAfter(f, lastDay, until)).toList()));
+    }
+
+    private static boolean happenedAfter(LifeFact fact, LocalDate day, LocalTime until) {
+        return fact.status() != FactStatus.PLANNED && fact.day().equals(day) && fact.at() != null
+            && fact.at().isAfter(until);
     }
 
     /** What holds for longer than a day, and nothing of the diary or of today's plan. */

@@ -33,6 +33,7 @@ import io.mrkuhne.mezo.feature.proactive.service.WeeklySuggestionGenerator;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.RecordingCompanionLlm;
 import io.mrkuhne.mezo.support.RecordingCompanionLlm.Call;
+import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
 import io.mrkuhne.mezo.support.populator.PatternPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
@@ -70,7 +71,8 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     /** Features whose prompt is the shared context; {@link #scenarios} proves each. */
     private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT, AiFeature.CHAT_OPENING,
         AiFeature.BRIEF, AiFeature.MESSAGE, AiFeature.PREDICTION, AiFeature.CHALLENGE, AiFeature.EXPERIMENT,
-        AiFeature.DAY_REVIEW, AiFeature.MEMOIR, AiFeature.WEEKLY_REVIEW, AiFeature.WEEKLY_SUGGESTION);
+        AiFeature.DAY_CLOSE_LINE, AiFeature.CHECK_IN_LINE, AiFeature.DAY_REVIEW, AiFeature.MEMOIR,
+        AiFeature.WEEKLY_REVIEW, AiFeature.WEEKLY_SUGGESTION);
 
     /** An advice reads only the kinds its own suggestion is about, so there is no one text to look for here. */
     private static final Map<AiFeature, String> CHECKED_ELSEWHERE =
@@ -82,7 +84,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             .filter(f -> !CHECKED_ELSEWHERE.containsKey(f)).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 35;
+    private static final int STILL_TO_MOVE_AT_MOST = 33;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
@@ -100,6 +102,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     @Autowired private ExperimentProposalGenerator experiments;
     @Autowired private PatternPopulator patterns;
     @Autowired private TrainPopulator train;
+    @Autowired private CheckInPopulator checkIns;
     @Autowired private DailySummaryPopulator summaries;
     @Autowired private DayReviewService days;
     @Autowired private MemoirGenerator memoirs;
@@ -124,6 +127,10 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             .context(CreateConversationRequestContext.builder().kind("day").date(today).build()).build()));
         scenarios.put(AiFeature.BRIEF, o -> briefs.get(o, today));
         scenarios.put(AiFeature.DAY_CLOSE_LINE, o -> dayCloses.dayLine(o, today));
+        scenarios.put(AiFeature.CHECK_IN_LINE, o -> {
+            checkIns.createCheckIn(o, today, "23:30", c -> c.setEnergy(5));
+            dayCloses.checkInLine(o, today, "23:30");
+        });
         scenarios.put(AiFeature.MESSAGE, o -> messages.generateSleepReaction(o, today));
         scenarios.put(AiFeature.PREDICTION, o -> {
             confirmedPattern(o);

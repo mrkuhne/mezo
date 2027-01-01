@@ -7,10 +7,12 @@ import io.mrkuhne.mezo.api.dto.CheckInResponse;
 import io.mrkuhne.mezo.api.dto.CravingKind;
 import io.mrkuhne.mezo.api.dto.PainRegion;
 import io.mrkuhne.mezo.feature.dayclose.config.DayCloseProperties;
+import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 
@@ -32,7 +34,7 @@ class DayCloseLineWriterTest {
 
     @Test
     void promptListsAllAnsweredItems() {
-        String msg = writer.checkInPrompt(full(DAY, "06:30", 7, 3), List.of(), List.of(), List.of()).userMessage();
+        String msg = writer.checkInPrompt(full(DAY, "06:30", 7, 3), List.of(), List.of()).userMessage();
         assertThat(msg).contains("energia 7/10", "hangulat 6/10", "stressz 3/10", "fejtisztaság 7/10",
             "motiváció 8/10", "éhség 4/10", "sóvárgás 6/10 (édes)", "kipihentség 5/10", "izomláz 3/10",
             "fáj: térd 4/10");
@@ -40,7 +42,7 @@ class DayCloseLineWriterTest {
 
     @Test
     void earlierCheckInsCarryAllItems() {
-        String msg = writer.checkInPrompt(full(DAY, "14:00", 5, 6), List.of(full(DAY, "06:30", 7, 3)), List.of(), List.of())
+        String msg = writer.checkInPrompt(full(DAY, "14:00", 5, 6), List.of(full(DAY, "06:30", 7, 3)), List.of())
             .userMessage();
         assertThat(msg).contains("Korábban ma:").contains("06:30: energia 7/10, hangulat 6/10, stressz 3/10");
     }
@@ -52,7 +54,7 @@ class DayCloseLineWriterTest {
             week.add(new CheckInResponse().date(DAY.minusDays(d)).slotTime("10:00").state("done").energy(4 + d));
         }
         week.add(new CheckInResponse().date(DAY.minusDays(1)).slotTime("14:00").state("done").digestion(5));
-        String msg = writer.checkInPrompt(full(DAY, "14:00", 7, 3), List.of(), week, List.of()).userMessage();
+        String msg = writer.checkInPrompt(full(DAY, "14:00", 7, 3), List.of(), week).userMessage();
         assertThat(msg).contains("Az elmúlt 7 nap:").contains("energia átlag 6,0").doesNotContain("emésztés átlag");
     }
 
@@ -63,27 +65,46 @@ class DayCloseLineWriterTest {
             week.add(new CheckInResponse().date(DAY.minusDays(d)).slotTime("10:00").state("done").energy(6).stress(3));
         }
         // stress 9 now vs a 3 average beats energy 7 vs 6
-        String msg = writer.checkInPrompt(full(DAY, "14:00", 7, 9), List.of(), week, List.of()).userMessage();
+        String msg = writer.checkInPrompt(full(DAY, "14:00", 7, 9), List.of(), week).userMessage();
         assertThat(msg).contains("Legnagyobb eltérés a heti átlagtól: stressz (most 9, átlag 3,0)");
     }
 
     @Test
     void noHistoryNoWeekBlock() {
-        String msg = writer.checkInPrompt(full(DAY, "06:30", 7, 3), List.of(), List.of(), List.of()).userMessage();
+        String msg = writer.checkInPrompt(full(DAY, "06:30", 7, 3), List.of(), List.of()).userMessage();
         assertThat(msg).doesNotContain("Az elmúlt 7 nap:");
     }
 
-    /** mezo-r36n9.581: what he did is told, a later log asks for a new sentence, a day without one keeps its key. */
-    @Test
-    void theLoggedMovementsAreToldAndMoveTheKey() {
-        List<String> skiing = List.of("síelés 12:25, 70 perc");
-        var day = new DayCloseLineWriter.DayInputs(DAY, 4, 7, null, null, List.of(), skiing);
-        var still = new DayCloseLineWriter.DayInputs(DAY, 4, 7, null, null, List.of(), List.of());
+    private static RenderedContext diary(String fingerprint) {
+        return new RenderedContext("- 12:25 síelés, 70 perc", fingerprint, Map.of(), List.of());
+    }
 
-        assertThat(writer.dayPrompt(day).userMessage()).contains("Elvégzett sport és mozgás ezen a napon: síelés 12:25, 70 perc");
-        assertThat(writer.dayPrompt(still).userMessage()).doesNotContain("mozgás");
-        assertThat(writer.dayPrompt(day).hash()).isNotEqualTo(writer.dayPrompt(still).hash());
-        assertThat(writer.checkInPrompt(full(DAY, "14:00", 7, 3), List.of(), List.of(), skiing).userMessage())
-            .contains("Elvégzett sport és mozgás ma eddig: síelés 12:25, 70 perc");
+    private DayCloseLineWriter.Prompt day(int rating, String fingerprint) {
+        return writer.dayPrompt(new DayCloseLineWriter.DayInputs(DAY, rating, 7, null, null, List.of()))
+            .with(diary(fingerprint));
+    }
+
+    /** What he logged is told, and a later log asks for a new sentence. */
+    @Test
+    void theDiaryIsToldAndMovesTheKey() {
+        assertThat(day(4, "a".repeat(64)).userMessage()).contains("A nap naplója", "- 12:25 síelés, 70 perc");
+        assertThat(day(4, "a".repeat(64)).stands(day(4, "a".repeat(64)).key())).isTrue();
+        assertThat(day(4, "b".repeat(64)).stands(day(4, "a".repeat(64)).key())).isFalse();
+        assertThat(day(3, "a".repeat(64)).stands(day(4, "a".repeat(64)).key())).isFalse();
+        assertThat(day(4, "a".repeat(64)).stands(null)).isFalse();
+    }
+
+    /** While a source is down nobody can tell whether the day moved; once it is back the sentence is written again. */
+    @Test
+    void aSourceThatIsDownKeepsTheSentence_andOneWrittenThenIsWrittenAgain() {
+        assertThat(day(4, null).stands(day(4, "a".repeat(64)).key())).isTrue();
+        assertThat(day(4, null).stands(day(4, null).key())).isTrue();
+        assertThat(day(4, "a".repeat(64)).stands(day(4, null).key())).isFalse();
+        assertThat(day(3, null).stands(day(4, null).key())).isFalse();
+    }
+
+    @Test
+    void theKeyFitsItsColumn() {
+        assertThat(day(4, "a".repeat(64)).key()).hasSize(64);
     }
 }

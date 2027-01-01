@@ -19,14 +19,16 @@ import io.mrkuhne.mezo.feature.dayclose.service.DayCloseLineWriter.Prompt;
 import io.mrkuhne.mezo.feature.intention.service.IntentionService;
 import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
 import io.mrkuhne.mezo.feature.journal.service.JournalService;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.ai.FreshnessPolicy;
 import io.mrkuhne.mezo.feature.ritual.service.RitualService;
-import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -97,14 +99,13 @@ public class DayCloseService {
     private final DayCloseProperties properties;
     private final ApplicationEventPublisher eventPublisher;
     private final ObjectProvider<Clock> clock;
-    private final LoggedMovements loggedMovements;
 
     public DayCloseService(DayCloseRepository repository, DayCloseLineCacheRepository lineCache, DayCloseMapper mapper,
                            DayCloseLineWriter lineWriter, CheckInService checkIns,
                            ObjectProvider<IntentionService> intention, ObjectProvider<RitualService> ritual,
                            ObjectProvider<JournalService> journal, OwnerZoneProperties ownerZone,
                            DayCloseProperties properties, ApplicationEventPublisher eventPublisher,
-                           ObjectProvider<Clock> clock, LoggedMovements loggedMovements) {
+                           ObjectProvider<Clock> clock) {
         this.repository = repository;
         this.lineCache = lineCache;
         this.mapper = mapper;
@@ -117,7 +118,6 @@ public class DayCloseService {
         this.properties = properties;
         this.eventPublisher = eventPublisher;
         this.clock = clock;
-        this.loggedMovements = loggedMovements;
     }
 
     @Transactional
@@ -159,7 +159,7 @@ public class DayCloseService {
         row.setPlanGoals(mapper.writePlanGoals(req.getPlanGoals()));
         row.setClientRef(clientRef);
         resolveJournal(owner, req.getJournalClientRef()).ifPresent(row::setJournalEntryId);
-        if (row.getBoopLineHash() != null && !row.getBoopLineHash().equals(dayPrompt(row).hash())) {
+        if (!dayPrompt(row).stands(row.getBoopLineHash())) {
             row.setBoopLine(null); // the sentence described other inputs
             row.setBoopLineHash(null);
         }
@@ -210,30 +210,35 @@ public class DayCloseService {
         return out;
     }
 
-    /** Boop's sentence about the closed day; 404 when the day is not closed, 503 when the model is not there. */
+    /**
+     * Boop's sentence about the closed day; 404 when the day is not closed, 503 when the model is not there. What he
+     * logs later for today or yesterday has it written again the next time it is read; an older one stands.
+     */
     public String dayLine(UUID owner, LocalDate date) {
         Optional<DayCloseEntity> row = repository.findByCreatedByAndCloseDate(owner, date);
         if (row.isPresent()) {
             DayCloseEntity close = row.get();
-            Prompt prompt = dayPrompt(close);
-            if (close.getBoopLine() != null && prompt.hash().equals(close.getBoopLineHash())) {
+            if (close.getBoopLine() != null && settled(AiFeature.DAY_CLOSE_LINE, date)) {
+                return close.getBoopLine();
+            }
+            Prompt prompt = withDiary(dayPrompt(close), owner, date, null);
+            if (close.getBoopLine() != null && prompt.stands(close.getBoopLineHash())) {
                 return close.getBoopLine();
             }
             String line = lineWriter.write(prompt).orElseThrow(DayCloseService::lineUnavailable);
-            repository.storeLine(close.getId(), owner, close.getUpdatedAt(), line, prompt.hash());
+            repository.storeLine(close.getId(), owner, close.getUpdatedAt(), line, prompt.key());
             return line;
         }
         DayCloseResponse web = get(owner, date).orElseThrow(() -> new SystemRuntimeErrorException(
             SystemMessage.error("DAY_CLOSE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
-        return cachedLine(owner, lineWriter.dayPrompt(new DayInputs(web.getDate(), web.getDayRating(),
+        return cachedLine(owner, date, lineWriter.dayPrompt(new DayInputs(web.getDate(), web.getDayRating(),
             web.getEveningEnergy(), web.getGoalText(),
-            web.getGoalOutcome() == null ? null : web.getGoalOutcome().getValue(), web.getPlanGoals(),
-            loggedMovements.day(owner, date))));
+            web.getGoalOutcome() == null ? null : web.getGoalOutcome().getValue(), web.getPlanGoals())), null);
     }
 
     /**
      * Boop's line after the check-in of {@code slot} on {@code date} (spec §5.2): its answers, the energy against
-     * the day's earlier check-ins, the watch snapshot. 400 for a date outside the window, an empty slot or a slot
+     * the day's earlier check-ins, the watch snapshot, what he logged for the day up to then. 400 for a date outside the window, an empty slot or a slot
      * with no done check-in; 503 when the model is not there.
      */
     public String checkInLine(UUID owner, LocalDate date, String slot) {
@@ -254,24 +259,37 @@ public class DayCloseService {
             checkIns.listForDay(owner, date.minusDays(d)).stream()
                 .filter(c -> STATE_DONE.equals(c.getState())).forEach(week::add);
         }
-        return cachedLine(owner, lineWriter.checkInPrompt(current, earlier, week,
-            loggedMovements.dayUntil(owner, date, slot)));
+        return cachedLine(owner, date, lineWriter.checkInPrompt(current, earlier, week), LocalTime.parse(slot));
     }
 
-    private String cachedLine(UUID owner, Prompt prompt) {
-        return lineCache.findByCreatedByAndInputHash(owner, prompt.hash())
+    private String cachedLine(UUID owner, LocalDate date, Prompt own, LocalTime until) {
+        Prompt prompt = settled(own.feature(), date) ? own : withDiary(own, owner, date, until);
+        return (prompt.facts() == null
+            ? lineCache.findFirstByCreatedByAndInputHashStartingWithOrderByCreatedAtDesc(owner, prompt.own())
+            : lineCache.findByCreatedByAndInputHash(owner, prompt.key()))
             .map(DayCloseLineCacheEntity::getLine)
             .orElseGet(() -> {
-                String line = lineWriter.write(prompt).orElseThrow(DayCloseService::lineUnavailable);
-                lineCache.insertIfAbsent(owner, prompt.hash(), line);
+                Prompt whole = prompt == own ? withDiary(own, owner, date, until) : prompt;
+                String line = lineWriter.write(whole).orElseThrow(DayCloseService::lineUnavailable);
+                lineCache.insertIfAbsent(owner, whole.key(), line);
                 return line;
             });
     }
 
+    private Prompt withDiary(Prompt prompt, UUID owner, LocalDate date, LocalTime until) {
+        return prompt.with(lineWriter.diary(prompt.feature(), owner, date, until)
+            .orElseThrow(DayCloseService::lineUnavailable));
+    }
+
+    /** Too old for a late log to matter: paging back through the days must not start a call per day. */
+    private boolean settled(AiFeature feature, LocalDate date) {
+        return feature.policy() instanceof FreshnessPolicy.Rewrite rewrite
+            && date.isBefore(today().minusDays(rewrite.days()));
+    }
+
     private Prompt dayPrompt(DayCloseEntity row) {
         return lineWriter.dayPrompt(new DayInputs(row.getCloseDate(), row.getDayRating(), row.getEveningEnergy(),
-            row.getGoalText(), row.getGoalOutcome(), mapper.readPlanGoals(row.getPlanGoals()),
-            loggedMovements.day(row.getCreatedBy(), row.getCloseDate())));
+            row.getGoalText(), row.getGoalOutcome(), mapper.readPlanGoals(row.getPlanGoals())));
     }
 
     private void writeLegacy(UUID owner, LocalDate date, Instant closedAt, int rating10, Integer energy,
@@ -345,10 +363,14 @@ public class DayCloseService {
     /** Today − {@code max-past-days} … today + 1 in the owner zone; anything else is the 400 field error on
      *  {@code date}. */
     private void requireInWindow(LocalDate date) {
-        LocalDate today = LocalDate.now(clock().withZone(ownerZone.zoneId()));
+        LocalDate today = today();
         if (date == null || date.isAfter(today.plusDays(MAX_AHEAD_DAYS)) || date.isBefore(today.minusDays(properties.maxPastDays()))) {
             throw fieldError("date");
         }
+    }
+
+    private LocalDate today() {
+        return LocalDate.now(clock().withZone(ownerZone.zoneId()));
     }
 
     private Clock clock() {
