@@ -581,7 +581,7 @@ extension MealComposerModel {
         m.text = start.text
         m.minWorking = .milliseconds(2600)
         m.backgroundJobs = true
-        m.changed = { [weak ritmus] in ritmus?.mealDraftsChanged() }
+        m.changed = { [weak ritmus] in ritmus?.days.waits([.meal]) }
         if let meal = start.editing { m.beginEdit(meal) } else if let at = start.at { m.setTime(at) }
         var cardPhoto: UIImage?
         if let card = start.card {

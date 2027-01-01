@@ -164,7 +164,7 @@ struct EdzesRoom: View {
             Task { try? await Task.sleep(for: .milliseconds(350)); startOwnWorkout(id) }
         }
         .onChange(of: covered) { _, now in if !now { resumeAsked() } }
-        // The ceremony is gone, and its workout with it: an ask that waited behind its note sheet is spent (as on edzesTick).
+        // The ceremony is gone, and its workout with it: an ask that waited behind its note sheet is spent (as after a change of the day).
         .onChange(of: closingNotes == nil) { _, gone in if gone, store?.session == nil { _ = router?.takeWorkout() } }
         // The sub-page is pushed onto the tab's navigation stack (mezo-r36n9.358); the builder and the review zoom
         // out of the button / card that opened them.
@@ -257,24 +257,17 @@ struct EdzesRoom: View {
                                 onDone: { phase = .hidden })
             }
         }
-        // A workout's start or finish reached the server: today and the brief re-read, so the card says what the
-        // server now knows.
-        .onChange(of: ritmus?.edzesTick) {
-            Task {
-                await store?.load(force: true)
-                if phase != .ceremony { store?.endIfFinishedOnServer() }
+        // A workout, a sport or a plan changed at the server: today, the week, the muscles' rest and the calendar's marks
+        // again, so the card says what the server now knows. The sport week, the load and the body are the sport store's
+        // (RootView), the brief is the home screen's (`MorningTriggers`).
+        .onAnyDayChange([.movement, .plan]) {
+            await store?.load(force: true)
+            if phase != .ceremony { store?.endIfFinishedOnServer() }
             // Nothing is running any more: the ask is spent, so it can't open a later workout by itself.
             if store?.session == nil { _ = router?.takeWorkout() }
-                await loadWeek(); await morning?.load(date: Date()); await loadBoopWorkout()
-            }
-        }
-        // A logged sport reached the server (`mezo-r36n9.581`): the muscles' rest and the calendar's marks; the week, the
-        // load and the body are the sport store's (RootView).
-        .onChange(of: ritmus?.sportSavedTick) {
-            Task {
-                if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r }
-                await loadMovementDays()
-            }
+            await loadWeek(); await loadBoopWorkout()
+            if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r }
+            await loadMovementDays()
         }
         .sheet(isPresented: $showOtherDays) {
             OtherDaySheet(choices: otherDays, hue: hue) { id in
@@ -851,8 +844,8 @@ struct EdzesRoom: View {
         let item = OutboxItem.workoutWrite(.workoutFinish,
                                            payload: TrainPayloadCodec.encode(payload),
                                            workoutRef: session.ref, date: brief?.date ?? "", capturedAt: Date())
-        // Queue first, then flush, in one task: the two must not race. When the server has it, `edzesTick` re-reads
-        // the day, and the kcal arrives on the open ceremony.
+        // Queue first, then flush, in one task: the two must not race. When the server has it, the day re-reads
+        // itself, and the kcal arrives on the open ceremony.
         Task {
             if let ritmus {
                 try? await ritmus.outbox.enqueue(item)
@@ -897,7 +890,7 @@ struct EdzesRoom: View {
         phase = .hidden
         toast = "Edzés lezárva"
         // The day re-reads itself twice: at once (the phone's own „megvolt") and again when the server has it
-        // (`edzesTick`) — so Ma never falls back to „Indítás" (owner, 2026-11-23).
+        // (`DayChanges`) — so Ma never falls back to „Indítás" (owner, 2026-11-23).
         let morning = morning
         Task {
             await store.load(force: true)

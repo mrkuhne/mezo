@@ -50,7 +50,7 @@ struct PAlvasEjszakaPage: View {
             history
         }
         // read again when the night changes under the page: one written by hand here, or a sync that corrected it
-        .task(id: Reload(day: day, night: brief?.day.sleep, logged: ritmus?.sleepTick ?? 0)) {
+        .task(id: Reload(day: day, night: brief?.day.sleep, logged: ritmus?.days.stamp(day, only: [.sleep, .health, .texts]) ?? 0)) {
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "pScoreInfo"), !Self.stillShown { Self.stillShown = true; info = true }
             #endif

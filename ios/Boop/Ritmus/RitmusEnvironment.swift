@@ -15,8 +15,6 @@ final class RitmusEnvironment {
     @ObservationIgnored let outbox: Outbox
     /// Meals captured without the net (B4): their photos, the drafts computed when it returns, the confirmation cards.
     @ObservationIgnored let food: FoodOutbox
-    /// Bumped when a captured meal's draft arrives (or a card goes), so the Étel room re-reads its cards.
-    private(set) var mealDraftsTick = 0
     @ObservationIgnored let calendar: Calendar
     /// The check-in / close reminders (local notifications), kept in line with the ledger by the shell.
     @ObservationIgnored let reminders: RitmusReminders
@@ -32,7 +30,8 @@ final class RitmusEnvironment {
     @ObservationIgnored private let naploSource: (@Sendable (_ from: String, _ to: String) async throws -> [ServerDay])?
     /// The server's journal lines of a day (`mezo-r36n9.159`); nil = never fetched (tests).
     @ObservationIgnored private let journalSource: (@Sendable (String) async throws -> [JournalLineLite])?
-    @ObservationIgnored private var lastNaploRefresh: Date?
+    /// The last good fetch of the Napló's days, and where those days stood then.
+    @ObservationIgnored private var lastNaploRefresh: (at: Date, stamp: Int)?
     @ObservationIgnored private let goalsSource: (@Sendable ([String]) async throws -> [String: [String]])?
     @ObservationIgnored private let eventsSource: (@Sendable (Date) async -> [CalendarEventLite])?
     @ObservationIgnored private let closeLineSource: (@Sendable (String) async throws -> String)?
@@ -52,10 +51,12 @@ final class RitmusEnvironment {
     /// Which supplement groups were taken, per user (`supplements-taken.json` in the user's folder): the room, Ma and the
     /// quick sheet read it; the sender (inside `RitmusClient`) writes the delivered intake ids into it.
     @ObservationIgnored let supplementTaken: SupplementTakenStore
-    /// The Napló tab's day markers (`mezo-r36n9.288.5`, `day-marks.json` in the user's folder); `marksTick` moves on
-    /// every change so the tab redraws. The fetch is set by `live` (nil in tests and previews: the phone's copy only).
+    /// The one place that says which day changed (`mezo-r36n9.585`): the queue, the chat's cards and every other write
+    /// report to it, the pages read their day's stamp there (`View.onDayChange`).
+    @ObservationIgnored let days: DayChanges
+    /// The Napló tab's day markers (`mezo-r36n9.288.5`, `day-marks.json` in the user's folder). The fetch is set by `live`
+    /// (nil in tests and previews: the phone's copy only).
     @ObservationIgnored let dayMarks: DayMarksStore
-    private(set) var marksTick = 0
     @ObservationIgnored var dayMarkersSource: (@Sendable (_ from: String, _ to: String) async throws -> [DayMarkerPayload])?
     /// The check-in summary's server extras (mezo-r36n9.340): today's training readiness and Boop's live hypotheses.
     @ObservationIgnored var readinessSource: (@Sendable () async throws -> ReadinessLite)?
@@ -63,7 +64,8 @@ final class RitmusEnvironment {
     @ObservationIgnored var patternsSource: (@Sendable () async throws -> [PatternLite])?
     /// The last good extras per date, so a failed refresh still shows what was there.
     @ObservationIgnored private var extrasCache: [String: SummaryExtras] = [:]
-    func dayMarksChanged() { marksTick += 1 }
+    /// The phone's copy of the markers moved, so the tab redraws (the file itself is not observed).
+    func dayMarksChanged() { days.waits([.journal]) }
     /// Every local mark write bumps the generation and stamps its day/kind key, so a server read that started before the
     /// write never undoes it (`refreshDayMarks`).
     @ObservationIgnored var dayMarkGeneration = 0
@@ -83,6 +85,8 @@ final class RitmusEnvironment {
     private(set) var todayEvents: [CalendarEventLite] = []
     /// Boop's sentence about a closed day, by date (fetched once the close is on the server).
     private(set) var closeLines: [String: String] = [:]
+    /// Where the day stood when its sentence was asked for.
+    @ObservationIgnored private var closeLineStamps: [String: Int] = [:]
     /// What stopped in the outbox — refused by the server, or out of tries — by item id: shown as a quiet
     /// "nem sikerült elküldeni" row with *Újra* where the item lives, never as "waiting for the net".
     private(set) var refused: [UUID: OutboxItem] = [:]
@@ -107,6 +111,7 @@ final class RitmusEnvironment {
          journal: (@Sendable (String) async throws -> [JournalLineLite])? = nil,
          reminderCenter: ReminderCenter = SystemReminderCenter(),
          supplementTaken: SupplementTakenStore? = nil,
+         versions: DayChanges.Versions? = nil, settle: Duration = .milliseconds(500),
          clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current) {
         let ledger = LedgerStore(directory: ledgerDirectory)
         self.ledger = ledger
@@ -116,6 +121,8 @@ final class RitmusEnvironment {
         greg.locale = Locale(identifier: "en_US_POSIX")
         self.calendar = greg
         self.clock = clock
+        let zone = greg
+        days = DayChanges(settle: settle, today: { Self.day(of: clock(), in: zone) }, ask: versions)
         reminders = RitmusReminders(center: reminderCenter, calendar: calendar, clock: clock)
         lineSource = line; snapshotSource = snapshot; planSource = plans
         daySource = day; goalsSource = goals; eventsSource = events; closeLineSource = closeLine
@@ -138,31 +145,12 @@ final class RitmusEnvironment {
         outbox = Outbox(directory: outboxDirectory, sender: gated, clock: clock, calendar: greg) { item, body in
             // A recording's transcript lands on the day (its journal line or its check-in's note).
             await ledger.applyDelivered(item, body: body)
-            // mezo-r36n9.458: any log that reached the server may have earned a little credit — the counter re-reads.
-            await me.env?.delivered()
             // A question asked without the net: the chat keeps the conversation and fetches Boop's answer.
             if item.kind == .chatQuestion {
                 await chatRef.store?.delivered(item, body: body)
                 await chatRef.store2?.delivered(item, body: body)
             }
-            // A captured meal's draft is computed: the room shows its confirmation card (nothing is saved here).
-            if item.kind == .mealDraft { await me.env?.mealDraftsChanged() }
-            // A cash expense reached the server: the Pénz area re-reads (its row stops waiting).
-            if item.kind == .penzExpense { await me.env?.penzChanged() }
-            // A weigh-in reached the server: the Súly orb and room re-read (the trend moved) — `mezo-r36n9.158`.
-            if item.kind == .weightLog { await me.env?.weightChanged() }
-            // A night typed by hand reached the server: the brief re-reads, so Ma and Test show it (`mezo-r36n9.334`).
-            if item.kind == .sleepLog { await me.env?.sleepChanged() }
-            // A check-in reached the server: the morning answers move Regeneráció (`mezo-r36n9.288.21`).
-            if item.kind == .checkIn { await me.env?.checkInChanged() }
-            // A workout's start or finish landed: Edzés and the brief re-read, so Ma says „megvolt" and not „Indítás"
-            // (mezo-r36n9.147).
-            if item.kind == .workoutFinish || item.kind == .workoutStart { await me.env?.edzesChanged() }
-            // A logged sport reached the server: the day's timeline and load, Napló, Edzés and the food goal re-read
-            // (`mezo-r36n9.581`).
-            if item.kind == .sportSession { await me.env?.sportSaved() }
-            // An Átrendezés accept queued offline reached the server: the open week re-reads.
-            if item.kind == .dayAdjustment { await me.env?.kapacitasChanged() }
+            await me.env?.took(item)
             // The evening's line arrived after its relink went out (a retried recording): link it again.
             if let box = queue.outbox { await Self.relinkIfNeeded(item, ledger: ledger, outbox: box) }
             if await queue.outbox?.isQueued(item.id) == true { return }
@@ -217,55 +205,27 @@ final class RitmusEnvironment {
 
     private func useRefused(_ failed: [OutboxItem]) {
         refused = Dictionary(failed.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
-        mealDraftsTick += 1
+        days.waits([.meal])   // the card of a refused draft
     }
 
-    func mealDraftsChanged() { mealDraftsTick += 1 }
-
-    /// Bumped when the shell's meal composer (the global „+") closes with a result: an open Étel room re-reads its day
-    /// (`mezo-r36n9.239`). The room's own composer never bumps it — that one reloads when it closes.
-    private(set) var shellMealTick = 0
-    func shellMealDone() { shellMealTick += 1 }
-
-    // MARK: - Pénz cash (L5)
-
-    /// Bumped when a cash expense is queued or reaches the server: the Pénz area re-reads the outbox (and the server).
-    /// mezo-r36n9.458: bumps on every outbox delivery (the credit counter re-reads after a saved log).
-    private(set) var deliveredTick = 0
-    func delivered() { deliveredTick += 1 }
-    private(set) var penzTick = 0
-    func penzChanged() { penzTick += 1 }
-    /// Bumped when a workout's start or finish reached the server: whoever shows today's session re-reads.
-    private(set) var edzesTick = 0
-    func edzesChanged() { edzesTick += 1 }
-    /// Bumped when a weigh-in is queued or reaches the server: the Súly orb and room re-read (`mezo-r36n9.158`).
-    private(set) var weightTick = 0
-    func weightChanged() { weightTick += 1 }
-    /// Bumped when a night typed by hand reaches the server: the brief re-reads (`mezo-r36n9.334`) — a manual night is
-    /// not in Health, so until then Ma and Test would say „Nincs éjszaka".
-    private(set) var sleepTick = 0
-    func sleepChanged() { sleepTick += 1 }
-
-    /// Moves when a check-in reached the server, so the brief re-reads its score (`mezo-r36n9.288.21`).
-    private(set) var checkInTick = 0
-    func checkInChanged() { checkInTick += 1 }
+    /// The server took something off the queue: its day moves, whatever kind of log it is (`OutboxKind.dayKinds`). A
+    /// captured meal's draft is no log yet; its confirmation card shows.
+    private func took(_ item: OutboxItem) {
+        if item.kind == .mealDraft { days.waits([.meal]) }
+        days.changed(item.date, item.kind.dayKinds)
+    }
 
     /// Send what is queued now, backoff ignored — for a write the owner is waiting on (a workout's finish).
     func sendNow() { sendSoon() }
 
-    /// Bumped when a queued Átrendezés accept reaches the server (B7 K3).
-    private(set) var kapacitasTick = 0
-    func kapacitasChanged() { kapacitasTick += 1 }
-    /// A habit, an experiment or a weekly menu written (or taken back) from the chat (mezo-r36n9.414).
-    private(set) var planCardTick = 0
-    @ObservationIgnored private(set) var planCard: ChatAction?
+    // MARK: - Pénz cash (L5)
 
     /// Queues a cash expense typed on the phone (`OutboxKind.penzExpense`) and sends it at once if the net allows.
     /// Throws when the phone could not keep it — the capture then says so instead of pretending.
     /// *Újra* on a refused cash row: a fresh start, sent at once.
     func retryPenz(_ id: UUID) async {
         await retry([id])
-        penzTick += 1
+        days.waits([.money])
         sendSoon()
     }
 
@@ -273,13 +233,13 @@ final class RitmusEnvironment {
     func removePenz(_ id: UUID) async {
         await outbox.remove(id)
         useRefused(await outbox.failed)
-        penzTick += 1
+        days.waits([.money])
     }
 
     func capturePenzExpense(_ payload: PenzExpensePayload, id: UUID = UUID()) async throws {
         try await outbox.enqueue(OutboxItem(id: id, kind: .penzExpense, date: payload.date, capturedAt: clock(),
                                             payload: RitmusPayload.encode(payload)), rollbackOnFailure: true)
-        penzTick += 1
+        days.waits([.money])
         sendSoon()
     }
 
@@ -292,7 +252,7 @@ final class RitmusEnvironment {
         try await outbox.enqueue(OutboxItem(kind: .weightLog, date: day, capturedAt: date,
                                             payload: RitmusPayload.encode(WeightLogPayload(date: day, weightKg: rounded))),
                                  rollbackOnFailure: true)
-        weightTick += 1
+        days.waits([.weight])
         sendSoon()
     }
 
@@ -319,26 +279,21 @@ final class RitmusEnvironment {
         sendSoon()
     }
 
-    /// Moves on with every sport session put on the phone, wherever he logged it: Ma then asks no more about that time.
-    private(set) var sportTick = 0
-    /// Bumped when a logged sport reached the server (`mezo-r36n9.581`); `sportTick` moves already at the queueing.
-    private(set) var sportSavedTick = 0
-    func sportSaved() { sportSavedTick += 1 }
-
-    /// A sport session outside the plan (the training client's own write).
+    /// A sport session outside the plan (the training client's own write). Ma asks no more about that time from here on,
+    /// sent or not.
     func captureSport(_ payload: SportSessionPayload) async throws {
         try await outbox.enqueue(OutboxItem(kind: .sportSession, date: payload.date, capturedAt: clock(),
                                             payload: TrainPayloadCodec.encode(payload)), rollbackOnFailure: true)
-        sportTick += 1
+        days.waits([.movement])
         sendSoon()
     }
 
-    /// A past template day booked as planned (`mezo-r36n9.161`): queued, sent when the net allows; the Edzés room
-    /// re-reads on the tick, so the day shows as done.
+    /// A past template day booked as planned (`mezo-r36n9.161`): queued, sent when the net allows; the
+    /// server's answer moves that day, so the Edzés room shows it as done.
     func captureWorkoutAsPlanned(_ payload: WorkoutAsPlannedPayload) async throws {
         try await outbox.enqueue(OutboxItem(kind: .workoutAsPlanned, date: payload.date, capturedAt: payload.startedAt,
                                             payload: TrainPayloadCodec.encode(payload)), rollbackOnFailure: true)
-        edzesChanged()
+        days.waits([.movement])
         sendSoon()
     }
 
@@ -436,39 +391,19 @@ final class RitmusEnvironment {
     func attachChat2(api: ChatAPI, stream: ChatStreamClient?) {
         let store = ChatStore2(api: api, stream: stream, outbox: outbox, directory: userDirectory, clock: clock,
                                calendar: calendar)
-        store.onActionWritten = { [weak self] card in self?.cardWritten(card) }
+        store.onActionsWritten = { [weak self] cards in self?.cardsWritten(cards) }
+        // an answer may have written by itself (a note, a fact), and time passed while it was being written
+        store.onAnswered = { [weak self] in self?.days.wroteElsewhere() }
         chatStore = store
         chatRef.store2 = store
     }
 
-    /// One of Boop's chat cards wrote (or took back) something on the server (mezo-r36n9.407): the screens of that area
-    /// re-read, the same way as after a delivery from the phone's own queue.
-    func cardWritten(_ card: ChatAction) {
-        switch card.kind {
-        case .meal, .water, .skipMeal: mealDraftsChanged()
-        case .weight: weightChanged()
-        case .moveWorkout, .workoutTime, .skipWorkout: edzesChanged(); kapacitasChanged()
-        case .recovery: edzesChanged(); mealDraftsChanged()
-        case .journal, .checkin, .dayClose:
-            lastNaploRefresh = nil   // the Napló list asks the server again at its next show
-            Task { await refreshDay(card.date ?? today) }
-        case .recipe: shellMealTick += 1
-        case .habit, .experiment, .menu: planCard = card; planCardTick += 1   // their stores live beside this one (RootView)
-        case .rutin: break   // written by the guided flow, which refreshes its own
-        case .tick: planCard = card; planCardTick += 1; mealDraftsChanged()
-        case .sport, .sportEvent: edzesChanged()
-        case .customWorkout: edzesChanged(); kapacitasChanged()
-        case .pantry, .supplement, .foodSettings: mealDraftsChanged()
-        case .fix, .remove:
-            switch card.payload["target"]?.text {
-            case "weight": weightChanged()
-            case "sport": edzesChanged()
-            case "journal": lastNaploRefresh = nil; Task { await refreshDay(card.date ?? today) }
-            case "habit": planCard = card; planCardTick += 1
-            default: mealDraftsChanged()
-            }
-        case .openScreen, .questions, nil: break
-        }
+    /// Boop's chat cards wrote (or took back) something on the server (mezo-r36n9.407). The cards of one answer are one
+    /// write: what they touch moves once, each on its own day.
+    func cardsWritten(_ cards: [ChatAction]) {
+        var moved: [String: Set<DayKind>] = [:]
+        for card in cards { moved[card.date ?? today, default: []].formUnion(card.kind?.dayKinds ?? []) }
+        days.changed(moved)
     }
 
     /// The user's own folder, the parent of `ledger`, `outbox`, `cache` (and the reminders file).
@@ -514,7 +449,7 @@ final class RitmusEnvironment {
             transcribe: { file in try await ritmus.transcribe(file) },
             naplo: { from, to in try await ritmus.fetchNaplo(from: from, to: to) },
             journal: { date in try await ritmus.journalLines(on: date) },
-            supplementTaken: taken)
+            supplementTaken: taken, versions: { from, to in try await ritmus.fetchDayVersions(from: from, to: to) })
         env.dayMarkersSource = { from, to in try await ritmus.fetchDayMarkers(from: from, to: to) }
         if let raw {
             let extras = CheckinExtrasClient(raw: raw)
@@ -526,6 +461,7 @@ final class RitmusEnvironment {
         env.attachChat(client: client)
         if let raw { env.attachChat2(api: .live(raw), stream: ChatStreamClient(raw: raw)) }
         env.watchNetwork()
+        Task { await env.days.start() }
         // Records into the outbox folder, where the `voice` sender looks for the files.
         env.recorder = VoiceJournal(directory: dirs.outbox)
         return env
@@ -540,7 +476,9 @@ final class RitmusEnvironment {
     }
 
     /// The local day of `date` (`yyyy-MM-dd`).
-    func day(of date: Date) -> String {
+    func day(of date: Date) -> String { Self.day(of: date, in: calendar) }
+
+    private static func day(of date: Date, in calendar: Calendar) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
@@ -719,7 +657,7 @@ final class RitmusEnvironment {
 
     /// The last days for the Napló list: the server's closes and check-ins merged into the day files (what is pending on
     /// the phone wins), so the list can be drawn again offline from what was seen. Quietly nothing offline.
-    /// Asked again within five minutes of the last good fetch it does nothing, unless `force`.
+    /// Asked again within five minutes of the last good fetch it does nothing, unless one of those days changed, or `force`.
     /// The day's journal lines on the server, newest first; empty without a source.
     func journalLines(on date: String) async throws -> [JournalLineLite] {
         try await journalSource?(date) ?? []
@@ -727,14 +665,15 @@ final class RitmusEnvironment {
 
     func refreshNaplo(force: Bool = false) async {
         guard let naploSource else { return }
-        if !force, let last = lastNaploRefresh, clock().timeIntervalSince(last) < 300 { return }
+        let stamp = days.stamp(anyDay: [.checkIn, .dayClose, .journal, .goal])
+        if !force, let last = lastNaploRefresh, last.stamp == stamp, clock().timeIntervalSince(last.at) < 300 { return }
         let range = NaploDays.range(endingOn: today)
         let fetchedAt = clock()
         guard let days = try? await naploSource(range.from, range.to) else { return }
         for server in days where !server.checkIns.isEmpty || server.close != nil || ledger.days[server.date] != nil {
             ledger.mergeCheckInsAndClose(server: server, fetchedAt: fetchedAt)
         }
-        lastNaploRefresh = fetchedAt
+        lastNaploRefresh = (fetchedAt, stamp)
     }
 
     /// Follows the phone's network path (a field's mic needs the net when the phone cannot transcribe itself).
@@ -756,8 +695,9 @@ final class RitmusEnvironment {
         retirement.set(offline: !up)
         guard cameBack, !retirement.retired else { return }
         lastTriggerFlush = clock()
-        let outbox = outbox
-        Task { await outbox.networkReturned() }
+        let outbox = outbox, days = days
+        // what waited goes out first; then the server is asked what else moved meanwhile
+        Task { await outbox.networkReturned(); days.look() }
     }
 
     // MARK: - Speaking into a field (the goal, the chat composer)
@@ -801,11 +741,15 @@ final class RitmusEnvironment {
     /// A close written again (*Módosítom*): the old sentence no longer describes it.
     func forgetCloseLine(_ date: String) { closeLines[date] = nil }
 
-    /// Boop's sentence about the closed day, once the close is on the server (offline or 503: later).
+    /// Boop's sentence about the closed day, once the close is on the server (offline or 503: later). Asked for again when
+    /// the day changed since (a log that came late): the sentence on screen stays until the new one is here.
     func refreshCloseLine(_ date: String) async {
-        guard let closeLineSource, closeLines[date] == nil, let close = ledger.ledger(for: date).close, !close.pending,
+        let stamp = days.stamp(date)
+        guard let closeLineSource, closeLines[date] == nil || closeLineStamps[date] != stamp,
+              let close = ledger.ledger(for: date).close, !close.pending,
               let line = try? await closeLineSource(date) else { return }
         closeLines[date] = line
+        closeLineStamps[date] = stamp
     }
 
     /// The app-wide flush triggers (back to the foreground, the net coming back, a background wake): everything queued goes

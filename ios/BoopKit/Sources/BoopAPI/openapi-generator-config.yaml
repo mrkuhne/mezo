@@ -69,6 +69,7 @@ filter:
     - deleteMeal
     - logWater
     - listDayMarkers
+    - getDayVersions
     - setDayMarker
     - upsertPlannedSkip
     - listRecipes

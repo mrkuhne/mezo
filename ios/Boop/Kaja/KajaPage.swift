@@ -46,6 +46,8 @@ struct KajaRoot: View {
     /// Porcelán (mezo-r36n9.421.5): the week reads behind the calendar's marks, by their Monday.
     @State private var markWeeks: [String: [KajaDay.WeekDay]] = [:]
     @State private var toast: String?
+    /// How many changes of the day had been told when the page last read: what it already holds is not read again.
+    @State private var readAt = -1
     /// Background meal analyses (mezo-r36n9.303): the cards on the page and the „Kész a naplózás" drawer.
     @State private var watcher = MealJobWatcher()
     @Environment(\.scenePhase) private var scenePhase
@@ -275,6 +277,8 @@ struct KajaRoot: View {
             guard target != mine, let store, store.date != target else { return }
             Task { await select(target) }
         }
+        // a meal from the „+", a chat card or another page, a sport that raised the day's goal (`mezo-r36n9.585`)
+        .onDayChange(store?.date, readAt: { readAt }) { await reload() }
         .onChange(of: scenePhase) { _, phase in
             guard let box = ritmus?.food else { return }
             switch phase {
@@ -433,6 +437,7 @@ struct KajaRoot: View {
     }
 
     private func reload() async {
+        readAt = ritmus?.days.reports ?? 0
         markWeeks = [:]   // a saved or deleted meal can change a past day's score: the marks are read again
         await store?.refresh()
         if let food, let d = store?.date { await etel.loadDay(food: food, now: date(d)); await etel.loadWords(food: food) }

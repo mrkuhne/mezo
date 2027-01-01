@@ -133,11 +133,11 @@ struct ChatActionStoreTests {
         let script = Script()
         script.confirm = { id, p in card("water", p ?? [:], id: id, status: "done", undo: now.addingTimeInterval(60)) }
         let s = await open([card("water", ["amountMl": .number(300)])], script)
-        var written: [String] = []
-        s.onActionWritten = { written.append($0.type) }
+        var written: [[String]] = []
+        s.onActionsWritten = { written.append($0.map(\.type)) }
         await s.confirm(s.messages[0].actions, edited: ["c1": ["amountMl": .number(400)]], online: true)
         #expect(s.messages[0].actions[0].payload["amountMl"] == .number(400))
-        #expect(s.messages[0].actions[0].status(at: now) == .done && written == ["water"] && s.busyActions.isEmpty)
+        #expect(s.messages[0].actions[0].status(at: now) == .done && written == [["water"]] && s.busyActions.isEmpty)
     }
 
     @Test func testConfirm_oneOfTwoFails_theOtherIsWritten() async {
@@ -146,9 +146,12 @@ struct ChatActionStoreTests {
             if id == "c2" { throw PlanFetchError.server }
             return card("water", [:], id: id, status: "done")
         }
-        let s = await open([card("water", [:]), card("weight", [:], id: "c2")], script)
+        let s = await open([card("water", [:]), card("weight", [:], id: "c2"), card("meal", [:], id: "c3")], script)
+        var written: [[String]] = []
+        s.onActionsWritten = { written.append($0.map(\.type)) }
         await s.confirm(s.messages[0].actions, online: true)
-        #expect(s.messages[0].actions.map(\.rawStatus) == ["done", "pending"])
+        #expect(written == [["water", "meal"]], "the written cards of one answer are told once, the failed one is not")
+        #expect(s.messages[0].actions.map(\.rawStatus) == ["done", "pending", "done"])
         #expect(s.actionProblems == ["c2": .failed])
     }
 
