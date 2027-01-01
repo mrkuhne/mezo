@@ -75,9 +75,15 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         AiFeature.DAY_CLOSE_LINE, AiFeature.CHECK_IN_LINE, AiFeature.DAY_REVIEW, AiFeature.MEMOIR,
         AiFeature.WEEKLY_REVIEW, AiFeature.WEEKLY_SUGGESTION, AiFeature.DAILY_SUMMARY);
 
-    /** An advice reads only the kinds its own suggestion is about, so there is no one text to look for here. */
-    private static final Map<AiFeature, String> CHECKED_ELSEWHERE =
-        Map.of(AiFeature.ADVICE, "FeedContextAssemblerIT and AdviceAreasTest");
+    /**
+     * Two kinds of exception. An advice reads only the kinds its own suggestion is about, so there is no one text to look
+     * for here. And a longer period is condensed from the summaries of its days or months: each of those was written from
+     * everything logged then, and is written again when it changes, so the raw facts are not told a second time.
+     */
+    private static final Map<AiFeature, String> CHECKED_ELSEWHERE = Map.of(
+        AiFeature.ADVICE, "FeedContextAssemblerIT and AdviceAreasTest",
+        AiFeature.WEEKLY_SUMMARY, "BackgroundSynthesisIT: from the summaries of its days",
+        AiFeature.MONTHLY_SUMMARY, "BackgroundSynthesisIT: from the summaries of its weeks");
 
     /** Features that still collect the owner's day themselves (Tasks 14–21 of the plan empty it). */
     private static final Set<AiFeature> STILL_TO_MOVE = EnumSet.copyOf(
@@ -85,7 +91,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             .filter(f -> !CHECKED_ELSEWHERE.containsKey(f)).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 32;
+    private static final int STILL_TO_MOVE_AT_MOST = 30;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
