@@ -33,6 +33,11 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 > - **The app's read:** `GET /api/proactive/daily-messages?date=` → `{date, messages[{part, title, lead?, body, generatedAt}], days}` (`DailyMessagesService`); `days` are the days that have a message (today included). „Mezo” in a stored old message is shown as „Atlas”. The chat knows the day's messages through the port `companion/DailyMessagesSource`.
 > - **Split off:** the 15:00 hydration card (`HydrationCheckpointJob`) and the weekly people sentence (`PeopleObservationJob`) have their own switches, both off; nothing shows them.
 > - **Tests:** `DailyMessagesIT`, `NightArrivesIT`, `ProactiveApiDailyMessagesIT`, `CompanionMessageJobIT`, `WebOnlyGeneratorsOffIT`. `DailyMessageReplayEvalIT` (opt-in, paid) writes past days again on a local copy of a database.
+> **2027-01-01 — The weekly review, the memoir and the weekly suggestion follow a late log (`mezo-r36n9.585`, [`lifelog.md`](lifelog.md)).**
+> - **Written again by itself:** `WeeklyReviewText`, `MemoirText` and `WeeklySuggestionText` hand their weeks to the shared gate. When something he logs, edits or deletes changes a fact of the week, the text is written again in the background, for two weeks; the old one stands until then. A full review is only ever replaced by a full one (`shortForm` in the day-notes envelope marks the short kind). The lessons of the week, the notification and his rating come from the first writing and stay.
+> - **What they read:** every logged fact of the week through `LifeContext`, next to the computed comparisons. `WeeklyReviewContextSources` keeps only what the source does not have (patterns, events, people, the score).
+> - **`LogFreshnessProbe`** asks the change log (`fact_change`), so an edit, a deletion and every kind of log count, not four kinds of new rows. A weight diagnosis that exists is returned with `stale: true` instead of a 409.
+
 > **2026-12-28 — The weekly texts know the week's movements (`mezo-r36n9.581`).** `WeeklyReviewGenerator` (payload and `weekFacts`, so the number guard accepts the figures) and `MemoirGenerator` get an „ELVÉGZETT SPORT ÉS MOZGÁS” section, `ClosedWeekTotals` the kinds and minutes behind „egyéb sport”. These texts are written once: a session logged after the week's text was made does not rewrite it.
 
 > **2026-12-28 — Atlas 5.3: the weekly review follows the fact rules (`mezo-r36n9.485.46`, `.26`).** With `current-rule` on, `WeeklyReviewGenerator` lists only current, unmuted facts among the new ones of the week. With `forget-v2` on, a forgotten fact or pattern leaves the stored `weekly_review.highlights` in the forget's own transaction (`WeeklyReviewForgetListener` on `ForgottenTextEvent`, by `refId`, or by the fact's text for rows without one); the review's prose is not rewritten. With `trust-fence` on, the memory, character and people blocks of the feed, the messages, the memoir, the predictions and the review are fenced as data; so are today's journal entries and the health limits of the advice card (`mezo-r36n9.573`). Tests: `AtlasWeeklyReviewFactsIT`, `AtlasFeedFenceIT`.
@@ -783,7 +788,7 @@ Design of record: `.superpowers/sdd/2026-08-27-weekly-review/`. Companion, not p
   /api/proactive/weekly-review/{start}` returns the row **as-is**, `404 RESOURCE_NOT_FOUND` when
   the job hasn't produced one yet (the job owns generation — a lazy GET here would let a client
   race the cron and generate off a still-in-progress week), plus a `stale: boolean` **best-effort**
-  probe (true when a newer weight/sleep/check-in/meal row in the week postdates `generatedAt`;
+  probe (true when a fact of the week changed after `generatedAt`, see `LogFreshnessProbe`;
   `false` on ANY probe failure — staleness is a hint, never a reason to fail the read). `POST
   …/regenerate` soft-deletes the live row (if any) and re-runs the generator, then RE-RUNS the
   same `stale` probe against the fresh row's `generatedAt` (never hardcoded `false` — a log landing
@@ -1412,7 +1417,7 @@ matches a real snapshot (bd `mezo-qp1x`).
 **The morning message's question to the memory** is built from the snapshot's goal, training block and
 plan lines, plus the last day's summary.
 
-**The weekly-suggestion read (W1 — persisted row · lazy generate; NO staleness/regen):**
+**The weekly-suggestion read (W1 — persisted row · lazy generate; a late log rewrites it in the background, `mezo-r36n9.585`):**
 
 ```
 GET /api/proactive/weekly-suggestion?date=YYYY-MM-DD    (date optional)
@@ -1452,6 +1457,7 @@ generate(userId, weekStart)                             WeeklySuggestionGenerato
                + KnowledgeFactService.renderPromptBlock   (V1.1 top-N confirmed facts)
                + "A LEZÁRT HÉT" prior-week narratives (oldest first, day names)
                + ClosedWeekTotals                         (the closed week counted and averaged in code)
+               + LifeContext                              (every logged fact of the closed week)
                + "MINTÁK" confirmed/monitored pattern titles + status (omitted when none)
   3. companionLlm.completeSmart(PROMPT, payload)          ── ONE SMART-tier call (WEEKLY_SUGGESTION_MARKER prompt, Gemini Pro)
   4. prose null / blank ⇒ return null                     ── unusable answer, NO row (§9 gotcha d)
@@ -1463,7 +1469,7 @@ suggestions, plain prose no markdown, invent-no-numbers, never suggest a medicat
 mirrors the briefing guardrails at the smart tier. The gather composes patterns via the companion
 `PatternRepository` (the V3.1/V3.2 Inbox rows) — a fourth companion read on top of the briefing's three.
 
-**The memoir read (W2 — latest row · lazy-generate the last completed week; NO staleness/regen):**
+**The memoir read (W2 — latest row · lazy-generate the last completed week; a late log rewrites it in the background, `mezo-r36n9.585`):**
 
 ```
 GET /api/proactive/memoir                               (NO parameters)
@@ -1503,6 +1509,7 @@ generate(userId, weekStart)                             MemoirGenerator.java:65 
        week = daily_summary with summaryDate in [weekStart, weekStart+6]   (the week ENDING)
        week.isEmpty() ⇒ return null                      ── THE EMPTINESS GATE (§9 gotcha d)
        payload = "A HÉT NAPJAI" the week's narratives (newest first)
+               + LifeContext                             (every logged fact of the week)
                + KnowledgeFactService.renderPromptBlock  (V1.1 top-N confirmed facts)
                + "MINTÁK" pattern titles + status (omitted when none)
                + "HORGONY-JELÖLTEK" numbered candidate list (index: [kind] label)
@@ -2177,11 +2184,9 @@ model-cited candidates.
 
 **`LogFreshnessProbe`** (`service/`, `mezo-hqfi.1`) — extracted from `WeeklyReviewService#isStale`
 and generalised from an ISO week to an arbitrary `[from, to]`; both the weekly review and the
-diagnosis now share it. Behaviour-preserving: same four log sources (weight/sleep/check-in/meal),
-same best-effort false-on-any-failure contract. Workout logs stay unprobed — `WorkoutSessionEntity.date`
-is nullable on template rows, so there is no clean date-window read. Only `createdAt` is
-observable: **`OwnedEntity` has no `updatedAt` column at all**, so an EDITED log cannot mark
-anything stale anywhere in the codebase (bd `mezo-hszs`).
+diagnosis share it. Since `mezo-r36n9.585` it asks `fact_change`: did any fact of these days change after this moment. New
+rows, edits, deletions and imports of every kind of log count (this closed bd `mezo-hszs`). It stays best-effort: false on
+any failure.
 
 ### Configuration
 
@@ -2642,8 +2647,7 @@ water cannot be caught up at 22:00 — so it is allowed to speak from an incompl
   anchor (`SleepAnchorPort`, config-ghost when there is no sleep goal); the pro-rated target is
   still under `min-pro-rated-ml` (just after wake it is a rounding artefact); and the
   **batch-logger guard** — zero water AND zero other logs today means the day is *unobserved*, not
-  dry, so it stays silent (`LogFreshnessProbe.anyLoggedAfter` for today, OR'd with a water log,
-  which that probe does not cover). Otherwise it fires under `shortfall-pct` (60 %) of
+  dry, so it stays silent (`LogFreshnessProbe.anyLoggedAfter` for today). Otherwise it fires under `shortfall-pct` (60 %) of
   `waterMl × (waking-day fraction elapsed)`, where the target is per-user via
   `DietPreferencesPort` (water is never goal-prescribed).
 - **The clock is a parameter, never `LocalTime.now()` inside the probe or the block.** The whole

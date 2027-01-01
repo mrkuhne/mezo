@@ -85,16 +85,6 @@ io.mrkuhne.mezo.feature.companion.reflection.service.TextSignalCatchUpService re
 io.mrkuhne.mezo.feature.companion.reflection.service.TextSignalCatchUpService reads JournalEntryRepository
 io.mrkuhne.mezo.feature.companion.reflection.service.TextSignalListener reads GratitudeEntryRepository
 io.mrkuhne.mezo.feature.companion.reflection.service.TextSignalListener reads JournalEntryRepository
-io.mrkuhne.mezo.feature.companion.service.DailySummaryService reads CheckInRepository
-io.mrkuhne.mezo.feature.companion.service.DailySummaryService reads DailyIntentionRepository
-io.mrkuhne.mezo.feature.companion.service.DailySummaryService reads ExerciseSetRepository
-io.mrkuhne.mezo.feature.companion.service.DailySummaryService reads MedicationDoseRepository
-io.mrkuhne.mezo.feature.companion.service.DailySummaryService reads MentionRepository
-io.mrkuhne.mezo.feature.companion.service.DailySummaryService reads RunSessionLogRepository
-io.mrkuhne.mezo.feature.companion.service.DailySummaryService reads SleepLogRepository
-io.mrkuhne.mezo.feature.companion.service.DailySummaryService reads SportSessionRepository
-io.mrkuhne.mezo.feature.companion.service.DailySummaryService reads WeightLogRepository
-io.mrkuhne.mezo.feature.companion.service.DailySummaryService reads WorkoutSessionRepository
 io.mrkuhne.mezo.feature.companion.service.DayScoreService reads CheckInRepository
 io.mrkuhne.mezo.feature.companion.service.DayScoreService reads MealRepository
 io.mrkuhne.mezo.feature.companion.service.DayScoreService reads WaterLogRepository

@@ -79,6 +79,12 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > - **Meso review:** `MesoReviewFacts` renders the report and context as labelled Hungarian lines (replacing the raw JSON and the legend); the answer is saved without markdown marks.
 > - **Smaller inputs:** the daily summary calls sleep the previous night's; `FlagTraceCopy.voiceText` words a clear verdict for the model with whole counts and the window; record reads order rows within a day, name exercises and say when a page ends mid-day; the council reads them compact (`mezo.companion.personal-records.compact-page-size` 40); `domain=nutrition` also lists `water_log`.
 
+> **2027-01-01 — The closed day's texts follow a late log, from the common source (`mezo-r36n9.585`, [`lifelog.md`](lifelog.md)).**
+> - **Day review:** `DayReviewService` no longer hashes its own inputs at read time. The stored words stand until the new ones are ready; `DayReviewText` hands the day to the shared gate (`FreshnessGate`), which writes it again in the background when a fact of that day changed. `day_review.inputs_hash` now holds the facts' fingerprint. The prompt holds everything he logged that day next to the scored tiles.
+> - **Daily summary:** `DailySummaryService` reads the day through `LifeContext` (`AiFeature.DAILY_SUMMARY`); only the day totals against the target and the medicine cycle are still worked out beside it. His own words reach it whole, the 200-character cap (`mezo.companion.summary.note-max-chars`) is gone. A day with nothing but what comes by itself (plan, calendar, watch totals, needs, settled habits) still has no summary. When a source cannot be read the run fails and is repeated, so a good summary is never hidden over an outage. The stamp's form is `3:`; older summaries are stamped again without a model call.
+> - **Watch totals do not rewrite a closed day.** The watch corrects the steps and minutes of the last eight days at every sync; `DAILY_METRIC` is told, not watched.
+> - **A forget leaves his own diary and logs alone**, as before: a journal entry is a memory of its own, so a day's new summary may still hold what he wrote there himself.
+
 > **2026-12-31 — The texts Atlas writes read the common source too (`mezo-r36n9.585`, [`lifelog.md`](lifelog.md)).** `ContextSnapshotAssembler` no longer queries the domains itself: it prints the worked-out lines (`WorkedOutState`) and then what `LifeContext` holds under the calling `AiFeature`'s profile. Messages, advice, predictions, challenges, experiments, the weekly suggestion and the decision snapshot read through it (§3 "The context snapshot"). A message reads yesterday and today (not the whole week), tomorrow's plans, and is told outright when the night just gone is not known, so it never takes an older night for it. The usual training hours are a standing state every reader gets. A conversation opened on a week or a day also gets what was logged then (`WeekContextRenderer`). `LifeGoalSnapshotBlock` and every `mezo.companion.snapshot.*` setting except `digest-days` and `people-max-persons` are gone.
 
 > **2026-12-31 — The chat reads its day from the common source (`mezo-r36n9.585`, [`lifelog.md`](lifelog.md)).** `ChatDay` replaced `BoopDayContext` and `ContextSnapshotAssembler.renderBoopBackground`: the block at the same place of the prompt („Az app mai adatai eddig a percig, friss állapot.”) is the profile `AiFeature.CHAT` — seven days back in headlines, today in full with his own words, tomorrow's plans, and what is valid now — plus the comparisons only the chat works out (sleep against the night before, pulse and HRV against the 14-day usual, food against the target, the last value of what the week has none of). Water, supplements, runs, watch workouts, journal, needs and the rest are in it for the first time; his notes obey the conversation's opened areas (`OpenAreas`). The day is read **before** the turn's transaction (`ChatService.turnDay`), so the source sees committed rows only. New chat tool **`get_days`** (`DayTools`): any kinds of facts of any 31 days, in the same wording. The thirty-day habit counts left the every-turn block (`get_days` gives any days of them). Budget: `personal-chars` 28 000 → 36 000, wide 48 000 → 56 000, because the day block counts into it. Tests: `ChatDayIT`, `ChatDayParityIT`, `DaysToolIT`.
@@ -841,10 +847,9 @@ The sections below describe its current behavior and the supporting components.
 **V2.2 (`mezo-fnnq.10`) shipped daily summaries + the embed pipeline — the memory fills itself:**
 
 - **`daily_summary` table + generator** — `DailySummaryService.generate(userId, date)`: a
-  deterministic, date-scoped Hungarian digest of one FINISHED day's L0 (train/sport/run, fuel-day
-  rollup, sleep, weight, medication cycle-day + dose, check-ins — reusing the owning features' reads;
-  `nincs adat` semantics by omission; **since V3.4** also the qualitative fields: sleep/run
-  notes, mention tone+excerpt, intention reflection — capped per `summary.note-max-chars`) → ONE cheap-tier `CompanionLlm` call (prompt behind
+  deterministic, date-scoped Hungarian digest of one FINISHED day — since `mezo-r36n9.585` the day's
+  facts from `LifeContext` (profile `AiFeature.DAILY_SUMMARY`, his own words included) plus two
+  worked-out lines (eaten against the target, the medicine cycle day) → ONE cheap-tier `CompanionLlm` call (prompt behind
   `SUMMARY_MARKER`) → past-tense narrative row. Digest = pure code, narrative = pure LLM
   (NFR-M-4). Empty day ⇒ no row; existing day ⇒ returned untouched (no LLM call). Uniqueness is
   a PARTIAL index (`where is_deleted = false`) so soft-deleting a summary lets the next night
@@ -871,12 +876,11 @@ The sections below describe its current behavior and the supporting components.
   instead of a synchronous LLM call: for every active user (`UserFanOut`) it simply calls
   `DayReviewService.assemble(userId, date)` for every date in the finished-day catch-up window
   (`DayReviewWarmupProperties.catchUpDays`, shipped **3**) — **no new persistence of its own**,
-  since `assemble` already hashes the day's inputs and upserts `day_review` on a miss (§3/§4
-  below). A retroactive log that changes the hash gets rewritten exactly once, by the next run or
-  the next read, whichever comes first. Per user × date failures are isolated (one bad day never
+  since `assemble` writes `day_review` when the day has none (§3/§4 below). A retroactive log is
+  not this job's concern: the shared gate rewrites the text once the log settled ([`lifelog.md`](lifelog.md)). Per user × date failures are isolated (one bad day never
   stops the run) — the `DailySummaryJob` idempotent-catch-up idiom one slice over.
   `DayReviewWarmupJobIT` pins it end to end with a call-counting `@Primary DayReviewLlm` fake:
-  yesterday's row is written, a second run costs no call, a late log costs exactly one more.
+  yesterday's row is written and a second run costs no call; `RewriteSideEffectsIT` pins the late log.
   **At the 90% budget throttle** the `day_review` slug (on `throttled-features`) also refuses
   **interactive** generation, not just this job's — a scored day read while throttled degrades to
   its numbers without prose (a cached review is still served).
@@ -1234,12 +1238,9 @@ COMPLETE (all 14 slices):**
   `EnumMap` over the union `[from, to+maxLag]` window; per-pair exact windows via the shared
   `PatternGate.window(...)` static helper (the monitor's request-scoped cache now uses the same
   helper — one windowing implementation for both).
-- **Digest enrichment (B1)** — the V2.2 digest now carries the qualitative fields: sleep
-  `notes`, run `notes`, check-in `note` (cap moved off the snapshot config), People mention
-  tone + excerpt (newest 5/day), and the evening intention reflection (categorical yes|partial|no
-  rendered as igen/részben/nem). Each field capped at `mezo.companion.summary.note-max-chars`
-  (200). Narrative AND embedding get richer — the text signal the deterministic engine must not
-  touch is exactly what the LLM layer needs.
+- **Digest enrichment (B1)** — the V2.2 digest carries what he said, not only numbers: sleep, run and check-in notes,
+  people mentions, the evening intention reflection (igen/részben/nem). Since `mezo-r36n9.585` all of it comes from the
+  common source, uncut. The text signal the deterministic engine must not touch is exactly what the LLM layer needs.
 - **Hypothesis-gather enrichment (B2+B3)** — `gather()` appends (a) a `HETI METRIKA-TÁBLA`
   block: all 31 metrics × last 7 finished days as raw numbers (`–` = no data), so the weekly LLM
   can see thresholds/U-shapes/interactions the pairwise Pearson is blind to; and (b) a
@@ -4332,20 +4333,13 @@ NARRATIVE itself (that's proactive-owned, [proactive.md §1 "WR"](proactive.md))
     was logged that day, `empty` if nothing was). Prose is generated ONLY in the `scored` state.
   - **Cache, not truth.** `day_review` (migration `202609031300_mezo-jcpt.4_create_day_review.sql`,
     the `weekly_score` shape — soft-delete-aware partial unique index on `(created_by, date)`) holds
-    one live row per user+day, keyed by `inputsHash` — `sha256` over `"prompt|" + PROMPT_VERSION
-    + "\n"` plus each dimension's `id|score|status` **and its `facts` (label/value pairs, in
-    emission order)** (fixed engine order) plus `base`. `PROMPT_VERSION` (currently `v4-boop`, `mezo-r36n9.573`: tiles reach the model as sentences, and Claude gets its own `CLAUDE_PROMPT`; `v3-boop`, `mezo-r36n9.327`: the
-    prose and highlights never mention points, because the Boop app shows no score; was `v2-warm`, A napom S4) is bumped on any wording change to `SYSTEM_PROMPT`, so changing the prompt's voice
-    invalidates every cached row at once and each regenerates in the new voice on its next read or
-    warm-up pass — the same lever a schema change to the dimension/facts half of the key already
-    used. The facts are in the key because they are shown to the model and the
-    narrative typically quotes them: scores are integers 0..100, so a retroactive log can move a
-    fact (carbs 312 g → 280 g) without moving the rounded score, and a score-only key would keep
-    serving prose quoting the old number. A hash match serves the stored envelope with
-    ZERO LLM calls; a mismatch or missing row costs exactly ONE call, parsed, clamped and upserted.
-    The unscored context signals (below) are deliberately OUTSIDE the hash — they are re-read fresh
-    on every call and never fold into a cached sentence's correctness — as is the exact sleep length
-    behind the rounded tile. The prior days' base scores are no longer in the prompt.
+    one live row per user+day. **Since `mezo-r36n9.585` a read never rewrites:** a stored row is served as it is,
+    a missing one costs exactly ONE call, parsed, clamped and saved, within the catch-up window only. `inputsHash`
+    holds the fingerprint of the facts the words were written from; `DayReviewText` (`RewritableText`) lets the
+    shared gate write the row again in place, for two weeks after the day, when one of them changed. Until then the old words
+    stand. `PROMPT_VERSION` is `v4-boop` (`mezo-r36n9.573`: tiles reach the model as sentences, and Claude gets its own
+    `CLAUDE_PROMPT`); a wording change does not rewrite the days already written. The unscored context signals (below) are read
+    fresh on every call. The prior days' base scores are not in the prompt.
     `DayReviewJson` is the typed
     `jsonb` envelope (`entity/DayReviewJson.java`, the `MealBreakdownJson` precedent):
     `narrative[]`, `dimensionNotes{dim-id: note}`, `highlights[]` (`kind: key|pattern|win`, capped
@@ -7266,8 +7260,6 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
   see [`proactive.md`](proactive.md) §4 → Diagnosis for the recipe's full metric list.
 - `mezo.companion.patterns.load-gym-kg-per-min` = **100** (`@Min(1) @Max(10000)`) — V3.4: the
   ACWR/monotony daily-load common scale (this many kg of gym volume ≙ one sport minute).
-- `mezo.companion.summary.note-max-chars` = **200** (`@Min(0) @Max(1000)`) — V3.4: per-field cap
-  on the digest's qualitative fields (notes, mention excerpt).
 - `mezo.companion.consolidation.weekly-cron` / `monthly-cron` = **`0 30 3 * * MON`** / **`0 50 3 1 * *`**
   — W3.2 ladder schedules (server zone, free dawn slots; 02:20/02:40/03:00 SUN/03:10/03:20/03:40 taken).
   The bean itself only exists while `mezo.techcore.cron.consolidation-job.enabled` is true.

@@ -82,6 +82,7 @@ public enum AiFeature {
         .watchOnly(Set.of(FactType.MEAL), "the verdict of a meal is about that meal"), "verdict"),
 
     // ---- messages, predictions, offers
+    /** One exception lives outside: the morning message is written again when its night turns out wrong (decision #353). */
     MESSAGE("proactive_feed", new Snapshot("a message stays as it was sent"), begun(message()), "morning", "midday",
         "evening", "sleep", "weight", "people", "hydration", "advice", "intervention", "setup"),
     ADVICE("proactive_advice", new Snapshot("an advice stays as it was sent"), begun(talk("advice")), "sustained_stress",
