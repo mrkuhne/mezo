@@ -136,8 +136,9 @@ struct PSleepSheet: View {
     let onDone: (String?) -> Void
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(\.dismiss) private var dismiss
-    @State private var bed = SleepLogSheet.clock(23, 0)
-    @State private var wake = SleepLogSheet.clock(7, 0)
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var bed = Self.opens("previewBed", 23)
+    @State private var wake = Self.opens("previewWake", 7)
     @State private var quality: Int?
     @State private var when: WhenChoice = .previewDefault
     @State private var busy = false
@@ -146,6 +147,13 @@ struct PSleepSheet: View {
     private var bedText: String { clockLabel(bed) }
     private var wakeText: String { clockLabel(wake) }
     private var hours: Double? { sleepDurationHours(bedtime: bedText, wakeup: wakeText) }
+    /// The hour a clock opens on; `-previewBed 13 -previewWake 14` for the simulator's stills of a daytime sleep.
+    private static func opens(_ key: String, _ hour: Int) -> Date {
+        #if DEBUG
+        if UserDefaults.standard.object(forKey: key) != nil { return SleepLogSheet.clock(UserDefaults.standard.integer(forKey: key), 0) }
+        #endif
+        return SleepLogSheet.clock(hour, 0)
+    }
     /// The server keeps it apart from the nights, and a night's rating has no meaning for it.
     private var daytime: Bool { isDaytimeSleep(bedtime: bedText, wakeup: wakeText) }
 
@@ -160,7 +168,9 @@ struct PSleepSheet: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            HStack(spacing: 10) {
+            // at the largest text the two stand under each other: side by side they ran off a small phone
+            let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            pair {
                 timeTile("Lefekvés", "moon.fill", $bed)
                 timeTile("Ébredés", "sun.max.fill", $wake)
             }
