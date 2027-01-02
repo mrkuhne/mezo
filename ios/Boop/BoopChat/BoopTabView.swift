@@ -431,6 +431,7 @@ struct BoopTabView: View {
                             onHide: { mem, undo in Task { await chat.hide(mem, in: m.id, undo: undo) } },
                             onDecide: { item, d in Task { await chat.decide(item, d, answerId: m.id) } },
                             onUndo: { item in Task { await chat.undo(item, answerId: m.id) } },
+                            onRestore: { item in Task { await chat.restore(item, answerId: m.id) } },
                             onRetry: { retry(m.id) },
                             onDeepen: { Task { await chat.deepen(messageId: m.id) } },
                             deepening: chat.deepening == m.id,

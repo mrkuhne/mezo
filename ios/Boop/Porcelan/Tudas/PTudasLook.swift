@@ -130,7 +130,7 @@ enum PTudasLook {
 
     /// An ended card as it is said: „Korábban, nov. 28-ig · lejárt: <the fact>” (one label, the old wording last).
     static func spokenEnded(_ ref: TudasFactRef) -> String {
-        "Korábban, \(ref.fact.endedLine ?? TudasShelves.howWord(nil)): \(ref.fact.text)"
+        "Korábban, \(ref.fact.personName.map { "\($0), " } ?? "")\(ref.fact.endedLine ?? TudasShelves.howWord(nil)): \(ref.fact.text)"
     }
 
     static func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }

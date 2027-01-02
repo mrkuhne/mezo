@@ -55,4 +55,18 @@ struct TurnMemoryWireTests {
         #expect(memory.learned.map(\.factId) == [nil, "f1", "f3", "f4"])
         #expect(memory.proposed.map(\.id) == ["c2"])
     }
+
+    /// mezo-r36n9.485.52: what the question made Atlas let go about a person, and the call that brings it back.
+    @Test func testTurnMemory_saysWhatWasLetGo_andRestoresIt() async throws {
+        let stub = StubTransport()
+        stub.on("getTurnMemory", .json(200, #"""
+        {"learned":[],"forgotten":[],"proposed":[],"letGo":[{"id":"g1","personId":"x","personName":"Anna","text":"hétfőn úszik"}]}
+        """#))
+        stub.on("restorePersonFact", .json(200, "{}"))
+        let api = ChatAPI.live(RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "tok" }))
+        let memory = try await api.turnMemory("t1", "m1")
+        #expect(!memory.isEmpty && memory.letGo.map(\.text) == ["Anna: hétfőn úszik"])
+        try await api.restoreLetGo(memory.letGo[0])
+        #expect(stub.sent.last?.path == "/api/people/x/facts/g1/restore")
+    }
 }

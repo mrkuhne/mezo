@@ -498,6 +498,28 @@ struct ChatTurnMemoryTests {
         #expect(s.turnMemoryProblems["a"] == nil)
     }
 
+    /// mezo-r36n9.485.52: „Megint igaz” is said at once; a refusal puts the note back with words that fit it.
+    @Test func testTurnMemory_restore_movesTheNote_orBringsItBackAndSaysWhy() async {
+        let item = TurnMemory.Item(id: "g1", text: "Anna: hétfőn úszik", personId: "p1")
+        let fails = FailSwitch()
+        var api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
+                          send: { _, _, _ in throw PlanFetchError.server },
+                          turnMemory: { _, _ in TurnMemory(letGo: [item]) })
+        api.restoreLetGo = { _ in if let e = await fails.error { throw e } }
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.pollTurnMemory(threadId: "t", userMessageId: "u", answerId: "a")
+
+        await fails.set(.conflict(nil))
+        await s.restore(item, answerId: "a")
+        #expect(s.turnMemory["a"]?.letGo == [item] && s.turnMemory["a"]?.restored.isEmpty == true)
+        #expect(s.turnMemoryProblems["a"] == .settled)
+
+        await fails.set(nil)
+        await s.restore(item, answerId: "a")
+        #expect(s.turnMemory["a"]?.letGo.isEmpty == true && s.turnMemory["a"]?.restored == [item])
+        #expect(s.turnMemoryProblems["a"] == nil)
+    }
+
     private actor FailSwitch {
         private(set) var error: PlanFetchError?
         func set(_ e: PlanFetchError?) { error = e }

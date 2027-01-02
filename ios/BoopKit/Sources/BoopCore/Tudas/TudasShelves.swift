@@ -50,6 +50,9 @@ public struct TudasFact: Identifiable, Equatable, Sendable {
     public var endedLine: String? = nil
     /// The ended fact can be made current again („Megint igaz”, mezo-r36n9.485.25).
     public var canReopen: Bool = false
+    /// On a let-go fact about a person (mezo-r36n9.485.52): whose it is, and the sentence that stands in its place now.
+    public var personName: String? = nil
+    public var replacedByText: String? = nil
 }
 
 /// One earlier version of a fact: the dated caption („nov. 28-ig · újabb váltotta”) and the old wording.
@@ -136,11 +139,7 @@ public enum TudasShelves {
         let shown = facts.filter { f in !(f.mutedReason.map(hiddenReasons.contains) ?? false) && !f.text.isEmpty }
         // A fact whose validity is over leaves every current shelf (and the review) for the one „Már nem érvényes” shelf.
         let visible = shown.filter { $0.ended != true }
-        let gone = shown.filter { $0.ended == true }.enumerated()
-            .sorted { a, b in
-                let (x, y) = (a.element.validTo ?? "", b.element.validTo ?? "")
-                return x != y ? x > y : a.offset < b.offset
-            }.map(\.element)
+        let gone = shown.filter { $0.ended == true }
         let year = Calendar.current.component(.year, from: now)
         let made: [String: TudasFact] = Dictionary(visible.map { ($0.id, fact($0, use: useByID[$0.id], thisYear: year)) }, uniquingKeysWith: { a, _ in a })
         let strength: (KnowledgeFact, KnowledgeFact) -> Bool = { a, b in
@@ -197,9 +196,20 @@ public enum TudasShelves {
 
         var page = TudasPage(portrait: portrait?.text, generatedAt: portrait?.generatedAt, topics: topics, fresh: fresh,
                              mostUsed: mostUsed, unused: unused, reviewQueue: review, people: persons)
-        if !gone.isEmpty {
+        // mezo-r36n9.485.52: what Atlas let go about a person joins the same shelf, by the day it ended
+        var ended = gone.map { (day: $0.validTo ?? "", fact: fact($0, use: nil, thisYear: year)) }
+        for p in people where !p.name.isEmpty {
+            ended += p.letGoFacts.filter { !$0.text.isEmpty }.map { f in
+                let day = f.retiredAt.map(localDay) ?? ""
+                return (day, letGoFact(f, person: p, day: day, thisYear: year))
+            }
+        }
+        if !ended.isEmpty {
+            let sorted = ended.enumerated().sorted { a, b in
+                a.element.day != b.element.day ? a.element.day > b.element.day : a.offset < b.offset
+            }
             page.ended = TudasGroup(id: endedGroupID, name: endedName, art: "ikon-facts", topic: "life",
-                                    facts: gone.map { fact($0, use: nil, thisYear: year) })
+                                    facts: sorted.map(\.element.fact))
         }
         return page
     }
@@ -248,6 +258,7 @@ public enum TudasShelves {
         case "closed": "lezártad"
         case "expired": "lejárt"
         case "merged": "összevontam"
+        case "retracted": "visszavontad"
         default: "megváltozott"
         }
     }
@@ -256,6 +267,22 @@ public enum TudasShelves {
     public static func whenLine(until: String?, how: String?, thisYear: Int? = nil) -> String {
         guard let until, !until.isEmpty else { return howWord(how) }
         return "\(untilWord(until, thisYear: thisYear)) · \(howWord(how))"
+    }
+
+    static func letGoFact(_ f: PersonFact, person: PersonSummary, day: String, thisYear: Int?) -> TudasFact {
+        var fact = personFact(f)
+        fact.ended = true
+        fact.canReopen = true
+        fact.endedLine = whenLine(until: day, how: f.retiredHow, thisYear: thisYear)
+        fact.personName = person.name
+        fact.replacedByText = f.replacedByText
+        return fact
+    }
+
+    /// The owner's own calendar day of a moment, `yyyy-MM-dd`.
+    static func localDay(_ date: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     static func personFact(_ f: PersonFact) -> TudasFact {

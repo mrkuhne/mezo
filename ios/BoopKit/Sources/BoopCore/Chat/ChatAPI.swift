@@ -24,6 +24,8 @@ public struct ChatAPI: Sendable {
     public var decideCandidate: @Sendable (_ candidateId: String, _ decision: TurnMemory.Decision) async throws -> String?
     /// *Visszavonom* on a „Megjegyeztem” chip.
     public var undoLearned: @Sendable (_ item: TurnMemory.Item) async throws -> Void
+    /// „Megint igaz” on a „Már nem érvényes” note (mezo-r36n9.485.52).
+    public var restoreLetGo: @Sendable (_ item: TurnMemory.Item) async throws -> Void = { _ in }
     public var preferences: @Sendable () async throws -> ChatPreferences
     /// Up to three ready questions for an empty conversation (the server builds them from the day).
     public var readyQuestions: @Sendable () async throws -> [String] = { [] }
@@ -94,15 +96,25 @@ extension ChatAPI {
 /// Why a tap on a „Megjegyezném" / „Megjegyeztem" note did not go through, in his words.
 public enum TurnMemoryProblem: Equatable, Sendable {
     case offline, failed
+    /// „Megint igaz” refused: he knows better already, so trying again would not help (mezo-r36n9.485.52).
+    case settled
 
     static func of(_ error: Error) -> TurnMemoryProblem {
         if case .offline = error as? PlanFetchError { .offline } else { .failed }
+    }
+
+    static func ofRestore(_ error: Error) -> TurnMemoryProblem {
+        switch error as? PlanFetchError {
+        case .conflict, .notFound: .settled
+        default: .of(error)
+        }
     }
 
     public var words: String {
         switch self {
         case .offline: "Nincs net. Amint visszajön, próbáld újra."
         case .failed: "Ez most nem sikerült. Próbáld újra."
+        case .settled: "Ezt most is tudom, vagy közben visszavontad."
         }
     }
 }
@@ -139,10 +151,14 @@ public struct TurnMemory: Equatable, Sendable {
     public var proposed: [Item] = []
     /// „Elfelejtettem”.
     public var forgotten: [Item] = []
-    public init(learned: [Item] = [], proposed: [Item] = [], forgotten: [Item] = []) {
-        self.learned = learned; self.proposed = proposed; self.forgotten = forgotten
+    /// „Már nem érvényes”: what the question made Atlas let go about a person (mezo-r36n9.485.52) …
+    public var letGo: [Item] = []
+    /// … and what he brought back with „Megint igaz”: said, with nothing left to tap.
+    public var restored: [Item] = []
+    public init(learned: [Item] = [], proposed: [Item] = [], forgotten: [Item] = [], letGo: [Item] = []) {
+        self.learned = learned; self.proposed = proposed; self.forgotten = forgotten; self.letGo = letGo
     }
-    public var isEmpty: Bool { learned.isEmpty && proposed.isEmpty && forgotten.isEmpty }
+    public var isEmpty: Bool { learned.isEmpty && proposed.isEmpty && forgotten.isEmpty && letGo.isEmpty && restored.isEmpty }
 
     /// One owner-fact candidate of the turn as the server lists it (undecided, or decided with a live fact).
     public struct Candidate: Equatable, Sendable {
@@ -163,8 +179,8 @@ public struct TurnMemory: Equatable, Sendable {
     /// Splits the server's candidates: a decided one with a live fact — accepted by the owner, or (Atlas 2.3) learned
     /// by Boop itself or because he asked („jegyezd meg”) — is „Megjegyeztem”, undone by forgetting that fact; an
     /// undecided one is „Megjegyezném” (Igen / Ne).
-    public static func from(learned: [Item], candidates: [Candidate], forgotten: [Item]) -> TurnMemory {
-        var memory = TurnMemory(learned: learned, proposed: [], forgotten: forgotten)
+    public static func from(learned: [Item], candidates: [Candidate], forgotten: [Item], letGo: [Item] = []) -> TurnMemory {
+        var memory = TurnMemory(learned: learned, proposed: [], forgotten: forgotten, letGo: letGo)
         for c in candidates {
             if c.decided {
                 guard let fact = c.factId else { continue }
@@ -197,6 +213,10 @@ extension ChatAPI {
     /// The real server, over the app's raw JSON caller.
     public static func live(_ raw: RawJSONClient) -> ChatAPI {
         var api = liveCalls(raw).withReadyQuestions(raw).withActions(raw)
+        api.restoreLetGo = { item in
+            guard let person = item.personId else { return }
+            _ = try await raw.sendRaw(.post, "/api/people/\(person)/facts/\(item.id)/restore", operationID: "restorePersonFact")
+        }
         api.deepen = { thread, message in
             let answer = try await raw.sendStatus(.post, "/api/companion/conversation/\(thread)/messages/\(message)/deepen",
                                                   operationID: "deepenMessage", body: nil)
@@ -276,13 +296,14 @@ extension ChatAPI {
                     let canKeepBoth: Bool?
                 }
                 struct Item: Decodable { let refId: String?; let text: String? }
-                struct Wire: Decodable { let learned: [Fact]?; let proposed: [Candidate]?; let forgotten: [Item]? }
+                struct Wire: Decodable { let learned: [Fact]?; let proposed: [Candidate]?; let forgotten: [Item]?; let letGo: [Fact]? }
                 let w: Wire = try ChatWireIO.decode(try await raw.sendRaw(.get, "\(base)/conversation/\(id)/turn-memory?messageId=\(messageId)",
                                                               operationID: "getTurnMemory"))
-                return TurnMemory.from(learned: (w.learned ?? []).compactMap { f in
-                        guard let id = f.id, let t = f.text else { return nil }
-                        let shown = f.personName.map { "\($0): \(t)" } ?? t
-                        return TurnMemory.Item(id: id, text: shown, personId: f.personId) },
+                func item(_ f: Fact) -> TurnMemory.Item? {
+                    guard let id = f.id, let t = f.text else { return nil }
+                    return TurnMemory.Item(id: id, text: f.personName.map { "\($0): \(t)" } ?? t, personId: f.personId)
+                }
+                return TurnMemory.from(learned: (w.learned ?? []).compactMap(item),
                     candidates: (w.proposed ?? []).compactMap { c in
                         guard let id = c.id, let t = c.candidateText else { return nil }
                         return TurnMemory.Candidate(id: id, text: c.refinedText ?? t, decided: c.userDecision != nil,
@@ -290,7 +311,8 @@ extension ChatAPI {
                                                     replaces: c.replacesText.flatMap { $0.isEmpty ? nil : $0 },
                                                     relationLine: c.relationLine.flatMap { $0.isEmpty ? nil : $0 },
                                                     canKeepBoth: c.canKeepBoth == true) },
-                    forgotten: (w.forgotten ?? []).compactMap { i in i.text.map { TurnMemory.Item(id: i.refId ?? $0, text: $0) } })
+                    forgotten: (w.forgotten ?? []).compactMap { i in i.text.map { TurnMemory.Item(id: i.refId ?? $0, text: $0) } },
+                    letGo: (w.letGo ?? []).compactMap(item))
             },
             decideCandidate: { id, decision in
                 struct Decide: Encodable { let decision: String }

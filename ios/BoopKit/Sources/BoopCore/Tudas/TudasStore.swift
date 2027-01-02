@@ -77,7 +77,7 @@ public final class TudasStore {
         case .success(let facts):
             snapshot.facts = Self.without(forgottenWordings, in: facts.filter { !forgotten.contains($0.id) })
             if case .success(var people) = p {
-                for i in people.indices { people[i].facts.removeAll { forgotten.contains($0.id) } }
+                Self.remove(forgotten, from: &people)
                 snapshot.people = people
             }
             if case .success(let portrait) = pt { snapshot.portrait = portrait }
@@ -127,10 +127,15 @@ public final class TudasStore {
     }
 
     /// „Megint igaz” on an ended fact. Returns a Hungarian error line, or nil when it is current again.
-    public func reopen(factID: String) async -> String? {
+    public func reopen(factID: String, personID: String? = nil) async -> String? {
         guard let client, canWrite else { return Self.offlineLine }
-        do { replace(try await client.reopenFact(id: factID)); return nil } catch {
+        do {
+            if let personID { restored(try await client.restorePersonFact(personID: personID, factID: factID), personID: personID) }
+            else { replace(try await client.reopenFact(id: factID)) }
+            return nil
+        } catch {
             return switch error {
+            case .conflict where personID != nil: "Ezt most is tudom, vagy közben visszavontad."
             case .conflict: "Ezt most is tudom rólad, egy másik tényként."
             case .offline, .notFound: Self.line(for: error)
             default: "Nem sikerült, próbáld újra."
@@ -244,7 +249,15 @@ public final class TudasStore {
         pending[id] = nil
         forgotten.insert(id)
         snapshot.facts.removeAll { $0.id == id }
-        for i in snapshot.people.indices { snapshot.people[i].facts.removeAll { $0.id == id } }
+        Self.remove([id], from: &snapshot.people)
+    }
+
+    /// A forgotten person fact is gone from both lists: what he knows now and what was let go.
+    private static func remove(_ ids: Set<String>, from people: inout [PersonSummary]) {
+        for i in people.indices {
+            people[i].facts.removeAll { ids.contains($0.id) }
+            people[i].letGoFacts.removeAll { ids.contains($0.id) }
+        }
     }
 
     // MARK: Internals
@@ -254,10 +267,19 @@ public final class TudasStore {
         rebuild()
     }
 
+    /// A let-go person fact counts again: back among the person's own, off the „Már nem érvényes” shelf.
+    private func restored(_ fact: PersonFact, personID: String) {
+        guard let p = snapshot.people.firstIndex(where: { $0.id == personID }) else { return }
+        snapshot.people[p].letGoFacts.removeAll { $0.id == fact.id }
+        snapshot.people[p].facts.removeAll { $0.id == fact.id }
+        snapshot.people[p].facts.insert(fact, at: 0)
+        rebuild()
+    }
+
     private func rebuild() {
         let hidden = Set(pending.keys).union(forgotten)
         var people = snapshot.people
-        for i in people.indices { people[i].facts.removeAll { hidden.contains($0.id) } }
+        Self.remove(hidden, from: &people)
         let facts = Self.without(pendingWordings.union(forgottenWordings), in: snapshot.facts.filter { !hidden.contains($0.id) })
         page = TudasShelves.build(facts: facts, people: people,
                                   portrait: snapshot.portrait, usage: snapshot.usage, now: clock())

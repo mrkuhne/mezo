@@ -212,7 +212,7 @@ private struct PTudasShelfPage: View {
         if !page.endedRefs.isEmpty {
             group(TudasShelves.endedName, line: "\(page.endedRefs.count) dolog") {
                 PCCarousel(items: page.endedRefs, pageWidthFraction: 0.78) { ref in
-                    factCard(ref, page: page, badge: "Korábban", resting: true, foot: ref.fact.endedLine ?? "")
+                    factCard(ref, page: page, badge: ref.fact.personName ?? "Korábban", resting: true, foot: ref.fact.endedLine ?? "")
                 }
             }
         }

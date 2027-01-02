@@ -174,6 +174,45 @@ struct TudasStoreTests {
         #expect(s.page?.endedRefs.isEmpty == true && s.page?.factCount == 1)
     }
 
+    static let annaPeople = #"""
+    {"mentions":[],"persons":[{"id":"p1","name":"Anna","facts":[{"id":"n1","personId":"p1","factText":"Kedden úszik.","active":true}],
+      "letGoFacts":[{"id":"g1","personId":"p1","factText":"Hétfőn úszik.","active":false,"retiredAt":"2026-11-28T12:00:00Z","retiredHow":"replaced","replacedByText":"Kedden úszik."}]}]}
+    """#
+
+    /// mezo-r36n9.485.52: „Megint igaz” on what Atlas let go about a person; the newer fact stays beside it.
+    @Test func reopenBringsALetGoPersonFactBack() async {
+        let stub = StubTransport(); Self.stubbed(stub, facts: "[]")
+        stub.on("getPeopleBootstrap", .json(200, Self.annaPeople))
+        let s = Self.store(stub)
+        await s.load()
+        #expect(s.page?.endedRefs.first?.fact.personName == "Anna")
+        stub.on("restorePersonFact", .status(409))
+        #expect(await s.reopen(factID: "g1", personID: "p1") == "Ezt most is tudom, vagy közben visszavontad.")
+        #expect(s.page?.endedRefs.count == 1)
+        stub.on("restorePersonFact", .json(200, #"{"id":"g1","personId":"p1","factText":"Hétfőn úszik.","active":true}"#))
+        #expect(await s.reopen(factID: "g1", personID: "p1") == nil)
+        #expect(stub.sent.last?.path == "/api/people/p1/facts/g1/restore")
+        #expect(s.page?.endedRefs.isEmpty == true)
+        #expect(s.page?.people.first?.facts.map(\.text) == ["Hétfőn úszik.", "Kedden úszik."])
+    }
+
+    @Test func forgettingALetGoPersonFactGoesToTheServerAndStaysGone() async {
+        let stub = StubTransport(); Self.stubbed(stub, facts: "[]")
+        stub.on("getPeopleBootstrap", .json(200, Self.annaPeople))
+        stub.on("undoPersonFact", .status(204))
+        let s = Self.store(stub)
+        await s.load()
+        s.forget(factID: "g1", personID: "p1")
+        #expect(s.page?.endedRefs.isEmpty == true)
+        s.undoForget(factID: "g1")
+        #expect(s.page?.endedRefs.count == 1)
+        s.forget(factID: "g1", personID: "p1")
+        await s.commitPendingForgets()
+        #expect(stub.ops.contains("undoPersonFact"))
+        await s.load()   // a read answered earlier must not bring it back
+        #expect(s.page?.endedRefs.isEmpty == true)
+    }
+
     @Test func editErrorReturnsMessage() async {
         let stub = StubTransport(); Self.stubbed(stub)
         let s = Self.store(stub)

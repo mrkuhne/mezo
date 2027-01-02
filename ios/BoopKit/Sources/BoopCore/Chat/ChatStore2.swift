@@ -798,6 +798,18 @@ public final class ChatStore2 {
         }
     }
 
+    /// „Megint igaz” on a „Már nem érvényes” note: the fact counts again, the newer one stays.
+    public func restore(_ item: TurnMemory.Item, answerId: String) async {
+        guard let before = turnMemory[answerId], before.letGo.contains(where: { $0.id == item.id }) else { return }
+        turnMemory[answerId]?.letGo.removeAll { $0.id == item.id }
+        turnMemory[answerId]?.restored.append(item)
+        turnMemoryProblems[answerId] = nil
+        do { try await api.restoreLetGo(item) } catch {
+            turnMemory[answerId] = before
+            turnMemoryProblems[answerId] = .ofRestore(error)
+        }
+    }
+
     // MARK: - Threads
 
     public func rename(_ id: String, to title: String) async {

@@ -23,7 +23,7 @@ struct PTudasDeck: View {
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: 0) {
                         ForEach(Array(group.facts.enumerated()), id: \.element.id) { i, f in
-                            PTudasFactPage(fact: f, groupName: group.name, symbol: PTudasLook.groupSymbol(group), hue: hue,
+                            PTudasFactPage(fact: f, groupName: f.personName ?? group.name, symbol: PTudasLook.groupSymbol(group), hue: hue,
                                            index: i, count: group.facts.count, onForget: { forget(f) },
                                            onForgetEarlier: { forgetEarlier(f, $0) }, onReopen: { await reopen(f) })
                                 .containerRelativeFrame(.horizontal)
@@ -77,7 +77,7 @@ struct PTudasDeck: View {
     private func reopen(_ f: TudasFact) async -> String? {
         guard let store else { return TudasStore.offlineLine }
         let facts = group?.facts ?? []
-        if let error = await store.reopen(factID: f.id) { return error }
+        if let error = await store.reopen(factID: f.id, personID: f.personID) { return error }
         if let i = facts.firstIndex(where: { $0.id == f.id }), facts.count > 1 {
             page = facts[i + 1 < facts.count ? i + 1 : i - 1].id
         }
@@ -208,6 +208,10 @@ struct PTudasFactPage: View {
                     Text(TudasShelves.endedName).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                     Text("\(line). Megőrzöm, de nem használom úgy, mintha most is igaz volna.")
                         .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    if let now = fact.replacedByText {
+                        Text("Most ezt tudom: \(now)").font(PCFont.body).foregroundStyle(PC.ink)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -373,7 +377,9 @@ struct PTudasFactPage: View {
         let under = typeSize.isAccessibilitySize
         let row = under ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         return row {
-            action("pencil", "Javítom", "Javítom") { editing = true }
+            if !(isPerson && fact.ended) {   // a let-go fact about a person comes back or goes, it is not rewritten
+                action("pencil", "Javítom", "Javítom") { editing = true }
+            }
             if !isPerson, !fact.ended {
                 if fact.muted {
                     action("play.fill", "Használd\nújra", "Használd újra") { setUse(true) }

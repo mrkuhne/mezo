@@ -186,20 +186,29 @@ public struct PersonFact: Codable, Identifiable, Equatable, Sendable {
     public var active: Bool
     public var includeInPrompt: Bool
     public var createdAt: Date?
+    /// On a let-go fact (mezo-r36n9.485.52): when and why Atlas let it go, and the sentence that stands in its place now.
+    public var retiredAt: Date?
+    public var retiredHow: String?
+    public var replacedByText: String?
 
-    public init(id: String, personId: String, text: String, active: Bool = true, includeInPrompt: Bool = true, createdAt: Date? = nil) {
+    public init(id: String, personId: String, text: String, active: Bool = true, includeInPrompt: Bool = true, createdAt: Date? = nil,
+                retiredAt: Date? = nil, retiredHow: String? = nil, replacedByText: String? = nil) {
         self.id = id; self.personId = personId; self.text = text; self.active = active
         self.includeInPrompt = includeInPrompt; self.createdAt = createdAt
+        self.retiredAt = retiredAt; self.retiredHow = retiredHow; self.replacedByText = replacedByText
     }
-    enum Keys: String, CodingKey { case id, personId, factText, active, includeInPrompt, createdAt }
+    enum Keys: String, CodingKey { case id, personId, factText, active, includeInPrompt, createdAt, retiredAt, retiredHow, replacedByText }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         guard let id = c.str(.id) else { throw DecodingError.keyNotFound(Keys.id, .init(codingPath: [], debugDescription: "id")) }
         self.init(id: id, personId: c.str(.personId) ?? "", text: c.str(.factText) ?? "", active: c.bool(.active) ?? true,
-                  includeInPrompt: c.bool(.includeInPrompt) ?? true, createdAt: c.date(.createdAt))
+                  includeInPrompt: c.bool(.includeInPrompt) ?? true, createdAt: c.date(.createdAt), retiredAt: c.date(.retiredAt),
+                  retiredHow: c.str(.retiredHow), replacedByText: c.str(.replacedByText).flatMap { $0.isEmpty ? nil : $0 })
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: Keys.self)
+        try c.encodeIfPresent(TudasDate.format(retiredAt), forKey: .retiredAt)
+        try c.encodeIfPresent(retiredHow, forKey: .retiredHow); try c.encodeIfPresent(replacedByText, forKey: .replacedByText)
         try c.encode(id, forKey: .id); try c.encode(personId, forKey: .personId); try c.encode(text, forKey: .factText)
         try c.encode(active, forKey: .active); try c.encode(includeInPrompt, forKey: .includeInPrompt)
         try c.encodeIfPresent(TudasDate.format(createdAt), forKey: .createdAt)
@@ -213,18 +222,23 @@ public struct PersonSummary: Codable, Identifiable, Equatable, Sendable {
     public var initial: String
     public var relationshipHu: String?
     public var facts: [PersonFact]
+    /// What Atlas let go about them and can bring back (mezo-r36n9.485.52); empty while the server's switch is off.
+    public var letGoFacts: [PersonFact]
 
-    public init(id: String, name: String, initial: String? = nil, relationshipHu: String? = nil, facts: [PersonFact] = []) {
+    public init(id: String, name: String, initial: String? = nil, relationshipHu: String? = nil, facts: [PersonFact] = [],
+                letGoFacts: [PersonFact] = []) {
+        self.letGoFacts = letGoFacts
         self.id = id; self.name = name; self.initial = initial ?? String(name.prefix(1)).uppercased()
         self.relationshipHu = relationshipHu; self.facts = facts
     }
-    enum Keys: String, CodingKey { case id, name, initial, relationshipHu, facts }
+    enum Keys: String, CodingKey { case id, name, initial, relationshipHu, facts, letGoFacts }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         guard let id = c.str(.id) else { throw DecodingError.keyNotFound(Keys.id, .init(codingPath: [], debugDescription: "id")) }
         let name = c.str(.name) ?? ""
         self.init(id: id, name: name, initial: c.str(.initial), relationshipHu: c.str(.relationshipHu),
-                  facts: (try? c.decodeIfPresent(LenientList<PersonFact>.self, forKey: .facts))??.items ?? [])
+                  facts: (try? c.decodeIfPresent(LenientList<PersonFact>.self, forKey: .facts))??.items ?? [],
+                  letGoFacts: (try? c.decodeIfPresent(LenientList<PersonFact>.self, forKey: .letGoFacts))??.items ?? [])
     }
 }
 
