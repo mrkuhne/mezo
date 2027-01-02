@@ -17,6 +17,25 @@ tested) into new `ios/Boop/Porcelan/Kapacitas/` screens; the old hidden Kapacit�
 Issue `mezo-r36n9.643`. The spike (`spike/ma-negyedik-kor`, `ios/Boop/Porcelan/Kapacitas/PTeherSpike.swift`) is the
 approved look; it is throwaway and is not merged.
 
+## The approved look (OK 2, owner 2027-01-02: „tetszik, mehet”)
+
+The second spike look on `spike/ma-negyedik-kor` (`PTeherSpike.swift`, stills `assets/2027-01-02-napi-teher/5-…`, `6-…`)
+is what gets built; where a task below names a screen part differently, this section wins. The ring's name: **Hajtás**.
+
+- **Hero:** a twelve-hour clock on a solid face with ordinary hands (`PTeherOra`): inner ring = morning (12 · 3 · 6 · 9),
+  outer ring = afternoon and evening (24 · 15 · 18 · 21); an event's arc wears the colour of its main kind of load;
+  a quiet porcelain line = sleep with the moon on it; a leaf on what feeds. Under it „86%” beside the verdict pill,
+  then one sentence.
+- **Three kinds of load, one colour each everywhere:** Mentális `PCHue.sky` · Társas `PCHue.food` · Fizikai
+  `PCHue.load`; what feeds = `PC.better`. Three tinted gauges with the band word (kicsi / közepes / sok).
+- **One „Atlas javaslatai” card** with one sentence and a red count; it opens the proposals page (one tile per
+  proposal: mark and X on top, the sentence, one quiet wide button; „Kérek más javaslatot” when none is left).
+- **„A napod és a várható terhelése”:** the whole day in time order, in front: one tile per event (start and end, a
+  colour bar, the name, a three-slot meter per kind, „Feltölt” with a leaf, a red note on a clash), quiet rows for
+  meals and bedtime, a „Most” line, a red line above a gapless chain. A tile opens the label drawer.
+- **A carousel** (`PCCarousel`): A heted (seven bars) · Mi tölt, mi merít · Védett idők, each opening its page.
+- Then Atlas's note. No „Fej · Társaság · Test”, no bare door rows, no 24-hour dial (`docs/IZLES.md`, 2027-01-02).
+
 ## Global Constraints
 
 - `docs/IZLES.md`, `.claude/skills/atepites/kanon.md`, `design-taste`: one hero, no filler, nothing twice, one hue per
