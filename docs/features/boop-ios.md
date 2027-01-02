@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,19 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2027-01-02 — Váltott hetek: a block may alternate an A and a B week (`mezo-r36n9.593`, decision #TBD).** The
+> switch „Váltott hetek” is on the *Mezociklus* tab of the block builder (`PBlokkMezo`, template or a block that has not
+> started) and on the *Mezociklus* step of the Rutin wizard; once on, *Napok* and *Izmok* carry one „A hét · B hét”
+> switch (`PBlokkHetek`). It asks the length from an even one (8 → 7 or 9) and gives the old length back when turned
+> off; a saved block loses its B week only after a question. On a day: „N napon szerepel” (its days, and „Külön másolat”)
+> and „Edzés cseréje” (the block's workouts, a rest day, a new one). The state is `BlockDraft` (rows with `week` +
+> `workoutKey`; what is shown is the picked week, every index sent is the whole plan's) and `BlockBuilderModel` (one
+> evaluator answer per week, a late answer of the other week is dropped). The weeks' chart names a phase once per round
+> (`PBlokkColumns`, a small `Layout`). The Edzés card says „3. hét · most az A hét”, the template's and the block's page
+> switch the week in their *Napok* card, a planned block tells its Monday instead of a start button. Server rules:
+> [`train.md`](train.md) §4 *A–B weeks*. Review launches: `-previewBlokkAB sablon|egy|fut|konnyu`, `-previewMezo
+> nullarol` (the wizard from nothing to a planned block).
 
 > **2026-12-31 — „Jól tudom?” says what it asks and what it rests on (`mezo-r36n9.606`, decision #355).** The non-pattern cards of A heted (`PAHetedPage.itemCard`). A life event asks `AHetedLifeEvent.cardSentence`, an older one its `title`; a chat fact shows his own words from `evidence`. A merge proposal has its own eyebrow („Összevonnám”) and lists the facts it would replace (`AHetedAsk.mergeSources`: nil = not a merge, empty = the members are unknown) in `PAHetedMergeSources`; its stamps say „Összevontam” and „Külön hagyom őket”. `FactCandidate.mergeSources` decodes leniently, so a week cached before it still opens. At the accessibility sizes `PAHetedText` gives long words soft hyphens at their Hungarian syllables (`aHetedSoftHyphens`; the display face breaks anywhere and iOS's own Hungarian breaks are often wrong), VoiceOver reads the plain text. „Pontosítom” stops at the server's 500 characters. Preview: `-previewAHeted page -hetedScroll facts -hetedCard f1|m1|f2|e1|f4`. Server side: [companion.md](companion.md).
 
