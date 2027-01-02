@@ -20,11 +20,11 @@ import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
@@ -46,6 +46,7 @@ class WeightDiagnosisIT extends AbstractIntegrationTest {
     @Autowired private MealPopulator mealPopulator;
     @Autowired private PantryItemPopulator pantryItemPopulator;
     @Autowired private PatternPopulator patternPopulator;
+    @Autowired private JdbcTemplate jdbc;
 
     private static LocalDate someMonday() {
         LocalDate date = LocalDate.now().minusWeeks(1);
@@ -75,7 +76,7 @@ class WeightDiagnosisIT extends AbstractIntegrationTest {
         weightLogPopulator.createWeightLog(user, monday.plusDays(1), new BigDecimal("79.8"));
         weightLogPopulator.createWeightLog(user, monday.plusDays(2), new BigDecimal("79.6"));
         // The existing row was generated AFTER the last weigh-in went in — nothing newer landed.
-        Instant generatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        Instant generatedAt = databaseNow();
         DiagnosisEntity existing = diagnosisPopulator.weightDiagnosis(user, monday, generatedAt);
 
         Instant dayStart = LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
@@ -102,7 +103,7 @@ class WeightDiagnosisIT extends AbstractIntegrationTest {
         WeightLogEntity thirdWeighIn =
                 weightLogPopulator.createWeightLog(user, monday.plusDays(2), new BigDecimal("79.6"));
         // The existing row was generated AFTER all three weigh-ins went in — nothing newer landed.
-        Instant generatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        Instant generatedAt = databaseNow();
         DiagnosisEntity existing = diagnosisPopulator.weightDiagnosis(user, monday, generatedAt);
 
         // A weigh-in log gets edited/deleted after generation — the live window now has only 2.
@@ -118,6 +119,11 @@ class WeightDiagnosisIT extends AbstractIntegrationTest {
         assertThat(response.getStale()).isTrue();
         long quotaAfter = diagnosisRepository.countGeneratedOn(user, dayStart, dayEnd);
         assertThat(quotaAfter).isEqualTo(quotaBefore);
+    }
+
+    /** The change log is stamped by the database: under load its clock and the test's differ by more than the steps here. */
+    private Instant databaseNow() {
+        return jdbc.queryForObject("select clock_timestamp()", java.time.OffsetDateTime.class).toInstant();
     }
 
     private void plantSentinel(UUID user, String json) {
