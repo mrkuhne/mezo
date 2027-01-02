@@ -1,0 +1,470 @@
+{
+ "round": "a1",
+ "round_cap_usd": 9.0,
+ "jobs": [
+  {
+   "id": "pc-fig-test-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: test",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He stands upright with a soft yellow measuring tape hanging round his neck like a scarf; with one hand he holds an off-white clipboard against his body, in the other hand a wooden pencil. His two round glowing eyes look straight at the viewer, calm and attentive. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-test-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-hat-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: hat",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He holds up with both hands a short steel cable-machine handle bar with black rubber grips, a short loose piece of steel cable with a snap hook hanging from its middle, and offers it to the viewer. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-hat-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-far-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: far",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He holds out a flat honey-yellow resistance band loop, stretched a little between his two hands, offering it to the viewer. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-far-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-torzs-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: torzs",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He holds out a slate-grey medicine ball towards the viewer with both hands. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-torzs-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-roplabda-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: roplabda",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He holds a white volleyball with both hands in front of his chest, about to toss it gently to the viewer. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-roplabda-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-tenisz-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: tenisz",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He holds out a yellow tennis ball on one open palm towards the viewer; a tennis racket is tucked under his other arm. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-tenisz-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-trx-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: trx",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He holds out two black suspension-trainer handles towards the viewer, one in each hand; their flat yellow straps hang down from his hands in short loose loops that end above the floor. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-trx-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-sport-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: sport",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He holds out a pair of light grey trainers, one shoe in each hand, towards the viewer. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-sport-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-ebredes-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: ebredes",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He holds up a small round off-white alarm clock with two little bells on top in both hands, showing it to the viewer; its face is blank, with two plain hands and no numbers. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ebredes-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-regen-v3-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: regen",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He holds out one thick turquoise foam roller, a plain smooth cylinder as long as his forearm, towards the viewer with both hands. His two round glowing eyes look straight at the viewer, calm and gentle. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-regen-v3-a1.png"
+  },
+  {
+   "id": "pc-fig-terheles-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: terheles",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He holds out a slate-blue sports water bottle towards the viewer with one hand; the other forearm is raised to show a small sports watch on his wrist, its little dark screen blank. His two round glowing eyes look straight at the viewer, large, soft and caring, his head tilted a little to one side. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-terheles-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-eletmod-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: eletmod",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He walks along in a relaxed stride beside the viewer, a small slate-blue shoulder bag across his body, his head turned to the viewer. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-eletmod-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-tura-v2-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: tura",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He is on a hike with the viewer: a small slate-blue backpack on his back, one foot up on a rounded grey rock, he has turned back to the viewer and waves them on with one hand. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. The rock is under his foot. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-tura-v2-a1.png"
+  },
+  {
+   "id": "pc-fig-lab-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: lab",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He stands upright beside one large slate-grey weight plate that stands on its edge on the floor and reaches up to his chest; one hand rests on top of the plate, the other hand is held out, palm up, inviting the viewer to begin. His two round glowing eyes look straight at the viewer, ready and encouraging. The whole body and the plate are inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-lab-a1.png"
+  },
+  {
+   "id": "pc-fig-futas-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: futas",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He waits at the start of a run for the viewer: in one raised hand he holds up a round silver stopwatch, thumb on its button; with the other hand he holds out a slate-blue sports water bottle towards the viewer; a pair of light grey running shoes stands on the floor right beside his feet. His two round glowing eyes look straight at the viewer, bright and glad, the lower edge of each eye curved up a little like a smile. The whole body and the shoes are inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-futas-a1.png"
+  },
+  {
+   "id": "pc-fig-kihagy-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas, helper role: kihagy",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: a small friendly companion robot, compact and softly rounded: a large rounded cream-white matte porcelain head with a wide dark glossy visor that shows only his two warm softly glowing eyes, no mouth, no nose and no reflection in the visor; a short rounded cream-white matte porcelain body with one slate-blue band round the waist; slate-blue arms with rounded hands of four soft fingers; short cream-white legs with slate-blue knee joints and rounded cream-white feet; in the middle of his chest one small flat ring emblem woven from five soft pastel bands, turquoise, honey yellow, blue, coral and lavender. He wears no clothes. The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it. His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; he is small, about the height of a young child, never tall, never slim. Do not keep the standing pose of image 1. He brings comfort: a folded soft slate-blue blanket hangs over one forearm and with the other hand he holds out a steaming off-white mug towards the viewer. His two round glowing eyes look straight at the viewer, large, soft and caring, his head tilted a little to one side. The whole body from head to feet is inside the picture, body turned three-quarters towards the left of the picture. Soft matte 3D render in sculpted clay-and-porcelain style, calm and grown-up, not a cartoon, not a toy advert, not a photo. Soft key light from the upper left, no cast shadow on the ground. Plain flat very light grey background, generous empty margin on every side, nothing cropped by the picture edge. One robot only, no person, no furniture that the scene does not name, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-atlas-lap-w-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-kihagy-a1.png"
+  }
+ ]
+}

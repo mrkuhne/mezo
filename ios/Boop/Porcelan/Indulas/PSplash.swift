@@ -19,7 +19,6 @@ struct PSplash: View {
 /// stands in when the person's profile is known; otherwise the Atlas mark, dimmed.
 struct POffline: View {
     @Environment(Session.self) private var session
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var busy = false
 
@@ -28,7 +27,7 @@ struct POffline: View {
             PCGround(lean: .pale).ignoresSafeArea()
             ScrollView {
                 VStack(spacing: 14) {
-                    if PCFigure.shows("nincsnet", sex: sex, typeSize: typeSize) {
+                    if PCFigure.shows("nincsnet", typeSize: typeSize) {
                         PCCheckinFigure("nincsnet", height: 250) { mark }
                     } else {
                         mark.padding(.top, typeSize.isAccessibilitySize ? 0 : 60)

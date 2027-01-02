@@ -10,16 +10,16 @@
 
 | Kind | Catalog name | In code | Never |
 |---|---|---|---|
-| **Character scene** | `pc-fig-<scene>-<m\|f>` | `PCSceneCard(hue:scene:…)` for the page's lead card, `PCFigureView` elsewhere; the name comes from `PCFigure.name(scene, sex:)`; the sex from the profile only (`pcFigureSex` in the environment) | `Image("pc-fig-…")` by hand; guessing the sex; two scenes on one screen |
+| **Character scene** | `pc-fig-<scene>` (+ `-pislog`, `-ragyog` motion stills) | `PCSceneCard(hue:scene:…)` for the page's lead card, `PCFigureView` elsewhere; the name comes from `PCFigure.name(scene)`; the picture is drawn by `PCFigureImage`, which adds the blink and the ring glow | `Image("pc-fig-…")` written by hand; a picture chosen by the profile's sex |
 | **Icon** | `pc-ico-<key>` | `PCSymbol("<system symbol name>")` wherever a symbol would stand. It shows the clay picture when `PCIconSet.keys` knows the symbol, else the drawn symbol | `Image(systemName:)` in a Porcelán screen for a symbol the set knows |
-| **Object** | `pc-obj-<thing>` | `PCObject("pc-obj-…", fallback: "<symbol>", hue:, size:, plinth:)`: the stand-in where the profile has no sex, and the small hero of a tile | a new object where an icon or a scene already says it |
+| **Object** | `pc-obj-<thing>` | `PCObject("pc-obj-…", fallback: "<symbol>", hue:, size:, plinth:)`: the stand-in where a scene has no picture, and the small hero of a tile | a new object where an icon or a scene already says it |
 | **Body map** | `pc-body-male` / `-female` / `-neutral` | the Test page's figure; muscles and readings are drawn over it natively | generating a body picture as data |
 
 Choosing a scene from data is already written: `TrainScene` (a gym day from its exercises' muscles, a sport from its
 kind, with the stand-ins) and `PCCheckinScene` (a check-in question's low / middle / high picture). Use them; do not
 write a second chooser.
 
-## 2. Character scenes (94 scenes × man and woman, + 1 shared picture)
+## 2. Character scenes (102 pictures of Atlas, one for everyone; owner 2026-12-31, `mezo-r36n9.611`)
 
 | Group | Scene keys |
 |---|---|
@@ -29,9 +29,9 @@ write a second chooser.
 | Body data, scores | `merleg` `meres` `alvas` `ebredes` `regen` `terheles` `eletmod` `cel` |
 | Food | `etkezik` `fozes` `bevasarlas` `kamra` `recept` `foto` `alma` `seta` `viz` `kave` `kiegeszito` |
 | Experts (row 4, 2026-12-21) | `kiserlet` (studies a small flask, a notebook at the chest) `joslat` (looks into a crystal ball) `velemeny` (listens, hand at the chin) — the Kísérletek, Jóslatok and Vélemények rólad pages |
-| Planning, chat, celebration | `tervez` `naptar` `szokas` `beszelget` `profil` `osszekotes` `kihagy` `nincsnet` `siker` `udvozles-p` (the pair, one picture, no `-m`/`-f`) |
+| Planning, chat, celebration | `tervez` `naptar` `szokas` `beszelget` `profil` `osszekotes` `kihagy` `nincsnet` `siker` `udvozles` |
 | Check-in | `ci-<question>-1/2/3`: low, middle and high third for 15 questions (32 scenes; where a third has no picture the nearest one stands in) |
-| Full-screen show pages (`PCShowPage`, `pc-ind-<key>-m/-f`, 1320 × 2351) | `hajnal` `osszerak` `emlek` `beszel` (Indulás, row 30) · `rutin` the Rutin wizard's opening page, setting stepping stones toward a flag · `ismer` „Már ismerlek egy kicsit", sitting on a pebble beside the pearl orb with a tape, a scale and a flame (row 28, round f28, 2026-12-22) · `konyha` the Rutin wizard's Étel show page, at a porcelain kitchen counter on a meadow, finishing a plate (row 28b, round f28b, 2026-12-23) |
+| Full-screen show pages (`PCShowPage`, `pc-ind-<key>`, 1320 × 2351) | `hajnal` `osszerak` `emlek` `beszel` (Indulás, row 30) · `rutin` the Rutin wizard's opening page, setting stepping stones toward a flag · `ismer` „Már ismerlek egy kicsit", sitting on a pebble beside the pearl orb with a tape, a scale and a flame (row 28, round f28, 2026-12-22) · `konyha` the Rutin wizard's Étel show page, at a porcelain kitchen counter on a meadow, finishing a plate (row 28b, round f28b, 2026-12-23) |
 
 Already placed by the picture round (see `07-karakterkepek.md` §2): sign-in and first run, Ma and its sheets, the
 three score pages, Alvás, the quick loggers, check-in and the evening close, Étel and its subpages, Napló and A heted,
@@ -44,7 +44,7 @@ the experts themselves (each has its own clay face; their three pages do have sc
 **Widgets and the live card (row 31, 2026-12-25).** The widget extension cannot read the app's catalog, and a widget
 draws nothing when a picture is too large for its memory budget. So `ios/BoopWidgets/Assets.xcassets` holds its own
 downscaled copies, made with `sips -Z`: the icons `etel` `edzes` `bed` `moon` `sun` `bell` `pills` `clock` at 132 px and
-the scenes `etkezik` `suly` `alvas` `este` `piheno` `reggel` (man and woman) at 420 px, 1.8 MB together. `PWKind`
+the scenes `etkezik` `suly` `alvas` `este` `piheno` `reggel` at 420 px (no motion stills: a widget is a still picture). `PWKind`
 (`ios/BoopLive/Porcelan/PWidgetParts.swift`) maps a thing to its icon and scene. When a source picture is regenerated,
 copy it again; a new kind needs its copy there, no project-file edit (the folder is synchronised).
 
@@ -84,7 +84,7 @@ drawn symbols for comparison.
 
 `pc-obj-reggel` · `pc-obj-tegnap` · `pc-obj-etel` · `pc-obj-naplo` · `pc-obj-edzes` · `pc-obj-sport` · `pc-obj-futas` ·
 `pc-obj-ropi` · `pc-obj-sleep` · `pc-obj-water` · `pc-obj-test`. They are the older glazed-porcelain family: today the
-stand-in when the profile has no sex and the small hero of a few tiles. Do not add to this family; a new small thing is
+stand-in where a scene has no picture and the small hero of a few tiles. Do not add to this family; a new small thing is
 an **icon**, a new moment is a **scene**.
 
 ## 5. When a run needs a picture, in this order
@@ -98,9 +98,13 @@ an **icon**, a new moment is a **scene**.
    <round> <cap> <key>` writes the batch, `fal.mjs plan` then `run`, `scripts/cut-ico.sh <raw> <key>` cuts it
    (`FILL=1` for a pale area closed in by the object). About 1 cent a picture; put it next to five existing icons at
    tab size and at row size before keeping it.
-4. **A new scene**: SKILL.md §7 (man and woman, the candidate-2 references, eyes with a target, clothes that fit).
+4. **A new scene**: add it to `assets/scripts/atlas-set.py` (what Atlas does to help, never the activity itself; eyes on
+   the user or on what he holds), then `atlas-set.py scenes <tag> <key>` → `fal.mjs plan` / `run` → look at it → add it
+   to `manifest/atlas-set.json` → `atlas-set.py motion <tag> pislog <key>` (and `ragyog` where he speaks to the user)
+   → `atlas-cut.py <lift binary> <work dir> <key>`, which tones it, cuts it and writes the catalog entries. 3 cents a
+   picture, 6 for a full-screen one; each motion still costs the same again.
 
-Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: **11.64 USD of the owner's 13** (2026-12-22, after row 28's scenes and row 29b's five icons; the exact sum is `assets/manifest/ledger.json`).
+Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: the exact sum is `assets/manifest/ledger.json` (`node scripts/fal.mjs ledger`); the Atlas set (round `a1`) had its own 9 USD approval on 2027-01-02.
 
 ## 6. Open, the owner has not looked through everything
 

@@ -2,6 +2,7 @@ import SwiftUI
 import EventKit
 import BoopCore
 import BoopDesign
+import BoopShared
 
 /// Switches on the session: splash, sign-in, offline, onboarding or the shell.
 struct RootView: View {
@@ -70,7 +71,6 @@ struct RootView: View {
             } else if let what = UserDefaults.standard.string(forKey: "previewLaunch") {
                 // The launch and the no-server page in Porcelán (Zárás Z3): `-previewLaunch splash|offline`.
                 Group { if what == "offline" { POffline() } else { PSplash() } }
-                    .environment(\.pcFigureSex, UserDefaults.standard.string(forKey: "pcSex"))
             } else if UserDefaults.standard.bool(forKey: "previewWait") {
                 // The shared waiting tile in every state (mezo-r36n9.526).
                 PWaitGallery()
@@ -104,17 +104,7 @@ struct RootView: View {
             shell
             #endif
         }
-        .environment(\.pcFigureSex, figureSex)
-        .background { WidgetLookTriggers(sex: figureSex) }   // the widgets wear the same look (row 31)
-    }
-
-    /// The character is the user's mirror: the profile's sex field picks it, never a name or a photo. Set here, above the
-    /// shell, so every sheet and cover sees it too.
-    private var figureSex: String? {
-        #if DEBUG
-        if let s = UserDefaults.standard.string(forKey: "pcSex") { return s }
-        #endif
-        return testadatok?.profile?.sex
+        .task { WidgetLookStore.removeLeftover() }   // older versions kept the character's sex for the widgets
     }
 
     @ViewBuilder private var shell: some View {

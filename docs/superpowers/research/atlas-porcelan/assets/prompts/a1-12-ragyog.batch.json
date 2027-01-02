@@ -1,0 +1,441 @@
+{
+ "round": "a1",
+ "round_cap_usd": 9.0,
+ "jobs": [
+  {
+   "id": "pc-fig-reggel-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: reggel, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/pc-fig-reggel-s-atlas-p1.webp"
+    ]
+   },
+   "out": "raw/a1/pc-fig-reggel-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-este-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: este, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-este-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-este-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-etel-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: etel, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/pc-fig-etel-atlas-p1.webp"
+    ]
+   },
+   "out": "raw/a1/pc-fig-etel-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-iras-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: iras, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/pc-fig-iras-atlas-p1.webp"
+    ]
+   },
+   "out": "raw/a1/pc-fig-iras-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-test-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: test, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-test-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-test-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-piheno-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: piheno, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/pc-fig-piheno-s-atlas-p1.webp"
+    ]
+   },
+   "out": "raw/a1/pc-fig-piheno-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-beszelget-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: beszelget, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/pc-fig-beszelget-atlas-2-p1.webp"
+    ]
+   },
+   "out": "raw/a1/pc-fig-beszelget-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-profil-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: profil, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-profil-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-profil-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-udvozles-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: udvozles, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-udvozles-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-udvozles-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-velemeny-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: velemeny, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-velemeny-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-velemeny-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-naptar-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: naptar, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-naptar-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-naptar-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-siker-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: siker, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-siker-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-siker-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-rekord-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: rekord, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-rekord-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-rekord-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-kesz-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: kesz, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-kesz-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-kesz-ragyog-a1.png"
+  },
+  {
+   "id": "pc-fig-cel-ragyog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: cel, ragyog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-cel-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-cel-ragyog-a1.png"
+  }
+ ]
+}

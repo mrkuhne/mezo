@@ -93,7 +93,6 @@ struct PTestadatokPage: View {
     @Environment(\.openPick) private var openPick
     @Environment(\.foodClient) private var food
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.pcFigureSex) private var figureSex
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var profile: TDProfile { store.profile ?? TDProfile() }
@@ -108,7 +107,7 @@ struct PTestadatokPage: View {
         let v = s.value <= 1 ? s.value * 100 : s.value
         return ((v * 10).rounded() / 10, s.date)
     }
-    private var leads: Bool { PCFigure.shows("meres", sex: figureSex, typeSize: typeSize) }
+    private var leads: Bool { PCFigure.shows("meres", typeSize: typeSize) }
     private var firstLoad: Bool { (store.profile == nil && store.problem == nil) || ReviewSwitch.holdLoading }
 
     var body: some View {

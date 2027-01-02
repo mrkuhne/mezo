@@ -20,12 +20,11 @@ struct PMealStepPage<Content: View, Foot: View>: View {
     @ViewBuilder var foot: Foot
     @Environment(\.pcSkin) private var skin
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var figure: Bool {
         guard figureShown, let scene else { return false }
-        return PCFigure.shows(scene, sex: sex, typeSize: typeSize)
+        return PCFigure.shows(scene, typeSize: typeSize)
     }
 
     var body: some View {

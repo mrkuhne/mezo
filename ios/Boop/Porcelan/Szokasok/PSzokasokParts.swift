@@ -60,9 +60,8 @@ struct PSzBackPage<Content: View, Trailing: View>: View {
     @ViewBuilder var content: Content
 
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
-    private var leads: Bool { scene.map { PCFigure.shows($0, sex: sex, typeSize: typeSize) } ?? false }
+    private var leads: Bool { scene.map { PCFigure.shows($0, typeSize: typeSize) } ?? false }
 
     var body: some View {
         PCPage(tab: PSz.tab) {

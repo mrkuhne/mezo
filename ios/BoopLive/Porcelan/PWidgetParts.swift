@@ -71,7 +71,7 @@ enum PWKind: Equatable {
         }
     }
 
-    /// The character's scene (`pc-fig-<scene>-m/-f`).
+    /// The character's scene (`pc-fig-<scene>`): Atlas, one picture for everyone.
     var scene: String {
         switch self {
         case .meal: "etkezik"
@@ -124,18 +124,15 @@ struct PWSeat: View {
     }
 }
 
-/// The character in the scene of the thing, or the thing's clay icon when the profile gives no sex (or the picture is
-/// missing). Hidden from VoiceOver; the picture never carries information.
+/// Atlas in the scene of the thing, or the thing's clay icon when the picture is missing. Hidden from VoiceOver; the picture never carries information.
 struct PWFigure: View {
     let kind: PWKind
-    let sex: String?
     private var name: String? {
-        guard let who = sex.flatMap({ ["M": "m", "F": "f"][$0] }) else { return nil }
-        let n = "pc-fig-\(kind.scene)-\(who)"
+        let n = "pc-fig-\(kind.scene)"
         return UIImage(named: n) == nil ? nil : n
     }
-    /// Whether a character picture exists for this thing and this profile.
-    static func has(_ kind: PWKind, sex: String?) -> Bool { PWFigure(kind: kind, sex: sex).name != nil }
+    /// Whether a character picture exists for this thing.
+    static func has(_ kind: PWKind) -> Bool { PWFigure(kind: kind).name != nil }
 
     var body: some View {
         Group {

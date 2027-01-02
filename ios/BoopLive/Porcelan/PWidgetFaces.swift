@@ -76,7 +76,6 @@ struct PNextFace: View {
 struct PDayFace: View {
     let day: WidgetDay
     let date: Date
-    let sex: String?
     @Environment(\.widgetRenderingMode) private var mode
 
     private var reminders: [WidgetSnapshot.ReminderRow] { day.shownReminders }
@@ -88,8 +87,8 @@ struct PDayFace: View {
             if reminders.isEmpty {
                 // the figure stands on the card's floor: it runs past the content's margin to the widget's edge. With
                 // no figure (no profile, signed out) the side stays empty: the left side's icon already says it
-                if PWFigure.has(PWKind(day), sex: sex) {
-                    PWFigure(kind: PWKind(day), sex: sex).frame(maxWidth: 124, maxHeight: .infinity, alignment: .bottom)
+                if PWFigure.has(PWKind(day)) {
+                    PWFigure(kind: PWKind(day)).frame(maxWidth: 124, maxHeight: .infinity, alignment: .bottom)
                         .padding(.bottom, -16).padding(.top, -4)
                 }
             } else {
@@ -106,8 +105,8 @@ struct PDayFace: View {
         switch day.state {
         case .normal where rows.isEmpty:
             // only reminders are left today: the picture holds the place, the ticks say the rest
-            let standing = PWFigure.has(.reminder, sex: sex)
-            PWFigure(kind: .reminder, sex: sex)
+            let standing = PWFigure.has(.reminder)
+            PWFigure(kind: .reminder)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: standing ? .bottom : .center)
                 .padding(.bottom, standing ? -16 : 0).padding(.top, standing ? -4 : 0)
         case .normal:

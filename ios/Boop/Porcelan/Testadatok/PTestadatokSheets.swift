@@ -21,7 +21,7 @@ struct PTDEditSheet: View {
 
     private var scene: String? {
         switch editor {
-        case .sex: nil            // the two choices are the man and the woman themselves
+        case .sex: nil            // the two choices stand alone
         case .activity: "eletmod"
         default: "meres"
         }
@@ -46,11 +46,9 @@ struct PTDEditSheet: View {
         case .sex:
             PCChoiceTiles([true, false], selected: draft.male, name: { $0 ? "Férfi" : "Nő" },
                           onPick: { draft.male = $0 }) { male in
-                if let n = PCFigure.name("meres", sex: male ? "M" : "F") {
-                    Image(n, bundle: .main).resizable().scaledToFit().accessibilityHidden(true)
-                } else {
-                    PCSymbol(male ? "figure.stand" : "figure.stand.dress", size: 40).foregroundStyle(PC.ink2)
-                }
+                // the plain system signs: the two clay busts are the same picture, and the man and the woman are gone
+                Image(systemName: male ? "figure.stand" : "figure.stand.dress").font(.system(size: 44, weight: .light))
+                    .foregroundStyle(PC.ink2).accessibilityHidden(true)
             }
         case .birth:
             PCWell(padding: 10) {

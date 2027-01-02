@@ -35,7 +35,7 @@ no video. The scene list, rewritten to this rule: `docs/superpowers/research/atl
 2. **Pictures.** Generate round by round; look at every picture enlarged (eyes on a target, the ring present, four
    fingers, no clothes, nothing floating, no reflection in the visor); redo what fails; cut with `cut.sh` /
    resize the full-screen ones. Catalog names lose the sex: `pc-fig-<scene>`, `pc-ind-<scene>`.
-   **Motion stills** from each accepted picture (`atlas.py motion <scene>`, then `motion-cut.py`: the base picture's own
+   **Motion stills** from each accepted picture (`atlas-set.py motion <tag> pislog|ragyog <key>`, then `atlas-cut.py`: the base picture's own
    matte, only the visor or the ring kept): `<name>-pislog` for every scene, `<name>-ragyog` where he speaks to the user
    (main pages, talk, celebration, full-screen openers). A still that moved anything else is redone or left out.
 3. **App.** `PCFigureImage` (from the spike) draws every figure with the two motions: still under Reduce Motion, in Low

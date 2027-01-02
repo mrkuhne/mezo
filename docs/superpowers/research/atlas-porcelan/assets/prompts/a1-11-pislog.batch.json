@@ -1,0 +1,2529 @@
+{
+ "round": "a1",
+ "round_cap_usd": 9.0,
+ "jobs": [
+  {
+   "id": "pc-fig-este-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: este, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-este-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-este-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-test-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: test, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-test-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-test-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-lab-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: lab, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-lab-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-lab-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-futas-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: futas, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-futas-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-futas-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-kihagy-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: kihagy, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-kihagy-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-kihagy-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-vall-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: vall, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-vall-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-vall-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-hat-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: hat, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-hat-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-hat-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-mell-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: mell, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-mell-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-mell-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-far-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: far, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-far-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-far-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-kar-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: kar, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-kar-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-kar-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-torzs-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: torzs, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-torzs-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-torzs-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ugras-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ugras, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ugras-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ugras-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-suly-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: suly, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-suly-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-suly-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-terem-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: terem, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-terem-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-terem-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-szunet-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: szunet, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-szunet-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-szunet-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-kesz-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: kesz, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-kesz-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-kesz-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-rekord-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: rekord, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-rekord-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-rekord-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-roplabda-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: roplabda, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-roplabda-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-roplabda-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-joga-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: joga, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-joga-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-joga-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-tura-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: tura, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-tura-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-tura-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-bicikli-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: bicikli, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-bicikli-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-bicikli-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-uszas-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: uszas, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-uszas-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-uszas-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-foci-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: foci, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-foci-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-foci-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-kosar-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: kosar, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-kosar-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-kosar-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-tenisz-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: tenisz, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-tenisz-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-tenisz-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-trx-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: trx, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-trx-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-trx-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-cross-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: cross, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-cross-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-cross-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-sport-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: sport, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-sport-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-sport-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-merleg-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: merleg, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-merleg-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-merleg-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-meres-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: meres, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-meres-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-meres-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-alvas-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: alvas, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-alvas-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-alvas-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ebredes-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ebredes, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ebredes-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ebredes-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-regen-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: regen, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-regen-v3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-regen-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-terheles-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: terheles, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-terheles-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-terheles-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-eletmod-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: eletmod, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-eletmod-v3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-eletmod-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-cel-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: cel, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-cel-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-cel-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-etkezik-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: etkezik, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-etkezik-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-etkezik-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-fozes-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: fozes, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-fozes-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-fozes-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-bevasarlas-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: bevasarlas, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-bevasarlas-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-bevasarlas-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-kamra-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: kamra, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-kamra-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-kamra-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-recept-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: recept, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-recept-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-recept-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-foto-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: foto, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-foto-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-foto-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-alma-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: alma, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-alma-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-alma-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-seta-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: seta, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-seta-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-seta-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-viz-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: viz, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-viz-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-viz-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-kave-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: kave, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-kave-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-kave-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-kiegeszito-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: kiegeszito, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-kiegeszito-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-kiegeszito-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-kiserlet-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: kiserlet, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-kiserlet-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-kiserlet-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-joslat-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: joslat, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-joslat-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-joslat-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-velemeny-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: velemeny, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-velemeny-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-velemeny-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-tervez-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: tervez, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-tervez-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-tervez-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-naptar-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: naptar, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-naptar-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-naptar-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-szokas-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: szokas, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-szokas-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-szokas-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-profil-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: profil, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-profil-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-profil-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-osszekotes-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: osszekotes, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-osszekotes-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-osszekotes-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-nincsnet-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: nincsnet, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-nincsnet-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-nincsnet-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-udvozles-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: udvozles, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-udvozles-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-udvozles-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-energy-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-energy-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-energy-1-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-energy-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-energy-2-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-energy-2, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-energy-2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-energy-2-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-energy-3-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-energy-3, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-energy-3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-energy-3-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-mood-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-mood-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-mood-1-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-mood-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-mood-2-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-mood-2, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-mood-2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-mood-2-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-stress-2-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-stress-2, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-stress-2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-stress-2-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-stress-3-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-stress-3, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-stress-3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-stress-3-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-body-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-body-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-body-1-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-body-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-body-2-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-body-2, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-body-2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-body-2-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-body-3-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-body-3, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-body-3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-body-3-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-mental-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-mental-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-mental-1-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-mental-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-mental-3-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-mental-3, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-mental-3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-mental-3-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-motivation-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-motivation-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-motivation-1-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-motivation-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-motivation-3-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-motivation-3, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-motivation-3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-motivation-3-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-hunger-3-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-hunger-3, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-hunger-3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-hunger-3-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-craving-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-craving-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-craving-1-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-craving-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-craving-3-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-craving-3, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-craving-3-v2-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-craving-3-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-rested-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-rested-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-rested-1-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-rested-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-rested-3-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-rested-3, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-rested-3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-rested-3-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-soreness-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-soreness-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-soreness-1-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-soreness-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-soreness-3-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-soreness-3, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-soreness-3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-soreness-3-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-pain-3-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-pain-3, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-pain-3-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-pain-3-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-digestion-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-digestion-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-digestion-1-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-digestion-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-connection-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-connection-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-connection-1-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-connection-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-ci-day-1-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: ci-day-1, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/a1/pc-fig-ci-day-1-a1.png"
+    ]
+   },
+   "out": "raw/a1/pc-fig-ci-day-1-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-reggel-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: reggel, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/pc-fig-reggel-s-atlas-p1.webp"
+    ]
+   },
+   "out": "raw/a1/pc-fig-reggel-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-piheno-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: piheno, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/pc-fig-piheno-s-atlas-p1.webp"
+    ]
+   },
+   "out": "raw/a1/pc-fig-piheno-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-etel-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: etel, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/pc-fig-etel-atlas-p1.webp"
+    ]
+   },
+   "out": "raw/a1/pc-fig-etel-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-iras-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: iras, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/pc-fig-iras-atlas-p1.webp"
+    ]
+   },
+   "out": "raw/a1/pc-fig-iras-pislog-a1.png"
+  },
+  {
+   "id": "pc-fig-beszelget-pislog-a1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Atlas motion still: beszelget, pislog",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/p1/pc-fig-beszelget-atlas-2-p1.webp"
+    ]
+   },
+   "out": "raw/a1/pc-fig-beszelget-pislog-a1.png"
+  }
+ ]
+}

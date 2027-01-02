@@ -21,7 +21,6 @@ struct WorkoutCeremonyDetails: View {
     let onNote: () -> Void, onBack: () -> Void, onDone: () -> Void
 
     @Environment(\.dynamicTypeSize) var type
-    @Environment(\.pcFigureSex) var figureSex
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @AccessibilityFocusState var recapFocused: Bool
     @Environment(\.trainClient) var train

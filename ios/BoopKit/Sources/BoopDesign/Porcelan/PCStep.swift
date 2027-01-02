@@ -60,7 +60,6 @@ public struct PCStepPage<Content: View, Foot: View>: View {
     @ViewBuilder var content: Content
     @ViewBuilder var foot: Foot
     @Environment(\.pcSkin) private var skin
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ title: String?, why: String? = nil, scene: String? = nil, mark: PCStepMark? = nil, figureShown: Bool = true,
@@ -69,7 +68,7 @@ public struct PCStepPage<Content: View, Foot: View>: View {
         self.onBack = onBack; self.content = content(); self.foot = foot()
     }
 
-    private var figure: Bool { figureShown && (scene.map { PCFigure.shows($0, sex: sex, typeSize: typeSize) } ?? false) }
+    private var figure: Bool { figureShown && (scene.map { PCFigure.shows($0, typeSize: typeSize) } ?? false) }
 
     public var body: some View {
         ScrollView {
@@ -317,7 +316,7 @@ public struct PCColumns: View {
 /// **A showcase page** between two chapters of a guided flow („Mit tud Atlas", owner 2026-12-19): one full-screen
 /// picture of the person's own world, edge to edge from the top, melting into the ground below; over its melting edge a
 /// live element (Atlas answering with its mark, a big number), then the title and one sentence. No question, one way on.
-/// `picture` is the catalog name without its sex: `pc-ind-hajnal` → `pc-ind-hajnal-m` / `-f` by `pcFigureSex`.
+/// `picture` is the catalog name (`pc-ind-hajnal`): Atlas in the scene, one picture for everyone.
 /// The picture is decoration (hidden from VoiceOver); in dark mode it is dimmed so it does not glare.
 public struct PCShowPage<Live: View, Foot: View>: View {
     @Environment(\.pcStepClose) private var close
@@ -330,22 +329,12 @@ public struct PCShowPage<Live: View, Foot: View>: View {
     @ViewBuilder var live: Live
     @ViewBuilder var foot: Foot
     @Environment(\.pcSkin) private var skin
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.colorScheme) private var scheme
 
     public init(picture: String, title: String, text: String, source: String? = nil, mark: PCStepMark? = nil,
                 onBack: (() -> Void)? = nil, @ViewBuilder live: () -> Live, @ViewBuilder foot: () -> Foot) {
         self.picture = picture; self.title = title; self.text = text; self.source = source; self.mark = mark
         self.onBack = onBack; self.live = live(); self.foot = foot()
-    }
-
-    /// The catalog name for this person: the woman for „F", the man otherwise.
-    public static func name(_ picture: String, sex: String?) -> String {
-        #if DEBUG
-        // Proof round mezo-r36n9.611 (throwaway): `-pcCast robot` shows Atlas where a full-screen picture of him exists.
-        if UserDefaults.standard.string(forKey: "pcCast") == "robot", PCObject.exists(picture + "-robot-c") { return picture + "-robot-c" }
-        #endif
-        return picture + (sex == "F" ? "-f" : "-m")
     }
 
     public var body: some View {
@@ -355,8 +344,7 @@ public struct PCShowPage<Live: View, Foot: View>: View {
             let tall = min(width * 2351 / 1320, full)
             ZStack(alignment: .top) {
                 PCGround(lean: .pale).ignoresSafeArea()
-                Image(Self.name(picture, sex: sex), bundle: .main)
-                    .resizable().scaledToFill()
+                PCFigureImage(picture).scaledToFill()
                     .frame(width: width, height: tall).clipped()
                     .overlay { if scheme == .dark { Color.black.opacity(0.3) } }
                     // melts into the ground itself (a mask, not a painted fade: the pale ground is not one colour)

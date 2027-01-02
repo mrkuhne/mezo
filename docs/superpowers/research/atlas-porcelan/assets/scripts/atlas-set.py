@@ -16,7 +16,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from atlas import ATLAS, FACES, STYLE, FLUX, BIG, IDENT, ROOT
 
 ROUND, CAP = 'a1', 9.0
-BODY = ATLAS.format(face=FACES['a']) + (' His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; '
+IDENT_W = 'raw/a1/pc-fig-atlas-lap-w-a1.webp'   # his chubby whole-body identity picture, drawn once from the set's own `suly`
+BODY = ATLAS.format(face=FACES['a']) + (' The visor is plain black from edge to edge apart from the two eyes: it mirrors nothing, no coloured reflection of any object in it.'
+                                       ' His proportions are exactly those of image 1: a big round head, a short, wide, chubby body and very short legs; '
                                        'he is small, about the height of a young child, never tall, never slim.')
 YOU = 'His two round glowing eyes look straight at the viewer'
 GLAD = f'{YOU}, bright and glad, the lower edge of each eye curved up a little like a smile.'
@@ -34,6 +36,14 @@ S = {
  'este': ('3:4', False, f'He holds out a steaming off-white ceramic mug of tea towards the viewer with both hands. {YOU}, calm and gentle.', H),
  'test': ('3:4', True, 'He stands upright with a soft yellow measuring tape hanging round his neck like a scarf; with one hand he holds an off-white clipboard '
           f'against his body, in the other hand a wooden pencil. {CALM}', W),
+ 'lab': ('3:4', True, 'He stands upright beside one large slate-grey weight plate that stands on its edge on the floor and reaches up to his chest; one hand rests on top '
+         f'of the plate, the other hand is held out, palm up, inviting the viewer to begin. {YOU}, ready and encouraging.',
+         'The whole body and the plate are inside the picture, body turned three-quarters towards the left of the picture.'),
+ 'futas': ('3:4', True, 'He waits at the start of a run for the viewer: in one raised hand he holds up a round silver stopwatch, thumb on its button; with the other hand '
+           f'he holds out a slate-blue sports water bottle towards the viewer; a pair of light grey running shoes stands on the floor right beside his feet. {GLAD}',
+           'The whole body and the shoes are inside the picture, body turned three-quarters towards the left of the picture.'),
+ 'kihagy': ('3:4', True, 'He brings comfort: a folded soft slate-blue blanket hangs over one forearm and with the other hand he holds out a steaming off-white mug towards '
+            f'the viewer. {CARE}', W),
  # 2 — training days: the equipment shows the day
  'vall': ('3:4', False, f'He holds out one slate-grey dumbbell towards the viewer with both hands, offering it. {GLAD}', H),
  'hat': ('3:4', True, 'He holds up with both hands a short steel cable-machine handle bar with black rubber grips, a short loose piece of steel cable with a '
@@ -53,15 +63,15 @@ S = {
  'szunet': ('3:4', True, 'He sits on a low slate-grey padded bench, feet dangling, and holds a round silver stopwatch in both hands in his lap. '
             + on('the stopwatch'), 'The whole body and the short bench are inside the picture, body turned three-quarters towards the left of the picture.'),
  'kesz': ('3:4', False, 'He holds out a folded white towel with one hand and a slate-blue sports water bottle with the other towards the viewer. ' + GLAD, H),
- 'rekord': ('3:4', False, f'He holds up a round gold medal on a coral ribbon towards the viewer with both hands, proud of the viewer. {YOU}, bright and '
-            'sparkling, the lower edge of each eye curved up a little like a smile.', H),
+ 'rekord': ('3:4', False, f'He holds a round gold medal up high in one raised hand by its short coral ribbon, showing it to the viewer and offering it to them; '
+            f'the ribbon hangs from his hand, he does not wear it, nothing is round his neck. {YOU}, bright and sparkling, the lower edge of each eye curved up a little like a smile.', H),
  # 3 — sports
  'roplabda': ('3:4', True, f'He holds a white volleyball with both hands in front of his chest, about to toss it gently to the viewer. {GLAD}', W),
  'joga': ('1:1', True, 'He kneels on the floor and unrolls a turquoise yoga mat towards the viewer with both hands, the mat still half rolled. '
           f'His head is lifted to the viewer. {YOU}, calm and gentle.', 'The whole body and the short mat are inside the picture, body turned slightly towards the left of the picture.'),
  'tura': ('3:4', True, 'He is on a hike with the viewer: a small slate-blue backpack on his back, one foot up on a rounded grey rock, he has turned back '
           f'to the viewer and waves them on with one hand. {GLAD}', W + ' The rock is under his foot.'),
- 'bicikli': ('3:4', False, f'He holds out an off-white bicycle helmet with slate-blue straps towards the viewer with both hands. {GLAD}', H),
+ 'bicikli': ('3:4', False, f'He holds out a small slate-blue bicycle helmet with air vents towards the viewer with both hands; the helmet is clearly smaller than his head. {GLAD}', H),
  'uszas': ('3:4', False, 'He holds out a thick folded white towel on both forearms towards the viewer; a pair of slate-blue swimming goggles lies on top '
            f'of the towel. {GLAD}', H),
  'foci': ('3:4', True, f'He rolls a classic black-and-white football gently towards the viewer with the side of one foot, arms a little out for balance. {GLAD}',
@@ -77,12 +87,11 @@ S = {
  'merleg': ('3:4', True, 'He crouches beside a flat white bathroom scale with a blank dark display and notes something in a small off-white notebook with a '
             'wooden pencil. ' + on('the scale'), W + ' The scale lies on the floor touching his foot.'),
  'meres': ('3:4', False, f'He holds a soft yellow measuring tape stretched between his two hands in front of his body. {CALM}', H),
- 'alvas': ('1:1', True, 'He keeps watch at night: he sits on the floor with his hands on his knees beside a small dome-shaped bedside lamp with a warm '
-           'dim glow. His eyes are half closed and dim, each a soft glowing half-moon, looking softly towards the viewer. He is awake, not asleep.',
-           'The whole body and the small lamp are inside the picture, body turned slightly towards the left of the picture; the lamp stands on the floor touching his leg.'),
+ 'alvas': ('1:1', True, 'He keeps watch at night: he sits on the floor and holds a small dome-shaped night lamp with a warm dim glow in both hands in his lap. '
+           f'{YOU}, open, soft and gentle, awake and watchful.', 'The whole body and the small lamp are inside the picture, body turned slightly towards the left of the picture.'),
  'ebredes': ('3:4', True, f'He holds up a small round off-white alarm clock with two little bells on top in both hands, showing it to the viewer; its face is '
              f'blank, with two plain hands and no numbers. {GLAD}', W),
- 'regen': ('3:4', True, f'He holds out a turquoise foam roller towards the viewer with both hands. {YOU}, calm and gentle.', W),
+ 'regen': ('3:4', True, f'He holds out one thick turquoise foam roller, a plain smooth cylinder as long as his forearm, towards the viewer with both hands. {YOU}, calm and gentle.', W),
  'terheles': ('3:4', True, 'He holds out a slate-blue sports water bottle towards the viewer with one hand; the other forearm is raised to show a small '
               f'sports watch on his wrist, its little dark screen blank. {CARE}', W),
  'eletmod': ('3:4', True, 'He walks along in a relaxed stride beside the viewer, a small slate-blue shoulder bag across his body, his head turned to the '
@@ -91,8 +100,8 @@ S = {
          f'other hand he beckons the viewer to come up. {GLAD}', 'The whole body, the rock and the pennant are inside the picture, body turned three-quarters towards the left of the picture.'),
  # 5 — food: he serves, he never eats
  'etkezik': ('3:4', False, f'He lays the table for the viewer: he holds out an empty off-white plate with one hand and a steel fork with the other. {GLAD}', H),
- 'fozes': ('3:4', False, 'He wears a small plain off-white apron tied round his body and tosses colourful vegetables in a steel frying pan that he holds by '
-           'its handle. ' + on('the pan'), H),
+ 'fozes': ('3:4', False, 'He wears a small plain off-white apron tied round his body and stirs colourful vegetables in a steel frying pan with a wooden spoon; he '
+           'holds the pan by its handle, every vegetable lies in the pan, nothing is in the air. ' + on('the pan'), H),
  'bevasarlas': ('3:4', False, f'He carries a full brown paper grocery bag in both arms, green leaves and a baguette sticking out of the top. {GLAD}', H),
  'kamra': ('3:4', False, 'He holds a glass preserving jar of pale beans up in front of his visor and inspects it; in the other hand an off-white clipboard. '
            + on('the jar'), H),
@@ -171,9 +180,8 @@ S = {
  'ci-day-3': ('3:4', False, f'He celebrates a good day: one hand raised high, open palm to the viewer, for a high five. {ARC}', H),
 }
 # pictures of the proof round that already follow the rule
-REUSE = {'reggel': 'raw/p1/pc-fig-reggel-s-atlas-p1.webp', 'piheno': 'raw/p1/pc-fig-piheno-s-atlas-p1.webp', 'lab': 'raw/p1/pc-fig-lab-t-atlas-p1.webp',
-         'futas': 'raw/p1/pc-fig-futas-s-atlas-p1.webp', 'etel': 'raw/p1/pc-fig-etel-atlas-p1.webp', 'iras': 'raw/p1/pc-fig-iras-atlas-p1.webp',
-         'beszelget': 'raw/p1/pc-fig-beszelget-atlas-2-p1.webp', 'kihagy': 'raw/p1/pc-fig-kihagy-atlas-p1.webp', 'ind-hajnal': 'raw/p1/pc-fig-hajnal-atlas-p1.webp'}
+REUSE = {'reggel': 'raw/p1/pc-fig-reggel-s-atlas-p1.webp', 'piheno': 'raw/p1/pc-fig-piheno-s-atlas-p1.webp', 'etel': 'raw/p1/pc-fig-etel-atlas-p1.webp', 'iras': 'raw/p1/pc-fig-iras-atlas-p1.webp',
+         'beszelget': 'raw/p1/pc-fig-beszelget-atlas-2-p1.webp', 'ind-hajnal': 'raw/p1/pc-fig-hajnal-atlas-p1.webp'}
 # 9 — full-screen opening scenes (9:16, 2K)
 FULL = ('A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The only character is the robot from image 1, exactly the same '
         f'character: {BODY} Do not keep the pose or the plain background of image 1. ' '{scene} '
@@ -232,14 +240,20 @@ def main():
     if mode == 'keys':
         print(' '.join(GROUPS[tag] if tag else ALL)); return
     jobs = []
+    if mode == 'ident':
+        jobs.append(job(f'pc-fig-atlas-lap-w-{ROUND}', ['raw/a1/pc-fig-suly-a1.webp'], 'The robot from image 1, exactly the same character with exactly the same proportions, '
+                        f'as his identity picture: {BODY} Do not keep the notebook, the pencil, the dumbbell or the pose of image 1. He stands upright and relaxed, both arms '
+                        f'loosely at his sides, both hands empty and open. {YOU}, friendly. {W} ' + STYLE.format(cut=''), '3:4', 'Atlas whole-body identity picture, chubby'))
     if mode == 'scenes':
         for spec in sys.argv[3:]:
             key, _, ver = spec.partition('#'); jid = f'{name(key)}' + (f'-v{ver}' if ver else '') + f'-{ROUND}'
             if key in F: jobs.append(job(jid, [IDENT], FULL.format(scene=F[key]), '9:16', f'Atlas full-screen scene {key}', big=True)); continue
             ratio, whole, what, frame = S[key]
-            p = (f'The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: {BODY} Do not keep the standing pose '
+            # whole-body scenes came out lanky from the frontal identity picture: they are drawn from a chubby whole-body picture of the set instead
+            ref, drop = (IDENT_W, 'the standing pose') if whole and os.path.exists(os.path.join(ROOT, IDENT_W)) else (IDENT, 'the standing pose')
+            p = (f'The robot from image 1, exactly the same character, head, visor, eyes, body, colours and chest emblem: {BODY} Do not keep {drop} '
                  f'of image 1. {what} {frame} ' + STYLE.format(cut='' if whole else ' except the body at the bottom'))
-            jobs.append(job(jid, [IDENT], p, ratio, f'Atlas, helper role: {key}'))
+            jobs.append(job(jid, [ref], p, ratio, f'Atlas, helper role: {key}'))
     elif mode == 'motion':   # an extra still of an accepted picture: eyes closed, or the chest ring lit
         kind, acc = sys.argv[3], accepted()
         same = ('Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and background, '

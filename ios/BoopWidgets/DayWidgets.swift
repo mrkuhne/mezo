@@ -9,24 +9,20 @@ import WidgetKit
 struct DayEntry: TimelineEntry {
     let date: Date
     let day: WidgetDay
-    /// The figure (the character's sex), read with the snapshot (`WidgetLookStore`); the faces are in `ios/BoopLive/Porcelan`.
-    var look: WidgetLook = .shipping
 }
 
 struct DayProvider: TimelineProvider {
-    func placeholder(in context: Context) -> DayEntry { DayEntry(date: .now, day: Self.sample, look: WidgetLookStore.load()) }
+    func placeholder(in context: Context) -> DayEntry { DayEntry(date: .now, day: Self.sample) }
 
     func getSnapshot(in context: Context, completion: @escaping (DayEntry) -> Void) {
         let s = WidgetSnapshotStore.load()
-        completion(DayEntry(date: .now, day: context.isPreview && s == nil ? Self.sample : WidgetDay.make(s, at: .now, calendar: .current),
-                            look: WidgetLookStore.load()))
+        completion(DayEntry(date: .now, day: context.isPreview && s == nil ? Self.sample : WidgetDay.make(s, at: .now, calendar: .current)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DayEntry>) -> Void) {
         let s = WidgetSnapshotStore.load()
-        let look = WidgetLookStore.load()
         let entries = WidgetDay.timeline(s, now: .now, calendar: .current)
-            .map { DayEntry(date: $0, day: WidgetDay.make(s, at: $0, calendar: .current), look: look) }
+            .map { DayEntry(date: $0, day: WidgetDay.make(s, at: $0, calendar: .current)) }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
 
@@ -62,7 +58,7 @@ struct NextWidget: Widget {
 struct DayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "boop.day", provider: DayProvider()) { entry in
-            PDayFace(day: entry.day, date: entry.date, sex: entry.look.sex)
+            PDayFace(day: entry.day, date: entry.date)
                 .containerBackground(for: .widget) { PDayFace.Ground() }
         }
         .configurationDisplayName("Mai nap")

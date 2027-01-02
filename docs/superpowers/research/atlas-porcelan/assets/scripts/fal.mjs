@@ -242,6 +242,28 @@ async function run(batchFile, only) {
   await report();
 }
 
+// Fetches the result of jobs that were submitted (and paid) but whose answer never arrived, for example after a network
+// error while waiting. No new job is sent and nothing is paid again: it only reads the request the ledger names.
+async function collect(file) {
+  const batch = await readJson(file);
+  const ledger = await readJson(LEDGER, { entries: [] });
+  for (const e of ledger.entries.filter((x) => x.status === 'submitted' && x.request_id)) {
+    const job = batch.jobs.find((j) => j.id === e.id);
+    if (!job) continue;
+    const base = `${QUEUE}/${e.endpoint.split('/').slice(0, 2).join('/')}/requests/${e.request_id}`;
+    const status = await (await fetch(`${base}/status`, { headers: headers() })).json();
+    if (status.status !== 'COMPLETED') { console.log(`WAIT ${e.id}: ${status.status}`); continue; }
+    const result = await (await fetch(base, { headers: headers() })).json();
+    const media = (result.images ?? [])[0];
+    if (!media?.url) { console.log(`NO MEDIA ${e.id}`); continue; }
+    const out = path.join(ROOT, job.out);
+    await fs.writeFile(out, Buffer.from(await (await fetch(media.url)).arrayBuffer()));
+    Object.assign(e, { status: 'completed', completed_at: now(), note: 'result collected after a network error' });
+    await writeJson(LEDGER, ledger);
+    console.log(`OK ${e.id}  collected  ${media.width}×${media.height}`);
+  }
+}
+
 async function report() {
   const ledger = await readJson(LEDGER, { entries: [] });
   const by = {};
@@ -253,6 +275,7 @@ async function report() {
 const [cmd, file, flag, value] = process.argv.slice(2);
 if (cmd === 'plan') await plan(file);
 else if (cmd === 'run') await run(file, flag === '--only' ? value.split(',') : null);
+else if (cmd === 'collect') await collect(file);
 else if (cmd === 'ledger') await report();
 else if (cmd === 'balance') console.log(`balance: ${await balance()}`);
-else console.log('usage: fal.mjs plan|run <batch.json> [--only id,id] | ledger | balance');
+else console.log('usage: fal.mjs plan|run <batch.json> [--only id,id] | collect <batch.json> | ledger | balance');

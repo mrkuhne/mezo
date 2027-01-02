@@ -133,21 +133,29 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 6. Also binding from `docs/IZLES.md`: no arrows next to values as sentences („A ↔ B"), no subtitle under everything,
    no category title the content gives away, no filler praise, Hungarian, human, short.
 
-## 6. The character (`PCScene.swift`, `PCFigure`, `PCSceneCard`)
+## 6. The character (`PCScene.swift`, `PCFigure`, `PCFigureImage`, `PCSceneCard`)
 
-- A soft, matte 3D adult, not cartoonish: **candidate 2**, one man and one woman
-  (`assets/raw/s6/pc-fig-jelolt-b-m.png`, `-b-f.png` are the identity references for every new picture).
-- He is **the user's mirror**; Atlas's own mark is the woven ring (`PCAtlasMark`, five area colours, the same drawing as the app icon; #313: it
-  replaced the pearl). Sex comes from the profile's `sex` field only, never
-  from a name or photo. Empty → the object picture (or the pair's shared picture on sign-in).
+- **The character is Atlas himself** (owner, 2026-12-31, #TBD, `mezo-r36n9.611`): a small, chubby, matte robot in
+  off-white with slate-blue joints, a dark visor with two amber eyes and no mouth, and the woven ring (`PCAtlasMark`,
+  the app icon's five colours) on his chest. One figure for everyone: the profile's `sex` field feeds the calorie need
+  only and never picks a picture. The man and the woman of rounds 7–8 are gone (the porcelain person of the proof was
+  rejected: „nagyon személytelen”). Identity references for every new picture:
+  `assets/raw/p1/pc-fig-atlas-lap-a-p1.webp` (from the thighs up) and `assets/raw/a1/pc-fig-atlas-lap-w-a1.webp` (whole body).
+- **Atlas helps, he never does the user's activity** (owner: „most a robot guggol vagy fut ami szerintem furcsa”). He
+  hands over, holds, times, writes down, points, greets and celebrates: the stopwatch and the bottle for a run, the
+  plate for the bar, the bowl for the meal. On a check-in answer he reacts to it, he does not act it out.
+- **Eyes on the user**, or on the thing he holds for them. Happy scenes close the eyes into two smiling arcs.
+- **Two small motions, both from stills** (`PCFigureImage`): he blinks now and then (`<name>-pislog`, only the visor),
+  and where he speaks to the user the chest ring lights up softly every few seconds (`<name>-ragyog`, only the ring):
+  the main pages, the chat, the celebrations and the full-screen openers. Both stills lie exactly over the picture, so
+  nothing else moves. Still under Reduce Motion, in Low Power Mode and on the widgets. No video.
 - **One scene per screen**, in the head or on the lead card. Words left, figure right (40–45 % of the card), numbers
-  on a white panel in front; text never on the picture. Whole-body scenes stand on the card's floor.
-- **Eyes have a target** (the food, the ball, the mirror, the notebook, or the user). A real, correct movement with the
-  right kit. **Clothes fit the activity**; slate blue and off-white tie the pictures together.
+  on a white panel in front; text never on the picture. Whole-body scenes (`PCFigure.wholeBody`) stand on the card's floor.
 - The figure leaves at accessibility text sizes and while the user types; it is hidden from VoiceOver.
-- 183 pictures exist (`pc-fig-<scene>-<m|f>`; every scene key by group: `kepek.md` §2; where each shows:
-  `07-karakterkepek.md`). **Reuse before you generate.** Deliberately without the character: sets during a workout, exercise video, small number editors, meal /
-  recipe / pantry item pages (the food photo is the picture), the experts (own portraits).
+- 102 pictures exist (`pc-fig-<scene>`, full-screen `pc-ind-<scene>`; every scene key by group: `kepek.md` §2; what
+  Atlas does in each: `08-atlas-robot-jelenetek.md`). **Reuse before you generate.** Deliberately without the
+  character: sets during a workout, exercise video, small number editors, meal / recipe / pantry item pages (the food
+  photo is the picture), the experts (own portraits).
 
 ## 7. Icons and objects (`PCIcons.swift`, `PCSymbol`, `PCObject`)
 
