@@ -72,6 +72,8 @@ public final class HealthSync {
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let cal: Calendar
     @ObservationIgnored private var inFlight: Task<Bool, Never>?
+    /// Told after every run that may have uploaded something, whole or broken off, with whichever client.
+    @ObservationIgnored public var onUploaded: (() -> Void)?
 
     public init(client: Client, health: HealthReader, calendar: CalendarReader, store: UserDefaults = .standard,
                 userId: UUID, now: @escaping () -> Date = Date.init, cal: Calendar = .current) {
@@ -137,6 +139,7 @@ public final class HealthSync {
 
     private func run(visible: Bool) async -> Bool {
         if visible { phase = .running(progress: 0) }
+        defer { onUploaded?() }
         do {
             let summary = try await pipeline(visible: visible)
             phase = .done(summary)
@@ -305,6 +308,7 @@ public final class HealthSync {
     /// Calendar only (on an EventKit change notification).
     public func syncCalendar() async {
         _ = try? await sendCalendar()
+        onUploaded?()
     }
 
     /// Sends the calendar days when access is granted — the first time 60 past days + today + 8 ahead

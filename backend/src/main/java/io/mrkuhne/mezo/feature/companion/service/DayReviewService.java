@@ -1,14 +1,11 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
-import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepTargetPort;
-import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
-import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
-import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.api.dto.DayDimensionFactsInner;
 import io.mrkuhne.mezo.api.dto.DayEvaluationResponse;
 import io.mrkuhne.mezo.api.dto.DayEvaluationResponseAdjustment;
 import io.mrkuhne.mezo.api.dto.DayEvaluationResponseHighlightsInner;
 import io.mrkuhne.mezo.api.dto.WeightTrendResponse;
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepTargetPort;
 import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightTrendService;
 import io.mrkuhne.mezo.feature.companion.config.DayEvaluationProperties;
 import io.mrkuhne.mezo.feature.companion.config.DayReviewWarmupProperties;
@@ -18,14 +15,15 @@ import io.mrkuhne.mezo.feature.companion.repository.DayReviewRepository;
 import io.mrkuhne.mezo.feature.companion.service.DayEvaluationEngine.DayEvaluation;
 import io.mrkuhne.mezo.feature.companion.service.DayEvaluationEngine.DayInputs;
 import io.mrkuhne.mezo.feature.companion.service.DayEvaluationEngine.DimFact;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
+import io.mrkuhne.mezo.feature.lifelog.service.AiOutputStates;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -65,9 +63,9 @@ import tools.jackson.databind.ObjectMapper;
  *   <li><b>Context signals</b> — the UNSCORED facts, filled DETERMINISTICALLY from their real
  *       sources ({@link #contextSignals}); they go into the response AND into the model's user
  *       message, precisely so the model never has to invent them.</li>
- *   <li><b>Prose</b> — cache read keyed by {@link #inputsHash}; a match serves the stored
- *       envelope with ZERO calls, a mismatch or a missing row costs exactly ONE call, parsed,
- *       clamped and upserted.</li>
+ *   <li><b>Prose</b> — a stored envelope is served as it is with ZERO calls; a missing row costs exactly ONE
+ *       call, parsed, clamped and saved. What he logs later has it written again in the background
+ *       ({@link DayReviewText}), so he never waits for it (mezo-r36n9.585).</li>
  *   <li><b>Score</b> — {@code score = base == null ? null : clamp(base + delta, 0, 100)}, with
  *       {@code base} still reported separately: the correction is a visible chip, never silently
  *       folded into the number.</li>
@@ -82,12 +80,7 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class DayReviewService {
 
-    /** A napom S4 (owner 2026-09-24): the warm voice; bump {@link #PROMPT_VERSION} on any
-     *  wording change, so every cached review regenerates once in the new voice. v3 (Boop a napról,
-     *  mezo-r36n9.327): the app shows the prose without the score, so it never talks about points.
-     *  v4 (mezo-r36n9.573): tiles as sentences, no demanded praise or causes, which day it is. */
-    static final String PROMPT_VERSION = "v4-boop";
-
+    /** The voice (A napom S4, owner 2026-09-24): warm, and never about points, as the app shows the prose without the score. */
     static final String SYSTEM_PROMPT = """
         Egy fitness-app napi értékelő rétege vagy: a felhasználó reggel ezt olvassa el a tegnapjáról.
         Megkapod a nap determinisztikus dimenzió-pontjait, tényeit, a nem pontozott kontextus-jeleket
@@ -211,7 +204,9 @@ public class DayReviewService {
     private final ObjectProvider<DayReviewLlm> llm;
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
-    private final LoggedMovements loggedMovements;
+    private final ContextSnapshotAssembler contexts;
+    private final SensitivityGate gate;
+    private final AiOutputStates states;
     private final DayReviewWarmupProperties warmup;
     /** mezo-r36n9.458: the tier gate — Free gets the numbers only; setter-injected (null = no gate). */
     private io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate;
@@ -366,52 +361,41 @@ public class DayReviewService {
         return streak;
     }
 
-    // --- Prose (lazy, hash-keyed, one call at most) -------------------------------------------
+    // --- Prose (written once, one call at most) -----------------------------------------------
 
     /**
-     * The cached envelope (plus its row's id, for the feedback chips) when {@link #inputsHash}
-     * still matches the row; otherwise exactly ONE generation, upserted. {@code null} when there
-     * is no prose to be had — which is always a legitimate outcome, not an error.
+     * The stored envelope (plus its row's id, for the feedback chips), whatever he has logged since; otherwise exactly
+     * ONE generation, saved. {@code null} when there is no prose to be had — which is always a legitimate outcome, not
+     * an error.
      *
-     * <p>A day older than the nightly catch-up window is never written (again): its stored text is served whatever its
-     * key, or none. Looking back through the days must not start a paid call per day (mezo-r36n9.574).
+     * <p>A day older than the nightly catch-up window is never written: looking back through the days must not start a
+     * paid call per day (mezo-r36n9.574).
      */
     private ProseResult prose(UUID userId, LocalDate date, LocalDate today, DayEvaluation evaluation,
         List<DayReviewJson.ContextSignal> signals, DayInputs inputs) {
         try {
-            List<String> movements = loggedMovements.day(userId, date);
-            String hash = inputsHash(evaluation, movements);
-            Optional<DayReviewEntity> cached =
-                dayReviewRepository.findByCreatedByAndDate(userId, date);
-            boolean settled = date.isBefore(today.minusDays(warmup.catchUpDays()));
-            if (cached.isPresent() && (settled || hash.equals(cached.get().getInputsHash()))) {
-                DayReviewEntity row = cached.get();
-                return new ProseResult(row.getId(), row.getEnvelope());
+            Optional<DayReviewEntity> stored = dayReviewRepository.findByCreatedByAndDate(userId, date);
+            if (stored.isPresent()) {
+                return new ProseResult(stored.get().getId(), stored.get().getEnvelope());
             }
-            if (settled) {
+            if (date.isBefore(today.minusDays(warmup.catchUpDays()))) {
                 return null;
-            }
-            DayReviewLlm port = llm.getIfAvailable();
-            if (port == null) {
-                return null;   // day-review or companion switch off — the numbers stand alone
             }
             if (creditGate != null && !creditGate.allowsBackground(userId,
                     io.mrkuhne.mezo.techcore.credit.CreditFeature.BASE_AI, date)) {
                 return null;   // mezo-r36n9.458: a tier without base AI — the numbers stand alone
             }
-            boolean claude = port.claudeAnswers();
-            String userMessage = userMessage(date, evaluation, signals, inputs,
-                sleepTarget.targetMinutes(userId), claude, movements);
-            String answer = llmCallContextHolder.runWith(
-                LlmCallContext.of(AiFeature.DAY_REVIEW, "narrate", "day", null),
-                () -> port.complete(claude ? CLAUDE_PROMPT : SYSTEM_PROMPT, userMessage));
-            DayReviewJson envelope = parse(answer, signals, evaluation);
+            RenderedContext facts = facts(userId, date);
+            DayReviewJson envelope = narrate(userId, date, evaluation, signals, inputs, facts).orElse(null);
             if (envelope == null) {
-                log.warn("Day review for {} on {}: unusable answer — nothing persisted, the "
-                    + "deterministic evaluation is served un-narrated", userId, date);
                 return null;
             }
-            DayReviewEntity row = upsert(userId, date, cached.orElse(null), envelope, hash);
+            DayReviewEntity row = new DayReviewEntity();
+            row.setCreatedBy(userId);
+            row.setDate(date);
+            into(row, envelope, facts);
+            row = dayReviewRepository.save(row);
+            states.written(userId, AiFeature.DAY_REVIEW, date, facts.fingerprint());
             return new ProseResult(row.getId(), envelope);
         } catch (Exception e) {
             log.warn("Day review failed for {} on {} — serving the deterministic evaluation",
@@ -420,66 +404,53 @@ public class DayReviewService {
         }
     }
 
+    /** Everything he logged for the day. */
+    RenderedContext facts(UUID userId, LocalDate date) {
+        return contexts.facts(AiFeature.DAY_REVIEW, userId, date, gate.proactive());
+    }
+
     /**
-     * The cache key: {@code sha256} over each dimension's {@code id|score|status} AND its facts
-     * (in the engine's fixed order, the facts in their own emission order) plus the day's
-     * {@code base}. The narrative typically QUOTES the facts ("312 g szénhidrát"), so the facts
-     * must be in the key: dimension scores are integers 0..100, so a retroactive log can move a
-     * fact (carbs 312 g → 280 g) without moving the rounded score, and a facts-free key would keep
-     * serving a narrative quoting the old number (review round 2, Minor).
-     *
-     * <p><b>What the prompt sees and the key does not (mezo-jcpt.11).</b> {@link #userMessage} is handed further
-     * inputs, deliberately outside the key: the unscored context signals (re-read fresh on every call), the exact
-     * sleep length behind the rounded tile, and his sleep goal (a changed goal does not rewrite past days).
-     *
-     * <p>The day's logged sport and movement is in the key too, only when there is any (mezo-r36n9.581): a session
-     * logged days later rewrites that day's words, and a day without one keeps its stored text.
-     *
-     * <p>The key also carries {@link #PROMPT_VERSION} (mezo-yjzhw.2): the prompt's wording is not
-     * itself hashed, so a voice change alone would otherwise leave every existing key untouched and
-     * keep serving the old-voice prose forever. Folding the version in moves every key exactly once
-     * per wording change, and each stale row regenerates lazily on its next read.
+     * Writes the words of a closed day again and gives back how to save them; empty when there is no usable answer. A day
+     * that has too few logs left to be scored shows no words, so its row is left alone.
      */
-    static String inputsHash(DayEvaluation evaluation, List<String> movements) throws NoSuchAlgorithmException {
-        return sha256Hex("prompt|" + PROMPT_VERSION + "\n" + hashBody(evaluation)
-            + (movements.isEmpty() ? "" : "\nmovements|" + String.join("|", movements)));
-    }
-
-    /** Test-only: the pre-v2 key (no prompt version) — proves the voice change invalidates the
-     *  cache by recomputing the key the old way and diffing it against {@link #inputsHash}. */
-    static String legacyInputsHashForTest(DayEvaluation evaluation) throws NoSuchAlgorithmException {
-        return sha256Hex(hashBody(evaluation));
-    }
-
-    /** The dimension/base half of the key — see {@link #inputsHash} for what wraps it. */
-    private static String hashBody(DayEvaluation evaluation) {
-        StringBuilder sb = new StringBuilder();
-        for (DayEvaluationEngine.DayDimension d : evaluation.dimensions()) {
-            sb.append(d.id()).append('|')
-                .append(d.score() == null ? "" : d.score()).append('|')
-                .append(d.status()).append('\n');
-            if (d.facts() != null) {
-                for (DimFact f : d.facts()) {
-                    sb.append("  fact|").append(f.label()).append('|').append(f.value()).append('\n');
-                }
-            }
+    Optional<Runnable> rewrite(UUID userId, LocalDate date, RenderedContext facts) {
+        DayInputs inputs = dayScoreService.inputsFor(userId, date, LocalDate.now());
+        DayEvaluation evaluation = dayEvaluationEngine.evaluate(inputs);
+        if (evaluation.base() == null) {
+            return Optional.of(() -> { });
         }
-        sb.append("base|").append(evaluation.base() == null ? "" : evaluation.base());
-        return sb.toString();
+        return narrate(userId, date, evaluation, signalsOrNone(userId, date), inputs, facts).map(envelope ->
+            () -> dayReviewRepository.findByCreatedByAndDate(userId, date).ifPresent(row -> {
+                into(row, envelope, facts);
+                dayReviewRepository.save(row);
+            }));
     }
 
-    /** The checked {@code NoSuchAlgorithmException} is propagated rather than wrapped in a raw
-     *  runtime exception (ArchUnit forbids those outside techcore): it rides the same degrade path
-     *  as every other prose failure — no hash, no cache, no prose, still a 200. */
-    private static String sha256Hex(String value) throws NoSuchAlgorithmException {
-        byte[] digest = MessageDigest.getInstance("SHA-256")
-            .digest(value.getBytes(StandardCharsets.UTF_8));
-        StringBuilder hex = new StringBuilder(digest.length * 2);
-        for (byte b : digest) {
-            hex.append(Character.forDigit((b >> 4) & 0xF, 16))
-                .append(Character.forDigit(b & 0xF, 16));
+    /** One call; empty when nobody answers (the switch is off) or the answer is unusable. */
+    private Optional<DayReviewJson> narrate(UUID userId, LocalDate date, DayEvaluation evaluation,
+        List<DayReviewJson.ContextSignal> signals, DayInputs inputs, RenderedContext facts) {
+        DayReviewLlm port = llm.getIfAvailable();
+        if (port == null) {
+            return Optional.empty();
         }
-        return hex.toString();
+        boolean claude = port.claudeAnswers();
+        String userMessage = userMessage(date, evaluation, signals, inputs,
+            sleepTarget.targetMinutes(userId), claude, facts.text());
+        String answer = llmCallContextHolder.runWith(
+            LlmCallContext.of(AiFeature.DAY_REVIEW, "narrate", "day", null),
+            () -> port.complete(claude ? CLAUDE_PROMPT : SYSTEM_PROMPT, userMessage));
+        DayReviewJson envelope = parse(answer, signals, evaluation);
+        if (envelope == null) {
+            log.warn("Day review for {} on {}: unusable answer — nothing persisted", userId, date);
+        }
+        return Optional.ofNullable(envelope);
+    }
+
+    /** The column is older than {@code ai_output_state}, which decides; it keeps what the text was written from. */
+    private static void into(DayReviewEntity row, DayReviewJson envelope, RenderedContext facts) {
+        row.setEnvelope(envelope);
+        row.setInputsHash(facts.fingerprint() == null ? "" : facts.fingerprint());
+        row.setComputedAt(Instant.now());
     }
 
     /**
@@ -488,7 +459,7 @@ public class DayReviewService {
      */
     private static String userMessage(LocalDate date, DayEvaluation evaluation,
         List<DayReviewJson.ContextSignal> signals, DayInputs inputs, int targetMin, boolean claude,
-        List<String> movements) {
+        String diary) {
         StringBuilder sb = new StringBuilder();
         sb.append("Nap: ").append(date).append(" (")
             .append(date.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, Locale.forLanguageTag("hu")))
@@ -518,10 +489,6 @@ public class DayReviewService {
                 }
             }
         }
-        if (!movements.isEmpty()) {
-            sb.append("\nElvégzett sport és mozgás ezen a napon (ezek lehetnek ugyanazok az alkalmak, mint a fenti edzések, ne add össze őket):\n");
-            movements.forEach(m -> sb.append("- ").append(m).append('\n'));
-        }
         sb.append("\nNem pontozott kontextus-jelek (determinisztikus, NE találj ki továbbiakat):\n");
         if (signals.isEmpty()) {
             sb.append("- nincs\n");
@@ -530,7 +497,8 @@ public class DayReviewService {
                 sb.append("- ").append(signalLine(s, targetMin)).append('\n');
             }
         }
-        return sb.toString();
+        return sb.append("\nA nap naplója (minden, amit aznapra feljegyzett; részben ugyanaz, mint fent, ezért ne add össze, "
+            + "és ha egy szám eltér, a fenti az igaz):\n").append(diary).append('\n').toString();
     }
 
     /** One tile in words, or null when there is nothing a reader could use. */
@@ -702,19 +670,6 @@ public class DayReviewService {
         }
         int delta = Math.max(DELTA_MIN, Math.min(DELTA_MAX, raw.delta()));
         return new DayReviewJson.Adjustment(delta, raw.reason().trim());
-    }
-
-    /** One live row per user+day (partial unique index) — rewritten in place on a hash change.
-     *  Returns the saved row so the caller can read back its id (mezo-jcpt.9). */
-    private DayReviewEntity upsert(UUID userId, LocalDate date, DayReviewEntity existing,
-        DayReviewJson envelope, String hash) {
-        DayReviewEntity row = existing != null ? existing : new DayReviewEntity();
-        row.setCreatedBy(userId);
-        row.setDate(date);
-        row.setEnvelope(envelope);
-        row.setInputsHash(hash);
-        row.setComputedAt(Instant.now());
-        return dayReviewRepository.save(row);
     }
 
     // --- Wire assembly -------------------------------------------------------------------------

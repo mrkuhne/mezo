@@ -42,6 +42,10 @@ struct EsteView: View {
         .task(id: flow.closed?.pending) {
             if flow.closed?.pending == false { await env.refreshCloseLine(flow.date) }
         }
+        // a log that came after the close: the sentence is about the whole day
+        .onDayChange(flow.date) {
+            if flow.closed?.pending == false { await env.refreshCloseLine(flow.date) }
+        }
     }
 
 // MARK: - Mesélj

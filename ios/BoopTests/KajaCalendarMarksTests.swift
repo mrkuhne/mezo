@@ -37,6 +37,31 @@ struct KajaCalendarMarksTests {
         #expect(reads == ["2026-11-30", "2026-12-07", "2026-12-14"])
     }
 
+    /// After a change the marks stay where they are until the new ones are read, and every week is asked again.
+    @Test func aChangeKeepsTheMarksUntilTheNewOnesAreHere() throws {
+        var marks = KajaMarkWeeks()
+        let old = try week([("2026-12-07", 40, false)]), new = try week([("2026-12-08", 60, false)])
+        #expect(marks.wanted(["2026-12-07", "2026-12-14"], current: "2026-12-14") == ["2026-12-07", "2026-12-14"])
+        marks.take(["2026-12-07": old])
+        #expect(marks.wanted(["2026-12-07"], current: "2026-12-14").isEmpty)   // a past week is read once
+        marks.outdated()
+        #expect(marks.weeks["2026-12-07"]?.first?.score == 40)
+        #expect(marks.wanted(["2026-12-07"], current: "2026-12-14") == ["2026-12-07"])
+        marks.take(["2026-12-07": new])
+        #expect(KajaCalendarMarks.scored(Array(marks.weeks.values)) == ["2026-12-08"])
+        #expect(marks.wanted(["2026-12-07"], current: "2026-12-14").isEmpty)
+    }
+
+    /// A week that could not be read again keeps its old marks and is asked the next time.
+    @Test func aWeekThatCouldNotBeReadIsAskedAgain() throws {
+        var marks = KajaMarkWeeks()
+        marks.take(["2026-12-07": try week([("2026-12-07", 40, false)])])
+        marks.outdated()
+        marks.take([:])
+        #expect(marks.weeks["2026-12-07"]?.first?.score == 40)
+        #expect(marks.wanted(["2026-12-07"], current: "2026-12-14") == ["2026-12-07"])
+    }
+
     @Test func aBrokenDayReadsNothing() {
         #expect(KajaCalendarMarks.weekReads(selected: "nap", today: "2026-12-18", calendar: cal).isEmpty)
     }

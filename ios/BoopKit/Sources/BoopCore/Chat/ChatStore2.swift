@@ -32,8 +32,10 @@ public final class ChatStore2 {
     /// The answer whose „Mélyebben” is on its way (the button shows progress, a second tap does nothing).
     public private(set) var deepening: String?
     public private(set) var actionProblems: [String: ChatActionProblem] = [:]
-    /// A card wrote or took back something: whoever shows that area re-reads.
-    @ObservationIgnored public var onActionWritten: ((ChatAction) -> Void)?
+    /// The cards of one answer that wrote or took back something, together: whoever shows those days re-reads once.
+    @ObservationIgnored public var onActionsWritten: (([ChatAction]) -> Void)?
+    /// An answer ended, whatever became of it.
+    @ObservationIgnored public var onAnswered: (() -> Void)?
     public var mode: ChatMode = .adaptive
     /// A question waits on the phone for the net.
     public var hasQueued: Bool { messages.contains { $0.state == .queued } }
@@ -218,6 +220,7 @@ public final class ChatStore2 {
     /// Ends an answer; a delivery that arrived meanwhile is read back now.
     private func settle() async {
         busy = false
+        onAnswered?()
         if reloadAfterAnswer {
             reloadAfterAnswer = false
             await refreshThreads()
@@ -706,7 +709,8 @@ public final class ChatStore2 {
         for card in answers { replace(card) }
         busyActions.subtract(ids)
         saveCache()
-        for card in answers where card.rawStatus == writes.rawValue { onActionWritten?(card) }
+        let written = answers.filter { $0.rawStatus == writes.rawValue }
+        if !written.isEmpty { onActionsWritten?(written) }
     }
 
     /// A card's state as the store holds it now (after a tap: what the server answered).

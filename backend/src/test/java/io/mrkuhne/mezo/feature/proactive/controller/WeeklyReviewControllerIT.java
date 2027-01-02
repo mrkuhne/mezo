@@ -32,6 +32,7 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
@@ -41,6 +42,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
@@ -58,6 +60,7 @@ class WeeklyReviewControllerIT extends ApiIntegrationTest {
     private static final LocalDate CURRENT_MONDAY = LocalDate.now()
             .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
 
+    @Autowired private JdbcTemplate jdbc;
     @Autowired private WeeklyReviewRepository weeklyReviewRepository;
     @Autowired private WeeklyReviewPopulator weeklyReviewPopulator;
     @Autowired private WeightLogPopulator weightLogPopulator;
@@ -224,10 +227,10 @@ class WeeklyReviewControllerIT extends ApiIntegrationTest {
         seedMemoirWithSentinel(owner, WEEK_START,
                 "[fake-review:{\"summary\":\"Friss elemzés.\",\"dayNotes\":[],\"anchorIndexes\":[]}]");
         weeklyReviewPopulator.weeklyReview(owner, WEEK_START);
-        // createdAt is an hour in the future — guaranteed newer than whatever generatedAt the
+        // The change is an hour in the future — guaranteed newer than whatever generatedAt the
         // regenerate call below produces, so a hardcoded stale=false would fail this assertion.
-        weightLogPopulator.createWeightLogAt(owner, WEEK_START.plusDays(1), new BigDecimal("81.0"),
-                Instant.now().plusSeconds(3600));
+        jdbc.update("insert into fact_change (created_by, fact_type, day_from, day_to, changed_at) values (?, ?, ?, ?, ?)",
+                owner, "WEIGHT", WEEK_START.plusDays(1), WEEK_START.plusDays(1), OffsetDateTime.now().plusHours(1));
 
         WeeklyReviewResponse response = postForBody(
                 "/api/proactive/weekly-review/" + WEEK_START + "/regenerate",

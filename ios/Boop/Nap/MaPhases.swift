@@ -223,6 +223,10 @@ struct MaBelow: View {
             await ritmus.refreshCloseLine(today)
         }
         .task(id: today) { await refreshFood() }
+        .onDayChange(today) {
+            await ritmus?.refreshCloseLine(today)
+            await refreshFood()
+        }
         // back from the Étel room: a supplement ticked or a meal logged there shows here at once
         .onAppear { if foodSeen { Task { await refreshFood() } }; foodSeen = true }
     }

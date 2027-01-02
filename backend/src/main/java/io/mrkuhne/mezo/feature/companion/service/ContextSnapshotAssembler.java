@@ -3,11 +3,15 @@ package io.mrkuhne.mezo.feature.companion.service;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
+import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactStatus;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
@@ -67,6 +71,27 @@ public class ContextSnapshotAssembler {
     public String workedOut(AiFeature feature, UUID user, LocalDate day, OpenAreas areas) {
         return HEADER + day + "):\n" + workedOut.lines(user,
             profile(feature).exclude(FactType.HABIT, "the day block next to it tells the chain"), day, areas);
+    }
+
+    /**
+     * What a stored text about finished days is written from, with the fingerprint it is followed by. The page it stands
+     * on works out its own numbers, so there are no worked-out lines here.
+     */
+    public RenderedContext facts(AiFeature feature, UUID user, LocalDate lastDay, OpenAreas areas) {
+        return facts(feature, user, lastDay, areas, null);
+    }
+
+    /** The same for a text about an hour of {@code lastDay}: what happened after {@code until} is not told. */
+    public RenderedContext facts(AiFeature feature, UUID user, LocalDate lastDay, OpenAreas areas, LocalTime until) {
+        OpenAreas notes = SensitivityGate.measurements(areas);
+        return lifeContext.assemble(user, profile(feature), lastDay,
+            fact -> until == null || !happenedAfter(fact, lastDay, until), facts -> gate.shown(user, notes, "", facts));
+    }
+
+    /** The water of a day is one sum without an hour: it says nothing of an hour of that day. */
+    private static boolean happenedAfter(LifeFact fact, LocalDate day, LocalTime until) {
+        return fact.status() != FactStatus.PLANNED && fact.day().equals(day)
+            && (fact.type() == FactType.WATER || fact.at() != null && fact.at().isAfter(until));
     }
 
     /** What holds for longer than a day, and nothing of the diary or of today's plan. */

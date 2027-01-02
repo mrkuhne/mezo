@@ -61,13 +61,20 @@ public class LifeContext {
         return assemble(user, profile, anchorDay, UnaryOperator.identity());
     }
 
+    public RenderedContext assemble(UUID user, ContextProfile profile, LocalDate anchorDay,
+                                    UnaryOperator<List<LifeFact>> told) {
+        return assemble(user, profile, anchorDay, fact -> true, told);
+    }
+
     /**
      * The same with the facts told as {@code told} says (a message may keep some of the owner's own words closed). The
      * fingerprint is of the facts as they are, whatever is closed.
+     *
+     * @param about what the text is about at all (the day up to an hour): the rest is neither told nor signed
      */
-    public RenderedContext assemble(UUID user, ContextProfile profile, LocalDate anchorDay,
+    public RenderedContext assemble(UUID user, ContextProfile profile, LocalDate anchorDay, Predicate<LifeFact> about,
                                     UnaryOperator<List<LifeFact>> told) {
-        Facts read = readFacts(user, profile, anchorDay, profile::shows);
+        Facts read = readFacts(user, profile, anchorDay, profile::shows).only(about);
         List<String> unavailable = new ArrayList<>(read.unavailable());
         List<String> standing = readStanding(user, profile::shows, anchorDay, unavailable);
         ContextRenderer.Result result = new ContextRenderer(profile, anchorDay, standing,
@@ -193,5 +200,9 @@ public class LifeContext {
 
     /** @param hiddenDays days with paused material: neither shown nor called empty */
     private record Facts(List<LifeFact> shown, Set<LocalDate> hiddenDays, List<String> unavailable) {
+
+        private Facts only(Predicate<LifeFact> about) {
+            return new Facts(shown.stream().filter(about).toList(), hiddenDays, unavailable);
+        }
     }
 }

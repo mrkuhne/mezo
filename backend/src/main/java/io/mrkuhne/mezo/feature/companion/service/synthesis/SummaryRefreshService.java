@@ -113,6 +113,8 @@ public class SummaryRefreshService {
                         changed.add(date);
                         budget -= inCatchUp ? 0 : 1;
                     }
+                } else if (digest == null && !DailySummaryService.isCurrentForm(row.getInputDigest())) {
+                    heal(row, inCatchUp); // the older form also counted what is no log: no reason to take it away
                 } else if (digest == null) {
                     removed.add(date); // before the hide: a half-done one must not leave the week telling the day
                     hide(userId, date);

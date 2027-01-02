@@ -18,6 +18,8 @@ enum BackgroundSyncHost {
     static func sync(userId: UUID, make: () -> HealthSync) -> HealthSync {
         if let cached, cached.userId == userId { return cached.sync }
         let s = make()
+        // an engine a background wake built uploads with a client the session does not see, and the open app uses it on
+        s.onUploaded = { ritmus?.days.wroteElsewhere() }
         cached = (userId, s)
         return s
     }

@@ -37,12 +37,16 @@ public final class Session {
     /// The same transport, base URL and token for the calls decoded by hand (the block builder, mezo-r36n9.83).
     public let raw: RawJSONClient
     @ObservationIgnored let expiry = LoginExpiry()
+    @ObservationIgnored private let writes = WriteWatch()
+
+    /// Told after every write that went through, on any thread.
+    public func onWrite(_ handler: (@Sendable () -> Void)?) { writes.onWrite(handler) }
 
     public init(tokens: TokenStore = KeychainTokenStore(), transport: any ClientTransport = makeTransport(), baseURL: URL = BoopConfig.apiBaseURL) {
         self.tokens = tokens
         let photos = FoodPhotoStore()
         self.photos = photos
-        let watched = SessionTransport(base: transport, tokens: tokens, expiry: expiry)
+        let watched = SessionTransport(base: transport, tokens: tokens, expiry: expiry, writes: writes)
         self.client = makeClient(baseURL: baseURL, tokens: tokens, transport: watched, photos: photos)
         self.raw = RawJSONClient(transport: watched, baseURL: baseURL, token: { tokens.read() })
         expiry.onRefused { [weak self] in

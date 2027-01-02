@@ -60,6 +60,7 @@ public final class KapacitasStore {
     /// Why a week could not be shown at all (nothing cached either).
     public private(set) var weekProblem: [String: PlanFetchError] = [:]
     public private(set) var weekLoading: Set<String> = []
+    @ObservationIgnored private var weekAgain: Set<String> = []
     /// Proposals accepted without the net, waiting in the outbox.
     public private(set) var queuedAccepts: Set<String> = []
     /// Proposals whose decision is on its way to the server right now.
@@ -89,9 +90,24 @@ public final class KapacitasStore {
     }
 
     /// Reads the week; with no net (or a fault) the last cached read is shown with its age.
-    public func loadWeek(monday: String) async {
-        guard let client, !weekLoading.contains(monday) else { return }
+    public func loadWeek(monday: String, force: Bool = false) async {
+        guard let client else { return }
+        if weekLoading.contains(monday) {
+            if force { weekAgain.insert(monday) }
+            return
+        }
         weekLoading.insert(monday)
+        // A forced read that arrived meanwhile runs after this one: its data may be newer than this answer.
+        repeat {
+            weekAgain.remove(monday)
+            await readWeek(client, monday: monday)
+        } while weekAgain.contains(monday)
+        // freed before the outbox is read: a refused replay may refresh this very week
+        weekLoading.remove(monday)
+        await syncOutbox()
+    }
+
+    private func readWeek(_ client: KapacitasClient, monday: String) async {
         do throws(PlanFetchError) {
             await put(try await client.week(monday: monday), monday: monday)
         } catch {
@@ -102,9 +118,6 @@ public final class KapacitasStore {
                 weekProblem[monday] = error
             }
         }
-        // freed before the outbox is read: a refused replay may refresh this very week
-        weekLoading.remove(monday)
-        await syncOutbox()
     }
 
     private func put(_ week: KapacitasWeek, monday: String) async {
@@ -157,7 +170,7 @@ public final class KapacitasStore {
     private func refreshAfterStale(_ p: KapacitasProposal, monday: String) async {
         notice = Self.staleNotice
         clientRefs[p.id] = nil
-        await loadWeek(monday: monday)
+        await loadWeek(monday: monday, force: true)
         guard let client, let week = weeks[monday], weekAges[monday] == nil else { return }
         let stillOpen = week.proposals.contains { $0.status == "open" && $0.day == p.day }
         guard !stillOpen else { return }
@@ -231,7 +244,7 @@ public final class KapacitasStore {
     /// A queued accept was delivered or refused: the queue and every week on screen are read again.
     public func outboxChanged() async {
         await syncOutbox()
-        for monday in weeks.keys { await loadWeek(monday: monday) }
+        for monday in weeks.keys { await loadWeek(monday: monday, force: true) }
     }
 
     /// Re-reads the outbox: which accepts still wait, and which the server refused on replay (a stale card, a started

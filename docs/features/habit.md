@@ -13,6 +13,9 @@ related: [today, growth, me, fuel, train, intention, _platform-data-layer, _plat
 
 # Habit — Morning & Evening Routine Engine
 
+> **2027-01-01 — a habit that settles by itself rewrites no text (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** `HabitFactReader` marks a missed or
+> derived row as `settled`: told in the texts, but not in the fingerprint. A tick of his (`source = MANUAL`) is.
+>
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `HabitFactReader` offers the
 > ticks to the common source; the suggestion call is named by `AiFeature`. Details: [`lifelog.md`](lifelog.md).
 

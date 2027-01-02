@@ -14,6 +14,10 @@ public interface DayCloseLineCacheRepository extends JpaRepository<DayCloseLineC
 
     Optional<DayCloseLineCacheEntity> findByCreatedByAndInputHash(UUID createdBy, String inputHash);
 
+    /** The newest line of the same close or check-in, whatever the day's diary was then. */
+    Optional<DayCloseLineCacheEntity> findFirstByCreatedByAndInputHashStartingWithOrderByCreatedAtDesc(
+        UUID createdBy, String own);
+
     /** Stores a line for {@code inputHash}; two racing first asks both generate, the first insert wins. */
     @Transactional
     @Modifying(flushAutomatically = true)

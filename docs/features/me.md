@@ -16,6 +16,9 @@ related: [dayclose, _platform-data-layer, _platform-design-system, _platform-not
 
 > **2026-12-31 — A stored night that changes its length is announced (`mezo-r36n9.595`).** `SleepNightCorrectedEvent` (published by the wearable import) lets the morning message be written again; see [`proactive.md`](proactive.md).
 
+> **2027-01-01 — closed texts follow a late weight, night or check-in (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** They read it from the change log, so
+> the three "changed after" repository queries are gone.
+>
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Sleep, check-ins, weight and
 > its trend, needs and mentions have one reader each for the common source, and the database notes the changed day.
 > Details: [`lifelog.md`](lifelog.md).

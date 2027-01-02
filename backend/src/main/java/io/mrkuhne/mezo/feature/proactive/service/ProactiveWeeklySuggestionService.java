@@ -16,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /** The weekly-suggestion read path: persisted row or lazy generation; honest 404 otherwise. */
 @Service
@@ -30,8 +29,10 @@ public class ProactiveWeeklySuggestionService {
     private final WeeklySuggestionGenerator generator;
     private final ProactiveMapper mapper;
 
-    /** date = null ⇒ server today; the week identity is the ISO Monday of that day. */
-    @Transactional
+    /**
+     * date = null ⇒ server today; the week identity is the ISO Monday of that day. No transaction of its own: a missing
+     * suggestion is written here, and that is a model call.
+     */
     public WeeklySuggestionResponse getWeeklySuggestion(UUID userId, LocalDate date) {
         // mezo-ned9: the null-date fallback is owner-local, the SAME derivation the gathered
         // snapshot day uses (an explicit `date` is the FE's own device day, already owner-local).

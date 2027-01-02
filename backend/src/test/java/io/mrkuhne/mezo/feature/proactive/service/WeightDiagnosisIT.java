@@ -89,12 +89,12 @@ class WeightDiagnosisIT extends AbstractIntegrationTest {
         assertThat(quotaAfter).isEqualTo(quotaBefore);
     }
 
-    /** Reuse must win over the weigh-in gate: a non-stale row already exists for the anchor week,
-     *  but a weigh-in that counted toward the {@code >=3} floor at generation time was later
-     *  edited/deleted, dropping the LIVE window count below 3. Re-opening the report must still
-     *  return the existing row, not 409 — reads are free (spec §3.5). */
+    /** Reuse must win over the weigh-in gate: a row already exists for the anchor week, but a weigh-in that
+     *  counted toward the {@code >=3} floor at generation time was later deleted, dropping the LIVE window
+     *  count below 3. Re-opening the report must still return the existing row, marked as old, not 409 —
+     *  reads are free (spec §3.5). */
     @Test
-    void anExistingNonStaleAnchorRowIsReusedEvenIfLiveWeighInsNowFallBelowThree() {
+    void anExistingAnchorRowIsReusedEvenIfLiveWeighInsNowFallBelowThree() {
         UUID user = userPopulator.createUser("weight-diag-reuse-below-floor@test.local").getId();
         LocalDate monday = someMonday();
         weightLogPopulator.createWeightLog(user, monday, new BigDecimal("80.0"));
@@ -115,6 +115,7 @@ class WeightDiagnosisIT extends AbstractIntegrationTest {
         var response = diagnosisService.generate(user, DiagnosisEntity.PHENOMENON_WEIGHT, monday);
 
         assertThat(response.getId()).isEqualTo(existing.getId());
+        assertThat(response.getStale()).isTrue();
         long quotaAfter = diagnosisRepository.countGeneratedOn(user, dayStart, dayEnd);
         assertThat(quotaAfter).isEqualTo(quotaBefore);
     }

@@ -36,10 +36,7 @@ public class WeeklyReviewService {
     private final WeeklyReviewRepository weeklyReviewRepository;
     private final WeeklyReviewGenerator generator;
     private final ProactiveMapper mapper;
-    // The four log repositories main injected here are gone: staleSince now delegates to the
-    // shared LogFreshnessProbe (mezo-hqfi.1), which owns them.
     private final LogFreshnessProbe logFreshnessProbe;
-    private final WeeklyLessonService weeklyLessonService;
 
     public Optional<WeeklyReviewEntity> find(UUID userId, LocalDate weekStart) {
         return weeklyReviewRepository.findByCreatedByAndWeekStart(userId, weekStart);
@@ -53,18 +50,13 @@ public class WeeklyReviewService {
         return response;
     }
 
-    @Transactional
+    /** No transaction of its own: the model answers in between. */
     public WeeklyReviewResponse regenerate(UUID userId, LocalDate weekStart) {
         if (weekStart.plusDays(7).isAfter(LocalDate.now())) {
             throw new SystemRuntimeErrorException(
                     SystemMessage.error("WEEKLY_REVIEW_WEEK_NOT_COMPLETE").build(), HttpStatus.CONFLICT);
         }
-        find(userId, weekStart).ifPresent(weeklyReviewRepository::delete);
-        // mezo-d20.7.6: the STILL-OPEN weekly candidates are archived with the review they came
-        // with; the DECIDED ones stay — a regeneration must never silently undo a user decision
-        // (nor orphan the knowledge fact an accept already minted).
-        weeklyLessonService.archiveOpen(userId, weekStart);
-        WeeklyReviewEntity fresh = generator.generate(userId, weekStart);
+        WeeklyReviewEntity fresh = generator.regenerate(userId, weekStart);
         if (fresh == null) {
             throw notFound();
         }
@@ -74,7 +66,7 @@ public class WeeklyReviewService {
     }
 
     /** Delegates to the shared {@link LogFreshnessProbe} (mezo-hqfi.1) with this review's ISO
-     *  week as the window — same four log sources, same best-effort contract as before. */
+     *  week as the window. */
     private boolean staleSince(UUID userId, LocalDate weekStart, Instant generatedAt) {
         return logFreshnessProbe.anyLoggedAfter(userId, weekStart, weekStart.plusDays(6), generatedAt);
     }

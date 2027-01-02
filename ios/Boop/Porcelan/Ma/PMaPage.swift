@@ -113,8 +113,8 @@ struct PMaPage: View {
         .task(id: vitals != nil) { await vitals?.load() }
         .task { await loadFood() }
         .task(id: chrome?.day) { await loadPast() }
-        // a sport logged for the picked past day reached the server: that day again, without blanking it
-        .onChange(of: ritmus?.sportSavedTick) { if pastDay != nil { Task { await loadPast(keeping: true) } } }
+        // the picked past day changed: again, without blanking it
+        .onDayChange(pastDay.map(maDayString), ignoring: [.sets, .money]) { await loadPast(keeping: true) }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
         .task(id: aHeted != nil) { await aHeted?.load() }
         .task(id: szakertok != nil) { await szakertok?.load() }
@@ -166,7 +166,11 @@ struct PMaPage: View {
             }
         }
         .connectCover(link, isPresented: $connecting)
-        .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
+        .onDayChange(ritmus?.today, only: [.meal]) { await loadFood() }
+        // yesterday's words were written again, or something was logged for it late (`mezo-r36n9.585`)
+        .onDayChange(dayReviews?.yesterday, ignoring: [.sets, .money]) {
+            if let dayReviews { await dayReviews.load(dayReviews.yesterday, force: true) }
+        }
         .sheet(isPresented: $messageOpen) {
             if let dayMessages {
                 PMaUzenetSheet(store: dayMessages, opened: messageDay,
@@ -178,6 +182,8 @@ struct PMaPage: View {
             }
         }
         .task(id: MessageKey(day: messageDay, active: scenePhase == .active, ready: dayMessages != nil)) { await loadMessages() }
+        // a message written again since (`TEXT` of the day): shown with the next look, not at the next minute
+        .onDayChange(messageDay, only: [.texts]) { await dayMessages?.load(messageDay, force: true) }
         .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
         .task(id: movementKey) { await lookForMovement() }
         #if DEBUG
@@ -240,7 +246,7 @@ struct PMaPage: View {
             if !Task.isCancelled, pastDay.map(maDayString) == ymd { pastFailed = pastBrief == nil }
         }
         // the day's review stands on its own: a brief that cannot be read does not hide it
-        await dayReviews?.load(ymd)
+        await dayReviews?.load(ymd, force: keeping)
     }
 
     /// The ground follows the day: cooler when recovered, warmer when the load runs ahead of it.
@@ -262,7 +268,8 @@ struct PMaPage: View {
         if case .running? = link?.sync.phase { syncing = true }
         return MovementKey(on: noticeMovement, active: scenePhase == .active, syncing: syncing, day: morning?.brief?.date,
                            resting: day?.recovery != nil, pulses: day?.restingHrWeek,
-                           logged: ritmus?.sportTick ?? 0, workouts: ritmus?.edzesTick ?? 0)
+                           logged: ritmus?.days.waiting([.movement]) ?? 0,
+                           workouts: ritmus?.days.stamp(anyDay: [.movement]) ?? 0)
     }
 
     /// Reads Health for a movement to ask about; never while kímélő mód is on, the switch is off or a sync is running.

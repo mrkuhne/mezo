@@ -103,6 +103,9 @@ public class FreshnessGate implements FactChangeListener {
             states.settle(state.id(), state.changedAt());
             return;
         }
+        if (!mayTry(state, text, today)) {
+            return; // not today: this look comes every minute, so the facts are not read for it
+        }
         RenderedContext facts = text.context(state.owner(), state.periodStart());
         if (facts.fingerprint() == null) {
             return; // a source is down: half of the facts would make a worse text than the old one
@@ -111,9 +114,7 @@ public class FreshnessGate implements FactChangeListener {
             states.settle(state.id(), state.changedAt());
             return;
         }
-        if (mayTry(state, text, today)) {
-            rewrite(state, text, facts, today);
-        }
+        rewrite(state, text, facts, today);
     }
 
     private boolean mayTry(AiOutputState state, RewritableText text, LocalDate today) {
@@ -140,12 +141,16 @@ public class FreshnessGate implements FactChangeListener {
             return;
         }
         Runnable saving = save.get();
-        transaction.executeWithoutResult(status -> {
+        boolean saved = Boolean.TRUE.equals(transaction.execute(status -> {
+            if (!states.asItWas(state.id(), state.fingerprint(), state.writtenAt())) {
+                return false; // he asked for a new one himself meanwhile: that one stays, and is looked at next time
+            }
             saving.run();
             signatures.written(state.owner(), state.feature(), state.periodStart(), facts.fingerprint());
             states.settle(state.id(), state.changedAt());
-        });
-        log.info("{} of {} was written again", state.feature(), state.periodStart());
+            return true;
+        }));
+        log.info("{} of {} was {}", state.feature(), state.periodStart(), saved ? "written again" : "renewed by its owner");
     }
 
     /** The texts from before this table, and those signed in an older form: from now on they are followed too. */

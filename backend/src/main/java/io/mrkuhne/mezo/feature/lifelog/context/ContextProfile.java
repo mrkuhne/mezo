@@ -63,6 +63,15 @@ public record ContextProfile(String name, Map<Window, Detail> windows, Map<Enum<
             learning, budgetChars);
     }
 
+    /** Only the days: the feature says itself, as of another day, what holds for longer. */
+    public ContextProfile withoutStanding(String reason) {
+        ContextProfile days = this;
+        for (StandingType type : StandingType.values()) {
+            days = days.exclude(type, reason);
+        }
+        return days;
+    }
+
     public ContextProfile withoutIntimate(String reason) {
         return new ContextProfile(name, windows, excluded, wordless, required(reason), watched, watchReason,
             learning, budgetChars);

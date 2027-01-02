@@ -33,7 +33,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 | [intention](#intention) | ✓ | 1 | [intention](features/intention.md) |
 | [journal](#journal) | ✓ | 1 | [journal](features/journal.md) |
 | [lifegoal](#lifegoal) | ✓ | 1 | [lifegoal](features/lifegoal.md) |
-| [lifelog](#lifelog) | ✓ | · | [lifelog](features/lifelog.md) |
+| [lifelog](#lifelog) | ✓ | 1 | [lifelog](features/lifelog.md) |
 | [llmlog](#llmlog) | ✓ | 2 | [companion](features/companion.md), [credit](features/credit.md) |
 | [mail](#mail) | ✓ | 1 | [mail](features/mail.md) |
 | [meal](#meal) | ✓ | 4 | [fuel](features/fuel.md) |
@@ -452,16 +452,16 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `ChatStreamService`, `ChatTurnCompleted`, `CompanionPreferencesService`, `ConsolidationJob`,
     `ContextSnapshotAssembler`, `ConversationHistory`, `ConversationService`, `ConversationTurnService`,
     `CouncilAttribution`, `CurrentFactRule`, `DailyCardPort`, `DailySummaryJob`, `DailySummaryService`,
-    `DayEvaluationEngine`, `DayFigures`, `DayReviewLlm`, `DayReviewService`, `DayReviewWarmupJob`, `DayScoreService`,
-    `DecisionContextAssemblerAdapter`, `DenseMemoryRetriever`, `DerivedSeriesService`, `EffectLinkCalculator`,
-    `EffectLinkService`, `EffectMuteService`, `EmbeddingCanary`, `FactCandidateService`, `FactCardWording`,
-    `FactExtractionListener`, `FactExtractionService`, `FactMemoryRetriever`, `FactNeighbourLookup`, `FactOwnerLock`,
-    `FactRelation`, `FactRelationJudge`, `FactSupersession`, `FactTextBackfillRunner`, `FactTextBackfillService`,
-    `FactTextComposer`, `FactUsagePlaces`, `FactUsageService`, `FastPathClassifier`, `FastPathProperties`,
-    `FeedMessageKindSource`, `FeedbackLearningJob`, `FeedbackLearningService`, `FileNoteWriter`, `FlagCatalog`,
-    `FlagClearedEvent`, `FlagEvaluationListener`, `FlagEvaluator`, `FlagFactRenderer`, `FlagKey`, `FlagOutcome`,
-    `FlagRaisedEvent`, `FlagRule`, `FlagService`, `FlagSweepJob`, `FlagTraceCopy`, `FlagTraceReadService`,
-    `FlagTraceWriter`, `FlagVerdict`, `FollowUpStore`, `FollowUpSuggester`, `ForgetIntent`,
+    `DayEvaluationEngine`, `DayFigures`, `DayReviewLlm`, `DayReviewService`, `DayReviewText`, `DayReviewWarmupJob`,
+    `DayScoreService`, `DecisionContextAssemblerAdapter`, `DenseMemoryRetriever`, `DerivedSeriesService`,
+    `EffectLinkCalculator`, `EffectLinkService`, `EffectMuteService`, `EmbeddingCanary`, `FactCandidateService`,
+    `FactCardWording`, `FactExtractionListener`, `FactExtractionService`, `FactMemoryRetriever`, `FactNeighbourLookup`,
+    `FactOwnerLock`, `FactRelation`, `FactRelationJudge`, `FactSupersession`, `FactTextBackfillRunner`,
+    `FactTextBackfillService`, `FactTextComposer`, `FactUsagePlaces`, `FactUsageService`, `FastPathClassifier`,
+    `FastPathProperties`, `FeedMessageKindSource`, `FeedbackLearningJob`, `FeedbackLearningService`, `FileNoteWriter`,
+    `FlagCatalog`, `FlagClearedEvent`, `FlagEvaluationListener`, `FlagEvaluator`, `FlagFactRenderer`, `FlagKey`,
+    `FlagOutcome`, `FlagRaisedEvent`, `FlagRule`, `FlagService`, `FlagSweepJob`, `FlagTraceCopy`,
+    `FlagTraceReadService`, `FlagTraceWriter`, `FlagVerdict`, `FollowUpStore`, `FollowUpSuggester`, `ForgetIntent`,
     `ForgetPropagationListener`, `ForgetService`, `ForgetVetoVectors`, `ForgottenTextEvent`, `GearClassifier`,
     `GraphEdgeLineRenderer`, `GraphEdgeStructurer`, `GraphEdgeSuggestion`, `GraphMaintenanceJob`,
     `GraphMaintenanceResult`, `GraphMaintenanceService`, `GraphMemoryRetriever`, `GraphPromotionListener`,
@@ -777,9 +777,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/dayclose/dayclose.yml` — 5 operations
   - **endpoints:** GET /api/day-close · PUT /api/day-close/{date} · GET /api/day-close/{date} ·
     POST /api/day-close/{date}/line · POST /api/day-close/{date}/checkin-line
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/dayclose` — 2 IT + 1 unit
-  - **ITs:** `DayCloseApiIT`, `DayCloseServiceIT`
-  - **populators:** `DatabasePopulator`
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/dayclose` — 3 IT + 1 unit
+  - **ITs:** `DayCloseApiIT`, `DayCloseLineIT`, `DayCloseServiceIT`
+  - **populators:** `DatabasePopulator`, `IntentionPopulator`
 
 ### daymarker
 
@@ -990,31 +990,34 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### lifelog
 
-*BE* · read next: [docs/features/lifelog.md](features/lifelog.md) (updated 2027-01-01, in-progress)
+*BE + API* · read next: [docs/features/lifelog.md](features/lifelog.md) (updated 2027-01-01, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/lifelog`
   - **sub-features:** `ai`, `context`, `fact`, `port`
   - **entities→tables:** `AiOutputStateEntity`→`ai_output_state`, `FactChangeEntity`→`fact_change`
   - **repositories:** `AiOutputStateRepository`, `FactChangeRepository`
-  - **services:** `AiOutputStates`, `ContextRenderer`, `FactChangeDispatcher`, `FactChangeJob`, `FactFingerprint`,
-    `FreshnessGate`, `FreshnessJob`, `LifeContext`, `OwnerClock`
+  - **services:** `AiOutputStates`, `ContextRenderer`, `DayVersions`, `FactChangeDispatcher`, `FactChangeJob`,
+    `FactFingerprint`, `FreshnessGate`, `FreshnessJob`, `LifeContext`, `OwnerClock`
+  - **controllers→contract:** `LifelogController`→`LifelogApi`
   - **config:** `FreshnessProperties`, `OwnerZoneProperties`
   - **events/listeners:** `FactChangeListener`, `FactsChangedEvent`
   - **other:** `AiFeature`, `AiOutputState`, `ContextProfile`, `DerivedOperation`, `Detail`, `FactReader`,
     `FactStatus`, `FactType`, `FreshnessPolicy`, `LearningPausePort`, `LifeFact`, `Measure`, `Privacy`,
-    `RenderedContext`, `RewritableText`, `StandingFact`, `StandingReader`, `StandingType`, `Window`
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/lifelog` — 8 IT + 6 unit
+    `RenderedContext`, `RewritableText`, `StandingFact`, `StandingReader`, `StandingType`, `Window`, `WrittenText`
+- **Contract** `api/feature/lifelog/lifelog.yml` — 1 operation
+  - **endpoints:** GET /api/lifelog/versions
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/lifelog` — 10 IT + 6 unit
   - **ITs:** `FactChangeDispatcherIT`, `FactChangeSignalIT`, `FactReadersIT`, `FailedReadKeepsTheWriteIT`,
-    `FreshnessGateIT`, `LifeContextIT`, `PromptCaptureIT`, `StandingReadersIT`
+    `FreshnessGateIT`, `LifeContextIT`, `LifelogApiIT`, `PromptCaptureIT`, `RewriteSideEffectsIT`, `StandingReadersIT`
   - **populators:** `BiometricProfilePopulator`, `CalendarEventPopulator`, `CheckInPopulator`, `DailyMetricPopulator`,
-    `DayAdjustmentPopulator`, `DayClosePopulator`, `DayMarkerPopulator`, `ExerciseDiscomfortPopulator`,
-    `ExperimentDayPopulator`, `ExperimentPopulator`, `GoalPopulator`, `HabitPopulator`, `IntakeDayMarkPopulator`,
-    `IntentionPopulator`, `JournalPopulator`, `LifeGoalPopulator`, `MealPopulator`, `MedicationDosePopulator`,
-    `MedicationPopulator`, `MentionPopulator`, `NeedsPopulator`, `PantryItemPopulator`, `PatternPopulator`,
-    `PausePopulator`, `PersonPopulator`, `PlannedSkipPopulator`, `ProtocolPopulator`, `ReadinessChoicePopulator`,
-    `RecoveryPeriodPopulator`, `RitualPopulator`, `RunningPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`,
-    `SportSlotSkipPopulator`, `SupplementIntakePopulator`, `TrainPopulator`, `UserPopulator`, `WaterLogPopulator`,
-    `WearableWorkoutPopulator`, `WeightLogPopulator`, `WorkoutDayAdjustmentPopulator`
+    `DailySummaryPopulator`, `DayAdjustmentPopulator`, `DayClosePopulator`, `DayMarkerPopulator`,
+    `ExerciseDiscomfortPopulator`, `ExperimentDayPopulator`, `ExperimentPopulator`, `GoalPopulator`, `HabitPopulator`,
+    `IntakeDayMarkPopulator`, `IntentionPopulator`, `JournalPopulator`, `LifeGoalPopulator`, `MealPopulator`,
+    `MedicationDosePopulator`, `MedicationPopulator`, `MentionPopulator`, `NeedsPopulator`, `PantryItemPopulator`,
+    `PatternPopulator`, `PausePopulator`, `PersonPopulator`, `PlannedSkipPopulator`, `ProtocolPopulator`,
+    `ReadinessChoicePopulator`, `RecoveryPeriodPopulator`, `RitualPopulator`, `RunningPopulator`, `SleepGoalPopulator`,
+    `SleepLogPopulator`, `SportSlotSkipPopulator`, `SupplementIntakePopulator`, `TrainPopulator`, `UserPopulator`,
+    `WaterLogPopulator`, `WearableWorkoutPopulator`, `WeightLogPopulator`, `WorkoutDayAdjustmentPopulator`
 
 ### llmlog
 
@@ -1395,7 +1398,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `FeedContextAssembler`, `FeedContinuityService`, `FeedDays`, `FeedEvidenceAssembler`, `FeedGenerationService`,
     `FeedMessageKindService`, `FeedMessagePrompts`, `FlatFeedbackDetector`, `GeneratedFeedMessage`,
     `HighlightCitationSourceAdapter`, `HydrationCheckpointJob`, `HydrationShortfallProbe`, `InterventionEventListener`,
-    `InterventionService`, `LightenTomorrowAdapter`, `LogFreshnessProbe`, `MemoirGenerator`, `MemoirJob`,
+    `InterventionService`, `LightenTomorrowAdapter`, `LogFreshnessProbe`, `MemoirGenerator`, `MemoirJob`, `MemoirText`,
     `MetricWindowEvaluator`, `NightArrivedListener`, `OneTimeQuestionService`, `OverloadChallengeGenerator`,
     `PatternImpactService`, `PeopleMezoNoteAdapter`, `PeopleObservationJob`, `PlanFeasibilityCalculator`,
     `PredictionGenerator`, `PredictionJob`, `PredictionValidationService`, `ProactiveChallengeService`,
@@ -1404,9 +1407,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `QuestionAnswerService`, `RetroLoggingProbe`, `SetupCheckJob`, `SetupCheckService`, `SleepAnchorShiftAdapter`,
     `SportSlotSkipAdapter`, `WeekOutcomeText`, `WeekReviewSourceAdapter`, `WeeklyLessonService`,
     `WeeklyPredictionGuard`, `WeeklyReviewContextSources`, `WeeklyReviewDigestService`, `WeeklyReviewForgetListener`,
-    `WeeklyReviewGenerator`, `WeeklyReviewJob`, `WeeklyReviewService`, `WeeklyReviewWeekWindow`,
-    `WeeklySuggestionGenerator`, `WeeklySuggestionJob`, `WeightDecomposition`, `WeightDecompositionInputsAssembler`,
-    `WithoutGaps`
+    `WeeklyReviewGenerator`, `WeeklyReviewJob`, `WeeklyReviewService`, `WeeklyReviewText`, `WeeklyReviewWeekWindow`,
+    `WeeklySuggestionGenerator`, `WeeklySuggestionJob`, `WeeklySuggestionText`, `WeightDecomposition`,
+    `WeightDecompositionInputsAssembler`, `WithoutGaps`
   - **controllers→contract:** `DiagnosisController`→`DiagnosisApi`, `ProactiveController`→`ProactiveApi`
   - **mappers:** `ChallengeDisplay`, `ProactiveMapper`
   - **config:** `ContextualFeedProperties`, `DiagnosisProperties`, `ProactiveProperties`, `QuestionProperties`,
@@ -1425,7 +1428,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/proactive/challenge/{id}/decision · GET /api/proactive/weekly-review/{start} ·
     POST /api/proactive/weekly-review/{start}/regenerate · GET /api/proactive/weekly-review/{start}/lessons ·
     GET /api/proactive/weekly-review/{start}/digest
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 122 IT + 17 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 123 IT + 17 unit
   - **ITs:** `AdviceApplyServiceIT`, `AdviceCardServiceIT`, `AdviceObserverPortsIT`, `AdviceProseGeneratorIT`,
     `AtlasFeedFenceIT`, `AtlasWeeklyReviewFactsIT`, `ChallengeGeneratorIT`, `ChallengeGeneratorMemoryDisabledIT`,
     `ChallengeGeneratorMemoryIT`, `ChallengeJobIT`, `ChallengeJobSwitchOffIT`, `ChallengeOutcomeIT`,
@@ -1457,9 +1460,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `SetupCheckServiceIT`, `SleepAnchorShiftAdapterIT`, `SleepDiagnosisIT`, `SportSlotSkipAdapterIT`,
     `WebOnlyGeneratorsOffIT`, `WeeklyLessonServiceIT`, `WeeklyReviewContextSourcesIT`, `WeeklyReviewControllerIT`,
     `WeeklyReviewGeneratorIT`, `WeeklyReviewGeneratorMemoryDisabledIT`, `WeeklyReviewGeneratorMemoryIT`,
-    `WeeklySuggestionGeneratorIT`, `WeeklySuggestionGeneratorMemoryDisabledIT`, `WeeklySuggestionGeneratorMemoryIT`,
-    `WeeklySuggestionJobIT`, `WeeklySuggestionJobSwitchOffIT`, `WeeklySuggestionNameIT`,
-    `WeeklySuggestionPersistenceIT`, `WeightDiagnosisIT`
+    `WeeklyReviewTextIT`, `WeeklySuggestionGeneratorIT`, `WeeklySuggestionGeneratorMemoryDisabledIT`,
+    `WeeklySuggestionGeneratorMemoryIT`, `WeeklySuggestionJobIT`, `WeeklySuggestionJobSwitchOffIT`,
+    `WeeklySuggestionNameIT`, `WeeklySuggestionPersistenceIT`, `WeightDiagnosisIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `BoopBriefPopulator`, `ChallengePopulator`,
     `CheckInPopulator`, `CompanionMessagePopulator`, `CompanionPreferencesPopulator`, `DailySummaryPopulator`,
     `DatabasePopulator`, `DayReviewPopulator`, `DiagnosisPopulator`, `ExperimentPopulator`, `FeedbackPopulator`,
@@ -1564,11 +1567,11 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/seasons/experiments · POST /api/seasons/experiments · POST /api/seasons/experiments/{id}/start ·
     PUT /api/seasons/experiments/{id}/days · POST /api/seasons/experiments/{id}/dismiss ·
     POST /api/seasons/experiments/{id}/keep
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 19 IT + 11 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 20 IT + 11 unit
   - **ITs:** `AdherenceServiceIT`, `ExperimentApiIT`, `ExperimentServiceIT`, `MenuServiceIT`, `MenuTrainingDayIT`,
-    `MesocycleGateIT`, `MesocycleRestartGateIT`, `RutinApproveIT`, `SeasonApiIT`, `SeasonBlockRearrangeIT`,
-    `SeasonBlockRelinkIT`, `SeasonContextExperimentFaultIT`, `SeasonInsightsIT`, `SeasonMenuApiIT`, `SeasonOverviewIT`,
-    `SeasonPortsIT`, `SeasonPreviewIT`, `SeasonRepositoryIT`, `SeasonServiceIT`
+    `MesocycleGateIT`, `MesocycleRestartGateIT`, `RutinAbBlockApiIT`, `RutinApproveIT`, `SeasonApiIT`,
+    `SeasonBlockRearrangeIT`, `SeasonBlockRelinkIT`, `SeasonContextExperimentFaultIT`, `SeasonInsightsIT`,
+    `SeasonMenuApiIT`, `SeasonOverviewIT`, `SeasonPortsIT`, `SeasonPreviewIT`, `SeasonRepositoryIT`, `SeasonServiceIT`
   - **populators:** `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`, `JournalPopulator`,
     `MealPopulator`, `MesoTemplatePopulator`, `PantryItemPopulator`, `PlannedSkipPopulator`, `ProtocolPopulator`,
     `RecipePopulator`, `RecoveryPeriodPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`, `TrainPopulator`,

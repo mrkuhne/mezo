@@ -22,11 +22,6 @@ public interface CheckInRepository extends OwnedRepository<CheckInEntity> {
     /** The user's most recent check-in by when it was SAVED. */
     Optional<CheckInEntity> findFirstByCreatedByAndDeletedFalseOrderBySavedAtDesc(UUID createdBy);
 
-    /** Weekly review {@code stale} probe (mezo-p2tr): the most recently CREATED check-in inside
-     *  the week — compared against the review's {@code generatedAt}, not its own {@code date}. */
-    Optional<CheckInEntity> findFirstByCreatedByAndDeletedFalseAndDateBetweenOrderByCreatedAtDesc(
-            UUID createdBy, LocalDate from, LocalDate to);
-
     /** B2 (mezo-8tp8): the check-ins inside a {@code [from, to]} date window — used by
      *  {@code DayScoreService}/{@code MeWeekService}'s per-day counts and energy averages, which
      *  previously loaded every check-in the user ever logged via {@link #findAllOwned} and

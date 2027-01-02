@@ -1,17 +1,11 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
-import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
-import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
-import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.api.dto.ExerciseRecordResponse;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CharacterPromptSource;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
-import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
-import io.mrkuhne.mezo.api.dto.ExerciseRecordResponse;
 import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
@@ -19,10 +13,19 @@ import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.repository.GraphNodeRepository;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternEventRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
+import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
+import io.mrkuhne.mezo.feature.lifelog.service.AiOutputStates;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.proactive.entity.MemoirAnchorsEnvelope;
 import io.mrkuhne.mezo.feature.proactive.entity.MemoirEntity;
 import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
@@ -42,6 +45,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -50,7 +54,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -63,7 +68,10 @@ import tools.jackson.databind.ObjectMapper;
  * candidates (the briefing ref rule), never invented; the legacy {@code anchorIndexes} array is
  * still accepted as a fallback. Memory anchor labels are composed server-side into human
  * Hungarian day labels ({@link #memoryLabel}). Empty week or unusable answer ⇒ NO row.
- * Existing row ⇒ returned untouched.
+ * Existing row ⇒ returned untouched; {@link MemoirText} writes it again when a day of its week changed (mezo-r36n9.585).
+ *
+ * <p>What happened on the days of the week comes from the common source, so the evening after the Sunday run is in the
+ * chapter too; the narratives beside it are how those days were told at the time.
  */
 @Slf4j
 @Service
@@ -154,7 +162,9 @@ public class MemoirGenerator {
     private final WeeklyReviewContextSources contextSources;
     private final KnowledgeFactService knowledgeFactService;
     private final CompanionLlm companionLlm;
-    private final LoggedMovements loggedMovements;
+    private final ContextSnapshotAssembler snapshot;
+    private final AiOutputStates states;
+    private final PlatformTransactionManager transactions;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
     private final AppNotificationEmitter appNotificationEmitter;
@@ -173,6 +183,17 @@ public class MemoirGenerator {
     public record MemoirGather(String payload, List<MemoirAnchorsEnvelope.Anchor> candidates) {
     }
 
+    /** A chapter that is written and not saved. */
+    public record Chapter(String title, String body, MemoirAnchorsEnvelope anchors) {
+
+        void into(MemoirEntity memoir) {
+            memoir.setTitle(title);
+            memoir.setBody(body);
+            memoir.setAnchors(anchors);
+            memoir.setGeneratedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
+        }
+    }
+
     record ParsedAnchor(Integer index, String note) {
     }
 
@@ -182,17 +203,47 @@ public class MemoirGenerator {
             List<Integer> anchorIndexes) {
     }
 
-    @Transactional
+    /** The days are read and the model answers before the transaction opens; a failed read would end it. */
     public MemoirEntity generate(UUID userId, LocalDate weekStart) {
         MemoirEntity existing = memoirRepository
                 .findByCreatedByAndWeekStart(userId, weekStart).orElse(null);
         if (existing != null) {
             return existing;
         }
-        MemoirGather gather = gather(userId, weekStart);
+        RenderedContext facts = facts(userId, weekStart);
+        Chapter chapter = write(userId, weekStart, facts).orElse(null);
+        if (chapter == null) {
+            return null;
+        }
+        return new TransactionTemplate(transactions).execute(status -> save(userId, weekStart, chapter, facts));
+    }
+
+    private MemoirEntity save(UUID userId, LocalDate weekStart, Chapter chapter, RenderedContext facts) {
+        MemoirEntity memoir = new MemoirEntity();
+        memoir.setCreatedBy(userId);
+        memoir.setWeekStart(weekStart);
+        chapter.into(memoir);
+        MemoirEntity saved = memoirRepository.saveAndFlush(memoir);
+        states.written(userId, AiFeature.MEMOIR, weekStart, facts.fingerprint());
+        appNotificationEmitter.emit(userId, AppNotificationKind.MEMOIR_READY,
+                "Elkészült a heti memoár",
+                gate.notice(saved.getTitle(), SensitivityGate.OPEN_APP),
+                AppNotificationKind.MEMOIR_READY.deeplink(), saved.getId(),
+                "memoir_ready:" + weekStart);
+        return saved;
+    }
+
+    /** What happened in the week. It is a page of his own diary, so none of his own words stay closed. */
+    public RenderedContext facts(UUID userId, LocalDate weekStart) {
+        return snapshot.facts(AiFeature.MEMOIR, userId, weekStart.plusDays(6), OpenAreas.ALL);
+    }
+
+    /** Writes the chapter and saves nothing; empty when the week has no story or the answer cannot be used. */
+    public Optional<Chapter> write(UUID userId, LocalDate weekStart, RenderedContext facts) {
+        MemoirGather gather = gather(userId, weekStart, facts.text());
         if (gather == null) {
             log.debug("No summaries in week {} for {} — no memoir", weekStart, userId);
-            return null;
+            return Optional.empty();
         }
         // mezo-eq85.8 fix round 2: CONTEXT is also the memory-retrieval feature in memoryBlock —
         // ONE constant, so the two labels cannot drift apart. See CONTEXT's javadoc for why the
@@ -205,27 +256,20 @@ public class MemoirGenerator {
         ParsedMemoir parsed = parse(answer);
         if (parsed == null || parsed.title() == null || parsed.title().isBlank()
                 || parsed.body() == null || parsed.body().isBlank()) {
-            log.warn("Unusable memoir answer for {} week {} — no row", userId, weekStart);
-            return null;
+            log.warn("Unusable memoir answer for {} week {} — nothing kept", userId, weekStart);
+            return Optional.empty();
         }
-        MemoirEntity memoir = new MemoirEntity();
-        memoir.setCreatedBy(userId);
-        memoir.setWeekStart(weekStart);
-        memoir.setTitle(parsed.title().strip());
-        memoir.setBody(parsed.body().strip());
-        memoir.setAnchors(new MemoirAnchorsEnvelope(resolveAnchors(parsed, gather.candidates())));
-        memoir.setGeneratedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
-        MemoirEntity saved = memoirRepository.saveAndFlush(memoir);
-        appNotificationEmitter.emit(userId, AppNotificationKind.MEMOIR_READY,
-                "Elkészült a heti memoár",
-                gate.notice(saved.getTitle(), SensitivityGate.OPEN_APP),
-                AppNotificationKind.MEMOIR_READY.deeplink(), saved.getId(),
-                "memoir_ready:" + weekStart);
-        return saved;
+        return Optional.of(new Chapter(parsed.title().strip(), parsed.body().strip(),
+                new MemoirAnchorsEnvelope(resolveAnchors(parsed, gather.candidates()))));
+    }
+
+    /** {@link #gather(UUID, LocalDate, String)} with the facts read now. */
+    public MemoirGather gather(UUID userId, LocalDate weekStart) {
+        return gather(userId, weekStart, facts(userId, weekStart).text());
     }
 
     /** PURE-CODE payload; null when the week [weekStart, weekStart+6] has no summaries. */
-    public MemoirGather gather(UUID userId, LocalDate weekStart) {
+    private MemoirGather gather(UUID userId, LocalDate weekStart, String facts) {
         LocalDate weekEnd = weekStart.plusDays(6);
         List<DailySummaryEntity> week = dailySummaryRepository
                 .findByCreatedByAndSummaryDateGreaterThanEqualOrderBySummaryDateDesc(userId, weekStart)
@@ -236,7 +280,10 @@ public class MemoirGenerator {
             return null;
         }
         List<MemoirAnchorsEnvelope.Anchor> candidates = new ArrayList<>();
-        StringBuilder payload = new StringBuilder("A HÉT NAPJAI (" + weekStart + " – " + weekEnd + "):\n");
+        StringBuilder payload = new StringBuilder("A HÉT NAPLÓJA (minden, amit feljegyzett; ez a hiteles):\n")
+                .append(facts)
+                .append("\n\nA HÉT NAPJAI (").append(weekStart).append(" – ").append(weekEnd)
+                .append(", ahogy akkor elmesélted; ahol eltér, a napló az igaz):\n");
         for (DailySummaryEntity s : week) {
             payload.append("- ").append(s.getSummaryDate()).append(": ")
                     .append(s.getNarrative()).append('\n');
@@ -278,10 +325,6 @@ public class MemoirGenerator {
             }
         }
 
-        String movements = loggedMovements.days(userId, weekStart, weekEnd);
-        if (!movements.isEmpty()) {
-            payload.append("\nELVÉGZETT SPORT ÉS MOZGÁS:\n").append(movements);
-        }
         appendWeekPrs(payload, candidates, userId, weekStart, weekEnd);
         appendWorkoutNotes(payload, candidates, userId, weekStart, weekEnd);
 
@@ -295,8 +338,8 @@ public class MemoirGenerator {
             }
         }
 
-        // The wider context (journal, decisions, experiments, mentions, medication cycle, week
-        // narrative) — the weekly review's renderer verbatim; contributes NO anchor candidates.
+        // The wider context (experiments, who came up, medication cycle, week narrative, life goals) — the
+        // weekly review's renderer verbatim; contributes NO anchor candidates.
         payload.append(contextSources.render(userId, weekStart, weekEnd, since, until));
 
         payload.append(knowledgeFactService.renderPromptBlock(userId, OpenAreas.ALL));

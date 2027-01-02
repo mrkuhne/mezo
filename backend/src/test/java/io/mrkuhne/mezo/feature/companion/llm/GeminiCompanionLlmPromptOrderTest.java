@@ -222,7 +222,7 @@ class GeminiCompanionLlmPromptOrderTest {
                 new Extraction(true, 3),
                 new Advisors(true, 1, List.of("teszt-anyag"), List.of("felírtam"), 700, 3000),
                 new Embedding("gemini", "gemini-embedding-001", true, 2000, true, 80, 200),
-                new Summary("0 20 2 * * *", 7, 200),
+                new Summary("0 20 2 * * *", 7),
                 new Consolidation("0 30 3 * * MON", "0 50 3 1 * *", 8, 3),
                 new Recall(90, 5, 0.25, 300),
                 new Patterns("0 40 2 * * *", 60, 8, 3, 7, 100, List.of(minimalPatternPair())),

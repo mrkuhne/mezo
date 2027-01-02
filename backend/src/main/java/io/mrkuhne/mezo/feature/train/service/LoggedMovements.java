@@ -36,13 +36,6 @@ public class LoggedMovements {
             .map(LoggedMovements::line).toList();
     }
 
-    /** The day's movements already over at {@code hhmm}: a sentence written about noon must not know the evening. */
-    public List<String> dayUntil(UUID user, LocalDate date, String hhmm) {
-        LocalTime time = clock(hhmm);
-        return sorted(sessions.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(user, date, date)).stream()
-            .filter(s -> isOver(s, time)).map(LoggedMovements::line).toList();
-    }
-
     /** One "- 2026-12-27 vasárnap: …" line per movement, oldest first; "" without one. */
     public String days(UUID user, LocalDate from, LocalDate to) {
         StringBuilder b = new StringBuilder();
@@ -118,15 +111,6 @@ public class LoggedMovements {
             .thenComparing(s -> clock(s.getTime()), Comparator.nullsLast(Comparator.naturalOrder()))
             // a tie must not flip the order: the lines are part of cache keys
             .thenComparing(SportSessionEntity::getId, Comparator.nullsLast(Comparator.naturalOrder()))).toList();
-    }
-
-    private static boolean isOver(SportSessionEntity s, LocalTime time) {
-        LocalTime start = clock(s.getTime());
-        if (start == null || time == null) {
-            return false;
-        }
-        int end = start.toSecondOfDay() / 60 + (s.getDurationMin() == null ? 0 : s.getDurationMin());
-        return end <= time.toSecondOfDay() / 60;
     }
 
     private static LocalTime clock(String hhmm) {

@@ -49,6 +49,5 @@ class LoggedMovementsTest {
 
         assertThat(movements.day(UUID.randomUUID(), DAY))
             .containsExactly("séta 09:10, 33 perc", "síelés 13:30, 70 perc", "jóga, 20 perc");
-        assertThat(movements.dayUntil(UUID.randomUUID(), DAY, "14:00")).containsExactly("séta 09:10, 33 perc");
     }
 }

@@ -15,9 +15,7 @@ struct CreditTriggers: View {
                 if now == .active { Task { await store.refresh() } }
             }
             // a saved log earns silently on the server; the counter rolls up when it re-reads
-            .onChange(of: ritmus?.deliveredTick) { Task { await store.refresh() } }
-            .onChange(of: ritmus?.shellMealTick) { Task { await store.refresh() } }
-            .onChange(of: ritmus?.edzesTick) { Task { await store.refresh() } }
+            .onChange(of: ritmus?.days.rounds) { Task { await store.refresh() } }
             .accessibilityHidden(true)
     }
 }
