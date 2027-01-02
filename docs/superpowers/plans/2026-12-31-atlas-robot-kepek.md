@@ -24,7 +24,7 @@ no video. The scene list, rewritten to this rule: `docs/superpowers/research/atl
   glowing on every scene would be about 3 USD more; no motion at all about 4 less.
 - **Removing the 203 man / woman pictures from the app** once Atlas's set is in (they stay in git history).
 - **Rewriting the character rule**: `kanon.md` §6, `kepek.md`, `docs/IZLES.md` (porcelain figure rejected; the figure
-  is Atlas, one for everyone), decision `#TBD` in `14-decisions.md`.
+  is Atlas, one for everyone), decision `#360` in `14-decisions.md`.
 - **Merge to main and install on his phone.** No server change, no deploy, no production data change.
 - From him: the phone unlocked for the install.
 
