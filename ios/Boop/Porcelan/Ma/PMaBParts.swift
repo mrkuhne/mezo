@@ -185,6 +185,8 @@ struct PMaSzokasokTile: View {
     let onOpenWizard: () -> Void
     let onOpenLog: (SzLogTarget) -> Void
     var now: () -> Date = { Date() }
+    /// „Számlálók és ünneplés” on the account sheet (`mezo-r36n9.635.2`): off hides the run and the week.
+    @AppStorage(AtlasKapcsolok.countersKey) private var counters = true
 
     /// stills: `-pMaNapszak este` shows the card as it is in the evening
     private var moment: Date {
@@ -255,9 +257,12 @@ struct PMaSzokasokTile: View {
             HStack(alignment: .center, spacing: 14) {
                 ring
                 // the flame and the week: next to each other when they fit, else under each other
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) { streak; PMaBeads(beads: beads, hue: h) }
-                    VStack(alignment: .leading, spacing: 8) { streak; PMaBeads(beads: beads, hue: h) }
+                // counters off (`mezo-r36n9.635.2`): the run and the week step out, today's own ring stays
+                if counters {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) { streak; PMaBeads(beads: beads, hue: h) }
+                        VStack(alignment: .leading, spacing: 8) { streak; PMaBeads(beads: beads, hue: h) }
+                    }
                 }
                 Spacer(minLength: 0)
                 if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
@@ -303,7 +308,8 @@ struct PMaSzokasokTile: View {
 
     private func spoken(_ c: SzChainView) -> String {
         let days = c.streak?.streakDays ?? 0
-        var parts = ["\(c.title). \(state(c))", "\(c.done) kész, összesen \(c.total)", days == 0 ? "még nincs sorozat" : "\(days) napos sorozat"]
+        var parts = ["\(c.title). \(state(c))", "\(c.done) kész, összesen \(c.total)"]
+        if counters { parts.append(days == 0 ? "még nincs sorozat" : "\(days) napos sorozat") }
         if waits(c) { parts.append("Most nincs teendőd. A többi este dől el, vagy holnap reggel az alvásodból") }
         if c.streak?.forgivenThisWeek == true { parts.append("egy kihagyást ezen a héten elengedtünk") }
         if store.phase == .offline { parts.append("nincs net") }

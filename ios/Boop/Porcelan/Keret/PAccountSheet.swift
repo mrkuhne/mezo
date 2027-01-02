@@ -15,6 +15,12 @@ struct PAccountSheet: View {
     @State private var askingSignOut = false
     @State private var tudasOpen = false
     @State private var replayOpen = false
+    /// „Mikor írjak”: the times and the Lock Screen detail (`mezo-r36n9.635.2`).
+    @State private var timesOpen = false
+    /// SPIKE: the one permission moment, opened here for the stills (`-pErtOpen keres`).
+    @State private var askOpen = false
+    /// SPIKE: the owner's own rhythm, invented until the planner hands it over.
+    private let rhythm = PAtlasUzeneteiSheet.Rhythm(wake: (6, 40), close: (21, 15))
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The first run again, on invented data, nothing saved (Átépítés 30 · Belépés és indulás, `mezo-r36n9.421.18`).
     static let replayRowTitle = "Indulás megnézése"
@@ -36,6 +42,7 @@ struct PAccountSheet: View {
                 }
                 .buttonStyle(PCPress())
             }
+            PAtlasKapcsolok(times: "Reggel \(PAtlasUzeneteiSheet.text(rhythm.wake)), este \(PAtlasUzeneteiSheet.text(rhythm.close))") { timesOpen = true }
             PCTray {
                 PCSwitchRow("Mozgás észlelése",
                             line: "Rákérdezek arra a mozgásodra, amit nem rögzítettél, értesítésben is.",
@@ -53,6 +60,19 @@ struct PAccountSheet: View {
             PCSystemButton("Mégse", role: .cancel) {}
         }
         .fullScreenCover(isPresented: $tudasOpen) { TudasScreen() }
+        .sheet(isPresented: $timesOpen) { PAtlasUzeneteiSheet(rhythm: rhythm) { timesOpen = false }.pcSheetStyle([.large]) }
+        .sheet(isPresented: $askOpen) {
+            PErtesitesKeres(rhythm: rhythm, onYes: { askOpen = false }, onNo: { askOpen = false }).pcSheetStyle([.medium, .large])
+        }
+        #if DEBUG
+        .task {
+            // review stills: `-pErtOpen uzenetek|keres` opens the times sheet or the permission moment over the account
+            // sheet, once this sheet has settled (a sheet cannot present while it is still arriving)
+            guard let open = UserDefaults.standard.string(forKey: "pErtOpen") else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            if open == "uzenetek" { timesOpen = true } else if open == "keres" { askOpen = true }
+        }
+        #endif
         .fullScreenCover(isPresented: $replayOpen) { PIndulasReplay(name: me.name) { replayOpen = false } }
     }
 

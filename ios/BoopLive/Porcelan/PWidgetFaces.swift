@@ -36,7 +36,7 @@ struct PNextFace: View {
                     Text(WidgetCopy.stale).font(PW.text(11.5)).foregroundStyle(PC.ink2).lineLimit(2).minimumScaleFactor(0.85)
                 }
             } else {
-                Text(day.state == .stale ? WidgetCopy.stale : WidgetCopy.empty)
+                Text(day.state == .stale ? WidgetCopy.stale : emptyLine)
                     .font(PW.text(16, .semibold)).foregroundStyle(PC.ink).lineLimit(3).minimumScaleFactor(0.8)
                 if day.state == .empty, let t = day.tomorrowFirst {
                     Text(WidgetCopy.tomorrow(at: t.at, title: t.title)).font(PW.text(12)).foregroundStyle(PC.ink2)
@@ -51,11 +51,13 @@ struct PNextFace: View {
     }
 
     private var crowded: Bool { day.next != nil && day.state == .stale }
+    /// Nothing is left today: once the evening close is done, that is what the card says.
+    private var emptyLine: String { day.closed ? WidgetCopy.dayClosed : WidgetCopy.empty }
 
     /// Everything the card says, the word the icon replaced included.
     private var spoken: String {
         guard let thing = day.next else {
-            var parts = [day.state == .stale ? WidgetCopy.stale : WidgetCopy.empty]
+            var parts = [day.state == .stale ? WidgetCopy.stale : emptyLine]
             if day.state == .empty, let t = day.tomorrowFirst { parts.append(WidgetCopy.tomorrow(at: t.at, title: t.title)) }
             return parts.joined(separator: ", ")
         }
@@ -123,13 +125,20 @@ struct PDayFace: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(WidgetCopy.clock(t.at)), \(t.title)")
                 }
+                PWDayMark(closed: day.closed).padding(.leading, 2)
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Ma")
         case .stale:
             message(WidgetCopy.stale, kind: .closed, under: nil)
+        case .empty where day.closed:
+            // the close is done and nothing is left: the message itself says it
+            message(WidgetCopy.dayClosed, kind: .done, under: day.tomorrowFirst.map { WidgetCopy.tomorrow(at: $0.at, title: $0.title) })
         case .empty:
-            message(WidgetCopy.empty, kind: .done, under: day.tomorrowFirst.map { WidgetCopy.tomorrow(at: $0.at, title: $0.title) })
+            VStack(alignment: .leading, spacing: 8) {
+                message(WidgetCopy.empty, kind: .done, under: day.tomorrowFirst.map { WidgetCopy.tomorrow(at: $0.at, title: $0.title) })
+                PWDayMark(closed: false).padding(.leading, 2)
+            }
         }
     }
 

@@ -48,14 +48,19 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public let items: [Item]
     /// Today's and tomorrow's reminder occurrences.
     public var reminders: [ReminderRow]
+    /// The local day (`yyyy-MM-dd`) whose evening close is done (`mezo-r36n9.635.2`): the widget says the day is
+    /// closed while this is today, and it turns open again at midnight by itself. Nil in older snapshots.
+    public var closedDay: String?
 
-    public init(writtenAt: Date, owner: String? = nil, day: String, hasPlan: Bool, items: [Item], reminders: [ReminderRow]) {
+    public init(writtenAt: Date, owner: String? = nil, day: String, hasPlan: Bool, items: [Item], reminders: [ReminderRow],
+                closedDay: String? = nil) {
         self.writtenAt = writtenAt
         self.owner = owner
         self.day = day
         self.hasPlan = hasPlan
         self.items = items
         self.reminders = reminders
+        self.closedDay = closedDay
     }
 
     public static func encode(_ s: WidgetSnapshot) throws -> Data {
@@ -100,6 +105,8 @@ public struct WidgetDay: Equatable, Sendable {
     /// The earliest unticked reminder.
     public let nextReminder: WidgetSnapshot.ReminderRow?
     public let tomorrowFirst: WidgetThing?
+    /// Today's evening close is done (false while unknown: a day is open until the app says otherwise).
+    public var closed = false
 
     /// The hue reminders are painted in (Forma: the day's own world).
     public static let reminderHue = 0
@@ -121,7 +128,7 @@ public struct WidgetDay: Equatable, Sendable {
             .map { WidgetThing(at: $0.at, title: $0.title, hue: reminderHue, isReminder: true) }
         let state: State = !fresh ? .stale : (next == nil ? .empty : .normal)
         return WidgetDay(state: state, upcoming: upcoming, reminders: reminders, next: next, nextReminder: open.first,
-                         tomorrowFirst: tomorrowFirst)
+                         tomorrowFirst: tomorrowFirst, closed: s.closedDay == today)
     }
 
     /// Timeline entry dates: now, every item and reminder time still ahead today, a ten-minute grid for the "még …"

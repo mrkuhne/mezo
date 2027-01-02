@@ -5,6 +5,10 @@ import Foundation
 enum WidgetCopy {
     static let stale = "Nyisd meg az Atlast a mai tervhez"
     static let empty = "Mára nincs több teendő"
+    /// The day's state on the Mai nap widget (`mezo-r36n9.635.2`): the evening close is done, or still ahead.
+    static let dayClosed = "A mai nap lezárva"
+    static let closedMark = "Lezárt nap"
+    static let openMark = "Nyitott nap"
 
     static func clock(_ d: Date) -> String {
         let c = Calendar.current.dateComponents([.hour, .minute], from: d)

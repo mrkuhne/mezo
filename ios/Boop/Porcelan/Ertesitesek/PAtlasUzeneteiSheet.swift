@@ -1,0 +1,169 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// **When and how Atlas writes** (`mezo-r36n9.635.2`, spec 2027-01-02 §3 Package 3): the two messages Atlas starts,
+/// each at the owner's own rhythm until he sets a time by hand; the two check-in reminders he may switch on; the
+/// bedtime reminder; and what the Lock Screen may show. SPIKE: the values live in this view's state, nothing is
+/// scheduled from here yet.
+struct PAtlasUzeneteiSheet: View {
+    /// The owner's own rhythm: his usual waking time and the close before his bedtime.
+    struct Rhythm { var wake: (h: Int, m: Int); var close: (h: Int, m: Int) }
+    let rhythm: Rhythm
+    let onClose: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(AtlasKapcsolok.lockDetailKey) private var lockDetail = false
+    @State private var morningOn = true
+    @State private var eveningOn = true
+    @State private var morningOwn: Date? = UserDefaults.standard.string(forKey: "pErtOwn") == "reggel" ? PAtlasUzeneteiSheet.clock(7, 15) : nil
+    @State private var eveningOwn: Date?
+    @State private var noonOn = false
+    @State private var noon = PAtlasUzeneteiSheet.clock(12, 30)
+    @State private var afternoonOn = false
+    @State private var afternoon = PAtlasUzeneteiSheet.clock(16, 0)
+    @State private var bedtimeOn = false
+    @State private var bedtimeLead = 30
+
+    var body: some View {
+        PCSheetPage("Atlas üzenetei", scene: "naptar", onClose: onClose) {
+            PCTray {
+                own("Reggeli összefoglaló", "sunrise.fill", on: $morningOn, auto: Self.clock(rhythm.wake.h, rhythm.wake.m), $morningOwn,
+                    autoLine: "A szokásos ébredésedhez igazodik.")
+                PCRule(inset: 56)
+                own("Esti zárás", "moon.fill", on: $eveningOn, auto: Self.clock(rhythm.close.h, rhythm.close.m), $eveningOwn,
+                    autoLine: "75 perccel a lefekvésed előtt.")
+            }
+            PCTray {
+                asked("Déli kitöltés", "sun.max.fill", on: $noonOn, at: $noon)
+                PCRule(inset: 56)
+                asked("Délutáni kitöltés", "sun.haze.fill", on: $afternoonOn, at: $afternoon)
+            }
+            PCTray { bedtime }
+            PCTray {
+                PCSwitchRow("Részletek a zárolt képernyőn",
+                            line: "Kikapcsolva az értesítés nem árulja el, mi áll benne.",
+                            symbol: "lock.fill", isOn: $lockDetail)
+            }
+        }
+        .environment(\.pcSkin, .ma)
+    }
+
+    /// One of Atlas's own two: its switch and the time it comes at. The picker shows his own rhythm until he moves
+    /// it; a time set by hand stays until he hands it back. Same skeleton as the reminders he asks for below.
+    private func own(_ title: String, _ symbol: String, on: Binding<Bool>, auto: Date, _ set: Binding<Date?>, autoLine: String) -> some View {
+        let byHand = set.wrappedValue != nil
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                                                  : AnyLayout(HStackLayout(spacing: 12))
+        return VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: on.haptic()) {
+                HStack(spacing: 12) {
+                    PCGlyphSeat(symbol, hue: .action, size: 38)
+                    Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(PC.action)
+            .accessibilityLabel("\(title) értesítés")
+            layout {
+                DatePicker("\(title) ideje", selection: Binding(get: { set.wrappedValue ?? auto }, set: { set.wrappedValue = $0 }).haptic(),
+                           displayedComponents: .hourAndMinute)
+                    .labelsHidden().pcOpenTap().tint(PC.action).environment(\.locale, Locale(identifier: "hu_HU"))
+                    .accessibilityLabel("\(title) ideje")
+                if byHand {
+                    Button { set.wrappedValue = nil } label: {
+                        Text("Vissza a saját ritmusomhoz").font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.action)
+                            .multilineTextAlignment(.leading)
+                            .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PCPress())
+                } else {
+                    Text(autoLine).font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.leading, typeSize.isAccessibilitySize ? 0 : 40)
+            .opacity(on.wrappedValue ? 1 : 0.5)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+    }
+
+    /// A check-in reminder he may ask for: off until he switches it on, its time in reach meanwhile (fainter).
+    private func asked(_ title: String, _ symbol: String, on: Binding<Bool>, at: Binding<Date>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: on.haptic()) {
+                HStack(spacing: 12) {
+                    PCGlyphSeat(symbol, hue: .action, size: 38)
+                    Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(PC.action)
+            .accessibilityLabel("\(title) emlékeztető")
+            DatePicker("\(title) ideje", selection: at.haptic(), displayedComponents: .hourAndMinute)
+                .labelsHidden().pcOpenTap().tint(PC.action).environment(\.locale, Locale(identifier: "hu_HU"))
+                .padding(.leading, typeSize.isAccessibilitySize ? 0 : 40)
+                .opacity(on.wrappedValue ? 1 : 0.5)
+                .accessibilityLabel("\(title) ideje")
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+    }
+
+    /// The bedtime reminder, as on the sheet this one replaces: its switch and the minutes before the target.
+    private var bedtime: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: $bedtimeOn.haptic()) {
+                HStack(spacing: 12) {
+                    PCGlyphSeat("bed.double.fill", hue: .action, size: 38)
+                    Text("Lefekvés").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                }
+            }
+            .tint(PC.action)
+            .accessibilityLabel("Lefekvés emlékeztető")
+            VStack(alignment: .leading, spacing: 0) {
+                if typeSize.isAccessibilitySize {
+                    Text("Perc a célidő előtt").font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 16).padding(.top, 12)
+                }
+                PCStepper(label: typeSize.isAccessibilitySize ? "" : "Perc a célidő előtt", value: "\(bedtimeLead)",
+                          onDown: { bedtimeLead = max(5, bedtimeLead - 5) }, onUp: { bedtimeLead = min(120, bedtimeLead + 5) })
+            }
+            .opacity(bedtimeOn ? 1 : 0.5)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Lefekvés: \(bedtimeLead) perccel korábban")
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+    }
+
+    static func clock(_ h: Int, _ m: Int) -> Date {
+        Calendar.current.date(bySettingHour: h, minute: m, second: 0, of: Date()) ?? Date()
+    }
+
+    /// „6:40”.
+    static func text(_ t: (h: Int, m: Int)) -> String { String(format: "%d:%02d", t.h, t.m) }
+}
+
+/// **The one permission moment** (spec §3: asked once, after the first morning brief was read, saying what will
+/// arrive and when). „Igen, szólj” raises the system's own question; „Most nem” closes it for good.
+struct PErtesitesKeres: View {
+    let rhythm: PAtlasUzeneteiSheet.Rhythm
+    let onYes: () -> Void
+    let onNo: () -> Void
+
+    var body: some View {
+        PCSheetPage("Szóljak reggel és este?", scene: "ebredes", closeLabel: "Most nem", onClose: onNo) {
+            PCTray {
+                PCShelfRow(symbol: "sunrise.fill", hue: .action, title: "Reggel \(PAtlasUzeneteiSheet.text(rhythm.wake)) körül",
+                           line: "Amikor elkészült a reggeli összefoglalód.")
+                PCRule(inset: 56)
+                PCShelfRow(symbol: "moon.fill", hue: .action, title: "Este \(PAtlasUzeneteiSheet.text(rhythm.close)) körül",
+                           line: "Amikor ideje lezárni a napot.")
+            }
+            Text("Magamtól ennél többet nem írok. A fiókodnál bármikor átállítod vagy kikapcsolod.")
+                .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+        } foot: {
+            HStack(spacing: 12) {
+                PCSecondaryButton("Most nem", action: onNo)
+                Spacer(minLength: 0)
+                PCPrimaryButton("Igen, szólj", symbol: "bell.fill", action: onYes)
+            }
+        }
+        .environment(\.pcSkin, .ma)
+    }
+}

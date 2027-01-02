@@ -22,6 +22,7 @@ struct PWidgetGallery: View {
                     case "live": live
                     case "lock": lock
                     case "states": states
+                    case "zaras": zaras
                     default: home
                     }
                 }
@@ -44,6 +45,16 @@ struct PWidgetGallery: View {
             small(day(items: [(200, "Lefekvés", 1)]))
             small(day(items: [], reminders: [(25, "Magnézium", false, true)]))
         }
+    }
+
+    /// `-previewWidgets zaras`: the Mai nap widget with the day open and closed (`mezo-r36n9.635.2`).
+    @ViewBuilder private var zaras: some View {
+        medium(day(items: [(80, "Ebéd", 3), (240, "Push nap", 2), (500, "Esti zárás", 4)]))
+        medium(day(items: [(20, "Lefekvés", 1)], closed: true))
+        medium(day(items: [(80, "Vacsora", 3), (240, "Push nap", 2), (560, "Lefekvés", 1)],
+                   reminders: [(-10, "Vitamin", true, true), (110, "Fogorvos", false, false), (300, "Magnézium", false, true)]))
+        medium(day(items: [], reminders: [], tomorrow: "Vitamin"))
+        medium(day(items: [], reminders: [], tomorrow: "Vitamin", closed: true))
     }
 
     @ViewBuilder private var states: some View {
@@ -144,7 +155,7 @@ struct PWidgetGallery: View {
 
     /// Items: (minutes from now, title, the snapshot's hue number). Reminders: (minutes from now, title, done, supplement).
     private func day(items: [(Double, String, Int)], reminders: [(Double, String, Bool, Bool)] = [], tomorrow: String? = nil,
-                     stale: Bool = false) -> WidgetDay {
+                     stale: Bool = false, closed: Bool = false) -> WidgetDay {
         let today = WidgetDay.dayString(now, cal)
         var rows = reminders.enumerated().map { i, r in
             WidgetSnapshot.ReminderRow(key: "r\(i)", day: today, at: now.addingTimeInterval(r.0 * 60), title: r.1, done: r.2, supplement: r.3)
@@ -155,7 +166,7 @@ struct PWidgetGallery: View {
         }
         let s = WidgetSnapshot(writtenAt: now, day: today, hasPlan: !stale,
                                items: items.map { .init(at: now.addingTimeInterval($0.0 * 60), title: $0.1, hue: $0.2) },
-                               reminders: rows)
+                               reminders: rows, closedDay: closed ? today : nil)
         return WidgetDay.make(s, at: now, calendar: cal)
     }
 }

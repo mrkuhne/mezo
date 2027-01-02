@@ -167,6 +167,32 @@ struct PWPill: View {
     }
 }
 
+/// **Whether today is closed** (`mezo-r36n9.635.2`): a small ring that is open while the evening close is ahead and
+/// shut with a tick once it is done, with one word. Quiet on purpose: it states, it does not ask.
+struct PWDayMark: View {
+    let closed: Bool
+    @Environment(\.widgetRenderingMode) private var mode
+    var body: some View {
+        HStack(spacing: 5) {
+            ZStack {
+                if closed {
+                    Circle().fill(mode == .fullColor ? AnyShapeStyle(PCHue.recovery.strong) : AnyShapeStyle(.primary))
+                    Image(systemName: "checkmark").font(.system(size: 7.5, weight: .heavy))
+                        .foregroundStyle(mode == .fullColor ? AnyShapeStyle(PC.ground) : AnyShapeStyle(.background))
+                } else {
+                    Circle().trim(from: 0.12, to: 0.88).stroke(PC.ink2, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+            }
+            .frame(width: 13, height: 13)
+            Text(closed ? WidgetCopy.closedMark : WidgetCopy.openMark).font(PW.text(12, .medium))
+                .foregroundStyle(closed ? PC.ink : PC.ink2).lineLimit(1)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(closed ? WidgetCopy.dayClosed : "A mai nap még nyitva")
+    }
+}
+
 /// The glazed pastel a lead card wears (`PCRaised(tint:)` without the relief: the system cuts and lifts a widget).
 struct PWTint: View {
     let hue: PCHue

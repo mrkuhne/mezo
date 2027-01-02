@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import BoopCore
 import BoopDesign
 
@@ -66,6 +67,24 @@ struct BoopApp: App {
         var allowed = await center.status() == .allowed
         if !allowed { allowed = await center.request() }
         guard allowed else { return }
+        // `-previewNotify rend|rendReszlet`: Atlas's own two messages as they stand on the Lock Screen, neutral or with
+        // the detail (`mezo-r36n9.635.2`); they ring 8 and 10 seconds after launch (lock the simulator meanwhile).
+        if route == "rend" || route == "rendReszlet" {
+            let detail = route == "rendReszlet"
+            let texts = [AtlasUzenetCopy.morning(detail: detail, plan: "Push nap, 18:00-kor röplabda"),
+                         AtlasUzenetCopy.evening(detail: detail, goal: "Este tízkor ágyban vagyok", weighInDue: true)]
+            for (i, t) in texts.enumerated() {
+                let content = UNMutableNotificationContent()
+                content.title = t.title
+                content.body = t.body
+                content.sound = .default
+                content.interruptionLevel = .active
+                content.userInfo = ["route": i == 0 ? "boop://checkin" : "boop://este"]
+                let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(8 + 2 * i), repeats: false)
+                try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "boop.debug.rend.\(i)", content: content, trigger: trigger))
+            }
+            return
+        }
         let soon = Date().addingTimeInterval(65)
         let c = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: soon)
         let moment = CheckInMoment.moment(at: soon)
