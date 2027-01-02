@@ -263,6 +263,7 @@ struct PChatRichText: View {
 /// a well with the Atlas mark (read, with its one or two actions raised). Mirrors `TurnMemoryChips`.
 struct PChatTurnMemory: View {
     let memory: TurnMemory
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// His last tap did not go through and the note came back: said under it, never silently.
     var problem: TurnMemoryProblem? = nil
     let onDecide: (TurnMemory.Item, TurnMemory.Decision) -> Void
@@ -298,7 +299,10 @@ struct PChatTurnMemory: View {
 
     private func note<Actions: View>(_ title: String, _ text: String, note: String? = nil, both: (() -> Void)? = nil,
                                      @ViewBuilder actions: () -> Actions) -> some View {
-        HStack(alignment: .center, spacing: 12) {
+        // three answers beside the words leave them no room at the largest text, so there the answers go under them
+        let under = both != nil && typeSize.isAccessibilitySize
+        let row = under ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        return row {
             PCAtlasMark(size: 22)
             VStack(alignment: .leading, spacing: 3) {
                 VStack(alignment: .leading, spacing: 3) {
@@ -319,7 +323,7 @@ struct PChatTurnMemory: View {
                     .buttonStyle(PCPress()).accessibilityHint("Megjegyzem, és a régit is megtartom")
                 }
             }
-            Spacer(minLength: 4)
+            if !under { Spacer(minLength: 4) }
             HStack(spacing: 6) { actions() }
         }
         .padding(.leading, 14).padding(.trailing, 8).padding(.vertical, 10)
