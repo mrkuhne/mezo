@@ -197,7 +197,7 @@ struct PMcWeekBars: View {
                 .font(.system(.footnote, design: .rounded).weight(n == picked || n == at ? .bold : .medium))
                 .foregroundStyle(n == picked ? PC.onAction : n == at ? PC.warmDeep : PC.ink2)
                 .frame(minWidth: 26, minHeight: 26)
-                .background { if n == picked { Circle().fill(PC.action) } }
+                .background { if n == picked { if card.letter(of: n) == nil { Circle().fill(PC.action) } else { Capsule().fill(PC.action).padding(.horizontal, -5) } } }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }

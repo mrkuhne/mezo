@@ -248,9 +248,6 @@ struct PRVProgram: View {
                     }
                     shown = c
                     flow.picked = c.candidates.indices.contains(chosen) ? c.candidates[chosen] : nil
-                    #if DEBUG
-                    if UserDefaults.standard.integer(forKey: "rutinLap") > 0, flow.page == .program, flow.model.draft.blockTemplateId == nil { flow.makeTemplate() }
-                    #endif
                 }
                 .task { if model.phase == .editing { await model.refresh() } }
             }

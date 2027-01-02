@@ -103,10 +103,6 @@ import BoopDesign
             if model.draft.blockTemplateId != id { builder = BlockBuilderModel(client: plan, source: .template(id: id)) }
             model.draft.pick(templateId: id, name: picked.template.title)
             index += 1
-            #if DEBUG
-            let lap = UserDefaults.standard.integer(forKey: "rutinLap")   // review stills: on to a later step
-            if lap > index { index = lap }
-            #endif
         }
     }
 

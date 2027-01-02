@@ -225,10 +225,9 @@ struct PBlokkWeeks: View {
                                 if locked { Image(systemName: "lock.fill").font(.system(size: 9, weight: .bold)).foregroundStyle(PC.tile).padding(.bottom, 6) }
                             }
                             .frame(height: max(22, 78 * CGFloat(p?.total ?? 0) / peak))
-                        Text(draft.alternates && !light ? "\(w). \(BlockWeek.of(w).rawValue)" : "\(w).").font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(w == started ? PBlokk.hue.text : PC.ink2)
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                        if !draft.alternates { Text(light ? "Könnyű" : PBlokkText.phase(p?.phase ?? "")).font(.system(.caption2, design: .rounded)).foregroundStyle(PC.ink3)
-                            .lineLimit(1).minimumScaleFactor(0.55) }
+                        word(draft.alternates && !light ? "\(w). \(BlockWeek.of(w).rawValue)" : "\(w).", font: .system(.footnote, design: .rounded).weight(.semibold),
+                             color: w == started ? PBlokk.hue.text : PC.ink2)
+                        if !draft.alternates { word(light ? "Könnyű" : PBlokkText.phase(p?.phase ?? ""), font: .system(.caption2, design: .rounded), color: PC.ink3) }
                     }
                     // Its own height, or the taller columns would shrink their words.
                     .fixedSize(horizontal: false, vertical: true)
@@ -253,6 +252,12 @@ struct PBlokkWeeks: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// A word under a column in one line's height whatever it shrinks to, so every column stands on the same line.
+    private func word(_ text: String, font: Font, color: Color) -> some View {
+        Text(" ").font(font).frame(maxWidth: .infinity)
+            .overlay { Text(text).font(font).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.55) }
     }
 
     private func label(_ w: Int, _ p: WirePathWeek?, light: Bool, locked: Bool, techniques: Bool) -> String {
