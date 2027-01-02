@@ -1,8 +1,8 @@
 # Atlas: building the ten psychology frameworks into the app — programme design
 
-Date: 2027-01-02 · Epic: `mezo-r36n9` · Issue: `mezo-r36n9.635` · Decision: #TBD ·
+Date: 2027-01-02 · Epic: `mezo-r36n9` · Issue: `mezo-r36n9.635` · Decision: #365 ·
 Size: **large programme** (OK 1: this spec; then one OK per package: its look together with its plan) ·
-Status: **waiting for OK 1**
+Status: **OK 1 given 2027-01-02** („Jóváhagyom, indulhat”); each package runs in its own session (owner, the same day: „jobb lenne ha egy sub sessionben indítanád”)
 
 ## 1. What and why
 
