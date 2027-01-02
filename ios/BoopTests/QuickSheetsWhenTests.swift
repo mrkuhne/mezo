@@ -16,6 +16,25 @@ struct QuickSheetsWhenTests {
         #expect(p.rpe == 6)
     }
 
+    /// The day card's check writes the day it shows, not today (`mezo-r36n9.640`).
+    @Test @MainActor func aPastDaysCheckWritesThatDay() {
+        let sheet = SportLogSheet(tonight: nil, lastRpe: 7, plannedFor: SportLogDay(date: "2026-12-07", time: "18:00", minutes: 120, kind: .volleyball)) { _ in }
+        let p = sheet.payload(today: "2026-12-10", now: Date())
+        #expect(p.date == "2026-12-07" && p.time == "18:00" && p.durationMinutes == 120 && p.sport == "volleyball" && p.rpe == 7)
+    }
+
+    @Test @MainActor func aPlannedDayWithoutATimeGetsTheClockOnlyToday() {
+        let past = SportLogSheet(tonight: nil, lastRpe: 6, plannedFor: SportLogDay(date: "2026-12-07", kind: .running)) { _ in }
+        #expect(past.payload(today: "2026-12-10", now: Date()).time == nil)
+    }
+
+    @Test @MainActor func theSkipSheetNamesItsDay() {
+        #expect(SportSkipSheet.title(date: nil, kind: .volleyball) == "Kihagyod a mai röpit?")
+        #expect(SportSkipSheet.title(date: "2026-12-11", kind: .volleyball) == "Kihagyod a pénteki röpit?")
+        #expect(SportSkipSheet.line(date: "2026-12-11", time: "18:00") == "Péntek, december 11. · 18:00")
+        #expect(SportSkipSheet.line(date: nil, time: "18:00") == "Ma · 18:00")
+    }
+
     @Test func theNightIsFiledOnTheChosenMorning() {
         let p = SleepLogSheet.payload(bed: "23:00", wake: "07:00", hours: 8, quality: 7, morning: "2026-11-23")
         #expect(p.date == "2026-11-23")

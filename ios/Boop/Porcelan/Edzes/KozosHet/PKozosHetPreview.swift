@@ -127,7 +127,8 @@ struct PKozosHetPreviewRoot: View {
     @ViewBuilder private func lap(_ l: PKozosHetProba.Lap) -> some View {
         switch l {
         case .log(let i):
-            SportLogSheet(tonight: i.map(s.tonight), lastRpe: 6, withWhen: i == nil, date: i.flatMap { $0.date == s.today ? nil : $0.date }) { p in
+            SportLogSheet(tonight: i.map(s.tonight), lastRpe: 6, withWhen: i == nil, 
+                          plannedFor: i.map { SportLogDay(date: $0.date, time: $0.time, minutes: $0.minutes, kind: $0.sport ?? .other) }) { p in
                 if let i { s.logged[i.id] = p }
                 sheet = nil; toast = "Elmentve"
             }

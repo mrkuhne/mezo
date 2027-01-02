@@ -127,10 +127,17 @@ public final class SportScheduleStore {
 
     public func addEvent(_ draft: SportEventDraft) async throws(PlanFetchError) {
         guard let client else { throw .unauthorized }
-        let e = try await client.createEvent(draft)
-        var list = events ?? []
-        list.append(e)
-        events = list.sorted { ($0.date, $0.time) < ($1.date, $1.time) }
+        await put(try await client.createEvent(draft))
+    }
+
+    /// Changes one event; the list stays in date order.
+    public func updateEvent(_ id: String, _ draft: SportEventDraft) async throws(PlanFetchError) {
+        guard let client else { throw .unauthorized }
+        await put(try await client.updateEvent(id: id, draft))
+    }
+
+    private func put(_ e: SportEvent) async {
+        events = ((events ?? []).filter { $0.id != e.id } + [e]).sorted { ($0.date, $0.time) < ($1.date, $1.time) }
         try? await cache?.put(events ?? [], endpoint: Self.eventsEndpoint, date: Self.key)
         await changed?()
     }

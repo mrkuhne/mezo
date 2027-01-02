@@ -198,6 +198,30 @@ struct SportScheduleStoreTests {
         #expect(store.events?.map(\.id) == ["e1"])
     }
 
+    @Test func anEventIsReplacedInPlaceAndTheListStaysSorted() async throws {
+        let stub = StubTransport()
+        stub.on("getSportSchedule", .json(200, "[]"))
+        stub.on("getSportLoad", .json(200, #"{"weeks":[]}"#))
+        stub.on("listSportEvents", .json(200, #"[{"id":"e1","date":"2026-12-12","time":"09:00","durationMin":360,"kind":"match","sport":"volleyball"},{"id":"e2","date":"2026-12-19","time":"09:00","durationMin":60,"kind":"training","sport":"running"}]"#))
+        let store = SportScheduleStore(client: SportClient(raw: SportFixtures.raw(stub)), cache: ServerCache(directory: Self.tempDir()))
+        await store.load()
+        var changed = 0
+        store.changed = { changed += 1 }
+        stub.on("updateSportEvent", .json(200, #"{"id":"e1","date":"2026-12-20","time":"10:00","durationMin":120,"kind":"match","sport":"volleyball"}"#))
+        try await store.updateEvent("e1", SportEventDraft(date: "2026-12-20", time: "10:00", kind: "match", sport: "volleyball", location: ""))
+        #expect(store.events?.map(\.id) == ["e2", "e1"] && store.events?.last?.date == "2026-12-20" && changed == 1)
+        #expect(stub.sent.last?.path == "/api/train/sport-events/e1" && stub.sent.last?.body?.contains("2026-12-20") == true)
+        stub.on("updateSportEvent", .fail(URLError(.notConnectedToInternet)))
+        await #expect(throws: PlanFetchError.offline) { try await store.updateEvent("e2", SportEventDraft(date: "2026-12-21")) }
+        #expect(store.events?.map(\.id) == ["e2", "e1"])
+    }
+
+    @Test func aLaneItemWithoutPlannedCountsAsPlanned() throws {
+        func item(_ json: String) throws -> SportLaneItem { try JSONDecoder().decode(SportLaneItem.self, from: Data(json.utf8)) }
+        #expect(try item(#"{"layer":"SPORT","state":"DONE"}"#).planned)
+        #expect(try item(#"{"layer":"SPORT","state":"DONE","planned":false}"#).planned == false)
+    }
+
     @Test func theCacheShowsBeforeTheReadAndStaysOffline() async throws {
         let dir = Self.tempDir()
         let cache = ServerCache(directory: dir)

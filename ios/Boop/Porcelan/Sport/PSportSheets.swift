@@ -12,8 +12,8 @@ import BoopDesign
 extension SportLogSheet {
     var porcelain: some View {
         PCSheetPage(title, scene: TrainScene.sport(kind), onClose: { dismiss() }) {
-            if let date, editing == nil {
-                Text([hetDayLine(date, today: ""), (health.flatMap { sportStartClock($0) } ?? tonight?.time).map(hetClock)].compactMap { $0 }.joined(separator: " · "))
+            if let day = plannedFor {
+                Text([hetDayLine(day.date, today: ritmus?.day(of: BoopClock.now()) ?? ""), (health.flatMap { sportStartClock($0) } ?? day.time).map(hetClock)].compactMap { $0 }.joined(separator: " · "))
                     .font(PCFont.bodyStrong).foregroundStyle(PC.ink2).padding(.horizontal, 4)
             }
             if let editing {
@@ -94,8 +94,8 @@ extension SportLogSheet {
 
 extension SportSkipSheet {
     var porcelain: some View {
-        PCSheetPage("Kihagyod a \(date.map(hetDayAdjective) ?? "mai") \(sportAccusative(kind))?", scene: "kihagy", onClose: { dismiss() }) {
-            Text([date.map { hetDayLine($0, today: "") } ?? "Ma", tonight?.time.map(hetClock)].compactMap { $0 }.joined(separator: " · ")).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+        PCSheetPage(Self.title(date: date, kind: kind), scene: "kihagy", onClose: { dismiss() }) {
+            Text(Self.line(date: date, time: tonight?.time)).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                 .padding(.horizontal, 4)
             Text("Az ok nem kötelező, de segít: betegségnél nem számít kihagyásnak, és a kondit is ehhez igazítom.")
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)

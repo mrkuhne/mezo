@@ -158,7 +158,7 @@ struct PEdzesView: View {
             PHetSportCard(item: s, isFuture: s.date > todayOfWeek, today: model.today.kind == .sport ? model.today : nil, actions: actions,
                           open: { het?.openSession(s) }, log: { het?.log(s) })
         case .sport(let r):
-            PEdzesSportCard(row: r, today: model.today.kind == .sport ? model.today : nil, actions: actions)
+            PEdzesSportCard(row: r, isFuture: (r.date ?? "") > todayOfWeek, today: model.today.kind == .sport ? model.today : nil, actions: actions)
         }
     }
 }
@@ -301,6 +301,7 @@ private struct PEdzesRoundActs: View {
 /// sport's details.
 private struct PEdzesSportCard: View {
     let row: EdzesFulSport.Row
+    let isFuture: Bool
     /// Set when the day has no training: the day's own quiet actions then live here.
     let today: EdzesFulToday?
     let actions: EdzesFulActions
@@ -325,8 +326,8 @@ private struct PEdzesSportCard: View {
                 Image(systemName: "checkmark").font(.system(size: 21, weight: .bold, design: .rounded)).foregroundStyle(PCHue.recovery.text)
                     .frame(width: 56, height: 56).background { PCPressed(radius: 28, tint: .recovery) }
                     .accessibilityLabel("Megvolt")
-            } else {
-                PCRoundButton("checkmark", label: "Megvolt, rögzítem", filled: true, size: 56, action: actions.logSport)
+            } else if !isFuture {
+                PCRoundButton("checkmark", label: "Megvolt, rögzítem", filled: true, size: 56) { actions.logSport(row.planned) }
             }
             if let today { PEdzesRoundActs(today: today, actions: actions) }
         }
