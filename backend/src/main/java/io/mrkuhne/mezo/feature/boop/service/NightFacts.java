@@ -45,10 +45,11 @@ final class NightFacts {
     private final BoopDay today;
     private final BoopDay yesterday;
     private final NightEvening evening;
+    private final LocalTime now;
     private final Course course;
 
     private NightFacts(Night night, List<Night> before, int targetMin, LocalTime tonight, BoopDay today,
-                       BoopDay yesterday, NightEvening evening) {
+                       BoopDay yesterday, NightEvening evening, LocalTime now) {
         this.night = night;
         this.before = before;
         this.sameDevice = before.stream().filter(n -> Objects.equals(n.device(), night.device())).toList();
@@ -57,16 +58,18 @@ final class NightFacts {
         this.today = today;
         this.yesterday = yesterday;
         this.evening = evening;
+        this.now = now;
         this.course = Course.of(night);
     }
 
     /**
      * {@code before}: his earlier nights, any order; {@code yesterday} null when that day could not be read;
-     * {@code evening} null when the night has no bedtime.
+     * {@code evening} null when the night has no bedtime; {@code now} the clock when this is written on the night's own
+     * day, null on a later one.
      */
     static NightFacts of(Night night, List<Night> before, int targetMin, LocalTime tonight, BoopDay today,
-                         BoopDay yesterday, NightEvening evening) {
-        return new NightFacts(night, List.copyOf(before), targetMin, tonight, today, yesterday, evening);
+                         BoopDay yesterday, NightEvening evening, LocalTime now) {
+        return new NightFacts(night, List.copyOf(before), targetMin, tonight, today, yesterday, evening, now);
     }
 
     /** The answer must then carry the sentences on the hours before the night. */
@@ -209,6 +212,9 @@ final class NightFacts {
             return "";
         }
         List<String> parts = new ArrayList<>();
+        if (now != null) {
+            parts.add("most " + HH_MM.format(now) + " van");
+        }
         BoopDay.Morning m = today.regen().morning();
         if (m != null && m.rested() != null) {
             parts.add("reggel ennyire érezte kipihentnek magát: " + m.rested() + " a 10-ből");
@@ -217,15 +223,20 @@ final class NightFacts {
             parts.add("reggeli energiája: " + m.energy() + " a 10-ből");
         }
         if (today.session() != null) {
-            parts.add("edzés: " + today.session().title()
-                + (today.session().time() == null ? "" : " " + HH_MM.format(today.session().time())));
+            parts.add(planned("edzés", today.session().title(), today.session().time(), today.session().done()));
         }
-        today.sport().forEach(s -> parts.add("sport: " + SportKindNames.of(s.sport())
-            + (s.time() == null ? "" : " " + HH_MM.format(s.time()))));
+        today.sport().forEach(s -> parts.add(planned("sport", SportKindNames.of(s.sport()), s.time(), s.done())));
         if (today.recovery() != null) {
             parts.add("kímélő mód: " + today.recovery().reason());
         }
         return String.join("; ", parts);
+    }
+
+    /** A plan whose time has passed is not ahead of him, whether he did it or not. */
+    private String planned(String what, String name, LocalTime time, boolean done) {
+        String state = done ? " (már megvolt)" : now == null || time == null ? ""
+            : time.isAfter(now) ? " (még hátravan)" : " (az időpontja már elmúlt, nem tudni, megvolt-e)";
+        return what + ": " + name + (time == null ? "" : " " + HH_MM.format(time)) + state;
     }
 
     // ------------------------------------------------------------------ the evaluation without a model

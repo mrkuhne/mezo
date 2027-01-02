@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.wearable.controller;
 import io.mrkuhne.mezo.api.controller.WearableApi;
 import io.mrkuhne.mezo.api.dto.CalendarDaysRequest;
 import io.mrkuhne.mezo.api.dto.DailyMetricBatchRequest;
+import io.mrkuhne.mezo.api.dto.DaytimeSleepsRequest;
 import io.mrkuhne.mezo.api.dto.HealthDeletionRequest;
 import io.mrkuhne.mezo.api.dto.HealthDeletionResult;
 import io.mrkuhne.mezo.api.dto.HealthSampleBatchRequest;
@@ -40,6 +41,11 @@ public class WearableController implements WearableApi {
     public IngestResult ingestSleepNights(SleepNightBatchRequest request) {
         return sleepService.ingest(currentUserId.get(), request.getNights(),
             LocalDate.now(ZoneId.of(properties.zone())), request.getWindowFrom(), request.getWindowTo());
+    }
+
+    @Override
+    public void replaceDaytimeSleeps(DaytimeSleepsRequest request) {
+        sleepService.replaceDaytime(currentUserId.get(), request.getFrom(), request.getTo(), request.getSleeps());
     }
 
     @Override

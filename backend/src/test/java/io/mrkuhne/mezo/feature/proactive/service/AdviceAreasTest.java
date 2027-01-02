@@ -25,7 +25,7 @@ class AdviceAreasTest {
     void of_shouldShowOnlyTheAreaOfTheSuggestion() {
         ContextProfile sleep = AdviceAreas.of("TÉNYEK:\n- rövid alvás\n");
 
-        assertThat(shown(sleep)).containsExactlyInAnyOrder(FactType.SLEEP, FactType.CHECK_IN, FactType.NEEDS,
+        assertThat(shown(sleep)).containsExactlyInAnyOrder(FactType.SLEEP, FactType.DAYTIME_SLEEP, FactType.CHECK_IN, FactType.NEEDS,
             FactType.RECOVERY);
         assertThat(standing(sleep)).containsExactlyInAnyOrder(StandingType.SLEEP_GOAL, StandingType.RECOVERY);
     }

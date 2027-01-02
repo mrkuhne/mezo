@@ -1,10 +1,13 @@
 package io.mrkuhne.mezo.feature.wearable.service;
 
+import io.mrkuhne.mezo.api.dto.DaytimeSleepIn;
 import io.mrkuhne.mezo.api.dto.IngestResult;
 import io.mrkuhne.mezo.api.dto.SleepNightIn;
 import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepHypnogram;
 import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepLogEntity;
 import io.mrkuhne.mezo.feature.biometrics.sleep.repository.SleepLogRepository;
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.DaytimeSleepService;
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.DaytimeSleepService.DaytimeSleep;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepLogSavedEvent;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepNightCorrectedEvent;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepNightMerge;
@@ -50,6 +53,7 @@ public class WearableSleepService {
     private static final int ROUNDING_MIN = 10;
 
     private final SleepLogRepository repository;
+    private final DaytimeSleepService daytimeSleeps;
     private final WearableProperties properties;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -63,13 +67,16 @@ public class WearableSleepService {
      * keeps its subjective fields and takes the sensor ones), else into the row that already owns its
      * external id, else it is inserted. {@code windowFrom/windowTo} (both set) makes the payload
      * authoritative for that date range: Health nights missing from it are deleted, or demoted to a
-     * manual row when they carry subjective values.
+     * manual row when they carry subjective values. A "night" with the hours of a daytime sleep comes from an app
+     * older than {@link #replaceDaytime}: it is kept as what it is (mezo-r36n9.618).
      */
     @Transactional
-    public IngestResult ingest(UUID createdBy, List<SleepNightIn> nights, LocalDate today,
+    public IngestResult ingest(UUID createdBy, List<SleepNightIn> sent, LocalDate today,
                                LocalDate windowFrom, LocalDate windowTo) {
-        WearableBatches.requireAtMost(nights.size(), properties.maxSleepNights());
-        requireValidWindow(nights, windowFrom, windowTo);
+        WearableBatches.requireAtMost(sent.size(), properties.maxSleepNights());
+        requireValidWindow(windowFrom, windowTo, sent.stream().map(SleepNightIn::getDate).toList());
+        List<SleepNightIn> nights = sent.stream().filter(n -> daytime(n.getBedtime(), n.getWakeup()).isEmpty()).toList();
+        sent.stream().filter(n -> !nights.contains(n)).forEach(n -> keepAsDaytime(createdBy, n));
         Set<String> insertedIds = new HashSet<>();
         BigDecimal before = lengthOf(createdBy, today);
         int inserted = 0;
@@ -96,6 +103,47 @@ public class WearableSleepService {
             eventPublisher.publishEvent(new SleepNightCorrectedEvent(createdBy, today));
         }
         return new IngestResult(inserted, updated);
+    }
+
+    /**
+     * The daytime sleeps of the days from {@code from} to {@code to}, all of them. The phone that sends these has put
+     * its nights together by the same rule, so a Health night of these days with daytime hours is an older mistake.
+     */
+    @Transactional
+    public void replaceDaytime(UUID createdBy, LocalDate from, LocalDate to, List<DaytimeSleepIn> sleeps) {
+        requireValidWindow(from, to, sleeps.stream().map(DaytimeSleepIn::getDate).toList());
+        List<DaytimeSleep> sent = sleeps.stream().map(s -> new DaytimeSleep(s.getDate(), LocalTime.parse(s.getStart()),
+            LocalTime.parse(s.getEnd()), s.getAsleepMin(), s.getSourceApp())).toList();
+        if (sent.stream().anyMatch(s -> !s.start().isBefore(s.end()))
+                || sent.stream().map(s -> s.date().atTime(s.start())).distinct().count() < sent.size()) {
+            throw invalidWindow();
+        }
+        retireDaytimeNights(createdBy, from, to);
+        daytimeSleeps.replace(createdBy, from, to, sent);
+    }
+
+    /** The two clock times, when they are those of a daytime sleep. */
+    private static Optional<LocalTime[]> daytime(String bedtime, String wakeup) {
+        try {
+            LocalTime bed = LocalTime.parse(bedtime);
+            LocalTime wake = LocalTime.parse(wakeup);
+            return DaytimeSleepService.isDaytime(bed, wake) ? Optional.of(new LocalTime[] {bed, wake}) : Optional.empty();
+        } catch (DateTimeParseException | NullPointerException e) {
+            return Optional.empty(); // without two clock times there is nothing to tell it by: a night as before
+        }
+    }
+
+    private void keepAsDaytime(UUID createdBy, SleepNightIn n) {
+        LocalTime[] hours = daytime(n.getBedtime(), n.getWakeup()).orElseThrow();
+        retireDaytimeNights(createdBy, n.getDate(), n.getDate());
+        int minutes = n.getDurationH().multiply(BigDecimal.valueOf(60)).setScale(0, RoundingMode.HALF_UP).intValue();
+        daytimeSleeps.add(createdBy, new DaytimeSleep(n.getDate(), hours[0], hours[1], Math.max(1, minutes), n.getSourceApp()));
+    }
+
+    private void retireDaytimeNights(UUID createdBy, LocalDate from, LocalDate to) {
+        healthNights(createdBy, from, to).stream().filter(row -> daytime(row.getBedtime(), row.getWakeup()).isPresent())
+            .forEach(this::retire);
+        repository.flush();
     }
 
     private BigDecimal lengthOf(UUID createdBy, LocalDate date) {
@@ -177,33 +225,42 @@ public class WearableSleepService {
 
     private void deleteMissingInWindow(UUID createdBy, List<SleepNightIn> nights, LocalDate from, LocalDate to) {
         Set<String> sent = nights.stream().map(SleepNightIn::getExternalId).collect(Collectors.toSet());
-        for (SleepLogEntity row : repository.findByCreatedByAndDeletedFalseAndSourceAndDateBetween(
-                createdBy, SleepNightMerge.APPLE_HEALTH, from, to)) {
-            if (row.getExternalId() != null && sent.contains(row.getExternalId())) {
-                continue;
-            }
-            if (SleepNightMerge.hasSubjective(row)) {
-                SleepNightMerge.demoteToManual(row);
-                repository.saveAndFlush(row);
-            } else {
-                // Free the id so a later re-send of this night is a fresh insert, not a "stays deleted" skip.
-                row.setExternalId(null);
-                repository.saveAndFlush(row);
-                repository.delete(row);
-            }
-        }
+        healthNights(createdBy, from, to).stream()
+            .filter(row -> row.getExternalId() == null || !sent.contains(row.getExternalId())).forEach(this::retire);
         repository.flush();
     }
 
-    private static void requireValidWindow(List<SleepNightIn> nights, LocalDate from, LocalDate to) {
+    private List<SleepLogEntity> healthNights(UUID createdBy, LocalDate from, LocalDate to) {
+        return repository.findByCreatedByAndDeletedFalseAndSourceAndDateBetween(
+            createdBy, SleepNightMerge.APPLE_HEALTH, from, to);
+    }
+
+    /** What he said about the night himself stays, as a row of his own. */
+    private void retire(SleepLogEntity row) {
+        if (SleepNightMerge.hasSubjective(row)) {
+            SleepNightMerge.demoteToManual(row);
+            repository.saveAndFlush(row);
+        } else {
+            // Free the id so a later re-send of this night is a fresh insert, not a "stays deleted" skip.
+            row.setExternalId(null);
+            repository.saveAndFlush(row);
+            repository.delete(row);
+        }
+    }
+
+    private static void requireValidWindow(LocalDate from, LocalDate to, List<LocalDate> days) {
         if (from == null && to == null) {
             return;
         }
         if (from == null || to == null || from.isAfter(to) || ChronoUnit.DAYS.between(from, to) > MAX_WINDOW_DAYS
-            || nights.stream().anyMatch(n -> n.getDate().isBefore(from) || n.getDate().isAfter(to))) {
-            throw new SystemRuntimeErrorException(
-                SystemMessage.error("WEARABLE_SLEEP_WINDOW_INVALID").build(), HttpStatus.BAD_REQUEST);
+            || days.stream().anyMatch(d -> d.isBefore(from) || d.isAfter(to))) {
+            throw invalidWindow();
         }
+    }
+
+    private static SystemRuntimeErrorException invalidWindow() {
+        return new SystemRuntimeErrorException(
+            SystemMessage.error("WEARABLE_SLEEP_WINDOW_INVALID").build(), HttpStatus.BAD_REQUEST);
     }
 
     /** sleep_log.in_bed_min is {@code >= 1}; Health can report 0 for a night without an in-bed sample. */

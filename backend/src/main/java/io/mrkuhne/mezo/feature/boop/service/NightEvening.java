@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.boop.service;
 
+import static io.mrkuhne.mezo.feature.boop.service.NightFacts.accusative;
 import static io.mrkuhne.mezo.feature.boop.service.NightFacts.by;
 import static io.mrkuhne.mezo.feature.boop.service.NightFacts.length;
 
@@ -20,6 +21,7 @@ import java.util.stream.Collectors;
  * <p>What stands out follows how good the evidence is: a late hard session (under 4 hours before bed), alcohol, a lot of
  * caffeine and a bedtime far off his own usual are well supported; a big meal just before bed only weakly. An evening
  * pulse without a workout has no published limit: ours is his own usual evening + 20 beats for a quarter of an hour.
+ * A daytime sleep takes off the tiredness the night needs: it stands out when it was long or ended in the last 8 hours.
  * Nothing here is a verdict: a sentence says what happened, {@link #says()} what usually goes with it.
  */
 final class NightEvening {
@@ -47,6 +49,10 @@ final class NightEvening {
     private static final int MUCH_CAFFEINE = 3;
     private static final int HIGH_STRESS = 7;
     private static final int HARD_DAY_PERCENT = 75;
+    /** From this much sleep during the day on, the evening feels it whenever it was. */
+    private static final int LONG_NAP_MIN = 90;
+    private static final int NAP_MIN = 30;
+    private static final int NAP_CLOSE_MIN = 480;
     /** At most this many causes are put into words; the rest stand in the list. */
     private static final int SAID = 2;
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
@@ -59,6 +65,9 @@ final class NightEvening {
 
     record Water(LocalDateTime at, int ml) {}
 
+    /** A daytime sleep; {@code title} is what it is called. */
+    record Nap(String title, LocalDateTime start, LocalDateTime end, int asleepMin) {}
+
     /** One 5-minute pulse bucket. */
     record Pulse(LocalDateTime at, double bpm) {}
 
@@ -66,7 +75,7 @@ final class NightEvening {
      * {@code null} = not known; a count of 0 = he said there was none. {@code untimedSession}: he logged a session that
      * day without a clock time, so it is in no list here, yet it may be behind the evening's pulse.
      */
-    record Inputs(LocalDateTime bed, LocalTime usualBed, List<Activity> activities, Integer loadPercent,
+    record Inputs(LocalDateTime bed, LocalTime usualBed, List<Nap> naps, List<Activity> activities, Integer loadPercent,
                   List<Eaten> eaten, List<Water> water, Integer caffeine, Integer alcohol, Integer stress,
                   LocalTime stressAt, List<Pulse> pulse, Integer usualPulse, boolean untimedSession) {}
 
@@ -81,6 +90,7 @@ final class NightEvening {
 
     private NightEvening(Inputs in) {
         this.in = in;
+        naps();
         alcohol();
         training();
         caffeine();
@@ -112,7 +122,7 @@ final class NightEvening {
 
     /** The few sentences without a model. */
     String says() {
-        List<String> why = found.stream().filter(r -> r.item().notable()).map(Ranked::goesWith).limit(SAID).toList();
+        List<String> why = found.stream().filter(r -> r.item().notable()).map(Ranked::goesWith).distinct().limit(SAID).toList();
         if (!why.isEmpty()) {
             return String.join(" ", why);
         }
@@ -169,6 +179,20 @@ final class NightEvening {
             : capital(by(length(Math.abs(off)))) + (off > 0 ? " később" : " korábban") + ", mint a szokásos " + HH_MM.format(usual) + ".";
         add(in.bed(), new Item("bedtime", hhmm(in.bed()), "Lefekvés", text, off > LATER_THAN_USUAL_MIN),
             "Ha a szokásosnál jóval később fekszel le, jellemzően rövidebb lesz az éjszaka, mert reggel ugyanúgy felébredsz.");
+    }
+
+    private void naps() {
+        for (Nap n : in.naps()) {
+            if (n.end().isAfter(in.bed())) {
+                continue;
+            }
+            int before = beforeBed(n.end());
+            add(n.start(), new Item("nap", hhmm(n.start()), n.title(),
+                capital(accusative(length(n.asleepMin()))) + " aludtál, és " + hhmm(n.end()) + "-kor ébredtél, "
+                    + by(length(before)) + " lefekvés előtt.",
+                n.asleepMin() >= LONG_NAP_MIN || n.asleepMin() >= NAP_MIN && before < NAP_CLOSE_MIN),
+                "Ha napközben már aludtál, este kevésbé vagy álmos, ezért nehezebb lehet elaludni, és rövidebb lehet az éjszaka.");
+        }
     }
 
     /** The last workout before bed, or an earlier one that was still too close for how hard it was. */

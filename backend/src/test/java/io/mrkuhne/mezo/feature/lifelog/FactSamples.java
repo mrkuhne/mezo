@@ -38,6 +38,7 @@ import io.mrkuhne.mezo.support.populator.RitualPopulator;
 import io.mrkuhne.mezo.support.populator.RunningPopulator;
 import io.mrkuhne.mezo.support.populator.SleepGoalPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
+import io.mrkuhne.mezo.support.populator.DaytimeSleepPopulator;
 import io.mrkuhne.mezo.support.populator.SupplementIntakePopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
@@ -87,6 +88,7 @@ public class FactSamples {
     private final MedicationDosePopulator doses;
     private final WeightLogPopulator weights;
     private final SleepLogPopulator sleeps;
+    private final DaytimeSleepPopulator daytimeSleeps;
     private final SleepGoalPopulator sleepGoals;
     private final CheckInPopulator checkIns;
     private final WearableWorkoutPopulator watchWorkouts;
@@ -122,6 +124,7 @@ public class FactSamples {
             at(today, 8, 5), new BigDecimal("6.0")));
         samples.put(FactType.WEIGHT, o -> weights.createWeightLog(o, today, new BigDecimal("81.2"), null));
         samples.put(FactType.SLEEP, o -> sleeps.createSleepLog(o, today, new BigDecimal("7.0"), 8));
+        samples.put(FactType.DAYTIME_SLEEP, o -> daytimeSleeps.createDaytimeSleep(o, today, "15:20", "17:05", 95));
         samples.put(FactType.CHECK_IN, o -> checkIns.createCheckIn(o, today, "08:00", c -> {
             c.setEnergy(6);
             c.setPain(true);

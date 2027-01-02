@@ -50,6 +50,7 @@ import io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator;
 import io.mrkuhne.mezo.support.populator.RitualPopulator;
 import io.mrkuhne.mezo.support.populator.RunningPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
+import io.mrkuhne.mezo.support.populator.DaytimeSleepPopulator;
 import io.mrkuhne.mezo.support.populator.SportSlotSkipPopulator;
 import io.mrkuhne.mezo.support.populator.SupplementIntakePopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
@@ -100,6 +101,7 @@ class FactReadersIT extends AbstractIntegrationTest {
     @Autowired private MedicationDosePopulator doses;
     @Autowired private WeightLogPopulator weights;
     @Autowired private SleepLogPopulator sleeps;
+    @Autowired private DaytimeSleepPopulator daytimeSleeps;
     @Autowired private CheckInPopulator checkIns;
     @Autowired private TrainPopulator train;
     @Autowired private RunningPopulator running;
@@ -252,6 +254,20 @@ class FactReadersIT extends AbstractIntegrationTest {
             .containsEntry(Measure.AWAKENINGS, 2.0).containsEntry(Measure.WAKEUP_HOUR, 7.75);
         assertThat(fact.measures().get(Measure.BEDTIME_HOUR)).as("after midnight the evening runs on").isEqualTo(24.5);
         staysOutWhenItShould(FactType.SLEEP);
+    }
+
+    /** mezo-r36n9.618: it is told, and no average of the nights gets a number from it. */
+    @Test
+    void aDaytimeSleepIsToldApartFromTheNight() {
+        daytimeSleeps.createDaytimeSleep(user, DAY, "15:20", "17:05", 95);
+
+        LifeFact fact = only(FactType.DAYTIME_SLEEP);
+
+        assertThat(fact.headline()).isEqualTo("Nappali alvás: 95 perc, nem az éjszaka része");
+        assertThat(fact.detail()).contains("15:20–17:05");
+        assertThat(fact.measures()).isEmpty();
+        assertThat(read(FactType.SLEEP, DAY, DAY)).isEmpty();
+        staysOutWhenItShould(FactType.DAYTIME_SLEEP);
     }
 
     @Test

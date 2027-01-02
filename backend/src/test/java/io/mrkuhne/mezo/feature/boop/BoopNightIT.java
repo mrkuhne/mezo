@@ -11,6 +11,7 @@ import io.mrkuhne.mezo.feature.boop.service.BoopNightService;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.DaytimeSleepPopulator;
 import io.mrkuhne.mezo.support.populator.HealthSamplePopulator;
 import io.mrkuhne.mezo.support.populator.MealPopulator;
 import io.mrkuhne.mezo.support.populator.RunningPopulator;
@@ -44,6 +45,7 @@ class BoopNightIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private SleepLogPopulator sleepLogs;
     @Autowired private SleepLogRepository sleepRepository;
+    @Autowired private DaytimeSleepPopulator daytimeSleeps;
     @Autowired private HealthSamplePopulator samples;
     @Autowired private WearableWorkoutPopulator workouts;
     @Autowired private MealPopulator meals;
@@ -153,6 +155,48 @@ class BoopNightIT extends AbstractIntegrationTest {
         assertThat(later.getReviewState()).isEqualTo("writing");
         assertThat(later.getBefore().getItems()).extracting(i -> i.getTitle()).contains("Röplabda");
         assertThat(later.getBefore().getItems()).extracting(i -> i.getTitle()).doesNotContain("Magas pulzus"); // the match explains it
+    }
+
+    /** mezo-r36n9.618: an afternoon sleep is listed on its own, and the night after it is told about it. */
+    @Test
+    void testGet_shouldKeepADaytimeSleepApart_andMentionItAtTheNextNight() {
+        fakeLlm.scriptBoopNight();
+        UUID user = user("nap");
+        ring(user, DAY.minusDays(1), "7.00");
+        ring(user, DAY, "5.83");
+        service.prepare(user, DAY, NOW).join();
+        assertThat(service.get(user, DAY, NOW).getReviewState()).isEqualTo("ready");
+
+        daytimeSleeps.createDaytimeSleep(user, DAY.minusDays(1), "15:20", "20:45", 290);
+
+        BoopNight night = service.get(user, DAY, NOW.plusSeconds(60));
+        assertThat(night.getReviewState()).isEqualTo("writing"); // the words knew nothing of it
+        assertThat(night.getNights()).hasSize(2);
+        assertThat(night.getDaytime()).singleElement().satisfies(d -> {
+            assertThat(d.getDate()).isEqualTo("2026-11-09");
+            assertThat(d.getStart()).isEqualTo("15:20");
+            assertThat(d.getEnd()).isEqualTo("20:45");
+            assertThat(d.getTotalMin()).isEqualTo(290);
+        });
+        assertThat(night.getBefore().getItems()).filteredOn(i -> i.getKind().equals("nap")).singleElement().satisfies(i -> {
+            assertThat(i.getTitle()).isEqualTo("Nappali alvás");
+            assertThat(i.getNotable()).isTrue();
+        });
+        assertThat(night.getBefore().getSays()).contains("napközben már aludtál");
+    }
+
+    /** A day on which he slept only in the afternoon has no night, so nothing is told as one. */
+    @Test
+    void testGet_shouldHaveNoReview_whenThereWasOnlyADaytimeSleep() {
+        UUID user = user("only-nap");
+        daytimeSleeps.createDaytimeSleep(user, DAY, "15:20", "20:45", 290);
+
+        BoopNight day = service.get(user, DAY, NOW);
+
+        assertThat(day.getReviewState()).isEqualTo("none");
+        assertThat(day.getNights()).isEmpty();
+        assertThat(day.getDaytime()).hasSize(1);
+        assertThat(day.getBefore()).isNull();
     }
 
     /** What he eats and drinks after waking belongs to the day, not to the evening before: the words stay as they are. */

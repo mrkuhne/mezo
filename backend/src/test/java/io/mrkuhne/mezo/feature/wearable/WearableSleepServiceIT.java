@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.wearable;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.mrkuhne.mezo.api.dto.DaytimeSleepIn;
 import io.mrkuhne.mezo.api.dto.Hypnogram;
 import io.mrkuhne.mezo.api.dto.IngestResult;
 import io.mrkuhne.mezo.api.dto.SleepNightIn;
@@ -193,6 +194,111 @@ class WearableSleepServiceIT extends AbstractIntegrationTest {
         assertThatThrownBy(() -> service.ingest(user, nightsEndingOn(TODAY, 101), TODAY))
             .isInstanceOf(SystemRuntimeErrorException.class)
             .hasMessageContaining("WEARABLE_BATCH_TOO_LARGE");
+    }
+
+    // --- a daytime sleep is not a night (mezo-r36n9.618) ---
+
+    private static DaytimeSleepIn daytime(LocalDate date, String start, String end, int asleepMin) {
+        return new DaytimeSleepIn().date(date).start(start).end(end).asleepMin(asleepMin).sourceApp("Oura");
+    }
+
+    private List<String> daytimes(UUID user) {
+        return jdbc.queryForList("select date || ' ' || to_char(start_time, 'HH24:MI') || ' ' || to_char(end_time, 'HH24:MI')"
+            + " || ' ' || asleep_min from daytime_sleep where created_by = ? and is_deleted = false order by date, start_time",
+            String.class, user);
+    }
+
+    private List<String> nightDates(UUID user) {
+        return jdbc.queryForList("select date::text from sleep_log where created_by = ? and is_deleted = false order by date",
+            String.class, user);
+    }
+
+    private void storedNight(UUID user, LocalDate date, String bedtime, String wakeup, Integer quality) {
+        jdbc.update("insert into sleep_log (created_by, date, bedtime, wakeup, duration_h, source, external_id, quality)"
+            + " values (?, ?, ?, ?, 4.83, 'apple_health', ?, ?)", user, date, bedtime, wakeup, "hk-night-" + date, quality);
+    }
+
+    @Test
+    void theDaytimeSleepsOfTheDaysAreWhatWasSentLast() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+        service.replaceDaytime(user, TODAY.minusDays(1), TODAY, List.of(daytime(TODAY.minusDays(1), "13:10", "14:00", 45),
+            daytime(TODAY, "15:20", "17:05", 95)));
+        service.replaceDaytime(user, TODAY, TODAY, List.of(daytime(TODAY, "15:20", "17:30", 118)));
+        assertThat(daytimes(user)).containsExactly("2026-11-08 13:10 14:00 45", "2026-11-09 15:20 17:30 118");
+
+        service.replaceDaytime(user, TODAY, TODAY, List.of());
+        assertThat(daytimes(user)).containsExactly("2026-11-08 13:10 14:00 45");
+    }
+
+    /** The phone sends the same days at every sync: nothing may look changed, or his day is read again each time. */
+    @Test
+    void theSameDaytimeSleepsSentAgainWriteNothing() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+        List<DaytimeSleepIn> same = List.of(daytime(TODAY, "15:20", "17:05", 95));
+        service.replaceDaytime(user, TODAY, TODAY, same);
+        String version = "select xmin::text || id from daytime_sleep where created_by = ?";
+        String before = jdbc.queryForObject(version, String.class, user);
+
+        service.replaceDaytime(user, TODAY, TODAY, same);
+
+        assertThat(jdbc.queryForList(version, String.class, user)).containsExactly(before);
+    }
+
+    /** The afternoon sleep that was told as the night of that day: the first sync of the new app puts it right. */
+    @Test
+    void aNightWithDaytimeHoursIsTakenOutWhenTheDaytimeSleepsArrive() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+        storedNight(user, TODAY.minusDays(1), "15:20", "20:45", null);
+        storedNight(user, TODAY, "00:10", "06:50", null);
+        storedNight(user, TODAY.minusDays(5), "15:20", "20:45", null); // outside the days that were sent
+
+        service.replaceDaytime(user, TODAY.minusDays(1), TODAY, List.of(daytime(TODAY.minusDays(1), "15:20", "20:45", 290)));
+
+        assertThat(nightDates(user)).containsExactly("2026-11-04", "2026-11-09");
+        assertThat(daytimes(user)).containsExactly("2026-11-08 15:20 20:45 290");
+    }
+
+    /** What he rated himself is never thrown away with the wrong row. */
+    @Test
+    void hisOwnRatingStaysWhenTheDaytimeNightIsTakenOut() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+        storedNight(user, TODAY, "15:20", "20:45", 4);
+
+        service.replaceDaytime(user, TODAY, TODAY, List.of(daytime(TODAY, "15:20", "20:45", 290)));
+
+        Map<String, Object> row = jdbc.queryForMap("select source, external_id, quality from sleep_log"
+            + " where created_by = ? and is_deleted = false", user);
+        assertThat(row.get("source")).isEqualTo("manual");
+        assertThat(row.get("external_id")).isNull();
+        assertThat(((Number) row.get("quality")).intValue()).isEqualTo(4);
+    }
+
+    /** A phone with the old app goes on sending it as a night until the new one is installed. */
+    @Test
+    void anOlderAppsDaytimeNightIsKeptAsADaytimeSleep() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+        storedNight(user, TODAY, "15:20", "20:45", null);
+        SleepNightIn afternoon = night(TODAY, 80).bedtime("15:20").wakeup("20:45").durationH(new BigDecimal("4.83"));
+
+        service.ingest(user, List.of(night(TODAY.minusDays(1), 80), afternoon), TODAY);
+        service.ingest(user, List.of(afternoon), TODAY);
+
+        assertThat(nightDates(user)).containsExactly("2026-11-08");
+        assertThat(daytimes(user)).containsExactly("2026-11-09 15:20 20:45 290");
+        assertThat(events.stream(SleepLogSavedEvent.class).map(SleepLogSavedEvent::date))
+            .containsExactly(TODAY.minusDays(1)); // the real night, never the afternoon
+    }
+
+    @Test
+    void daytimeSleepsOutsideTheirDaysOrBackwardsAreRejected() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+        for (List<DaytimeSleepIn> wrong : List.of(List.of(daytime(TODAY.minusDays(1), "15:20", "17:05", 95)),
+                List.of(daytime(TODAY, "17:05", "15:20", 95)),
+                List.of(daytime(TODAY, "15:20", "17:05", 95), daytime(TODAY, "15:20", "17:30", 118)))) {
+            assertThatThrownBy(() -> service.replaceDaytime(user, TODAY, TODAY, wrong))
+                .isInstanceOf(SystemRuntimeErrorException.class).hasMessageContaining("WEARABLE_SLEEP_WINDOW_INVALID");
+        }
+        assertThat(daytimes(user)).isEmpty();
     }
 
     // --- one night per date (Boop B1) ---

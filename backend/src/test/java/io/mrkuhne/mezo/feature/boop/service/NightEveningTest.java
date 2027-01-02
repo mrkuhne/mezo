@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.boop.service.NightEvening.Activity;
 import io.mrkuhne.mezo.feature.boop.service.NightEvening.Eaten;
 import io.mrkuhne.mezo.feature.boop.service.NightEvening.Inputs;
 import io.mrkuhne.mezo.feature.boop.service.NightEvening.Item;
+import io.mrkuhne.mezo.feature.boop.service.NightEvening.Nap;
 import io.mrkuhne.mezo.feature.boop.service.NightEvening.Pulse;
 import io.mrkuhne.mezo.feature.boop.service.NightEvening.Water;
 import java.time.LocalDate;
@@ -22,6 +23,7 @@ class NightEveningTest {
     private static final LocalDateTime BED = DAY.plusDays(1).atTime(0, 35);
 
     private LocalTime usualBed = LocalTime.of(23, 15);
+    private List<Nap> naps = List.of();
     private List<Activity> activities = List.of();
     private Integer load;
     private List<Eaten> eaten = List.of();
@@ -47,6 +49,34 @@ class NightEveningTest {
         assertThat(items.get(2).text()).isEqualTo("Pizza, 820 kcal, 1 óra 55 perccel lefekvés előtt. Zsíros étel volt.");
         assertThat(items.get(3).text()).isEqualTo("1 óra 20 perccel később, mint a szokásos 23:15.");
         assertThat(items).allMatch(Item::notable);
+    }
+
+    /** mezo-r36n9.618: a daytime sleep is no night of its own, yet the next night is told about it. */
+    @Test
+    void testNap_shouldAlwaysBeTold_andStandOutWhenItWasLongOrLate() {
+        naps = List.of(nap(15, 20, 17, 5, 95));
+        Item nap = only("nap");
+        assertThat(nap.title()).isEqualTo("Nappali alvás");
+        assertThat(nap.time()).isEqualTo("15:20");
+        assertThat(nap.text()).isEqualTo("1 óra 35 percet aludtál, és 17:05-kor ébredtél, 7 óra 30 perccel lefekvés előtt.");
+        assertThat(nap.notable()).isTrue();
+        activities = List.of(sport("röplabda", 20, 0, 22, 10, 8.0, null));
+        alcohol = 2;
+        assertThat(evening().says()).startsWith("Ha napközben már aludtál");
+
+        naps = List.of(nap(13, 0, 13, 20, 20)); // a short one is told, nothing more
+        assertThat(only("nap").notable()).isFalse();
+        naps = List.of(nap(13, 0, 13, 45, 40)); // ended over 8 hours before bed
+        assertThat(only("nap").notable()).isFalse();
+        naps = List.of(nap(18, 0, 18, 45, 40));
+        assertThat(only("nap").notable()).isTrue();
+    }
+
+    @Test
+    void testSays_shouldNotRepeatItself_afterTwoDaytimeSleeps() {
+        naps = List.of(nap(11, 0, 12, 40, 95), nap(18, 0, 19, 0, 55));
+        assertThat(evening().items()).extracting(Item::kind).containsExactly("nap", "nap", "bedtime");
+        assertThat(evening().says()).containsOnlyOnce("Ha napközben már aludtál");
     }
 
     /** Hard: under 4 hours. Moderate: under 2. Light and a walk: never. */
@@ -169,7 +199,7 @@ class NightEveningTest {
     }
 
     private NightEvening evening() {
-        return NightEvening.of(new Inputs(BED, usualBed, activities, load, eaten, water, caffeine, alcohol, stress,
+        return NightEvening.of(new Inputs(BED, usualBed, naps, activities, load, eaten, water, caffeine, alcohol, stress,
             stress == null ? null : LocalTime.of(20, 0), pulse, usualPulse, untimedSession));
     }
 
@@ -179,6 +209,10 @@ class NightEveningTest {
 
     private static Activity sport(String name, int h1, int m1, int h2, int m2, Double rpe, Integer hr) {
         return new Activity(name, at(h1, m1), at(h2, m2), rpe, hr, false, false);
+    }
+
+    private static Nap nap(int h1, int m1, int h2, int m2, int asleepMin) {
+        return new Nap("Nappali alvás", at(h1, m1), at(h2, m2), asleepMin);
     }
 
     private static Eaten meal(String title, int h, int m, int kcal, double fat) {

@@ -1280,3 +1280,14 @@ databaseChangeLog:
             sql: |
               alter table workout_session drop column week_variant, drop column workout_key;
               alter table training_year_block drop constraint ck_training_year_block_weeks, add constraint ck_training_year_block_weeks check (weeks between 1 and 8);
+  - changeSet:
+      id: "1.1.0:202701021230_mezo-r36n9.618_daytime_sleep"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            splitStatements: false
+            path: script/202701021230_mezo-r36n9.618_daytime_sleep.sql
+      rollback:
+        - sql:
+            sql: drop table daytime_sleep;
