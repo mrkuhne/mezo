@@ -145,13 +145,15 @@ class FactReadersIT extends AbstractIntegrationTest {
         meal.setTitle("Csirkés rizs");
         meal.setScore(new BigDecimal("71"));
         meal.getItems().get(0).setSnapshotNova(null);
+        meal.getItems().get(0).setSnapshotSaturatedFatG(new BigDecimal("2.5"));
 
         LifeFact fact = only(FactType.MEAL);
 
         assertThat(fact.sourceId()).isEqualTo(meal.getId());
         assertThat(fact.at()).isEqualTo(LocalTime.of(12, 40));
         assertThat(fact.headline()).isEqualTo("Ebéd: Csirkés rizs, 620 kcal, fehérje 46 g");
-        assertThat(fact.detail()).contains("szénhidrát 64 g", "zsír 9 g", "Csirkemell 1 adag", "Fehér rizs 1 adag");
+        assertThat(fact.detail()).contains("szénhidrát 64 g", "zsír 9 g, ebből telített 2,5 g", "Csirkemell 1 adag",
+            "Fehér rizs 1 adag");
         assertThat(fact.headline() + fact.detail()).as("the score is the app's own verdict").doesNotContain("71");
         assertThat(fact.measures())
             .containsEntry(Measure.KCAL, 620.0).containsEntry(Measure.PROTEIN_G, 46.0)
@@ -341,10 +343,10 @@ class FactReadersIT extends AbstractIntegrationTest {
         WorkoutSessionEntity done = train.createWorkoutInstance(user, template, DAY, "completed", "jól ment");
         done.setStartedAt(at(17, 30));
         done.setActiveSeconds(3000);
-        train.createExerciseSetFull(user, bench.getId(), done.getId(), 0, new BigDecimal("80"), 8, false);
+        train.createExerciseSetFull(user, bench.getId(), done.getId(), 0, new BigDecimal("80"), 8, false).setRir(2);
         train.createExerciseSetFull(user, bench.getId(), done.getId(), 1, new BigDecimal("80"), 7, false);
         train.createExerciseSetFull(user, bench.getId(), done.getId(), 2, new BigDecimal("80"), 7, true);
-        train.createFeedback(user, done.getId(), bench.getId(), 3, 3, 2);
+        train.createFeedback(user, done.getId(), bench.getId(), 3, 3, 3);
         train.createFeedback(user, done.getId(), train.createExercise(user, template.getId(), "Tárogatás", 1).getId(),
             3, 1, 2);
 
@@ -352,13 +354,38 @@ class FactReadersIT extends AbstractIntegrationTest {
 
         assertThat(fact.at()).isEqualTo(LocalTime.of(17, 30));
         assertThat(fact.headline()).isEqualTo("Edzés: Push A, 2 munkasorozat, 1 200 kg, 50 perc");
-        assertThat(fact.detail()).contains("Fekvenyomás 2 sorozat, legjobb 80 kg × 8",
+        assertThat(fact.detail()).contains("Fekvenyomás 2 sorozat, legjobb 80 kg × 8 (RIR 2), pumpa 3/4, sok volt",
             "ízületi fájdalom: Fekvenyomás 3/3");
         assertThat(fact.note()).isEqualTo("jól ment");
         assertThat(fact.measures()).containsEntry(Measure.VOLUME_KG, 1200.0).containsEntry(Measure.SETS, 2.0)
             .containsEntry(Measure.DURATION_MIN, 50.0).containsEntry(Measure.JOINT_PAIN, 3.0)
-            .containsEntry(Measure.WORKLOAD, 2.0);
+            .containsEntry(Measure.WORKLOAD, 2.5);
         staysOutWhenItShould(FactType.GYM);
+    }
+
+    @Test
+    void whatHeWroteToASetStandsNextToWhatHeWroteToTheSession() {
+        WorkoutSessionEntity template = train.createTemplateDay(user, train.createActiveMeso(user).getId(), "Push A");
+        ExerciseEntity bench = train.createExercise(user, template.getId(), "Fekvenyomás", 0);
+        WorkoutSessionEntity done = train.createWorkoutInstance(user, template, DAY, "completed", "jól ment");
+        train.createExerciseSetFull(user, bench.getId(), done.getId(), 0, new BigDecimal("80"), 8, false)
+            .setNote("húzott a bal vállam");
+
+        assertThat(only(FactType.GYM).note()).isEqualTo("jól ment; Fekvenyomás: húzott a bal vállam");
+    }
+
+    /** Editing a day of the plan replaces its exercises; the finished session still says what he did. */
+    @Test
+    void anExerciseTakenOutOfThePlanKeepsItsNameInTheFinishedSession() {
+        WorkoutSessionEntity template = train.createTemplateDay(user, train.createActiveMeso(user).getId(), "Push A");
+        ExerciseEntity bench = train.createExercise(user, template.getId(), "Fekvenyomás", 0);
+        WorkoutSessionEntity done = train.createWorkoutInstance(user, template, DAY, "completed");
+        train.createExerciseSetFull(user, bench.getId(), done.getId(), 0, new BigDecimal("80"), 8, false);
+        em.flush();
+        jdbc.update("update exercise set is_deleted = true where id = ?", bench.getId());
+        em.clear();
+
+        assertThat(only(FactType.GYM).detail()).startsWith("Fekvenyomás 1 sorozat");
     }
 
     @Test
@@ -445,14 +472,15 @@ class FactReadersIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void calendarEventIsTimeWithoutItsTitle() {
-        calendar.createEvent(user, DAY, "Titkos megbeszélés", at(10, 0), at(11, 30));
+    void calendarEventIsItsTimeAndItsQuotedTitle() {
+        calendar.createEvent(user, DAY, "Negyedéves\n megbeszélés „B” csapat", at(10, 0), at(11, 30));
 
         LifeFact fact = only(FactType.CALENDAR_EVENT);
 
         assertThat(fact.at()).isEqualTo(LocalTime.of(10, 0));
-        assertThat(fact.headline()).isEqualTo("Naptári elfoglaltság, 90 perc");
-        assertThat(fact.toString()).doesNotContain("Titkos");
+        assertThat(fact.headline()).as("somebody else's words: one line that cannot close its own quotation")
+            .isEqualTo("Naptári elfoglaltság, 90 perc: „Negyedéves megbeszélés „B’ csapat”");
+        assertThat(fact.note()).as("not his own words").isEmpty();
         assertThat(fact.measures()).containsEntry(Measure.DURATION_MIN, 90.0);
         staysOutWhenItShould(FactType.CALENDAR_EVENT);
     }
@@ -464,7 +492,7 @@ class FactReadersIT extends AbstractIntegrationTest {
         LifeFact fact = only(FactType.CALENDAR_EVENT);
 
         assertThat(fact.at()).isNull();
-        assertThat(fact.headline()).isEqualTo("Naptári elfoglaltság, egész nap");
+        assertThat(fact.headline()).isEqualTo("Naptári elfoglaltság, egész nap: „Szabadság”");
         assertThat(fact.measures()).doesNotContainKey(Measure.DURATION_MIN);
     }
 
@@ -676,7 +704,8 @@ class FactReadersIT extends AbstractIntegrationTest {
         LifeFact fact = only(FactType.DAY_CLOSE);
 
         assertThat(fact.headline()).isEqualTo("Napzárás: a nap 4/5, esti energia 6/10, a cél részben sikerült");
-        assertThat(fact.detail()).isEqualTo("cél: Korán lefeküdni");
+        assertThat(fact.note()).as("the goal is his own sentence").isEqualTo("cél: Korán lefeküdni");
+        assertThat(fact.detail()).isEmpty();
         assertThat(fact.toString()).doesNotContain("AI mondat");
         dayCloses.close(user, DAY.plusDays(5), 3, null, null, "done");
         assertThat(read(FactType.DAY_CLOSE, DAY.plusDays(5), DAY.plusDays(5))).singleElement()

@@ -55,7 +55,7 @@ public class DayCloseFactReader implements FactReader {
         return LifeFact.of(FactType.DAY_CLOSE, d.getId(), d.getCloseDate())
             .at(ownerClock.timeOn(d.getCloseDate(), d.getClosedAt()))
             .headline("Napzárás" + (parts.isEmpty() ? "" : ": " + String.join(", ", parts)))
-            .detail(d.getGoalText() == null || d.getGoalText().isBlank() ? "" : "cél: " + d.getGoalText().strip())
+            .note(d.getGoalText() == null || d.getGoalText().isBlank() ? "" : "cél: " + d.getGoalText().strip())
             .measure(Measure.DAY_RATING, d.getDayRating())
             .measure(Measure.ENERGY, d.getEveningEnergy())
             .recordedAt(d.getClosedAt())

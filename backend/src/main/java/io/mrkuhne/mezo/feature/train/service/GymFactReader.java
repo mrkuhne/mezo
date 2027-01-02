@@ -30,6 +30,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +41,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class GymFactReader implements FactReader {
 
     private static final int PAIN_MAX = 3;
+    private static final int PUMP_MAX = 4;
+    private static final int WORKLOAD_MAX = 3;
     private static final int SECONDS_PER_MINUTE = 60;
     private static final String CATALOG_KEY = "c:";
     private static final String NAME_KEY = "n:";
@@ -77,18 +80,20 @@ public class GymFactReader implements FactReader {
         Map<UUID, List<ExerciseFeedbackEntity>> feedbackOf = feedback
             .findByCreatedByAndWorkoutSessionIdIn(user, ids).stream()
             .collect(Collectors.groupingBy(ExerciseFeedbackEntity::getWorkoutSessionId));
-        Map<UUID, ExerciseEntity> byId = exercisesOf(setsOf.values(), feedbackOf.values());
+        Map<UUID, ExerciseEntity> byId = exercisesOf(user, setsOf.values(), feedbackOf.values());
         return done.stream().map(s -> fact(s, setsOf.getOrDefault(s.getId(), List.of()),
             feedbackOf.getOrDefault(s.getId(), List.of()), byId)).toList();
     }
 
-    private Map<UUID, ExerciseEntity> exercisesOf(Collection<List<ExerciseSetEntity>> setRows,
+    /** Editing a day of the plan replaces its exercises; what he did with the old ones keeps their names. */
+    private Map<UUID, ExerciseEntity> exercisesOf(UUID user, Collection<List<ExerciseSetEntity>> setRows,
         Collection<List<ExerciseFeedbackEntity>> feedbackRows) {
         List<UUID> ids = new ArrayList<>();
         setRows.forEach(rows -> rows.forEach(s -> ids.add(s.getExerciseId())));
         feedbackRows.forEach(rows -> rows.forEach(f -> ids.add(f.getExerciseId())));
-        return exercises.findAllById(ids.stream().distinct().toList()).stream()
-            .collect(Collectors.toMap(ExerciseEntity::getId, Function.identity()));
+        return ids.isEmpty() ? Map.of()
+            : exercises.findOwnedByIdIncludingDeleted(user, ids.stream().distinct().toList()).stream()
+                .collect(Collectors.toMap(ExerciseEntity::getId, Function.identity()));
     }
 
     private LifeFact fact(WorkoutSessionEntity session, List<ExerciseSetEntity> done,
@@ -111,7 +116,7 @@ public class GymFactReader implements FactReader {
             .at(ownerClock.timeOn(session.getDate(), session.getStartedAt()))
             .headline(headline.toString())
             .detail(detail(done, felt, byId))
-            .note(session.getClosingNote())
+            .note(note(session, done, byId))
             .measure(Measure.SETS, done.isEmpty() ? null : done.size())
             .measure(Measure.VOLUME_KG, volume.signum() > 0 ? volume : null)
             .measure(Measure.DURATION_MIN, minutes)
@@ -146,8 +151,11 @@ public class GymFactReader implements FactReader {
             .sorted(Comparator.comparingInt((ExerciseSetEntity s) -> order(byId.get(s.getExerciseId())))
                 .thenComparing(ExerciseSetEntity::getExerciseId))
             .collect(Collectors.groupingBy(ExerciseSetEntity::getExerciseId, LinkedHashMap::new, Collectors.toList()));
+        Map<UUID, ExerciseFeedbackEntity> feltOf = felt.stream()
+            .collect(Collectors.toMap(ExerciseFeedbackEntity::getExerciseId, Function.identity(), (a, b) -> b));
         String exercisesText = perExercise.entrySet().stream()
-            .map(e -> name(byId.get(e.getKey())) + " " + e.getValue().size() + " sorozat, legjobb " + best(e.getValue()))
+            .map(e -> name(byId.get(e.getKey())) + " " + e.getValue().size() + " sorozat, legjobb " + best(e.getValue())
+                + answers(feltOf.get(e.getKey())))
             .collect(Collectors.joining("; "));
         String pain = felt.stream().filter(f -> f.getJointPain() != null && f.getJointPain() > 1)
             .map(f -> name(byId.get(f.getExerciseId())) + " " + f.getJointPain() + "/" + PAIN_MAX)
@@ -159,8 +167,31 @@ public class GymFactReader implements FactReader {
         ExerciseSetEntity top = done.stream().max(Comparator
             .comparing(ExerciseSetEntity::getWeightKg, Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparing(ExerciseSetEntity::getReps)).orElseThrow();
-        return top.getWeightKg() == null ? top.getReps() + " ismétlés"
-            : HuText.num(top.getWeightKg()) + " kg × " + top.getReps();
+        return (top.getWeightKg() == null ? top.getReps() + " ismétlés"
+            : HuText.num(top.getWeightKg()) + " kg × " + top.getReps())
+            + (top.getRir() == null ? "" : " (RIR " + top.getRir() + ")");
+    }
+
+    /** What he answered after the exercise; „pont jó” is the quiet middle of the second question. */
+    private static String answers(ExerciseFeedbackEntity felt) {
+        if (felt == null) {
+            return "";
+        }
+        String amount = felt.getWorkload() == null ? "" : switch (felt.getWorkload()) {
+            case 1 -> ", kevés volt";
+            case WORKLOAD_MAX -> ", sok volt";
+            default -> "";
+        };
+        return (felt.getPump() == null ? "" : ", pumpa " + felt.getPump() + "/" + PUMP_MAX) + amount;
+    }
+
+    /** What he wrote at the end, then what he wrote to a set, each with the exercise it belongs to. */
+    private static String note(WorkoutSessionEntity session, List<ExerciseSetEntity> done,
+        Map<UUID, ExerciseEntity> byId) {
+        return Stream.concat(Stream.ofNullable(session.getClosingNote()),
+                done.stream().filter(s -> s.getNote() != null && !s.getNote().isBlank())
+                    .map(s -> name(byId.get(s.getExerciseId())) + ": " + s.getNote().strip()))
+            .filter(words -> !words.isBlank()).distinct().collect(Collectors.joining("; "));
     }
 
     private static int order(ExerciseEntity exercise) {

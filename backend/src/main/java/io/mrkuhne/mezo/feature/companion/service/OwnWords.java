@@ -31,9 +31,12 @@ public class OwnWords {
 
     private final LifeContext lifeContext;
 
-    /** One line for each thing he wrote, labelled with where he wrote it. */
+    /**
+     * One line for each thing he wrote, labelled with where he wrote it. A day is read once, so a kind that cannot be
+     * read fails it: the finder's job logs that, instead of looking for people in half of the day.
+     */
     public List<String> of(AiFeature feature, UUID user, LocalDate day) {
-        return feature.profile().map(profile -> lines(lifeContext.facts(user, profile, day))).orElse(List.of());
+        return feature.profile().map(profile -> lines(lifeContext.everyFact(user, profile, day))).orElse(List.of());
     }
 
     static List<String> lines(List<LifeFact> facts) {

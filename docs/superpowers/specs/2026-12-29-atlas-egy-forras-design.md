@@ -296,6 +296,7 @@ Six guards. Each fails the build, none is a guideline.
 | G4 | **The „ski test”:** every fact and standing type × every personal profile: a seeded sample must be in the assembled context, or excluded with a reason; every type with a number must arrive in the series. A type without a sample fails | a type that is registered but does not arrive |
 | G5 | **Prompt capture:** each personal feature runs with a fake model; its whole assembled context must be in the prompt really sent | a feature that assembles and then does not use it |
 | G6 | **Bypass rule** (ArchUnit, frozen list that only shrinks): classes that call the model may not read fact tables directly | an eighth builder |
+| G7 | **Column test** (added at the final review, 2027-01-02): every column of every fact table is changed in turn; the fact changes with it, or the column stands on a list with its reason | a field nobody tells, like a note to an exercise |
 
 **Which features are „personal”:** every `AiFeature` whose policy is not `EXTRACTION`. The AI steps of the engines
 (hypothesis proposal, observation, konzilium, team chat) belong here: the facts in their prompts come from

@@ -10,6 +10,8 @@ import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.feature.lifelog.port.FactReader;
 import io.mrkuhne.mezo.feature.lifelog.port.LearningPausePort;
 import io.mrkuhne.mezo.feature.lifelog.port.StandingReader;
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -24,6 +26,7 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 /**
@@ -109,6 +112,19 @@ public class LifeContext {
      */
     public List<LifeFact> facts(UUID user, ContextProfile profile, LocalDate anchorDay) {
         return List.copyOf(readFacts(user, profile, anchorDay, profile::shows).shown());
+    }
+
+    /**
+     * As {@link #facts(UUID, ContextProfile, LocalDate)}, for who reads a day only once: a kind that cannot be read
+     * fails the call, because what it left out would be missing for good.
+     */
+    public List<LifeFact> everyFact(UUID user, ContextProfile profile, LocalDate anchorDay) {
+        Facts facts = readFacts(user, profile, anchorDay, profile::shows);
+        if (!facts.unavailable().isEmpty()) {
+            throw new SystemRuntimeErrorException(SystemMessage.error("LIFELOG_FACTS_UNREADABLE")
+                .params(List.of(String.join(", ", facts.unavailable()))).build(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+        return List.copyOf(facts.shown());
     }
 
     /** Only what holds for longer than a day, one „- címke: …” line each; "" when nothing of these does. */

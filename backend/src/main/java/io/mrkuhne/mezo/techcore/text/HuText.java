@@ -21,6 +21,7 @@ public final class HuText {
     private static final List<String> WEEKDAYS =
         List.of("hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap");
     private static final int RATING_MAX = 10;
+    private static final int QUOTED_MAX = 120;
 
     private HuText() {
     }
@@ -61,6 +62,16 @@ public final class HuText {
     /** "hétfő" for 0, "vasárnap" for 6: the app's own weekday numbers. */
     public static String weekday(int mondayBased) {
         return WEEKDAYS.get(mondayBased);
+    }
+
+    /**
+     * „Negyedéves terv”: words written by him or by somebody else, on one line and unable to close their own quotation;
+     * the end of a long text is left out.
+     */
+    public static String quoted(String text) {
+        String line = text.strip().replaceAll("\\s+", " ").replace('”', '’');
+        String shown = SafeTruncate.truncate(line, QUOTED_MAX);
+        return "„" + shown.strip() + (shown.length() < line.length() ? "…" : "") + "”";
     }
 
     /** "december 30.". */

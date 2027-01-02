@@ -1776,7 +1776,7 @@ only from the room's toggle.
      The model never scores and never decides the session conflict (rule-detected in `RuleVerdicts`). Any failure — no LLM bean, a
      thrown call, a call slower than `mezo.boop.llm-timeout` (8 s; run on `applicationTaskExecutor` with the llm-log context and
      actor re-bound inside the task), no JSON, a missing field — falls back **per field** to `RuleVerdicts`, same schema; the brief
-     never fails on the LLM. The prompt carries the calendar as count, time spans and busy minutes only — **never event titles**.
+     never fails on the LLM. The calendar block of the prompt is count, time spans and busy minutes only; since `mezo-r36n9.585` the day's facts next to it name the events (decision #69), with closed words left out.
      Since `mezo-r36n9.573` the input states the conclusions instead of leaving them to the model: the overall verdict in words
      (`[Összkép a mérésekből]`), last night against the goal and the recent average, and which day each step and workout figure is from. The sleep goal comes in exact minutes (`SleepTargetPort.targetMinutes`).
      Since `mezo-r36n9.585` `BoopPrompts.context` holds **the worked-out lines only** (scores, comparisons, totals against targets,

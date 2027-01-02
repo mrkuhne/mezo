@@ -162,6 +162,8 @@ strings are the keys of cost history and of the model settings; never rename one
 - **A new thing he can log:** a `FactType` constant that names its tables, a `FactReader` in the owning domain, a
   `fact_change_attach` call in a new changeset and an example in `FactSamples`. Each missing step fails a test that says
   which one.
+- **A new column in a table of a fact:** tell it in the reader, or put it on the list of `FactColumnsToldIT` with the reason.
+  The test changes every column of every fact table and looks whether the fact changes with it.
 - **A longer-lived state:** the same with `StandingType` / `StandingReader`.
 - **A new AI feature:** an `AiFeature` constant with a policy and, if it writes about him, a profile and a scenario in
   `PromptCaptureIT`. Leave a type out only with `exclude(type, "reason")`. Keep a type but not the owner's own words with
@@ -179,7 +181,8 @@ strings are the keys of cost history and of the model settings; never rename one
 day) · `AiFeatureRegistryTest` (labels, settings keys, profiles) · `AbstractIntegrationTest.everyAiCallWasNamed` ·
 `SkiTest` (a sample of every fact and state reaches every personal feature) · `PromptCaptureIT` (the prompt really holds
 the whole context) · `ArchitectureTest.ai_features_read_facts_from_the_common_source` and `FactBypassReasonsTest` (who reads
-rows itself, and why) · `FactEvidenceIT`, `OwnWordsReachTheFindersIT` (evidence with ids, his own words) ·
+rows itself, and why) · `FactColumnsToldIT` (every column of a fact's tables is told, or stands there with its reason) ·
+`FactEvidenceIT`, `OwnWordsReachTheFindersIT` (evidence with ids, his own words) ·
 `HelpersAskBeforeTheySaveIT` · `FactReadersIT`,
 `StandingReadersIT` (wording and numbers of each reader) · `FreshnessGateIT` (when a text is written again, and when not) ·
 `RewriteSideEffectsIT` (every rewritable text: a late log changes the words and nothing else) · `DailySeriesTest`,
@@ -215,6 +218,15 @@ model directly binds `CallLabels.direct()`.
   by table, so it can only get shorter; the test wants a reason for each class and drops none silently.
 - **The evidence of an engine is numbered, the picture beside it is not:** an observation, a diagnosis or a hypothesis may cite only
   what has an id. The background explains it.
+- **One record is cited under one name,** also when it gives several facts (a decision and what came of it, a period and its
+  days): the label holds the newest words, then the first ones with their day. The card keeps the label, because a fact has
+  no text of its own to read again; once the row is gone, the card shows it no more.
+- **A reader that runs once for a day must not read half of it:** `LifeContext.everyFact` fails when one kind cannot be read
+  (the seekers of people and life events), `assemble` leaves the kind out and says so (a text is written again anyway).
+- **The title of a calendar event is told** (owner decision #69, „menjenek címek egész nyugodtan”), on one line, in quotation
+  marks it cannot close, and through the sensitivity gate. Attendees, place and notes of the event are not told.
+- **His notes to an exercise stay with the plan**, so they are a standing fact of the block; a note to a set belongs to the
+  workout of that day.
 - **A helper's picture is background** (`HelperContext.HOW_TO_USE`): the rules and numbers of its own task are always stronger.
 - **Ask the model outside a transaction** also in the engines (observation, diagnosis, workshop, supplement placement).
 - **The rewrite gate (`FreshnessGate`):** a change of a fact wakes it, ten minutes after the last one; it compares fingerprints
