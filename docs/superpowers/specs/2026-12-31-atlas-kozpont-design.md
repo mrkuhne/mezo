@@ -467,12 +467,15 @@ már meg okosan, hogy a most meglévő AI featurekből és tudásból adjunk át
 | Place | What |
 |---|---|
 | Atlas root card „Így ismerlek” | count of opinions, one line on what is behind it, the seven experts' marks (lit = holds something), the red count of new; opens the page. No showcase sentence (round 5 rule) |
-| *kiemelt* | The picture: one headline sentence, then 4–6 sentences, read-only |
+| *kiemelt* | The picture: one headline sentence, then 3–4 sentences that do not repeat the expert cards, read-only, on the page ground |
 | *elöl* | „A szakértőim”: one equal card per expert, new on top, the one that holds nothing last: area name, one sentence, „n vélemény” |
 | *elöl* | „Amin vitatkoztak”: the last debate on one card: the question, two voices, how it ended |
 | *ajtó mögött* | An expert's page: its paragraph, then its opinions one card each with how sure it is; a card opens the opinion („Mire alapozom”, the three answers) |
 | *ajtó mögött* | A debate's page: the ruling on top, who said what, earlier debates |
 | stays on Szakértők | today's to-do, experiments, predictions. Its „Vélemények rólad” door now opens „Így ismerlek” (one place for opinions; the three answers live on the opinion page) |
+
+Atlas speaks for the areas („Amit erről gondolok”, „Biztos vagyok benne”); a debate card carries its day and „Teljes
+vita”; earlier debates only go back in time. The cards here are inset like the other inner pages of the hub (rounds 5–7).
 
 Empty: „A szakértőim még nem írtak rólad” + when the next review comes; an expert with nothing says so on its card
 and page; no debate → no group. Names are the areas in his words (`PSzk.area`); never „Szomnológus” in front.
@@ -504,7 +507,7 @@ and page; no debate → no group. Names are the areas in his words (`PSzk.area`)
   each: one turn and one reply per side, a third voice only when its domain is named, then the chair's ruling as one
   plain sentence, or „not decided yet” with a follow-up. Stored in the existing deliberation envelope plus `question`
   and `outcomeText`. The daily council's cross-talk stays off.
-- **Portraits:** the review rewrites each dimension's portrait and the whole picture (headline + 4–6 sentences, from
+- **Portraits:** the review rewrites each dimension's portrait and the whole picture (headline + 3–4 sentences, from
   all active claims and the confirmed facts). A daily publish no longer blanks a portrait; it stays until rewritten.
 - **Ceiling:** the review's own spend is summed per month from the call log; above 15 USD the next review is skipped
   and logged. Estimate: about 1.1 USD a review, nine a month.
