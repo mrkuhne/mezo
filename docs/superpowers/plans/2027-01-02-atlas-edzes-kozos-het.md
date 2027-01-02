@@ -90,10 +90,13 @@ location, intensityLabel)` plus the old 4-argument constructor; `EvadSportSlot` 
 
 **Produced:** `SportLogSheet(tonight:lastRpe:withWhen:plannedFor: SportLogDay?, saved:)`, where
 `struct SportLogDay { date: String; time: String?; minutes: Int?; kind: SportKind }` is in `BoopCore/Sport/SportModel.swift`.
+The spike's `date:` on `SportLogSheet` and `SportSkipSheet` already names the day and dates the payload; it becomes this.
 
 - [ ] **Failing test** `aPastDaysCheckWritesThatDay` in `QuickSheetsWhenTests`: `plannedFor` 2026-12-07 18:00 120 volleyball →
   the payload's date is 2026-12-07, its start 18:00 local, 120 minutes, volleyball.
 - [ ] Implement; `EdzesRoom`'s sheet (`fulSportLog`) passes the selected day's item. The card of a coming day has no check.
+- [ ] The sheets' words: nil date → „Kihagyod a mai röplabdát?”; 2026-12-11 → „Kihagyod a pénteki röplabdát?” and
+  „Péntek, december 11. · 18:00”. Test both.
 - [ ] PASS, `CaptureSheetTests` too (the „+” menu unchanged). Commit.
 
 ### Task 3: A one-off event can be changed; a lane item says whether it was planned
@@ -121,11 +124,9 @@ location, intensityLabel)` plus the old 4-argument constructor; `EvadSportSlot` 
 a new `GymTimeStore` (`BoopCore/Train/GymTimeStore.swift`) with
 `save(_ slots: [WireGymSlotInput])` over `putGymSchedule`, which today nobody calls.
 
-- [ ] **Failing tests**, `SportPlanTests`: cards group by sport in week order · `written(into:)` leaves other sports' slots
-  equal, order included · a new day takes the common values · days that differ open `perDay` · `level()` gives all days the
-  common values · two slots of one sport on one day both survive · same start of another sport → `.sameStart`, blocks ·
-  an overlap with gym → warns, does not block · a session over midnight (22:30, 120 perc) against a 23:45 one is an overlap ·
-  the shortest rest is given for the tightest day, nil with no shared day.
+- [x] `SportPlanTests` (9 tests, written with the look review's fixes): the week goes round, so Sunday night meets Monday
+  morning; rest counts the next morning; the same sport twice a day keeps both rows (`twiceADay`, `level()` does nothing);
+  the gym sheet (`sportGymClash`) and the event sheet (`sportEventClash`) know the same overlaps; `sportEndTime` past midnight.
 - [ ] **Failing tests**, `SportScheduleTests` with `StubTransport`: `savingASportSendsTheStoresCurrentOtherSlots` (the list
   reloads while the sheet is open) · `oneSaveForFourDays` (exactly one PUT) · `aFailedSaveKeepsTheList` · `restoreBringsEveryDayBack` ·
   `aMovedSkippedSlotTakesItsSkipAlong` · `aDeletedSkippedDayTakesItsSkipBack` · `anAdviceSkipStays` (no `skipId`).
@@ -138,6 +139,10 @@ a new `GymTimeStore` (`BoopCore/Train/GymTimeStore.swift`) with
 - [ ] Wire `PHetiRendPage` and its sheets: slots, events and gym rows from the stores; cache first; offline read-only with its one
   sentence; a failed save keeps the form. The gym sheet saves through `GymTimeStore`, days unchanged; with no slot for a
   block day the row offers a time.
+- [ ] `HetKondiNap` comes from the running block's days (`BlockDaysReader`'s read), the time from the gym schedule: a day without
+  one has `time == nil`, never a made-up hour. `undoDelete` is the store's `restore()`; its failure stays on the page.
+- [ ] Minors of the look review: one selection colour on the sport sheet · „Egyéb” reads the same as chip and as title ·
+  VoiceOver focus goes to the day's card after a tap in the week card (Task 6).
 - [ ] Snapshot-free view test `PKozosHetTextTests`: day sentence for VoiceOver, effect line, clash line, save problem.
 - [ ] Route from the week card's foot button; the old Sport page stays reachable. Commit, merge.
 
@@ -149,6 +154,9 @@ a new `GymTimeStore` (`BoopCore/Train/GymTimeStore.swift`) with
 - [ ] **Failing tests**, `HetWeekTests`: count = planned without the skipped ones, an unplanned session raises neither number ·
   a past planned one without a log is missed · rows in time order, no time last · sport missing → gym rows only and
   `hetCount` nil · a Watch workout that is not logged is `recorded`, `extra` · an A–B week shows its own week's gym days.
+- [ ] **Failing tests** for what the look review found: a session's id is day + sport + its place that day, so a changed start
+  keeps the open page on it and a removed one resolves to nil (`PSportalkalomGone`) · illness, stomach, injury → `skipSerious` ·
+  a skip without an id (Atlas's rearrangement) → `canUnskip == false` · `kcalIsEstimate` is carried over („kb. 812 kcal”).
 - [ ] Implement, then wire the week card, the sport card, and the session page (log, edit, skip, „Mégis megyek”, „Kiegészítem”, „Miért?”).
 - [ ] If `.620`'s Edzés slice is on main, build these three places on its cards; if not, land them in the look he approved here and
   note it on `mezo-r36n9.620`. Do not wait.
