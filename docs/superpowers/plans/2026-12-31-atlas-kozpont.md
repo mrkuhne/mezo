@@ -124,7 +124,7 @@ Its stills are the reference for layout; where a task below says otherwise, this
   - *The Atlas root keeps „A heted” and the two doors in every state* (nothing known yet, loading, failed, offline):
     the weekly page and the shelf do not depend on the facts list. The week card is drawn whenever the weekly store
     exists, as Napló's door was; without a current week it has no state line.
-  - *Ma · Egészség on a past day names the day* under the title („december 29., kedd”).
+  - *Ma · Egészség on a past day names the day* under the title, on one line („dec. 29., kedd”).
   - *Still learning is said once:* while the lead says „Még tanulom a szokásodat · n / 7 nap”, the tiles under it do
     not repeat „Még tanulom · n / 7 nap”.
   - *Kept on purpose:* the short grey line under a group's title („mire való”, #354) and the nudge's round „Most
@@ -137,7 +137,8 @@ Its stills are the reference for layout; where a task below says otherwise, this
   launch by a debug flag does not pop by swipe, which is a property of the flag, not of the page.
 - **The spec follows.** §5.3 (the ring on a card), §5.4 (the landscape) and §5.6 (Tested as two cards) of the spec
   are brought in line with this section in the first commit after the OK, with the owner's words in the decisions log.
-- **Small fixes that ride along:** on Ma's Egészség card the second deviation is not capitalised mid-sentence
+- **Small fixes that ride along:** a review still opened scrolled (`-pcScrollY`) starts with the shelf behind its
+  header (`PCPage`: `under` starts from the flag, the scroll callback only fires on a change); on Ma's Egészség card the second deviation is not capitalised mid-sentence
   („Nyugalmi pulzus magasabb, alvás rövidebb a szokásosnál”).
 
 ## Review Focus
