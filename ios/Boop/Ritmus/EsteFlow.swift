@@ -135,8 +135,9 @@ final class EsteFlow {
         return env.closeLines[date] ?? closed?.boopLine ?? Self.waitingLine
     }
 
-    /// The day is closed and sent, and his sentence about it has not come yet.
-    var writingLine: Bool { closed != nil && boopText == Self.waitingLine }
+    /// The day is closed and sent, and his sentence about it is being asked for. An asking that failed (no answer, the
+    /// model resting) ends it: the quiet waiting sentence stands then, not a sign that never stops.
+    var writingLine: Bool { closed != nil && boopText == Self.waitingLine && env.closeLineAsking.contains(date) }
 
     /// "A MAI NAPOD": értékelés, a nap célja, energia este, Boop céljai n / m (when there were any).
     var summaryRows: [Row] { closed.map(Self.summaryRows(for:)) ?? [] }

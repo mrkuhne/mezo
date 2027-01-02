@@ -278,6 +278,18 @@ final class EsteFlowTests {
         #expect(f.boopText == EsteFlow.offlineLine)
     }
 
+    /// An asking that gave nothing leaves the quiet sentence, not the writing sign: the sign would never stop.
+    @Test func theWritingSignEndsWhenTheAskingGaveNothing() async throws {
+        let env = environment(line: nil)
+        let f = try await flow(env, goal: nil)
+        f.pickBalance(8)
+        await f.closeDay()
+        await env.refreshCloseLine(date)
+        #expect(env.closeLineAsking.isEmpty)
+        #expect(!f.writingLine)
+        #expect(f.boopText == EsteFlow.waitingLine)
+    }
+
     @Test func waitingLineIsBoopsOwn() async throws {
         let f = try await flow(environment(line: nil), goal: nil)
         f.pickBalance(8)
