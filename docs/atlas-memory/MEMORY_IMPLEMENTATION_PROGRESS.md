@@ -1336,3 +1336,18 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   `k8s/backend/deployment.yaml`), after the code was live in 3.183.0 and the new app was on his phone. Rollback: "false";
   facts already replaced or reopened stay so.
 - **Proof still to come:** the first real proposal that contradicts a known fact, and the first ended fact.
+
+### 2027-01-02 · what was let go about a person can come back, off · (mezo-r36n9.485.52, decision #TBD)
+
+- **What changed:** switch `mezo.people.way-back` (`MEZO_PEOPLE_WAY_BACK`, off). `person_fact` records why, when and by what a
+  fact was switched off (always); with the switch on the chat note and the „Már nem érvényes” shelf say it, and „Megint
+  igaz” (`POST /api/people/{personId}/facts/{factId}/restore`) makes it current again. Rules: `MEMORY_LIFECYCLE_SPEC.md`.
+- **Schema:** five nullable columns on `person_fact` (`202701021900`), additive, with a rollback. **Production, read-only,
+  2027-01-02:** 18 facts, 9 off, each beside a newer active one; why they are off is not recorded, so they are never offered.
+- **Review (fresh context):** 1 Critical (the Release build, from a preview helper), 4 Important, 6 minor, all fixed: an
+  origin the night had let go survived the forgetting of its „Rólam is” copy; forgetting one fact closed its siblings; the
+  line about the newer fact outlived it; the fields were sent as null with the switch off.
+- **Found while checking:** at the largest text the suggested questions covered the newest notes for good; fixed.
+- **Known limits:** the nightly renewal is not announced, only listed; „Megint igaz” has no undo of its own (*Felejtsd el*
+  on the person's page is the way); two states learned on one night still replace each other.
+- **Trap:** `ios/Boop` code outside `#if DEBUG` in a preview file breaks only the Release build; the tests are Debug.
