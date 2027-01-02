@@ -2,11 +2,14 @@ package io.mrkuhne.mezo.feature.companion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.api.dto.DayCloseRequest;
 import io.mrkuhne.mezo.feature.companion.service.MetricKey;
 import io.mrkuhne.mezo.feature.companion.service.MetricSeriesService;
+import io.mrkuhne.mezo.feature.dayclose.service.DayCloseService;
 import io.mrkuhne.mezo.feature.lifelog.FactSamples;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
@@ -22,6 +25,8 @@ class MetricSeriesFromFactsIT extends AbstractIntegrationTest {
 
     @Autowired private MetricSeriesService series;
     @Autowired private FactSamples samples;
+    @Autowired private CheckInPopulator checkIns;
+    @Autowired private DayCloseService dayClose;
 
     private final LocalDate today = LocalDate.now(FactSamples.ZONE);
 
@@ -45,12 +50,15 @@ class MetricSeriesFromFactsIT extends AbstractIntegrationTest {
         assertThat(of(owner, MetricKey.DECISION_OUTCOME)).isEqualTo(Map.of(today, 4.0));
     }
 
-    /** The evening close asked for the same two numbers before the check-in did. */
+    /** The close writes its two numbers into the evening check-in, the day's on ten steps: that one row is counted. */
     @Test
-    void theRatingOfTheEveningCloseIsTheRatingOfTheDay() {
-        UUID owner = owner(FactType.DAY_CLOSE);
+    void theEveningCloseIsCountedOnceAndOnTheScaleOfTheCheckIn() {
+        UUID owner = samples.owner();
+        checkIns.createCheckIn(owner, today, "08:00", 4, null, null);
 
-        assertThat(of(owner, MetricKey.CHECKIN_DAY)).isEqualTo(Map.of(today, 4.0));
+        dayClose.put(owner, today, new DayCloseRequest().dayBalance(8).eveningEnergy(8));
+
+        assertThat(of(owner, MetricKey.CHECKIN_DAY)).isEqualTo(Map.of(today, 8.0));
         assertThat(of(owner, MetricKey.CHECKIN_ENERGY)).isEqualTo(Map.of(today, 6.0));
     }
 

@@ -3,9 +3,12 @@ package io.mrkuhne.mezo.feature.lifelog;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
+import io.mrkuhne.mezo.feature.character.detector.CharacterDetector;
+import io.mrkuhne.mezo.feature.character.entity.ObservationSignalsEnvelope;
 import io.mrkuhne.mezo.feature.character.repository.CharacterClaimRepository;
 import io.mrkuhne.mezo.feature.character.repository.CharacterObservationRepository;
 import io.mrkuhne.mezo.feature.character.service.CharacterFeedbackService;
+import io.mrkuhne.mezo.feature.character.service.ObservationFindingReader;
 import io.mrkuhne.mezo.feature.companion.reflection.entity.EffectLinkEntity;
 import io.mrkuhne.mezo.feature.companion.reflection.entity.EffectMuteEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
@@ -15,6 +18,7 @@ import io.mrkuhne.mezo.feature.companion.reflection.repository.EffectMuteReposit
 import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
 import io.mrkuhne.mezo.feature.lifelog.context.Detail;
 import io.mrkuhne.mezo.feature.lifelog.context.Window;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.FindingType;
 import io.mrkuhne.mezo.feature.lifelog.port.FindingReader;
 import io.mrkuhne.mezo.feature.lifelog.service.FindingShelf;
@@ -32,6 +36,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
@@ -56,6 +62,7 @@ class FindingShelfIT extends AbstractIntegrationTest {
     @Autowired private CharacterReplyPopulator character;
     @Autowired private CharacterClaimRepository claims;
     @Autowired private CharacterObservationRepository observations;
+    @Autowired private List<CharacterDetector> detectors;
     @Autowired private FlagLogPopulator flags;
     @Autowired private ExperimentPopulator experiments;
     @Autowired private PredictionPopulator predictions;
@@ -142,6 +149,35 @@ class FindingShelfIT extends AbstractIntegrationTest {
         assertThat(shelf.render(owner, EVERYTHING.withoutIntimate("a plan"), today)).isEmpty();
     }
 
+    /** Never held against him (mezo-r36n9.574): not by a flag, and not by an expert who noticed it either. */
+    @ParameterizedTest
+    @ValueSource(strings = {"journal-silence", "logging-gap", "under-logging", "retro-logging-ratio", "checkin-gap",
+        "checkin-latency", "checkin-slot-drift"})
+    void whatAnExpertSaysAboutMissingEntriesStaysOff(String detector) {
+        UUID owner = facts.owner();
+        noticed(owner, detector);
+
+        assertThat(render(owner)).isEmpty();
+    }
+
+    /** An expert read it in his own words, so it may name somebody, like a pattern of his topics. */
+    @ParameterizedTest
+    @ValueSource(strings = {"journal-note", "gratitude-focus", "mention-context-shift", "people-mood-link"})
+    void whatAnExpertReadInHisWordsIsOnlyForThosePlacesWherePeopleComeUp(String detector) {
+        UUID owner = facts.owner();
+        noticed(owner, detector);
+
+        assertThat(render(owner)).contains("A reggeli edzés gyakori.");
+        assertThat(shelf.render(owner, EVERYTHING.exclude(FactType.MENTION, "a message"), today)).isEmpty();
+    }
+
+    /** A renamed detector must not slip past the two lists. */
+    @Test
+    void theDetectorsNamedOnTheShelfExist() {
+        assertThat(detectors.stream().map(CharacterDetector::key)).containsAll(ObservationFindingReader.named());
+        assertThat(ObservationFindingReader.named()).isNotEmpty();
+    }
+
     /** A rewritten text of a past day must not read what was found out later. */
     @Test
     void aPastDayDoesNotKnowWhatCameAfterIt() {
@@ -167,6 +203,14 @@ class FindingShelfIT extends AbstractIntegrationTest {
 
     private String render(UUID owner) {
         return shelf.render(owner, EVERYTHING, today);
+    }
+
+    private void noticed(UUID owner, String detector) {
+        var observation = character.observation(owner);
+        observation.setDay(today);
+        observation.setSignals(new ObservationSignalsEnvelope(
+            List.of(new ObservationSignalsEnvelope.Signal(detector, "amit látott", List.of()))));
+        observations.saveAndFlush(observation);
     }
 
     private void mute(EffectLinkEntity effect, String mode) {

@@ -49,7 +49,7 @@ public enum MetricKey {
     CHECKIN_STRESS("stressz-szint", "Check-in sheet", MetricDomain.MIND,
             of(mean(Measure.STRESS, FactType.CHECK_IN))),
     CHECKIN_ENERGY("energia-szint", "Check-in sheet", MetricDomain.MIND,
-            of(mean(Measure.ENERGY, FactType.CHECK_IN, FactType.DAY_CLOSE))),
+            of(mean(Measure.ENERGY, FactType.CHECK_IN))),
     GYM_WORKLOAD("gym-terhelésérzet", "Set debrief a workoutban", MetricDomain.TRAIN,
             of(mean(Measure.WORKLOAD, FactType.GYM))),
     GYM_JOINT_PAIN("ízületi fájdalom", "Set debrief a workoutban", MetricDomain.TRAIN,
@@ -134,7 +134,8 @@ public enum MetricKey {
     CHECKIN_CONNECTION("kapcsolódás", "Check-in sheet (este)", MetricDomain.MIND,
             of(mean(Measure.CONNECTION, FactType.CHECK_IN))),
     CHECKIN_DAY("a nap mérlege", "Check-in sheet (este)", MetricDomain.MIND,
-            of(mean(Measure.DAY_RATING, FactType.CHECK_IN, FactType.DAY_CLOSE))),
+            // the evening close writes it there on ten steps; its own row keeps the five of the old page
+            of(mean(Measure.DAY_RATING, FactType.CHECK_IN))),
     // Check-in 2.0 follow-up B (mezo-ck2, spec §3.8/§3.4b): az app lezárt napjainak pontszáma
     // (a DayEvaluationEngine alapja — csak a mai nap előtti napok, pontszám nélküli nap = nincs
     // adat), és a nap NOVA-besorolt kalóriájából a NOVA 4 (ultrafeldolgozott) százaléka.

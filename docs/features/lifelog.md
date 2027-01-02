@@ -95,6 +95,9 @@ The rules, each held by a test (`FindingShelfTest`, `FindingShelfIT`, `Architect
   (`findings_are_told_and_never_counted`), so two features cannot confirm each other.
 - **A finding makes no text stale:** the shelf is appended after the fingerprint is taken (`RenderedContext.followedBy`).
 - **Muted, forgotten, rejected and sleeping findings never appear;** the reader leaves them out.
+- **Missing entries are never held against him:** the `logging_gap` flag and the experts' observations about what he did
+  not log, or logged late, stay off. An observation read from his own words counts as being about somebody
+  (`aboutSomebody()`), so only profiles that may talk about people show it (`ObservationFindingReader`).
 - A profile leaves a kind out with a reason (`exclude(FindingType, …)`, `withoutFindings`, `withoutSaid`): the chat gets
   patterns and claims as facts of its own, a planner needs no list of what he has read.
 
