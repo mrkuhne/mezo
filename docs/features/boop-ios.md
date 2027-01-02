@@ -58,6 +58,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > stays pinned while the page scrolls stops growing at the second accessibility size (`PCStepFoot`, `PMcFootNote`), so
 > the step or the block keeps room on a small phone.
 
+> **2027-01-02 — The chest ring's glow can be seen (`mezo-r36n9.630`).** Owner after the install: „figyi a ragyogást egyáltalán nem látom”. The glow ran, but its still was a whitish halo on a cream chest. All 22 glow stills now carry the lit ring and a halo in the ring's own colours (`atlas_glow.py` in the picture scripts, made from the existing pictures); `PCPictureTests.aGlowStillIsColoured` holds it. No code change in `PCFigureImage`.
+
 > **2027-01-02 — The character is Atlas himself, and he blinks (`mezo-r36n9.611`, decision #360).** The man and the woman are gone: every scene (`pc-fig-<scene>`, 95 cut-outs and 7 full-screen `pc-ind-<scene>`) shows the small robot with the woven ring on his chest, the same for everyone, in a helper's role (he hands over, holds, times, writes down, greets, celebrates; he never does the user's exercise). `PCFigure.name(scene)` lost its `sex` parameter, the `\.pcFigureSex` environment value and the widgets' `WidgetLook` are removed, and the two sex choices (Indulás, Testadatok) are plain tiles. `PCFigureImage` adds two motions from extra stills: a blink everywhere and a soft glow of the chest ring where Atlas speaks to the user. Details: §The character pictures and the icon set.
 
 > **2026-12-31 — „Jól tudom?” says what it asks and what it rests on (`mezo-r36n9.606`, decision #355).** The non-pattern cards of A heted (`PAHetedPage.itemCard`). A life event asks `AHetedLifeEvent.cardSentence`, an older one its `title`; a chat fact shows his own words from `evidence`. A merge proposal has its own eyebrow („Összevonnám”) and lists the facts it would replace (`AHetedAsk.mergeSources`: nil = not a merge, empty = the members are unknown) in `PAHetedMergeSources`; its stamps say „Összevontam” and „Külön hagyom őket”. `FactCandidate.mergeSources` decodes leniently, so a week cached before it still opens. At the accessibility sizes `PAHetedText` gives long words soft hyphens at their Hungarian syllables (`aHetedSoftHyphens`; the display face breaks anywhere and iOS's own Hungarian breaks are often wrong), VoiceOver reads the plain text. „Pontosítom” stops at the server's 500 characters. Preview: `-previewAHeted page -hetedScroll facts -hetedCard f1|m1|f2|e1|f4`. Server side: [companion.md](companion.md).
@@ -3252,10 +3254,10 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
   feeds the calorie need only. A scene without a picture keeps the caller's own drawing or object.
 - **Motion:** `PCFigureImage` (`BoopDesign/Porcelan/PCScene.swift`) draws every figure and full-screen picture. Where the
   catalog has `<name>-pislog` it lays that still (only the visor, eyes closed) over the picture for 130 ms every
-  2.6–5.5 s, one time in five twice; where it has `<name>-ragyog` (only the chest ring, lit) it fades that in and out
-  every 5–8 s. The glow exists for the scenes where Atlas speaks to the user (main pages, chat, celebrations, the
+  2.6–5.5 s, one time in five twice; where it has `<name>-ragyog` (the chest ring lit, with a halo in its own four colours:
+  a whitish halo was invisible on the cream chest, `mezo-r36n9.630`) it fades that in and out every 5–8 s. The glow exists for the scenes where Atlas speaks to the user (main pages, chat, celebrations, the
   openers); scenes with smiling-arc eyes have no blink. No motion under Reduce Motion, in Low Power Mode, on widgets,
-  or with `-pcStill YES` (review stills). `PCPictureTests` checks that a motion still has its picture's exact size.
+  or with `-pcStill YES` (review stills). `PCPictureTests` checks that a motion still has its picture's exact size and that a glow still is coloured.
 - **Which:** `BoopCore/Train/TrainScene` (muscles weighted by sets → the day's name → `suly`; sport kind → `sport`) and
   `BoopDesign/Porcelan/PCCheckinScene` (the answer's third: 0–3, 4–7, 8–10).
 - **Where:** `PCHeadFigure` (heads; hidden at accessibility sizes), `PCBeside` (next to a dial), `PCPageLead` (Porcelán sub-page title),

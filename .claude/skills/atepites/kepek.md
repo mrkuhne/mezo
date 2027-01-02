@@ -101,7 +101,7 @@ an **icon**, a new moment is a **scene**.
 4. **A new scene**: add it to `assets/scripts/atlas-set.py` (what Atlas does to help, never the activity itself; eyes on
    the user or on what he holds), then `atlas-set.py scenes <tag> <key>` → `fal.mjs plan` / `run` → look at it → add it
    to `manifest/atlas-set.json` → `atlas-set.py motion <tag> pislog <key>` (and `ragyog` where he speaks to the user)
-   → `atlas-cut.py <lift binary> <work dir> <key>`, which tones it, cuts it and writes the catalog entries. 3 cents a
+   → `atlas-cut.py <lift binary> <work dir> <key>`, which tones it, cuts it, gives a glow still its coloured halo (`atlas_glow.py`) and writes the catalog entries. 3 cents a
    picture, 6 for a full-screen one; each motion still costs the same again.
 
 Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: the exact sum is `assets/manifest/ledger.json` (`node scripts/fal.mjs ledger`); the Atlas set (round `a1`) had its own 9 USD approval on 2027-01-02.

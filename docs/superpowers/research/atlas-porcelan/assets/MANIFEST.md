@@ -206,3 +206,12 @@ cut files stay here as history.
   fetched the three finished requests the ledger named. Nothing was paid twice.
 - **Accepted small flaws**: a faint dark blob on the visor (`joslat`, `ci-hunger-3`), a light band on the visor's top
   (`far`), a soft reflection on the visor (`viz`), numbers on the tiles of `ind-beszel`.
+
+### The glow, made visible (2027-01-02, `mezo-r36n9.630`)
+
+Owner after the install: „figyi a ragyogást egyáltalán nem látom”. Measured in the simulator the glow ran, but the drawn
+still only adds a whitish halo, which lifts the cream chest by about 10 of 255. `scripts/atlas_glow.py` now makes the
+glow still from the base and the drawn still: the drawn lit ring stays, and round it comes a halo in the ring's own
+colours (saturated, blurred in float, strength 1.0; 1.4 and up swallow the ring). All 22 glow stills were remade from
+the cuts of round a1; `atlas-cut.py` calls it for every new one. No new drawing, no money.
+

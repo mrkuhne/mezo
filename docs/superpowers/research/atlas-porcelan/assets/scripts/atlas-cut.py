@@ -5,14 +5,14 @@ picture, with its motion stills when they exist (raw/a1/<name>-pislog|-ragyog[-v
 A figure: tone.py (the set's one tone) -> lift (macOS Vision, the whole frame) -> clean.py -> the catalog, as
 `pc-fig-<key>` (the catalog file is the cut-out; no second copy is kept under cut/). A motion still gets the base
 picture's white balance and its very matte, and only the part the motion needs is kept (the eyes' place in the visor,
-or the chest ring with its halo) on a transparent canvas of the base's size, as `pc-fig-<key>-pislog` / `-ragyog`.
+or the chest ring, with a halo in its own colours from atlas_glow.py) on a transparent canvas of the base's size, as `pc-fig-<key>-pislog` / `-ragyog`.
 A full-screen scene (`ind-…`) is resized to 1320×2351 JPEG, `pc-ind-<scene>`; its
 motion stills are transparent PNGs of the same size. Prints one line per picture; WARN marks a still to look at."""
 import sys, os, json, glob, subprocess
 import numpy as np
 from PIL import Image, ImageFilter
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here); sys.path.insert(0, here)
-import tone
+import tone, atlas_glow
 CAT = os.path.join(root, '../../../../../ios/Boop/Assets.xcassets/Porcelan')
 LIFT, WORK = sys.argv[1], sys.argv[2]
 ACC = json.load(open(os.path.join(root, 'manifest/atlas-set.json')))
@@ -118,6 +118,7 @@ def figure(key):
         V, _ = cut(Image.open(f), f'{WORK}/tmp/v.png')
         o, note, box = patch(B, V, kind, box)
         if o is None: print(f'  {kind}: WARN {note}'); continue
+        if kind == 'ragyog': o = atlas_glow.strengthen(B, o) or o   # a halo in the ring's own colours (mezo-r36n9.630)
         catalog(f'{name}-{kind}', o, optimize=True)
         print(f'  {kind}: {note}')
 
@@ -134,6 +135,7 @@ def full(key):
         if not f: continue
         o, note, box = patch(B.convert('RGBA'), fit(f).convert('RGBA'), kind, box, scene=True)
         if o is None: print(f'  {kind}: WARN {note}'); continue
+        if kind == 'ragyog': o = atlas_glow.strengthen(B, o) or o
         catalog(f'{name}-{kind}', o, optimize=True); print(f'  {kind}: {note}')
 
 for key in sys.argv[3:]:
