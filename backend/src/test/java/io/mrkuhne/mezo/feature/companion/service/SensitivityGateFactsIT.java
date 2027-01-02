@@ -83,6 +83,18 @@ class SensitivityGateFactsIT extends AbstractIntegrationTest {
             .isEqualTo("Döntés: " + SensitivityGate.CLOSED_PART);
     }
 
+    /** A calendar title is somebody's sentence too: closed, the line still says when he is busy. */
+    @Test
+    void aCalendarTitleIsClosedByItsWords() {
+        LifeFact event = fact(FactType.CALENDAR_EVENT)
+            .headline("Naptári elfoglaltság, 50 perc: „Összevesztem a párommal”").build();
+        LifeFact plain = fact(FactType.CALENDAR_EVENT).headline("Naptári elfoglaltság, 50 perc: „Negyedéves terv”").build();
+
+        assertThat(one(OpenAreas.PROACTIVE, "", event).headline()).isEqualTo("Naptári elfoglaltság, 50 perc");
+        assertThat(one(OpenAreas.PROACTIVE, "", plain)).isEqualTo(plain);
+        assertThat(one(OpenAreas.ALL, "", event)).isEqualTo(event);
+    }
+
     /** What he wrote of a person is about that person, whatever its words say. */
     @Test
     void whatHeSaidOfAPersonOpensOnlyWithTheRelations() {

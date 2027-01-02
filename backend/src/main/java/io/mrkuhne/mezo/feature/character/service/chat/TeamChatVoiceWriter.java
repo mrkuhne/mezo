@@ -1,7 +1,5 @@
 package io.mrkuhne.mezo.feature.character.service.chat;
 
-import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
-import io.mrkuhne.mezo.techcore.json.ModelJson;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.entity.TeamChatThreadEntity;
@@ -10,10 +8,15 @@ import io.mrkuhne.mezo.feature.character.service.edition.TeamCharacter;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.flags.entity.FlagPayloadEnvelope;
 import io.mrkuhne.mezo.feature.companion.flags.service.FlagKey;
+import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
+import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -79,6 +82,8 @@ public class TeamChatVoiceWriter {
     private final PromptPersona promptPersona;
     private final TeamChatBudget budget;
     private final TeamChatContext context;
+    private final ContextSnapshotAssembler snapshots;
+    private final OwnerToday ownerToday;
     private final ObjectMapper objectMapper;
 
     /** The model's answer; every field optional. */
@@ -117,7 +122,9 @@ public class TeamChatVoiceWriter {
             Instant at = thread.getClosedAt() != null ? thread.getClosedAt() : thread.getOpenedAt();
             TeamChatContextBlock background = context.build(owner, thread, at);
             String system = promptPersona.render(owner, SYSTEM_PROMPT);
-            String user = userMessage(ownerCharacter, guest, open, facts, taskText, background, askSkeptic);
+            String lived = snapshots.render(AiFeature.TEAM_CHAT, owner, LocalDate.ofInstant(at, ownerToday.zone()));
+            String user = userMessage(ownerCharacter, guest, open, facts, taskText, background, askSkeptic)
+                    + lived(lived);
             String raw = llmCallContextHolder.runWith(
                     LlmCallContext.of(AiFeature.TEAM_CHAT, kind.toLowerCase(Locale.ROOT), "team_chat_thread",
                             thread.getId()),
@@ -288,6 +295,15 @@ public class TeamChatVoiceWriter {
         int start = trimmed.indexOf('{');
         int end = trimmed.lastIndexOf('}');
         return start >= 0 && end > start ? trimmed.substring(start, end + 1) : trimmed;
+    }
+
+    /**
+     * How his days look, from the common source, after everything the line is about. Asked for a guest line, the model
+     * once filled it from the background instead of the event (mezo-r36n9.573), so the block says what it is for.
+     */
+    static String lived(String snapshot) {
+        return "\n\na napjai — csak azért van itt, hogy ne mondj ellent neki; a soraid NE ebből szóljanak, és számot "
+                + "innen se írj:\n" + snapshot.strip();
     }
 
     static String oneLine(String text) {

@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.reflection.service;
 
 import io.mrkuhne.mezo.api.dto.PatternObservationExample;
 import io.mrkuhne.mezo.api.dto.PatternObservationLine;
+import io.mrkuhne.mezo.feature.companion.entity.PatternEvidenceEnvelope;
 import io.mrkuhne.mezo.feature.companion.reflection.service.ObservationContextService.SourceRecord;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDayEntity;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDefEntity;
@@ -53,9 +54,16 @@ class PatternObservationNotes {
     private final HabitDefRepository habitDefs;
 
     /** Newest day first; one card a day, however many entries it had. */
-    List<PatternObservationExample> of(UUID userId, List<String> references) {
+    List<PatternObservationExample> of(UUID userId, PatternEvidenceEnvelope evidence) {
         var byDay = new TreeMap<LocalDate, Set<PatternObservationLine>>(Comparator.reverseOrder());
-        for (String reference : references == null ? List.<String>of() : references) {
+        for (String reference : evidence == null || evidence.items() == null ? List.<String>of() : evidence.items()) {
+            records.cited(userId, reference, evidence.labels().get(reference)).ifPresent(fact -> {
+                LocalDate date = date(fact.day());
+                if (date != null) {
+                    byDay.computeIfAbsent(date, d -> new LinkedHashSet<>()).add(PatternObservationLine.builder()
+                            .icon("text").text(fact.kind() + ": " + shorten(fact.words())).build());
+                }
+            });
             records.fetch(userId, reference).ifPresent(record -> {
                 LocalDate date = date(record.date());
                 if (date == null) {

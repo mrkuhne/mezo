@@ -476,6 +476,7 @@ class SingleStoreMemoryWriterIT extends AbstractIntegrationTest {
         journalListener.onJournalEntrySaved(new io.mrkuhne.mezo.feature.journal.service.JournalEntrySavedEvent(entry.getId()));
 
         org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(15))
+                .ignoreException(java.util.NoSuchElementException.class) // the listener writes on another thread
                 .untilAsserted(() -> suppressed(owner, "journal_entry", entry.getId()));
     }
 

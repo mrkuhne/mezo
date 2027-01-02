@@ -1,8 +1,10 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.recipe.service.RecipeWorkshopLlm;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -17,9 +19,10 @@ import org.springframework.stereotype.Component;
 public class RecipeWorkshopLlmAdapter implements RecipeWorkshopLlm {
 
     private final CompanionLlm companionLlm;
+    private final HelperContext context;
 
     @Override
-    public String complete(String systemPrompt, String userMessage) {
-        return companionLlm.complete(systemPrompt, userMessage);
+    public String complete(AiFeature feature, UUID user, String systemPrompt, String userMessage) {
+        return companionLlm.complete(systemPrompt, context.before(feature, user, userMessage));
     }
 }

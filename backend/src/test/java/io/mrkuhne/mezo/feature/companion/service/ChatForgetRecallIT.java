@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.companion.embedding.MemoryEmbeddingWriter;
 import io.mrkuhne.mezo.feature.companion.embedding.NoteEmbeddingCatchUp;
 import io.mrkuhne.mezo.feature.companion.entity.AiConversationEntity;
@@ -117,7 +118,7 @@ class ChatForgetRecallIT extends AbstractIntegrationTest {
                 "hegymászás", 0, 50)).extracting(PersonalRecordQuery.Row::id)
                 .containsExactlyInAnyOrder(kept.user().getId(), kept.assistant().getId());
         // reflection evidence
-        var evidence = observationContext.collect(owner, today);
+        var evidence = observationContext.collect(AiFeature.HYPOTHESIS, owner, today);
         assertThat(evidence.text()).doesNotContain("kajaktúra").contains("Hegymászás a Tátrában");
         assertThat(observationContext.exists(owner, "ai_message:" + secret.user().getId())).isFalse();
     }

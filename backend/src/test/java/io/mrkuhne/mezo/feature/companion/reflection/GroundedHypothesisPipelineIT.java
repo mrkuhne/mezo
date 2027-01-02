@@ -30,6 +30,10 @@ class GroundedHypothesisPipelineIT extends AbstractIntegrationTest {
     @Autowired private JournalPopulator journals;
     @Autowired private DailySummaryPopulator summaries;
     @Autowired private ObjectMapper mapper;
+    @Autowired private io.mrkuhne.mezo.support.populator.PantryItemPopulator pantry;
+    @Autowired private io.mrkuhne.mezo.support.populator.SupplementIntakePopulator intakes;
+    @Autowired private io.mrkuhne.mezo.feature.fuel.repository.SupplementIntakeRepository intakeRepository;
+    @Autowired private io.mrkuhne.mezo.feature.companion.reflection.service.PatternObservationService pages;
     @Autowired private io.mrkuhne.mezo.feature.companion.memory.repository.MemoryRetrievalRunRepository retrievals;
     @Autowired private io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository journalRepository;
     @Autowired private io.mrkuhne.mezo.support.populator.PatternPopulator patternPopulator;
@@ -381,6 +385,40 @@ class GroundedHypothesisPipelineIT extends AbstractIntegrationTest {
         assertThat(pipeline.run(owner, null)).isZero();
 
         assertThat(fakeLlm.completeCallCount() - before).isEqualTo(3); // propose + critique + one retry
+    }
+
+    /** mezo-r36n9.585: a fact outside the record catalogue is shown by its words, also once the card itself is gone. */
+    @Test
+    void testApply_shouldKeepShowingACitedFact_whenTheCardWasAnswered() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = LocalDate.now().minusDays(1);
+        var zinc = intakes.createIntake(owner, pantry.createSupplement(owner, "Cink").getId(), day, "evening");
+        String ref = "supplement:" + zinc.getId();
+        assertThat(pipeline.apply(owner, pipeline.preview(owner, "[fake-hypotheses:"
+                + proposal(ref, false, Map.of()) + "]").getFirst())).isTrue();
+        var row = patterns.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner).getFirst();
+
+        assertThat(feed.rowEvidence(owner, row)).singleElement().satisfies(item -> {
+            assertThat(item.getType()).isEqualTo("tag");
+            assertThat(item.getText()).contains("Cink").contains(day.toString());
+        });
+        assertThat(pages.observation(owner, row.getId()).getExamples()).singleElement().satisfies(example -> {
+            assertThat(example.getDate()).isEqualTo(day);
+            assertThat(example.getLines()).singleElement().satisfies(line -> assertThat(line.getText())
+                    .startsWith("Étrend-kiegészítő: ").contains("Cink").doesNotContain(day.toString()));
+        });
+
+        // the newest card of the thread quotes something else; the row still knows what it was built on
+        var journal = journals.createEntry(owner, day, "Munka után megint elfáradtam.", "quickinput");
+        pipeline.apply(owner, pipeline.preview(owner, "[fake-hypotheses:"
+                + proposal("journal_entry:" + journal.getId(), false, Map.of()) + "]").getFirst());
+        var later = patterns.findByIdAndCreatedByAndDeletedFalse(row.getId(), owner).orElseThrow();
+        assertThat(feed.rowEvidence(owner, later)).hasSize(2)
+                .anySatisfy(item -> assertThat(item.getText()).isNotNull().contains("Cink"));
+
+        intakeRepository.delete(zinc);
+        assertThat(feed.rowEvidence(owner, later)).as("the log is gone").hasSize(1)
+                .allSatisfy(item -> assertThat(item.getType()).isEqualTo("record"));
     }
 
     private void seed(UUID owner, String ref, boolean contradicted) {

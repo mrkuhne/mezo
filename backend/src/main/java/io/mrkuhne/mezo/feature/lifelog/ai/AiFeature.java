@@ -102,12 +102,13 @@ public enum AiFeature {
         offer("challenge"), "generate"),
     EXPERIMENT("proactive_experiment", new Snapshot("what he accepted does not change under him"),
         offer("experiment"), "generate"),
-    DIAGNOSIS("proactive_diagnosis", new OnDemand(), weeks("diagnosis", 2), "generate"),
+    DIAGNOSIS("proactive_diagnosis", new OnDemand(), causes(), "generate"),
     QUARTERLY("companion_quarterly", new Snapshot("a finished quarter is told once"),
         remembered("quarterly", 31, Detail.HEADLINE), "season_candidates"),
 
     // ---- the experts
-    OBSERVATION("character", new Recomputed(), learner("observation", 7), "observe"),
+    OBSERVATION("character", new Recomputed(), learner("observation", 2).budgetChars(8_000)
+        .exclude(FactType.MENTION, "an observation is about him, not about who he named"), "observe"),
     COUNCIL("character", new Recomputed(), learner("council", 14), "crosstalk", "propose", "skeptic", "integrate",
         "integrate-complex"),
     COUNCIL_MONTHLY("character", new Recomputed(), learner("council_monthly", 31), "monthly"),
@@ -115,9 +116,9 @@ public enum AiFeature {
     CHARACTER_PORTRAIT("character", reads("the claims of one chapter that the council has accepted"), null, "portrait"),
     CHARACTER_REPLY("character", new Live(), talk("character_reply"), "reply", "reply-discussion"),
     EXPERT_EXPERIMENT("character", new Snapshot("what he accepted does not change under him"),
-        weeks("expert_experiment", 2), "szakertok-experiment"),
+        expert("expert_experiment"), "szakertok-experiment"),
     EXPERT_PREDICTION("character", new Snapshot("a prediction is measured against what it said"),
-        weeks("expert_prediction", 2), "szakertok-prediction"),
+        expert("expert_prediction"), "szakertok-prediction"),
     TEAM_EDITION("character_edition", reads("the posts already chosen for the evening, to give them a voice"), null,
         "voice"),
     TEAM_CHAT("team_chat", new Snapshot("what an expert said in the chat stays said"), begun(talk("team_chat")), "open",
@@ -125,14 +126,14 @@ public enum AiFeature {
     TEAM_CHAT_REPLY("team_chat", new Live(), talk("team_chat_reply"), "reply"),
 
     // ---- the engines that learn
-    HYPOTHESIS("companion_hypothesis", new Recomputed(), learner("hypothesis", 14), "propose", "critique", "revise"),
+    HYPOTHESIS("companion_hypothesis", new Recomputed(), evidence("hypothesis", 28), "propose", "critique", "revise"),
     /** A stored card said as a sentence. */
     HYPOTHESIS_WORDING("companion_hypothesis", reads("one stored hypothesis card"), null, "reword"),
     REFLECTION("companion_reflection", new Recomputed(), learner("reflection", 7), "quick_notice", "reflection"),
-    RECHECK("companion_recheck", new Recomputed(), learner("recheck", 31), "drift"),
+    RECHECK("companion_recheck", new Recomputed(), evidence("recheck", 28), "drift"),
     PROFILE("companion_profile", new Recomputed(), learner("profile", 14), "assemble"),
-    LIFE_EVENTS("companion_graph", new Recomputed(), learner("life_events", 1), "extract_life_events"),
-    PEOPLE("people_extraction", new Recomputed(), learner("people", 1), "enrich_and_candidates"),
+    LIFE_EVENTS("companion_graph", new Recomputed(), ownWords("life_events"), "extract_life_events"),
+    PEOPLE("people_extraction", new Recomputed(), ownWords("people"), "enrich_and_candidates"),
     KNOWLEDGE_PORTRAIT("companion_portrait", reads("the facts about him that he confirmed"), null, "generate"),
     TEXT_SIGNAL("companion_reflection", reads("one text he wrote"), null, "signal_journal_entry", "signal_gratitude",
         "signal_chat_day"),
@@ -335,6 +336,18 @@ public enum AiFeature {
         return begun(weeks(name, 2)).exclude(FindingType.PATTERN, LISTED);
     }
 
+    /** An expert builds on the opinions of the team, and the prompt lists those with the ids the answer must name. */
+    private static ContextProfile expert(String name) {
+        return begun(weeks(name, 2)).exclude(FindingType.CLAIM, LISTED);
+    }
+
+    /** What led to it: the days before, and nothing that only comes after them. */
+    private static ContextProfile causes() {
+        return begun(ContextProfile.of("diagnosis").window(Window.lastDays(14), Detail.HEADLINE)
+            .window(Window.TODAY, Detail.FULL)).exclude(FindingType.PATTERN, LISTED)
+            .withoutSaid("a cause is looked for in what happened, not in how it was told");
+    }
+
     private static ContextProfile weeks(String name, int weeks) {
         return ContextProfile.of(name).window(Window.lastDays(7 * weeks), Detail.HEADLINE)
             .window(Window.TODAY, Detail.FULL).window(Window.nextDays(7), Detail.HEADLINE)
@@ -348,10 +361,24 @@ public enum AiFeature {
             .learns().withoutFindings("a finding is never evidence: what learns reads facts only");
     }
 
+    /** What he wrote that day, for a finder that reads his words only. */
+    private static ContextProfile ownWords(String name) {
+        return learner(name, 1)
+            .exclude(FactType.MENTION, "a person he named stands in the text that is read anyway");
+    }
+
+    /** What may be cited one by one: as far back as the record catalogue reads, and only what happened. */
+    private static ContextProfile evidence(String name, int days) {
+        return learner(name, days)
+            .exclude(FactType.PLANNED_SESSION, "a weekly slot proves nothing, its row is not of a day")
+            .exclude(FactType.NEEDS, "a life sign is the app's own sum of the other facts, not another one");
+    }
+
     private static ContextProfile planner(String name, int days) {
         return ContextProfile.of(name).window(Window.lastDays(days), Detail.HEADLINE)
             .window(Window.TODAY, Detail.FULL).window(Window.nextDays(7), Detail.HEADLINE)
             .withoutIntimate("a plan needs what he did, not what he wrote in his diary")
+            .exclude(FactType.MENTION, "whom he met does not change a plan")
             .withoutSaid("a plan builds on what was found, not on how it was told");
     }
 }

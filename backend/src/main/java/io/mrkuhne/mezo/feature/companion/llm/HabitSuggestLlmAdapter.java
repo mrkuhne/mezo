@@ -3,7 +3,6 @@ package io.mrkuhne.mezo.feature.companion.llm;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
-import io.mrkuhne.mezo.feature.goal.repository.GoalRepository;
 import io.mrkuhne.mezo.feature.habit.SkillTaxonomy;
 import io.mrkuhne.mezo.feature.habit.entity.HabitChainEntity;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDefEntity;
@@ -66,7 +65,7 @@ public class HabitSuggestLlmAdapter implements HabitSuggestPort {
 
     private static final String SYSTEM_PROMPT = SUGGEST_MARKER + """
             . Azonosság-választó vagy: {{NÉV}} szokás-rendszerének (rutin-láncok) bővítésén dolgozol.
-            Az alábbi kontextus (skillek, aktuális cél, meglévő láncok és a bennük élő szokások)
+            Az állapota, a célja és az alábbi lista (skillek, meglévő láncok és a bennük élő szokások)
             alapján javasolj legfeljebb %d ÚJ szokást, amelyek KIEGÉSZÍTIK a meglévő láncokat —
             SOHA ne javasolj már létező szokás címét (sem szó szerint, sem átfogalmazva). Minden
             javaslatot horgonyozz egy meglévő szokáshoz (anchorCopy: mikor / mi után jön, pl.
@@ -82,10 +81,10 @@ public class HabitSuggestLlmAdapter implements HabitSuggestPort {
             Ha nincs értelmes javaslat: []""";
 
     private final CompanionLlm companionLlm;
+    private final HelperContext lived;
     private final CompanionProperties properties;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
-    private final GoalRepository goalRepository;
     /** HabitCatalogService carries its own HABIT_SWITCH gate (companion↔habit switch-independence
      *  idiom, the {@code ContextSnapshotAssembler#habitService} precedent) — this adapter's own
      *  three-way gate already requires HABIT_SWITCH, so the bean is present in practice; {@link
@@ -102,7 +101,7 @@ public class HabitSuggestLlmAdapter implements HabitSuggestPort {
         Set<String> chainKeys =
                 chains.stream().map(HabitChainEntity::getChainKey).collect(Collectors.toSet());
 
-        String context = buildContext(userId, chains, defs, chainKeys, chainKey, hint);
+        String context = buildContext(chains, defs, chainKeys, chainKey, hint);
         String prompt =
                 promptPersona.render(userId, String.format(Locale.ROOT, SYSTEM_PROMPT, properties.habitSuggest().maxSuggestions()));
 
@@ -122,9 +121,10 @@ public class HabitSuggestLlmAdapter implements HabitSuggestPort {
     private List<Suggestion> propose(UUID userId, String prompt, String context) {
         String raw;
         try {
+            String task = lived.before(AiFeature.HABIT_SUGGESTION, userId, context);
             raw = llmCallContextHolder.runWith(
                     LlmCallContext.of(AiFeature.HABIT_SUGGESTION),
-                    () -> companionLlm.completeSmart(prompt, context));
+                    () -> companionLlm.completeSmart(prompt, task));
         } catch (Exception e) {
             log.warn("Habit-suggest proposal LLM call failed for user {}", userId, e);
             return List.of();
@@ -142,11 +142,10 @@ public class HabitSuggestLlmAdapter implements HabitSuggestPort {
         }
     }
 
-    private String buildContext(UUID userId, List<HabitChainEntity> chains, List<HabitDefEntity> defs,
+    private static String buildContext(List<HabitChainEntity> chains, List<HabitDefEntity> defs,
             Set<String> chainKeys, String chainKey, String hint) {
         StringBuilder b = new StringBuilder();
         b.append("[Skillek] ").append(String.join(", ", SkillTaxonomy.LIFE)).append('\n');
-        b.append(goalBlock(userId)).append('\n');
         b.append(routinesBlock(chains, defs));
         // Never echo unvalidated input into the prompt: an unknown/stale chainKey (the caller's
         // own client-side state can drift — a chain deleted since the client last read the
@@ -158,13 +157,6 @@ public class HabitSuggestLlmAdapter implements HabitSuggestPort {
             b.append("\n[Szándék] ").append(hint);
         }
         return b.toString();
-    }
-
-    private String goalBlock(UUID userId) {
-        return goalRepository.findByCreatedByAndStatusAndDeletedFalse(userId, "active").stream()
-                .findFirst()
-                .map(g -> "[Cél] " + g.getTitle() + " (" + g.getTrajectory() + ")")
-                .orElse("[Cél] " + NO_DATA);
     }
 
     /** Per chain: key, title, daypart, and its existing def titles — the model must NOT re-suggest

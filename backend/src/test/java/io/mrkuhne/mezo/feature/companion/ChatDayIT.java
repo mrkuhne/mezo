@@ -214,21 +214,23 @@ class ChatDayIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void calendarTitlesNeverInBlock() {
+    void calendarTitlesAreInTheBlockAndNeverOnTheChips() {
         UUID user = databasePopulator.populateUser("chat-day-calendar@test.local");
         calendar.createEvent(user, DAY, SECRET_TITLE, at(DAY, 14, 0), at(DAY, 15, 0));
-        calendar.createEvent(user, DAY, "Fogorvos Dr. Nagy", at(DAY, 16, 30), at(DAY, 17, 0));
+        calendar.createEvent(user, DAY, "Veszekedés után beszélgetés Annával", at(DAY, 16, 30), at(DAY, 17, 0));
         calendar.createEvent(user, DAY, "Reggeli stand-up", at(DAY, 9, 0), at(DAY, 9, 15)); // already over
 
         Day day = chatDay.read(user, DAY, NOON);
         String block = chatDay.render(day, OpenAreas.ALL);
         List<DayChip> chips = chatDay.chips(day);
 
-        assertThat(block).contains("még 2 esemény, következő 14:00", "14:00 Naptári elfoglaltság, 60 perc",
-                "16:30 Naptári elfoglaltság, 30 perc")
-            .doesNotContain(SECRET_TITLE).doesNotContain("Fogorvos").doesNotContain("stand-up");
+        assertThat(block).contains("még 2 esemény, következő 14:00",
+            "14:00 Naptári elfoglaltság, 60 perc: „" + SECRET_TITLE + "”",
+            "16:30 Naptári elfoglaltság, 30 perc: „Veszekedés után beszélgetés Annával”");
+        assertThat(chatDay.render(day, OpenAreas.NONE)).as("a title is closed like every other word")
+            .contains("16:30 Naptári elfoglaltság, 30 perc").doesNotContain("Veszekedés");
         assertThat(chips).allSatisfy(chip -> assertThat(chip.label() + chip.value() + chip.sub())
-            .doesNotContain("Titkos").doesNotContain("Fogorvos"));
+            .doesNotContain("Titkos").doesNotContain("Veszekedés"));
     }
 
     @Test
@@ -389,7 +391,7 @@ class ChatDayIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void dayToolsReadWearableAndCalendarWithoutTitles() {
+    void dayToolsReadWearableAndCalendar() {
         UUID user = databasePopulator.populateUser("chat-day-tools@test.local");
         LocalDate today = ownerToday.today();
         seedHrv(user, today, 50, 41);
@@ -403,7 +405,7 @@ class ChatDayIT extends AbstractIntegrationTest {
 
         assertThat(wearableToday).contains("HRV 41 ms (szokott 50)").contains(today.toString());
         assertThat(wearableWeek).contains(today.minusDays(6).toString()).contains(today.toString());
-        assertThat(cal).contains("23:00–23:45 (45 perc)").doesNotContain("Titkos").doesNotContain("Kovács");
+        assertThat(cal).contains("23:00–23:45 (45 perc)").contains("„" + SECRET_TITLE + "”");
     }
 
     // ------------------------------------------------------------------ fixtures

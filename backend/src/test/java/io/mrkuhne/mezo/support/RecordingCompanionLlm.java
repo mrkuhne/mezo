@@ -9,11 +9,13 @@ import java.lang.reflect.Proxy;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Stands in front of the model and writes down what every call was given, whatever method it came through (text, smart
@@ -23,17 +25,28 @@ import org.springframework.context.annotation.Bean;
 @TestConfiguration
 public class RecordingCompanionLlm {
 
-    /** @param prompt every text the call carried: instructions, the earlier messages, the question */
-    public record Call(String method, LlmCallContext label, String prompt) {}
+    /**
+     * @param prompt every text the call carried: instructions, the earlier messages, the question
+     * @param saving whether a transaction, and with it a database connection, was held for the whole wait
+     */
+    public record Call(String method, LlmCallContext label, String prompt, boolean saving) {}
 
     private final List<Call> calls = new CopyOnWriteArrayList<>();
+    private volatile Predicate<Call> unanswered = call -> false;
 
     public List<Call> calls() {
         return List.copyOf(calls);
     }
 
+    /** Forgets the calls and answers again. */
     public void forget() {
         calls.clear();
+        unanswered = call -> false;
+    }
+
+    /** No answer comes for these calls, as when the provider is down for one of them. */
+    public void leaveUnanswered(Predicate<Call> which) {
+        unanswered = which;
     }
 
     @Bean
@@ -51,7 +64,10 @@ public class RecordingCompanionLlm {
         return (CompanionLlm) Proxy.newProxyInstance(CompanionLlm.class.getClassLoader(),
             new Class<?>[] {CompanionLlm.class}, (proxy, method, args) -> {
                 if (method.getDeclaringClass() == CompanionLlm.class) {
-                    calls.add(new Call(method.getName(), holder.get(), prompt(args)));
+                    Call call = new Call(method.getName(), holder.get(), prompt(args),
+                        TransactionSynchronizationManager.isActualTransactionActive());
+                    calls.add(call);
+                    if (unanswered.test(call)) throw new IllegalStateException("no answer");
                 }
                 return invoke(llm, method, args);
             });

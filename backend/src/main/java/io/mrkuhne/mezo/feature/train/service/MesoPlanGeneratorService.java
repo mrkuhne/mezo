@@ -70,7 +70,7 @@ public class MesoPlanGeneratorService {
         String rationale = RATIONALE_DETERMINISTIC;
         MesoPlanLlm port = llm.getIfAvailable();
         if (port != null) {
-            Optional<MesoPlanLlm.Suggestion> s = port.propose(toRequest(skeleton, candidates, priorities, req.getGoalText()));
+            Optional<MesoPlanLlm.Suggestion> s = port.propose(user, toRequest(skeleton, candidates, priorities, req.getGoalText()));
             if (s.isPresent()) {
                 MesoPlanMerger.MergeResult merged = MesoPlanMerger.merge(skeleton, days, s.get(), candidates, props);
                 // an answer that changed nothing (no accepted pick) is treated like no answer:

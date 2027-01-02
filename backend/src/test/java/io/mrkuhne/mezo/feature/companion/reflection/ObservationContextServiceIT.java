@@ -1,5 +1,8 @@
 package io.mrkuhne.mezo.feature.companion.reflection;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.repository.FactRowQuery;
+import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.feature.companion.reflection.service.ObservationContextService;
 import io.mrkuhne.mezo.feature.companion.reflection.config.ObservationContextProperties;
 import io.mrkuhne.mezo.feature.companion.repository.PersonalRecordQuery;
@@ -21,6 +24,8 @@ class ObservationContextServiceIT extends AbstractIntegrationTest {
     @Autowired ObservationContextService context;
     @Autowired PersonalRecordQuery records;
     @Autowired ObjectMapper json;
+    @Autowired LifeContext lifeContext;
+    @Autowired FactRowQuery factRows;
     @Autowired UserPopulator users;
     @Autowired JournalPopulator journals;
     @Autowired CheckInPopulator checkins;
@@ -43,7 +48,7 @@ class ObservationContextServiceIT extends AbstractIntegrationTest {
         var gratitude = journals.createGratitude(owner, earlier, "Jó baráti séta", "connection");
         var checkin = checkins.createCheckIn(owner, earlier.plusDays(1), "08:00", 2, 5, "Feszült reggel");
         var sleep = sleeps.createSleepLog(owner, earlier.plusDays(1), "23:00", "07:00", new BigDecimal("8"), 7, 1, "Sok gondolat");
-        var result = context.collect(owner, day);
+        var result = context.collect(AiFeature.HYPOTHESIS, owner, day);
         assertThat(result.references()).contains("journal_entry:" + journal.getId(), "gratitude_entry:" + gratitude.getId(),
                 "check_in:" + checkin.getId(), "sleep_log:" + sleep.getId());
         assertThat(result.text()).contains("Nehéz munkahelyi", "Jó baráti séta", "Feszült reggel", "Sok gondolat", "energy", "stress", earlier.toString());
@@ -65,7 +70,7 @@ class ObservationContextServiceIT extends AbstractIntegrationTest {
         var conversation = conversations.conversation(owner);
         messages.message(conversation, "assistant", "ASSISTANT_INVENTION");
         var user = messages.message(conversation, "user", "USER_EXPERIENCE");
-        var result = context.collect(owner, day);
+        var result = context.collect(AiFeature.HYPOTHESIS, owner, day);
         assertThat(result.text()).contains("USER_EXPERIENCE").doesNotContain("FOREIGN", "DELETED", "TOO_OLD", "FUTURE", "ASSISTANT_INVENTION");
         assertThat(result.references()).containsExactly("ai_message:" + user.getId());
     }
@@ -82,12 +87,12 @@ class ObservationContextServiceIT extends AbstractIntegrationTest {
         var exercise = train.createExercise(owner, workout.getId(), "Evezés", "hát", "compound");
         exercise.setNote("Vállam fáradt");
         train.save(exercise);
-        var result = context.collect(owner, day);
+        var result = context.collect(AiFeature.HYPOTHESIS, owner, day);
         assertThat(result.evidence().get("exercise:" + exercise.getId())).contains(day.minusDays(3).toString(), "Vállam fáradt");
         assertThat(result.text()).contains("Munka után könnyebb lett");
         sessions.delete(workout);
         sessions.flush();
-        assertThat(context.collect(owner, day).references()).doesNotContain("exercise:" + exercise.getId());
+        assertThat(context.collect(AiFeature.HYPOTHESIS, owner, day).references()).doesNotContain("exercise:" + exercise.getId());
     }
     @Test
     void testCollect_shouldBoundOutputAndRetainDifferentSources_whenJournalIsBusy() {
@@ -96,8 +101,8 @@ class ObservationContextServiceIT extends AbstractIntegrationTest {
         for (int i = 0; i < 12; i++) journals.createEntry(owner, day, "Hosszú napló ".repeat(100), "quickinput");
         var checkin = checkins.createCheckIn(owner, day, "08:00", 2, 5, "Fontos checkin");
         var bounded = new ObservationContextService(records,
-                new ObservationContextProperties(28, 3, 30, 150, 1200), json);
-        var result = bounded.collect(owner, day);
+                new ObservationContextProperties(28, 3, 30, 150, 1200), json, lifeContext, factRows);
+        var result = bounded.collect(AiFeature.HYPOTHESIS, owner, day);
         assertThat(result.text()).hasSizeLessThanOrEqualTo(1200);
         assertThat(result.references()).contains("check_in:" + checkin.getId());
         assertThat(result.references().stream().filter(ref -> ref.startsWith("journal_entry:"))).hasSizeLessThanOrEqualTo(3);
@@ -133,7 +138,7 @@ class ObservationContextServiceIT extends AbstractIntegrationTest {
         var sport = train.createSportSession(owner, day.minusDays(1));
         sport.setNotes("Jó társaságban röplabdáztam");
         sports.saveAndFlush(sport);
-        var result = context.collect(owner, day);
+        var result = context.collect(AiFeature.HYPOTHESIS, owner, day);
         assertThat(result.evidence().get("run_session_log:" + run.getId()))
                 .contains(day.minusDays(2).toString(), "kitisztult", "rpe_actual=8");
         assertThat(result.evidence().get("sport_session:" + sport.getId()))

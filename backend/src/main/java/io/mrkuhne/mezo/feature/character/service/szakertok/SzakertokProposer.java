@@ -1,15 +1,13 @@
 package io.mrkuhne.mezo.feature.character.service.szakertok;
 
-import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
-import io.mrkuhne.mezo.techcore.json.ModelJson;
-import io.mrkuhne.mezo.techcore.logging.AnswerLog;
-import tools.jackson.databind.ObjectMapper;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.config.SzakertokProperties;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
 import io.mrkuhne.mezo.feature.character.repository.CharacterClaimRepository;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.proactive.entity.ExperimentEntity;
@@ -20,12 +18,14 @@ import io.mrkuhne.mezo.feature.proactive.service.DailyMetricReader;
 import io.mrkuhne.mezo.feature.season.entity.SeasonExperimentEntity;
 import io.mrkuhne.mezo.feature.season.repository.SeasonExperimentRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.json.ModelJson;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.temporal.TemporalAdjusters;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +36,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Lets one expert offer one experiment and make one prediction (Szakértők, mezo-r36n9.362, builder's call 4): at most
@@ -74,6 +75,16 @@ public class SzakertokProposer {
     private static final Pattern ASKS_YESTERDAY =
             Pattern.compile("(?iu)(?<!\\p{L})tegnap(?!\\p{L}).*\\?$");
     private static final int MAX_OPINIONS = 30;
+
+    /** Between the picture of his days and the opinions, one of which the answer must start from. */
+    private static final String BACKGROUND = """
+
+
+            A fenti kép csak háttér: segít olyat választani, ami most illik az életéhez (ne ütközzön betegséggel, úttal,
+            futó kísérlettel vagy azzal, amit már mondtatok neki). Kiindulni kizárólag az alábbi VÉLEMÉNYEK egyikéből
+            lehet, mérni kizárólag az alábbi MÉRHETŐ ÉRTÉKEK egyikét.
+
+            """;
 
     private static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.EXPERT_EXPERIMENT, "szakertok-experiment", "expert", null);
 
@@ -115,6 +126,7 @@ public class SzakertokProposer {
     private final SzakertokProperties properties;
     private final CompanionLlm companionLlm;
     private final LearningPauseService learningPause;
+    private final ContextSnapshotAssembler snapshots;
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
     private final ObjectMapper objectMapper;
@@ -135,8 +147,9 @@ public class SzakertokProposer {
         if (opinions.isEmpty() || coverage.isEmpty()) {
             return Optional.empty();
         }
+        String ask = lived(AiFeature.EXPERT_EXPERIMENT, owner, today) + payload(opinions, coverage);
         String answer = llmCallContextHolder.runWith(CONTEXT,
-                () -> companionLlm.completeSmart(promptPersona.render(owner, PROMPT), payload(opinions, coverage)));
+                () -> companionLlm.completeSmart(promptPersona.render(owner, PROMPT), ask));
         Parsed parsed = parse(answer);
         Optional<ExperimentEntity> row = parsed == null ? Optional.empty() : validate(owner, parsed, coverage);
         if (row.isEmpty()) {
@@ -168,8 +181,10 @@ public class SzakertokProposer {
         if (opinions.isEmpty() || coverage.isEmpty()) {
             return Optional.empty();
         }
+        String ask = lived(AiFeature.EXPERT_PREDICTION, owner, today)
+                + predictionPayload(owner, today, opinions, coverage);
         String answer = llmCallContextHolder.runWith(PREDICTION_CONTEXT, () -> companionLlm.completeSmart(
-                promptPersona.render(owner, PREDICTION_PROMPT), predictionPayload(owner, today, opinions, coverage)));
+                promptPersona.render(owner, PREDICTION_PROMPT), ask));
         ParsedPrediction parsed = parsePrediction(answer);
         Optional<PredictionEntity> row = parsed == null ? Optional.empty() : validatePrediction(owner, today, parsed, coverage);
         if (row.isEmpty()) {
@@ -177,6 +192,11 @@ public class SzakertokProposer {
             return Optional.empty();
         }
         return Optional.of(predictions.saveAndFlush(row.get()));
+    }
+
+    /** How his days look now, from the common source. */
+    private String lived(AiFeature feature, UUID owner, LocalDate today) {
+        return snapshots.render(feature, owner, today).strip() + BACKGROUND;
     }
 
     private String predictionPayload(UUID owner, LocalDate today, List<CharacterClaimEntity> opinions,

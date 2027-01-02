@@ -2,10 +2,11 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.api.dto.FuelDayRollup;
 import io.mrkuhne.mezo.api.dto.MacroSet;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
+import io.mrkuhne.mezo.feature.lifelog.service.FactSeries;
 import io.mrkuhne.mezo.feature.meal.service.FuelDayService;
 import io.mrkuhne.mezo.feature.train.entity.json.MesoContextJson;
-import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
-import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -18,8 +19,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -62,8 +65,7 @@ public class MesoContextAssembler {
 
     private final MetricSeriesService metricSeriesService;
     private final FuelDayService fuelDayService;
-    private final SportSessionRepository sportSessionRepository;
-    private final RunSessionLogRepository runSessionLogRepository;
+    private final FactSeries facts;
 
     /**
      * Buckets {@code [startDate, endDate]} into meso-weeks W1..Wn and rolls every context source up
@@ -82,12 +84,8 @@ public class MesoContextAssembler {
         Sources sources = new Sources(
             seriesByMetric(userId, startDate, to),
             kcalTargets(userId, startDate, to),
-            sessionsByDay(sportSessionRepository
-                .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, startDate)
-                .stream().map(s -> s.getDate()).toList(), to),
-            sessionsByDay(runSessionLogRepository
-                .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, startDate)
-                .stream().map(r -> r.getDate()).toList(), to));
+            sessionsByDay(userId, FactType.SPORT, startDate, to),
+            sessionsByDay(userId, FactType.RUN, startDate, to));
 
         // TreeMap: the emitted weeks must be W1, W2, … in order — the FE renders them as a curve.
         Map<Integer, List<LocalDate>> daysByWeek = new TreeMap<>();
@@ -182,19 +180,10 @@ public class MesoContextAssembler {
         return targets;
     }
 
-    /**
-     * Session ROWS per day (several sessions can share a date). The repositories only expose the
-     * open-ended {@code date >= from} finder, so the upper bound is applied in memory — the
-     * {@link MetricSeriesService} idiom.
-     */
-    private static Map<LocalDate, Double> sessionsByDay(List<LocalDate> dates, LocalDate to) {
-        Map<LocalDate, Double> counts = new HashMap<>();
-        for (LocalDate date : dates) {
-            if (date != null && !date.isAfter(to)) {
-                counts.merge(date, 1.0, Double::sum);
-            }
-        }
-        return counts;
+    /** Sessions per day, from the common source (several can share a date). */
+    private Map<LocalDate, Double> sessionsByDay(UUID userId, FactType sport, LocalDate from, LocalDate to) {
+        return facts.facts(userId, Set.of(sport), from, to).stream()
+            .collect(Collectors.toMap(LifeFact::day, fact -> 1.0, Double::sum));
     }
 
     // ── rollups ─────────────────────────────────────────────────────────────────

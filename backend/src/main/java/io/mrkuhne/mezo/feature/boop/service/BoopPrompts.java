@@ -210,10 +210,11 @@ final class BoopPrompts {
             .append(", fehérje ").append(d.proteinG()).append(" g / cél ")
             .append(d.proteinTarget() <= 0 ? NO_DATA : d.proteinTarget() + " g")
             .append('\n');
-        String ahead = d.meals() == null ? "" : d.meals().stream().filter(m -> !m.logged())
-            .map(m -> RuleVerdicts.hhmm(m.time()) + " " + m.title()).collect(Collectors.joining(", "));
-        if (!ahead.isEmpty()) {
-            b.append("[Hátralévő étkezések] ").append(ahead).append('\n');
+        if (d.meals() != null && !d.meals().isEmpty()) {
+            String ahead = d.meals().stream()
+                .filter(m -> !m.logged() && m.time() != null && !m.time().isBefore(now))
+                .map(m -> RuleVerdicts.hhmm(m.time()) + " " + m.title()).collect(Collectors.joining(", "));
+            b.append("[Hátralévő étkezések] ").append(ahead.isEmpty() ? "mára nincs" : ahead).append('\n');
         }
         b.append("[Naptár] ").append(calendar(d)).append('\n');
         if (conflict != null) {
@@ -230,9 +231,8 @@ final class BoopPrompts {
     }
 
     /**
-     * Count, time spans and busy density only — never an event title: the model needs when the day
-     * is full, not what the meetings are about (titles are private and would also land in the LLM
-     * log). The conflict itself comes from the rules.
+     * Count, time spans and busy density only: when the day is full. What the events are called comes with the day's
+     * facts from the common source, as quotations (decision #69). The conflict itself comes from the rules.
      */
     private static String calendar(BoopDay d) {
         List<BoopDay.CalendarItem> timed = RuleVerdicts.timedEvents(d);

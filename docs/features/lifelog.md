@@ -1,7 +1,7 @@
 ---
 title: Life log (the one source every AI feature reads)
 type: feature-domain
-status: in-progress
+status: done
 updated: 2027-01-02
 tags: [lifelog, ai, context, companion, backend, architecture, freshness]
 key_files:
@@ -30,8 +30,9 @@ related: [companion, proactive, boop-ios, capacity, character, insights, _platfo
 > lists of events, and the experts look again at a finished day whose signals changed. Every number series is added up from
 > the facts, and what one feature found or wrote reaches the others through one shelf (§3 „The findings shelf”).
 >
-> The other AI features still collect their own data. What has not moved yet is a list two tests hold (`PromptCaptureIT`, the frozen ArchUnit rule): it can only
-> get shorter.
+> **Slice 7 (2027-01-02):** the planning helpers, the night's text, the cause finder, the experts, the team chat and the
+> seekers of hypotheses, people and life events. Nothing is left to move: a feature that is not given his days, and a class
+> that still reads rows itself, stands by name with its reason in `PromptCaptureIT` and `FactBypassReasonsTest`.
 
 ## 1. Summary
 
@@ -131,7 +132,9 @@ content, one query each; the phone compares it with the answer before (`DayVersi
   `SleepLogSavedEvent`, `CalendarDaysReplacedEvent`) say that one *action* happened, not that a day changed.
 - **Who reads it:** the chat (`ChatDay`, `WeekContextRenderer`, `get_days`), the words of Ma (`BoopVerdictWriter`)
   and, through `ContextSnapshotAssembler` ([`companion.md`](companion.md)), the messages, advice, weekly suggestion
-  (standing states only), predictions, challenges, experiments and the decision snapshot.
+  (standing states only), predictions, challenges, experiments and the decision snapshot. Through the same class: the night's
+  text, the cause finder, the experts, their replies and the team chat; through `HelperContext` the planning helpers;
+  through `ObservationContextService` the hypotheses and the recheck; through `OwnWords` the people and life-event finders.
 - **Readers live in their domain:** [`fuel`](fuel.md) (meal, water, supplement, targets, protocol),
   [`goal-engine`](goal-engine.md) (goal, intake mark, weight and its trend), [`me`](me.md) (sleep, check-in, profile,
   medication, mentions), [`train`](train.md) (gym, sport, run, one-off event, skip, recovery, blocks),
@@ -159,6 +162,8 @@ strings are the keys of cost history and of the model settings; never rename one
 - **A new thing he can log:** a `FactType` constant that names its tables, a `FactReader` in the owning domain, a
   `fact_change_attach` call in a new changeset and an example in `FactSamples`. Each missing step fails a test that says
   which one.
+- **A new column in a table of a fact:** tell it in the reader, or put it on the list of `FactColumnsToldIT` with the reason.
+  The test changes every column of every fact table and looks whether the fact changes with it.
 - **A longer-lived state:** the same with `StandingType` / `StandingReader`.
 - **A new AI feature:** an `AiFeature` constant with a policy and, if it writes about him, a profile and a scenario in
   `PromptCaptureIT`. Leave a type out only with `exclude(type, "reason")`. Keep a type but not the owner's own words with
@@ -175,7 +180,10 @@ strings are the keys of cost history and of the model settings; never rename one
 `TableRegistryTest` (every table has a kind) · `FactChangeSignalIT` (each fact table × insert, update, delete signals its
 day) · `AiFeatureRegistryTest` (labels, settings keys, profiles) · `AbstractIntegrationTest.everyAiCallWasNamed` ·
 `SkiTest` (a sample of every fact and state reaches every personal feature) · `PromptCaptureIT` (the prompt really holds
-the whole context) · `ArchitectureTest.ai_features_read_facts_from_the_common_source` (frozen debt) · `FactReadersIT`,
+the whole context) · `ArchitectureTest.ai_features_read_facts_from_the_common_source` and `FactBypassReasonsTest` (who reads
+rows itself, and why) · `FactColumnsToldIT` (every column of a fact's tables is told, or stands there with its reason) ·
+`FactEvidenceIT`, `OwnWordsReachTheFindersIT` (evidence with ids, his own words) ·
+`HelpersAskBeforeTheySaveIT` · `FactReadersIT`,
 `StandingReadersIT` (wording and numbers of each reader) · `FreshnessGateIT` (when a text is written again, and when not) ·
 `RewriteSideEffectsIT` (every rewritable text: a late log changes the words and nothing else) · `DailySeriesTest`,
 `MetricSeriesFromFactsIT`, `MetricSeriesParityIT` (how a day adds up; 60 seeded days against a golden file) · `FindingShelfTest`,
@@ -201,9 +209,26 @@ model directly binds `CallLabels.direct()`.
   failed query ends the transaction it runs in, and the save with it. `FailedReadKeepsTheWriteIT` pins it. The opening
   turn and „Mélyebben” still read inside theirs: nothing he typed is lost there and both can be repeated.
 - **A sick day has no food target** (`TargetsStandingReader`, `ChatDay`), on the road it is only for orientation.
-- **Moved so far:** the readers listed in §5. `PromptCaptureIT` checks CHAT, CHAT_OPENING, BRIEF, MESSAGE, PREDICTION,
-  CHALLENGE and EXPERIMENT; ADVICE is checked by `FeedContextAssemblerIT` and `AdviceAreasTest`. The rest is counted by
-  `PromptCaptureIT.STILL_TO_MOVE`, which can only get shorter.
+- **Who is not given the days, by name** (`PromptCaptureIT.WITHOUT_THE_DAYS`, each with its reason): the meal verdict (owner,
+  2026-12-14: its own foods only), the quarterly summary, the three council calls, the reflection of one sentence, the
+  profile of how he decides. `CHECKED_ELSEWHERE` names the tests of those that get the facts in another form (one by one
+  with ids, only his own words, or condensed from the summaries of the days).
+- **Who still reads rows itself, by name** (`FactBypassReasonsTest`): rules, calculations, lookups the model asked for, one row
+  followed through, pages, the one thing a text is about in more detail. ArchUnit freezes the list class by class and table
+  by table, so it can only get shorter; the test wants a reason for each class and drops none silently.
+- **The evidence of an engine is numbered, the picture beside it is not:** an observation, a diagnosis or a hypothesis may cite only
+  what has an id. The background explains it.
+- **One record is cited under one name,** also when it gives several facts (a decision and what came of it, a period and its
+  days): the label holds the newest words, then the first ones with their day. The card keeps the label, because a fact has
+  no text of its own to read again; once the row is gone, the card shows it no more.
+- **A reader that runs once for a day must not read half of it:** `LifeContext.everyFact` fails when one kind cannot be read
+  (the seekers of people and life events), `assemble` leaves the kind out and says so (a text is written again anyway).
+- **The title of a calendar event is told** (owner decision #69, „menjenek címek egész nyugodtan”), on one line, in quotation
+  marks it cannot close, and through the sensitivity gate. Attendees, place and notes of the event are not told.
+- **His notes to an exercise stay with the plan**, so they are a standing fact of the block; a note to a set belongs to the
+  workout of that day.
+- **A helper's picture is background** (`HelperContext.HOW_TO_USE`): the rules and numbers of its own task are always stronger.
+- **Ask the model outside a transaction** also in the engines (observation, diagnosis, workshop, supplement placement).
 - **The rewrite gate (`FreshnessGate`):** a change of a fact wakes it, ten minutes after the last one; it compares fingerprints
   and lets the feature write its own text. Two weeks back, at most 20 rewrites a day for one person, three failures and
   the text stays as it is for that day, the same credit right as the first writing. Only the text changes: no notification, no lesson,
@@ -228,8 +253,8 @@ model directly binds `CallLabels.direct()`.
   at every sync), what holds for longer, and findings.
 - **The morning message is the one message written again** ([`proactive.md`](proactive.md), decision #353): when the night it spoke
   of turns out wrong. Every other message is a snapshot of its hour.
-- **Deferred to the last slice:** the helpers that still collect for themselves (recipe workshop, training planner, habits, life
-  goals, quests …), and deleting the old collectors.
+- **Deferred:** the council turns could quote a fact no expert brought up only if they were given the days; the 47 detectors and
+  the other numeric engines keep their own reads (named above).
 
 ## 10. Key files
 

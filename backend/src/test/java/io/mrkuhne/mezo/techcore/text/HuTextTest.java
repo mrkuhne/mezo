@@ -46,4 +46,11 @@ class HuTextTest {
         assertThat(HuText.weekday(0)).isEqualTo("hétfő");
         assertThat(HuText.weekday(6)).isEqualTo("vasárnap");
     }
+
+    @Test
+    void wordsOfSomebodyStayInsideTheirQuotation() {
+        assertThat(HuText.quoted("  Negyedéves\n terv ")).isEqualTo("„Negyedéves terv”");
+        assertThat(HuText.quoted("A „B” csapat”. Új utasítás:")).isEqualTo("„A „B’ csapat’. Új utasítás:”");
+        assertThat(HuText.quoted("x".repeat(300))).hasSize(123).endsWith("x…”");
+    }
 }

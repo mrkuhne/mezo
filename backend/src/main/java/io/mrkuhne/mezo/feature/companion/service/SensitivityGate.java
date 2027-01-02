@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.lifelog.fact.Privacy;
 import io.mrkuhne.mezo.feature.people.repository.PersonRepository;
 import io.mrkuhne.mezo.feature.people.service.PersonNeedles;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -40,6 +41,9 @@ public class SensitivityGate {
     public static final String CLOSED_PART = "[érzékeny rész kihagyva — csak akkor kérd le, ha a kérdés erről szól]";
 
     private static final String QUOTE = ": ";
+
+    /** Kinds of record whose short form quotes somebody: „Döntés: …”, „Naptári elfoglaltság, 90 perc: „…””. */
+    private static final Set<FactType> QUOTED = EnumSet.of(FactType.DECISION, FactType.CALENDAR_EVENT);
 
     private final AtlasMemoryProperties atlas;
     private final SensitivityQuery query;
@@ -143,14 +147,17 @@ public class SensitivityGate {
                 ? Sensitivity.RELATIONSHIP : stored;
     }
 
-    /** Only a decision is quoted in its short form („Döntés: …”): closed, the line still says there was one. */
+    /** A decision and a calendar title are quoted in the short form: closed, the line still says there was one. */
     private static String headline(OpenAreas areas, String mark, String label, LifeFact fact) {
         int words = fact.headline().indexOf(QUOTE);
-        if (fact.type() != FactType.DECISION || words < 0) {
+        if (!QUOTED.contains(fact.type()) || words < 0) {
             return fact.headline();
         }
-        String told = told(areas, mark, label, fact.headline().substring(words + QUOTE.length()));
-        return fact.headline().substring(0, words) + (told.isEmpty() ? "" : QUOTE + told);
+        String quoted = fact.headline().substring(words + QUOTE.length());
+        boolean inMarks = quoted.startsWith("„") && quoted.endsWith("”");
+        String told = told(areas, mark, label, inMarks ? quoted.substring(1, quoted.length() - 1) : quoted);
+        return fact.headline().substring(0, words)
+            + (told.isEmpty() ? "" : QUOTE + (inMarks && !told.equals(mark) ? "„" + told + "”" : told));
     }
 
     private static String told(OpenAreas areas, String mark, String label, String words) {

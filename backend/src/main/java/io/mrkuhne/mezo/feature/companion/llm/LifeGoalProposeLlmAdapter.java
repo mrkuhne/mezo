@@ -73,6 +73,7 @@ public class LifeGoalProposeLlmAdapter implements LifeGoalProposePort {
              "obstacles":["..."],"plans":[{"ha":"...","akkor":"...","triggerSource":null,"triggerCondition":null,"delayHours":null}]}""";
 
     private final CompanionLlm companionLlm;
+    private final HelperContext lived;
     private final CompanionProperties properties;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
@@ -87,9 +88,10 @@ public class LifeGoalProposeLlmAdapter implements LifeGoalProposePort {
             + "\n[Skillek]\n" + String.join(", ", skillKeys) + "\n[Jelek]\n" + catalogText;
         String raw;
         try {
+            String task = lived.before(AiFeature.LIFE_GOAL_SUGGESTION, userId, context);
             raw = llmCallContextHolder.runWith(
                 LlmCallContext.of(AiFeature.LIFE_GOAL_SUGGESTION),
-                () -> companionLlm.completeSmart(prompt, context));
+                () -> companionLlm.completeSmart(prompt, task));
         } catch (Exception e) {
             log.warn("Life-goal proposal LLM call failed for user {}", userId, e);
             return Optional.empty();

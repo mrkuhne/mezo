@@ -53,6 +53,27 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
     }
 
     /** mezo-r36n9.534: three Claude texts misread their own figures on low effort; OpenAI keeps the measured low. */
+    /** Two opposite rules for one title: the card's text forbade a question, the model's own note asked for one
+     *  (mezo-r36n9.585). Every measured title came back as „Ha …" and stated a link the days did not show. */
+    @Test
+    void testLlmConfig_shouldAskTheFinderForTheTitleTheCardAccepts_whenContextStarts() {
+        String note = properties.llm().claude().featureStyles().get("companion_hypothesis/propose");
+
+        assertThat(io.mrkuhne.mezo.feature.companion.service.HypothesisPipelineService.CARD_WORDING_RULES)
+            .contains("állító mondat", "nem kérdés");
+        assertThat(note).doesNotContain("title kérdés", "feltételes mondat legyen")
+            .contains("A title állító mondat", "lehet, hogy", "két leírt időpont");
+    }
+
+    /** Measured 2027-01-02: asked to name every exception, the model made up how many there were. */
+    @Test
+    void testLlmConfig_shouldLetTheFinderCountOnlyFromTheComputedLine_whenContextStarts() {
+        String note = properties.llm().claude().featureStyles().get("companion_hypothesis/propose");
+
+        assertThat(note).doesNotContain("nevezze meg az összes kivételt")
+            .contains("csak a SZÁMOLT EGYÜTTÁLLÁSOK sorából írd", "ne írd, hogy hány kivétel van");
+    }
+
     @Test
     void testLlmConfig_shouldRaiseOnlyClaudesEffortForTheThreeDayTexts_whenContextStarts() {
         for (String key : java.util.List.of("boop_brief/verdicts", "meal_coach/verdict", "day_review/narrate")) {

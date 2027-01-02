@@ -98,7 +98,7 @@ public class TechniqueAiRefiner {
             if (prep == null) {
                 return;
             }
-            Optional<TechniqueLlm.Suggestion> suggestion = port.refine(prep.request());
+            Optional<TechniqueLlm.Suggestion> suggestion = port.refine(createdBy, prep.request());
             if (suggestion.isEmpty()) {
                 return;
             }

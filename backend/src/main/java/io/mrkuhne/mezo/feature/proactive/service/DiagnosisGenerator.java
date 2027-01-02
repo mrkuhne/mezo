@@ -1,18 +1,19 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
-import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.companion.service.MetricKey;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.proactive.config.DiagnosisProperties;
 import io.mrkuhne.mezo.feature.proactive.entity.DiagnosisEntity;
 import io.mrkuhne.mezo.feature.proactive.entity.DiagnosisEvidenceEnvelope;
+import io.mrkuhne.mezo.feature.proactive.entity.DiagnosisEvidenceEnvelope.EvidenceItem;
 import io.mrkuhne.mezo.feature.proactive.entity.DiagnosisSuspectsEnvelope;
 import io.mrkuhne.mezo.feature.proactive.entity.DiagnosisSuspectsEnvelope.Suspect;
-import io.mrkuhne.mezo.feature.proactive.entity.DiagnosisEvidenceEnvelope.EvidenceItem;
 import io.mrkuhne.mezo.feature.proactive.repository.DiagnosisRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
@@ -28,7 +29,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -93,9 +93,19 @@ public class DiagnosisGenerator {
             + "étvágy-hatás, kreatin/supplement-váltás. 2–3 hét konzisztens trend előtt tartós "
             + "irányváltást kimondani tilos.";
 
+    /** Between the picture of his days and the numbered candidates, the only things a suspect may stand on. */
+    private static final String BACKGROUND = """
+
+
+        A fenti kép csak háttér: segít kiválasztani és megmagyarázni a gyanúsítottat (például egy út, egy betegség, egy
+        szokatlan hét), de nem evidencia, nincs sorszáma, és nem idézhető. Evidencia kizárólag a lenti jelöltek közül való.
+
+        """;
+
     private final DiagnosisRepository diagnosisRepository;
     /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
     private final SensitivityGate gate;
+    private final ContextSnapshotAssembler snapshots;
     private final FatigueEvidenceCollector collector;
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -115,12 +125,10 @@ public class DiagnosisGenerator {
     }
 
     /** The pre-recipe entry point — fatigue, kept so existing callers read unchanged. */
-    @Transactional
     public DiagnosisEntity generate(UUID userId, LocalDate today) {
         return generate(userId, today, DiagnosisEntity.PHENOMENON_FATIGUE);
     }
 
-    @Transactional
     public DiagnosisEntity generate(UUID userId, LocalDate today, String phenomenon) {
         return generate(userId, today, phenomenon, null);
     }
@@ -130,8 +138,9 @@ public class DiagnosisGenerator {
      *                    becomes {@code [anchorStart, min(anchorStart+6, today)]} instead of the
      *                    rolling {@code properties.windowDays()} window. {@code null} for the
      *                    rolling phenomena (fatigue/sleep) — unchanged behavior.
+     *
+     * <p>Not in a transaction: it reads and waits for the model first, and only the row at the end is saved.
      */
-    @Transactional
     public DiagnosisEntity generate(UUID userId, LocalDate today, String phenomenon, LocalDate anchorStart) {
         DiagnosisRecipe recipe = DiagnosisRecipe.byPhenomenon(phenomenon);
         if (recipe == null) {
@@ -156,8 +165,10 @@ public class DiagnosisGenerator {
             log.debug("Not enough data for a fatigue diagnosis for {}", userId);
             return null;
         }
-        String answer = llmCallContextHolder.runWith(CONTEXT,
-                () -> companionLlm.completeSmart(promptPersona.render(userId, prompt(recipe)), gate.startedByAtlas(gather.payload())));
+        String lived = snapshots.render(AiFeature.DIAGNOSIS, userId, windowTo == null ? today : windowTo).strip();
+        String candidates = gate.startedByAtlas(gather.payload());
+        String answer = llmCallContextHolder.runWith(CONTEXT, () -> companionLlm.completeSmart(
+                promptPersona.render(userId, prompt(recipe)), lived + BACKGROUND + candidates));
         ParsedDiagnosis parsed = parse(answer);
         if (parsed == null || parsed.verdict() == null || parsed.verdict().isBlank()
                 || !STRENGTHS.contains(parsed.confidence())) {

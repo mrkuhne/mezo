@@ -22,6 +22,9 @@ related: [boop-ios, ritual, intention, journal, companion, today]
 >
 > **2027-01-02 — reviewed after the phone's day signal (`mezo-r36n9.585`, slice 5).** `RitmusClient` also reads the versions of the days (`GET /api/lifelog/versions`); what the evening flow sends is untouched.
 
+> **2027-01-02 — the goal set at the close is told too (`mezo-r36n9.585`, slice 7, [`lifelog.md`](lifelog.md)).** `DayCloseFactReader` puts it into the note of the
+> evening's fact, so every text of the next days knows what he meant to do.
+>
 > **2027-01-01 — both sentences read the whole day (`mezo-r36n9.585`).** The evening line and the one after a check-in get every logged fact of the day, and follow a later log at the next read. Tests: `DayCloseLineIT`.
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `DayCloseFactReader` offers

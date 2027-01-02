@@ -264,6 +264,23 @@ class StandingReadersIT extends AbstractIntegrationTest {
         assertThat(only(StandingType.MESOCYCLE, LocalDate.of(2026, 5, 8)).headline()).startsWith("P1 meso, 2/6. hét");
     }
 
+    /** A note to an exercise stays with it from session to session, so it belongs to the plan and not to a day. */
+    @Test
+    void mesocycleSaysWhatHeNotedToItsExercises() {
+        UUID meso = train.createActiveMeso(user).getId();
+        UUID push = train.createTemplateDay(user, meso, "Push A").getId();
+        train.createExercise(user, push, "Fekvenyomás", 0).setNote("húz a bal vállam,\n szűkebb fogás");
+        train.createExercise(user, push, "Tárogatás", 1);
+        train.createExercise(user, train.createTemplateDay(user, train.createMesocycle(user, "Régi blokk", "archived")
+            .getId(), "Pull").getId(), "Evezés", 0).setNote("régi jegyzet");
+
+        List<StandingFact> facts = read(StandingType.MESOCYCLE, DAY);
+
+        assertThat(facts).hasSize(2);
+        assertThat(facts.getLast().headline())
+            .isEqualTo("a saját jegyzetei a gyakorlatokhoz: Fekvenyomás „húz a bal vállam, szűkebb fogás”");
+    }
+
     @Test
     void runningBlockIsOnlyThereWhileItRuns() {
         running.createBlockAnchored(user, LocalDate.of(2026, 6, 1), 4, 1, 1, 1, "18:00");

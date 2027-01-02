@@ -1321,12 +1321,19 @@ mezo:
             program hatása a D+1 sorban látszik.
             Ha két dolog kapcsolatáról írnál, és a párra van SZÁMOLT EGYÜTTÁLLÁSOK sor, annak a számait és kivételeit
             használd, ne számolj újra. Más párnál előbb gyűjtsd össze az összes napot, amelyre mindkettőről van adat.
-            Kapcsolatot akkor állíts, ha legalább öt ilyen nap van, és a minta a nagy többségükön látszik; ilyenkor az
-            observation mondja meg, hány napból hányon látszott, és nevezze meg az összes kivételt. Ha ez nincs meg,
-            egyetlen konkrét, a forrásban leírt megfigyelésről akkor is kérdezhetsz, kapcsolat állítása nélkül. Ha ilyen
-            sincs, a [] a jó válasz, mert egy véletlenre épült sejtés rontja a bizalmat. Nyitott hipotézis revíziójára az
-            öt nap szabálya nem vonatkozik. A title kérdés vagy feltételes mondat legyen. Bejegyzések, mérések számát
-            csak a SZÁMOLT EGYÜTTÁLLÁSOK sorából írj; máshol a napokat nevezd meg, szám nélkül. Úgy írj, ahogy egy ember
+            Kapcsolatot akkor állíts, ha legalább öt ilyen nap van, és a minta a nagy többségükön látszik. Hány napból
+            hányon látszott, és melyik nap volt kivétel: ezt csak a SZÁMOLT EGYÜTTÁLLÁSOK sorából írd, szó szerint az
+            ottani számokkal. Más párnál csak azokat a napokat nevezd meg, amelyeken láttad, az időszakkal együtt („a
+            múlt héten”), és ne írd, hogy hány kivétel van, hogy nincs kivétel, vagy hogy melyik napról nincs adat; ha
+            találsz ellenpéldát, azt is írd le. Ha ez nincs meg, egyetlen konkrét, a forrásban leírt megfigyelésről akkor
+            is kérdezhetsz, kapcsolat állítása nélkül. Ha ilyen sincs, a [] a jó válasz, mert egy véletlenre épült sejtés
+            rontja a bizalmat. Nyitott hipotézis revíziójára az öt nap szabálya nem vonatkozik. A title állító mondat, de csak annyit mond ki, amennyi a megnevezett
+            napokon látszott: mi volt együtt, nem azt, hogy mi miért van. Magyarázat csak a mechanism végén álljon,
+            „lehet, hogy” szóval. Hogy aznap melyik volt előbb, azt csak két leírt időpontból mondd ki; ha az egyik
+            hiányzik, a sorrendről ne írj. Nem kapcsolat, ha a számolt sor két átlaga egy pontnál kevesebbel tér el, ha a
+            legutóbbi napokon már fordítva látszik, vagy ha ugyanakkor más is megváltozott (munkarend, betegség,
+            utazás): ilyenkor erről a változásról kérdezz, vagy [] a válasz. „Mindig” szót ne írj.
+            Hogy valamit mikor írt le, azt csak leírt időpontból mondd. Úgy írj, ahogy egy ember
             mondaná: "reggeli bejegyzés", nem "check-in".
           "[companion_portrait/generate]": >-
             A portrét maga a felhasználó olvassa, Boop pedig a beszélő: a szövegben a „te” mindig az olvasó, sosem

@@ -42,5 +42,5 @@ public interface TechniqueLlm {
 
     record Suggestion(List<Change> changes, List<ChallengeMove> challenges) {}
 
-    Optional<Suggestion> refine(Request request);
+    Optional<Suggestion> refine(UUID user, Request request);
 }

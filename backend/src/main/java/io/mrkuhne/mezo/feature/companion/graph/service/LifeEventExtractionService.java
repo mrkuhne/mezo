@@ -15,12 +15,10 @@ import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
 import io.mrkuhne.mezo.feature.companion.service.FactCardWording;
-import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
-import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
+import io.mrkuhne.mezo.feature.companion.service.OwnWords;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
-import io.mrkuhne.mezo.feature.ritual.repository.RitualDayRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -109,13 +107,15 @@ public class LifeEventExtractionService {
         A hétköznapi rutin (edzés, étkezés, alvás) NEM életesemény.
 
         Válasz KIZÁRÓLAG JSON tömb, magyarázat nélkül:
-        [{"title": "rövid magyar cím", "sentence": "egy mondat", "summary": "1-2 mondat", "edges": [{"index": 0, "kind": "TRIGGERS", "confidence": 0.0}]}]
+        [{"title": "rövid magyar cím", "sentence": "Ma kezdtem az új munkahelyemen.", "summary": "1-2 mondat", "edges": [{"index": 0, "kind": "TRIGGERS", "confidence": 0.0}]}]
 
         - A title néhány szavas címke, máshol ezzel hivatkozunk az eseményre.
-        - A sentence ugyanez az esemény, kérdésként felolvasható állításként. A sentence """ + FactCardWording.STATEMENT_RULES + """
+        - A sentence ugyanez az esemény úgy, ahogy ő mondaná el magáról: „Megvettük a házat.”, „Influenzával ágynak estem.”
+          Sosem kérdés, és sosem tegező (nem „estél”, nem „megvetted?”). Ez legyen:
+          """ + FactCardWording.STATEMENT_RULES + """
 
-        - A summary egy-két tegező mondat arról, amiből ez kiderül. Csak a NAPLÓ és az ESTI REFLEXIÓ az ő szavai:
-          „azt írtad” csak ezekre állhat, a NAPI ÖSSZEFOGLALÓ alapján ne mondd, hogy ő írta.
+        - A summary egy-két tegező mondat arról, amiből ez kiderül. A NAPI ÖSSZEFOGLALÓ nem az ő szava:
+          „azt írtad” csak a többi sorra állhat, az összefoglaló alapján ne mondd, hogy ő írta.
         - Legfeljebb 3 eseményt javasolj; ha a nap nem hozott ilyet, a válasz üres tömb: []
         - kind ∈ TRIGGERS | PRECEDED_BY (az eseménytől a listás csomópont felé)
         - PRECEDED_BY = a forrás-csomópontot megelőzte a cél-csomópont (a cél volt előbb)
@@ -128,8 +128,7 @@ public class LifeEventExtractionService {
     private final AppNotificationEmitter notificationEmitter;
     private final GraphService graphService;
     private final GraphNodeRepository nodeRepository;
-    private final JournalEntryRepository journalEntryRepository;
-    private final RitualDayRepository ritualDayRepository;
+    private final OwnWords ownWords;
     private final DailySummaryRepository dailySummaryRepository;
     private final CompanionProperties properties;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -212,25 +211,13 @@ public class LifeEventExtractionService {
         return created;
     }
 
-    /** The day's own words, in the order the prompt reads best: free journal prose, the Napzárás
-     *  reflection, then the generated daily summary. */
+    /** The day's own words, then the generated daily summary. */
     private String gatherNarrative(UUID userId, LocalDate day) {
-        StringBuilder sb = new StringBuilder();
-        for (JournalEntryEntity entry : journalEntryRepository
-                .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(userId, day, day)) {
-            append(sb, "NAPLÓ", entry.getText());
-        }
-        ritualDayRepository.findByCreatedByAndRitualDate(userId, day)
-            .ifPresent(r -> append(sb, "ESTI REFLEXIÓ", r.getReflectionText()));
+        List<String> lines = new ArrayList<>(ownWords.of(AiFeature.LIFE_EVENTS, userId, day));
         dailySummaryRepository.findByCreatedByAndSummaryDate(userId, day)
-            .ifPresent(s -> append(sb, "NAPI ÖSSZEFOGLALÓ", s.getNarrative()));
-        return sb.toString().trim();
-    }
-
-    private static void append(StringBuilder sb, String label, String text) {
-        if (text != null && !text.isBlank()) {
-            sb.append(label).append(": ").append(text.trim()).append('\n');
-        }
+            .filter(s -> !s.getNarrative().isBlank())
+            .ifPresent(s -> lines.add("NAPI ÖSSZEFOGLALÓ: " + s.getNarrative().trim()));
+        return String.join("\n", lines);
     }
 
     private String buildUserMessage(UUID userId, LocalDate day, String narrative, List<GraphNodeEntity> existing) {

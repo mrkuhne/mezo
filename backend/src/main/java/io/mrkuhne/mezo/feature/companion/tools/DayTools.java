@@ -15,6 +15,7 @@ import io.mrkuhne.mezo.feature.wearable.entity.DailyMetricEntity;
 import io.mrkuhne.mezo.feature.wearable.repository.CalendarEventRepository;
 import io.mrkuhne.mezo.feature.wearable.repository.DailyMetricRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.text.HuText;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -39,7 +40,7 @@ import org.springframework.stereotype.Component;
 /**
  * Boop B3 (mezo-r36n9.13, spec §7.6): the two day reads the conversation planner can call — the watch's
  * day metrics and today's calendar. "Today" is the owner's day ({@link OwnerToday}); the calendar is
- * times and durations only, its titles are never read out (B3; B7 decides).
+ * with titles (owner decision #69), which the sensitivity gate closes like every other word.
  */
 @Component
 @RequiredArgsConstructor
@@ -98,7 +99,7 @@ public class DayTools {
         return "Óra, ma (" + today + "): " + String.join(", ", parts);
     }
 
-    @Tool(name = "get_calendar", description = "A mai naptár: események kezdete, vége és hossza (címek nélkül), "
+    @Tool(name = "get_calendar", description = "A mai naptár: események címe, kezdete, vége és hossza, "
             + "jelölve, ami már elmúlt. scope=today. Használd, amikor a nap beosztása, szabad idő vagy a "
             + "hátralévő elfoglaltság számít.")
     public String calendar(@ToolParam(required = false, description = "today (alapértelmezés)") String scope,
@@ -114,18 +115,21 @@ public class DayTools {
         if (events.isEmpty()) {
             return "Naptár, ma (" + today + "): nincs esemény.";
         }
+        OpenAreas areas = gate.forMeasurements(ctx);
         List<String> lines = new ArrayList<>();
         for (CalendarEventEntity e : events) {
+            String title = e.getTitle() == null || e.getTitle().isBlank() ? ""
+                : " " + HuText.quoted(SensitivityGate.note(areas, e.getTitle()));
             if (e.isAllDay() || e.getStartAt() == null || e.getEndAt() == null) {
-                lines.add("egész napos esemény");
+                lines.add("egész napos esemény" + title);
                 continue;
             }
             LocalTime start = LocalTime.ofInstant(e.getStartAt(), zone);
             LocalTime end = LocalTime.ofInstant(e.getEndAt(), zone);
             lines.add(DayFigures.hhmm(start) + "–" + DayFigures.hhmm(end) + " (" + Duration.between(e.getStartAt(), e.getEndAt()).toMinutes()
-                + " perc)" + (e.getEndAt().isAfter(now) ? "" : " — elmúlt"));
+                + " perc)" + title + (e.getEndAt().isAfter(now) ? "" : " — elmúlt"));
         }
-        return "Naptár, ma (" + today + "), címek nélkül:\n" + String.join("\n", lines);
+        return "Naptár, ma (" + today + "):\n" + String.join("\n", lines);
     }
 
     /** More days than this do not fit into one answer: the summaries and the comparing tool are for those. */

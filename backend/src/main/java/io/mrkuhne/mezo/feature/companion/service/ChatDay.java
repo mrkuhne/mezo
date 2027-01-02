@@ -48,8 +48,8 @@ import org.springframework.stereotype.Service;
  * "Boop látja" strip ({@link #chips}) and the ready questions ({@link #questions}) come from the same {@link Day}, so
  * the strip shows what the model sees (Boop B3, mezo-r36n9.13, spec §7.6).
  *
- * <p>Nothing here collects the owner's log: a new kind of fact reaches the chat through its reader. Calendar titles never
- * do (B3). What the conversation did not open of his own words is named as left out (Atlas 4.2).
+ * <p>Nothing here collects the owner's log: a new kind of fact reaches the chat through its reader. What the
+ * conversation did not open of his own words is named as left out (Atlas 4.2).
  */
 @Service
 @RequiredArgsConstructor

@@ -16,10 +16,17 @@ key_files:
 related: [boop-ios, companion, _platform-language, train]
 ---
 
+> **2027-01-02 — reviewed after `mezo-r36n9.585`, slice 7 (no capacity change):** in `feature/boop` only the night's text got the day before it ([`boop-ios.md`](boop-ios.md)).
+>
 > **2027-01-02 — reviewed after `mezo-r36n9.626` (no capacity change):** the fix in `feature/boop` is about the sleep evaluation only.
 >
 > **2027-01-02 — a daytime sleep is not a night (`mezo-r36n9.618`).** Capacity reads `sleep_log`, and a sleep that begins at 10:00 or later and ends the same day is no longer in it (`daytime_sleep`, [`boop-ios.md`](boop-ios.md)). Such a sleep does not move the day's capacity, neither as a short night nor as a bonus.
 
+> **2027-01-02 — the calendar's titles reach the texts (`mezo-r36n9.585`, slice 7, decision #69, [`lifelog.md`](lifelog.md)).** `CalendarEventFactReader` tells
+> the title of an event in quotation marks (one line, 120 characters at most); who else is invited, the place and the
+> notes stay out. What capacity scores and stores is unchanged. The `[Naptár]` line of Ma's words keeps to count, time and
+> density; the title reaches them with the facts of the day (`BoopBriefParityIT`).
+>
 > **2027-01-02 — replanning listens to the one change signal (`mezo-r36n9.585`, slice 6).** `LiveReplanListener` is a `FactChangeListener` now, so a log made by an import or a repair counts too; it ignores its own `DAY_ADJUSTMENT`. The `boop` package gained `DayBriefFindingReader`, which capacity does not use.
 
 > **2027-01-02 — reviewed after `mezo-r36n9.634` (no capacity change).** The `boop` package keeps a night's written

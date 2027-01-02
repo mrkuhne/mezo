@@ -28,10 +28,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Reads the single owner-scoped supplement Stack/Protocol and hosts the "living protocol"
@@ -62,6 +65,7 @@ public class ProtocolService {
     private final FuelProtocolProperties properties;
     private final PlacementEngine placementEngine;
     private final UserMessages messages;
+    private final PlatformTransactionManager transactionManager;
 
     @Transactional
     public ProtocolViewResponse getView(UUID userId) {
@@ -81,8 +85,18 @@ public class ProtocolService {
 
     // --- occurrence ops (mezo-vx9v living protocol) ---
 
-    @Transactional
+    /**
+     * The place is found before the save opens (mezo-r36n9.585): for a supplement no rule knows, the engine reads the
+     * common source and waits for the model, and a source that fails there must not take the save with it.
+     */
     public ProtocolItemResponse addItem(UUID userId, ProtocolItemCreateRequest request) {
+        PlacementEngine.Placement found = request.getSlotKey() != null ? null
+            : placementEngine.place(userId, reading(() -> requireOwnedSupplement(userId, request.getPantryItemId())));
+        return saving(() -> addItem(userId, request, found));
+    }
+
+    /** @param found the engine's place, null when he chose one himself */
+    private ProtocolItemResponse addItem(UUID userId, ProtocolItemCreateRequest request, PlacementEngine.Placement found) {
         PantryItemEntity pantryItem = requireOwnedSupplement(userId, request.getPantryItemId());
         ProtocolEntity protocol = ensureActive(userId);
         String slotKey;
@@ -90,19 +104,18 @@ public class ProtocolService {
         String reason;
         String restDay;
         boolean pinned;
-        if (request.getSlotKey() != null) {
+        if (found == null) {
             slotKey = request.getSlotKey();
             source = SOURCE_USER;
             pinned = true;
             reason = messages.text(REASON_MANUAL_KEY);
             restDay = null;
         } else {
-            PlacementEngine.Placement placement = placementEngine.place(pantryItem);
-            slotKey = placement.slotKey();
-            source = placement.source();
+            slotKey = found.slotKey();
+            source = found.source();
             pinned = false;
-            reason = placement.reason();
-            restDay = placement.restDayFallback();
+            reason = found.reason();
+            restDay = found.restDayFallback();
         }
         rejectDuplicate(protocol.getId(), pantryItem.getId(), slotKey);
         ProtocolItemEntity item = new ProtocolItemEntity();
@@ -121,8 +134,16 @@ public class ProtocolService {
         return toItemResponse(item, pantryItem.getCatalog().getName());
     }
 
-    @Transactional
+    /** Letting an item go asks the engine for its place again, before the save opens, as in {@link #addItem}. */
     public ProtocolItemResponse patchItem(UUID userId, UUID id, ProtocolItemPatchRequest request) {
+        boolean letGo = Boolean.FALSE.equals(request.getPinned()) && request.getSlotKey() == null;
+        PlacementEngine.Placement found = !letGo ? null : placementEngine.place(userId, reading(() ->
+            requireOwnedSupplement(userId, requireItem(requireActiveOwned(userId).getId(), id).getPantryItemId())));
+        return saving(() -> patchItem(userId, id, request, found));
+    }
+
+    private ProtocolItemResponse patchItem(UUID userId, UUID id, ProtocolItemPatchRequest request,
+            PlacementEngine.Placement found) {
         ProtocolEntity protocol = requireActiveOwned(userId);          // 404 when none
         ProtocolItemEntity item = requireItem(protocol.getId(), id);   // 404 when not in protocol
         if (Boolean.FALSE.equals(request.getPinned()) && request.getSlotKey() != null) {
@@ -139,15 +160,13 @@ public class ProtocolService {
             item.setPlacementReason(messages.text(REASON_MANUAL_KEY));
             item.setRestDayFallback(null);
         }
-        if (Boolean.FALSE.equals(request.getPinned())) {               // unpin → engine re-places
-            PantryItemEntity pantryItem = requireOwnedSupplement(userId, item.getPantryItemId());
-            PlacementEngine.Placement placement = placementEngine.place(pantryItem);
-            rejectDuplicateExcept(protocol.getId(), item.getPantryItemId(), placement.slotKey(), item.getId());
-            item.setSlotKey(placement.slotKey());
+        if (found != null) {                                           // unpin → engine re-places
+            rejectDuplicateExcept(protocol.getId(), item.getPantryItemId(), found.slotKey(), item.getId());
+            item.setSlotKey(found.slotKey());
             item.setPinned(false);
-            item.setPlacementSource(placement.source());
-            item.setPlacementReason(placement.reason());
-            item.setRestDayFallback(placement.restDayFallback());
+            item.setPlacementSource(found.source());
+            item.setPlacementReason(found.reason());
+            item.setRestDayFallback(found.restDayFallback());
         }
         if (request.getDose() != null) {
             item.setDose(request.getDose());
@@ -193,7 +212,7 @@ public class ProtocolService {
     }
 
     private ProtocolResponse toResponse(ProtocolEntity p) {
-        List<ProtocolItemEntity> items = backfillAndSort(p.getId());
+        List<ProtocolItemEntity> items = backfillAndSort(p.getCreatedBy(), p.getId());
         return new ProtocolResponse()
             .id(p.getId())
             .version(p.getVersion())
@@ -224,7 +243,7 @@ public class ProtocolService {
      * duplicate, so the un-placeable overflow rows are soft-deleted instead of ever being written
      * with a colliding {@code slotKey} — never re-attempted, since the delete is itself persisted.
      */
-    private List<ProtocolItemEntity> backfillAndSort(UUID protocolId) {
+    private List<ProtocolItemEntity> backfillAndSort(UUID userId, UUID protocolId) {
         List<ProtocolItemEntity> items = itemRepository.findByProtocolIdAndDeletedFalseOrderByItemOrderAsc(protocolId);
         Map<UUID, Set<String>> takenZonesByItem = new HashMap<>();
         for (ProtocolItemEntity item : items) {
@@ -245,7 +264,7 @@ public class ProtocolService {
             PlacementEngine.Placement placement = pantryItem == null
                 ? new PlacementEngine.Placement(PlacementEngine.FALLBACK_ZONE, "fallback",
                     messages.text(PlacementEngine.FALLBACK_REASON_KEY), null)
-                : placementEngine.place(pantryItem);
+                : placementEngine.place(userId, pantryItem);
             Set<String> taken = takenZonesByItem.computeIfAbsent(item.getPantryItemId(), k -> new HashSet<>());
             String slotKey = resolveFreeZone(placement.slotKey(), taken);
             if (slotKey == null) {
@@ -302,6 +321,16 @@ public class ProtocolService {
     private void touch(ProtocolEntity protocol) {
         protocol.setVersion(protocol.getVersion() + 1);
         protocol.setBuiltAt(Instant.now());
+    }
+
+    private <T> T saving(Supplier<T> work) {
+        return new TransactionTemplate(transactionManager).execute(tx -> work.get());
+    }
+
+    private <T> T reading(Supplier<T> work) {
+        TransactionTemplate read = new TransactionTemplate(transactionManager);
+        read.setReadOnly(true);
+        return read.execute(tx -> work.get());
     }
 
     private PantryItemEntity requireOwnedSupplement(UUID userId, UUID pantryItemId) {

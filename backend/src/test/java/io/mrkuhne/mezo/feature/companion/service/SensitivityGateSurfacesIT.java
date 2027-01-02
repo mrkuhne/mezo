@@ -87,6 +87,8 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
     @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired private io.mrkuhne.mezo.feature.companion.tools.BiometricsTools biometricsTools;
     @Autowired private io.mrkuhne.mezo.support.populator.CheckInPopulator checkIns;
+    @Autowired private io.mrkuhne.mezo.feature.companion.tools.DayTools dayTools;
+    @Autowired private io.mrkuhne.mezo.support.populator.CalendarEventPopulator events;
     @Autowired private OwnerToday ownerToday;
     @Autowired private ContextSnapshotAssembler snapshots;
 
@@ -294,6 +296,26 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
                 .contains("Megsérült a térdem", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
         assertThat(recordTools.read("check_in", null, null, null, null, null, 0, 0, context(closed)))
                 .contains("Megsérült a térdem", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
+    }
+
+    @Test
+    void testCalendarTool_shouldNameTheEvents_andLeaveOutTheQuarrel() {
+        java.time.LocalDate today = ownerToday.today();
+        events.createEvent(user, today, "Negyedéves terv", at(today, "08:00"), at(today, "09:00"));
+        events.createEvent(user, today, "Veszekedés után beszélgetés Zselykével", at(today, "10:00"),
+                at(today, "10:30"));
+        UUID closed = conversations.conversation(user).getId();
+        turn(closed, UNRELATED);
+
+        assertThat(dayTools.calendar("today", context(closed)))
+                .contains("„Negyedéves terv”", "(30 perc) „" + SensitivityGate.CLOSED_PART + "”").doesNotContain("Veszeked");
+        UUID named = conversations.conversation(user).getId();
+        turn(named, "Mi volt Zselykével a múlt héten?");
+        assertThat(dayTools.calendar("today", context(named))).contains("„Veszekedés után beszélgetés Zselykével”");
+    }
+
+    private static java.time.Instant at(java.time.LocalDate day, String utc) {
+        return java.time.Instant.parse(day + "T" + utc + ":00Z");
     }
 
     /** The day snapshot prints the same note, through {@code get_personal_context} and in what Atlas starts. */

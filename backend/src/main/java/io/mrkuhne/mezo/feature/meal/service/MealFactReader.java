@@ -53,6 +53,7 @@ public class MealFactReader implements FactReader {
         BigDecimal fiber = null;
         BigDecimal sugar = null;
         BigDecimal salt = null;
+        BigDecimal saturated = null;
         BigDecimal novaKnown = null;
         BigDecimal nova4 = BigDecimal.ZERO;
         for (MealItemEntity item : meal.getItems()) {
@@ -65,6 +66,7 @@ public class MealFactReader implements FactReader {
             fiber = plus(fiber, n.getFiberG());
             sugar = plus(sugar, n.getSugarG());
             salt = plus(salt, n.getSaltG());
+            saturated = plus(saturated, n.getSaturatedFatG());
             if (item.getSnapshotNova() != null) {
                 novaKnown = plus(novaKnown, m.getKcal());
                 nova4 = item.getSnapshotNova() == NOVA_ULTRA_PROCESSED ? nova4.add(m.getKcal()) : nova4;
@@ -74,7 +76,7 @@ public class MealFactReader implements FactReader {
             .at(ownerClock.timeOf(meal.getLoggedAt()))
             .headline(MealSlotNames.of(meal.getSlot()) + ": " + name(meal) + ", " + HuText.num(kcal) + " kcal, fehérje "
                 + HuText.num(protein) + " g")
-            .detail(detail(meal, carbs, fat, fiber, sugar, salt))
+            .detail(detail(meal, carbs, fat, saturated, fiber, sugar, salt))
             .measure(Measure.KCAL, kcal).measure(Measure.PROTEIN_G, protein).measure(Measure.CARBS_G, carbs)
             .measure(Measure.FAT_G, fat).measure(Measure.FIBER_G, fiber).measure(Measure.SUGAR_G, sugar)
             .measure(Measure.SALT_G, salt).measure(Measure.NOVA_KNOWN_KCAL, novaKnown)
@@ -93,11 +95,12 @@ public class MealFactReader implements FactReader {
         return items.isBlank() ? "étkezés" : items;
     }
 
-    private static String detail(MealEntity meal, BigDecimal carbs, BigDecimal fat, BigDecimal fiber, BigDecimal sugar,
-        BigDecimal salt) {
+    private static String detail(MealEntity meal, BigDecimal carbs, BigDecimal fat, BigDecimal saturated,
+        BigDecimal fiber, BigDecimal sugar, BigDecimal salt) {
         List<String> parts = new ArrayList<>();
         parts.add("szénhidrát " + HuText.num(carbs) + " g");
         parts.add("zsír " + HuText.num(fat) + " g");
+        gram(parts, "ebből telített", saturated);
         gram(parts, "rost", fiber);
         gram(parts, "cukor", sugar);
         gram(parts, "só", salt);

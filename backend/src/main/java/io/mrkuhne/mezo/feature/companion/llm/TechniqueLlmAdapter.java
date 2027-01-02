@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.feature.train.service.TechniqueLlm;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -55,17 +56,18 @@ public class TechniqueLlmAdapter implements TechniqueLlm {
             """;
 
     private final CompanionLlm companionLlm;
+    private final HelperContext context;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
 
     @Override
-    public Optional<Suggestion> refine(Request request) {
+    public Optional<Suggestion> refine(UUID user, Request request) {
         String raw;
         try {
-            String user = objectMapper.writeValueAsString(request);
+            String task = context.before(AiFeature.TRAINING_TECHNIQUE, user, objectMapper.writeValueAsString(request));
             raw = llmCallContextHolder.runWith(
                 LlmCallContext.of(AiFeature.TRAINING_TECHNIQUE),
-                () -> companionLlm.completeSmart(SYSTEM_PROMPT, user));
+                () -> companionLlm.completeSmart(SYSTEM_PROMPT, task));
         } catch (Exception e) {
             log.warn("Technique refine LLM call failed — the planner's week stays: {}", e.toString());
             return Optional.empty();

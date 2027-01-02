@@ -15,6 +15,7 @@ import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.techcore.message.UserMessages;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -86,14 +87,14 @@ public class SlotPlanEvaluationService {
         return port;
     }
 
-    public SlotPlanEvaluateResponse evaluate(SlotPlanEvaluateRequest request) {
+    public SlotPlanEvaluateResponse evaluate(UUID user, SlotPlanEvaluateRequest request) {
         SlotPlanLlm port = requireAvailable();
         String userMessage = buildUserMessage(request);
         String systemPrompt = "hu".equals(messages.language()) ? SYSTEM_PROMPT : SYSTEM_PROMPT_NEUTRAL;
         try {
             String raw = llmCallContextHolder.runWith(
                 LlmCallContext.of(AiFeature.MEAL_PLAN_CHECK),
-                () -> port.complete(systemPrompt, userMessage));
+                () -> port.complete(user, systemPrompt, userMessage));
             String json = raw.substring(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
             SlotPlanEvaluateResponse response = objectMapper.readValue(json, SlotPlanEvaluateResponse.class);
             // Strict-JSON contract: a null/blank verdict or summary is a parse failure, not a valid

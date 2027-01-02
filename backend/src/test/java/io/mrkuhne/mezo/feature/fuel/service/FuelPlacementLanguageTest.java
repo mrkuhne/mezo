@@ -13,6 +13,7 @@ import io.mrkuhne.mezo.feature.pantry.entity.PantryItemEntity;
 import io.mrkuhne.mezo.techcore.message.UserMessages;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
@@ -23,6 +24,8 @@ import tools.jackson.databind.json.JsonMapper;
  * (mezo-n4wf5.5). Pure unit test: the LLM port is a capturing stub, the bundle is the real one.
  */
 class FuelPlacementLanguageTest {
+
+    private static final UUID OWNER = UUID.randomUUID();
 
     private final List<String> sentPrompts = new ArrayList<>();
 
@@ -60,13 +63,13 @@ class FuelPlacementLanguageTest {
     void testPlace_shouldKeepTheHungarianReasons_whenAccountIsHungarian() {
         PlacementEngine hu = engine("hu", null);
 
-        assertThat(hu.place(item("Kreatin monohidrát", null)).reason())
+        assertThat(hu.place(OWNER, item("Kreatin monohidrát", null)).reason())
             .isEqualTo("Kreatin ébredés után vízben — étkezéstől független, a napi konzisztencia számít.");
-        assertThat(hu.place(item("Omega-3", null)).reason())
+        assertThat(hu.place(OWNER, item("Omega-3", null)).reason())
             .isEqualTo("Zsírban oldódó — zsíros étkezéssel 3–4× jobb a felszívódás.");
-        assertThat(hu.place(item("Valami por", "midday")).reason())
+        assertThat(hu.place(OWNER, item("Valami por", "midday")).reason())
             .isEqualTo("A Kamra-item ajánlott időzítése alapján.");
-        assertThat(hu.place(item("Ismeretlen", null)).reason())
+        assertThat(hu.place(OWNER, item("Ismeretlen", null)).reason())
             .isEqualTo("Bizonytalan besorolás — helyezd át, ha máskor szeded.");
         assertThat(hu.dailyTotalHint("Kreatin"))
             .isEqualTo("ajánlott napi összmennyiség 15–20g — érdemes 3-4 bevételre osztani");
@@ -76,13 +79,13 @@ class FuelPlacementLanguageTest {
     void testPlace_shouldWriteEnglishReasons_whenAccountIsEnglish() {
         PlacementEngine en = engine("en", null);
 
-        PlacementEngine.Placement creatine = en.place(item("Kreatin monohidrát", null));
+        PlacementEngine.Placement creatine = en.place(OWNER, item("Kreatin monohidrát", null));
         assertThat(creatine.slotKey()).isEqualTo("wake"); // the zone never depends on the language
         assertThat(creatine.reason()).isEqualTo(
             "Creatine in water after waking. It does not depend on meals; taking it every day is what counts.");
-        assertThat(en.place(item("Valami por", "midday")).reason())
+        assertThat(en.place(OWNER, item("Valami por", "midday")).reason())
             .isEqualTo("Based on the timing suggested for this pantry item.");
-        assertThat(en.place(item("Ismeretlen", null)).reason())
+        assertThat(en.place(OWNER, item("Ismeretlen", null)).reason())
             .isEqualTo("Not sure about this one. Move it if you take it at another time.");
         assertThat(en.dailyTotalHint("Kreatin")).isEqualTo("suggested daily total 15–20 g, best split into 3–4 doses");
         assertThat(en.dailyTotalHint("Omega-3")).isNull();
@@ -104,13 +107,13 @@ class FuelPlacementLanguageTest {
 
     @Test
     void testPlacementPrompt_shouldNotDemandHungarian_whenAccountIsEnglish() {
-        StackPlacementLlm llm = (system, user) -> {
+        StackPlacementLlm llm = (owner, system, user) -> {
             sentPrompts.add(system);
             return "{\"slotKey\":\"evening\",\"reasonHu\":\"Fits the evening.\"}";
         };
 
-        PlacementEngine.Placement en = engine("en", llm).place(item("Ismeretlen", null));
-        PlacementEngine.Placement hu = engine("hu", llm).place(item("Ismeretlen", null));
+        PlacementEngine.Placement en = engine("en", llm).place(OWNER, item("Ismeretlen", null));
+        PlacementEngine.Placement hu = engine("hu", llm).place(OWNER, item("Ismeretlen", null));
 
         assertThat(en.source()).isEqualTo("llm");
         assertThat(en.reason()).isEqualTo("Fits the evening."); // the JSON key stays reasonHu
@@ -122,16 +125,16 @@ class FuelPlacementLanguageTest {
 
     @Test
     void testSlotPlanPrompt_shouldNotDemandHungarian_whenAccountIsEnglish() {
-        SlotPlanLlm llm = (system, user) -> {
+        SlotPlanLlm llm = (owner, system, user) -> {
             sentPrompts.add(system);
             return "{\"verdict\":\"ok\",\"summary\":\"Fine.\",\"suggestions\":[]}";
         };
         SlotPlanEvaluateRequest request = new SlotPlanEvaluateRequest();
 
         new SlotPlanEvaluationService(provider(llm), JsonMapper.builder().build(), passThroughHolder(),
-            UserMessages.fixed("en")).evaluate(request);
+            UserMessages.fixed("en")).evaluate(OWNER, request);
         new SlotPlanEvaluationService(provider(llm), JsonMapper.builder().build(), passThroughHolder(),
-            UserMessages.fixed("hu")).evaluate(request);
+            UserMessages.fixed("hu")).evaluate(OWNER, request);
 
         assertThat(sentPrompts.get(0)).startsWith(SlotPlanEvaluationService.SYSTEM_PROMPT_MARKER)
             .doesNotContainIgnoringCase("magyar")

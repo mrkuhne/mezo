@@ -26,6 +26,10 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 > **2027-01-01 — the rewrite engine of stored AI texts (`mezo-r36n9.585`).** One new techcore switch constant,
 > `FRESHNESS_JOB_SWITCH`, for the job behind `feature/lifelog`'s `FreshnessGate`. No text is registered with it yet, so it writes nothing.
 
+> **2027-01-02 — somebody else's words in a prompt (`mezo-r36n9.585`, slice 7).** `HuText.quoted(text)` puts a text from outside
+> (a calendar title) on one line between „ and ”, 120 characters at most, and turns a closing mark inside it into ’: it can
+> neither end the quotation nor start a line of its own.
+
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `feature/lifelog` is a new
 > slice that imports no other feature: domains implement its reader ports, AI features call it. `techcore/text/HuText`
 > holds the Hungarian number and duration wording the readers share; new message keys `LIFELOG_*`; new frozen ArchUnit

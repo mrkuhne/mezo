@@ -181,14 +181,14 @@ class MesoPlanCandidatesContractIT extends ApiIntegrationTest {
     void noLlmCalled() {
         candidates(MesoPlanCandidatesRequest.builder()
             .daysOfWeek(Set.of("Hét", "Sze", "Pén")).weeks(6).build());
-        verify(llm, never()).propose(any());
+        verify(llm, never()).propose(any(), any());
 
         // the mock is live: generate does consult it
-        org.mockito.Mockito.when(llm.propose(any())).thenReturn(Optional.empty());
+        org.mockito.Mockito.when(llm.propose(any(), any())).thenReturn(Optional.empty());
         postForBody("/api/train/meso-plans/generate", MesoPlanGenerateRequest.builder()
             .daysOfWeek(Set.of("Hét", "Sze", "Pén")).weeks(6).build(), ownerAuthHeaders(), HttpStatus.OK,
             MesoPlanGenerateResponse.class);
-        verify(llm, times(1)).propose(any());
+        verify(llm, times(1)).propose(any(), any());
     }
 
     @Test

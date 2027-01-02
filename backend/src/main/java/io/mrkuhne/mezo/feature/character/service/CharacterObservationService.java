@@ -10,6 +10,8 @@ import io.mrkuhne.mezo.feature.character.entity.ObservationSignalsEnvelope;
 import io.mrkuhne.mezo.feature.character.repository.CharacterObservationRepository;
 import io.mrkuhne.mezo.feature.character.repository.CharacterReplyRepository;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -17,6 +19,7 @@ import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -32,7 +35,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.DigestUtils;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -54,6 +58,15 @@ public class CharacterObservationService {
     /** The observation prompt's first line — the fake LLM keys its deterministic answer on it. */
     public static final String OBSERVATION_MARKER = "KARAKTER-MEGFIGYELÉS-FELADAT";
 
+    private static final String BACKGROUND = """
+
+
+            A fenti kép csak háttér: abban segít, hogy jól értsd az alábbi jeleket. Megfigyelést kizárólag a számozott
+            jelekről írj, a képből ne keress újat, de ne is mondj neki ellent: ha a nap megmagyarázza a jelet (betegség,
+            utazás, más mozgás), azt vedd figyelembe.
+
+            """;
+
     private static final int MAX_DRAFTS_PER_EXPERT = 3;
     private static final short MIN_SALIENCE = 1;
     private static final short MAX_SALIENCE = 5;
@@ -74,20 +87,35 @@ public class CharacterObservationService {
     private final CharacterRunLog runLog;
     private final PromptPersona promptPersona;
     private final LearningPauseService learningPause;
+    private final ContextSnapshotAssembler snapshots;
+    private final SensitivityGate gate;
+    private final PlatformTransactionManager transactionManager;
 
     /** One drafted observation as the LLM returns it, before validation/clamping. */
     record Draft(String text, Integer salience, List<String> dimensionKeys) {}
 
-    private record ExpertResult(int written, boolean success) {}
+    private record ExpertResult(List<CharacterObservationEntity> rows, boolean success) {}
 
-    /** Runs the nightly pass for one owner/day; returns the number of observation rows written. */
-    @Transactional
+    /** What the day asks now, and what the run will have seen when the experts have answered. */
+    private record Look(boolean first, Map<String, DetectorSignal> now, Set<String> seen,
+                        Map<String, List<DetectorSignal>> questions) {}
+
+    private record Answers(List<CharacterObservationEntity> rows, boolean success, Set<String> answered) {}
+
+    /**
+     * Runs the nightly pass for one owner/day; returns the number of observation rows written. The experts are asked
+     * between two short transactions: no connection waits for the model.
+     */
     public int generateForDay(UUID owner, LocalDate day) {
         if (learningPause.isPausedDay(owner, day)) {
             // mezo-rrjxe ("Most ne tanulj"): a paused day/period yields no persisted observation
             return 0;
         }
-        return budget.run(owner, false, () -> generateForDayWithinBudget(owner, day));
+        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+        Look look = transaction.execute(tx -> look(owner, day).orElse(null));
+        if (look == null) return 0;
+        Answers answers = budget.run(owner, false, () -> ask(owner, day, look.questions()));
+        return Objects.requireNonNull(transaction.execute(tx -> keep(owner, day, look, answers)));
     }
 
     /**
@@ -95,7 +123,7 @@ public class CharacterObservationService {
      * (mezo-r36n9.585): a late log or a correction changes its signals, and only what changed is asked. An observation
      * whose signal is gone is taken back unless the council has discussed it or he has answered it.
      */
-    private int generateForDayWithinBudget(UUID owner, LocalDate day) {
+    private Optional<Look> look(UUID owner, LocalDate day) {
         CharacterRunLog.Observed before = runLog.observed(owner, day);
         Map<String, DetectorSignal> now = new LinkedHashMap<>();
         try {
@@ -104,17 +132,17 @@ public class CharacterObservationService {
         } catch (RuntimeException failure) {
             if (!before.succeeded()) runLog.recordObservationFailure(owner, day);
             log.warn("Observation input gathering failed for owner {} day {}", owner, day, failure);
-            return 0;
+            return Optional.empty();
         }
-        if (!before.succeeded()) return firstLook(owner, day, now, before.seen());
+        if (!before.succeeded()) return Optional.of(firstLook(owner, day, now, before.seen()));
         if (before.seen() == null) {
             runLog.recordSeen(owner, day, now.keySet());
-            return 0;
+            return Optional.empty();
         }
         return secondLook(owner, day, now, before.seen());
     }
 
-    private int firstLook(UUID owner, LocalDate day, Map<String, DetectorSignal> now, Set<String> seenBefore) {
+    private Look firstLook(UUID owner, LocalDate day, Map<String, DetectorSignal> now, Set<String> seenBefore) {
         Set<String> seen = new LinkedHashSet<>(seenBefore == null ? Set.of() : seenBefore);
         Set<String> spoke = new HashSet<>(); // idempotent catch-up re-run
         observationRepository.findByCreatedByAndDay(owner, day).forEach(row -> {
@@ -123,49 +151,67 @@ public class CharacterObservationService {
         });
         Map<String, List<DetectorSignal>> questions = byExpert(open(now, seen));
         questions.keySet().removeAll(spoke);
-        Answers answers = ask(owner, day, questions);
-        seen.addAll(answers.answered());
-
-        // Valid [] and zero detector signals are quiet SUCCESS; parse/provider failures are
-        // FAILED even when another expert produced useful rows. Readiness shares this commit.
-        runLog.recordObservation(owner, day, answers.written(), questions.size(), detectorKeys(now.values()),
-                List.copyOf(questions.keySet()), answers.success(), seen);
-        return answers.written();
+        return new Look(true, now, seen, questions);
     }
 
-    private int secondLook(UUID owner, LocalDate day, Map<String, DetectorSignal> now, Set<String> seenBefore) {
-        List<CharacterObservationEntity> untrue = observationRepository.findByCreatedByAndDay(owner, day).stream()
-                .filter(row -> marks(row).stream().anyMatch(mark -> !now.containsKey(mark)))
-                .filter(row -> mayBeTakenBack(owner, row)).toList();
+    private Optional<Look> secondLook(UUID owner, LocalDate day, Map<String, DetectorSignal> now,
+                                      Set<String> seenBefore) {
+        List<CharacterObservationEntity> untrue = untrue(owner, day, now);
         Set<String> seen = new LinkedHashSet<>(seenBefore);
         untrue.forEach(row -> seen.removeAll(marks(row)));
         List<DetectorSignal> open = open(now, seen);
-        if (open.isEmpty() && untrue.isEmpty()) return 0;
-
-        observationRepository.deleteAll(untrue);
-        Map<String, List<DetectorSignal>> questions = byExpert(open);
-        Answers answers = ask(owner, day, questions);
-        seen.addAll(answers.answered()); // what got no answer stays open for the next night
-        runLog.recordSecondLook(owner, day, answers.written() - untrue.size(), questions.size(), detectorKeys(open),
-                List.copyOf(questions.keySet()), seen);
-        return answers.written();
+        return open.isEmpty() && untrue.isEmpty() ? Optional.empty()
+                : Optional.of(new Look(false, now, seen, byExpert(open)));
     }
 
-    private record Answers(int written, boolean success, Set<String> answered) {}
+    private int keep(UUID owner, LocalDate day, Look look, Answers answers) {
+        Set<String> seen = new LinkedHashSet<>(look.seen());
+        seen.addAll(answers.answered()); // what got no answer stays open for the next night
+        List<String> experts = List.copyOf(look.questions().keySet());
+        int written = answers.rows().size();
+        if (look.first()) {
+            observationRepository.saveAll(answers.rows());
+            // Valid [] and zero detector signals are quiet SUCCESS; parse/provider failures are
+            // FAILED even when another expert produced useful rows. Readiness shares this commit.
+            runLog.recordObservation(owner, day, written, experts.size(), detectorKeys(look.now().values()), experts,
+                    answers.success(), seen);
+            return written;
+        }
+        // read again: he may have answered one while the experts were thinking
+        List<CharacterObservationEntity> untrue = untrue(owner, day, look.now());
+        observationRepository.deleteAll(untrue);
+        observationRepository.saveAll(answers.rows());
+        runLog.recordSecondLook(owner, day, written - untrue.size(), experts.size(),
+                detectorKeys(look.questions().values().stream().flatMap(List::stream).toList()), experts, seen);
+        return written;
+    }
 
     private Answers ask(UUID owner, LocalDate day, Map<String, List<DetectorSignal>> questions) {
-        int written = 0;
+        List<CharacterObservationEntity> rows = new ArrayList<>();
         boolean success = true;
         Set<String> answered = new LinkedHashSet<>();
+        String lived = questions.isEmpty() ? "" : lived(owner, day);
         for (Map.Entry<String, List<DetectorSignal>> question : questions.entrySet()) {
-            ExpertResult result = generateForExpert(owner, day, question.getKey(), question.getValue());
-            written += result.written();
+            ExpertResult result = generateForExpert(owner, day, question.getKey(), question.getValue(), lived);
+            rows.addAll(result.rows());
             success &= result.success();
             if (result.success()) {
                 question.getValue().forEach(signal -> answered.add(mark(signal.detectorKey(), signal.summary())));
             }
         }
-        return new Answers(written, success, answered);
+        return new Answers(rows, success, answered);
+    }
+
+    /** The day behind the signals, from the common source: nothing here picks what is told. */
+    private String lived(UUID owner, LocalDate day) {
+        return snapshots.facts(AiFeature.OBSERVATION, owner, day, gate.proactive()).text().strip() + BACKGROUND;
+    }
+
+    /** What an expert said of a signal that is gone. */
+    private List<CharacterObservationEntity> untrue(UUID owner, LocalDate day, Map<String, DetectorSignal> now) {
+        return observationRepository.findByCreatedByAndDay(owner, day).stream()
+                .filter(row -> marks(row).stream().anyMatch(mark -> !now.containsKey(mark)))
+                .filter(row -> mayBeTakenBack(owner, row)).toList();
     }
 
     private static List<DetectorSignal> open(Map<String, DetectorSignal> now, Set<String> seen) {
@@ -198,7 +244,8 @@ public class CharacterObservationService {
         return DigestUtils.md5DigestAsHex((detectorKey + '\n' + summary).getBytes(StandardCharsets.UTF_8));
     }
 
-    private ExpertResult generateForExpert(UUID owner, LocalDate day, String expertKey, List<DetectorSignal> expertSignals) {
+    private ExpertResult generateForExpert(UUID owner, LocalDate day, String expertKey, List<DetectorSignal> expertSignals,
+                                           String lived) {
         CharacterExpertCatalog.Expert expert;
         String raw;
         try {
@@ -208,27 +255,27 @@ public class CharacterObservationService {
             expert = CharacterExpertCatalog.byKey(expertKey);
             String systemPrompt =
                     promptPersona.render(owner, OBSERVATION_MARKER + "\n" + expert.systemPersona() + "\n" + outputContract());
-            String userMessage = userMessage(day, expertSignals);
+            String userMessage = lived + userMessage(day, expertSignals);
             raw = llmCallContextHolder.runWith(
                     LlmCallContext.of(AiFeature.OBSERVATION, "observe", "expert", null),
                     () -> companionLlm.complete(systemPrompt, userMessage));
         } catch (Exception e) {
             log.warn("Observation generation failed for owner {} expert {} day {}", owner, expertKey, day, e);
-            return new ExpertResult(0, false);
+            return new ExpertResult(List.of(), false);
         }
 
         Optional<List<Draft>> parsed = parse(raw, owner, expertKey, day);
-        if (parsed.isEmpty()) return new ExpertResult(0, false);
+        if (parsed.isEmpty()) return new ExpertResult(List.of(), false);
         List<Draft> drafts = parsed.get();
-        if (drafts.isEmpty()) return new ExpertResult(0, true);
+        if (drafts.isEmpty()) return new ExpertResult(List.of(), true);
 
         ObservationSignalsEnvelope signalsEnvelope = new ObservationSignalsEnvelope(expertSignals.stream()
                 .map(s -> new ObservationSignalsEnvelope.Signal(s.detectorKey(), s.summary(), List.of()))
                 .toList());
 
-        int written = 0;
+        List<CharacterObservationEntity> rows = new ArrayList<>();
         for (Draft draft : drafts) {
-            if (written >= MAX_DRAFTS_PER_EXPERT) {
+            if (rows.size() >= MAX_DRAFTS_PER_EXPERT) {
                 break;
             }
             if (draft == null || draft.text() == null || draft.text().isBlank()) {
@@ -243,10 +290,9 @@ public class CharacterObservationService {
             entity.setDimensionKeys(new ObservationDimensionKeysEnvelope(resolveDimensionKeys(draft, expert)));
             entity.setSignals(signalsEnvelope);
             entity.setConsumedByConferenceId(null);
-            observationRepository.save(entity);
-            written++;
+            rows.add(entity);
         }
-        return new ExpertResult(written, written > 0);
+        return new ExpertResult(rows, !rows.isEmpty());
     }
 
     private static String outputContract() {

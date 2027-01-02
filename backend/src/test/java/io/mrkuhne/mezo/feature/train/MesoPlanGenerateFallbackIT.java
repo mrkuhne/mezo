@@ -101,12 +101,12 @@ class MesoPlanGenerateFallbackIT extends ApiIntegrationTest {
 
     @Test
     void overTimeLlmPickFallsBackToTheDeterministicPlan() {
-        when(llm.propose(any())).thenReturn(Optional.empty());
+        when(llm.propose(any(), any())).thenReturn(Optional.empty());
         MesoPlanGenerateResponse deterministic = generate(120);
         assertThat(deterministic.getLlmUsed()).isFalse();
         deterministicIds.set(ids(deterministic.getTemplate().getDays()));
 
-        when(llm.propose(any())).thenAnswer(inv -> lightPicks(inv.getArgument(0)));
+        when(llm.propose(any(), any())).thenAnswer(inv -> lightPicks(inv.getArgument(1)));
         MesoPlanGenerateResponse llmPlan = generate(120);   // fits: the pick stands
         assertThat(llmPlan.getLlmUsed()).isTrue();
         assertThat(llmPlan.getRationale()).isEqualTo(RATIONALE);

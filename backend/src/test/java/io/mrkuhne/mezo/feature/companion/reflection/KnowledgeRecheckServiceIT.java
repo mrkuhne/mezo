@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
+import io.mrkuhne.mezo.feature.companion.entity.PatternEvidenceEnvelope;
 import io.mrkuhne.mezo.feature.companion.entity.TestPlanEnvelope;
-import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope;
 import io.mrkuhne.mezo.feature.companion.reflection.service.KnowledgeRecheckService;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
@@ -14,12 +14,18 @@ import io.mrkuhne.mezo.feature.companion.repository.PatternEventRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.PatternService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.RecordingCompanionLlm;
+import io.mrkuhne.mezo.support.populator.PantryItemPopulator;
 import io.mrkuhne.mezo.support.populator.PatternPopulator;
+import io.mrkuhne.mezo.support.populator.SupplementIntakePopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 
@@ -35,6 +41,7 @@ import org.springframework.test.context.TestPropertySource;
  * the veto itself via {@code max-per-day=0} instead (the {@code QuickNoticeBudgetOffIT} idiom).
  */
 @ActiveProfiles("companion-fake")
+@Import(RecordingCompanionLlm.class)
 @TestPropertySource(properties = {
         "mezo.companion.reflection.notice.quiet-from=00:00",
         "mezo.companion.reflection.notice.quiet-to=00:00"})
@@ -46,7 +53,9 @@ class KnowledgeRecheckServiceIT extends AbstractIntegrationTest {
     @Autowired private KnowledgeFactRepository knowledgeFactRepository;
     @Autowired private PatternPopulator patternPopulator;
     @Autowired private UserPopulator userPopulator;
-    @Autowired private FakeCompanionLlm fakeCompanionLlm;
+    @Autowired private RecordingCompanionLlm recorded;
+    @Autowired private PantryItemPopulator pantry;
+    @Autowired private SupplementIntakePopulator intakes;
 
     private static final String DEFAULT_CLAIM = "Reggelente fél liter vizet iszol.";
 
@@ -113,6 +122,35 @@ class KnowledgeRecheckServiceIT extends AbstractIntegrationTest {
         assertThat(sourceFact.getFactText()).isEqualTo(DEFAULT_CLAIM);
     }
 
+    /** mezo-r36n9.585: the slow answer is waited for with no database connection held. */
+    @Test
+    void testRunFor_shouldAskTheModelBeforeItSaves() {
+        UUID owner = userPopulator.createUser().getId();
+        confirmedPlanlessPromoted(owner);
+        recorded.forget();
+
+        assertThat(recheckService.runFor(owner)).isEqualTo(1);
+
+        assertThat(recorded.calls()).singleElement().satisfies(call -> assertThat(call.saving()).isFalse());
+    }
+
+    /** mezo-r36n9.585: a cited fact keeps its words on the new row, or its card would show nothing. */
+    @Test
+    void testRunFor_shouldCarryTheWordsOfACitedFact() {
+        UUID owner = userPopulator.createUser().getId();
+        PatternEntity confirmed = confirmedPlanlessPromoted(owner);
+        String ref = "supplement:" + intakes.createIntake(owner, pantry.createSupplement(owner, "Cink").getId(),
+                LocalDate.now(), "evening").getId();
+        confirmed.setEvidence(new PatternEvidenceEnvelope(List.of(ref), Map.of(ref, "Étrend-kiegészítő · ma · Cink")));
+        patternPopulator.save(confirmed);
+
+        recheckService.runFor(owner);
+
+        PatternEntity drift = patternRepository.findByCreatedByAndKindAndPairKeyAndDeletedFalse(
+                owner, PatternEntity.KIND_REFLECTION, "drift-" + confirmed.getId()).orElseThrow();
+        assertThat(drift.getEvidence().labels()).containsEntry(ref, "Étrend-kiegészítő · ma · Cink");
+    }
+
     /**
      * S2 delta (final-review adjudications 2026-09-25): a drift row is the quarterly pass's own
      * OUTPUT — even confirmed and promotable in principle, it must never be re-asked about.
@@ -134,12 +172,12 @@ class KnowledgeRecheckServiceIT extends AbstractIntegrationTest {
         fact = knowledgeFactRepository.saveAndFlush(fact);
         drift.setPromotedFactId(fact.getId());
         patternPopulator.save(drift);
-        int callsBefore = fakeCompanionLlm.completeCallCount();
+        int callsBefore = recorded.calls().size();
 
         int created = recheckService.runFor(owner);
 
         assertThat(created).isEqualTo(0);
-        assertThat(fakeCompanionLlm.completeCallCount()).isEqualTo(callsBefore);
+        assertThat(recorded.calls().size()).isEqualTo(callsBefore);
     }
 
     @Test
@@ -197,13 +235,13 @@ class KnowledgeRecheckServiceIT extends AbstractIntegrationTest {
     void testRunFor_shouldSkip_whenFactIsMutedFromPrompt() {
         UUID owner = userPopulator.createUser().getId();
         confirmedPlanlessPromoted(owner, DEFAULT_CLAIM, false);
-        int callsBefore = fakeCompanionLlm.completeCallCount();
+        int callsBefore = recorded.calls().size();
 
         int created = recheckService.runFor(owner);
 
         assertThat(created).isEqualTo(0);
         // A muted fact is the user's own "leave it alone" — never even ASKED about.
-        assertThat(fakeCompanionLlm.completeCallCount()).isEqualTo(callsBefore);
+        assertThat(recorded.calls().size()).isEqualTo(callsBefore);
     }
 
     @Test

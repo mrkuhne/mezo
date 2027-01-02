@@ -4,7 +4,6 @@ import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.NarrativeNoteSource;
-import io.mrkuhne.mezo.feature.companion.embedding.TrainingNoteMentionSweep;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.service.GraphEdgeStructurer;
@@ -16,12 +15,6 @@ import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
-import io.mrkuhne.mezo.feature.journal.entity.DecisionEntryEntity;
-import io.mrkuhne.mezo.feature.journal.entity.GratitudeEntryEntity;
-import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
-import io.mrkuhne.mezo.feature.journal.repository.DecisionEntryRepository;
-import io.mrkuhne.mezo.feature.journal.repository.GratitudeEntryRepository;
-import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -31,11 +24,6 @@ import io.mrkuhne.mezo.feature.people.entity.PersonFactEntity;
 import io.mrkuhne.mezo.feature.people.repository.MentionRepository;
 import io.mrkuhne.mezo.feature.people.repository.PersonRepository;
 import io.mrkuhne.mezo.feature.people.service.PersonFactService;
-import io.mrkuhne.mezo.feature.ritual.repository.RitualDayRepository;
-import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
-import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
-import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
-import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.text.SafeTruncate;
 import io.mrkuhne.mezo.techcore.text.TextFold;
@@ -182,14 +170,9 @@ public class PersonExtractionService {
     private final CompanionLlm companionLlm;
     private final PersonRepository personRepository;
     private final MentionRepository mentionRepository;
-    private final JournalEntryRepository journalEntryRepository;
-    private final GratitudeEntryRepository gratitudeEntryRepository;
-    private final DecisionEntryRepository decisionEntryRepository;
-    private final RitualDayRepository ritualDayRepository;
+    private final OwnWords ownWords;
     private final DailySummaryRepository dailySummaryRepository;
     private final AiMessageRepository aiMessageRepository;
-    private final WorkoutSessionRepository workoutSessionRepository;
-    private final SportSessionRepository sportSessionRepository;
     // A jegyzet-források (aktivitás, check-in) a NarrativeNoteSource porton át jönnek, nem
     // közvetlen repository-importtal: a companion → activity irány ÚJ szelet-ciklust zárna
     // (activity → companion már létezik), lásd a port javadocját.
@@ -441,13 +424,9 @@ public class PersonExtractionService {
     /**
      * A nap MINDEN saját szövege, amibe a felhasználó embert írhat (mezo-06o0.10).
      *
-     * <p>Korábban ez csak napló + esti reflexió + napi összefoglaló volt — a determinisztikus
-     * név-match ennél már régen szélesebb ({@code MentionDetectionListener}: napló/hála/döntés,
-     * {@code ReflectionMentionListener}: napzárás, {@code NoteMentionCatchUp}: aktivitás- és
-     * check-in-jegyzet, {@code ChatMentionListener}: chat, {@code TrainingNoteMentionSweep}:
-     * edzés- és sport-jegyzet), de az csak MÁR ISMERT embert talál meg. Új arc kizárólag ebből a narratívából születhet, tehát ami nincs benne, abból soha
-     * nem lesz jelölt: egy hálabejegyzésben vagy chatben először felbukkanó ember láthatatlan
-     * maradt. A két útnak ugyanazt a szöveghalmazt kell látnia.
+     * <p>Új arc kizárólag ebből a narratívából születhet: ami nincs benne, abból soha nem lesz jelölt. Ezért a
+     * szavai a közös ténytárból jönnek ({@link OwnWords}, mezo-r36n9.585), nem egy itteni táblalistából; mellettük
+     * csak az áll, ami nem tény: az aktivitás-jegyzet, a karakter-válasz, a chat és a napi összefoglaló.
      *
      * <p>A {@code NAPI ÖSSZEFOGLALÓ} a kakukktojás: nem a user szava, hanem generált próza az
      * aznapi adatokból. Benne marad (a S4 óta itt van, és néven nevezhet valakit, akit a nyers
@@ -462,56 +441,18 @@ public class PersonExtractionService {
      */
     private String gatherNarrative(UUID userId, LocalDate day) {
         StringBuilder sb = new StringBuilder();
-        for (JournalEntryEntity entry : journalEntryRepository
-                .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(userId, day, day)) {
-            if (recordPaused(userId, "journal_entry", entry.getId(), entry.getCreatedAt())) {
-                continue;
-            }
-            append(sb, "NAPLÓ", entry.getText());
-        }
-        for (GratitudeEntryEntity entry : gratitudeEntryRepository
-                .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(userId, day, day)) {
-            if (recordPaused(userId, "gratitude_entry", entry.getId(), entry.getCreatedAt())) {
-                continue;
-            }
-            append(sb, "HÁLA", entry.getText());
-        }
-        for (DecisionEntryEntity decision : decisionEntryRepository
-                .findByCreatedByAndDecidedOnBetweenAndDeletedFalseOrderByDecidedOnAsc(userId, day, day)) {
-            if (recordPaused(userId, "decision_entry", decision.getId(), decision.getCreatedAt())) {
-                continue;
-            }
-            append(sb, "DÖNTÉS", decision.getOutcomeText() == null
-                ? decision.getDecisionText()
-                : decision.getDecisionText() + "\n" + decision.getOutcomeText());
-        }
-        ritualDayRepository.findByCreatedByAndRitualDate(userId, day)
-            .filter(r -> !recordPaused(userId, "ritual_day", r.getId(), r.getClosedAt()))
-            .ifPresent(r -> append(sb, "ESTI REFLEXIÓ", r.getReflectionText()));
+        ownWords.of(AiFeature.PEOPLE, userId, day).forEach(line -> append(sb, "", line));
         for (NarrativeNoteSource source : noteSources.orderedStream().toList()) {
-            String label = NarrativeNoteSource.CHECKIN_NOTE.equals(source.kind())
-                ? "CHECK-IN JEGYZET" : "AKTIVITÁS";
+            if (NarrativeNoteSource.CHECKIN_NOTE.equals(source.kind())) {
+                continue;   // a fact: its words came with the others
+            }
             for (NarrativeNoteSource.Note note : source.notesOn(userId, day)) {
                 if (recordPaused(userId, io.mrkuhne.mezo.feature.companion.embedding.NoteMentionCatchUp
                         .noteTable(source.kind()), note.id(), note.createdAt())) {
                     continue;
                 }
-                append(sb, label, note.text());
+                append(sb, "AKTIVITÁS: ", note.text());
             }
-        }
-        for (WorkoutSessionEntity workout
-                : workoutSessionRepository.findByCreatedByAndDateOrderByCreatedAtAsc(userId, day)) {
-            if (recordPaused(userId, "workout_session", workout.getId(), workout.getCreatedAt())) {
-                continue;
-            }
-            append(sb, "EDZÉS-JEGYZET", TrainingNoteMentionSweep.workoutText(workout));
-        }
-        for (SportSessionEntity sport
-                : sportSessionRepository.findByCreatedByAndDeletedFalseAndDateOrderByTimeAsc(userId, day)) {
-            if (recordPaused(userId, "sport_session", sport.getId(), sport.getCreatedAt())) {
-                continue;
-            }
-            append(sb, "SPORT-JEGYZET", sport.getNotes());
         }
         // S8 (mezo-d6ivw.12): a message "ezt ne jegyezd meg" blocked stays out — otherwise the night
         // re-reads what the owner forgot and saves it again in other words (capture only drops
@@ -524,10 +465,10 @@ public class PersonExtractionService {
             if (learningPause.isPausedAt(userId, message.getCreatedAt())) {
                 continue;
             }
-            append(sb, "CHAT", message.getContent());
+            append(sb, "CHAT: ", message.getContent());
         }
         dailySummaryRepository.findByCreatedByAndSummaryDate(userId, day)
-            .ifPresent(s -> append(sb, "NAPI ÖSSZEFOGLALÓ", s.getNarrative()));
+            .ifPresent(s -> append(sb, "NAPI ÖSSZEFOGLALÓ: ", s.getNarrative()));
         String narrative = sb.toString().trim();
         return narrative.length() <= NARRATIVE_MAX_CHARS
             ? narrative
@@ -544,7 +485,7 @@ public class PersonExtractionService {
             return;
         }
         String trimmed = text.trim();
-        sb.append(label).append(": ")
+        sb.append(label)
             .append(trimmed.length() <= NARRATIVE_PIECE_MAX_CHARS
                 ? trimmed : SafeTruncate.truncate(trimmed, NARRATIVE_PIECE_MAX_CHARS))
             .append('\n');

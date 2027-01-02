@@ -2,7 +2,7 @@
 title: Recipes (Receptek)
 type: feature-domain
 status: done
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [fuel, recipe, frontend, data-layer, backend, llm, allergens, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/recipe
@@ -11,6 +11,10 @@ related: [fuel, pantry, boop-ios, _platform-data-layer, companion]
 ---
 
 # Recipes (Receptek) — Feature Documentation
+
+> **2027-01-02 — the workshop knows the week (`mezo-r36n9.585`, slice 7, [`lifelog.md`](lifelog.md)).** `RecipeWorkshopLlm.complete` takes the
+> feature and the owner's id; a turn and a card preview start with the last seven days, today and the coming week as background
+> (`HelperContext`). `RecipeWorkshopService.turn` asks the model outside a transaction.
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** The recipe calls are named
 > by `AiFeature`. No behaviour changed. Details: [`lifelog.md`](lifelog.md).

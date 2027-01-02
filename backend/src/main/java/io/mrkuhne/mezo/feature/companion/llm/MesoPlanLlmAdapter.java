@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.train.service.MesoPlanLlm;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -46,17 +47,18 @@ public class MesoPlanLlmAdapter implements MesoPlanLlm {
             """;
 
     private final CompanionLlm companionLlm;
+    private final HelperContext context;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
 
     @Override
-    public Optional<Suggestion> propose(Request request) {
-        String user = buildUserPayload(request);
+    public Optional<Suggestion> propose(UUID user, Request request) {
         String raw;
         try {
+            String task = context.before(AiFeature.TRAINING_PLAN, user, buildUserPayload(request));
             raw = llmCallContextHolder.runWith(
                 LlmCallContext.of(AiFeature.TRAINING_PLAN),
-                () -> companionLlm.completeSmart(SYSTEM_PROMPT, user));
+                () -> companionLlm.completeSmart(SYSTEM_PROMPT, task));
         } catch (Exception e) {
             log.warn("Meso plan LLM call failed — deterministic fill stays", e);
             return Optional.empty();
