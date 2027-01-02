@@ -158,7 +158,7 @@ struct PHetiRendPage: View {
                     Button { sheet = .event(e) } label: { PHetiRendEvent(event: e, opens: !offline) }
                         .buttonStyle(PCPress()).disabled(offline)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(sportEventDateLabel(e.date)), \(sportEventTitle(e)), \(sportEventLine(e))")
+                        .accessibilityLabel("\(sportEventDateLabel(e.date)), \(sportEventTitle(e)), \(hetClock(e.time)), \(hetSpan(e.durationMin))\(e.location.map { ", \($0)" } ?? "")")
                         .accessibilityHint("Megnyitja a szerkesztést").accessibilityAddTraits(.isButton)
                 }
                 PCQuietButton(title: "Új esemény", symbol: "plus") { sheet = .newEvent }

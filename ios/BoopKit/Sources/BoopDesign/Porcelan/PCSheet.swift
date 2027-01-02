@@ -114,6 +114,9 @@ public struct PCSheetFoot: View {
             if let problem {
                 Text(problem).font(PCFont.footnote).foregroundStyle(PC.worse)
                     .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 14).padding(.vertical, 10)
+                    // its own pane: the form scrolls behind the foot, and the two texts must not run together
+                    .background { RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous).fill(.regularMaterial) }
             }
             HStack {
                 Spacer(minLength: 0)

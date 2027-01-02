@@ -35,7 +35,7 @@ extension SportLogSheet {
                     if detected != nil, !effortPicked { rpe = DetectedMovement.effort(for: $0) }
                 }
                 if let detected { PSportDetected(movement: detected, start: $startedAt, minutes: $minutes) } else {
-                    PCStepper(label: "Mennyi ideig?", value: sportClock(minutes),
+                    PCStepper(label: "Mennyi ideig?", value: hetSpan(minutes),
                               onDown: { minutes = max(15, minutes - 15) }, onUp: { minutes = min(300, minutes + 15) })
                 }
             }
