@@ -121,7 +121,7 @@ struct CsengoModelTests {
         let env = RitmusEnvironment(ledgerDirectory: root.appendingPathComponent("ledger"),
                                     outboxDirectory: root.appendingPathComponent("outbox"),
                                     sender: NoSend(), line: { _, _ in "" }, snapshot: { _ in CheckInSnapshotValue() },
-                                    plans: nil, clock: { now }, calendar: Self.cal)
+                                    plans: nil, settle: .milliseconds(20), clock: { now }, calendar: Self.cal)
         defer { env.retire() }
         let m = Self.model()
         await suly.load()
@@ -129,7 +129,8 @@ struct CsengoModelTests {
         #expect(m.cards.contains { $0.kind == .meres }, "one weigh-in this week, two needed")
 
         server.logs = #"[{"id":"w1","date":"2026-12-15","value":84.9},{"id":"w2","date":"2026-12-19","value":84.6}]"#
-        env.weightChanged()   // what the „+" weight sheet and the delivery do
+        env.days.changed("2026-12-19", [.weight])   // what the delivery does
+        await env.days.settled()
         await m.refresh(evad: nil, aHeted: nil, ritmus: env, suly: suly, testadatok: nil)
 
         #expect(!m.cards.contains { $0.kind == .meres }, "he weighed in: the to-do is gone")

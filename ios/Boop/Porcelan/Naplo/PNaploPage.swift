@@ -35,6 +35,8 @@ struct PNaploPage: View {
     /// The log sheet of „Másik napra" / „Hozzáírás" (Porcelán's `JournalSheet`).
     @State private var journalOpen = false
     @State private var toast: String?
+    /// How many changes of the day had been told when the page last read: what it already holds is not read again.
+    @State private var readAt = -1
     /// A missed moment of the shown day, caught up from the four moments.
     @State private var catchUpCover: NaploFourCover?
 
@@ -60,9 +62,8 @@ struct PNaploPage: View {
         .task(id: "\(chrome?.day.map(maDayString) ?? "")|\(env != nil)") { syncFromChrome() }
         .onChange(of: chrome?.day) { syncFromChrome() }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
-        .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
-        // a logged sport reached the server: a past day's brief again, and the food goal it raised (`mezo-r36n9.581`)
-        .onChange(of: env?.sportSavedTick) { Task { await loadFood(); await loadPastBrief() } }
+        // anything of the day on the page changed: its numbers, its lines and a past day's brief again (`mezo-r36n9.585`)
+        .onDayChange(env.map(day), ignoring: [.sets], readAt: { readAt }) { await refresh() }
         // no `.animation(value: selected)` here: it would morph every text and icon of the page while the week's seat slides
         .fullScreenCover(item: $catchUpCover) { c in
             Group {
@@ -153,6 +154,7 @@ struct PNaploPage: View {
     // MARK: - Data
 
     private func refresh() async {
+        readAt = env?.days.reports ?? 0
         async let food: Void = loadFood()
         async let naplo: Void = env?.refreshNaplo() ?? ()
         async let marks: Void = env?.refreshDayMarks() ?? ()
@@ -246,7 +248,7 @@ struct PNaploPage: View {
     // MARK: - Manual rows
 
     @ViewBuilder private func manualRows(_ env: RitmusEnvironment, day d: String, isToday: Bool, brief: Brief?) -> some View {
-        let _ = env.marksTick   // redraw on every tap and server read
+        let _ = env.days.waiting([.journal])   // redraw on every tap and server read
         let counts = env.dayMarks.counts(day: d)
         let water = etel.day.map { (ml: Int($0.consumed.water.rounded()), target: Int($0.targets.water.rounded())) }
         let canWrite = NaploPage.markWritable(d, today: env.today)

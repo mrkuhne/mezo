@@ -66,7 +66,7 @@ struct TestTab: View {
                 }
             }
             .task(id: suly != nil) { await suly?.load() }
-            .onChange(of: ritmus?.weightTick) { Task { await suly?.load(force: true) } }
+            .onAnyDayChange([.weight]) { await suly?.load(force: true) }
             .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
             .connectCover(link, isPresented: $connecting)
             .sheet(isPresented: $calendarOpen) {

@@ -226,12 +226,8 @@ struct MorningTriggers: View {
     var body: some View {
         Color.clear
             .task { await store.load(date: Date()) }
-            // A night typed by hand reached the server: the brief carries it now (`mezo-r36n9.334`).
-            .onChange(of: ritmus?.sleepTick) { Task { await store.load(date: Date()) } }
-            // A check-in reached the server: its answers are in the score now (`mezo-r36n9.288.21`).
-            .onChange(of: ritmus?.checkInTick) { Task { await store.load(date: Date()) } }
-            // A logged sport reached the server: it is on the timeline and in the load now (`mezo-r36n9.581`).
-            .onChange(of: ritmus?.sportSavedTick) { Task { await store.load(date: Date()) } }
+            // Anything of today changed at the server: the brief holds the whole day (`mezo-r36n9.585`).
+            .onDayChange(ritmus?.today, ignoring: [.sets, .money]) { await store.load(date: Date()) }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await store.load(date: Date()) } } }
             // left open past midnight: the new day's brief
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in

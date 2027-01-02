@@ -418,6 +418,11 @@ tags:
       Napi jelölők (mezo-r36n9.288.5) — per-day counters the Boop Napló tab taps
       up (alcohol drinks, caffeine cups). One row per user + date + kind; the
       phone sends the whole count (idempotent, last write wins).
+  - name: Lifelog
+    description: >-
+      The common source of what the owner logged (mezo-r36n9.585). The phone
+      only asks whether a day changed since it last looked; the numbers and
+      texts themselves come from the endpoints of their own area.
   - name: Credit
     description: >-
       Paid tiers and the Boop credit (mezo-r36n9.458). One balance in integer
@@ -20701,6 +20706,50 @@ paths:
           description: >-
             Validation failure (count out of range, kind unknown, date outside
             the window)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/lifelog/versions:
+    get:
+      tags:
+        - Lifelog
+      operationId: getDayVersions
+      summary: >-
+        What of each day has which version; another version means it was logged,
+        edited, deleted or written again (Lifelog)
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: >-
+            The days of the range (both ends included, at most 62 days)
+            something is known of, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DayVersion'
+        '400':
+          description: 'Range invalid (to before from, or longer than 62 days)'
           content:
             application/json:
               schema:
@@ -49421,6 +49470,24 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DayMarkerResponse'
+    DayVersion:
+      type: object
+      required:
+        - date
+        - kinds
+      properties:
+        date:
+          type: string
+          format: date
+        kinds:
+          type: object
+          additionalProperties:
+            type: string
+          description: >-
+            The version of each kind of thing the day has: a log (MEAL, SLEEP,
+            …), something that holds for longer (standing.GOAL, …) or a text
+            about the day (TEXT). Opaque, compare for equality only. A kind the
+            reader does not know may be anything of the day.
     CreditDenial:
       type: object
       required:

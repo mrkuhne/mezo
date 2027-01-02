@@ -103,7 +103,7 @@ final class CsengoModel {
     private(set) var listReady: CsengoTodo?
     /// Phone syncs run one at a time, in order: an older one can never finish after a newer one.
     private var syncing: Task<Void, Never>?
-    /// The last weigh-in tick the bell has read the weigh-ins for.
+    /// Where the weigh-ins stood when the bell last read them.
     private var weighInsSeen = 0
 
     init(state: CsengoState, notifier: CsengoNotifier? = CsengoNotifier(), clock: @escaping () -> Date = { BoopClock.now() },
@@ -134,8 +134,8 @@ final class CsengoModel {
     func refresh(evad: EvadStore?, aHeted: AHetedStore?, ritmus: RitmusEnvironment?, suly: SulyStore?,
                  testadatok: TestadatokStore?) async {
         // A weigh-in logged anywhere („+", chat) since the last look: the store reads once, so ask it again.
-        if let ritmus, let suly, ritmus.weightTick != weighInsSeen {
-            weighInsSeen = ritmus.weightTick
+        if let ritmus, let suly, ritmus.days.stamp(anyDay: [.weight]) != weighInsSeen {
+            weighInsSeen = ritmus.days.stamp(anyDay: [.weight])
             await suly.load(force: true)
         }
         var known: Set<CsengoKind> = [.lista]

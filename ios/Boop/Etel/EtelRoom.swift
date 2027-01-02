@@ -105,8 +105,10 @@ final class EtelStore {
     @ObservationIgnored private var food: FoodClient?
     var currentFood: FoodClient? { food }
     @ObservationIgnored private var now = Date()
-    /// Bumped whenever the day is replaced by a fresh read.
-    @ObservationIgnored private var dayVersion = 0
+    /// Water taps on their way, and how many the server took so far (`take`); what a read said of the water meanwhile.
+    @ObservationIgnored private var waterOnTheWay = 0
+    @ObservationIgnored private var waterTaken = 0
+    @ObservationIgnored private var readWater: Double?
     /// The day `takenIds` belongs to.
     @ObservationIgnored private var takenDay: String?
     @ObservationIgnored private var failedWater: (ml: Int, ref: UUID, at: Date)?
@@ -129,11 +131,12 @@ final class EtelStore {
         // (Ma's rows) always re-reads it, because the room — another store — may have ticked or unticked a group.
         let today = food.ymd(now)
         if takenDay != today || !extras { syncTaken(day: today) }
+        let asked = waterTaken
         async let d: Result<FoodDay, FoodFetchError>? = extras ? Self.attempt { try await food.day(now) } : nil
         async let p = Self.attempt { try await food.plan(now) }
         async let s = Self.attempt { (try await food.protocol(), try await food.stash()) }
         switch await d {
-        case .success(let v)?: day = v; dayVersion += 1; dayProblem = nil
+        case .success(let v)?: take(v, askedAt: asked)
         case .failure(let e)?: dayProblem = e
         case nil: break
         }
@@ -162,10 +165,24 @@ final class EtelStore {
     /// The day alone — the home ring's Étel number (`mezo-r36n9.152`): no plan, no coach, no photos.
     func loadDay(food: FoodClient, now: Date) async {
         self.food = food; self.now = now
+        let asked = waterTaken
         switch await Self.attempt({ try await food.day(now) }) {
-        case .success(let v): day = v; dayVersion += 1; dayProblem = nil; hideWaitingDeletes(freshPlan: false)
+        case .success(let v): take(v, askedAt: asked); hideWaitingDeletes(freshPlan: false)
         case .failure(let e): dayProblem = e
         }
+    }
+
+    /// The server's day, except the water when a tap is on its way or arrived since this read was asked for: the read may
+    /// not know of it, and the number he just saw go up must not fall back.
+    private func take(_ fresh: FoodDay, askedAt asked: Int) {
+        var fresh = fresh
+        if let shown = day, shown.date == fresh.date, waterOnTheWay > 0 || waterTaken != asked {
+            readWater = fresh.consumed.water
+            fresh.consumed.water = shown.consumed.water
+        } else {
+            readWater = nil
+        }
+        day = fresh; dayProblem = nil
     }
 
     /// What `loadDay` leaves out for a page that opens the day's meals (Kaja): Boop's written verdicts and the photos.
@@ -277,7 +294,7 @@ final class EtelStore {
             }
             plan = p
         }
-        if i != nil { day = d; dayVersion += 1 }
+        if i != nil { day = d }
         return RemovedMeal(meal: meal, index: i, windows: windows, emptied: emptied)
     }
 
@@ -294,7 +311,7 @@ final class EtelStore {
             for (w, state) in r.emptied where p.windows.indices.contains(w) { p.windows[w].state = state }
             plan = p
         }
-        day = d; dayVersion += 1
+        day = d
     }
 
     /// The taken groups of `day` as the phone last saved them (the room and Ma's rows share this key).
@@ -722,17 +739,22 @@ final class EtelStore {
     func addWater(_ ml: Int) async -> String {
         guard let food, var d = day else { return "Most nem tudom elküldeni" }
         let tap = failedWater.flatMap { $0.ml == ml ? $0 : nil } ?? (ml: ml, ref: UUID(), at: Date())
-        let version = dayVersion
         d.consumed.water += Double(ml)
         day = d
+        waterOnTheWay += 1
         do {
             try await food.water(ml: ml, date: now, clientRef: tap.ref, capturedAt: tap.at)
+            waterOnTheWay -= 1; waterTaken += 1; readWater = nil
             failedWater = nil
             return "Víz +\(ml) ml"
         } catch {
+            waterOnTheWay -= 1
             failedWater = tap
-            // A refresh that landed meanwhile replaced the day with the server's own count: leave that alone.
-            if version == dayVersion, var back = day { back.consumed.water -= Double(ml); day = back }
+            if var back = day, back.date == d.date {
+                // A read that landed meanwhile has the server's own count: with no other tap on its way that one is right.
+                back.consumed.water = waterOnTheWay == 0 ? readWater ?? back.consumed.water - Double(ml) : back.consumed.water - Double(ml)
+                day = back
+            }
             return "Nem sikerült elküldeni — próbáld újra"
         }
     }
@@ -1050,6 +1072,8 @@ struct EtelRoom: View {
     /// The meal sheet after a save from this room (mezo-r36n9.240, spec §5.4).
     @State private var moment = MealMomentModel()
     @State private var toast: String?
+    /// How many changes of the day had been told when the page last read: what it already holds is not read again.
+    @State private var readAt = -1
     @Environment(\.scenePhase) private var scenePhase
     /// The dimension whose sheet is open (page level, boop-ios.md §9).
     @State private var dimension: DimensionSelection?
@@ -1342,14 +1366,10 @@ struct EtelRoom: View {
             case .ma: break
             }
         }
-        .task(id: ritmus?.mealDraftsTick) { await store.refreshPending(ritmus?.food) }
-        // A meal from the global „+" (the shell's composer, not this room's), or a logged sport that reached the server
-        // and raised the day's goal: read the day again (`mezo-r36n9.239`, `.581`).
-        .onChange(of: outsideTick) { Task { await reload() } }
+        .task(id: ritmus?.days.waiting([.meal])) { await store.refreshPending(ritmus?.food) }
+        // A meal from the global „+", a chat card, or a logged sport that raised the day's goal: read the day again.
+        .onDayChange(store.ymd, readAt: { readAt }) { await reload() }
     }
-
-    /// Moves when something outside this room changed its day.
-    private var outsideTick: Int { (ritmus?.shellMealTick ?? 0) + (ritmus?.sportSavedTick ?? 0) }
 
     // MARK: Deleting a meal (mezo-r36n9.184)
 
@@ -1365,6 +1385,7 @@ struct EtelRoom: View {
         // Pull to refresh is also "the net is here": what waited on the phone goes out now. A send already on the
         // wire (a photo analysis can take a minute) must not hold the room back, so this never waits behind it.
         await ritmus?.food.flushUnlessBusy()
+        readAt = ritmus?.days.reports ?? 0
         await store.refreshPending(ritmus?.food)
         await store.load(food: food, now: BoopClock.now())
         if store.recipesLoaded || tab == .receptek { await store.loadRecipes(food: food) }

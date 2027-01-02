@@ -175,7 +175,7 @@ struct RootView: View {
             }
         }
         .background { if let ritmus, let penz, case .ready = session.state { PenzTriggers(env: ritmus, store: penz) } }
-        .background { if let credit, case .ready = session.state { CreditTriggers(store: credit) } }
+        .background { if let credit, case .ready = session.state { CreditTriggers(store: credit).environment(ritmus) } }
         .background { if let ritmus, let sport, case .ready = session.state { SportTriggers(env: ritmus, store: sport) } }
         .background {
             if let ritmus, let kapacitasStore, case .ready = session.state { KapacitasTriggers(env: ritmus, store: kapacitasStore) }
@@ -207,6 +207,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
+            session.onWrite(nil)
             penz = nil; credit = nil; CreditPay.setRefresher(nil); purchaser = nil; storeUpdates?.cancel(); storeUpdates = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; dayMessages = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil; night = nil; mozgas = nil
             BackgroundSyncHost.ritmus = nil; return
         }
@@ -293,6 +294,8 @@ struct RootView: View {
             cache = liveCache
             morning = MorningStore(client: session.client, cache: liveCache, onUnauthorized: signOut)
             ritmus = .live(client: session.client, health: HealthKitReader(), userId: me.id, train: liveTrain, raw: session.raw)
+            // whatever is written past the queue (an edit, a delete, a card of the chat, a Health sync) is asked after
+            session.onWrite { [weak live = ritmus] in Task { @MainActor in live?.days.wroteElsewhere() } }
             food = FoodClient(client: session.client, photos: session.photos)
             train = liveTrain
             penz = PenzStore(client: PenzClient(raw: session.raw), cache: cache)
@@ -444,8 +447,11 @@ private struct RitmusTriggers: View {
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 env.flushOnTrigger()
+                env.days.look()   // the night rewrote a text, the watch sent its day: the server knows more by now
                 foregrounds += 1
             }
+            .onDayChange(env.today, only: [.checkIn, .dayClose, .journal, .goal]) { await env.refreshDay(env.today) }
+            .environment(env)
             .task(id: p) {
                 await env.reminders.refresh(ledger: env.ledger, bedtimeTarget: p.target, askPermission: p.saved)
             }
@@ -453,7 +459,7 @@ private struct RitmusTriggers: View {
 }
 
 /// Pénz's upkeep, app-wide (L5 review): a cash expense queued, delivered or refused re-reads the outbox into the store,
-/// and a delivery or a capture re-reads the server — whether or not the Pénz page is open. Without it an expense the
+/// and a delivery re-reads the server — whether or not the Pénz page is open. Without it an expense the
 /// outbox delivered before the page was opened was neither pending nor among the transactions the store held, and the
 /// Terv card never counted unsent cash.
 private struct PenzTriggers: View {
@@ -462,23 +468,20 @@ private struct PenzTriggers: View {
     var body: some View {
         Color.clear
             .task { store.setPending(await env.outbox.queue) }
-            .onChange(of: env.penzTick) {
-                Task {
-                    store.setPending(await env.outbox.queue)
-                    await store.load(force: true)
-                }
-            }
+            .onChange(of: env.days.waiting([.money])) { Task { store.setPending(await env.outbox.queue) } }
+            .onAnyDayChange([.money]) { store.setPending(await env.outbox.queue); await store.load(force: true) }
             .onChange(of: env.refused.count) { Task { store.setPending(await env.outbox.queue) } }
+            .environment(env)
     }
 }
 
-/// A logged sport reached the server (`mezo-r36n9.581`): the sport week, its load and the body read again, whichever page
+/// A movement or its plan changed (`mezo-r36n9.581`): the sport week, its load and the body read again, whichever page
 /// it was logged from.
 private struct SportTriggers: View {
     let env: RitmusEnvironment
     let store: SportStore
     var body: some View {
-        Color.clear.onChange(of: env.sportSavedTick) { Task { await store.delivered() } }
+        Color.clear.onAnyDayChange([.movement, .plan]) { await store.delivered() }.environment(env)
     }
 }
 
@@ -490,8 +493,9 @@ private struct KapacitasTriggers: View {
     var body: some View {
         Color.clear
             .task { await store.syncOutbox() }
-            .onChange(of: env.kapacitasTick) { Task { await store.outboxChanged() } }
+            .onAnyDayChange([.capacity, .plan]) { await store.outboxChanged() }
             .onChange(of: env.refused.count) { Task { await store.syncOutbox() } }
+            .environment(env)
     }
 }
 
@@ -514,28 +518,22 @@ private struct WeeklyReviewTriggers: View {
     }
 }
 
-/// A plan card of the chat wrote or took back something (mezo-r36n9.414): the store of its area reads again.
+/// A habit or a plan changed, by a card of the chat too (mezo-r36n9.414): the store of its area reads again. The week's
+/// menu, list and experiment only when they were read before: a page that was never open loads by itself.
 private struct PlanCardTriggers: View {
     let env: RitmusEnvironment
     let habits: HabitStore?
     let evad: EvadStore?
     var body: some View {
-        Color.clear.onChange(of: env.planCardTick) {
-            let kind = env.planCard?.kind
-            Task {
-                switch kind {
-                case .habit: if SzokasokFeature.enabled { await habits?.refresh() }
-                case .tick, .fix, .remove:
-                    if SzokasokFeature.enabled { await habits?.refresh() }
-                    if kind == .tick, evad?.overview != nil { await evad?.menu.loadList(force: true) }
-                case .experiment: await evad?.experiments.load(force: true)
-                case .menu:
-                    await evad?.menu.loadMenu(force: true)
-                    await evad?.menu.loadList(force: true)
-                    await evad?.load(force: true)
-                default: break
-                }
+        Color.clear
+            .onAnyDayChange([.habit]) { if SzokasokFeature.enabled { await habits?.refresh() } }
+            .onAnyDayChange([.plan]) {
+                guard let evad, evad.overview != nil else { return }
+                await evad.menu.loadMenu(force: true)
+                await evad.menu.loadList(force: true)
+                await evad.experiments.load(force: true)
+                await evad.load(force: true)
             }
-        }
+            .environment(env)
     }
 }

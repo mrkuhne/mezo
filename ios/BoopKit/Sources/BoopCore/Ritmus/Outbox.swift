@@ -33,6 +33,29 @@ public enum OutboxKind: String, Codable, CaseIterable, Sendable {
     /// A Szokások tick / untick (`mezo-r36n9.380`): payload `{key, day}`, `POST|DELETE /api/habit/{key}/check`.
     /// **Never rename.**
     case habitTick, habitUntick
+
+    /// What a delivery of this kind moves on the pages (`DayChanges`). Without a `default` on purpose: a new kind of log
+    /// does not compile until it says what it touches.
+    public var dayKinds: Set<DayKind> {
+        switch self {
+        case .checkIn, .checkInNote: [.checkIn]
+        case .goal, .goalRemove: [.goal]
+        case .journal, .voice, .dayMarker: [.journal]
+        case .dayClose: [.dayClose]
+        // the chat fetches its own answer, and a computed draft is not a log yet (`DayChanges.waits`)
+        case .chatQuestion, .mealDraft: []
+        case .workoutStart: [.movement]
+        case .workoutSet, .workoutSetEdit, .workoutSkipExercise, .workoutFeedback, .workoutNote: [.sets]
+        case .workoutFinish, .workoutAsPlanned, .sportSession: [.movement]
+        case .penzExpense: [.money]
+        case .weightLog: [.weight]
+        case .sleepLog: [.sleep]
+        case .dayAdjustment: [.capacity, .plan]
+        case .supplementTick: [.supplement]
+        case .szakertokAnswer: [.texts]
+        case .habitTick, .habitUntick: [.habit]
+        }
+    }
 }
 
 /// One pending write. `id` is the client ref the server keys idempotency on, so a resend never duplicates.

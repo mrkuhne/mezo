@@ -139,6 +139,44 @@ struct EtelStoreTests {
         #expect(store.day?.consumed.water == 750)
     }
 
+    /// The page reads its day again on its own now (`mezo-r36n9.585`): a read asked for before the tap must not take back
+    /// the water he just saw go up, whether the tap is still on its way or already arrived.
+    @Test func aReadOlderThanTheTapDoesNotTakeTheWaterBack() async {
+        let store = await loaded()
+        let box = StoreBox(store)
+        transport.on("logWater") { _ in
+            await box.refresh(transport: self.transport, water: 500)   // does not know of the tap yet
+            await box.expectWater(750)
+            return (201, #"{"id":"22249a7e-d8f9-44c4-9a7e-93b03cd0c12e","date":"2026-11-13","amountMl":250}"#)
+        }
+        _ = await store.addWater(250)
+        #expect(store.day?.consumed.water == 750)
+
+        transport.on("logWater", 201, #"{"id":"22249a7e-d8f9-44c4-9a7e-93b03cd0c12e","date":"2026-11-13","amountMl":250}"#)
+        transport.on("getFuelDay") { _ in
+            await box.tap(250)   // tapped and taken while this read was on its way
+            return (200, #"{"date":"2026-11-13","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":{"kcal":900,"p":0,"c":0,"f":0,"water":750},"meals":[],"skippedKcal":0}"#)
+        }
+        await store.loadDay(food: FoodClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: transport)), now: Date())
+        #expect(store.day?.consumed.water == 1000)
+        #expect(store.day?.consumed.kcal == 900, "everything else is the fresh read's")
+
+        await box.refresh(transport: transport, water: 1250)   // the next read knows of every tap
+        #expect(store.day?.consumed.water == 1250)
+    }
+
+    /// A tap that did not arrive is taken back even when a read came meanwhile.
+    @Test func aFailedTapIsTakenBackAlsoAfterARead() async {
+        let store = await loaded()
+        let box = StoreBox(store)
+        transport.on("logWater") { _ in
+            await box.refresh(transport: self.transport, water: 500)
+            return (500, "")
+        }
+        _ = await store.addWater(250)
+        #expect(store.day?.consumed.water == 500)
+    }
+
     @Test func theTakenStateDoesNotCarryOverMidnight() async {
         func at(_ day: Int) -> Date {
             var cal = Calendar(identifier: .gregorian); cal.timeZone = .current
@@ -316,6 +354,8 @@ struct EtelStoreTests {
 @MainActor final class StoreBox {
     let store: EtelStore
     init(_ s: EtelStore) { store = s }
+    func tap(_ ml: Int) async { _ = await store.addWater(ml) }
+    func expectWater(_ water: Double) { #expect(store.day?.consumed.water == water) }
     func refresh(transport: ScriptedTransport, water: Double) async {
         transport.on("getFuelDay", 200, #"{"date":"2026-11-13","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":{"kcal":0,"p":0,"c":0,"f":0,"water":\#(water)},"meals":[],"skippedKcal":0}"#)
         if let food = store.currentFood { await store.load(food: food, now: Date()) }

@@ -290,6 +290,22 @@ public struct RitmusClient: OutboxSender {
         }
     }
 
+    /// What of each day has which version at the server (`DayChanges` compares two answers).
+    public func fetchDayVersions(from: String, to: String) async throws -> [String: [String: String]] {
+        do {
+            switch try await client.getDayVersions(query: .init(from: from, to: to)) {
+            case .ok(let ok):
+                return Dictionary(try ok.body.json.map { ($0.date, $0.kinds.additionalProperties) }, uniquingKeysWith: { _, last in last })
+            case .unauthorized: throw RitmusFetchError.unauthorized
+            case .badRequest, .undocumented: throw RitmusFetchError.server
+            }
+        } catch let e as RitmusFetchError {
+            throw e
+        } catch {
+            throw Self.isNoConnection(error) ? RitmusFetchError.offline : RitmusFetchError.server
+        }
+    }
+
     /// A night typed by hand (`mezo-r36n9.154`): the server's sleep log for the morning it ended on.
     private func sendSleep(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = RitmusPayload.decodeSleepLog(item.payload) else { return malformed("sleep log") }

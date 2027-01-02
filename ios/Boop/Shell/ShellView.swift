@@ -130,14 +130,11 @@ struct ShellView: View {
     }
 
     /// The shell's meal composer is done: it goes, its result (nil = he backed out) becomes the meal sheet or the toast
-    /// (mezo-r36n9.240), and an open Étel room reads its day again (`mezo-r36n9.239`). `current` is false when that
-    /// composer was swiped away before the save answered: then only the toast shows and nothing else is closed.
-    static func mealDone(_ saved: MealSaved?, current: Bool = true, meal: inout MealStart?, moment: MealMomentModel,
-                         ritmus: RitmusEnvironment?) {
+    /// (mezo-r36n9.240). `current` is false when that composer was swiped away before the save answered: then only the
+    /// toast shows and nothing else is closed. An open page of that day reads it again by itself (`DayChanges`).
+    static func mealDone(_ saved: MealSaved?, current: Bool = true, meal: inout MealStart?, moment: MealMomentModel) {
         moment.composerDone(saved, current: current)
         if current { meal = nil }
-        guard saved != nil else { return }
-        ritmus?.shellMealDone()
     }
 
     /// The account sheet's detents (`-previewDetent large` opens it tall, for a still; DEBUG).
@@ -183,7 +180,6 @@ struct ShellView: View {
         .onAppear {
             moment.onToast = { toast = $0 }
             moment.onClear = { if toast == $0 { toast = nil } }
-            moment.onRefresh = { [weak ritmus] in ritmus?.shellMealDone() }
             #if DEBUG
             if let sample = MealMoment.preview(UserDefaults.standard.string(forKey: "previewMealMoment")) {
                 Task { try? await Task.sleep(for: .milliseconds(1500)); moment.arrive(.moment(sample, toast: "")) }
@@ -196,7 +192,7 @@ struct ShellView: View {
         .environment(\.openPick, { handle($0, afterSheet: false) })
         .sheet(item: $meal, onDismiss: { moment.surfaceClosed() }) { start in
             MealComposerSheet(start: start, look: EtelLook.kaja) { saved in
-                Self.mealDone(saved, current: meal?.id == start.id, meal: &meal, moment: moment, ritmus: ritmus)
+                Self.mealDone(saved, current: meal?.id == start.id, meal: &meal, moment: moment)
             }
             .onAppear { moment.opened() }
             .presentationDetents([.large])
