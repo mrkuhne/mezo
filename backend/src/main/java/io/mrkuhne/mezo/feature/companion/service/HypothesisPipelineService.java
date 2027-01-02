@@ -285,7 +285,7 @@ public class HypothesisPipelineService {
     private ObservationContextService.Context sourceContext(UUID userId) {
         var service = observationContextService.getIfAvailable();
         return service == null ? new ObservationContextService.Context("", Map.of())
-                : service.collect(userId, LocalDate.now());
+                : service.collect(AiFeature.HYPOTHESIS, userId, LocalDate.now());
     }
 
     private String combinedContext(UUID userId, String extraContext, ObservationContextService.Context sources) {

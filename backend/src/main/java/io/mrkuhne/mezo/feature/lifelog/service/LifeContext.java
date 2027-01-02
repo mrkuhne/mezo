@@ -103,6 +103,14 @@ public class LifeContext {
             .flatMap(reader -> reader.read(user, from, to).stream()).sorted(ORDER).toList();
     }
 
+    /**
+     * The facts of a profile one by one, for a text that has to name each (evidence with an id): its windows, closed
+     * words and learning pause hold here too. A kind that cannot be read is logged and left out.
+     */
+    public List<LifeFact> facts(UUID user, ContextProfile profile, LocalDate anchorDay) {
+        return List.copyOf(readFacts(user, profile, anchorDay, profile::shows).shown());
+    }
+
     /** Only what holds for longer than a day, one „- címke: …” line each; "" when nothing of these does. */
     public String standing(UUID user, Set<StandingType> types, LocalDate asOf) {
         List<String> unavailable = new ArrayList<>();

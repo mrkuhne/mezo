@@ -125,11 +125,11 @@ public enum AiFeature {
     TEAM_CHAT_REPLY("team_chat", new Live(), talk("team_chat_reply"), "reply"),
 
     // ---- the engines that learn
-    HYPOTHESIS("companion_hypothesis", new Recomputed(), learner("hypothesis", 14), "propose", "critique", "revise"),
+    HYPOTHESIS("companion_hypothesis", new Recomputed(), evidence("hypothesis", 28), "propose", "critique", "revise"),
     /** A stored card said as a sentence. */
     HYPOTHESIS_WORDING("companion_hypothesis", reads("one stored hypothesis card"), null, "reword"),
     REFLECTION("companion_reflection", new Recomputed(), learner("reflection", 7), "quick_notice", "reflection"),
-    RECHECK("companion_recheck", new Recomputed(), learner("recheck", 31), "drift"),
+    RECHECK("companion_recheck", new Recomputed(), evidence("recheck", 28), "drift"),
     PROFILE("companion_profile", new Recomputed(), learner("profile", 14), "assemble"),
     LIFE_EVENTS("companion_graph", new Recomputed(), learner("life_events", 1), "extract_life_events"),
     PEOPLE("people_extraction", new Recomputed(), learner("people", 1), "enrich_and_candidates"),
@@ -358,6 +358,12 @@ public enum AiFeature {
     private static ContextProfile learner(String name, int days) {
         return ContextProfile.of(name).window(Window.lastDays(days), Detail.HEADLINE).window(Window.TODAY, Detail.FULL)
             .learns().withoutFindings("a finding is never evidence: what learns reads facts only");
+    }
+
+    /** What may be cited one by one: as far back as the record catalogue reads, and only what happened. */
+    private static ContextProfile evidence(String name, int days) {
+        return learner(name, days)
+            .exclude(FactType.PLANNED_SESSION, "a weekly slot proves nothing, its row is not of a day");
     }
 
     private static ContextProfile planner(String name, int days) {

@@ -265,7 +265,8 @@ public class KnowledgeRecheckService {
         String raw;
         try {
             String prompt = promptPersona.render(userId, RECHECK_PROMPT.formatted(fact.getFactText()));
-            ObservationContextService.Context context = observationContextService.collect(userId, LocalDate.now());
+            ObservationContextService.Context context = observationContextService.collect(AiFeature.RECHECK, userId,
+                    LocalDate.now());
             raw = llmCallContextHolder.runWith(
                     LlmCallContext.of(AiFeature.RECHECK),
                     () -> companionLlm.completeSmart(prompt, context.text()));

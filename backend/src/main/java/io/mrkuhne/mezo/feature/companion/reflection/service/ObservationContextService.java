@@ -3,23 +3,39 @@ package io.mrkuhne.mezo.feature.companion.reflection.service;
 import io.mrkuhne.mezo.feature.companion.reflection.config.ObservationContextProperties;
 import io.mrkuhne.mezo.feature.companion.repository.PersonalRecordQuery;
 import io.mrkuhne.mezo.feature.companion.repository.PersonalRecordSource;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
+import io.mrkuhne.mezo.feature.lifelog.repository.FactRowQuery;
+import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Original personal evidence only; derived assistant summaries and inferred events are excluded. */
+/**
+ * Original personal evidence only; derived assistant summaries and inferred events are excluded.
+ *
+ * <p>Two sources, one list (mezo-r36n9.585): the reviewed record catalogue with every field of a row, and after it
+ * whatever the common fact source knows and the catalogue did not offer, so a new kind of fact can be cited without a
+ * line here. A record's reference is {@code table:id}, a fact's is {@code fact type:id}.
+ */
 @Service
 @RequiredArgsConstructor
 public class ObservationContextService {
@@ -39,6 +55,8 @@ public class ObservationContextService {
     private final PersonalRecordQuery records;
     private final ObservationContextProperties properties;
     private final ObjectMapper json;
+    private final LifeContext lifeContext;
+    private final FactRowQuery factRows;
 
     public record Context(String text, Map<String, String> evidence) {
         public Context { evidence = Collections.unmodifiableMap(new LinkedHashMap<>(evidence)); }
@@ -51,14 +69,16 @@ public class ObservationContextService {
         public SourceRecord { fields = Collections.unmodifiableMap(new LinkedHashMap<>(fields)); }
     }
 
-    public Context collect(UUID userId, LocalDate day) {
+    public Context collect(AiFeature feature, UUID userId, LocalDate day) {
         LocalDate from = day.minusDays(properties.lookbackDays() - 1L);
         var groups = new ArrayList<List<Evidence>>();
+        var offered = new HashSet<UUID>();
         for (String name : SOURCES) {
             var source = PersonalRecordSource.named(name);
             var group = new ArrayList<Evidence>();
             for (var row : records.read(userId, source, null, null, from, day, null, 0,
                     properties.scanRecordsPerSource())) {
+                offered.add(row.id());
                 var data = json.readTree(row.content());
                 if (!original(source, data)) continue;
                 String date = occurrenceDate(userId, source, data);
@@ -70,6 +90,7 @@ public class ObservationContextService {
             }
             groups.add(group);
         }
+        groups.addAll(facts(feature, userId, day, offered));
         // Round-robin gives every populated source a slot before busy chat or meal logs get another.
         var text = new StringBuilder(INTRO);
         var evidence = new LinkedHashMap<String, String>();
@@ -86,21 +107,49 @@ public class ObservationContextService {
         return new Context(evidence.isEmpty() ? "" : text.toString(), evidence);
     }
 
+    /** What the catalogue did not offer, each kind a source of its own, the newest first. */
+    private Collection<List<Evidence>> facts(AiFeature feature, UUID user, LocalDate day, Set<UUID> offered) {
+        var groups = new EnumMap<FactType, List<Evidence>>(FactType.class);
+        feature.profile().map(profile -> lifeContext.facts(user, profile, day)).orElse(List.of()).stream()
+                .filter(fact -> offered.add(fact.sourceId()))
+                .sorted(Comparator.comparing(LifeFact::day).reversed())
+                .forEach(fact -> groups.computeIfAbsent(fact.type(), type -> new ArrayList<>()).add(evidence(fact)));
+        return groups.values();
+    }
+
+    private Evidence evidence(LifeFact fact) {
+        String label = fact.type().label();
+        String words = Stream.of((fact.at() == null ? "" : fact.at() + " ") + fact.headline(), fact.detail(),
+                        fact.note().isEmpty() ? "" : "„" + fact.note() + "”")
+                .filter(part -> !part.isBlank()).collect(Collectors.joining("; ")).replaceAll("[\\r\\n]+", " ");
+        return new Evidence(fact.type().name().toLowerCase(Locale.ROOT) + ":" + fact.sourceId(),
+                label.substring(0, 1).toUpperCase(Locale.ROOT) + label.substring(1) + " · " + fact.day() + " · "
+                        + shortened(words));
+    }
+
     /** Revalidates persisted provenance without imposing the generation lookback window. */
     public boolean exists(UUID userId, String canonicalRef) {
         if (canonicalRef == null) return false;
         int colon = canonicalRef.indexOf(':');
-        if (colon < 1 || !SOURCES.contains(canonicalRef.substring(0, colon))) return false;
+        if (colon < 1) return false;
         UUID id;
         try { id = UUID.fromString(canonicalRef.substring(colon + 1)); }
         catch (IllegalArgumentException e) { return false; }
+        if (!SOURCES.contains(canonicalRef.substring(0, colon))) {
+            return factType(canonicalRef.substring(0, colon)).filter(type -> factRows.exists(userId, type, id)).isPresent();
+        }
         var source = PersonalRecordSource.named(canonicalRef.substring(0, colon));
         return records.read(userId, source, id, null, null, null, null, 0, 1).stream()
                 .anyMatch(row -> original(source, json.readTree(row.content())));
     }
 
+    private static Optional<FactType> factType(String name) {
+        return Stream.of(FactType.values()).filter(type -> type.name().toLowerCase(Locale.ROOT).equals(name)).findFirst();
+    }
+
     /** Structured re-read of one canonical ref — the display twin of {@link #exists}. Lossless:
-     *  the persisted (possibly truncated) label is bypassed; the source record is read again. */
+     *  the persisted (possibly truncated) label is bypassed; the source record is read again. Empty for a cited
+     *  fact: its label already says it in the words of its domain. */
     public Optional<SourceRecord> fetch(UUID userId, String canonicalRef) {
         if (canonicalRef == null) return Optional.empty();
         int colon = canonicalRef.indexOf(':');
@@ -170,6 +219,10 @@ public class ObservationContextService {
                 .map(entry -> entry.getKey() + "=" + (entry.getValue().isTextual()
                         ? entry.getValue().asText() : entry.getValue().toString()))
                 .collect(Collectors.joining("; ")).replaceAll("[\\r\\n]+", " ");
+        return shortened(content);
+    }
+
+    private String shortened(String content) {
         if (content.length() <= properties.excerptMaxChars()) return content;
         int end = properties.excerptMaxChars() - 1;
         if (Character.isHighSurrogate(content.charAt(end - 1))) end--;
