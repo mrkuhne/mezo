@@ -53,7 +53,7 @@ struct PWidgetGallery: View {
         medium(day(items: [(20, "Lefekvés", 1)], closed: true))
         medium(day(items: [(80, "Vacsora", 3), (240, "Push nap", 2), (560, "Lefekvés", 1)],
                    reminders: [(-10, "Vitamin", true, true), (110, "Fogorvos", false, false), (300, "Magnézium", false, true)]))
-        medium(day(items: [], reminders: [], tomorrow: "Vitamin"))
+        medium(day(items: [], reminders: [(40, "Fogorvos", false, false), (120, "Magnézium", false, true)], closed: true))
         medium(day(items: [], reminders: [], tomorrow: "Vitamin", closed: true))
     }
 

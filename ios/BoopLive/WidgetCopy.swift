@@ -8,7 +8,7 @@ enum WidgetCopy {
     /// The day's state on the Mai nap widget (`mezo-r36n9.635.2`): the evening close is done, or still ahead.
     static let dayClosed = "A mai nap lezárva"
     static let closedMark = "Lezárt nap"
-    static let openMark = "Nyitott nap"
+    static let openMark = "Zárás hátravan"
 
     static func clock(_ d: Date) -> String {
         let c = Calendar.current.dateComponents([.hour, .minute], from: d)

@@ -96,7 +96,12 @@ struct PDayFace: View {
             } else {
                 Rectangle().fill(PC.hairline).frame(width: 1).accessibilityHidden(true)
                 // narrower than half: on a 390 pt phone the plan rows' names need the room (seat + time + name)
-                ticks.frame(maxWidth: 126, maxHeight: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 10) {
+                    ticks
+                    // only reminders are left: no plan row to stand under, so the day's mark closes this column
+                    if day.state == .normal, rows.isEmpty { PWDayMark(closed: day.closed).padding(.leading, 2) }
+                }
+                .frame(maxWidth: 126, maxHeight: .infinity, alignment: .leading)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -135,10 +140,8 @@ struct PDayFace: View {
             // the close is done and nothing is left: the message itself says it
             message(WidgetCopy.dayClosed, kind: .done, under: day.tomorrowFirst.map { WidgetCopy.tomorrow(at: $0.at, title: $0.title) })
         case .empty:
-            VStack(alignment: .leading, spacing: 8) {
-                message(WidgetCopy.empty, kind: .done, under: day.tomorrowFirst.map { WidgetCopy.tomorrow(at: $0.at, title: $0.title) })
-                PWDayMark(closed: false).padding(.leading, 2)
-            }
+            // open and empty: as before, the message alone (a mark under „nincs több teendő” would argue with it)
+            message(WidgetCopy.empty, kind: .done, under: day.tomorrowFirst.map { WidgetCopy.tomorrow(at: $0.at, title: $0.title) })
         }
     }
 

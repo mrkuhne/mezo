@@ -13,9 +13,11 @@ struct PAtlasUzeneteiSheet: View {
     let onClose: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(AtlasKapcsolok.lockDetailKey) private var lockDetail = false
+    @AppStorage(AtlasKapcsolok.messagesKey) private var messages = true
+    @AppStorage(AtlasKapcsolok.silenceKey) private var silence = false
     @State private var morningOn = true
     @State private var eveningOn = true
-    @State private var morningOwn: Date? = UserDefaults.standard.string(forKey: "pErtOwn") == "reggel" ? PAtlasUzeneteiSheet.clock(7, 15) : nil
+    @State private var morningOwn: Date? = PAtlasUzeneteiSheet.stillOwn
     @State private var eveningOwn: Date?
     @State private var noonOn = false
     @State private var noon = PAtlasUzeneteiSheet.clock(12, 30)
@@ -24,8 +26,20 @@ struct PAtlasUzeneteiSheet: View {
     @State private var bedtimeOn = false
     @State private var bedtimeLead = 30
 
+    /// Review stills: `-pErtOwn reggel` shows the morning time as set by hand. Nothing in a release build.
+    private static var stillOwn: Date? {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "pErtOwn") == "reggel" { return clock(7, 15) }
+        #endif
+        return nil
+    }
+
     var body: some View {
         PCSheetPage("Atlas üzenetei", scene: "naptar", onClose: onClose) {
+            if silence { PCSheetNote("Teljes csend van: most semmi nem szól. A fiókodnál kapcsolod vissza.") }
+            // the two Atlas starts, under the switch of the account sheet: off there, these wait, fainter
+            PCGroupHead("Amit magamtól írok",
+                        line: messages ? "Naponta legfeljebb ez a kettő." : "Most ki van kapcsolva a fiókodnál.")
             PCTray {
                 own("Reggeli összefoglaló", "sunrise.fill", on: $morningOn, auto: Self.clock(rhythm.wake.h, rhythm.wake.m), $morningOwn,
                     autoLine: "A szokásos ébredésedhez igazodik.")
@@ -33,15 +47,18 @@ struct PAtlasUzeneteiSheet: View {
                 own("Esti zárás", "moon.fill", on: $eveningOn, auto: Self.clock(rhythm.close.h, rhythm.close.m), $eveningOwn,
                     autoLine: "75 perccel a lefekvésed előtt.")
             }
+            .opacity(messages && !silence ? 1 : 0.5)
+            PCGroupHead("Amit te kérsz", line: "Ezek nem számítanak bele a napi kettőbe.")
             PCTray {
                 asked("Déli kitöltés", "sun.max.fill", on: $noonOn, at: $noon)
                 PCRule(inset: 56)
                 asked("Délutáni kitöltés", "sun.haze.fill", on: $afternoonOn, at: $afternoon)
             }
-            PCTray { bedtime }
+            .opacity(silence ? 0.5 : 1)
+            PCTray { bedtime }.opacity(silence ? 0.5 : 1)
             PCTray {
                 PCSwitchRow("Részletek a zárolt képernyőn",
-                            line: "Kikapcsolva az értesítés nem árulja el, mi áll benne.",
+                            line: "Kikapcsolva a reggeli és az esti üzenetem nem árulja el, miről szól.",
                             symbol: "lock.fill", isOn: $lockDetail)
             }
         }
@@ -108,23 +125,16 @@ struct PAtlasUzeneteiSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle(isOn: $bedtimeOn.haptic()) {
                 HStack(spacing: 12) {
-                    PCGlyphSeat("bed.double.fill", hue: .action, size: 38)
-                    Text("Lefekvés").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                    if !typeSize.isAccessibilitySize { PCGlyphSeat("bed.double.fill", hue: .action, size: 38) }
+                    Text("Lefekvés").font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .tint(PC.action)
             .accessibilityLabel("Lefekvés emlékeztető")
-            VStack(alignment: .leading, spacing: 0) {
-                if typeSize.isAccessibilitySize {
-                    Text("Perc a célidő előtt").font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 16).padding(.top, 12)
-                }
-                PCStepper(label: typeSize.isAccessibilitySize ? "" : "Perc a célidő előtt", value: "\(bedtimeLead)",
-                          onDown: { bedtimeLead = max(5, bedtimeLead - 5) }, onUp: { bedtimeLead = min(120, bedtimeLead + 5) })
-            }
-            .opacity(bedtimeOn ? 1 : 0.5)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Lefekvés: \(bedtimeLead) perccel korábban")
+            // the stepper stacks its own label at the largest sizes and names itself for VoiceOver
+            PCStepper(label: "Perc a célidő előtt", value: "\(bedtimeLead)",
+                      onDown: { bedtimeLead = max(5, bedtimeLead - 5) }, onUp: { bedtimeLead = min(120, bedtimeLead + 5) })
+                .opacity(bedtimeOn ? 1 : 0.5)
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
     }
@@ -146,7 +156,7 @@ struct PErtesitesKeres: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        PCSheetPage("Szóljak reggel és este?", scene: "ebredes", closeLabel: "Most nem", onClose: onNo) {
+        PCSheetPage("Szóljak reggel és este?", scene: "ebredes", onClose: onNo) {
             PCTray {
                 PCShelfRow(symbol: "sunrise.fill", hue: .action, title: "Reggel \(PAtlasUzeneteiSheet.text(rhythm.wake)) körül",
                            line: "Amikor elkészült a reggeli összefoglalód.")
@@ -154,7 +164,7 @@ struct PErtesitesKeres: View {
                 PCShelfRow(symbol: "moon.fill", hue: .action, title: "Este \(PAtlasUzeneteiSheet.text(rhythm.close)) körül",
                            line: "Amikor ideje lezárni a napot.")
             }
-            Text("Magamtól ennél többet nem írok. A fiókodnál bármikor átállítod vagy kikapcsolod.")
+            Text("Magamtól ennél többet nem írok. A fiókodnál bármikor be- vagy kikapcsolod.")
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
         } foot: {
             // At the largest sizes the two answers stand under each other, so neither is cut.

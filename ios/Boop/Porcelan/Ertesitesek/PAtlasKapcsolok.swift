@@ -14,21 +14,24 @@ struct PAtlasKapcsolok: View {
     @AppStorage(AtlasKapcsolok.personalityKey) private var personality = true
     @AppStorage(AtlasKapcsolok.silenceKey) private var silence = false
 
+    /// What a notification switch says, to the eye and to VoiceOver, while the master mute holds it back.
+    static let mutedHint = "Teljes csend alatt szünetel"
+
     var body: some View {
         PCTray {
             PCSwitchRow("Atlas saját üzenetei",
                         line: "Reggel az összefoglalód, este a nap zárása. Naponta legfeljebb ez a kettő.",
-                        symbol: "bell.fill", isOn: $messages)
-                // the master mute wins: the switch keeps its own state, only fainter
+                        symbol: "bell.fill", hint: silence ? Self.mutedHint : nil, isOn: $messages)
+                // the master mute wins: the switch keeps its own state, only fainter, and says why
                 .opacity(silence ? 0.5 : 1)
             PCRule(inset: 56)
             Button(action: onOpenTimes) {
-                PCShelfRow(symbol: "clock.fill", title: "Mikor írjak", line: messages && !silence ? times : "Most nem írok magamtól", opens: true)
+                PCShelfRow(symbol: "clock.fill", title: "Mikor írjak", line: silence ? Self.mutedHint : messages ? times : "Most nem írok magamtól", opens: true)
             }
             .buttonStyle(PCPress())
             PCRule(inset: 56)
             PCSwitchRow("Számlálók és ünneplés",
-                        line: "Sorozatok, összesítők, ünneplő animációk. Kikapcsolva is látod, mi van kész ma.",
+                        line: "Sorozatok, napszámlálók, ünneplő animációk. Kikapcsolva is látod, mi van kész ma.",
                         symbol: "flame.fill", isOn: $counters)
             PCRule(inset: 56)
             PCSwitchRow("Atlas személyisége",

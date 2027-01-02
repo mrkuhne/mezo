@@ -57,7 +57,10 @@ No backend change is planned.
     lapon visszakapcsolhatod.
   - A 07:30-as reggeli emlékeztető helyett egy üzenet jön a szokásos ébredésedkor: „Elkészült a reggeli
     összefoglalód”. Ha a reggeli időt korábban kézzel átállítottad, az marad.
-  - A 20:00-s „holnap mérj” csengő megszűnik; egy fél mondat lesz az esti zárás üzenetében.
+  - A 20:00-s „holnap mérj” csengő megszűnik; egy fél mondat lesz az esti zárás üzenetében. A zárolt képernyőn
+    alapból csak ennyi: „Holnap reggelre is van egy kérésem”; a mérést csak a részletes szöveg nevezi meg.
+  - A déli és a délutáni emlékeztető, ha bekapcsolod, a te kérésed: **nem számít bele a napi kettőbe** (a
+    specifikáció a három kitöltés-emlékeztetőt még együtt sorolta Atlas saját üzenetei közé).
   - Új felhasználótól az értesítés-engedélyt nem az indulásnál és nem az első kitöltés után kérem, hanem egyszer, az
     első reggeli összefoglaló után, egy lapon, ami megmondja, mi jön és mikor. Nálad, ahol már megvan az engedély,
     ez a lap nem jelenik meg.
@@ -79,6 +82,25 @@ No backend change is planned.
 | Atlas üzenetei sheet | two own messages (switch, time, „own rhythm” line), two askable reminders, bedtime, lock-screen detail | — | the old sheet's „Zárás: perccel a lefekvés előtt” stepper (the close is 75 min before bed or a clock time set by hand) |
 | Permission moment | what comes and when, two answers | — | — |
 | Widget „Mai nap” | open / closed mark under the rows | — | — |
+
+## What the look review changed (fresh-context agent, 2027-01-02; no Critical, 11 Important, all fixed on the spike)
+
+- The neutral evening text no longer names the weigh-in; the lock-screen switch says exactly which two messages it
+  covers.
+- The times sheet has two heads, „Amit magamtól írok” and „Amit te kérsz”, and follows the account sheet: with
+  Atlas's own messages off or the master mute on, the affected trays are fainter and a line says why.
+- One treatment for everything the master mute holds back (fainter, „Teljes csend alatt szünetel” to the eye and to
+  VoiceOver), the movement notice included.
+- Widget: „Zárás hátravan” / „Lezárt nap”; the open empty state is unchanged from today; the mark also shows when
+  only reminders are left.
+- The switches' keys hold no dot (a dotted `@AppStorage` key does not update another view); checked live: the Ma
+  card loses the streak without a relaunch. VoiceOver drops the forgiven-miss clause with counters off.
+- Smaller: the bedtime stepper names itself at the largest sizes, a still-hook moved under `#if DEBUG`, the
+  permission sheet's close button reads „Bezárom”, „napszámlálók” instead of „összesítők”.
+- Carried into the tasks below: the widget writer must keep `closedDay` (Task 6), a swipe-down on the permission
+  moment counts as „Most nem” and the sheet moves from the account sheet to Ma (Task 4), an alarm that fell back to
+  a notification still rings under the master mute (Task 3), the habit tick's own success haptic stays with counters
+  off (Task 5).
 
 ## Review Focus
 
@@ -174,7 +196,9 @@ per day, so ≤ 2 a day and ≤ 10 pending. `UsualWake.median`: median clock of 
   foreground open (which also removes delivered `boop.ritmus.*` of past days).
 - Master mute: `SystemReminderCenter.add` and `SystemCsengoRinger.schedule` return without scheduling while
   `AtlasKapcsolok.silenceKey` is on; switching it on removes all pending requests except `boop.expiry`; switching it
-  off re-runs every family's refresh (the `RootView` refresh key includes the switch). AlarmKit alarms are untouched.
+  off re-runs every family's refresh (the `RootView` refresh key includes the switch). AlarmKit alarms are untouched,
+  and an alarm that fell back to a notification (`PEmlekeztetoRows.swift:194`) is exempt from the gate like
+  `boop.expiry`: „Az ébresztőid igen” must stay true.
 - Sign-out clears the `boop.ritmus.`, `boop.szokas.`, bedtime and bell families.
 - The bedtime reminder is refreshed from the live refresh site (today only the retired `Nap/MaiView` does it).
 
@@ -197,7 +221,8 @@ to reword), new `ios/BoopKit/Sources/BoopCore/Ertesitesek/ErtesitesKeres.swift`;
   `.notDetermined` && !asked && briefRead. „Brief read” = the brief's opened text was closed or the morning check-in
   was saved, whichever comes first (flag `atlas.brief.olvasva`). Asked flag `atlas.ertesites.kerdezve` is set by
   either answer. „Igen, szólj” → `requestAuthorization([.alert, .sound])` then a refresh; „Most nem” → nothing more,
-  ever (the switches and explicit switch-ons still ask: own reminder, chain reminder, bedtime, rest end).
+  ever (the switches and explicit switch-ons still ask: own reminder, chain reminder, bedtime, rest end). A
+  swipe-down is „Most nem” (`onDismiss`). The spike's presentation from `PAccountSheet` (stills only) is removed.
 - Existing users (status already decided) never see the sheet: covered by the pure function's test.
 
 - [ ] Tests → fail → implement → pass. Commit.
@@ -214,8 +239,9 @@ rhythm line), `ios/Boop/Porcelan/Emlekeztetok/PEmlekeztetokPage.swift:65` (opens
 `Mezociklusok/PMcReport.swift`; personality switch ↔ `ChatPreferences.personality` (`off` ⇔ `.factual`, the
 previous value remembered and restored).
 
-- Counters off hides streaks, totals and celebration animations and their celebration haptics; the plain tap haptic
-  and today's own progress (ring, today's ticks, today's numbers) stay. VoiceOver texts drop the hidden parts.
+- Counters off hides streaks, totals and celebration animations and their celebration haptics; the plain tap haptic,
+  the tick's own success haptic (`PMaBParts.swift:227`) and today's own progress (ring, today's ticks, today's
+  numbers) stay. VoiceOver texts drop the hidden parts.
 - With „Atlas saját üzenetei” off the „Mikor írjak” row reads „Most nem írok magamtól” and still opens the sheet.
 - DEBUG still-hooks of the spike (`-pErtOpen`, `-pErtOwn`, `-previewNotify rend…`, `-pRendOnly`) stay DEBUG-only.
 
@@ -225,7 +251,8 @@ previous value remembered and restored).
 ### Task 6: The widget
 
 **Files:** Modify `ios/Boop/Emlekeztetok/WidgetSnapshotWriter.swift` (sets `closedDay` from the ledger and reloads
-the `boop.day` / `boop.next` timelines after a saved close), `ios/BoopWidgets/DayWidgets.swift` (a second timeline
+the `boop.day` / `boop.next` timelines after a saved close; today line 20 rebuilds the snapshot without it and
+`save()` at 37-38 ignores it when comparing, so both must carry it), `WidgetSnapshotBuilder.make` (carries it), `ios/BoopWidgets/DayWidgets.swift` (a second timeline
 entry at the next midnight so „Lezárt nap” does not outlive the day); Test
 `ios/BoopKit/Tests/BoopSharedTests/WidgetDayTests.swift`, `WidgetSnapshotBuilderTests.swift`.
 

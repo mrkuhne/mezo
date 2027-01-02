@@ -18,6 +18,7 @@ struct PAccountSheet: View {
     /// „Mikor írjak”: the times and the Lock Screen detail (`mezo-r36n9.635.2`).
     @State private var timesOpen = false
     /// SPIKE: the one permission moment, opened here for the stills (`-pErtOpen keres`).
+    @AppStorage(AtlasKapcsolok.silenceKey) private var silence = false
     @State private var askOpen = false
     /// SPIKE: the owner's own rhythm, invented until the planner hands it over.
     private let rhythm = PAtlasUzeneteiSheet.Rhythm(wake: (6, 40), close: (21, 15))
@@ -46,7 +47,8 @@ struct PAccountSheet: View {
             PCTray {
                 PCSwitchRow("Mozgás észlelése",
                             line: "Rákérdezek arra a mozgásodra, amit nem rögzítettél, értesítésben is.",
-                            symbol: "figure.walk", isOn: $noticeMovement)
+                            symbol: "figure.walk", hint: silence ? PAtlasKapcsolok.mutedHint : nil, isOn: $noticeMovement)
+                    .opacity(silence ? 0.5 : 1)
             }
             HStack {
                 Spacer()

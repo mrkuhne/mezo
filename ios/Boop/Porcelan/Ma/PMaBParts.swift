@@ -311,7 +311,7 @@ struct PMaSzokasokTile: View {
         var parts = ["\(c.title). \(state(c))", "\(c.done) kész, összesen \(c.total)"]
         if counters { parts.append(days == 0 ? "még nincs sorozat" : "\(days) napos sorozat") }
         if waits(c) { parts.append("Most nincs teendőd. A többi este dől el, vagy holnap reggel az alvásodból") }
-        if c.streak?.forgivenThisWeek == true { parts.append("egy kihagyást ezen a héten elengedtünk") }
+        if counters, c.streak?.forgivenThisWeek == true { parts.append("egy kihagyást ezen a héten elengedtünk") }
         if store.phase == .offline { parts.append("nincs net") }
         return parts.joined(separator: ". ")
     }
