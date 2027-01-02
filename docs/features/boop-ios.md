@@ -22,6 +22,10 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > is off the card (`PMaNext.swift` removed); „Elolvasom” / „Tovább olvasom” stands in its place. The title and the one sentence come
 > from the server, whose rules for them are new ([`proactive.md`](proactive.md) top entry). Details: *Porcelán Ma: the layout*.
 
+> **2027-01-02 — The glow is back at its first, slow pace (`mezo-r36n9.646`).** Owner, after the quick pass on the phone:
+> „legyen mégis az eredeti lassabb speed. ez így most picit gyors”. `PCGlow`: rise 1.1 s ease-in-out, the fade starts at
+> 1.5 s and takes 1.6 s (3.1 s in all), as before `mezo-r36n9.641`. The strength stays at 0.75.
+
 > **2027-01-02 — The midday picture on Ma glows too (`mezo-r36n9.645`).** Owner: „telefonon még mindig nem látom a ragyogsát
 > csak a pislogást”. The Ma card shows the picture of the day's latest message (`DayMessage.Part.scene`: `reggel`, `kave`,
 > `este`), and `pc-fig-kave` had no glow still, so between the midday and the evening message nothing glowed on the phone;
@@ -3294,7 +3298,7 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
 - **Motion:** `PCFigureImage` (`BoopDesign/Porcelan/PCScene.swift`) draws every figure and full-screen picture. Where the
   catalog has `<name>-pislog` it lays that still (only the visor, eyes closed) over the picture for 130 ms every
   2.6–5.5 s, one time in five twice; where it has `<name>-ragyog` (the chest ring lit, with a halo in its own four colours:
-  a whitish halo was invisible on the cream chest, `mezo-r36n9.630`) it fades that in and out every 5–8 s: up in 0.4 s to three quarters of the still's strength, a short hold, out in 1 s (`PCGlow`, `mezo-r36n9.641`). The glow exists for the scenes where Atlas speaks to the user (main pages, chat, celebrations, the
+  a whitish halo was invisible on the cream chest, `mezo-r36n9.630`) it fades that in and out every 5–8 s: up in 1.1 s to three quarters of the still's strength, a short hold, out in 1.6 s (`PCGlow`, `mezo-r36n9.641`, `.646`). The glow exists for the scenes where Atlas speaks to the user (main pages, chat, celebrations, the
   openers); scenes with smiling-arc eyes have no blink. No motion under Reduce Motion, in Low Power Mode, on widgets,
   or with `-pcStill YES` (review stills). `PCPictureTests` checks that a motion still has its picture's exact size and that a glow still is coloured.
 - **Which:** `BoopCore/Train/TrainScene` (muscles weighted by sets → the day's name → `suly`; sport kind → `sport`) and

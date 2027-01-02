@@ -256,17 +256,18 @@ public extension PCFigure {
     }
 }
 
-/// How the chest ring lights up (owner, mezo-r36n9.641: „egy kicsit túl erős … 25%-al vegyük vissza. és túl sokáig marad
-/// úgy és lassan jön fel”): a quarter dimmer than the drawn still, up quickly, held for a moment, then let go.
+/// How the chest ring lights up. The strength is a quarter under the drawn still (owner, mezo-r36n9.641: „egy kicsit túl
+/// erős … 25%-al vegyük vissza”); the pace is the first, slow one: he tried a quick pass (0.4 s up, 1.7 s in all) and
+/// took it back (mezo-r36n9.646: „legyen mégis az eredeti lassabb speed. ez így most picit gyors”).
 enum PCGlow {
     /// The still's opacity when fully lit.
     static let peak = 0.75
     /// Seconds to come up.
-    static let rise = 0.4
+    static let rise = 1.1
     /// Seconds from the start until the fade begins (the rise and a short hold).
-    static let lit = 0.7
+    static let lit = 1.5
     /// Seconds to go out.
-    static let fade = 1.0
+    static let fade = 1.6
 }
 
 /// A figure's picture with its two small motions, where the catalog has the extra stills for it: `<name>-pislog` (only
@@ -314,7 +315,7 @@ public struct PCFigureImage: View {
                 try? await Task.sleep(for: .seconds(1.2))
                 while !Task.isCancelled {
                     if moves {
-                        withAnimation(.easeOut(duration: PCGlow.rise)) { lit = PCGlow.peak }
+                        withAnimation(.easeInOut(duration: PCGlow.rise)) { lit = PCGlow.peak }
                         try? await Task.sleep(for: .seconds(PCGlow.lit))
                         withAnimation(.easeInOut(duration: PCGlow.fade)) { lit = 0 }
                     }
