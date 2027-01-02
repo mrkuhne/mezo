@@ -33,7 +33,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 | [intention](#intention) | ✓ | 1 | [intention](features/intention.md) |
 | [journal](#journal) | ✓ | 1 | [journal](features/journal.md) |
 | [lifegoal](#lifegoal) | ✓ | 1 | [lifegoal](features/lifegoal.md) |
-| [lifelog](#lifelog) | ✓ | · | [lifelog](features/lifelog.md) |
+| [lifelog](#lifelog) | ✓ | 1 | [lifelog](features/lifelog.md) |
 | [llmlog](#llmlog) | ✓ | 2 | [companion](features/companion.md), [credit](features/credit.md) |
 | [mail](#mail) | ✓ | 1 | [mail](features/mail.md) |
 | [meal](#meal) | ✓ | 4 | [fuel](features/fuel.md) |
@@ -990,22 +990,25 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### lifelog
 
-*BE* · read next: [docs/features/lifelog.md](features/lifelog.md) (updated 2027-01-01, in-progress)
+*BE + API* · read next: [docs/features/lifelog.md](features/lifelog.md) (updated 2027-01-01, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/lifelog`
   - **sub-features:** `ai`, `context`, `fact`, `port`
   - **entities→tables:** `AiOutputStateEntity`→`ai_output_state`, `FactChangeEntity`→`fact_change`
   - **repositories:** `AiOutputStateRepository`, `FactChangeRepository`
-  - **services:** `AiOutputStates`, `ContextRenderer`, `FactChangeDispatcher`, `FactChangeJob`, `FactFingerprint`,
-    `FreshnessGate`, `FreshnessJob`, `LifeContext`, `OwnerClock`
+  - **services:** `AiOutputStates`, `ContextRenderer`, `DayVersions`, `FactChangeDispatcher`, `FactChangeJob`,
+    `FactFingerprint`, `FreshnessGate`, `FreshnessJob`, `LifeContext`, `OwnerClock`
+  - **controllers→contract:** `LifelogController`→`LifelogApi`
   - **config:** `FreshnessProperties`, `OwnerZoneProperties`
   - **events/listeners:** `FactChangeListener`, `FactsChangedEvent`
   - **other:** `AiFeature`, `AiOutputState`, `ContextProfile`, `DerivedOperation`, `Detail`, `FactReader`,
     `FactStatus`, `FactType`, `FreshnessPolicy`, `LearningPausePort`, `LifeFact`, `Measure`, `Privacy`,
-    `RenderedContext`, `RewritableText`, `StandingFact`, `StandingReader`, `StandingType`, `Window`
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/lifelog` — 9 IT + 6 unit
+    `RenderedContext`, `RewritableText`, `StandingFact`, `StandingReader`, `StandingType`, `Window`, `WrittenText`
+- **Contract** `api/feature/lifelog/lifelog.yml` — 1 operation
+  - **endpoints:** GET /api/lifelog/versions
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/lifelog` — 10 IT + 6 unit
   - **ITs:** `FactChangeDispatcherIT`, `FactChangeSignalIT`, `FactReadersIT`, `FailedReadKeepsTheWriteIT`,
-    `FreshnessGateIT`, `LifeContextIT`, `PromptCaptureIT`, `RewriteSideEffectsIT`, `StandingReadersIT`
+    `FreshnessGateIT`, `LifeContextIT`, `LifelogApiIT`, `PromptCaptureIT`, `RewriteSideEffectsIT`, `StandingReadersIT`
   - **populators:** `BiometricProfilePopulator`, `CalendarEventPopulator`, `CheckInPopulator`, `DailyMetricPopulator`,
     `DailySummaryPopulator`, `DayAdjustmentPopulator`, `DayClosePopulator`, `DayMarkerPopulator`,
     `ExerciseDiscomfortPopulator`, `ExperimentDayPopulator`, `ExperimentPopulator`, `GoalPopulator`, `HabitPopulator`,
