@@ -54,7 +54,7 @@ munkamenet skill „After the plan OK” részében vannak.
 
 1. Jegy (ha nincs) → a gép megkeresi a pontos helyet (szűk keresés, nem végigolvasás).
 2. Javítás a közös elemkészlettel (`docs/IZLES.md`), nem egyedi megoldással.
-3. Szimulátor-képernyőkép a legkisebb iPhone-on is → app-tesztek → beolvasztás → telepítés.
+3. Szimulátor-képernyőkép (iPhone 17 Pro Max) → app-tesztek → beolvasztás → telepítés.
 4. Jelentés egy-két mondatban, a képernyőképpel.
 
 **Kész, ha:** a változás látszik a telefonon, és semmi más nem változott.
@@ -95,10 +95,10 @@ sorokat olvassa ki.
    vagy *elhagynám*, egy-egy mondat indoklással, a duplikációk és a nem világos feliratok megjelölve. Egyszer
    válaszolsz rá; nagy munkánál ez a leírás része.
 4. **Szimulátoros próbaváltozat:** egy eldobható változat a valódi közös elemekből, képernyőképekkel:
-   üres, töltődik, hiba, offline, legkisebb iPhone, csökkentett mozgás, nagy betűméret.
+   üres, töltődik, hiba, offline, csökkentett mozgás, nagy betűméret.
    A képi iterálás csak itt történik, weboldalon soha.
    **Mielőtt meglátod, egy független átnézés megy rajta** (2026-12-25): hibák, lapozás és visszahúzás, üres és
-   hibás állapotok, akadálymentesség, legkisebb iPhone a legnagyobb betűvel. A súlyos találatok javítva vannak,
+   hibás állapotok, akadálymentesség, a legnagyobb betűméret. A súlyos találatok javítva vannak,
    mire eléd kerül, és pár sorban megírom, mit változtatott az átnézés.
 5. **Terv** a „Kész, ha…” listával, a próbaváltozattal együtt megmutatva → **②+③ egy OK**.
 6. **Építés ugyanebben a sessionben:** a logikához előbb tesztek, a képernyők a jóváhagyott próbaváltozat alapján épülnek.
@@ -209,7 +209,7 @@ A tömörítés részleteket veszíthet, ezért a legutóbbi ÁLLAPOT és az ág
   nyugodt változat.
 - **Mindenkinek:** nagy betűméretnél sem esik szét, felolvasóval is használható, elég a kontraszt.
 - **Szöveg:** magyar, emberi, szakzsargon nélkül. Soha nincs emoji, és sosem jelenik meg a „Mezo” szó.
-- **Legkisebb iPhone-on is** hibátlan, és a Watch-on is, ha érinti.
+- **iPhone 17 Pro Maxon** hibátlan (erre optimalizálunk, 2027-01-02), és a Watch-on is, ha érinti.
 
 ### Teljesítmény — mérve, nem érzésre
 - **Azonnali kép:** a képernyő a tárolt adattal azonnal megjelenik, a friss adat a háttérből jön.

@@ -131,7 +131,7 @@ Build the first cut of the real screens on the run's branch and open it in **you
 in the app's one dark look, with real-looking sample content. **Before he sees anything, tick the checks of
 `elso-valtozat.md` §3 on every screen and fix the misses, then have a separate agent review the first cut on the
 most capable model** (`munkamenet` §Review before the look: the diff, the parity list and the checklist; logic,
-navigation and swipe-back, empty and error states, accessibility, the smallest iPhone at the largest text size) **and
+navigation and swipe-back, empty and error states, accessibility, the largest text size) **and
 fix its Critical and Important findings.** Say in two or three lines what the review changed. Leave the simulator panel open on the screen he should
 look at, show stills, say what to tap, and give the sorting table's result (what is in front, what went behind a
 door, what you would drop and why). **No paid picture call before
@@ -201,7 +201,7 @@ Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/`
 - [ ] **Parity:** every row of the parity list is reachable (*elöl* or *ajtó mögött*) with a still or a test as
       evidence, or was dropped by the owner at the look OK (named in the plan); nothing new invented.
 - [ ] **Entries:** every entry of the area lands on the new screen.
-- [ ] **Looks:** the largest accessibility text size, the smallest iPhone, the empty / loading /
+- [ ] **Looks:** the largest accessibility text size, the empty / loading /
       error / offline states, Reduce Motion; a past day where the area has one.
 - [ ] **VoiceOver:** every control labelled, every moved or replaced text carried by a label (a row the owner dropped
       is dropped here too), the figure hidden.

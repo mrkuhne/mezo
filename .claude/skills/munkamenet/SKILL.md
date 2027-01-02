@@ -105,7 +105,7 @@ moves **in front of his OK**; he gets no extra stop from it.
 - **Before the first cut of a visible change is shown**, and after your own walk-through of the screens (CLAUDE.md
   §Check the screens yourself), a separate agent with a fresh context reviews it: logic bugs,
   navigation and swipe-back, empty / loading / error / offline states, accessibility (VoiceOver labels, Dynamic
-  Type), the smallest iPhone at the largest text size, and the *Kész, ha…* items it can already judge. Give it the
+  Type), the largest text size, and the *Kész, ha…* items it can already judge. Give it the
   diff and the checklist, not your conclusion.
 - **Fix every Critical and Important finding, then show him** the stills with two or three lines on what the review
   changed. Minors become bd issues or a line in the plan.
@@ -148,7 +148,7 @@ Started with `/flow`: the brief is already the scope, the *Kész, ha…* list an
 3. **One bd issue:** find it (`bd search`) or create it, then claim it. Atlas work goes under epic `mezo-r36n9`. Larger work may have one child issue per step.
 4. **Memories, narrowly:** `bd memories <keyword>` for the 1–3 areas you will touch.
 5. **Kész, ha…:** write the done-checklist into the issue (`bd update <id> --acceptance "..."`), per CLAUDE.md.
-6. Set the title, then follow the flow below, or go straight to work for a small fix.
+6. Set the title (a borrowed simulator gets the same name), then follow the flow below, or go straight to work for a small fix.
 
 ## The flow — all in the same session
 
@@ -178,7 +178,8 @@ Replaces `superpowers:finishing-a-development-branch` (no options menu, no PR, n
 
 1. Gates green → merge per CLAUDE.md §Git Workflow (rebase main → `--no-ff` merge → push → delete the branch);
    deploy/install if the change needs it. Intermediate steps stop here: save the state and start the next step.
-2. Give back the borrowed simulators (`node scripts/sim-pool.mjs release <id>`; `atlas` skill). `bd close <id>`; remaining work becomes bd issues (Boop: under the epic).
+2. Give back the borrowed simulator (`node scripts/sim-pool.mjs release <id>`), or leave it if he may still want to look
+   (`atlas` skill §Your own simulator). `bd close <id>`; remaining work becomes bd issues (Boop: under the epic).
 3. `node scripts/check-beads-backup.mjs --fix` → commit; `git pull --rebase && bd dolt push && git push`.
 4. Hungarian report (what the owner can now do, what was and was not checked, „Eltérések a tervtől”) + záró blokk,
    and `PushNotification` if it is available.
