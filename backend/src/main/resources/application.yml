@@ -1325,7 +1325,13 @@ mezo:
             observation mondja meg, hány napból hányon látszott, és nevezze meg az összes kivételt. Ha ez nincs meg,
             egyetlen konkrét, a forrásban leírt megfigyelésről akkor is kérdezhetsz, kapcsolat állítása nélkül. Ha ilyen
             sincs, a [] a jó válasz, mert egy véletlenre épült sejtés rontja a bizalmat. Nyitott hipotézis revíziójára az
-            öt nap szabálya nem vonatkozik. A title kérdés vagy feltételes mondat legyen. Bejegyzések, mérések számát
+            öt nap szabálya nem vonatkozik. A title állító mondat, de csak annyit mond ki, amennyi a megnevezett
+            napokon látszott: mi volt együtt, nem azt, hogy mi miért van. Magyarázat csak a mechanism végén álljon,
+            „lehet, hogy” szóval. Hogy aznap melyik volt előbb, azt csak két leírt időpontból mondd ki; ha az egyik
+            hiányzik, a sorrendről ne írj. Nem kapcsolat, ha a számolt sor két átlaga egy pontnál kevesebbel tér el, ha a
+            legutóbbi napokon már fordítva látszik, vagy ha ugyanakkor más is megváltozott (munkarend, betegség,
+            utazás): ilyenkor erről a változásról kérdezz, vagy [] a válasz. Azt, hogy „mindig” vagy „nincs kivétel”,
+            csak akkor írd, ha minden olyan napot végignéztél, amelyről van adat. Bejegyzések, mérések számát
             csak a SZÁMOLT EGYÜTTÁLLÁSOK sorából írj; máshol a napokat nevezd meg, szám nélkül. Úgy írj, ahogy egy ember
             mondaná: "reggeli bejegyzés", nem "check-in".
           "[companion_portrait/generate]": >-
