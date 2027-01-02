@@ -825,7 +825,8 @@ Spec [`2026-12-30-atlas-ab-hetek-design.md`](../superpowers/specs/2026-12-30-atl
   paused block pushes a planned A–B run to the next **Monday** (`MesocyclePauseService`). A restart on any other day plans
   the new run for the next Monday and leaves the old one running until then (`MesoTemplateService`, `mezo-r36n9.623`);
   asked twice, the one already waiting is the answer, and a paused old one closes at once, because the starter never
-  starts anything behind a paused block. An app older than this sends such a template's fourteen days back without letters: that save is refused, never flattened
+  starts anything behind a paused block. An app older than this sends such a
+  template's fourteen days back without letters: that save is refused, never flattened
   (`AbTemplate.keepsItsWeeks`, 400 `TRAIN_WEEK_VARIANT_INVALID`); one week's days without letters switch the weeks off.
 - **Tests.** `AbWeeksIT`, `AbRightDayIT`, `LinkedWorkoutIT`, `WeekProposalAbIT`, `MesoPlanEvaluateAbIT`, `RoundsTest`,
   and `OneWeekBlockGoldenIT` against `train/one-week-block.golden.json` and, for a block with a style and techniques,
