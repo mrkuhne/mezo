@@ -159,3 +159,11 @@ Ten more pictures in the same round: two identity pictures (`atlas-lap` chosen, 
 his own roles (`etel`, `iras`, `reggel`, `lab`, `beszelget`, `kihagy`, and the full-screen `hajnal` at 2K) and one redo
 (`beszelget-2`: the body ended in the air). Script `scripts/atlas.py`, drawn from the identity picture alone. Round p1
 stands at 38 pictures, 1.17 of 1.50 USD; ledger total 13.113 USD. Nothing of this round is in the shipped app.
+
+### Round p1, second proof: face and helper role (2027-01-02)
+
+Nine more pictures after the research (`09-atlas-robot-kutatas.md`): two face variants (`atlas-arc-b` larger eyes with a
+light point, `atlas-arc-c` with a small mouth line), five helper scenes (`lab-s`, `lab-t`, `futas-s`, `reggel-s`,
+`piheno-s`) and two scenes with the mouth face (`etel-atlas-c`, `kihagy-atlas-c`). Cut for the trial switch
+`-pcCast segito` as `pc-fig-{lab,futas,reggel,piheno}-robot-s` (`lab` from `lab-t`: the stand behind him in `lab-s` was
+cut in half). Round p1 stands at 47 pictures, 1.44 of 1.50 USD; ledger total 13.383 USD. Nothing is in the shipped app.
