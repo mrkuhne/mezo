@@ -227,13 +227,13 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
         train.createLoggedSet(owner, c.cableFly().getId(), twoWeeksAgo.getId(), 0, "17.5", 11, 2);
         train.createFeedback(owner, twoWeeksAgo.getId(), c.cableFly().getId(), 3, 2, 2);
         MesoWeekProposalEntity built = build(c);
-        when(llm.refine(any())).thenReturn(Optional.of(new TechniqueLlm.Suggestion(List.of(
+        when(llm.refine(any(), any())).thenReturn(Optional.of(new TechniqueLlm.Suggestion(List.of(
             new TechniqueLlm.Change(c.cableFly().getId(), "none", "Most egyszerű szettekkel jobb.")), List.of())));
 
         refiner.refine(owner, built.getId());
 
         ArgumentCaptor<TechniqueLlm.Request> req = ArgumentCaptor.forClass(TechniqueLlm.Request.class);
-        verify(llm).refine(req.capture());
+        verify(llm).refine(any(), req.capture());
         assertThat(req.getValue().days()).singleElement().satisfies(d -> {
             assertThat(d.rows()).extracting(TechniqueLlm.RowView::exerciseId)
                 .containsExactly(c.pecDeck().getId(), c.cableFly().getId()).doesNotContain(onlyB.getId());
