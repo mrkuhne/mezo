@@ -73,8 +73,12 @@ struct BoopApp: App {
             let detail = route == "rendReszlet"
             let texts = [AtlasUzenetCopy.morning(detail: detail, plan: "Push nap, 18:00-kor röplabda"),
                          AtlasUzenetCopy.evening(detail: detail, goal: "Este tízkor ágyban vagyok", weighInDue: true)]
-            for (i, t) in texts.enumerated() {
+            UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+            // `-pRendOnly reggel|este`: only that one rings (a still of one message)
+            let only = UserDefaults.standard.string(forKey: "pRendOnly")
+            for (i, t) in texts.enumerated() where only == nil || (only == "reggel") == (i == 0) {
                 let content = UNMutableNotificationContent()
+                content.threadIdentifier = "boop.debug.rend.\(i)"   // side by side on the Lock Screen, not stacked
                 content.title = t.title
                 content.body = t.body
                 content.sound = .default

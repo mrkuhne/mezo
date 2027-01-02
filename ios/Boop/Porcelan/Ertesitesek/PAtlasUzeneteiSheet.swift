@@ -57,7 +57,7 @@ struct PAtlasUzeneteiSheet: View {
         return VStack(alignment: .leading, spacing: 8) {
             Toggle(isOn: on.haptic()) {
                 HStack(spacing: 12) {
-                    PCGlyphSeat(symbol, hue: .action, size: 38)
+                    if !typeSize.isAccessibilitySize { PCGlyphSeat(symbol, hue: .action, size: 38) }
                     Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -67,7 +67,6 @@ struct PAtlasUzeneteiSheet: View {
                 DatePicker("\(title) ideje", selection: Binding(get: { set.wrappedValue ?? auto }, set: { set.wrappedValue = $0 }).haptic(),
                            displayedComponents: .hourAndMinute)
                     .labelsHidden().pcOpenTap().tint(PC.action).environment(\.locale, Locale(identifier: "hu_HU"))
-                    .accessibilityLabel("\(title) ideje")
                 if byHand {
                     Button { set.wrappedValue = nil } label: {
                         Text("Vissza a saját ritmusomhoz").font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.action)
@@ -90,7 +89,7 @@ struct PAtlasUzeneteiSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle(isOn: on.haptic()) {
                 HStack(spacing: 12) {
-                    PCGlyphSeat(symbol, hue: .action, size: 38)
+                    if !typeSize.isAccessibilitySize { PCGlyphSeat(symbol, hue: .action, size: 38) }
                     Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -100,7 +99,6 @@ struct PAtlasUzeneteiSheet: View {
                 .labelsHidden().pcOpenTap().tint(PC.action).environment(\.locale, Locale(identifier: "hu_HU"))
                 .padding(.leading, typeSize.isAccessibilitySize ? 0 : 40)
                 .opacity(on.wrappedValue ? 1 : 0.5)
-                .accessibilityLabel("\(title) ideje")
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
     }
@@ -145,6 +143,7 @@ struct PErtesitesKeres: View {
     let rhythm: PAtlasUzeneteiSheet.Rhythm
     let onYes: () -> Void
     let onNo: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PCSheetPage("Szóljak reggel és este?", scene: "ebredes", closeLabel: "Most nem", onClose: onNo) {
@@ -158,10 +157,18 @@ struct PErtesitesKeres: View {
             Text("Magamtól ennél többet nem írok. A fiókodnál bármikor átállítod vagy kikapcsolod.")
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
         } foot: {
-            HStack(spacing: 12) {
-                PCSecondaryButton("Most nem", action: onNo)
-                Spacer(minLength: 0)
-                PCPrimaryButton("Igen, szólj", symbol: "bell.fill", action: onYes)
+            // At the largest sizes the two answers stand under each other, so neither is cut.
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 10) {
+                    PCPrimaryButton("Igen, szólj", action: onYes)
+                    PCSecondaryButton("Most nem", action: onNo)
+                }
+            } else {
+                HStack(spacing: 12) {
+                    PCSecondaryButton("Most nem", action: onNo)
+                    Spacer(minLength: 0)
+                    PCPrimaryButton("Igen, szólj", symbol: "bell.fill", action: onYes)
+                }
             }
         }
         .environment(\.pcSkin, .ma)

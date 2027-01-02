@@ -40,12 +40,12 @@ enum AtlasUzenetCopy {
     static func evening(detail: Bool, goal: String?, weighInDue: Bool) -> Text {
         var body: String
         if detail, let goal, !goal.isEmpty {
-            body = "Sikerült a mai célod? „\(goal)”"
+            body = "Sikerült ma? „\(goal)” volt a célod."
         } else {
             body = "Egy perc: hogy vagy, sikerült-e a nap célja, milyen volt a nap."
         }
         if weighInDue {
-            body += detail ? " Holnap reggel mérj: a heti tanuláshoz még kell egy mérés." : " Holnap reggel mérj is."
+            body += detail ? " Holnap reggel mérj is: a heti tanuláshoz kell még egy mérés." : " Holnap reggel mérj is."
         }
         return Text(title: "Zárjuk le a napot", body: body)
     }

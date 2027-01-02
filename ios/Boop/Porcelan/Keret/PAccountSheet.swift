@@ -62,7 +62,8 @@ struct PAccountSheet: View {
         .fullScreenCover(isPresented: $tudasOpen) { TudasScreen() }
         .sheet(isPresented: $timesOpen) { PAtlasUzeneteiSheet(rhythm: rhythm) { timesOpen = false }.pcSheetStyle([.large]) }
         .sheet(isPresented: $askOpen) {
-            PErtesitesKeres(rhythm: rhythm, onYes: { askOpen = false }, onNo: { askOpen = false }).pcSheetStyle([.medium, .large])
+            PErtesitesKeres(rhythm: rhythm, onYes: { askOpen = false }, onNo: { askOpen = false })
+                .pcSheetStyle(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         }
         #if DEBUG
         .task {
