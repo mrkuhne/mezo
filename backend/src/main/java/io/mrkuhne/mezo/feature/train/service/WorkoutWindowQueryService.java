@@ -73,9 +73,14 @@ public class WorkoutWindowQueryService {
      * One workout on a date: schedule start, derived end, kind, whether it was actually done, and
      * a human {@code label} naming it for prose consumers (mezo-mr4n) — the planned meso day's type
      * ("Pull") for gym, the sport for sport, the prescribed session's label for run. Null whenever
-     * nothing names it; never invented.
+     * nothing names it; never invented. {@code planned} = a slot, an event or a block day stands behind it; false
+     * = only a logged session does (mezo-r36n9.640).
      */
-    public record Window(LocalTime start, LocalTime end, String kind, boolean done, String label) {
+    public record Window(LocalTime start, LocalTime end, String kind, boolean done, String label, boolean planned) {
+
+        public Window(LocalTime start, LocalTime end, String kind, boolean done, String label) {
+            this(start, end, kind, done, label, true);
+        }
     }
 
     /**
@@ -235,8 +240,10 @@ public class WorkoutWindowQueryService {
             .orElse(null);
         if (!gymSkipped || gymDone) {
             int gymMinutes = gymMinutesOf(ledger);
+            // trained on a day its own week rests, or one the plan moved away from: shown, but nothing planned it
+            boolean gymPlanned = !gymStartsOn(date, gymSlots, block, ledger, false).isEmpty();
             gymStarts.forEach(start -> windows.add(new Window(start, start.plusMinutes(gymMinutes),
-                "gym", gymDone, gymLabel)));
+                "gym", gymDone, gymLabel, gymPlanned)));
         }
 
         addSportWindowsForDay(date, dow, sportSlots, dayEvents, daySessions, skips, windows);
@@ -286,7 +293,7 @@ public class WorkoutWindowQueryService {
             }
             LocalTime start = LocalTime.parse(time);
             windows.add(new Window(start, start.plusMinutes(durationOf(session, plan)),
-                "sport", true, session.getSport()));
+                "sport", true, session.getSport(), plan != null));
         }
 
         unmatched.forEach(s -> {

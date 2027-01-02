@@ -2749,6 +2749,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
   '/api/train/sport-events/{id}':
+    put:
+      tags:
+        - Train
+      operationId: updateSportEvent
+      summary: >-
+        Replace every field of a one-off sport event (a missing location or
+        intensity clears it)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SportEventCreateRequest'
+      responses:
+        '200':
+          description: The event after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SportEventResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: Not found (or not owned)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
     delete:
       tags:
         - Train
@@ -27738,6 +27783,7 @@ components:
       required:
         - layer
         - state
+        - planned
       properties:
         layer:
           type: string
@@ -27770,6 +27816,12 @@ components:
           format: uuid
           nullable: true
           description: The skip to undo (SKIPPED only)
+        planned:
+          type: boolean
+          default: true
+          description: >-
+            False = nothing planned it (a session or workout logged on its own):
+            the week count leaves it out
     SportWeekDay:
       type: object
       required:
@@ -47276,6 +47328,22 @@ components:
           type: string
           pattern: >-
             ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|walking|skiing|other)$
+        kind:
+          type: string
+          nullable: true
+          pattern: ^(training|match)$
+          description: >-
+            Set = the draft knows the whole slot, so location and intensityLabel
+            are taken as they are (null = none). Missing = the schedule keeps
+            its own three.
+        location:
+          type: string
+          nullable: true
+          maxLength: 120
+        intensityLabel:
+          type: string
+          nullable: true
+          maxLength: 40
     SeasonSleepAnchor:
       type: object
       required:

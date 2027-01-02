@@ -69,7 +69,17 @@ public record SeasonDraftJson(
         return rutin == null ? null : rutin.sleepMinutes();
     }
 
-    public record SportSlot(Integer dayOfWeek, String time, Integer durationMin, String sport) {
+    /**
+     * One weekly sport slot. {@code kind} (training | match) tells whether the draft knows the whole slot: then
+     * {@code location} and {@code intensityLabel} are his too, null = none. Without a kind (an older app, an older
+     * stored draft) the schedule's own values stay (mezo-r36n9.640).
+     */
+    public record SportSlot(Integer dayOfWeek, String time, Integer durationMin, String sport, String kind,
+                            String location, String intensityLabel) {
+
+        public SportSlot(Integer dayOfWeek, String time, Integer durationMin, String sport) {
+            this(dayOfWeek, time, durationMin, sport, null, null, null);
+        }
     }
 
     public record SleepAnchor(String anchor, String time) {

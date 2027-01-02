@@ -408,6 +408,11 @@ public class TrainController implements TrainApi {
     }
 
     @Override
+    public SportEventResponse updateSportEvent(UUID id, SportEventCreateRequest sportEventCreateRequest) {
+        return sportService.updateEvent(currentUserId.get(), id, sportEventCreateRequest);
+    }
+
+    @Override
     public void deleteSportEvent(UUID id) {
         sportService.deleteEvent(currentUserId.get(), id);
     }

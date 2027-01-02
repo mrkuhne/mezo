@@ -1511,6 +1511,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
   /api/train/sport-events/{id}:
+    put:
+      tags: [Train]
+      operationId: updateSportEvent
+      summary: Replace every field of a one-off sport event (a missing location or intensity clears it)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SportEventCreateRequest' }
+      responses:
+        '200':
+          description: The event after the change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SportEventResponse' }
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: Not found (or not owned)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
     delete:
       tags: [Train]
       operationId: deleteSportEvent

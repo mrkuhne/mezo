@@ -395,6 +395,9 @@ components:
         time: { type: string, pattern: '^\d{2}:\d{2}$' }
         durationMin: { type: integer, minimum: 15, maximum: 360 }
         sport: { type: string, pattern: '^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|walking|skiing|other)$' }
+        kind: { type: string, nullable: true, pattern: '^(training|match)$', description: 'Set = the draft knows the whole slot, so location and intensityLabel are taken as they are (null = none). Missing = the schedule keeps its own three.' }
+        location: { type: string, nullable: true, maxLength: 120 }
+        intensityLabel: { type: string, nullable: true, maxLength: 40 }
     SeasonSleepAnchor:
       type: object
       required: [anchor, time]

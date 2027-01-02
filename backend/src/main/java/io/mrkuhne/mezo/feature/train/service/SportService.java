@@ -228,6 +228,17 @@ public class SportService {
     public SportEventResponse createEvent(UUID createdBy, SportEventCreateRequest req) {
         SportEventEntity e = new SportEventEntity();
         e.setCreatedBy(createdBy); // server-side ownership — never from the client
+        return save(e, req);
+    }
+
+    /** Every field is replaced, so a cleared place stays cleared; the kind and sport stay when the request has none. */
+    @Transactional
+    public SportEventResponse updateEvent(UUID createdBy, UUID id, SportEventCreateRequest req) {
+        return save(eventRepository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
+            .orElseThrow(OwnershipGuard::notFound), req);
+    }
+
+    private SportEventResponse save(SportEventEntity e, SportEventCreateRequest req) {
         e.setDate(req.getDate());
         e.setTime(req.getTime());
         e.setDurationMin(req.getDurationMin());

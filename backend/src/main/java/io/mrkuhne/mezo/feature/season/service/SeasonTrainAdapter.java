@@ -108,7 +108,8 @@ public class SeasonTrainAdapter implements SeasonTrainPort {
         gym.forEach(g -> days.add(g.getDayOfWeek()));
         List<SeasonDraftJson.SportSlot> sport = sportRepo.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(owner)
             .stream()
-            .map(s -> new SeasonDraftJson.SportSlot(s.getDayOfWeek(), s.getTime(), s.getDurationMin(), s.getSport()))
+            .map(s -> new SeasonDraftJson.SportSlot(s.getDayOfWeek(), s.getTime(), s.getDurationMin(), s.getSport(),
+                s.getKind(), s.getLocation(), s.getIntensityLabel()))
             .toList();
         return new Schedule(List.copyOf(days), commonTime(gym), sport);
     }
@@ -190,13 +191,13 @@ public class SeasonTrainAdapter implements SeasonTrainPort {
         }
         List<SportScheduleSlotInput> sport = new ArrayList<>();
         for (SeasonDraftJson.SportSlot s : draft.sportOrEmpty()) {
-            Optional<SportScheduleSlotEntity> same = sportNow.stream()
-                .filter(e -> e.getDayOfWeek().equals(s.dayOfWeek()) && s.sport().equals(e.getSport())).findFirst();
+            Optional<SportScheduleSlotEntity> today = s.kind() != null ? Optional.empty() : ownSlot(sportNow, s);
             sport.add(SportScheduleSlotInput.builder()
                 .dayOfWeek(s.dayOfWeek()).time(s.time()).durationMin(s.durationMin()).sport(s.sport())
-                .kind(same.map(SportScheduleSlotEntity::getKind).orElse("training"))
-                .location(same.map(SportScheduleSlotEntity::getLocation).orElse(null))
-                .intensityLabel(same.map(SportScheduleSlotEntity::getIntensityLabel).orElse(null))
+                .kind(s.kind() != null ? s.kind() : today.map(SportScheduleSlotEntity::getKind).orElse("training"))
+                .location(s.kind() != null ? s.location() : today.map(SportScheduleSlotEntity::getLocation).orElse(null))
+                .intensityLabel(s.kind() != null ? s.intensityLabel()
+                    : today.map(SportScheduleSlotEntity::getIntensityLabel).orElse(null))
                 .build());
         }
         gymScheduleService.replaceSchedule(owner, gym);
@@ -335,6 +336,13 @@ public class SeasonTrainAdapter implements SeasonTrainPort {
 
     private static void add(Map<LocalDate, Set<SessionKind>> days, LocalDate day, SessionKind kind) {
         days.computeIfAbsent(day, k -> EnumSet.noneOf(SessionKind.class)).add(kind);
+    }
+
+    /** Today's slot for a draft slot that does not name its kind: same day, sport and hour, else same day and sport. */
+    private static Optional<SportScheduleSlotEntity> ownSlot(List<SportScheduleSlotEntity> now, SeasonDraftJson.SportSlot s) {
+        List<SportScheduleSlotEntity> day = now.stream()
+            .filter(e -> e.getDayOfWeek().equals(s.dayOfWeek()) && s.sport().equals(e.getSport())).toList();
+        return day.stream().filter(e -> e.getTime().equals(s.time())).findFirst().or(() -> day.stream().findFirst());
     }
 
     /** The one time every gym slot shares, or null when there is none or they differ. */
