@@ -25,11 +25,7 @@ struct PAtlasJavasolSheet: View {
             chainPicker
             if loading {
                 PCWell {
-                    HStack(spacing: 10) {
-                        ProgressView().tint(PC.action)
-                        Text("Gondolkodom…").font(PCFont.body).foregroundStyle(PC.ink2)
-                        Spacer(minLength: 0)
-                    }
+                    PCWriting("Atlas írja az ötleteit", shape: .line)
                 }
             } else if failed || ideas?.isEmpty == true {
                 PCWell {

@@ -63,25 +63,12 @@ struct PChatTopBar: View {
     }
 }
 
-/// Atlas's mark; while Atlas thinks it breathes (still under Reduce Motion).
+/// Atlas's mark; while Atlas thinks it writes itself, the one sign of a text on its way (`PCWritingMark`).
 struct PChatMark: View {
     let size: CGFloat
     var thinking = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var breath = false
 
-    var body: some View {
-        PCAtlasMark(size: size)
-            .scaleEffect(breath ? 1.1 : 1)
-            .onChange(of: thinking, initial: true) { _, now in
-                guard !reduceMotion else { breath = false; return }
-                if now {
-                    withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { breath = true }
-                } else {
-                    withAnimation(.easeOut(duration: 0.2)) { breath = false }
-                }
-            }
-    }
+    var body: some View { PCWritingMark(size: size, writing: thinking) }
 }
 
 /// The empty conversation: the talking scene, a greeting and the ready questions as raised rows (each asks at once).

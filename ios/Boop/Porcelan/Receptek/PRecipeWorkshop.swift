@@ -53,8 +53,7 @@ struct PRecipeWorkshop: View {
                 }
                 ForEach(Array(model.messages.enumerated()), id: \.offset) { _, m in bubble(m) }
                 if model.busy {
-                    HStack(spacing: 10) { ProgressView().tint(PC.ink2); Text("Atlas gondolkodik…").font(PCFont.body).foregroundStyle(PC.ink2) }
-                        .accessibilityElement(children: .combine)
+                    PCWriting("Atlas írja a válaszát", shape: .line)
                 }
                 if let d = model.draft, !model.busy { plan(d) }
                 Color.clear.frame(height: 1).id("end").accessibilityHidden(true)

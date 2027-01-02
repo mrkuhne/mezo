@@ -38,11 +38,7 @@ public struct PCWriting: View {
             let at = still ? nil : time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: Self.turn) / Self.turn
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    Canvas { ctx, canvas in
-                        let m = Self.markPlace(at)
-                        PCAtlasMark.draw(&ctx, side: canvas.width, from: m.tail, to: m.lead)
-                    }
-                    .frame(width: mark, height: mark)
+                    PCWritingMark.drawn(at, size: mark)
                     Text(says).font(PCCalm.state).foregroundStyle(hue?.text ?? PC.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -85,5 +81,38 @@ public struct PCWriting: View {
     static func ease(_ at: Double, from: Double, to: Double) -> Double {
         let x = min(1, max(0, (at - from) / (to - from)))
         return x * x * (3 - 2 * x)
+    }
+}
+
+/// The mark of `PCWriting` alone, for a place that has its own words beside it (the chat's head and its waiting row).
+/// Not writing, it is the plain mark. Still under Reduce Motion, in Low Power Mode and for stills.
+public struct PCWritingMark: View {
+    var size: CGFloat
+    var writing: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(size: CGFloat = 22, writing: Bool = true) { self.size = size; self.writing = writing }
+
+    public var body: some View {
+        let still = !writing || reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled
+            || UserDefaults.standard.bool(forKey: "pcStill")
+        if still {
+            PCAtlasMark(size: size)
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 60)) { time in
+                Self.drawn(time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: PCWriting.turn) / PCWriting.turn,
+                           size: size)
+            }
+            .accessibilityHidden(true)
+        }
+    }
+
+    /// The mark at `at` of the turn; nil = the whole mark.
+    static func drawn(_ at: Double?, size: CGFloat) -> some View {
+        Canvas { ctx, canvas in
+            let m = PCWriting.markPlace(at)
+            PCAtlasMark.draw(&ctx, side: canvas.width, from: m.tail, to: m.lead)
+        }
+        .frame(width: size, height: size)
     }
 }

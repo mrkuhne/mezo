@@ -170,13 +170,8 @@ struct PRVFill: View {
                 .padding(16)
                 .background { PCRaised(radius: PC.tileRadius, tint: .food) }
             case .running:
-                HStack(spacing: 12) {
-                    ProgressView()
-                    Text("Írom a recepteket. Közben nyugodtan válogass.").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                }
-                .padding(16).background { PCPressed(radius: PC.wellRadius) }
-                .accessibilityElement(children: .combine)
+                PCWriting("Atlas írja a recepteket. Közben nyugodtan válogass.", shape: .line)
+                    .padding(16).background { PCPressed(radius: PC.wellRadius) }
             case .failed:
                 PRVUnreached(title: "Most nem sikerült recepteket írnom", line: "A heti menühöz addig válassz a meglévő receptjeidből.") {
                     d.fillState = .idle
