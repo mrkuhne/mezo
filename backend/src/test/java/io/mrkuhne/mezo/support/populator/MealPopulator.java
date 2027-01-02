@@ -67,6 +67,14 @@ public class MealPopulator {
         return repository.findById(meal.getId()).orElseThrow();
     }
 
+    /** The meal's row was written down at {@code at}, not at the moment the test runs. */
+    @Transactional
+    public void writtenDownAt(MealEntity meal, Instant at) {
+        em.createNativeQuery("update meal set created_at = :at where id = :id")
+            .setParameter("at", at).setParameter("id", meal.getId()).executeUpdate();
+        em.refresh(repository.findById(meal.getId()).orElseThrow());
+    }
+
     /** A bare meal on a past day at an explicit WALL-CLOCK time — the meal_rhythm_drift fixture
      *  (mezo-d58h.7.4). The rule reads {@code loggedAt} in the system zone, so the fixture must
      *  mint the instant from a local time, never from a UTC literal. */

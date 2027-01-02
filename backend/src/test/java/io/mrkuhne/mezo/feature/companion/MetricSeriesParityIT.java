@@ -265,6 +265,8 @@ class MetricSeriesParityIT extends AbstractIntegrationTest {
             lunch.setScore(new BigDecimal(40 + i % 50));
         }
         mealRepository.saveAndFlush(lunch);
+        // the day score asks whether a meal was written down in time: a row stamped by this run's clock would move it
+        meals.writtenDownAt(lunch, lunch.getLoggedAt());
         if (i % 2 == 0) {
             MealEntity dinner = meals.createMealWithItems(owner, day, "dinner",
                 day.atTime(LocalTime.of(19 + i % 4, 15)).atZone(ZoneId.systemDefault()).toInstant(),
@@ -274,6 +276,7 @@ class MetricSeriesParityIT extends AbstractIntegrationTest {
             }
             dinner.setScore(new BigDecimal(60 + i % 30));
             mealRepository.saveAndFlush(dinner);
+            meals.writtenDownAt(dinner, dinner.getLoggedAt());
         }
     }
 
