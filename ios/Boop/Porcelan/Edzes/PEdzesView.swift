@@ -17,6 +17,8 @@ enum PEdzes {
 struct PEdzesView: View {
     let model: EdzesFulModel
     let actions: EdzesFulActions
+    /// The shared week of gym and sport (`mezo-r36n9.640`).
+    var het: HetKozos?
 
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
@@ -50,10 +52,14 @@ struct PEdzesView: View {
             deck.pcLandscape(.canyon)
             PEdzesBlock(mezo: model.mezo, hasPrimary: model.today.primary != .none, onOpen: actions.openMezo,
                         onBuild: actions.buildOrStart)
-            PEdzesFree(actions: actions)
-            PEdzesHeted(loads: model.loads)
-            PEdzesWeekPlan(days: model.week, open: $weekListOpen, onPick: actions.pickDay, onSport: actions.openSport)
-            PEdzesMuscles(muscles: model.muscles, fromRecovery: model.musclesFromRecovery, sex: sex)
+            PEdzesFree(actions: actions, onHistory: het?.openHistory)
+            PEdzesHeted(loads: model.loads, onOpen: het?.openLoad)
+            if let het, let days = het.days {
+                PHetKartya(days: days, open: $weekListOpen, onPick: actions.pickDay, onPlan: het.openPlan)
+            } else {
+                PEdzesWeekPlan(days: model.week, open: $weekListOpen, onPick: actions.pickDay, onSport: actions.openSport)
+            }
+            PEdzesMuscles(muscles: model.muscles, fromRecovery: model.musclesFromRecovery, sex: sex, onOpen: het?.openMuscles)
         }
         .task(id: chrome?.day) { pull() }
         .onChange(of: selectedYmd) { _, new in push(new) }
@@ -86,14 +92,26 @@ struct PEdzesView: View {
     // MARK: - The day's deck: the training and that day's sport, two equal cards side by side (owner, 2026-12-17)
 
     private enum DayCard: Identifiable {
-        case training, sport(EdzesFulSport.Row)
-        var id: String { if case .sport(let r) = self { return r.id }; return "training" }
+        case training, sport(EdzesFulSport.Row), session(HetAlkalom)
+        var id: String {
+            switch self {
+            case .training: "training"
+            case .sport(let r): r.id
+            case .session(let s): s.id
+            }
+        }
     }
 
     /// The shown day's sport only; the week's list lives lower, in „A heted".
     private var daySports: [EdzesFulSport.Row] { model.sport.rows.filter { $0.date == selectedYmd } }
 
     private var dayCards: [DayCard] {
+        if let days = het?.days {
+            let sports = days.first { $0.date == selectedYmd }?.items.filter { !$0.gym } ?? []
+            let sportOnly = model.today.kind == .sport && !sports.isEmpty
+            let training = !sportOnly && (model.mezo != nil || model.today.kind != .none)
+            return (training ? [.training] : []) + sports.map(DayCard.session)
+        }
         let sports = daySports
         // a day with sport and no training: the sport card is the day
         let sportOnly = model.today.kind == .sport && !sports.isEmpty
@@ -101,6 +119,8 @@ struct PEdzesView: View {
         let training = !sportOnly && (model.mezo != nil || model.today.kind != .none)
         return (training ? [.training] : []) + sports.map(DayCard.sport)
     }
+
+    private var todayOfWeek: String { het?.days?.first(where: \.isToday)?.date ?? todayYmd }
 
     @ViewBuilder private var deck: some View {
         let cards = dayCards
@@ -117,6 +137,8 @@ struct PEdzesView: View {
         switch c {
         case .training:
             PEdzesDayCard(today: model.today, dayLine: "\(model.dayTitle) · \(model.dateLine)", ageText: model.ageText, actions: actions)
+        case .session(let s):
+            PHetSportCard(item: s, isFuture: s.date > todayOfWeek, open: { het?.openSession(s) }, log: { het?.log(s) })
         case .sport(let r):
             PEdzesSportCard(row: r, today: model.today.kind == .sport ? model.today : nil, actions: actions)
         }
@@ -292,6 +314,40 @@ private struct PEdzesSportCard: View {
         }
         .pcTap(perform: actions.openSport)
         .accessibilityAction(named: "Sport részletei", actions.openSport)
+    }
+}
+
+/// That day's sport of the shared week: its name, its start and length, one check that logs it; the card opens its page.
+private struct PHetSportCard: View {
+    let item: HetAlkalom
+    let isFuture: Bool
+    let open: () -> Void
+    let log: () -> Void
+
+    var body: some View {
+        let kind = item.sport ?? .other
+        let object = PSportText.object(kind)
+        PEdzesDayPlate(title: item.name, titleSpoken: "Sport: \(item.spoken)", scene: TrainScene.sport(kind, label: item.name),
+                       object: object.name, fallback: object.symbol, opens: true) {
+            if item.state == .skipped {
+                PCStatusPill("Kihagyva", hue: .neutral)
+            } else if !item.when.isEmpty {
+                Text(item.when).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).accessibilityHidden(true)
+            }
+        } acts: {
+            switch item.state {
+            case .done:
+                Image(systemName: "checkmark").font(.system(size: 21, weight: .bold, design: .rounded)).foregroundStyle(PCHue.recovery.text)
+                    .frame(width: 56, height: 56).background { PCPressed(radius: 28, tint: .recovery) }
+                    .accessibilityLabel("Megvolt")
+            case .recorded: PCRoundButton("pencil", label: "Kiegészítem", filled: true, size: 56, action: log)
+            case .planned, .missed:
+                if !isFuture { PCRoundButton("checkmark", label: "Megvolt, rögzítem", filled: true, size: 56, action: log) }
+            case .skipped: EmptyView()
+            }
+        }
+        .pcTap(perform: open)
+        .accessibilityAction(named: "Az alkalom megnyitása", open)
     }
 }
 

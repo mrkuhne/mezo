@@ -241,7 +241,7 @@ struct PHetiRendWeek: View {
                 HStack(spacing: 6) {
                     Color.clear.frame(width: 22, height: 1)
                     ForEach(0..<7, id: \.self) { d in
-                        Text(sportDayTiles[d]).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        Text(hetDayLetters[d]).font(.system(.subheadline, design: .rounded).weight(.semibold))
                             .foregroundStyle(blocks(d).isEmpty ? PC.ink3 : PC.ink).frame(maxWidth: .infinity)
                     }
                 }
