@@ -18,7 +18,7 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
-> **2027-01-02 — Váltott hetek: a block may alternate an A and a B week (`mezo-r36n9.593`, decision #TBD).** The
+> **2027-01-02 — Váltott hetek: a block may alternate an A and a B week (`mezo-r36n9.593`, decision #357).** The
 > switch „Váltott hetek” is on the *Mezociklus* tab of the block builder (`PBlokkMezo`, template or a block that has not
 > started) and on the *Mezociklus* step of the Rutin wizard; once on, *Napok* and *Izmok* carry one „A hét · B hét”
 > switch (`PBlokkHetek`). It asks the length from an even one (8 → 7 or 9) and gives the old length back when turned

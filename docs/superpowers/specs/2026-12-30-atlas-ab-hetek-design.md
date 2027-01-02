@@ -1,7 +1,7 @@
 # Atlas: A–B weeks in a training block — design
 
 Date: 2026-12-30 · Epic: `mezo-r36n9` · Issue: `mezo-r36n9.593` ·
-Decision: #TBD · Size: **large** (two OKs: this spec; the look together with the plan) · Status: **OK 1 given 2026-12-30** („jó így igen, építsük meg”); the rhythm changed on 2026-12-31 (§2.3, §3 *Full rounds*); next the look with the plan
+Decision: #357 · Size: **large** (two OKs: this spec; the look together with the plan) · Status: **OK 1 given 2026-12-30** („jó így igen, építsük meg”); the rhythm changed on 2026-12-31 (§2.3, §3 *Full rounds*); OK 2 on 2026-12-31 („Mehet, építsd meg”); shipped 2027-01-02
 
 ## 1. What and why
 

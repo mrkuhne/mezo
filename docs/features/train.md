@@ -16,7 +16,7 @@ key_files:
 related: [season, _platform-data-layer, _platform-design-system, today, fuel, me, companion, ../research/concepts/personalized-exercise-selection.md]
 ---
 
-> **2027-01-02 — A block may alternate an A and a B week (`mezo-r36n9.593`, decision #TBD, spec
+> **2027-01-02 — A block may alternate an A and a B week (`mezo-r36n9.593`, decision #357, spec
 > [`2026-12-30-atlas-ab-hetek-design`](../superpowers/specs/2026-12-30-atlas-ab-hetek-design.md)).** Two weekly plans
 > take turns in full rounds, then one light week: 5, 7 or 9 weeks. The rules, the contract and the classes are in §4
 > *A–B weeks*. A block with one kind of week is unchanged in every number (`OneWeekBlockGoldenIT`).
@@ -779,7 +779,7 @@ All tables: UUID PKs (`gen_random_uuid()`), `created_by` ownership via `OwnedEnt
   many block-starting ITs predate seasons); `season/MesocycleGateIT` opts back in. A season's own activation starts its
   template block through the same gate (the season row goes active first).
 
-### A–B weeks — a block that alternates two weekly plans (`mezo-r36n9.593`, decision #TBD)
+### A–B weeks — a block that alternates two weekly plans (`mezo-r36n9.593`, decision #357)
 
 Spec [`2026-12-30-atlas-ab-hetek-design.md`](../superpowers/specs/2026-12-30-atlas-ab-hetek-design.md); all classes in
 `feature/train/service`.
