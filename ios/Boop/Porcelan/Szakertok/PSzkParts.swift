@@ -388,7 +388,7 @@ struct PSzkInfoSheet: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         PCSheetPage("Kik a szakértők?", closeLabel: "Kész", onClose: { dismiss() }) {
-            Text("Hét nézőpont, nem hét ember: Atlas, egy mesterséges intelligencia hét szemszögből nézi a napjaidat, mindegyik a maga területét. Amit jósolnak, azt utána meg is mérjük, és kéthetes kísérleteket javasolnak.")
+            Text("Nem hét ember: Atlas, egy mesterséges intelligencia nézi a napjaidat hét nézőpontból. Mindegyik a maga területét figyeli. Amit jósolnak, azt utána meg is mérjük, és kéthetes kísérleteket javasolnak.")
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             PCWell(padding: 0) {
                 VStack(alignment: .leading, spacing: 0) {

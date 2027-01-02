@@ -27,7 +27,8 @@ struct PAHetedObservationPage: View {
     @State private var attempt = 0
     // SPIKE (mezo-r36n9.635.1): the trial built on „Figyeljük"
     @State private var trialOpen = false
-    @State private var trialWeeks: Int? = HangjaSpike.trial == "running" ? 2 : nil
+    private var spike: HangjaSpikeState { .shared }
+    private var trialWeeks: Int? { spike.trials[ask.id] }
     private var trialDone: Bool { HangjaSpike.trial == "result" }
 
     /// Read live from the store: the week can close and the connection can drop while the page is open.
@@ -55,7 +56,7 @@ struct PAHetedObservationPage: View {
         .onDisappear { chrome?.folded = false }
         .sheet(item: $door) { d in doorSheet(d).pcSheetStyle() }
         .sheet(isPresented: $trialOpen) {
-            PAHetedTrialSheet(ask: ask, step: HangjaSpike.step(ask.id), onStart: { w in trialWeeks = w; trialOpen = false; onAnswer(.watch) },
+            PAHetedTrialSheet(ask: ask, step: HangjaSpike.step(ask.id), onStart: { w in spike.trials[ask.id] = w; trialOpen = false; onAnswer(.watch) },
                               onClose: { trialOpen = false })
                 .pcSheetStyle()
         }
@@ -76,7 +77,7 @@ struct PAHetedObservationPage: View {
             .frame(height: 48)
         } content: {
             VStack(alignment: .leading, spacing: 6) {
-                if store.verdicts[ask.id] != .yes {
+                if store.verdicts[ask.id] == nil || store.verdicts[ask.id] == .watch {
                     Text("Lehetséges összefüggés").font(PCFont.label).foregroundStyle(hue.text).textCase(.uppercase).tracking(0.6)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -417,9 +418,10 @@ struct PAHetedObservationPage: View {
     /// The three answers, or the one he gave with its undo.
     @ViewBuilder private var answers: some View {
         if let v = store.verdicts[ask.id] {
-            PAHetedStamp(verdict: v, kind: ask.kind, canUndo: store.pending.contains(ask.id), undo: onUndo)
-        } else if let w = trialWeeks {
-            PAHetedStamp(verdict: .watch, kind: ask.kind, canUndo: true, watchText: "Próba \(HangjaSpike.endDay(weeks: w))-ig") { trialWeeks = nil }
+            PAHetedStamp(verdict: v, kind: ask.kind, canUndo: store.pending.contains(ask.id),
+                         watchText: trialWeeks.map { HangjaSpike.stamp(ask.id, weeks: $0) }) { spike.trials[ask.id] = nil; onUndo() }
+        } else if let w = trialWeeks {   // the still of a running trial (`-pTrial running`)
+            PAHetedStamp(verdict: .watch, kind: ask.kind, canUndo: true, watchText: HangjaSpike.stamp(ask.id, weeks: w)) { spike.trials[ask.id] = nil }
         } else {
             PAHetedChoices { ForEach(Self.choices, id: \.0) { c in choice(c) } }
         }

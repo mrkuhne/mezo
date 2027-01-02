@@ -25,6 +25,10 @@ struct PAHetedPage: View {
     @State private var monthOpen = false
     @State private var evidence: AHetedAsk?
     @State private var refining: AHetedAsk?
+    // SPIKE (mezo-r36n9.635.1): the trial sheet from a card, and what runs
+    @State private var trialAsk: AHetedAsk?
+    @State private var trialAdvance: (() -> Void)?
+    private var spike: HangjaSpikeState { .shared }
     @State private var reward: AHetedRewardSummary?
     @State private var tick = 0
     @State private var jump: String?
@@ -98,6 +102,12 @@ struct PAHetedPage: View {
                                    },
                                    onUndo: { withAnimation(reduceMotion ? nil : PCMotion.component) { store.undo(p.id) } })
                 .vkPage()
+        }
+        .sheet(item: $trialAsk) { a in
+            PAHetedTrialSheet(ask: a, step: HangjaSpike.step(a.id),
+                              onStart: { w in spike.trials[a.id] = w; trialAsk = nil; answer(a, .watch); trialAdvance?() },
+                              onClose: { trialAsk = nil })
+                .pcSheetStyle()
         }
         .sheet(item: $refining) { a in
             PAHetedRefineSheet(ask: a, onSave: { text in answer(a, .refined(text)) }, onClose: { refining = nil })
@@ -386,7 +396,7 @@ struct PAHetedPage: View {
                     if !it.isPattern {
                         PAHetedText(it.eyebrow).font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
                             .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
-                    } else if v != .yes {
+                    } else if v == nil || v == .watch {
                         // SPIKE (mezo-r36n9.635.1): a pattern is a possible connection until he confirms it
                         PAHetedText("Lehetséges összefüggés").font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
                             .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
@@ -412,7 +422,9 @@ struct PAHetedPage: View {
                 }
                 Spacer(minLength: 0)
                 if let v {
-                    PAHetedStamp(verdict: v, kind: it.kind, merge: it.isMerge, canUndo: store.pending.contains(it.id)) {
+                    PAHetedStamp(verdict: v, kind: it.kind, merge: it.isMerge, canUndo: store.pending.contains(it.id),
+                                 watchText: spike.trials[it.id].map { HangjaSpike.stamp(it.id, weeks: $0) }) {
+                        spike.trials[it.id] = nil
                         withAnimation(reduceMotion ? nil : PCMotion.component) { store.undo(it.id) }
                     }
                     .transition(.opacity)
@@ -439,6 +451,7 @@ struct PAHetedPage: View {
     private func choiceButton(_ it: AHetedAsk, _ c: (String, AHetedVerdict), _ advance: @escaping () -> Void) -> some View {
         PAHetedChoicePill(title: c.0, primary: c.1 == .yes) {
             if case .refined = c.1 { refining = it; return }
+            if it.isPattern, c.1 == .watch { trialAdvance = advance; trialAsk = it; return }
             answer(it, c.1); advance()
         }
     }
@@ -467,15 +480,33 @@ struct PAHetedPage: View {
 
     /// „Figyelem" (mezo-r36n9.401): what he said „Figyeljük" to — Atlas keeps testing it every night and takes it as
     /// true on its own once it holds often enough; it is not asked again.
+    /// The patterns with a running trial, each once (the deck and the pool can hold the same one).
+    private var runningTrials: [AHetedAsk] {
+        var seen = Set<String>()
+        return ((week?.patterns ?? []) + (store.current?.patternPool ?? []))
+            .filter { spike.trials[$0.id] != nil && seen.insert($0.id).inserted }
+    }
+
     private func watched(_ list: [AHetedPattern]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCCalmCard("Ezeket tesztelem tovább", icon: "scope", hue: .load, status: "\(list.count) figyelt minta", pressed: true) {
+            PCCalmCard("Ezeket tesztelem tovább", icon: "scope", hue: .load, status: "\(list.count + runningTrials.count) figyelt minta", pressed: true) {
                 VStack(spacing: 0) {
                     ForEach(Array(list.enumerated()), id: \.element.id) { i, k in
                         if i > 0 { PCRule(inset: 52) }
                         patternRow(k.title, mark: "eye", color: PC.load, value: k.hits > 0 ? "\(k.hits)×" : nil)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("\(k.title). \(k.hits > 0 ? "Eddig \(k.hits) alkalommal igazolódott." : "Még teszteli.")")
+                    }
+                    // SPIKE: a running trial stands here with its end day, and opens its page
+                    ForEach(runningTrials) { a in
+                        PCRule(inset: 52)
+                        Button { evidence = a } label: {
+                            patternRow(a.title, mark: "eye", color: PC.load, value: "\(HangjaSpike.endDay(weeks: spike.trials[a.id] ?? 2, short: true))-ig")
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PCPress())
+                        .accessibilityLabel("\(a.title). \(HangjaSpike.stamp(a.id, weeks: spike.trials[a.id] ?? 2)).")
+                        .accessibilityHint("Megnyitja, mire alapozom")
                     }
                 }
             }

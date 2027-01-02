@@ -15,12 +15,12 @@ struct PAHetedTrialSheet: View {
     @State private var weeks = 2
 
     var body: some View {
-        PCSheetPage("Próbáljuk ki", onClose: onClose) {
+        PCSheetPage(step == nil ? "Figyeljük tovább" : "Próbáljuk ki", onClose: onClose) {
             PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: ask.pcHue, lead: true) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(step ?? "Nem kell semmin változtatnod.").font(PCFont.display(20, .semibold, relativeTo: .title3))
                         .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                    Text(step == nil ? "Figyelem tovább a napjaidat, és megmondom, tartja-e magát."
+                    Text(step == nil ? "Csak élj úgy, ahogy szoktál, én közben figyelem a napjaidat."
                                      : "Ezt az egy dolgot kérem. Ha egy nap nem megy, az is válasz.")
                         .font(PCFont.body).foregroundStyle(PC.ink2).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                 }
@@ -40,7 +40,7 @@ struct PAHetedTrialSheet: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityHidden(true)
             }
-            Text("\(HangjaSpike.endDay(weeks: weeks).capitalized(with: Locale(identifier: "hu_HU")))-ig tart. Aznap megírom, a számokkal együtt, hogy tartotta-e magát.")
+            Text("\(HangjaSpike.endDay(weeks: weeks).capitalized(with: Locale(identifier: "hu_HU")))-ig tart. Aznap reggel megírom az üzenetemben, a számokkal együtt, hogy tartotta-e magát.")
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
         } foot: {
             PCSheetFoot("Indulhat") { onStart(weeks) }

@@ -27,23 +27,38 @@ enum HangjaSpike {
     /// The one concrete step a pattern's trial asks for; `nil` = a timed watch with no step.
     static func step(_ id: String) -> String? {
         switch id {
-        case "p2": "Vacsorázz este 8 előtt."
+        case "p2": "Vacsorázz este 9 előtt."
         case "p3": "A sok lépéses napokon egyél délután egy uzsonnát."
         default: nil
         }
     }
 
+    /// One sentence, with the numbers, on the end day.
     static func result(_ id: String) -> String {
         switch id {
-        case "p2": "A két hét alatt 11 estéből 9-szer vacsoráztál 8 előtt. Ezeken a reggeleken átlagosan 6,8-ra jelölted az energiád, a késői vacsorák után 5,1-re. A minta tartja magát."
-        case "p3": "A két hét alatt 6 sok lépéses napból 5-ön uzsonnáztál. Ezeken az estéken a vacsorád átlagosan 140 kalóriával kisebb volt. A minta tartja magát."
-        default: "A két hét alatt 6 edzésnapból 5 után aludtál többet, átlagosan 31 perccel. A minta tartja magát."
+        case "p2": "A két hét 11 estéjéből 9-szer vacsoráztál 9 előtt, és ezek után 7 reggel ébredtél frissen: a minta tartja magát."
+        case "p3": "A két hét 6 sok lépéses napjából 5-ön uzsonnáztál, és ezeken az estéken 4-szer volt kisebb a vacsorád: a minta tartja magát."
+        default: "A két hét 6 edzésnapjából 5 után aludtál többet, átlagosan 31 perccel: a minta tartja magát."
         }
     }
 
-    static func endDay(weeks: Int) -> String {
+    static func endDay(weeks: Int, short: Bool = false) -> String {
         let end = Calendar.current.date(byAdding: .day, value: weeks * 7, to: .now) ?? .now
-        let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU"); f.dateFormat = "MMMM d"
+        let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU"); f.dateFormat = short ? "MMM d" : "MMMM d"
         return f.string(from: end)
+    }
+
+    /// What the stamp says while a trial runs: „Próba" with a step, „Figyeljük" without one.
+    static func stamp(_ id: String, weeks: Int) -> String {
+        "\(step(id) == nil ? "Figyeljük" : "Próba") \(endDay(weeks: weeks))-ig"
+    }
+}
+
+/// The trials started in this run of the spike (pattern id → weeks): they outlive the pattern's page.
+@MainActor @Observable final class HangjaSpikeState {
+    static let shared = HangjaSpikeState()
+    var trials: [String: Int] = [:]
+    private init() {
+        if HangjaSpike.trial == "running", let id = UserDefaults.standard.string(forKey: "pAHetedSheet") { trials[id] = 2 }
     }
 }
