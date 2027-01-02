@@ -171,8 +171,8 @@ public record MemoryPlatformProperties(
              */
             @Min(1) @Max(10000) int backgroundRetrieverTimeoutMs) {
 
-        public int retrieverTimeoutMsFor(ConsumerPolicy policy) {
-            return policy.someoneWaits() ? retrieverTimeoutMs : backgroundRetrieverTimeoutMs;
+        public int retrieverTimeoutMsFor(boolean someoneWaits) {
+            return someoneWaits ? retrieverTimeoutMs : backgroundRetrieverTimeoutMs;
         }
     }
 

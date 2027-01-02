@@ -86,7 +86,7 @@ public class MemoryTools {
             // so "the tool and the surface see the same memory" is structural rather than two
             // hand-synchronised copies (mezo-eq85.10 fix round 2, FIX C).
             days = similarDaysRecall.recall(userId, description, limit,
-                    gate.forTool(toolContext, description)).days();
+                    gate.forTool(toolContext, description), ToolContexts.startedByAtlas(toolContext)).days();
         } catch (RuntimeException failure) {
             // Deliberately NOT ToolText.NO_DATA: "nincs adat" means "nincs ilyen napod", which would
             // be a lie about the user's own history when the truth is that WE could not look

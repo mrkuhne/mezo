@@ -2033,6 +2033,7 @@ mezo:
         # mezo-r36n9.485.49: the same budget where nobody waits (every policy but CHAT_AMBIENT and SIMILAR_DAYS). The word
         # search takes 90-220 ms over ~310 memories and grows with them; 200 ms cut it out of every nightly extraction,
         # weekly memoir and prediction. 200 here restores the old behaviour.
+        # mezo-r36n9.485.51: also for those two policies while Atlas writes a message of its own (MemoryRequest.someoneWaits).
         background-retriever-timeout-ms: ${MEZO_MEMORY_BACKGROUND_RETRIEVER_TIMEOUT_MS:2000}
         # Separate cap on the time a retriever may wait in the shared executor's queue before it
         # starts. Worst case for a caller = this + its retriever timeout above.

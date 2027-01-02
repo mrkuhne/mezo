@@ -59,9 +59,10 @@ public class SimilarDaysRecall {
     private final MemoryContextService memoryContextService;
     private final MemoryPlatformProperties memoryPlatformProperties;
 
-    /** @throws io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException on a total outage of
+    /** @param background whether Atlas is writing a message of its own, so nobody waits (mezo-r36n9.485.51)
+     *  @throws io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException on a total outage of
      *          the retrievers this run asked — deliberately, see the class javadoc. */
-    public Recall recall(UUID userId, String query, int limit, OpenAreas areas) {
+    public Recall recall(UUID userId, String query, int limit, OpenAreas areas, boolean background) {
         MemoryPlatformProperties.PolicyLimits limits =
                 memoryPlatformProperties.limitsFor(ConsumerPolicy.SIMILAR_DAYS);
         if (!limits.enabled()) {
@@ -69,7 +70,7 @@ public class SimilarDaysRecall {
         }
         MemoryRequest request = new MemoryRequest(userId, ConsumerPolicy.SIMILAR_DAYS, query,
                 List.of(), LocalDate.now(), limits.maxTokens(), null, false).withAreas(areas);
-        MemoryContext context = memoryContextService.retrieveOrFail(request);
+        MemoryContext context = memoryContextService.retrieveOrFail(background ? request.inBackground() : request);
         List<MemoryContextItem> days = context.items().stream()
                 .filter(item -> ConsumerPolicy.SOURCE_KIND_DAILY_SUMMARY.equals(item.sourceKind()))
                 .limit(limit)

@@ -23,7 +23,18 @@ public class PersonalMemorySearchService {
 
     public ChatMemoryPayload search(UUID userId, UUID conversationId, String query,
             List<CompanionLlm.Turn> history, LocalDate asOf, LlmCallContext caller, OpenAreas areas) {
+        return search(userId, conversationId, query, history, asOf, caller, areas, false);
+    }
+
+    /** {@link #search} for a message Atlas writes on its own: no conversation, and nobody waits for the result. */
+    public ChatMemoryPayload searchInBackground(UUID userId, String query, LocalDate asOf, LlmCallContext caller,
+            OpenAreas areas) {
+        return search(userId, null, query, List.of(), asOf, caller, areas, true);
+    }
+
+    private ChatMemoryPayload search(UUID userId, UUID conversationId, String query, List<CompanionLlm.Turn> history,
+            LocalDate asOf, LlmCallContext caller, OpenAreas areas, boolean background) {
         return callContext.runWith(caller.about(conversationId == null ? null : "conversation", conversationId),
-                () -> memory.search(userId, conversationId, query, history, asOf, areas));
+                () -> memory.search(userId, conversationId, query, history, asOf, areas, background));
     }
 }

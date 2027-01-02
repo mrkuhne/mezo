@@ -408,7 +408,7 @@ public class MemoryContextService {
         if (request.embedding() != null && request.embedding().text().equals(denseQuery)) {
             return queryEmbedder.await(request.embedding());
         }
-        return request.consumerPolicy().someoneWaits()
+        return request.someoneWaits()
                 ? queryEmbedder.embed(denseQuery) : queryEmbedder.embedInBackground(denseQuery);
     }
 
@@ -434,7 +434,7 @@ public class MemoryContextService {
 
     private RetrievalBatch fanOut(RetrievalInput input) {
         Map<String, RetrieverTask> tasks = new LinkedHashMap<>();
-        int timeoutMs = properties.execution().retrieverTimeoutMsFor(input.request().consumerPolicy());
+        int timeoutMs = properties.execution().retrieverTimeoutMsFor(input.request().someoneWaits());
         long timeoutNanos = TimeUnit.MILLISECONDS.toNanos(timeoutMs);
         long queueWaitNanos = TimeUnit.MILLISECONDS.toNanos(properties.execution().retrieverQueueWaitMs());
         // mezo-4qyt: both LLM breadcrumb ThreadLocals are plain, so a retriever's embed call on a

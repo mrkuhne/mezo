@@ -355,20 +355,36 @@ class MemoryContextServiceIT extends AbstractIntegrationTest {
     void testRetrieve_shouldGiveASlowRetrieverLonger_onlyWhereNobodyWaits(ConsumerPolicy policy) {
         UUID owner = databasePopulator.populateUser(
                 "memory-budget-" + policy.name().toLowerCase(Locale.ROOT) + "@test.local");
-        MemoryContextService slowWordSearch = new MemoryContextService(
+        MemoryContext result = slowWordSearch().retrieve(new MemoryRequest(owner, policy, "Mi történt Boglárkával?",
+                List.of(), AS_OF, 1200, null, false));
+
+        assertLexicalTimedOut(owner, result,
+                policy == ConsumerPolicy.CHAT_AMBIENT || policy == ConsumerPolicy.SIMILAR_DAYS);
+    }
+
+    /** mezo-r36n9.485.51: the search tool recalls as chat; while Atlas writes a message of its own, nobody waits. */
+    @Test
+    void testRetrieve_shouldGiveASlowRetrieverLonger_whenTheChatRecallRunsInTheBackground() {
+        UUID owner = databasePopulator.populateUser("memory-budget-feed@test.local");
+
+        MemoryContext result = slowWordSearch().retrieve(request(owner, "Mi történt Boglárkával?").inBackground());
+
+        assertLexicalTimedOut(owner, result, false);
+    }
+
+    private MemoryContextService slowWordSearch() {
+        return new MemoryContextService(
                 queryPreparer, queryEmbedder,
                 Map.of("dense", emptyRetriever("dense"), "lexical", delayedEmptyRetriever("lexical", 450)),
                 fusion, selector, renderer, reranker, auditWriter, properties, companionProperties,
                 llmCallContextHolder, taskExecutor);
+    }
 
-        MemoryContext result = slowWordSearch.retrieve(new MemoryRequest(owner, policy, "Mi történt Boglárkával?",
-                List.of(), AS_OF, 1200, null, false));
-
-        boolean someoneWaits = policy == ConsumerPolicy.CHAT_AMBIENT || policy == ConsumerPolicy.SIMILAR_DAYS;
+    private void assertLexicalTimedOut(UUID owner, MemoryContext result, boolean timedOut) {
         MemoryRetrievalRunEntity run = runRepository.findByTraceIdAndCreatedBy(result.traceId(), owner).orElseThrow();
         assertThat(((Map<?, ?>) run.getRetrieverTrace().get("lexical")).get("error"))
-                .isEqualTo(someoneWaits ? "TIMEOUT" : null);
-        assertThat(run.getErrorCode() != null).isEqualTo(someoneWaits);
+                .isEqualTo(timedOut ? "TIMEOUT" : null);
+        assertThat(run.getErrorCode() != null).isEqualTo(timedOut);
     }
 
     /**

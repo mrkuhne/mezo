@@ -108,12 +108,16 @@ public class ChatMemoryContextAdapter {
                 .withEmbedding(embedding));
     }
 
-    /** The search tool's recall (Atlas 4.2): {@code areas} = what the conversation and the tool's own query open. */
+    /**
+     * The search tool's recall (Atlas 4.2): {@code areas} = what the conversation and the tool's own query open;
+     * {@code background} = Atlas is writing a message of its own, nobody waits (mezo-r36n9.485.51).
+     */
     public ChatMemoryPayload search(UUID userId, UUID conversationId, String query, List<CompanionLlm.Turn> history,
-            LocalDate today, OpenAreas areas) {
-        return resolve(new MemoryRequest(
+            LocalDate today, OpenAreas areas, boolean background) {
+        MemoryRequest request = new MemoryRequest(
                 userId, ConsumerPolicy.CHAT_AMBIENT, query, List.copyOf(history), today,
-                properties.serving().chatMaxTokens(), conversationId, false, null, null, areas));
+                properties.serving().chatMaxTokens(), conversationId, false, null, null, areas);
+        return resolve(background ? request.inBackground() : request);
     }
 
     private ChatMemoryPayload resolve(MemoryRequest request) {

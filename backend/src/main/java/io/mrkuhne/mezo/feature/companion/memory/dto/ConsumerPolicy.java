@@ -33,7 +33,8 @@ public enum ConsumerPolicy {
     /**
      * Whether a person waits for this recall: the chat turn, and the similar days (a page and a chat tool). Everything
      * else precedes a model call that takes seconds, nearly always in a job, so a complete recall is worth more than a
-     * fast one (mezo-r36n9.485.49).
+     * fast one (mezo-r36n9.485.49). One recall can still differ ({@link MemoryRequest#inBackground()}), so ask the
+     * request, not the policy.
      */
     public boolean someoneWaits() {
         return this == CHAT_AMBIENT || this == SIMILAR_DAYS;
