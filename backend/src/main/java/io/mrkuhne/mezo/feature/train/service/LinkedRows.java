@@ -29,12 +29,15 @@ class LinkedRows {
         if (day == null || day.getWorkoutKey() == null || day.getTemplateSessionId() != null) {
             return List.of(e);
         }
-        List<WorkoutSessionEntity> days = days(owner, day);
-        List<ExerciseEntity> rows = exercises.findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(owner,
-            days.stream().map(WorkoutSessionEntity::getId).toList());
-        List<ExerciseEntity> others = WorkoutCopies.of(days, rows).all(e).stream()
+        List<ExerciseEntity> others = copies(owner, days(owner, day)).all(e).stream()
             .filter(c -> !c.getId().equals(e.getId())).toList();
         return Stream.concat(Stream.of(e), others.stream()).toList();
+    }
+
+    /** The rows of every exercise on {@code days} (one workout's days, {@link #days}), read once for all of them. */
+    WorkoutCopies copies(UUID owner, List<WorkoutSessionEntity> days) {
+        return WorkoutCopies.of(days, exercises.findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(owner,
+            days.stream().map(WorkoutSessionEntity::getId).toList()));
     }
 
     /** The days the workout of {@code day} stands on, {@code day} included; only {@code day} without a key. */

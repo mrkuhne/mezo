@@ -1,8 +1,10 @@
 package io.mrkuhne.mezo.feature.train.service;
 
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -33,6 +35,12 @@ public record BlockDays(LocalDate start, int weeks, List<WorkoutSessionEntity> r
     /** The date is a gym day by the plan: a day stands on it, and in an alternating block it trains as well. */
     boolean holds(LocalDate date) {
         return at(date).filter(d -> !alternates() || training.contains(d.getId())).isPresent();
+    }
+
+    /** The gym days of {@code date}'s own week, Monday to Sunday; in an alternating block its own ones (mezo-r36n9.623). */
+    public int trainingDaysOfWeek(LocalDate date) {
+        LocalDate monday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        return (int) monday.datesUntil(monday.plusWeeks(1)).filter(this::holds).count();
     }
 
     /**

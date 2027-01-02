@@ -7,7 +7,11 @@ import io.mrkuhne.mezo.api.dto.MesoDayInput;
 import io.mrkuhne.mezo.api.dto.MesoTemplateResponse;
 import io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest;
 import io.mrkuhne.mezo.api.dto.MesoTemplateUpsertRequest;
+import io.mrkuhne.mezo.api.dto.Technique;
+import io.mrkuhne.mezo.api.dto.TechniqueSource;
+import io.mrkuhne.mezo.api.dto.TrainingStyle;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
+import io.mrkuhne.mezo.feature.train.repository.ExerciseCatalogRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
@@ -37,12 +41,13 @@ import tools.jackson.databind.node.ObjectNode;
  * A block whose weeks are all the same answers exactly what it answered before the A–B weeks (mezo-r36n9.593): its
  * list, every day's workout, the weekly proposal, the volume arc and the evaluation. The file was recorded on main at
  * {@code ec7a5c3a74}; ids become running numbers, dates offsets from this Monday, empty fields are left out. To record
- * it again on purpose: run with {@code GOLDEN_OUT=<file>}.
+ * it again on purpose: run with {@code GOLDEN_OUT=<folder>}.
  */
 @TestPropertySource(properties = "mezo.volume.weekly-review.mode=manual")
 class OneWeekBlockGoldenIT extends ApiIntegrationTest {
 
     private static final String GOLDEN = "/train/one-week-block.golden.json";
+    private static final String STYLED = "/train/one-week-block-styled.golden.json";
     private static final Pattern UUID = Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
     private static final Pattern INSTANT = Pattern.compile("\\d{4}-\\d{2}-\\d{2}T[0-9:.]+(Z|[+-]\\d{2}:\\d{2})?");
     private static final Pattern DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
@@ -52,14 +57,31 @@ class OneWeekBlockGoldenIT extends ApiIntegrationTest {
     @Autowired private TrainPopulator train;
     @Autowired private WorkoutSessionRepository sessions;
     @Autowired private io.mrkuhne.mezo.feature.train.repository.ExerciseRepository exercises;
+    @Autowired private ExerciseCatalogRepository catalog;
 
     private final Map<String, String> ids = new HashMap<>();
 
     @Test
     void itsAnswersAreTheOnesFromBeforeTheTwoWeeks() throws Exception {
+        answersOf(template(), GOLDEN);
+    }
+
+    /** The same for a block with a training style, its weekly techniques and one of his own (mezo-r36n9.623). */
+    @Test
+    void soAreTheOnesOfABlockWithAStyleAndTechniques() throws Exception {
+        MesoTemplateUpsertRequest styled = template().trainingStyle(TrainingStyle.ALLOUT).techniquesEnabled(true);
+        // a technique needs an exercise of the catalogue: its own rules say which ones it may carry
+        List<MesoDayInput> days = new ArrayList<>(styled.getDays());
+        days.set(1, day("Kedd", "Kar 1", machine("Pec Deck", "pec-deck", "chest-mid").technique(Technique.DROP)
+            .techniqueSource(TechniqueSource.OWNER), machine("Leg Extension", "leg-extension", "quad")));
+        styled.setDays(days);
+        answersOf(styled, STYLED);
+    }
+
+    private void answersOf(MesoTemplateUpsertRequest plan, String golden) throws Exception {
         RegisteredUser u = registerUser("Golden");
         HttpHeaders auth = u.headers();
-        MesoTemplateResponse template = postForBody("/api/train/meso-templates", template(), auth, HttpStatus.OK,
+        MesoTemplateResponse template = postForBody("/api/train/meso-templates", plan, auth, HttpStatus.OK,
             MesoTemplateResponse.class);
         JsonNode run = postForBody("/api/train/meso-templates/" + template.getId() + "/start",
             MesoTemplateStartRequest.builder().startDate(MONDAY.minusWeeks(1))
@@ -85,10 +107,10 @@ class OneWeekBlockGoldenIT extends ApiIntegrationTest {
 
         String out = System.getenv("GOLDEN_OUT");
         if (out != null) {
-            Files.writeString(Path.of(out), actual);
+            Files.writeString(Path.of(out, Path.of(golden).getFileName().toString()), actual);
         }
-        assertThat(getClass().getResource(GOLDEN)).as("the recorded answers").isNotNull();
-        assertThat(actual).isEqualTo(new String(getClass().getResourceAsStream(GOLDEN).readAllBytes(), StandardCharsets.UTF_8));
+        assertThat(getClass().getResource(golden)).as("the recorded answers").isNotNull();
+        assertThat(actual).isEqualTo(new String(getClass().getResourceAsStream(golden).readAllBytes(), StandardCharsets.UTF_8));
     }
 
     /** Every planned set of the day done a week ago, at the plan's own top and reserve. */
@@ -150,6 +172,11 @@ class OneWeekBlockGoldenIT extends ApiIntegrationTest {
 
     private static MesoDayInput day(String label, String title, GymExerciseInput... exercises) {
         return MesoDayInput.builder().day(label).type(title).muscle(exercises[0].getMuscle()).exercises(List.of(exercises)).build();
+    }
+
+    private GymExerciseInput machine(String name, String slug, String muscle) {
+        return exercise(name, muscle, 3).type(GymExerciseInput.TypeEnum.ISOLATION)
+            .catalogId(catalog.findBySlug(slug).orElseThrow().getId());
     }
 
     private static GymExerciseInput exercise(String name, String muscle, int sets) {

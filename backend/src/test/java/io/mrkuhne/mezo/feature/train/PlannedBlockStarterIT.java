@@ -192,4 +192,19 @@ class PlannedBlockStarterIT extends AbstractIntegrationTest {
         assertThat(status(planned)).isEqualTo("planned");
         assertThat(status(running.getId())).isEqualTo("active");
     }
+
+    /** An A–B block restarted on a Saturday waits for its Monday; until then the old one goes on (mezo-r36n9.623). */
+    @Test
+    void aRestartedAbBlockWaitsForMondayAndTheOldOneRunsUntilThen() {
+        UUID owner = databasePopulator.populateUser("starter-ab-restart@test.local");
+        UUID template = templateService.create(owner, AbBlock.template(7)).getId();
+        UUID old = templateService.start(owner, template, MesoTemplateStartRequest.builder()
+            .startDate(LocalDate.of(2026, 11, 9)).status(MesoTemplateStartRequest.StatusEnum.ACTIVE).build()).getId();
+
+        var again = templateService.restart(owner, old, false);
+
+        assertThat(again.getStartDate()).isEqualTo(LocalDate.of(2026, 11, 23));
+        assertThat(again.getStatus().getValue()).isEqualTo("planned");
+        assertThat(status(old)).as("no days without a block").isEqualTo("active");
+    }
 }

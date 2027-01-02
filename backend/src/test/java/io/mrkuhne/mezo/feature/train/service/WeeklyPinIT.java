@@ -14,17 +14,25 @@ import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.entity.json.WeekProposalLineJson;
 import io.mrkuhne.mezo.feature.train.repository.MesoWeekProposalRepository;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
+import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
+import jakarta.persistence.EntityManagerFactory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The weekly pin (volume engine v2 S3, spec §6.4 "Load lines"): a {@code kept} weight or rep line of the
@@ -44,6 +52,11 @@ class WeeklyPinIT extends AbstractIntegrationTest {
     @Autowired DatabasePopulator databasePopulator;
     @Autowired MesocycleRepository mesocycleRepository;
     @Autowired MesoWeekProposalRepository proposalRepository;
+    @Autowired WorkoutSessionRepository sessionRepository;
+    @Autowired WeeklyPin weeklyPin;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired EntityManagerFactory entityManagerFactory;
+    @Autowired PlatformTransactionManager transactionManager;
 
     private UUID owner;
 
@@ -131,6 +144,47 @@ class WeeklyPinIT extends AbstractIntegrationTest {
         assertThat(pinned.getId()).isEqualTo(row.getId());
         assertThat(pinned.getProgression().getLever()).isEqualTo(ProgressionSignal.LeverEnum.HOLD);
         assertThat(pinned.getProgression().getTargetWeightKg()).isEqualByComparingTo("60");
+    }
+
+    /** In an A–B block the workout's other days are read once, however many exercises it has (mezo-r36n9.623). */
+    @Test
+    void theOtherDaysOfTheWorkoutAreReadOnceForAllItsExercises() {
+        MesocycleEntity meso = run();
+        WorkoutSessionEntity day = todaysDay(meso);
+        List<ExerciseEntity> rows = new ArrayList<>(List.of(exercise(day)));
+        logLastWeek(meso, day, rows.get(0), 8);
+        only();
+        decide(meso, line(meso, 2, "weight"), WeekProposalLineDecision.DecisionEnum.KEPT);
+        for (String name : List.of("Fekvenyomás", "Guggolás", "Bicepsz")) {
+            rows.add(train.createExercise(owner, day.getId(), name, rows.size()));
+        }
+        WorkoutSessionEntity other = train.createWorkoutSession(owner, meso.getId(), day.getDayLabel(), "gym", 1, "planned");
+        rows.forEach(r -> train.createExercise(owner, other.getId(), r.getName(), r.getOrderIndex()));
+        UUID key = UUID.randomUUID();
+        jdbc.update("update workout_session set week_variant = 'B', workout_key = ? where id = ?", key, day.getId());
+        jdbc.update("update workout_session set week_variant = 'A', workout_key = ? where id = ?", key, other.getId());
+
+        MesocycleEntity now = reload(meso); // in its week 2
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        boolean wasEnabled = statistics.isStatisticsEnabled();
+        statistics.setStatisticsEnabled(true);
+        try {
+            long one = statementsOfThePin(statistics, now, day.getId(), rows.subList(0, 1), rows.get(0).getId());
+            long four = statementsOfThePin(statistics, now, day.getId(), rows, rows.get(0).getId());
+            assertThat(four).isEqualTo(one).isLessThanOrEqualTo(3);
+        } finally {
+            statistics.setStatisticsEnabled(wasEnabled);
+        }
+    }
+
+    private long statementsOfThePin(Statistics statistics, MesocycleEntity meso, UUID dayId, List<ExerciseEntity> rows,
+                                    UUID pinned) {
+        WorkoutSessionEntity day = sessionRepository.findById(dayId).orElseThrow();
+        return new TransactionTemplate(transactionManager).execute(tx -> {
+            statistics.clear();
+            assertThat(weeklyPin.pinnedRows(owner, meso, day, rows)).containsExactly(pinned);
+            return statistics.getPrepareStatementCount();
+        });
     }
 
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────

@@ -61,10 +61,15 @@ class WeeklyPin {
             return Set.of();
         }
         Map<UUID, UUID> todayRow = new HashMap<>();   // every row of the exercise -> the one on today's day
-        rows.forEach(r -> linkedRows.of(r).forEach(copy -> todayRow.put(copy.getId(), r.getId())));
+        List<WorkoutSessionEntity> days = linkedRows.days(createdBy, day);
+        rows.forEach(r -> todayRow.put(r.getId(), r.getId()));
+        if (days.size() > 1) {
+            WorkoutCopies copies = linkedRows.copies(createdBy, days);
+            rows.forEach(r -> copies.all(r).forEach(copy -> todayRow.put(copy.getId(), r.getId())));
+        }
         Set<UUID> pinned = new HashSet<>();
         Set<UUID> byIdentity = new HashSet<>();
-        Set<Integer> dayIndexes = linkedRows.days(createdBy, day).stream()
+        Set<Integer> dayIndexes = days.stream()
             .map(d -> d.getOrderIndex() == null ? 0 : d.getOrderIndex()).collect(Collectors.toSet());
         for (WeekProposalLineJson line : kept) {
             if (todayRow.containsKey(line.exerciseId())) {

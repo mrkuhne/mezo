@@ -11,8 +11,11 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -23,6 +26,9 @@ final class AbTemplate {
 
     static final String INVALID = "TRAIN_WEEK_VARIANT_INVALID";
     static final String ROUNDS_INVALID = "TRAIN_MESO_ROUNDS_INVALID";
+
+    /** How a split label says the workouts a week; „3-4×/hét” is a range, not a count. */
+    private static final Pattern PER_WEEK = Pattern.compile("(?<![\\d–-])\\d+×/hét|A héten \\d+×, B héten \\d+×");
 
     private AbTemplate() {}
 
@@ -70,6 +76,29 @@ final class AbTemplate {
             && incoming.stream().map(MesoDayJson::day).distinct().count() < incoming.size()) {
             throw refused(INVALID);
         }
+    }
+
+    /**
+     * The split label with the plan's own count of workouts a week (mezo-r36n9.623): one number while the two weeks are as
+     * long as each other, both when they differ. Any other label stays as it is, a one-week plan's own count too.
+     */
+    static String split(String label, List<MesoDayJson> days) {
+        if (label == null) {
+            return null;
+        }
+        Matcher count = PER_WEEK.matcher(label);
+        boolean alternates = alternates(days);
+        if (!count.find() || !alternates && !count.group().startsWith("A ")) {
+            return label;
+        }
+        long a = workouts(days, alternates ? WeekVariant.A : null);
+        long b = alternates ? workouts(days, WeekVariant.B) : a;
+        return label.substring(0, count.start()) + (a == b ? a + "×/hét" : "A héten " + a + "×, B héten " + b + "×")
+            + label.substring(count.end());
+    }
+
+    private static long workouts(List<MesoDayJson> days, String variant) {
+        return days.stream().filter(d -> Objects.equals(d.weekVariant(), variant) && !d.exercises().isEmpty()).count();
     }
 
     /** Days of one key hold exactly the first one's exercises, each row under its own id. */
