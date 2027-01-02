@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.lifelog.ai.DerivedOperation;
 import io.mrkuhne.mezo.feature.lifelog.ai.FreshnessPolicy;
 import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.FindingType;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.proactive.service.OneTimeQuestionService;
@@ -138,6 +139,17 @@ class AiFeatureRegistryTest {
                 .as(feature.name() + " would be rewritten when a timetable changes").isFalse())
             .allSatisfy(feature -> assertThat(feature.profile().orElseThrow().watches(FactType.DAILY_METRIC))
                 .as(feature.name() + " would be rewritten each time the watch corrects an old day").isFalse());
+    }
+
+    /** Measured on the same twenty mornings (mezo-r36n9.585): with the open guesses in front of it, it reasoned from them. */
+    @Test
+    void aMessageIsNotToldWhatIsOnlyAGuessYet() {
+        ContextProfile message = AiFeature.MESSAGE.profile().orElseThrow();
+        assertThat(message.shows(FindingType.HYPOTHESIS)).isFalse();
+        assertThat(message.shows(FindingType.PREDICTION)).isFalse();
+        assertThat(message.shows(FindingType.OBSERVATION)).isTrue();
+        assertThat(message.shows(FindingType.SIGNAL)).isTrue();
+        assertThat(message.shows(FindingType.MESSAGE)).isTrue();
     }
 
     @Test

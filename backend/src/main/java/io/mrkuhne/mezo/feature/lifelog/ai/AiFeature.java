@@ -189,6 +189,7 @@ public enum AiFeature {
     SMOKE("companion_smoke", reads("a greeting, to see that the provider answers"), null, "hello");
 
     private static final String CONFIRMED = "he said yes to them, so they stand among the confirmed facts there";
+    private static final String STILL_OPEN = "the message built its reasons on what is only a guess yet";
     private static final String LISTED = "the prompt lists them itself, with their numbers";
 
     /** How long a stored text of a closed period is still written again (owner, 2026-12-29: two weeks). */
@@ -273,7 +274,8 @@ public enum AiFeature {
             .window(Window.TODAY, Detail.FULL).window(Window.nextDays(1), Detail.FULL)
             .exclude(FindingType.PATTERN, CONFIRMED)
             .exclude(FindingType.EFFECT, "at most one comes up in a message, with days between two")
-            .exclude(FindingType.CLAIM, "who he is does not change from one day to the next");
+            .exclude(FindingType.CLAIM, "who he is does not change from one day to the next")
+            .exclude(FindingType.HYPOTHESIS, STILL_OPEN).exclude(FindingType.PREDICTION, STILL_OPEN);
     }
 
     /** A text Atlas begins: people come up only when he brings them up. */
