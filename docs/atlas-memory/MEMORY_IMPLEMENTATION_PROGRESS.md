@@ -1351,3 +1351,12 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Known limits:** the nightly renewal is not announced, only listed; „Megint igaz” has no undo of its own (*Felejtsd el*
   on the person's page is the way); two states learned on one night still replace each other.
 - **Trap:** `ios/Boop` code outside `#if DEBUG` in a preview file breaks only the Release build; the tests are Debug.
+
+### 2027-01-02 · the way back for person facts is on in production · (mezo-r36n9.485.52, decision #364)
+
+- **Order:** merged off and deployed as v3.187.0 (five new columns live, all empty, 18 facts unchanged), app on the phone,
+  then this env-only switch. Owner's OK: „Mehet minden”.
+- **Evidence before it:** full backend suite 13383 tests, 1 error (an eval class lost its database connection on a loaded
+  Mac; green on the merged code, 588 s); 235 focused tests, BoopKit 2573 + 152 + 9 and Boop 1511 green on the merged code.
+- **To watch:** the first real let-go person fact (`retired_at` set) and whether the chat and the shelf show it.
+- **Rollback:** `MEZO_PEOPLE_WAY_BACK` "false"; facts brought back stay.

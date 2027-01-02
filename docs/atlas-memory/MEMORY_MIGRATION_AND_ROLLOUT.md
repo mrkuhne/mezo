@@ -8,7 +8,7 @@
 
 | Switch (env) | Slice | Production | Off = | Rollback |
 |---|---|---|---|---|
-| `mezo.people.way-back` (`MEZO_PEOPLE_WAY_BACK`) | `.485.52` | off | a fact about a person that was replaced or withdrawn disappears without a word; why it was switched off is recorded all the same | set the env to false; facts he brought back stay |
+| `mezo.people.way-back` (`MEZO_PEOPLE_WAY_BACK`) | `.485.52` | **on** (2027-01-02, v3.187.0, decision #364) | a fact about a person that was replaced or withdrawn disappears without a word; why it was switched off is recorded all the same | set the env to false; facts he brought back stay |
 | `mezo.companion.atlas.settle-conflicts` (`MEZO_ATLAS_SETTLE_CONFLICTS`, needs `decision-engine`; the ended shelf needs `change-history`) | `.485.25` | **on** since 2027-01-02 („Mehet minden”, decision #358) | accepting a sentence that contradicts a known fact leaves both current („Ehhez kapcsolódik: …”), an ended fact can only be corrected or forgotten | set the env to false; facts already replaced stay historical, reopened facts stay current |
 | `mezo.companion.atlas.forget-complete` (`MEZO_ATLAS_FORGET_COMPLETE`, needs `forget-v2`) | `.485.24` | **on** since 2026-12-31 („Kapcsold be”, decision #351) | a forget hides only the turn a fact was learned from, „jegyezd meg" cannot bring a forgotten thing back, a failed rewrite is not resumed | set the env to false; turns already hidden stay hidden (`extraction_blocked`), refusals already lifted stay lifted |
 | `mezo.companion.atlas.bounded-word-search` (`MEZO_ATLAS_BOUNDED_WORD_SEARCH`) | `.485.50` | **on** since 2026-12-30 („Kapcsold be”, decision #342) | every matching memory is scored, every memory is checked for similar words | set the env to false; no data to undo |
