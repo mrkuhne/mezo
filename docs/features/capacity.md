@@ -22,6 +22,10 @@ related: [boop-ios, companion, _platform-language, train]
 
 > **2027-01-02 — replanning listens to the one change signal (`mezo-r36n9.585`, slice 6).** `LiveReplanListener` is a `FactChangeListener` now, so a log made by an import or a repair counts too; it ignores its own `DAY_ADJUSTMENT`. The `boop` package gained `DayBriefFindingReader`, which capacity does not use.
 
+> **2027-01-02 — reviewed after `mezo-r36n9.634` (no capacity change).** The `boop` package keeps a night's written
+> evaluation on the page while a new one is made, and `NightReviewListener` hears the shared change signal. Nothing of
+> it reads or writes capacity. Details: [`boop-ios.md`](boop-ios.md) (Sleep evaluation).
+>
 > **2026-12-31 — reviewed after `mezo-r36n9.595` (no capacity change).** The `boop` package and `boop.yml` gained `GET /api/boop/night` (the sleep page, [`boop-ios.md`](boop-ios.md)); a night longer than its own bed-to-wake span is cut when it is stored. The wording of the night's evaluation is not capacity's either.
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `DayAdjustmentFactReader`
