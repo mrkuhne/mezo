@@ -45,7 +45,10 @@ class StartedByAtlasRecallIT extends AbstractIntegrationTest {
         assertThat(embeddings.operationsOf(QUESTION)).containsExactly("recall_embed_background");
     }
 
-    /** Notes under which operation each question was embedded, as the real adapter would log it. */
+    /**
+     * Notes under which operation each question was embedded, as the real adapter would log it. Exact text only: the
+     * generator also recalls on its own, with the whole prompt as the question.
+     */
     static class LabelledEmbeddings implements EmbeddingPort {
 
         private record Embedded(String text, String operation) {
@@ -59,7 +62,7 @@ class StartedByAtlasRecallIT extends AbstractIntegrationTest {
         }
 
         List<String> operationsOf(String text) {
-            return embedded.stream().filter(e -> e.text().contains(text)).map(Embedded::operation).toList();
+            return embedded.stream().filter(e -> e.text().equals(text)).map(Embedded::operation).toList();
         }
 
         @Override
