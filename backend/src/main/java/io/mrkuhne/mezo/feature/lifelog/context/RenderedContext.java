@@ -14,6 +14,11 @@ import java.util.Map;
  */
 public record RenderedContext(String text, String fingerprint, Map<FactType, Integer> included, List<String> omitted) {
 
+    /** The same with words that are no facts: the fingerprint stays what it was. */
+    public RenderedContext followedBy(String words) {
+        return words.isEmpty() ? this : new RenderedContext(text + "\n" + words, fingerprint, included, omitted);
+    }
+
     /** Every asked source answered. */
     public boolean complete() {
         return fingerprint != null;

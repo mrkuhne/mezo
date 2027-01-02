@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.lifelog;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.FindingType;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import java.util.Arrays;
@@ -29,9 +30,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class TableRegistryTest extends AbstractIntegrationTest {
 
     enum Kind {
-        /** Something the app worked out from the facts and shows to other features ({@code FindingReader}). */
+        /** Something the app worked out from the facts that is not on the shelf ({@link FindingType}); say why. */
         FINDING,
-        /** Text the AI wrote; it has a freshness rule in {@code AiFeature}. */
+        /** Text the AI wrote that no other feature is told of; it has a freshness rule in {@code AiFeature}. */
         AI_OUTPUT,
         /** The owner's setting or catalogue: a fact that uses it carries its own copy. */
         SETTING,
@@ -54,16 +55,15 @@ class TableRegistryTest extends AbstractIntegrationTest {
     }
 
     static {
-        put(Kind.FINDING, "what the seekers found; read through the finding shelf",
-            "pattern", "pattern_event", "prediction", "experiment", "diagnosis", "effect_link",
+        put(Kind.FINDING, "a step of a calculation: its result is told as a standing fact or a series",
             "capacity_pattern", "expenditure_estimate", "text_signal", "calendar_event_score");
-        put(Kind.FINDING, "what the memory and the character profile learned from the facts",
+        put(Kind.FINDING, "the answer to one question of his: what it leans on is told as facts and patterns", "diagnosis");
+        put(Kind.FINDING, "what the memory learned: the recall and the picture of him tell it in blocks of their own",
             "learned_fact", "knowledge_fact", "knowledge_fact_revision", "knowledge_node", "knowledge_edge", "person_fact",
-            "memory_item", "character_claim", "character_claim_revision", "character_observation", "character_dimension");
+            "memory_item");
+        put(Kind.FINDING, "only the frame of the claims", "character_dimension");
         put(Kind.AI_OUTPUT, "a text the AI wrote from the facts",
-            "boop_brief", "boop_night_review", "companion_message", "daily_summary", "period_summary", "day_review",
-            "weekly_review",
-            "weekly_suggestion", "memoir", "day_close_line_cache", "knowledge_portrait", "character_portrait_revision",
+            "boop_night_review", "daily_summary", "period_summary", "weekly_suggestion", "memoir", "day_close_line_cache", "knowledge_portrait", "character_portrait_revision",
             "character_conference", "character_council_edition", "character_szakertok_day", "character_reply",
             "team_chat_line", "team_chat_thread", "team_edition", "team_edition_post", "meso_week_proposal",
             "capacity_proposal", "goal_suggestion", "mesocycle_report", "challenge");
@@ -94,7 +94,7 @@ class TableRegistryTest extends AbstractIntegrationTest {
             "proactive_memory_use");
         put(Kind.TECHNICAL, "machinery of the server and the phone",
             "apns_device", "app_notification", "push_log", "push_subscription", "llm_log_history", "feature_usage",
-            "screen_event", "companion_flag_log", "companion_flag_trace", "companion_message_attempt",
+            "screen_event", "companion_flag_trace", "companion_message_attempt",
             "capacity_live_state", "character_council_quota", "character_maturity_week", "character_run");
         put(Kind.TECHNICAL, "raw samples behind the daily watch numbers", "health_sample");
         put(Kind.PRIVATE, "money", "penz_account", "penz_api_key", "penz_category", "penz_digest", "penz_holding",
@@ -119,7 +119,7 @@ class TableRegistryTest extends AbstractIntegrationTest {
 
         TreeSet<String> unsorted = new TreeSet<>(owned);
         unsorted.removeAll(classified());
-        assertThat(unsorted).as("a new table of the owner: sort it into a FactType, a StandingType or a list here")
+        assertThat(unsorted).as("a new table of the owner: sort it into a FactType, a StandingType, a FindingType or a list here")
             .isEmpty();
 
         TreeSet<String> stale = new TreeSet<>(classified());
@@ -129,17 +129,21 @@ class TableRegistryTest extends AbstractIntegrationTest {
 
     @Test
     void aTableHasOneClass() {
-        List<String> all = java.util.stream.Stream.of(facts(), standing(), OTHERS.keySet()).flatMap(Set::stream).toList();
+        List<String> all = java.util.stream.Stream.of(facts(), standing(), findings(), OTHERS.keySet()).flatMap(Set::stream).toList();
         assertThat(all).doesNotHaveDuplicates();
     }
 
     private static Set<String> classified() {
-        return java.util.stream.Stream.of(facts(), standing(), OTHERS.keySet()).flatMap(Set::stream)
+        return java.util.stream.Stream.of(facts(), standing(), findings(), OTHERS.keySet()).flatMap(Set::stream)
             .collect(Collectors.toCollection(TreeSet::new));
     }
 
     private static Set<String> facts() {
         return Arrays.stream(FactType.values()).flatMap(t -> t.tables().stream()).collect(Collectors.toSet());
+    }
+
+    private static Set<String> findings() {
+        return Arrays.stream(FindingType.values()).flatMap(t -> t.tables().stream()).collect(Collectors.toSet());
     }
 
     private static Set<String> standing() {

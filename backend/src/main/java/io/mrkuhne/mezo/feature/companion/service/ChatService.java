@@ -34,7 +34,6 @@ import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.memory.dto.RecallPlan;
 import io.mrkuhne.mezo.feature.companion.memory.service.ChatMemoryContextAdapter;
 import io.mrkuhne.mezo.feature.companion.memory.service.ChatMemoryContextAdapter.ChatMemoryPayload;
-import io.mrkuhne.mezo.feature.companion.reflection.service.ReflectionPromptBlock;
 import io.mrkuhne.mezo.feature.companion.reflection.service.ReflectionReplyRecorder;
 import io.mrkuhne.mezo.feature.companion.repository.AiConversationRepository;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
@@ -227,8 +226,6 @@ public class ChatService {
     private final ObjectProvider<CharacterPromptSource> characterPromptSource;
     /** mezo-p2tr — anchored conversations' [Heti adatok] block; "" for a plain conversation. */
     private final WeekContextRenderer weekContextRenderer;
-    /** mezo-eq85.3 — the [Észrevételek] block; absent (null) unless Reflexió is on. */
-    private final ObjectProvider<ReflectionPromptBlock> reflectionPromptBlock;
     /** mezo-eq85.3 — a seeded thread's turns become user_reply evidence; absent unless Reflexió is on. */
     private final ObjectProvider<ReflectionReplyRecorder> reflectionReplyRecorder;
     private final CompanionLlm companionLlm;
@@ -686,7 +683,7 @@ public class ChatService {
             String systemPrompt = stableSystemPrompt(userId, conversation);
             String day = dayBlock(AiFeature.CHAT_OPENING, userId, conversation, today, gate.proactive());
             String turnCtx = conversationProperties.enabled()
-                    ? conversationContext(userId, conversation, today, day, "")
+                    ? conversationContext(AiFeature.CHAT_OPENING, userId, conversation, today, day, gate.proactive(), "")
                     : turnContext(AiFeature.CHAT_OPENING, userId, conversation, today, day,
                     knowledgeFactService.renderPromptBlock(userId), "", "", gate.proactive());
             // mezo-ozri.8: tagged like every other LLM entry point. Without this the turn books as
@@ -824,7 +821,7 @@ public class ChatService {
             // (the provider's cached prefix) instead of the volatile context after „Ma” and the memories
             String stable = stableContext(userId, picture);
             return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation) + stable,
-                    conversationContext(userId, conversation, today, day,
+                    conversationContext(AiFeature.CHAT, userId, conversation, today, day, areas,
                             fenced("Emlékek", memory.memoriesBlock())
                                     // Atlas 3.1 (user-model): the question's domain detail — "" while the switch is off
                                     + (askScope ? "" : fenced("Kép rólad", detailBlock(userId, picture, areas))
@@ -861,7 +858,7 @@ public class ChatService {
         ContextDepth depth = ContextPlan.depth(userContent, mode);
         String stable = stableContext(userId, picture);
         String system = stableSystemPrompt(userId, conversation) + stable;
-        String base = conversationContext(userId, conversation, today, day, "");
+        String base = conversationContext(AiFeature.CHAT, userId, conversation, today, day, areas, "");
         // Atlas 4.2: what the question opens of the dossier; its place is counted like every fixed block's
         String openedDossier = askScope ? "" : openedCharacter(userId, areas);
         int fixed = stable.length() + base.length() + blocks.length() + openedDossier.length();
@@ -1005,12 +1002,13 @@ public class ChatService {
         return answer;
     }
 
-    private String conversationContext(UUID userId, AiConversationEntity conversation, LocalDate today, String day,
-            String memoryBlocks) {
+    private String conversationContext(AiFeature feature, UUID userId, AiConversationEntity conversation,
+            LocalDate today, String day, OpenAreas areas, String memoryBlocks) {
         return promptPersona.render(userId, "\n\n[Beszélgetés]\nMa: " + today + "\n"
                 + "A beszélgetési előzmény korlátozott ablak; régebbi részlet kérésre lekérhető.\n")
                 // Boop B3 (mezo-r36n9.13): the "Ma" block — planner and answerer both read this context
                 + day
+                + foundBlock(feature, userId, today, areas)
                 + fenced("Személyes háttér", personalContextAssembler.render(userId, today))
                 // facts + [Karakter]: in the stable half since mezo-r36n9.391 (stableContext)
                 // mezo-r36n9.407: the conversation's action cards and what became of them
@@ -1037,6 +1035,12 @@ public class ChatService {
     private String detailBlock(UUID userId,
             io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService.TurnPicture picture, OpenAreas areas) {
         return picture == null ? knowledgeFactService.renderOpenedFacts(userId, areas) : picture.detailBlock();
+    }
+
+    /** mezo-r36n9.585: what the other features concluded and what he has read of Atlas, set apart from the facts. */
+    private String foundBlock(AiFeature feature, UUID userId, LocalDate today, OpenAreas areas) {
+        String found = contextSnapshotAssembler.findings(feature, userId, today, areas);
+        return found.isEmpty() ? "" : fenced("Megfigyelések", "\n\n" + found);
     }
 
     /** Atlas 1.4: one memory-derived block inside the data fence (unchanged while trust-fence is off). */
@@ -1350,7 +1354,7 @@ public class ChatService {
                 + day
                 + fenced("Megerősített tények", factsBlock)
                 + fenced("Új minták", knowledgeFactService.renderNewPatternFactsBlock(userId))
-                + fenced("Megfigyelések", reflectionBlock(userId, areas))
+                + foundBlock(feature, userId, today, areas)
                 + fenced("Karakter", characterBlock(userId, areas)))
                 + fenced("Személyes háttér", personalContextAssembler.render(userId, today))
                 + promptPersona.render(userId, fenced("Emlékek", memoriesBlock)
@@ -1401,12 +1405,6 @@ public class ChatService {
             log.warn("Could not record the chat reply for seed pattern {} — the turn continues",
                     conversation.getSeedPatternId(), e);
         }
-    }
-
-    /** mezo-eq85.3: what Mezo is currently watching — "" when Reflexió is off or nothing is open. */
-    private String reflectionBlock(UUID userId, OpenAreas areas) {
-        ReflectionPromptBlock block = reflectionPromptBlock.getIfAvailable();
-        return block == null ? "" : block.render(userId, areas);
     }
 
     /** mezo-1gim.8: the [Karakter] dossier's contribution — "" when the bean is absent (either

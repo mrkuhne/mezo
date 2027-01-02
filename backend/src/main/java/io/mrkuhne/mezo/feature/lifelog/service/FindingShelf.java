@@ -29,7 +29,7 @@ public class FindingShelf {
     /** The prompts point at this block by name. */
     public static final String SAID_HEADER = "MÁR OLVASTA AZ APPBAN";
 
-    private static final String FOUND_HEADER = "AMIT ATLAS EDDIG MEGÁLLAPÍTOTT (következtetés, nem tény: a mérés, a "
+    public static final String FOUND_HEADER = "AMIT ATLAS EDDIG MEGÁLLAPÍTOTT (következtetés, nem tény: a mérés, a "
         + "napló és amit ő mond, mindig erősebb; a bizonyosságát ne nagyítsd fel)";
     /** One kind may not crowd out the rest. */
     private static final int LINES_PER_KIND = 5;

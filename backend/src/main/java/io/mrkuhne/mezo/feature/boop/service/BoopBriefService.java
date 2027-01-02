@@ -9,8 +9,11 @@ import io.mrkuhne.mezo.feature.boop.port.BoopCapacityPort;
 import io.mrkuhne.mezo.feature.boop.repository.BoopBriefRepository;
 import io.mrkuhne.mezo.feature.boop.service.BoopScores.Scores;
 import io.mrkuhne.mezo.feature.boop.service.BoopVerdictWriter.Verdicts;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
+import io.mrkuhne.mezo.feature.lifelog.service.FindingShelf;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
@@ -96,6 +99,7 @@ public class BoopBriefService {
     private final BoopScores scores;
     private final ZoneId zone;
     private final LifeContext lifeContext;
+    private final FindingShelf shelf;
     private final SensitivityGate gate;
     /** When the rewrite of a day's words last started: one at a time, and a failed one waits like a young text. */
     private final Map<String, Instant> rewrites = new ConcurrentHashMap<>();
@@ -103,7 +107,7 @@ public class BoopBriefService {
     public BoopBriefService(BoopDayAssembler assembler, BoopVerdictWriter verdictWriter, BoopBriefMapper mapper,
                             BoopCapacityPort capacityPort, BoopBriefRepository briefs, BoopBriefStore store, ObjectMapper objectMapper,
                             BoopProperties props, WearableProperties wearableProperties,
-                            LifeContext lifeContext, SensitivityGate gate) {
+                            LifeContext lifeContext, FindingShelf shelf, SensitivityGate gate) {
         this.assembler = assembler;
         this.verdictWriter = verdictWriter;
         this.mapper = mapper;
@@ -115,6 +119,7 @@ public class BoopBriefService {
         this.scores = new BoopScores(props);
         this.zone = ZoneId.of(wearableProperties.zone());
         this.lifeContext = lifeContext;
+        this.shelf = shelf;
         this.gate = gate;
     }
 
@@ -286,8 +291,11 @@ public class BoopBriefService {
         Verdicts plain = verdictWriter.rules(day, s, localNow);
         Verdicts rules = capacity == null ? plain : plain.withCapacityReason(capacity.reasonFacts());
         // nobody asked for these words: the parts of his own words that only a question opens stay out (Atlas 4.2)
-        String logged = lifeContext.assemble(owner, AiFeature.BRIEF.profile().orElseThrow(), day.date(), facts ->
-            gate.shown(owner, SensitivityGate.measurements(gate.proactive()), SensitivityGate.CLOSED_PART, facts)).text();
+        OpenAreas open = gate.proactive();
+        ContextProfile profile = AiFeature.BRIEF.profile().orElseThrow();
+        String logged = lifeContext.assemble(owner, profile, day.date(), facts ->
+                gate.shown(owner, SensitivityGate.measurements(open), SensitivityGate.CLOSED_PART, facts))
+            .followedBy(shelf.render(owner, profile, day.date(), text -> open.allowsObservation(null, text))).text();
         return new Words(rules, verdictWriter.ask(day, s, localNow, rules, capacity, logged),
             (v, at) -> keepBreakdown(closed, mapper.toBrief(day, s, v, hourly, timing, capacity, props.stepsGoal(), at)));
     }

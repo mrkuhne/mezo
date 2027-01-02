@@ -33,7 +33,7 @@ public class FeedContinuityService {
 
     /** {@code sameKindOnly}: the narrow advice context carries its own earlier advice and nothing else. */
     public FeedContext render(UUID userId, LocalDate date, Instant asOf, String kind, boolean sameKindOnly) {
-        // Today's own messages stand in full in the „already read” block of the three daily messages (AlreadySaid).
+        // Today's own messages stand in full in the „already read” block of the three daily messages (FindingShelf).
         boolean daily = CompanionMessageEntity.DAILY_KINDS.contains(kind);
         int max = daily ? properties.dailyHistoryMessages() : properties.historyMaxMessages();
         if (max == 0) return FeedContext.EMPTY;

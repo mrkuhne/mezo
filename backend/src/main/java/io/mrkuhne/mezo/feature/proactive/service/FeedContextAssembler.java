@@ -38,7 +38,6 @@ public class FeedContextAssembler {
      *  a provider — the house pattern for garnish blocks (see {@code PeopleSnapshotBlock}). */
     private final ObjectProvider<KnowledgeFactService> knowledgeFacts;
     private final MemoryFence fence;
-    private final AlreadySaid alreadySaid;
 
     public FeedContext assemble(UUID userId, LocalDate date, Instant asOf, String kind, String eventEvidence) {
         if ("advice".equals(kind)) {
@@ -58,8 +57,7 @@ public class FeedContextAssembler {
         refs.addAll(recalled.refs());
         return new FeedContext(evidence + "\n" + prior.text() + "\n" + fence.wrap("Személyes háttér", personal.render(userId, date))
                 + "\n" + fence.wrap("Megerősített tények", knowledgeFactsBlock(userId)) + "\n"
-                + fenced("Aktuális állapot", current) + recalled.block() + "\n"
-                + fenced("Már olvasta", alreadySaid.block(userId, date, kind)),
+                + fenced("Aktuális állapot", current) + recalled.block() + "\n",
                 prior.priorMessageIds(),
                 recalled.retrievalRunId() == null ? List.of() : List.of(recalled.retrievalRunId()), refs);
     }

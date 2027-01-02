@@ -10,7 +10,6 @@ import io.mrkuhne.mezo.feature.companion.advisor.CompanionAdvisorChain;
 import io.mrkuhne.mezo.feature.companion.mapper.CompanionMapper;
 import io.mrkuhne.mezo.feature.companion.memory.service.ChatMemoryContextAdapter;
 import io.mrkuhne.mezo.feature.companion.profile.service.ProfilePromptAssembler;
-import io.mrkuhne.mezo.feature.companion.reflection.service.ReflectionPromptBlock;
 import io.mrkuhne.mezo.feature.companion.reflection.service.ReflectionReplyRecorder;
 import io.mrkuhne.mezo.feature.companion.repository.AiConversationRepository;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
@@ -41,7 +40,6 @@ class ChatServiceCapToRemainingBudgetTest {
         mock(ChatMemoryContextAdapter.class),
         mock(ObjectProvider.class),
         mock(WeekContextRenderer.class),
-        mock(ObjectProvider.class),
         mock(ObjectProvider.class),
         mock(CompanionLlm.class),
         mock(ObjectProvider.class),

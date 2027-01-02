@@ -10,15 +10,15 @@ import io.mrkuhne.mezo.feature.companion.reflection.repository.EffectMuteReposit
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.MetricKey;
 import io.mrkuhne.mezo.feature.companion.service.MetricSeriesService;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
+import io.mrkuhne.mezo.feature.lifelog.fact.Measure;
+import io.mrkuhne.mezo.feature.lifelog.service.FactSeries;
 import io.mrkuhne.mezo.feature.people.entity.PersonEntity;
 import io.mrkuhne.mezo.feature.people.repository.MentionContextSignal;
 import io.mrkuhne.mezo.feature.people.repository.MentionRepository;
 import io.mrkuhne.mezo.feature.people.repository.MentionSignal;
 import io.mrkuhne.mezo.feature.people.repository.PersonRepository;
-import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
-import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
-import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
-import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.math.BigDecimal;
@@ -28,6 +28,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -109,6 +110,7 @@ public class EffectLinkService {
     private static final List<String> TIER_LADDER = List.of("gyenge", "kozepes", "eros");
 
     private static final int NAME_MAX_CHARS = 120;
+    private static final Set<FactType> TRAINING = EnumSet.of(FactType.GYM, FactType.SPORT, FactType.RUN);
 
     private final EffectLinkRepository effectLinkRepository;
     private final EffectMuteRepository effectMuteRepository;
@@ -116,9 +118,7 @@ public class EffectLinkService {
     private final TextSignalSeriesService textSignalSeriesService;
     private final MentionRepository mentionRepository;
     private final PersonRepository personRepository;
-    private final WorkoutSessionRepository workoutSessionRepository;
-    private final SportSessionRepository sportSessionRepository;
-    private final RunSessionLogRepository runSessionLogRepository;
+    private final FactSeries factSeries;
     private final PatternRepository patternRepository;
     private final PlatformTransactionManager transactionManager;
     private final LearningPauseService learningPause;
@@ -281,13 +281,9 @@ public class EffectLinkService {
             }
         }
         // Every training, whatever page it was logged on; a walk is not one (mezo-r36n9.585).
-        Set<LocalDate> trainingDays = workoutSessionRepository.findDoneInstancesBetween(userId, from, to)
-                .stream().map(WorkoutSessionEntity::getDate).collect(Collectors.toCollection(HashSet::new));
-        sportSessionRepository.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, from, to).stream()
-                .filter(s -> !SportWorkoutKinds.isWalk(s.getSport()))
-                .forEach(s -> trainingDays.add(s.getDate()));
-        runSessionLogRepository.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, from, to)
-                .forEach(r -> trainingDays.add(r.getDate()));
+        Set<LocalDate> trainingDays = factSeries.facts(userId, TRAINING, from, to).stream()
+                .filter(f -> f.measures().containsKey(Measure.COUNT) && !SportWorkoutKinds.isWalk(f.kind()))
+                .map(LifeFact::day).collect(Collectors.toSet());
 
         Map<String, Subject> out = new LinkedHashMap<>();
         personDays.forEach((personId, days) -> put(out, EffectLinkEntity.SUBJECT_PERSON, personId.toString(), days));

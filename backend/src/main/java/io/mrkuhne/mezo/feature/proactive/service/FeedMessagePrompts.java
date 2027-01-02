@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.lifelog.service.FindingShelf;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 
@@ -7,7 +8,7 @@ import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 public final class FeedMessagePrompts {
     /** The three daily messages the app shows (mezo-r36n9.574): beside the brief and the day's review, never over them. */
     private static final String DAILY = " Az alkalmazásban az eligazítást, az esti tippet és a nap értékelését már olvasta, "
-            + "ezeket az „" + AlreadySaid.HEADER + "” blokk sorolja fel: ne mondd el újra, más szavakkal sem. "
+            + "ezeket az „" + FindingShelf.SAID_HEADER + "” blokk sorolja fel: ne mondd el újra, más szavakkal sem. "
             + "Olyat mondj, ami ott nincs benne: összefüggést, változást vagy egy következő lépést. "
             + "Amit egy mai korábbi üzeneted már kimondott (egy időpontot, egy időtartamot, egy tanácsot), azt ne írd le újra. "
             + "Amit a mai vagy a legutóbbi üzenetedben már megkérdeztél (például hogy érzi a lábát), azt ne kérdezd meg újra: "

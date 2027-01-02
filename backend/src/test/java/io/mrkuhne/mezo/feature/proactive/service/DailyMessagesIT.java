@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.proactive.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.service.FindingShelf;
 import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.CompanionMessageRepository;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -192,9 +193,9 @@ class DailyMessagesIT extends AbstractIntegrationTest {
 
         maker.makeDue(user, today.atTime(12, 30));
 
-        assertThat(fake.lastUserMessage()).contains(AlreadySaid.HEADER)
+        assertThat(fake.lastUserMessage()).contains(FindingShelf.SAID_HEADER)
             .contains("ELIGAZITAS_MONDAT", "ESTI_TIPP", "ETKEZES_TIPP", "Szolid nap volt, tartsd a ritmust.");
-        String said = fake.lastUserMessage().substring(fake.lastUserMessage().indexOf(AlreadySaid.HEADER));
+        String said = fake.lastUserMessage().substring(fake.lastUserMessage().indexOf(FindingShelf.SAID_HEADER));
         assertThat(said).contains("REGGELI_GONDOLAT");
         for (String kind : List.of("morning", "midday", "evening")) {
             assertThat(FeedMessagePrompts.task(kind)).contains("már olvasta").contains("\"lead\"")

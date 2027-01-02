@@ -76,9 +76,6 @@ io.mrkuhne.mezo.feature.companion.graph.service.LifeEventExtractionService reads
 io.mrkuhne.mezo.feature.companion.graph.service.LifeEventExtractionService reads RitualDayRepository
 io.mrkuhne.mezo.feature.companion.profile.service.ProfileAssembler reads DecisionEntryRepository
 io.mrkuhne.mezo.feature.companion.reflection.service.EffectLinkService reads MentionRepository
-io.mrkuhne.mezo.feature.companion.reflection.service.EffectLinkService reads RunSessionLogRepository
-io.mrkuhne.mezo.feature.companion.reflection.service.EffectLinkService reads SportSessionRepository
-io.mrkuhne.mezo.feature.companion.reflection.service.EffectLinkService reads WorkoutSessionRepository
 io.mrkuhne.mezo.feature.companion.reflection.service.QuickNoticeService reads GratitudeEntryRepository
 io.mrkuhne.mezo.feature.companion.reflection.service.QuickNoticeService reads JournalEntryRepository
 io.mrkuhne.mezo.feature.companion.reflection.service.TextSignalCatchUpService reads GratitudeEntryRepository
