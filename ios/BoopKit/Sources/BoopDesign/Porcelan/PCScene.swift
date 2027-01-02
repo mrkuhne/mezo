@@ -137,7 +137,7 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
             // as tall as the scene allows, never wider than its column …
             let room = g.size.height + rise - (whole ? 14 : 0)
             let h = min(room * (whole ? 1 : zoom), g.size.width * ratio)
-            Image(name, bundle: .main).resizable()
+            PCFigureImage(name)
                 .frame(width: h / ratio, height: h)
                 // on a hill a whole figure throws a soft shadow, so it stands on the ground
                 .background(alignment: .bottom) {
@@ -186,7 +186,7 @@ public struct PCFigureView: View {
     }
     public var body: some View {
         if let n = PCFigure.name(scene, sex: sex) {
-            Image(n, bundle: .main).resizable().scaledToFit().frame(height: height * zoom)
+            PCFigureImage(n).aspectRatio(1 / PCFigure.ratio(n), contentMode: .fit).frame(height: height * zoom)
                 .frame(height: height, alignment: .top).clipped()
                 .accessibilityHidden(true)
         } else {
@@ -215,7 +215,7 @@ public struct PCHeadFigure: View {
             let floor: CGFloat = whole && !melts ? 12 : 0
             let ratio = PCFigure.ratio(n)
             let h = min(height - floor, maxWidth * ratio)
-            Image(n, bundle: .main).resizable()
+            PCFigureImage(n)
                 .frame(width: h / ratio, height: h)
                 .mask(LinearGradient(stops: [.init(color: .black, location: 0.82), .init(color: melts && !whole ? .clear : .black, location: 1)],
                                      startPoint: .top, endPoint: .bottom))
@@ -271,5 +271,50 @@ public extension PCFigure {
     /// Whether the scene has a picture for this profile: a caller keeps its own graphic when it does not.
     static func shows(_ scene: String, sex: String?, typeSize: DynamicTypeSize) -> Bool {
         !typeSize.isAccessibilitySize && name(scene, sex: sex) != nil
+    }
+}
+
+/// A figure's picture with its two small motions, where the catalog has the extra stills for it: `<name>-pislog` (only
+/// the visor, eyes closed) and `<name>-ragyog` (only the chest ring, lit). Both lie exactly over the base picture, so
+/// nothing else moves. He blinks now and then, and the ring lights up softly every few seconds. Still under Reduce
+/// Motion, in Low Power Mode and in review stills (`-pcStill`). SPIKE (mezo-r36n9.611).
+public struct PCFigureImage: View {
+    let name: String
+    @State private var closed = false
+    @State private var lit = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    public init(_ name: String) { self.name = name }
+    private var blink: String? { PCObject.exists(name + "-pislog") ? name + "-pislog" : nil }
+    private var glow: String? { PCObject.exists(name + "-ragyog") ? name + "-ragyog" : nil }
+    private var moves: Bool {
+        !reduceMotion && !ProcessInfo.processInfo.isLowPowerModeEnabled && !UserDefaults.standard.bool(forKey: "pcStill")
+    }
+    public var body: some View {
+        Image(name, bundle: .main).resizable()
+            .overlay { if let glow { Image(glow, bundle: .main).resizable().opacity(lit) } }
+            .overlay { if let blink { Image(blink, bundle: .main).resizable().opacity(closed ? 1 : 0) } }
+            .task(id: name) {
+                guard moves, blink != nil else { return }
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(Double.random(in: 2.6...5.5)))
+                    let twice = Int.random(in: 0..<5) == 0
+                    for _ in 0..<(twice ? 2 : 1) {
+                        closed = true
+                        try? await Task.sleep(for: .milliseconds(130))
+                        closed = false
+                        try? await Task.sleep(for: .milliseconds(170))
+                    }
+                }
+            }
+            .task(id: name) {
+                guard moves, glow != nil else { return }
+                try? await Task.sleep(for: .seconds(1.2))
+                while !Task.isCancelled {
+                    withAnimation(.easeInOut(duration: 1.1)) { lit = 1 }
+                    try? await Task.sleep(for: .seconds(1.5))
+                    withAnimation(.easeInOut(duration: 1.6)) { lit = 0 }
+                    try? await Task.sleep(for: .seconds(Double.random(in: 5...8)))
+                }
+            }
     }
 }
