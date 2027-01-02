@@ -21,7 +21,7 @@ public struct ChatAPI: Sendable {
     public var memoryFeedback: @Sendable (_ runId: String, _ resultId: String, _ irrelevant: Bool) async throws -> Void
     public var turnMemory: @Sendable (_ threadId: String, _ userMessageId: String) async throws -> TurnMemory
     /// Returns the fact an accepted candidate became (what *Visszavonom* forgets).
-    public var decideCandidate: @Sendable (_ candidateId: String, _ accept: Bool) async throws -> String?
+    public var decideCandidate: @Sendable (_ candidateId: String, _ decision: TurnMemory.Decision) async throws -> String?
     /// *Visszavonom* on a „Megjegyeztem” chip.
     public var undoLearned: @Sendable (_ item: TurnMemory.Item) async throws -> Void
     public var preferences: @Sendable () async throws -> ChatPreferences
@@ -60,7 +60,7 @@ public struct ChatAPI: Sendable {
                 react: @escaping @Sendable (String, ChatReaction?) async throws -> Void = { _, _ in },
                 memoryFeedback: @escaping @Sendable (String, String, Bool) async throws -> Void = { _, _, _ in },
                 turnMemory: @escaping @Sendable (String, String) async throws -> TurnMemory = { _, _ in TurnMemory() },
-                decideCandidate: @escaping @Sendable (String, Bool) async throws -> String? = { _, _ in nil },
+                decideCandidate: @escaping @Sendable (String, TurnMemory.Decision) async throws -> String? = { _, _ in nil },
                 undoLearned: @escaping @Sendable (TurnMemory.Item) async throws -> Void = { _ in },
                 preferences: @escaping @Sendable () async throws -> ChatPreferences = { ChatPreferences() },
                 savePreferences: @escaping @Sendable (ChatPreferences) async throws -> Void = { _ in }) {
@@ -121,14 +121,18 @@ public struct TurnMemory: Equatable, Sendable {
         /// On a proposal: the server's whole line about the fact it acts on („Ezt váltja / pontosítja / zárja le: …”,
         /// Atlas 2.2 / mezo-r36n9.485.6); shown instead of `replaces` when present.
         public var relationLine: String?
+        /// On a proposal: „Mindkettő igaz” may be answered too (mezo-r36n9.485.25).
+        public var canKeepBoth: Bool
         public init(id: String, text: String, personId: String? = nil, factId: String? = nil, replaces: String? = nil,
-                    relationLine: String? = nil) {
+                    relationLine: String? = nil, canKeepBoth: Bool = false) {
             self.id = id; self.text = text; self.personId = personId; self.factId = factId; self.replaces = replaces
-            self.relationLine = relationLine
+            self.relationLine = relationLine; self.canKeepBoth = canKeepBoth
         }
         /// The grey line under a proposal: the server's line, else the 1.2 „Ezt váltja: …”.
         public var note: String? { proposalNote(relationLine: relationLine, replaces: replaces) }
     }
+    /// His answer to a proposal: „Igen”, „Ne”, or „Mindkettő igaz” (learned, and the fact it names stays).
+    public enum Decision: String, Equatable, Sendable { case accept, reject, keepBoth = "keep_both" }
     /// „Megjegyeztem”.
     public var learned: [Item] = []
     /// „Megjegyezném” — Igen / Ne.
@@ -148,10 +152,11 @@ public struct TurnMemory: Equatable, Sendable {
         public let factId: String?
         public let replaces: String?
         public let relationLine: String?
+        public let canKeepBoth: Bool
         public init(id: String, text: String, decided: Bool, factId: String?, replaces: String? = nil,
-                    relationLine: String? = nil) {
+                    relationLine: String? = nil, canKeepBoth: Bool = false) {
             self.id = id; self.text = text; self.decided = decided; self.factId = factId; self.replaces = replaces
-            self.relationLine = relationLine
+            self.relationLine = relationLine; self.canKeepBoth = canKeepBoth
         }
     }
 
@@ -165,7 +170,8 @@ public struct TurnMemory: Equatable, Sendable {
                 guard let fact = c.factId else { continue }
                 memory.learned.append(Item(id: c.id, text: c.text, factId: fact))
             } else {
-                memory.proposed.append(Item(id: c.id, text: c.text, replaces: c.replaces, relationLine: c.relationLine))
+                memory.proposed.append(Item(id: c.id, text: c.text, replaces: c.replaces, relationLine: c.relationLine,
+                                            canKeepBoth: c.canKeepBoth))
             }
         }
         return memory
@@ -267,6 +273,7 @@ extension ChatAPI {
                 struct Candidate: Decodable {
                     let id: String?; let candidateText: String?; let replacesText: String?; let relationLine: String?
                     let userDecision: String?; let promotedFactId: String?; let refinedText: String?
+                    let canKeepBoth: Bool?
                 }
                 struct Item: Decodable { let refId: String?; let text: String? }
                 struct Wire: Decodable { let learned: [Fact]?; let proposed: [Candidate]?; let forgotten: [Item]? }
@@ -281,14 +288,15 @@ extension ChatAPI {
                         return TurnMemory.Candidate(id: id, text: c.refinedText ?? t, decided: c.userDecision != nil,
                                                     factId: c.promotedFactId,
                                                     replaces: c.replacesText.flatMap { $0.isEmpty ? nil : $0 },
-                                                    relationLine: c.relationLine.flatMap { $0.isEmpty ? nil : $0 }) },
+                                                    relationLine: c.relationLine.flatMap { $0.isEmpty ? nil : $0 },
+                                                    canKeepBoth: c.canKeepBoth == true) },
                     forgotten: (w.forgotten ?? []).compactMap { i in i.text.map { TurnMemory.Item(id: i.refId ?? $0, text: $0) } })
             },
-            decideCandidate: { id, accept in
+            decideCandidate: { id, decision in
                 struct Decide: Encodable { let decision: String }
                 struct Decided: Decodable { let promotedFactId: String? }
                 let data = try await raw.sendRaw(.post, "\(base)/fact/candidate/\(id)/decision", operationID: "decideFactCandidate",
-                                                 body: try ChatWireIO.body(Decide(decision: accept ? "accept" : "reject")))
+                                                 body: try ChatWireIO.body(Decide(decision: decision.rawValue)))
                 return (try? ChatJSON.decoder.decode(Decided.self, from: data))?.promotedFactId
             },
             undoLearned: { item in

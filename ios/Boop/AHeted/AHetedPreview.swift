@@ -67,6 +67,8 @@ import BoopCore
                           detail: "Kedden és csütörtökön is este hétig dolgoztál, és mindkétszer éjfél után feküdtél le."),
                 AHetedAsk(id: "m1", kind: .fact, eyebrow: "Összevonnám", title: "Este nyolc után már nem iszom kávét, mert nehezebben alszom el tőle.",
                           mergeSources: ["Este nyolc után nem iszom kávét.", "A késői kávétól nehezebben alszom el."]),
+                AHetedAsk(id: "c1", kind: .fact, eyebrow: "Beszélgetésből", title: "Hetente ötször úszom.",
+                          detail: "Ezt váltja: Hetente háromszor úszom.", canKeepBoth: true),
                 AHetedAsk(id: "f2", kind: .fact, eyebrow: "Beszélgetésből", title: "Laktózérzékeny vagyok.",
                           detail: "Ezt írtad: „a tejtől mindig megfájdul a hasam, úgyhogy inkább zabitalt veszek”"),
                 AHetedAsk(id: "e1", kind: .lifeEvent, eyebrow: "Életesemény", title: "Új munkahelyen kezdtem.",

@@ -753,6 +753,11 @@ Same first five hits in the same order: 53 of 53. Same first twenty: 50 of 53, 6
 51 and 2). 60 was chosen because it stays under 100 ms at twice the memories and equals the chat's candidate limit.
 Rows the `<%` filter added beyond the exact words over the memories of their own day: 0.
 
+## Switch set `settle-conflicts` (`mezo-r36n9.485.25`, 2027-01-02)
+
+`forget-complete` (production) plus `mezo.companion.atlas.settle-conflicts`. The suite asserts equality with `phase-4`
+(`mustEqualRow`): the switch changes what his answer does, not what is recalled. 22 baseline rows now.
+
 ## Switch set `forget-complete` (`mezo-r36n9.485.24`, 2026-12-31)
 
 `bounded-word-search` (production) plus `mezo.companion.atlas.forget-complete`. The suite asserts equality with `phase-4`

@@ -99,6 +99,7 @@ struct PAHetedStamp: View {
         case .yes where merge: ("Összevontam", "checkmark", true)
         case .no where merge: ("Külön hagyom őket", "xmark", false)
         case .yes: (kind == .pattern ? "Igaz — beépítem" : "Megjegyeztem", "checkmark", true)
+        case .both: ("Mindkettőt megjegyeztem", "checkmark", true)
         case .watch: ("Figyeljük tovább", "eye", nil)
         case .no: (kind == .pattern ? "Nem rólad szól" : "Elfelejtettem", "xmark", false)
         case .refined: ("Pontosítva megjegyeztem", "pencil", true)

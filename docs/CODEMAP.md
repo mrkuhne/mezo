@@ -75,7 +75,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### auth
 
 *BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-12-31, done) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-31, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2027-01-02, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
   - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`, `LearningPauseEntity`→`learning_pause`
@@ -339,7 +339,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### chataction
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-31, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2027-01-02, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/chataction`
   - **sub-features:** `tools`
@@ -359,7 +359,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **mappers:** `ChatActionMapper`
   - **config:** `ChatActionProperties`, `ChatActionsEnabled`
   - **other:** `ActionDrafter`, `ChatActionStatus`, `ProposeTools`
-- **Contract** `api/feature/companion/companion.yml` — 60 operations
+- **Contract** `api/feature/companion/companion.yml` — 61 operations
   - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
     GET /api/companion/personal-context · GET /api/companion/user-model · GET /api/companion/flags/trace ·
     GET /api/companion/day-context · GET /api/companion/conversation · POST /api/companion/conversation ·
@@ -377,7 +377,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/companion/conversation/{conversationId}/forget-learned · GET /api/companion/fact ·
     POST /api/companion/fact · PATCH /api/companion/fact/{factId} · DELETE /api/companion/fact/{factId} ·
     POST /api/companion/fact/{factId}/history/forget · GET /api/companion/portrait ·
-    POST /api/companion/fact/{factId}/confirm · GET /api/companion/fact/usage · GET /api/companion/fact/candidate ·
+    POST /api/companion/fact/{factId}/confirm · POST /api/companion/fact/{factId}/reopen ·
+    GET /api/companion/fact/usage · GET /api/companion/fact/candidate ·
     POST /api/companion/fact/candidate/{candidateId}/decision · GET /api/companion/pattern ·
     POST /api/companion/pattern/{patternId}/decision · GET /api/companion/pattern/monitor ·
     GET /api/companion/pattern/pair/{pairKey} · POST /api/companion/observation/recovery · GET /api/companion/effects ·
@@ -401,7 +402,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### companion
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-31, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-12-31, mixed) ·
+  [docs/features/companion.md](features/companion.md) (updated 2027-01-02, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-31, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-12-31, done) ·
@@ -410,7 +411,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   [docs/features/me.md](features/me.md) (updated 2026-12-31, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-12-31, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-31, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2027-01-02, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/companion`
   - **sub-features:** `advisor`, `context`, `embedding`, `feedback`, `flags`, `graph`, `llm`, `memory`, `port`,
@@ -564,7 +565,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/companion-feedback/companion-feedback.yml` — 3 operations
   - **endpoints:** GET /api/companion/feedback · PUT /api/companion/feedback ·
     DELETE /api/companion/feedback/{artifactKind}/{artifactId}
-- **Contract** `api/feature/companion/companion.yml` — 60 operations
+- **Contract** `api/feature/companion/companion.yml` — 61 operations
   - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
     GET /api/companion/personal-context · GET /api/companion/user-model · GET /api/companion/flags/trace ·
     GET /api/companion/day-context · GET /api/companion/conversation · POST /api/companion/conversation ·
@@ -582,7 +583,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/companion/conversation/{conversationId}/forget-learned · GET /api/companion/fact ·
     POST /api/companion/fact · PATCH /api/companion/fact/{factId} · DELETE /api/companion/fact/{factId} ·
     POST /api/companion/fact/{factId}/history/forget · GET /api/companion/portrait ·
-    POST /api/companion/fact/{factId}/confirm · GET /api/companion/fact/usage · GET /api/companion/fact/candidate ·
+    POST /api/companion/fact/{factId}/confirm · POST /api/companion/fact/{factId}/reopen ·
+    GET /api/companion/fact/usage · GET /api/companion/fact/candidate ·
     POST /api/companion/fact/candidate/{candidateId}/decision · GET /api/companion/pattern ·
     POST /api/companion/pattern/{patternId}/decision · GET /api/companion/pattern/monitor ·
     GET /api/companion/pattern/pair/{pairKey} · POST /api/companion/observation/recovery · GET /api/companion/effects ·
@@ -608,7 +610,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 428 IT + 227 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 432 IT + 227 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AnchoredConversationIT`, `AnswerAttributionIT`,
     `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`, `AtlasEndedFactLegacyIT`, `AtlasFactBookkeepingIT`,
     `AtlasMemoryGuardsIT`, `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`,
@@ -618,61 +620,61 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `AtlasMemoryScenarioForgetEvalIT`, `AtlasMemoryScenarioPhaseFourEvalIT`, `AtlasMemoryScenarioPhaseOneEvalIT`,
     `AtlasMemoryScenarioPhaseThreeEvalIT`, `AtlasMemoryScenarioPhaseTwoEvalIT`, `AtlasMemoryScenarioQueryIntentEvalIT`,
     `AtlasMemoryScenarioRealVectorsEvalIT`, `AtlasMemoryScenarioRealVectorsTunedEvalIT`,
-    `AtlasMemoryScenarioSensitivityGateEvalIT`, `AtlasMemoryScenarioSingleStoreEvalIT`,
-    `AtlasMemoryScenarioStructuredEvalIT`, `AtlasMemoryScenarioSynthesisEvalIT`, `AtlasMemoryScenarioTrustEvalIT`,
-    `AtlasMemoryScenarioUserModelEvalIT`, `AtlasRememberOutcomeIT`, `AtlasStructuredExtractionIT`,
-    `AtlasSupersedeOnCorrectionIT`, `AtlasToolFenceIT`, `AtlasToolParityIT`, `AtlasVectorRecorderIT`,
-    `AtlasVetoTuningIT`, `BackgroundSynthesisIT`, `BackgroundSynthesisOffIT`, `BoopChannelChatIT`, `BoopChatFilesIT`,
-    `BoopChatPhotosIT`, `BoopChatSearchIT`, `BoopChatSlice1IT`, `BoopFollowUpsAfterCommitIT`,
-    `BoundedWordSearchDeterministicEvalIT`, `BoundedWordSearchHybridMemoryRetrieverIT`, `BoundedWordSearchIT`,
-    `CapacityToolsIT`, `ChatActionEvalIT`, `ChatAmbientRecallPolicyIT`, `ChatDayIT`, `ChatDayParityIT`,
-    `ChatExtractionFlowIT`, `ChatExtractionSwitchOffIT`, `ChatForgetRecallIT`, `ChatForgetServiceIT`,
-    `ChatForgetTurnIT`, `ChatMemoryBlocksAtlasIT`, `ChatMemoryBlocksFailOpenIT`, `ChatMemoryBlocksIT`,
-    `ChatMemoryRolloutIT`, `ChatMentionListenerIT`, `ChatModelQualifierIT`, `ChatNotForgottenIT`,
-    `ChatReflectionBlockIT`, `ChatSeedReplyFailureIT`, `ChatSeedReplyIT`, `ChatServiceAmbientRecallIT`,
-    `ChatServiceGearIT`, `ChatServiceIT`, `ChatServicePipelineIT`, `ChatServicePipelineSwitchOffIT`,
-    `ChatSmartModelIT`, `ChatStreamAdvisorIT`, `ChatStreamBudgetIT`, `ChatStreamPipelineIT`,
-    `ChatStreamPipelineSwitchOffIT`, `ChatStreamServiceGearIT`, `ChatStreamServiceIT`, `CheckInNeedSourcesIT`,
-    `ClaudeProviderWiringIT`, `ClaudeWordingIT`, `CompanionAboutMeApiIT`, `CompanionAdvisorChainIT`,
-    `CompanionAdvisorsSwitchOffIT`, `CompanionApiIT`, `CompanionApiSwitchOffIT`, `CompanionEffectsControllerIT`,
-    `CompanionEffectsHubApiIT`, `CompanionFactApiIT`, `CompanionFactCandidateApiIT`, `CompanionFactProvenanceApiIT`,
-    `CompanionFeedbackApiIT`, `CompanionFeedbackSwitchOffIT`, `CompanionFlagLogPersistenceIT`,
-    `CompanionFlagTraceApiIT`, `CompanionFlagTracePersistenceIT`, `CompanionFlagTraceReadQueriesIT`,
-    `CompanionForgetApiIT`, `CompanionLlmFakeIT`, `CompanionMemoryLlmUsageApiIT`, `CompanionMemoryLlmUsageDisabledIT`,
-    `CompanionMemoryOverviewApiIT`, `CompanionMemorySimilarDaysApiIT`, `CompanionMemorySummaryApiIT`,
-    `CompanionMemorySwitchOffIT`, `CompanionObservationApiIT`, `CompanionPatternApiIT`, `CompanionPatternMonitorApiIT`,
-    `CompanionPatternMonitorSwitchOffIT`, `CompanionPatternPairDetailApiIT`, `CompanionPeriodSummaryApiIT`,
-    `CompanionPreferencesApiIT`, `CompanionPropertiesIT`, `CompanionRealWiringIT`, `CompanionStreamApiIT`,
-    `CompanionSwitchOffIT`, `CompanionToolRegistryIT`, `CompanionToolsRenderIT`, `CompanionTranscribeApiIT`,
-    `CompanionTurnMemoryApiIT`, `CompanionTurnPropertiesIT`, `CompletePersonalContextEvalIT`,
-    `ComplexPersonalQueryEvalIT`, `ConsolidationJobIT`, `ConsolidationJobSwitchOffIT`, `ConsolidationPropertiesIT`,
-    `ContextBudgetCutDetailIT`, `ContextBudgetOffIT`, `ContextBudgetTurnIT`, `ContextSnapshotAssemblerIT`,
-    `ContextSnapshotAssemblerLifeGoalSwitchOffIT`, `ContextSnapshotAssemblerPeopleOffIT`, `ContextSnapshotSeasonIT`,
-    `ConversationAmbientRecallIT`, `ConversationContinuationIT`, `ConversationDeepContextIT`, `ConversationEvidenceIT`,
-    `ConversationFactsIT`, `ConversationFirstIT`, `ConversationLimitsIT`, `ConversationQualityEvalIT`,
-    `ConversationServiceIT`, `CouncilAttributionIT`, `CravingStreakRuleIT`, `DailyMessageReplayEvalIT`,
-    `DailySummaryJobIT`, `DailySummaryJobSwitchOffIT`, `DailySummaryServiceIT`, `DayEvaluationApiIT`,
-    `DayEvaluationSwitchOffApiIT`, `DayReviewRepositoryIT`, `DayReviewWarmupJobIT`, `DayReviewWarmupJobSwitchOffIT`,
-    `DayScoreServiceIT`, `DayScoreServiceWindowFetchCountIT`, `DaysToolIT`, `DenseMemoryFilteredSearchIT`,
-    `DriftSupersessionIT`, `EffectLinkServiceIT`, `EffectMuteIT`, `EnergyDipMealTimingRuleSwitchOffIT`,
-    `FactCandidateMergeDecisionIT`, `FactCandidateServiceIT`, `FactConfirmAndUsageApiIT`, `FactExtractionPeopleOffIT`,
-    `FactExtractionServiceIT`, `FactHistoryApiIT`, `FactHistoryIT`, `FactHistoryModelIT`, `FactHistoryModelOffIT`,
-    `FactHistoryOffIT`, `FactMergeServiceIT`, `FactOwnerPersistenceIT`, `FactTextBackfillServiceIT`,
-    `FakeEmbeddingAdapterIT`, `FastPathClassifierEvalIT`, `FastRecallDeterministicEvalIT`,
-    `FastRecallHybridMemoryRetrieverIT`, `FastRecallSameResultsIT`, `FastRecallTurnIT`, `FastRecallTurnOffIT`,
-    `FeedReadToolsIT`, `FeedbackLearningJobSwitchOffIT`, `FeedbackLearningPropertiesIT`, `FeedbackLearningServiceIT`,
-    `FeedbackRollupPersistenceIT`, `FlagEvaluationListenerIT`, `FlagEvaluatorAcuteBadDayIT`,
-    `FlagEvaluatorEnergyDipIT`, `FlagEvaluatorIgnoredNudgeIT`, `FlagEvaluatorJointOveruseIT`,
-    `FlagEvaluatorLateEatingIT`, `FlagEvaluatorLoadFuelMismatchIT`, `FlagEvaluatorLoggingGapIT`,
-    `FlagEvaluatorMealRhythmDriftIT`, `FlagEvaluatorMissedWorkoutsIT`, `FlagEvaluatorMomentumRecoveryIT`,
-    `FlagEvaluatorProtocolLapseIT`, `FlagEvaluatorRapidWeightLossIT`, `FlagEvaluatorRecoveryModeIT`,
-    `FlagEvaluatorStressSleepIT`, `FlagPropertiesIT`, `FlagServiceIT`, `FlagServiceTraceIT`, `FlagSweepJobSwitchOffIT`,
-    `FlagTraceReadServiceIT`, `ForgetCompleteIT`, `ForgetCompleteOffIT`, `ForgetEarlierWordingIT`, `ForgetServiceIT`,
-    `ForgetSourceTurnOffIT`, `ForgetV2IT`, `ForgetVetoWritersIT`, `ForgottenClosedHypothesesIT`,
-    `ForgottenPatternInvisibleIT`, `FullMeasureEvalIT`, `GraphApiIT`, `GraphCandidateApiIT`,
-    `GraphEntityPersistenceIT`, `GraphFactOptOutEventIT`, `GraphFactOptOutIT`, `GraphMaintenanceJobSwitchOffIT`,
-    `GraphMaintenanceServiceIT`, `GraphNeighborhoodIT`, `GraphPatternFactMuteIT`, `GraphPromotionEventIT`,
-    `GraphPromotionLifeGoalIT`, `GraphPromotionLifeGoalSwitchOffIT`, `GraphPromotionPersonIT`,
+    `AtlasMemoryScenarioSensitivityGateEvalIT`, `AtlasMemoryScenarioSettleConflictsEvalIT`,
+    `AtlasMemoryScenarioSingleStoreEvalIT`, `AtlasMemoryScenarioStructuredEvalIT`,
+    `AtlasMemoryScenarioSynthesisEvalIT`, `AtlasMemoryScenarioTrustEvalIT`, `AtlasMemoryScenarioUserModelEvalIT`,
+    `AtlasRememberOutcomeIT`, `AtlasStructuredExtractionIT`, `AtlasSupersedeOnCorrectionIT`, `AtlasToolFenceIT`,
+    `AtlasToolParityIT`, `AtlasVectorRecorderIT`, `AtlasVetoTuningIT`, `BackgroundSynthesisIT`,
+    `BackgroundSynthesisOffIT`, `BoopChannelChatIT`, `BoopChatFilesIT`, `BoopChatPhotosIT`, `BoopChatSearchIT`,
+    `BoopChatSlice1IT`, `BoopFollowUpsAfterCommitIT`, `BoundedWordSearchDeterministicEvalIT`,
+    `BoundedWordSearchHybridMemoryRetrieverIT`, `BoundedWordSearchIT`, `CapacityToolsIT`, `ChatActionEvalIT`,
+    `ChatAmbientRecallPolicyIT`, `ChatDayIT`, `ChatDayParityIT`, `ChatExtractionFlowIT`, `ChatExtractionSwitchOffIT`,
+    `ChatForgetRecallIT`, `ChatForgetServiceIT`, `ChatForgetTurnIT`, `ChatMemoryBlocksAtlasIT`,
+    `ChatMemoryBlocksFailOpenIT`, `ChatMemoryBlocksIT`, `ChatMemoryRolloutIT`, `ChatMentionListenerIT`,
+    `ChatModelQualifierIT`, `ChatNotForgottenIT`, `ChatReflectionBlockIT`, `ChatSeedReplyFailureIT`, `ChatSeedReplyIT`,
+    `ChatServiceAmbientRecallIT`, `ChatServiceGearIT`, `ChatServiceIT`, `ChatServicePipelineIT`,
+    `ChatServicePipelineSwitchOffIT`, `ChatSmartModelIT`, `ChatStreamAdvisorIT`, `ChatStreamBudgetIT`,
+    `ChatStreamPipelineIT`, `ChatStreamPipelineSwitchOffIT`, `ChatStreamServiceGearIT`, `ChatStreamServiceIT`,
+    `CheckInNeedSourcesIT`, `ClaudeProviderWiringIT`, `ClaudeWordingIT`, `CompanionAboutMeApiIT`,
+    `CompanionAdvisorChainIT`, `CompanionAdvisorsSwitchOffIT`, `CompanionApiIT`, `CompanionApiSwitchOffIT`,
+    `CompanionEffectsControllerIT`, `CompanionEffectsHubApiIT`, `CompanionFactApiIT`, `CompanionFactCandidateApiIT`,
+    `CompanionFactProvenanceApiIT`, `CompanionFeedbackApiIT`, `CompanionFeedbackSwitchOffIT`,
+    `CompanionFlagLogPersistenceIT`, `CompanionFlagTraceApiIT`, `CompanionFlagTracePersistenceIT`,
+    `CompanionFlagTraceReadQueriesIT`, `CompanionForgetApiIT`, `CompanionLlmFakeIT`, `CompanionMemoryLlmUsageApiIT`,
+    `CompanionMemoryLlmUsageDisabledIT`, `CompanionMemoryOverviewApiIT`, `CompanionMemorySimilarDaysApiIT`,
+    `CompanionMemorySummaryApiIT`, `CompanionMemorySwitchOffIT`, `CompanionObservationApiIT`, `CompanionPatternApiIT`,
+    `CompanionPatternMonitorApiIT`, `CompanionPatternMonitorSwitchOffIT`, `CompanionPatternPairDetailApiIT`,
+    `CompanionPeriodSummaryApiIT`, `CompanionPreferencesApiIT`, `CompanionPropertiesIT`, `CompanionRealWiringIT`,
+    `CompanionStreamApiIT`, `CompanionSwitchOffIT`, `CompanionToolRegistryIT`, `CompanionToolsRenderIT`,
+    `CompanionTranscribeApiIT`, `CompanionTurnMemoryApiIT`, `CompanionTurnPropertiesIT`,
+    `CompletePersonalContextEvalIT`, `ComplexPersonalQueryEvalIT`, `ConsolidationJobIT`, `ConsolidationJobSwitchOffIT`,
+    `ConsolidationPropertiesIT`, `ContextBudgetCutDetailIT`, `ContextBudgetOffIT`, `ContextBudgetTurnIT`,
+    `ContextSnapshotAssemblerIT`, `ContextSnapshotAssemblerLifeGoalSwitchOffIT`, `ContextSnapshotAssemblerPeopleOffIT`,
+    `ContextSnapshotSeasonIT`, `ConversationAmbientRecallIT`, `ConversationContinuationIT`,
+    `ConversationDeepContextIT`, `ConversationEvidenceIT`, `ConversationFactsIT`, `ConversationFirstIT`,
+    `ConversationLimitsIT`, `ConversationQualityEvalIT`, `ConversationServiceIT`, `CouncilAttributionIT`,
+    `CravingStreakRuleIT`, `DailyMessageReplayEvalIT`, `DailySummaryJobIT`, `DailySummaryJobSwitchOffIT`,
+    `DailySummaryServiceIT`, `DayEvaluationApiIT`, `DayEvaluationSwitchOffApiIT`, `DayReviewRepositoryIT`,
+    `DayReviewWarmupJobIT`, `DayReviewWarmupJobSwitchOffIT`, `DayScoreServiceIT`, `DayScoreServiceWindowFetchCountIT`,
+    `DaysToolIT`, `DenseMemoryFilteredSearchIT`, `DriftSupersessionIT`, `EffectLinkServiceIT`, `EffectMuteIT`,
+    `EnergyDipMealTimingRuleSwitchOffIT`, `FactCandidateMergeDecisionIT`, `FactCandidateServiceIT`,
+    `FactConfirmAndUsageApiIT`, `FactExtractionPeopleOffIT`, `FactExtractionServiceIT`, `FactHistoryApiIT`,
+    `FactHistoryIT`, `FactHistoryModelIT`, `FactHistoryModelOffIT`, `FactHistoryOffIT`, `FactMergeServiceIT`,
+    `FactOwnerPersistenceIT`, `FactTextBackfillServiceIT`, `FakeEmbeddingAdapterIT`, `FastPathClassifierEvalIT`,
+    `FastRecallDeterministicEvalIT`, `FastRecallHybridMemoryRetrieverIT`, `FastRecallSameResultsIT`,
+    `FastRecallTurnIT`, `FastRecallTurnOffIT`, `FeedReadToolsIT`, `FeedbackLearningJobSwitchOffIT`,
+    `FeedbackLearningPropertiesIT`, `FeedbackLearningServiceIT`, `FeedbackRollupPersistenceIT`,
+    `FlagEvaluationListenerIT`, `FlagEvaluatorAcuteBadDayIT`, `FlagEvaluatorEnergyDipIT`,
+    `FlagEvaluatorIgnoredNudgeIT`, `FlagEvaluatorJointOveruseIT`, `FlagEvaluatorLateEatingIT`,
+    `FlagEvaluatorLoadFuelMismatchIT`, `FlagEvaluatorLoggingGapIT`, `FlagEvaluatorMealRhythmDriftIT`,
+    `FlagEvaluatorMissedWorkoutsIT`, `FlagEvaluatorMomentumRecoveryIT`, `FlagEvaluatorProtocolLapseIT`,
+    `FlagEvaluatorRapidWeightLossIT`, `FlagEvaluatorRecoveryModeIT`, `FlagEvaluatorStressSleepIT`, `FlagPropertiesIT`,
+    `FlagServiceIT`, `FlagServiceTraceIT`, `FlagSweepJobSwitchOffIT`, `FlagTraceReadServiceIT`, `ForgetCompleteIT`,
+    `ForgetCompleteOffIT`, `ForgetEarlierWordingIT`, `ForgetServiceIT`, `ForgetSourceTurnOffIT`, `ForgetV2IT`,
+    `ForgetVetoWritersIT`, `ForgottenClosedHypothesesIT`, `ForgottenPatternInvisibleIT`, `FullMeasureEvalIT`,
+    `GraphApiIT`, `GraphCandidateApiIT`, `GraphEntityPersistenceIT`, `GraphFactOptOutEventIT`, `GraphFactOptOutIT`,
+    `GraphMaintenanceJobSwitchOffIT`, `GraphMaintenanceServiceIT`, `GraphNeighborhoodIT`, `GraphPatternFactMuteIT`,
+    `GraphPromotionEventIT`, `GraphPromotionLifeGoalIT`, `GraphPromotionLifeGoalSwitchOffIT`, `GraphPromotionPersonIT`,
     `GraphPromotionServiceIT`, `GraphPromotionServiceReconcileIsolationIT`, `GraphPromotionSwitchOffIT`,
     `GraphRetractionEventIT`, `GraphRetractionIT`, `GraphSeedSelectionCapIT`, `GraphSeedSelectionIT`,
     `GraphSeedSelectionRankingIT`, `GraphServiceIT`, `GraphSwitchOffIT`, `GraphTraversalQueryIT`, `GraphUserArchiveIT`,
@@ -719,12 +721,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `RecallScopeIT`, `ReflectionDigestServiceIT`, `ReflectionJobIT`, `ReflectionJobStepIsolationIT`,
     `ReflectionJobSwitchOffIT`, `ReflectionJobTierIT`, `ReflectionMemoryGatewayIT`, `ReflectionReplyServiceIT`,
     `RememberFailedBlockIT`, `SeasonToolsRenderIT`, `SensitivityGateFactsIT`, `SensitivityGateOffIT`,
-    `SensitivityGateSurfacesIT`, `SingleStoreForgetIT`, `SingleStoreMemoryWriterIT`, `SleepLogDetailRenderIT`,
-    `StreamActorAttributionIT`, `TextSignalCatchUpIT`, `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`,
-    `TextSignalNameNormalizationIT`, `TextSignalSeriesIT`, `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`,
-    `TrainingNoteMentionSweepIT`, `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`,
-    `TurnPipelineIT`, `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`, `UserModelTurnIT`,
-    `WeekContextRendererIT`
+    `SensitivityGateSurfacesIT`, `SettleConflictsApiIT`, `SettleConflictsIT`, `SettleConflictsOffIT`,
+    `SingleStoreForgetIT`, `SingleStoreMemoryWriterIT`, `SleepLogDetailRenderIT`, `StreamActorAttributionIT`,
+    `TextSignalCatchUpIT`, `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`, `TextSignalNameNormalizationIT`,
+    `TextSignalSeriesIT`, `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`, `TrainingNoteMentionSweepIT`,
+    `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`, `TurnPipelineIT`,
+    `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`, `UserModelTurnIT`, `WeekContextRendererIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `AppNotificationPopulator`,
     `BiometricProfilePopulator`, `CalendarEventPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`,
     `CompanionMessagePopulator`, `CompanionPreferencesPopulator`, `DailyMetricPopulator`, `DailySummaryPopulator`,
@@ -1021,7 +1023,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-31, mixed) ·
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2027-01-02, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`

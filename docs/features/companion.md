@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -43,6 +43,13 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > - **The fact of a confirmed card is its claim:** `FactTextComposer.compose` returns the title when it ends like a sentence and is not the mechanism's own first sentence (a quick notice keeps the two-sentence form); older label-titled rows still mint from the mechanism.
 
 > **2026-12-31 — reviewed after `mezo-r36n9.595` (no companion change).** Only the test double `FakeCompanionLlm` learned to answer the sleep evaluation; the evaluation itself is `BoopNightService` ([`boop-ios.md`](boop-ios.md)).
+
+> **2027-01-02 — contradicting facts are settled (`mezo-r36n9.485.25`, switch `mezo.companion.atlas.settle-conflicts`
+> / `MEZO_ATLAS_SETTLE_CONFLICTS`, off in production until the phone has the new app, decision #358).** With the switch on: a REQUEST_CONFIRMATION proposal
+> with a current target says „Ezt váltja: …” and accepting or refining it supersedes that fact (`CandidateReplacement.replaced`,
+> the one rule for the line and the act); `canKeepBoth` offers the decision `keep_both` („Mindkettő igaz”); an ended fact
+> carries `canReopen`, and `POST /api/companion/fact/{factId}/reopen` makes it current again. Rules:
+> [`MEMORY_LIFECYCLE_SPEC.md`](../atlas-memory/MEMORY_LIFECYCLE_SPEC.md) §What accepting does.
 
 > **2026-12-31 — the forgetting is finished (`mezo-r36n9.485.24`, switch `mezo.companion.atlas.forget-complete`
 > / `MEZO_ATLAS_FORGET_COMPLETE`, needs `forget-v2`, on in production since 2026-12-31, decision #351).** With the switch on: a forget also hides earlier chat turns that
@@ -6723,6 +6730,7 @@ Every non-2xx returns `SystemMessageList`. All paths are protected (401 without 
 | `PATCH /api/companion/fact/{id}` | `KnowledgeFactResponse` | 200 · 400 · 401 · 404 | V1.1 partial update — `UpdateFactRequest {factText?, category?, includeInPrompt?}`, only provided fields applied (the hub's **Javítom**/toggle). `category` is `enum:` (S6, `mezo-d6ivw.6` — was `pattern:`, slice lesson 21). |
 | `DELETE /api/companion/fact/{id}` | — | 204 · 401 · 404 | S6 (`mezo-d6ivw.6`) — **Elfelejtem**: soft-deletes the fact and vetoes its normalized text (never re-learned from the same source). No restore — the FE's undo window sends this only on expiry. §3 above. |
 | `GET /api/companion/portrait` | `KnowledgePortraitResponse` | 200 · 401 | `mezo-r36n9.319` — „Mit tud rólam Boop": the stored per-user portrait (`knowledge_portrait`, `service/portrait/KnowledgePortraitService`): `{text, groups[{topic,name,art,factIds}], generatedAt}`. Regenerated on read via the cheap `CompanionLlm.complete` when the input fingerprint moved AND (≥ 24 h old OR a fact the portrait was built from is now missing/edited — `PortraitRefreshRule`); < 3 usable facts → `{null, [], null}` with no model call; a failed or garbage answer keeps the stored row (`PortraitParser` never throws). The model call is logged as `companion_portrait/generate` (`mezo-r36n9.534`). |
+| `POST /api/companion/fact/{id}/reopen` | `KnowledgeFactResponse` | 200 · 401 · 404 (also while `settle-conflicts` is off) · 409 `COMPANION_FACT_ALREADY_CURRENT` | `mezo-r36n9.485.25` — **Megint igaz**: an ended fact is current again (`KnowledgeFactService.reopen`) |
 | `POST /api/companion/fact/{id}/confirm` | `KnowledgeFactResponse` | 200 · 401 · 404 | `mezo-r36n9.319` — **Így van**: `reinforcement_count` +1, `last_reinforced_at` and `owner_confirmed_at` = now (`KnowledgeFactService.confirm`); not gated by the learning pause. `KnowledgeFactResponse.ownerConfirmedAt` is new. |
 | `GET /api/companion/fact/usage?days=30` | `FactUsageResponse[]` | 200 · 400 · 401 | `mezo-r36n9.319` — **Legutóbb ehhez kellett**: per used fact `{factId,total,places{morning,chat,weekly,learning,background,daySummary},lastUsedAt,recent[3 newest: date,place,question]}`, from the retrieval audit (`selected` `knowledge_fact` results of the owner's runs in the window; `FactUsageService`, place mapping `FactUsagePlaces`: EXTRACTION + raw query `NAPI ÖSSZEFOGLALÓ…` → `daySummary`; `question` = the chat run's raw query, 120 chars). Unused facts are absent. `days` 1–90. |
 | `GET /api/companion/fact/candidate` | `FactCandidateResponse[]` | 200 · 401 | V1.2 — the pending inbox: undecided candidates, newest first. |

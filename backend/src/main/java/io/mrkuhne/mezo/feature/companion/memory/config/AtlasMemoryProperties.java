@@ -84,14 +84,17 @@ public record AtlasMemoryProperties(
         boolean boundedWordSearch,
         /** mezo-r36n9.485.24 — a forget also hides the turns that only restated the thing, resumes a rewrite that failed
          *  and can be taken back by „jegyezd meg” (read only with forget-v2). */
-        boolean forgetComplete) {
+        boolean forgetComplete,
+        /** mezo-r36n9.485.25 — a proposal that contradicts a known fact replaces it on „Igen” (or stands beside it on
+         *  „Mindkettő igaz”), and an ended fact can be made current again. */
+        boolean settleConflicts) {
 
     @ConstructorBinding
     public AtlasMemoryProperties {
     }
 
     /**
-     * The shape before {@code single-store} (5.2b), {@code bounded-word-search} and {@code forget-complete}, all off: every caller written
+     * The shape before {@code single-store} (5.2b), {@code bounded-word-search}, {@code forget-complete} and {@code settle-conflicts}, all off: every caller written
      * before them keeps compiling and keeps meaning what it meant. Goes with the switch in 5.2c.
      */
     public AtlasMemoryProperties(
@@ -107,7 +110,7 @@ public record AtlasMemoryProperties(
                 structuredExtraction, decisionEngine, durableJobs, autoLearn, explicitRemember, userModel,
                 backgroundSynthesis, changeHistory, contextBudget, queryIntent, sensitivityGate, fastRecall,
                 forgetVetoSimilarity, decisionSameSimilarity, decisionAmbiguousSimilarity, vetoNearSimilarity,
-                vetoConflictGuard, userModelBudget, synthesisBudget, historyBudget, contextLimits, false, false, false);
+                vetoConflictGuard, userModelBudget, synthesisBudget, historyBudget, contextLimits, false, false, false, false);
     }
 
     /**

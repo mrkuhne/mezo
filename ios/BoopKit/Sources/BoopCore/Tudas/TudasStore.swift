@@ -126,6 +126,18 @@ public final class TudasStore {
         }
     }
 
+    /// „Megint igaz” on an ended fact. Returns a Hungarian error line, or nil when it is current again.
+    public func reopen(factID: String) async -> String? {
+        guard let client, canWrite else { return Self.offlineLine }
+        do { replace(try await client.reopenFact(id: factID)); return nil } catch {
+            return switch error {
+            case .conflict: "Ezt most is tudom rólad, egy másik tényként."
+            case .offline, .notFound: Self.line(for: error)
+            default: "Nem sikerült, próbáld újra."
+            }
+        }
+    }
+
     public func editPersonFact(personID: String, factID: String, text: String) async -> String? {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return "Írj be valamit." }
@@ -251,7 +263,7 @@ public final class TudasStore {
                                   portrait: snapshot.portrait, usage: snapshot.usage, now: clock())
     }
 
-    static let offlineLine = "Most nincs kapcsolat, később próbáld újra."
+    public static let offlineLine = "Most nincs kapcsolat, később próbáld újra."
 
     static func line(for error: PlanFetchError) -> String {
         switch error {

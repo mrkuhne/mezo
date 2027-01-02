@@ -156,10 +156,26 @@ turned off since):
 
 | Decision | On accept | Line on the proposal (server text, `relationLine`) |
 |---|---|---|
-| CREATE / REQUEST_CONFIRMATION | a new knowledge fact | none |
+| CREATE / REQUEST_CONFIRMATION without a target | a new knowledge fact | none |
+| REQUEST_CONFIRMATION with a target (same statement, other numbers or the opposite) | `settle-conflicts` on: new fact, the old one becomes historical, as SUPERSEDE. Off: a new fact beside the old one | on: „Ezt váltja: …”; off: „Ehhez kapcsolódik: …” |
 | SUPERSEDE | new fact; the old one becomes historical (the 1.2 path) | „Ezt váltja: …” |
 | CORRECT / REFINE | the target's text is rewritten **in place** (same id, reinforcement and history), and the candidate's labels travel with it (validity end, duration, topic, explicitness, confidence when set; the stricter sensitivity); the old text is kept on the proposal as `previous_text` | „Ezt pontosítja: …” |
 | ARCHIVE | the target's `valid_to` = the day before the end was said; a fact that began on or after that day gets `valid_from` = `valid_to` (the window may never invert), so it stops being current at once; no new fact | „Ezt zárja le: …” |
+
+With `settle-conflicts` on, two rules decide what „Ezt váltja” names. A named fact that was replaced since stands for the
+fact that replaced it, so of two open proposals against the same fact the second meets the first. A sentence with an end
+(„ezen a héten ötször”) never replaces a fact that lasts longer; it stands beside it, with „Ehhez kapcsolódik: …”.
+Forgetting an earlier wording also hides the turn of the confirmed contradiction that replaced it.
+
+**„Mindkettő igaz”** (`mezo-r36n9.485.25`, switch `settle-conflicts`): different numbers are not always a contradiction (two
+runs on two days), and „Nem” refuses the sentence for good. So while the target is current the proposal carries
+`canKeepBoth`, and the decision `keep_both` learns the sentence and leaves the target. The row is stored as an accept without
+a target; the pair goes into the merge ledger, so the weekly merge does not ask about it again.
+
+**„Megint igaz”** (same switch): `POST /api/companion/fact/{factId}/reopen` makes an ended fact current again. `valid_to` and
+the `temporary` label go, `valid_from` stays, and it counts as his confirmation; `KnowledgeFactChangedEvent` brings its graph
+node and recall copy back. An open proposal that says the same sentence is answered with it. A fact that is not ended is returned unchanged; when a current fact says the same sentence the
+answer is 409. An earlier version (`superseded_by` set) cannot be reopened: it is part of its successor's history.
 
 A target that is gone or no longer current at acceptance falls back to CREATE. Forgetting a fact clears the
 `previous_text` of every proposal that targets it, whatever the `forget-v2` switch says; with `forget-v2` on those

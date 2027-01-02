@@ -36,6 +36,11 @@ public struct TudasClient: Sendable {
         try decodeFact(try await raw.sendRaw(.post, "/api/companion/fact/\(id)/confirm", operationID: "confirmFact"))
     }
 
+    /// „Megint igaz”: an ended fact is current again (mezo-r36n9.485.25).
+    public func reopenFact(id: String) async throws(PlanFetchError) -> KnowledgeFact {
+        try decodeFact(try await raw.sendRaw(.post, "/api/companion/fact/\(id)/reopen", operationID: "reopenFact"))
+    }
+
     public func evidence(factID: String) async throws(PlanFetchError) -> [FactEvidenceItem] {
         try await raw.get("/api/companion/fact/\(factID)/evidence", operationID: "getFactEvidence",
                           as: LenientList<FactEvidenceItem>.self).items
@@ -66,6 +71,12 @@ public struct TudasClient: Sendable {
     @discardableResult
     public func acceptCandidate(id: String) async throws(PlanFetchError) -> FactCandidate {
         try await decide(id, Decision(decision: "accept", refinedText: nil))
+    }
+
+    /// „Mindkettő igaz”: learned, and the fact it names stays (mezo-r36n9.485.25).
+    @discardableResult
+    public func keepBothCandidate(id: String) async throws(PlanFetchError) -> FactCandidate {
+        try await decide(id, Decision(decision: "keep_both", refinedText: nil))
     }
 
     @discardableResult

@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
 import io.mrkuhne.mezo.feature.companion.mapper.CompanionMapper;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope;
+import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.repository.FactMergeLedgerRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
@@ -33,6 +34,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Comparator;
@@ -126,7 +128,7 @@ public class KnowledgeFactService {
      * Atlas 3.3 (switch {@code change-history}): the validity window, whether the fact is over and its earlier
      * versions on the response. {@code history} null (switch off) leaves the response exactly as the mapper made it.
      */
-    private static KnowledgeFactResponse withHistory(KnowledgeFactResponse response, KnowledgeFactEntity fact,
+    private KnowledgeFactResponse withHistory(KnowledgeFactResponse response, KnowledgeFactEntity fact,
             io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService.History history) {
         if (history == null) {
             return response;
@@ -134,6 +136,7 @@ public class KnowledgeFactService {
         response.setValidFrom(fact.getValidFrom());
         response.setValidTo(fact.getValidTo());
         response.setEnded(history.ended());
+        response.setCanReopen(history.ended() && atlas.settleConflicts() ? true : null);
         response.setEndedHow(history.endedHow() == null ? null
                 : KnowledgeFactResponse.EndedHowEnum.fromValue(history.endedHow()));
         response.setHistory(history.earlier().stream()
@@ -252,6 +255,62 @@ public class KnowledgeFactService {
         KnowledgeFactEntity saved = repository.save(fact);
         return withHistory(userId,
                 mapper.toKnowledgeFactResponse(saved, null, citedWeeksOf(citedWeeks(userId), factId)), saved);
+    }
+
+    /**
+     * „Megint igaz” (mezo-r36n9.485.25, switch {@code settle-conflicts}): an ended fact is current again. The validity end
+     * goes (with the „temporary” mark that would call for one), the start stays — the usual reason is a wrong closing —
+     * and it counts as his own confirmation. A fact that is not ended is returned as it is (a second tap); when a current
+     * fact already says the same sentence, reopening would only make a twin, so it is refused.
+     */
+    @Transactional
+    public KnowledgeFactResponse reopen(UUID userId, UUID factId) {
+        if (!atlas.settleConflicts()) {
+            throw new SystemRuntimeErrorException(
+                    SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND);
+        }
+        ownerLock.lock(userId);
+        KnowledgeFactEntity fact = getOwned(userId, factId);
+        LocalDate today = ownerToday.today();
+        if (isEnded(fact, today)) {
+            String key = MemoryForgetVetoEntity.factTextVetoKey(fact.getFactText());
+            boolean twin = repository.findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId)
+                    .stream().filter(f -> CurrentFactRule.isCurrent(f, today))
+                    .anyMatch(f -> key.equals(MemoryForgetVetoEntity.factTextVetoKey(f.getFactText())));
+            if (twin) {
+                throw new SystemRuntimeErrorException(
+                        SystemMessage.error("COMPANION_FACT_ALREADY_CURRENT").build(), HttpStatus.CONFLICT);
+            }
+            fact.setValidTo(null);
+            if (StructuredFactGate.TEMPORARY.equals(fact.getDuration())) {
+                fact.setDuration(null);
+            }
+            Instant now = Instant.now();
+            fact.setReinforcementCount(fact.getReinforcementCount() + 1);
+            fact.setLastReinforcedAt(now);
+            fact.setOwnerConfirmedAt(now);
+            repository.save(fact);
+            answerOpenProposals(userId, fact, key);
+            eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, factId)); // its derived copies come back
+        }
+        return withHistory(userId,
+                mapper.toKnowledgeFactResponse(fact, null, citedWeeksOf(citedWeeks(userId), factId)), fact);
+    }
+
+    /** He may have said the ended sentence again since: that open proposal is answered too, or „Igen” on it would make a
+     *  second, identical fact. */
+    private void answerOpenProposals(UUID userId, KnowledgeFactEntity fact, String key) {
+        learnedFactRepository.findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(userId).stream()
+                .filter(c -> key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getCandidateText())))
+                .forEach(c -> {
+                    c.setUserDecision(LearnedFactEntity.DECISION_ACCEPT);
+                    c.setPromotedFactId(fact.getId());
+                    learnedFactRepository.save(c);
+                });
+    }
+
+    private static boolean isEnded(KnowledgeFactEntity fact, LocalDate today) {
+        return fact.getSupersededBy() == null && fact.getValidTo() != null && fact.getValidTo().isBefore(today);
     }
 
     /**

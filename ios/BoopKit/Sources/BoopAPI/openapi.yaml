@@ -9620,6 +9620,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  '/api/companion/fact/{factId}/reopen':
+    post:
+      tags:
+        - Companion
+      operationId: reopenFact
+      summary: >-
+        mezo-r36n9.485.25 — „Megint igaz": an ended fact is current again. Its
+        validity end is cleared, its start stays, and it counts as the owner's
+        own confirmation. A fact that is not ended is returned unchanged.
+      parameters:
+        - name: factId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'The fact, current again'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgeFactResponse'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: >-
+            Fact not found (or owned by someone else), or the settle-conflicts
+            switch is off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: A current fact already says the same sentence
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   /api/companion/fact/usage:
     get:
       tags:
@@ -34665,6 +34708,12 @@ components:
           description: >-
             Atlas 3.3 — only with ended=true: closed = the owner said it ended
             („lezártad”), expired = it ran out („lejárt”).
+        canReopen:
+          type: boolean
+          nullable: true
+          description: >-
+            mezo-r36n9.485.25 (switch settle-conflicts) — true when the ended
+            fact can be made current again („Megint igaz”). Absent otherwise.
         history:
           type: array
           nullable: true
@@ -35001,6 +35050,14 @@ components:
             rewrites it in place), „Ezt zárja le: …" (accepting ends its
             validity). Null when the proposal acts on no current fact. Shown
             instead of replacesText when present.
+        canKeepBoth:
+          type: boolean
+          nullable: true
+          description: >-
+            mezo-r36n9.485.25 (switch settle-conflicts) — true when Atlas does
+            not know whether the sentence replaces the fact it names or stands
+            beside it: the card then offers „Mindkettő igaz” (decision
+            keep_both) next to „Igen”. Absent otherwise.
         createdAt:
           type: string
           format: date-time
@@ -35158,10 +35215,14 @@ components:
             - reject
             - refine
             - snooze
+            - keep_both
           description: >-
             snooze = Most ne: hidden for 14 days, then re-offered, stays
             undecided. reject is permanent since S8 (mezo-d6ivw.12): the
-            candidate text is vetoed and never proposed again.
+            candidate text is vetoed and never proposed again. keep_both =
+            „Mindkettő igaz” (mezo-r36n9.485.25), only for a candidate with
+            canKeepBoth: the sentence becomes a fact and the fact it would
+            replace stays current too.
         refinedText:
           type: string
           minLength: 1

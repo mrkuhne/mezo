@@ -327,7 +327,9 @@ struct PAHetedPage: View {
         VStack(alignment: .leading, spacing: 14) {
             deckHead("Jól tudom?", list)
             PAHetedDeck(items: list, current: $factPos) { f in
-                itemCard(f, choices: [("Igen", .yes), ("Nem", .no), ("Pontosítom", .refined(""))]) {
+                // a card that may replace a fact has a third answer, next to „Igen” (mezo-r36n9.485.25)
+                itemCard(f, choices: [("Igen", .yes)] + (f.canKeepBoth == true ? [("Mindkettő igaz", .both)] : [])
+                         + [("Nem", .no), ("Pontosítom", .refined(""))]) {
                     next(after: f, in: list, pos: $factPos)
                 }
             }
@@ -411,7 +413,16 @@ struct PAHetedPage: View {
                     }
                     .transition(.opacity)
                 } else {
-                    PAHetedChoices { ForEach(choices, id: \.0) { c in choiceButton(it, c, advance) } }
+                    Group {
+                        if choices.count > 3 {   // four answers: two rows of two, so the card stays as tall as its neighbours
+                            VStack(spacing: 8) {
+                                PAHetedChoices { ForEach(choices.prefix(2), id: \.0) { c in choiceButton(it, c, advance) } }
+                                PAHetedChoices { ForEach(choices.dropFirst(2), id: \.0) { c in choiceButton(it, c, advance) } }
+                            }
+                        } else {
+                            PAHetedChoices { ForEach(choices, id: \.0) { c in choiceButton(it, c, advance) } }
+                        }
+                    }
                     .disabled(store.offline || store.isDone)
                     .opacity(store.offline ? 0.5 : 1)
                 }

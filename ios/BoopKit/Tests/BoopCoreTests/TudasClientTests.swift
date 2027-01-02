@@ -78,6 +78,19 @@ struct TudasClientTests {
         #expect(stub.sent.first?.body == #"{"decision":"refine","refinedText":"Új szöveg"}"#)
     }
 
+    /// mezo-r36n9.485.25: „Mindkettő igaz” and „Megint igaz”, and the two flags that offer them.
+    @Test func keepBothAndReopen() async throws {
+        let stub = StubTransport()
+        stub.on("decideFactCandidate", .json(200, #"{"id":"c1","candidateText":"x","canKeepBoth":true}"#))
+        let c = try await Self.client(stub).keepBothCandidate(id: "c1")
+        #expect(c.canKeepBoth)
+        #expect(stub.sent.first?.body == #"{"decision":"keep_both"}"#)
+        stub.on("reopenFact", .json(200, #"{"id":"f1","factText":"x","ended":false}"#))
+        let f = try await Self.client(stub).reopenFact(id: "f1")
+        #expect(f.ended == false && f.canReopen == nil)
+        #expect(stub.sent.last?.path == "/api/companion/fact/f1/reopen")
+    }
+
     @Test func peopleReadsPersons() async throws {
         let stub = StubTransport()
         stub.on("getPeopleBootstrap", .json(200, """

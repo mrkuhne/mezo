@@ -159,6 +159,21 @@ struct TudasStoreTests {
         #expect(s.page?.reviewQueue.map(\.fact.id) == ["f2"])
     }
 
+    /// mezo-r36n9.485.25: an ended fact returns to its group; a refusal leaves it where it was and says why.
+    @Test func reopenBringsAnEndedFactBack() async {
+        let stub = StubTransport()
+        Self.stubbed(stub, facts: #"[{"id":"x1","factText":"Kedden úszol.","category":"train","source":"chat","ended":true,"validTo":"2026-10-31","endedHow":"closed","canReopen":true}]"#)
+        let s = Self.store(stub)
+        await s.load()
+        #expect(s.page?.endedRefs.first?.fact.canReopen == true)
+        stub.on("reopenFact", .status(409))
+        #expect(await s.reopen(factID: "x1") == "Ezt most is tudom rólad, egy másik tényként.")
+        #expect(s.page?.endedRefs.count == 1)
+        stub.on("reopenFact", .json(200, #"{"id":"x1","factText":"Kedden úszol.","category":"train","source":"chat","ended":false}"#))
+        #expect(await s.reopen(factID: "x1") == nil)
+        #expect(s.page?.endedRefs.isEmpty == true && s.page?.factCount == 1)
+    }
+
     @Test func editErrorReturnsMessage() async {
         let stub = StubTransport(); Self.stubbed(stub)
         let s = Self.store(stub)

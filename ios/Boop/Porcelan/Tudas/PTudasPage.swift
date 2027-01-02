@@ -18,6 +18,7 @@ struct PTudasScreen: View {
     /// Everything forgotten in the open undo window: „Visszavonom” takes all of it back (a double tap may hit two rows).
     @State private var lastForgotten: [TudasForgotten] = []
     @State private var forgetCount = 0
+    @State private var reopenCount = 0
     var initialDeck: TudasDeckTarget?
 
     var body: some View {
@@ -25,7 +26,7 @@ struct PTudasScreen: View {
             PTudasShelfPage(onClose: { dismiss() }, openDeck: { deck = $0 }, startReview: { reviewing = true })
                 .accessibilityHidden(deck != nil)  // VoiceOver reads only the open deck, not the page beneath it
             if let deck {
-                PTudasDeck(target: deck, onClose: { self.deck = nil }, onForget: forgot)
+                PTudasDeck(target: deck, onClose: { self.deck = nil }, onForget: forgot, onReopened: reopened)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom))
                     .zIndex(1)
             }
@@ -51,6 +52,13 @@ struct PTudasScreen: View {
         forgetCount += 1
         // a different text each time restarts the toast's timer, so a second forget gets its full undo window
         toast = "Elfelejtettem." + (forgetCount.isMultiple(of: 2) ? "\u{200B}" : "")
+    }
+
+    private func reopened(_ muted: Bool) {
+        commit()   // an open undo window closes first: the toast's „Visszavonom” belongs to a forget
+        reopenCount += 1   // and a different text each time, as in `forgot`: a second one must show again
+        toast = (muted ? "Megint igaz. Továbbra sem használom." : "Megint igaz, visszatettem.")
+            + (reopenCount.isMultiple(of: 2) ? "\u{200B}" : "")
     }
 
     private func commit() {

@@ -1919,6 +1919,10 @@ mezo:
       # forgotten thing, „jegyezd meg” brings a forgotten thing back, a rewrite of a summary that failed is retried until
       # done, and undoing a person fact hides the message it came from. Off = the forget as before.
       forget-complete: ${MEZO_ATLAS_FORGET_COMPLETE:false}
+      # mezo-r36n9.485.25: a proposal whose numbers or negation differ from a known fact says „Ezt váltja: …” and replaces
+      # it on „Igen” (the card also offers „Mindkettő igaz”), and an ended fact can be made current again. Off = the
+      # accepted sentence stands beside the known one, and an ended fact stays ended.
+      settle-conflicts: ${MEZO_ATLAS_SETTLE_CONFLICTS:false}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}

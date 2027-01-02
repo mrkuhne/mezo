@@ -46,6 +46,6 @@ class AtlasMemoryScenarioBoundedSearchEvalIT extends AtlasMemoryScenarioEvalIT {
     @Override
     protected AtlasMemoryProperties expectedSwitches() {
         return new AtlasMemoryProperties(true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, 0.88, 0.93, 0.80, 0.65, false, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
-                AtlasMemoryProperties.HistoryBudget.DEFAULTS, AtlasMemoryProperties.ContextLimits.DEFAULTS, true, true, false);
+                AtlasMemoryProperties.HistoryBudget.DEFAULTS, AtlasMemoryProperties.ContextLimits.DEFAULTS, true, true, false, false);
     }
 }

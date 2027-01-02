@@ -429,7 +429,7 @@ struct BoopTabView: View {
                             cards: cards(m, chat).map(PChatActionCards.init),
                             onReact: { r in Task { await chat.react(r, to: m.id) } },
                             onHide: { mem, undo in Task { await chat.hide(mem, in: m.id, undo: undo) } },
-                            onDecide: { item, yes in Task { await chat.decide(item, accept: yes, answerId: m.id) } },
+                            onDecide: { item, d in Task { await chat.decide(item, d, answerId: m.id) } },
                             onUndo: { item in Task { await chat.undo(item, answerId: m.id) } },
                             onRetry: { retry(m.id) },
                             onDeepen: { Task { await chat.deepen(messageId: m.id) } },
