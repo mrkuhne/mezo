@@ -21,7 +21,7 @@ struct PTerhelesPage: View {
 
     var body: some View {
         PMcPage(title: "Terhelés", onBack: back) { EmptyView() } content: {
-            if offline { PSportOffline(text: "Nincs net, a legutóbb látott számokat mutatom.") }
+            if offline, load != nil { PSportOffline(text: "Nincs net, a legutóbb látott számokat mutatom.") }
             if let load {
                 if load.weeks.isEmpty {
                     PCTile(padding: PCCalm.padding) {
@@ -33,8 +33,8 @@ struct PTerhelesPage: View {
                     week(load)
                     if let sentence { HetUzenet(text: sentence, why: why) }
                 }
-            } else if failed {
-                PSportProblem(title: "A terhelésedet most nem érem el", text: "A szerver most nem válaszolt.", retry: retry)
+            } else if failed || offline {
+                PSportProblem(title: "A terhelésedet most nem érem el", text: hetNoData(offline), retry: retry)
             } else {
                 PCBone(height: 300, radius: PC.tileRadius).pcWide()
                 PCBone(height: 170, radius: PC.tileRadius).pcWide()
@@ -52,10 +52,14 @@ struct PTerhelesPage: View {
                     ForEach(sportLoadBars(load)) { w in
                         VStack(spacing: 8) {
                             VStack(spacing: 3) {
+                                if w.sport + w.gym > 0 {
+                                    Text("\(w.sport + w.gym)").font(.system(.footnote, design: .rounded).weight(w.current ? .bold : .medium)).monospacedDigit()
+                                        .foregroundStyle(w.current ? PC.ink : PC.ink2).lineLimit(1).minimumScaleFactor(0.5).padding(.bottom, 3)
+                                }
                                 if w.sport > 0 { RoundedRectangle(cornerRadius: 7).fill(PEdzes.sport.strong).frame(height: max(4, CGFloat(w.sportShare) * 150)) }
                                 if w.gym > 0 { RoundedRectangle(cornerRadius: 7).fill(PEdzes.gym.strong).frame(height: max(4, CGFloat(w.gymShare) * 150)) }
                             }
-                            .frame(height: 156, alignment: .bottom)
+                            .frame(height: 184, alignment: .bottom)
                             Text(w.current ? "most" : w.label).font(.system(.footnote, design: .rounded).weight(w.current ? .bold : .regular))
                                 .foregroundStyle(w.current ? PC.ink : PC.ink2).lineLimit(1).minimumScaleFactor(0.5)
                         }
@@ -86,7 +90,7 @@ struct PTerhelesPage: View {
     }
 
     private func line(_ name: String, gym: Bool, minutes: Int?, load: Int?) -> some View {
-        HetSor(name: name, value: [minutes.map(hetLength), load.map { "\($0) pont" }].compactMap { $0 }.joined(separator: " · "))
+        HetSor(name: name, value: [minutes.map(hetLength), load.flatMap { $0 == 0 && (minutes ?? 0) > 0 ? nil : "\($0) pont" }].compactMap { $0 }.joined(separator: " · "))
     }
 }
 
@@ -121,9 +125,9 @@ struct PIzmokPage: View {
 
     var body: some View {
         PMcPage(title: "Izmok és pihenés", short: "Izmok", onBack: back) { EmptyView() } content: {
-            if bodyWeek == nil && shoulder == nil && gaps == nil && !offline {
-                if failed {
-                    PSportProblem(title: "Most nem érem el", text: "A szerver most nem válaszolt.", retry: retry)
+            if bodyWeek == nil && shoulder == nil && gaps == nil {
+                if failed || offline {
+                    PSportProblem(title: "Most nem érem el", text: hetNoData(offline), retry: retry)
                 } else {
                     PCBone(height: 380, radius: PC.tileRadius).pcWide()
                     PCBone(height: 200, radius: PC.tileRadius).pcWide()
@@ -159,15 +163,17 @@ struct PElozmenyekPage: View {
     let today: String
     let open: (HetAlkalom) -> Void
     let back: () -> Void
-    var older: () -> Void = {}
+    var older: () async throws -> Void = {}
     var retry: () -> Void = {}
     @State private var filter: HetSzuro = .all
+    @State private var reading = false
+    @State private var olderProblem: String?
 
     var body: some View {
         PMcPage(title: "Előzmények", onBack: back) { EmptyView() } content: {
-            if offline { PSportOffline(text: "Nincs net, a legutóbb látott listát mutatom.") }
+            if offline, weeks != nil { PSportOffline(text: "Nincs net, a legutóbb látott listát mutatom.") }
             if let weeks {
-                if weeks.allSatisfy(\.items.isEmpty) && waiting.isEmpty {
+                if weeks.allSatisfy(\.items.isEmpty) && waiting.isEmpty && !hasOlder {
                     PCTile(padding: PCCalm.padding) {
                         Text("Amit edzel vagy sportolsz, ide gyűlik, hetenként.").font(PCFont.body).foregroundStyle(PC.ink2)
                             .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
@@ -183,13 +189,19 @@ struct PElozmenyekPage: View {
                         let shown = w.shown(filter)
                         if !shown.isEmpty { group(w.title, summary(shown), shown, opens: true) }
                     }
-                    if weeks.allSatisfy({ $0.shown(filter).isEmpty }) {
-                        Text("Ebben a négy hétben nem volt ilyen.").font(PCFont.body).foregroundStyle(PC.ink2)
+                    if weeks.allSatisfy({ $0.shown(filter).isEmpty }), waiting.isEmpty || filter == .gym {
+                        Text(hasOlder ? "Az utóbbi hetekben nem volt ilyen." : "Még nem volt ilyen.").font(PCFont.body).foregroundStyle(PC.ink2)
                     }
-                    if hasOlder { PCQuietButton(title: "Régebbiek", symbol: "chevron.down", action: older) }
+                    if hasOlder {
+                        PCQuietButton(title: reading ? "Töltöm…" : "Régebbiek", symbol: "chevron.down") { Task { await readOlder() } }
+                            .disabled(reading || offline).opacity(reading || offline ? 0.45 : 1)
+                        if let olderProblem {
+                            Text(olderProblem).font(PCFont.body).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
-            } else if failed {
-                PSportProblem(title: "Az előzményeidet most nem érem el", text: "A szerver most nem válaszolt.", retry: retry)
+            } else if failed || offline {
+                PSportProblem(title: "Az előzményeidet most nem érem el", text: hetNoData(offline), retry: retry)
             } else {
                 PCBone(height: 300, radius: PC.tileRadius).pcWide()
                 PCBone(height: 300, radius: PC.tileRadius).pcWide()
@@ -197,8 +209,17 @@ struct PElozmenyekPage: View {
         } foot: { EmptyView() }
     }
 
+    private func readOlder() async {
+        guard !reading else { return }
+        reading = true; olderProblem = nil
+        defer { reading = false }
+        do { try await older() } catch { olderProblem = "Most nem sikerült betölteni. Próbáld újra." }
+    }
+
     private func summary(_ i: [HetAlkalom]) -> String {
-        "\(i.count) alkalom · \(hetLength(i.compactMap(\.minutes).reduce(0, +)))"
+        let known = i.compactMap(\.minutes)
+        guard !known.isEmpty else { return "\(i.count) alkalom" }
+        return "\(i.count) alkalom · \(known.count < i.count ? "legalább " : "")\(hetLength(known.reduce(0, +)))"
     }
 
     private func group(_ title: String, _ line: String?, _ items: [HetAlkalom], opens: Bool) -> some View {
@@ -224,14 +245,14 @@ struct PElozmenyekPage: View {
     }
     private func dayName(_ a: HetAlkalom) -> String { "\(sportLegacyWeekday(a.date).map { sportDayNames[$0] } ?? ""), \(hetMonthDay(a.date))" }
     private func dayShort(_ a: HetAlkalom) -> String? { sportLegacyWeekday(a.date).map { sportDayNames[$0] } }
-    private func spoken(_ a: HetAlkalom) -> String { [a.name, dayName(a), a.minutes.map { "\($0) perc" }, facts(a).isEmpty ? nil : facts(a), a.note].compactMap { $0 }.joined(separator: ", ") }
+    private func spoken(_ a: HetAlkalom) -> String { [a.name, dayName(a), a.minutes.map(hetSpan), facts(a).isEmpty ? nil : facts(a), a.note].compactMap { $0 }.joined(separator: ", ") }
 
     private func row(_ a: HetAlkalom, opens: Bool) -> some View {
         HStack(alignment: .top, spacing: 14) {
             PCLeadIcon(fallback: a.symbol, hue: a.hue, size: 24).padding(.top, 1)
             VStack(alignment: .leading, spacing: 3) {
                 Text(a.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                Text([dayShort(a), a.minutes.map { "\($0) perc" }].compactMap { $0 }.joined(separator: " · ")).font(PCFont.body).foregroundStyle(PC.ink2)
+                Text([dayShort(a), a.minutes.map(hetSpan)].compactMap { $0 }.joined(separator: " · ")).font(PCFont.body).foregroundStyle(PC.ink2)
                 if !facts(a).isEmpty { Text(facts(a)).font(PCFont.body).foregroundStyle(PC.ink2) }
                 if let n = a.note { Text(n).font(PCFont.body).italic().foregroundStyle(PC.ink2).lineLimit(1) }
             }

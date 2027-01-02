@@ -48,7 +48,7 @@ struct PKozosHetPreviewRoot: View {
             default: all.first { $0.date == s.today }
             }
             guard let i else { return }
-            if state == "kihagyva" { s.skipped[i.id] = "Fáradt voltam" }
+            if state == "kihagyva" { s.skipped[i.id] = .TIRED }
             path = [.alkalom(i.id)]
         default: break
         }
@@ -78,7 +78,7 @@ struct PKozosHetPreviewRoot: View {
     @ViewBuilder private func page(_ r: PKozosHetProba.Route) -> some View {
         switch r {
         case .rend:
-            PHetiRendPage(slots: state == "tolt" || state == "hiba" ? nil : s.slots, gym: s.gym, hasBlock: true, events: s.events, today: s.today,
+            PHetiRendPage(slots: state == "tolt" || state == "hiba" ? nil : s.slots, gym: s.gym, events: s.events, today: s.today,
                           offline: state == "offline", failed: state == "hiba", removed: s.removed?.kind,
                           actions: HetiRendActions(back: back, save: { p in
                               try await s.pause(); s.slots = p.written(into: s.slots); s.removed = nil
@@ -86,6 +86,7 @@ struct PKozosHetPreviewRoot: View {
                           }, delete: { p in
                               try await s.pause(); s.slots.removeAll { $0.sport == p.sport }; s.removed = p
                           }, undoDelete: {
+                              try await s.pause()
                               if let p = s.removed { s.slots = p.written(into: s.slots); s.removed = nil }
                           }, saveGym: { g in try await s.pause(); s.gym = g; toast = "Elmentve" },
                           saveEvent: { e in
@@ -102,6 +103,8 @@ struct PKozosHetPreviewRoot: View {
                     back: back, log: { sheet = .log(i) }, edit: { sheet = .edit(i) }, skip: { sheet = .skip(i) },
                     unskip: { s.skipped[i.id] = nil; toast = "Visszavéve, újra a tervben van" }, openPlan: { path.append(.rend) },
                     why: i.atlas == nil ? nil : { toast = "Itt nyílik a magyarázat" }))
+            } else {
+                PSportalkalomGone(back: back)
             }
         case .terheles:
             PTerhelesPage(load: state == "tolt" || state == "hiba" ? nil : state == "ures" ? SportLoad(weeks: []) : s.load,
@@ -116,14 +119,14 @@ struct PKozosHetPreviewRoot: View {
             PElozmenyekPage(weeks: state == "tolt" || state == "hiba" ? nil : state == "ures" ? [] : s.history, waiting: state == "offline" ? [s.waiting] : [],
                             hasOlder: !s.older, offline: state == "offline", failed: state == "hiba", today: s.today,
                             open: { a in if a.gym { toast = "Itt az Aznapi mozgás nyílik" } else { path.append(.alkalom(a.id)) } },
-                            back: back, older: { s.older = true })
+                            back: back, older: { try await s.pause(); s.older = true })
         }
     }
 
     @ViewBuilder private func lap(_ l: PKozosHetProba.Lap) -> some View {
         switch l {
         case .log(let i):
-            SportLogSheet(tonight: i.map(s.tonight), lastRpe: 6, withWhen: i == nil) { p in
+            SportLogSheet(tonight: i.map(s.tonight), lastRpe: 6, withWhen: i == nil, date: i.flatMap { $0.date == s.today ? nil : $0.date }) { p in
                 if let i { s.logged[i.id] = p }
                 sheet = nil; toast = "Elmentve"
             }
@@ -134,7 +137,7 @@ struct PKozosHetPreviewRoot: View {
                 sheet = nil; toast = "Javítva"
             }, remove: { s.logged[i.id] = nil; sheet = nil; toast = "Törölve" })
         case .skip(let i):
-            SportSkipSheet(tonight: s.tonight(i)) { r in s.skipped[i.id] = r.pastLabel; sheet = nil; toast = "Kihagyva" }
+            SportSkipSheet(tonight: s.tonight(i), date: i.date == s.today ? nil : i.date) { r in s.skipped[i.id] = r; sheet = nil; toast = "Kihagyva" }
         case .why(let w): SportWhySheet(why: w)
         }
     }
@@ -162,7 +165,7 @@ struct PKozosHetPreviewRoot: View {
     var gym: [HetKondiNap] = (0..<5).map { HetKondiNap(dayOfWeek: $0, time: "07:00", minutes: 70) }
     var events: [SportEvent] = [SportEvent(id: "ev", date: "2026-12-20", time: "09:00", durationMin: 360, kind: "match", sport: "volleyball", location: "Budaörs")]
     var removed: SportPlan?
-    var skipped: [String: String] = [:]
+    var skipped: [String: SportSkipReason] = [:]
     var logged: [String: SportSessionPayload] = [:]
     var older = false
 
@@ -180,8 +183,9 @@ struct PKozosHetPreviewRoot: View {
             var items = gym.filter { $0.dayOfWeek == d }.map { g in
                 HetAlkalom(id: "g\(date)", date: date, name: names[d % 5], time: g.time, minutes: g.minutes, state: date < today ? .done : .planned)
             }
-            items += slots.filter { $0.dayOfWeek == d }.map { sl in
-                var i = HetAlkalom(id: "\(sl.sport)\(date)\(sl.time)", date: date, sport: sl.sportKind, name: sl.sportKind.name, time: sl.time,
+            items += slots.filter { $0.dayOfWeek == d }.sorted { $0.time < $1.time }.enumerated().map { n, sl in
+                // by its place among the day's sessions, not by its start: a new start time leaves it the same session
+                var i = HetAlkalom(id: "\(sl.sport)\(date)#\(n)", date: date, sport: sl.sportKind, name: sl.sportKind.name, time: sl.time,
                                    minutes: sl.durationMin, state: date < today ? .done : .planned, match: sl.isMatch, place: sl.location)
                 if d == 0 { fill(&i, rpe: 7, shoulder: 5, note: nil, watch: true) }
                 if d == 1 { i.state = .missed }
@@ -189,7 +193,7 @@ struct PKozosHetPreviewRoot: View {
                 if let p = logged[i.id] {
                     i.state = .done; i.atlas = nil; i.minutes = p.durationMinutes; fill(&i, rpe: Int(p.rpe ?? 6), shoulder: p.shoulderStrain, note: p.notes, watch: false)
                 }
-                if let r = skipped[i.id] { i.state = .skipped; i.skipReason = r; i.skipFree = true; i.atlas = nil }
+                if let r = skipped[i.id] { i.state = .skipped; i.skipReason = r.pastLabel; i.skipSerious = [.ILLNESS, .STOMACH, .INJURY].contains(r); i.skipFree = !i.skipSerious; i.canUnskip = true; i.atlas = nil }
                 return i
             }
             if d == 2 {
@@ -204,7 +208,7 @@ struct PKozosHetPreviewRoot: View {
 
     private func fill(_ i: inout HetAlkalom, rpe: Int, shoulder: Int?, note: String?, watch: Bool) {
         i.rpe = rpe; i.load = rpe * (i.minutes ?? 120); i.kcal = 812; i.sets = i.sport == .volleyball ? 5 : nil
-        i.shoulder = shoulder; i.note = note; i.fromWatch = watch
+        i.shoulder = shoulder; i.note = note; i.fromWatch = watch; i.kcalIsEstimate = !watch
     }
 
     var history: [HetElozmeny] {

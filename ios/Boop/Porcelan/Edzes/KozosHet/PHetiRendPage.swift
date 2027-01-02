@@ -10,7 +10,7 @@ struct HetiRendActions {
     /// A new plan, or an edited one; throws when it could not be saved.
     var save: (SportPlan) async throws -> Void = { _ in }
     var delete: (SportPlan) async throws -> Void = { _ in }
-    var undoDelete: () -> Void = {}
+    var undoDelete: () async throws -> Void = {}
     var saveGym: ([HetKondiNap]) async throws -> Void = { _ in }
     var saveEvent: (SportEvent) async throws -> Void = { _ in }
     var deleteEvent: (SportEvent) async throws -> Void = { _ in }
@@ -20,9 +20,8 @@ struct HetiRendActions {
 struct PHetiRendPage: View {
     /// nil = not read yet.
     let slots: [SportSlot]?
+    /// The running mezociklus's days, also those without a time; empty = no block, then no gym card.
     let gym: [HetKondiNap]
-    /// A block is running: its days stand here. Without one the card says so.
-    let hasBlock: Bool
     let events: [SportEvent]
     let today: String
     var offline = false
@@ -45,18 +44,20 @@ struct PHetiRendPage: View {
         }
     }
     @State private var sheet: Sheet?
+    @State private var undoing = false
+    @State private var undoProblem: String?
     private var plans: [SportPlan] { SportPlan.cards(slots ?? []) }
-    private var planGym: [SportPlanGym] { gym.map { SportPlanGym(dayOfWeek: $0.dayOfWeek, time: $0.time, durationMin: $0.minutes) } }
+    private var planGym: [SportPlanGym] { gym.compactMap(\.plan) }
 
     var body: some View {
         PMcPage(title: "Heti rend", onBack: actions.back) {
             EmptyView()
         } content: {
-            if offline {
+            if offline, slots != nil {
                 PSportOffline(text: "Nincs net. A heti rendedet látod, módosítani kapcsolattal tudod.")
             }
-            if slots == nil && failed {
-                PSportProblem(title: "A heti rendedet most nem érem el", text: "A szerver most nem válaszolt.", retry: actions.retry)
+            if slots == nil && (failed || offline) {
+                PSportProblem(title: "A heti rendedet most nem érem el", text: hetNoData(offline), retry: actions.retry)
             } else if slots == nil {
                 VStack(spacing: PC.gap) {
                     PCBone(height: 260, radius: PC.tileRadius).pcWide()
@@ -104,25 +105,43 @@ struct PHetiRendPage: View {
                          hint: "Megnyitja a szerkesztést") { sheet = .sport(p) }
                 }
                 if let removed {
-                    HStack(spacing: 10) {
-                        Text("\(removed.name) törölve").font(PCFont.body).foregroundStyle(PC.ink2)
-                        Spacer(minLength: 8)
-                        PCSecondaryButton("Visszavonás", symbol: "arrow.uturn.backward", action: actions.undoDelete)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 10) {
+                            Text("\(removed.name) törölve").font(PCFont.body).foregroundStyle(PC.ink2)
+                            Spacer(minLength: 8)
+                            PCSecondaryButton("Visszavonás", symbol: "arrow.uturn.backward") { Task { await undo() } }
+                                .disabled(undoing || offline).opacity(undoing || offline ? 0.45 : 1)
+                        }
+                        if let undoProblem {
+                            Text(undoProblem).font(PCFont.body).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .padding(.horizontal, 4)
+                    .onAppear { undoProblem = nil; AccessibilityNotification.Announcement("\(removed.name) törölve. Visszavonhatod.").post() }
                 }
-                PCQuietButton(title: "Új sport", symbol: "plus") { sheet = .newSport }
-                    .disabled(offline).opacity(offline ? 0.45 : 1)
+                if firstFree != nil {
+                    PCQuietButton(title: "Új sport", symbol: "plus") { sheet = .newSport }
+                        .disabled(offline).opacity(offline ? 0.45 : 1)
+                }
             }
         }
     }
 
+    private func undo() async {
+        guard !undoing else { return }
+        undoing = true; undoProblem = nil
+        defer { undoing = false }
+        do { try await actions.undoDelete() } catch { undoProblem = "Most nem sikerült visszahozni. Próbáld újra." }
+    }
+
     @ViewBuilder private var gymCard: some View {
-        if hasBlock || !gym.isEmpty {
+        if !gym.isEmpty {
+            let none = gym.filter { $0.time == nil }.count
             let same = Set(gym.map(\.time)).count <= 1
+            let missing = none == 0 ? nil : none == gym.count ? "még nincs időpontja" : "\(none) napnak még nincs időpontja"
             card(name: "Kondi", symbol: "dumbbell.fill", hue: PEdzes.gym, days: Set(gym.map(\.dayOfWeek)),
-                 value: gym.isEmpty ? "még nincs időpontja" : same ? hetClock(gym[0].time) : "naponként más",
-                 spoken: "Kondi, \(hetDaysSpoken(Set(gym.map(\.dayOfWeek)))), " + (same ? gym.first.map { "\(hetClock($0.time))-kor" } ?? "" : "naponként más időpontban"),
+                 value: missing ?? (same ? hetClock(gym[0].time ?? "") : "naponként más"),
+                 spoken: "Kondi, \(hetDaysSpoken(Set(gym.map(\.dayOfWeek)))), " + (missing ?? (same ? "\(hetClock(gym[0].time ?? ""))-kor" : "naponként más időpontban")),
                  hint: "Az időpontot itt állíthatod") { sheet = .gym }
         }
     }
@@ -170,34 +189,42 @@ struct PHetiRendPage: View {
 
     // MARK: Sheets
 
+    /// Closes the sheet that saved, not one opened since.
+    private func done(_ s: Sheet) { if sheet?.id == s.id { sheet = nil } }
+
     @ViewBuilder private func sheetView(_ s: Sheet) -> some View {
         switch s {
         case .sport(let p):
             PSportlapSheet(plan: p, isNew: false, slots: slots ?? [], gym: planGym,
-                           save: { try await actions.save($0); sheet = nil }, delete: { try await actions.delete($0); sheet = nil })
+                           save: { try await actions.save($0); done(s) }, delete: { try await actions.delete($0); done(s) })
         case .newSport:
-            PSportlapSheet(plan: SportPlan(sport: firstFree.rawValue), isNew: true, slots: slots ?? [], gym: planGym,
-                           save: { try await actions.save($0); sheet = nil }, delete: { _ in })
+            PSportlapSheet(plan: SportPlan(sport: (firstFree ?? .other).rawValue), isNew: true, slots: slots ?? [], gym: planGym,
+                           save: { try await actions.save($0); done(s) }, delete: { _ in })
         case .gym:
-            PKondiIdoSheet(days: gym) { try await actions.saveGym($0); sheet = nil }
+            PKondiIdoSheet(days: gym, slots: slots ?? []) { try await actions.saveGym($0); done(s) }
         case .event(let e):
-            PEsemenySheet(event: e, isNew: false, today: today, save: { try await actions.saveEvent($0); sheet = nil },
-                          delete: { try await actions.deleteEvent($0); sheet = nil })
+            PEsemenySheet(event: e, isNew: false, today: today, slots: slots ?? [], gym: planGym,
+                          save: { try await actions.saveEvent($0); done(s) }, delete: { try await actions.deleteEvent($0); done(s) })
         case .newEvent:
             PEsemenySheet(event: SportEvent(id: "", date: sportAddDays(today, 7), time: "09:00", durationMin: 120, kind: "match",
                                             sport: plans.first?.sport ?? "volleyball"),
-                          isNew: true, today: today, save: { try await actions.saveEvent($0); sheet = nil }, delete: { _ in })
+                          isNew: true, today: today, slots: slots ?? [], gym: planGym,
+                          save: { try await actions.saveEvent($0); done(s) }, delete: { _ in })
         }
     }
 
-    private var firstFree: SportKind {
+    /// nil = every sport has its card: a new one would overwrite one of them.
+    private var firstFree: SportKind? {
         let used = Set(plans.map(\.kind))
-        return SportKind.chips.first { !used.contains($0) } ?? .other
+        return SportKind.chips.first { !used.contains($0) }
     }
     private func symbol(_ k: SportKind) -> String { HetAlkalom(id: "", date: "", sport: k, name: "").symbol }
 }
 
-func sportTerms(_ d: SportPlanDay) -> String { "\(hetClock(d.time)) · \(d.durationMin) perc" }
+/// Why there is nothing to show: no net and nothing kept, or the server is silent.
+func hetNoData(_ offline: Bool) -> String { offline ? "Nincs net, és még nincs mit mutatnom." : "A szerver most nem válaszolt." }
+
+func sportTerms(_ d: SportPlanDay) -> String { "\(hetClock(d.time)) · \(hetSpan(d.durationMin))" }
 
 // MARK: - The week on one time scale
 
@@ -214,10 +241,14 @@ struct PHetiRendWeek: View {
         let p = t.split(separator: ":").compactMap { Double($0) }
         return p.count == 2 ? p[0] + p[1] / 60 : 0
     }
+    /// What runs past midnight is drawn to the day's end.
+    private func end(_ from: Double, _ minutes: Int) -> Double { min(24, from + Double(minutes) / 60) }
     private func blocks(_ d: Int) -> [Block] {
-        let g = gym.filter { $0.dayOfWeek == d }.map { Block(id: "g\(d)", from: hour($0.time), to: hour($0.time) + Double($0.minutes) / 60, gym: true, kind: nil) }
+        let g = gym.filter { $0.dayOfWeek == d }.compactMap(\.plan).map {
+            Block(id: "g\(d)\($0.time)", from: hour($0.time), to: end(hour($0.time), $0.durationMin), gym: true, kind: nil)
+        }
         let s = slots.filter { $0.dayOfWeek == d }.map {
-            Block(id: "s\($0.sport)\(d)\($0.time)", from: hour($0.time), to: hour($0.time) + Double($0.durationMin) / 60, gym: false, kind: $0.sportKind)
+            Block(id: "s\($0.sport)\(d)\($0.time)", from: hour($0.time), to: end(hour($0.time), $0.durationMin), gym: false, kind: $0.sportKind)
         }
         return (g + s).sorted { $0.from < $1.from }
     }
@@ -286,8 +317,8 @@ struct PHetiRendWeek: View {
     }
 
     private func daySpoken(_ d: Int) -> String {
-        let g = gym.filter { $0.dayOfWeek == d }.map { "kondi \(hetClock($0.time))" }
-        let s = slots.filter { $0.dayOfWeek == d }.map { "\($0.sportKind.name.lowercased()) \(hetClock($0.time)), \($0.durationMin) perc" }
+        let g = gym.filter { $0.dayOfWeek == d }.map { "kondi" + ($0.time.map { " \(hetClock($0))" } ?? "") }
+        let s = slots.filter { $0.dayOfWeek == d }.map { "\($0.sportKind.name.lowercased()) \(hetClock($0.time)), \(hetSpan($0.durationMin))" }
         return "\(sportDayNames[d]): " + ((g + s).isEmpty ? "szabad" : (g + s).joined(separator: ", "))
     }
 }
