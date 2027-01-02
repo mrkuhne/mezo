@@ -102,7 +102,7 @@ public enum AiFeature {
         offer("challenge"), "generate"),
     EXPERIMENT("proactive_experiment", new Snapshot("what he accepted does not change under him"),
         offer("experiment"), "generate"),
-    DIAGNOSIS("proactive_diagnosis", new OnDemand(), weeks("diagnosis", 2), "generate"),
+    DIAGNOSIS("proactive_diagnosis", new OnDemand(), causes(), "generate"),
     QUARTERLY("companion_quarterly", new Snapshot("a finished quarter is told once"),
         remembered("quarterly", 31, Detail.HEADLINE), "season_candidates"),
 
@@ -115,9 +115,9 @@ public enum AiFeature {
     CHARACTER_PORTRAIT("character", reads("the claims of one chapter that the council has accepted"), null, "portrait"),
     CHARACTER_REPLY("character", new Live(), talk("character_reply"), "reply", "reply-discussion"),
     EXPERT_EXPERIMENT("character", new Snapshot("what he accepted does not change under him"),
-        weeks("expert_experiment", 2), "szakertok-experiment"),
+        expert("expert_experiment"), "szakertok-experiment"),
     EXPERT_PREDICTION("character", new Snapshot("a prediction is measured against what it said"),
-        weeks("expert_prediction", 2), "szakertok-prediction"),
+        expert("expert_prediction"), "szakertok-prediction"),
     TEAM_EDITION("character_edition", reads("the posts already chosen for the evening, to give them a voice"), null,
         "voice"),
     TEAM_CHAT("team_chat", new Snapshot("what an expert said in the chat stays said"), begun(talk("team_chat")), "open",
@@ -333,6 +333,18 @@ public enum AiFeature {
     /** What Atlas proposes to him by itself. */
     private static ContextProfile offer(String name) {
         return begun(weeks(name, 2)).exclude(FindingType.PATTERN, LISTED);
+    }
+
+    /** An expert builds on the opinions of the team, and the prompt lists those with the ids the answer must name. */
+    private static ContextProfile expert(String name) {
+        return begun(weeks(name, 2)).exclude(FindingType.CLAIM, LISTED);
+    }
+
+    /** What led to it: the days before, and nothing that only comes after them. */
+    private static ContextProfile causes() {
+        return begun(ContextProfile.of("diagnosis").window(Window.lastDays(14), Detail.HEADLINE)
+            .window(Window.TODAY, Detail.FULL)).exclude(FindingType.PATTERN, LISTED)
+            .withoutSaid("a cause is looked for in what happened, not in how it was told");
     }
 
     private static ContextProfile weeks(String name, int weeks) {

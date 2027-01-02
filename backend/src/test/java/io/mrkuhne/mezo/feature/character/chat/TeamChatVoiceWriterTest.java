@@ -55,7 +55,7 @@ class TeamChatVoiceWriterTest {
                 .thenReturn(new TeamChatContextBlock(List.of(), List.of("2026-09-20 → EXPIRED"), List.of(), List.of()));
         when(persona.render(any(), anyString())).thenAnswer(inv -> inv.getArgument(1));
         writer = new TeamChatVoiceWriter(llm, new LlmCallContextHolder(), persona, budget, context,
-                JsonMapper.builder().build());
+                TeamChatSources.snapshots(), TeamChatSources.today(), JsonMapper.builder().build());
     }
 
     private static TeamChatThreadEntity thread(String owner, String guest) {
@@ -214,7 +214,7 @@ class TeamChatVoiceWriterTest {
     void fakeAnswerPassesTheGuard() {
         FakeCompanionLlm fake = new FakeCompanionLlm();
         writer = new TeamChatVoiceWriter(fake, new LlmCallContextHolder(), mockPersona(), budget,
-                emptyContext(), JsonMapper.builder().build());
+                emptyContext(), TeamChatSources.snapshots(), TeamChatSources.today(), JsonMapper.builder().build());
 
         TeamChatLines lines = writer.write(OWNER, thread("mocor", "falat"), "OPEN", FACTS, TEMPLATE, true);
 
@@ -302,7 +302,7 @@ class TeamChatVoiceWriterTest {
         when(context.build(any(), any(), any()))
                 .thenReturn(new TeamChatContextBlock(List.of(), List.of(), List.of(), List.of("Szereti a kertet.")));
         var guarded = new TeamChatVoiceWriter(llm, new LlmCallContextHolder(), persona, budget, context,
-                JsonMapper.builder().build());
+                TeamChatSources.snapshots(), TeamChatSources.today(), JsonMapper.builder().build());
         answer("{}");
 
         guarded.write(OWNER, thread("mocor", "falat"), "OPEN", FACTS, "A modellnek szóló teendő.", TEMPLATE, false);

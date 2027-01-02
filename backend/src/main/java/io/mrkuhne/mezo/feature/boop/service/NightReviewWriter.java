@@ -1,14 +1,18 @@
 package io.mrkuhne.mezo.feature.boop.service;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import io.mrkuhne.mezo.techcore.text.DigitGuard;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -71,7 +75,19 @@ public class NightReviewWriter {
         - Ha valamihez még nincs elég korábbi éjszaka, ne hasonlítsd hozzá.
         - Hozzá beszélsz, nem erről a feladatról: a „tények”, a sorok és a jelek szó szerint ne szerepeljenek a szövegben.""";
 
+    /** Between the picture of his days and the facts of this night, which come last. */
+    private static final String THIS_NIGHT = """
+
+
+        A fenti kép a tegnapi és a mai napja, ahogy beírta és ahogy az óra mérte; a mai napnak az ébredés utáni része már
+        nem hathatott erre az éjszakára. Az edzéseknél és mozgásoknál ott a kezdés ideje áll. Az éjszakáról az alábbi
+        sorok szólnak.
+
+        """;
+
     private final ObjectProvider<CompanionLlm> companionLlm;
+    private final ObjectProvider<ContextSnapshotAssembler> snapshots;
+    private final SensitivityGate gate;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
 
@@ -81,18 +97,19 @@ public class NightReviewWriter {
     }
 
     /** The model's evaluation, or the rule words when it gave nothing usable. Never throws. */
-    NightReview write(NightFacts facts) {
+    NightReview write(UUID owner, LocalDate day, NightFacts facts) {
         CompanionLlm llm = companionLlm.getIfAvailable();
         NightReview fallback = facts.ruleReview();
         if (llm == null) {
             return fallback;
         }
-        String userMessage = facts.text();
+        String userMessage = null;
         String refused = null;
         for (int i = 0; i < TRIES; i++) {
-            String ask = refused == null ? userMessage
-                : userMessage + "\n\nAz előző válaszod nem volt használható: " + refused + " Írd meg újra.";
             try {
+                userMessage = userMessage == null ? lived(owner, day) + facts.text() : userMessage;
+                String ask = refused == null ? userMessage
+                    : userMessage + "\n\nAz előző válaszod nem volt használható: " + refused + " Írd meg újra.";
                 String raw = llmCallContextHolder.runWith(LlmCallContext.of(AiFeature.NIGHT_REVIEW, "night"),
                     () -> llm.completeSmart(SYSTEM_PROMPT, ask));
                 NightReview r = parse(raw);
@@ -107,6 +124,13 @@ public class NightReviewWriter {
             }
         }
         return fallback;
+    }
+
+    /** The day before the night and the morning after it, from the common source: nothing here picks what is told. */
+    private String lived(UUID owner, LocalDate day) {
+        ContextSnapshotAssembler source = snapshots.getIfAvailable();
+        return source == null ? ""
+            : source.facts(AiFeature.NIGHT_REVIEW, owner, day, gate.proactive()).text().strip() + THIS_NIGHT;
     }
 
     /** What is wrong with an answer, in words the model can act on; null = usable. */

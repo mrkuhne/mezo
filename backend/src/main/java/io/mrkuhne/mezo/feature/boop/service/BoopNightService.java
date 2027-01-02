@@ -141,9 +141,8 @@ public class BoopNightService {
         out.setReviewState(writer.available() && mayAsk(owner, date, now) ? WRITING : READY);
         // the model's own words are still about this night and this bedtime: they stay until new ones are there
         Optional<BoopNightReviewEntity> kept = kept(stored, nightPart(last, bedtime(owner, date)));
-        // the rule words need nothing of the day before: that day is assembled for the model only
         out.setReview(dto(kept.isPresent() ? objectMapper.readValue(kept.get().getPayload(), NightReview.class)
-            : facts(owner, date, now, nights, last, day, null, evening).ruleReview()));
+            : facts(owner, date, now, nights, last, day, evening).ruleReview()));
         out.setBefore(before(evening, null)); // what changed is named at once: the rule's sentence on the evening
         prepare(owner, date, now, nights, last, day, evening);
         return out;
@@ -195,8 +194,7 @@ public class BoopNightService {
             executor.execute(() -> {
                 try {
                     LlmActorContext.runAs(owner, () -> {
-                        NightReview r = writer.write(facts(owner, date, now, nights, last, day,
-                            assembler.assemble(owner, date.minusDays(1)), evening));
+                        NightReview r = writer.write(owner, date, facts(owner, date, now, nights, last, day, evening));
                         Asked latest = asked.get(askedOf(owner, date));
                         if (latest != null && !latest.key().equals(key)) {
                             return; // the night changed meanwhile: newer words are coming
@@ -246,11 +244,11 @@ public class BoopNightService {
     }
 
     private NightFacts facts(UUID owner, LocalDate date, Instant now, List<Night> nights, Night last, BoopDay day,
-                             BoopDay yesterday, NightEvening evening) {
+                             NightEvening evening) {
         ZonedDateTime local = now.atZone(zone);
         return NightFacts.of(last, nights.stream().filter(n -> n.date().isBefore(date)).toList(),
-            sleepTarget.targetMinutes(owner), bedtime(owner, date), day,
-            yesterday, evening, local.toLocalDate().equals(date) ? local.toLocalTime() : null);
+            sleepTarget.targetMinutes(owner), bedtime(owner, date), day, evening,
+            local.toLocalDate().equals(date) ? local.toLocalTime() : null);
     }
 
     private LocalTime bedtime(UUID owner, LocalDate date) {

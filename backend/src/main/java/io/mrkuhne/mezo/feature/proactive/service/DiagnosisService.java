@@ -70,7 +70,7 @@ public class DiagnosisService {
         return withStale(userId, entity);
     }
 
-    @Transactional
+    /** Not in a transaction: the model is waited for in here, and the generator saves the one row itself. */
     public DiagnosisResponse generate(UUID userId, String phenomenon, LocalDate anchorStart) {
         LocalDate today = LocalDate.now();
         boolean isWeight = DiagnosisEntity.PHENOMENON_WEIGHT.equals(phenomenon);

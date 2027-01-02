@@ -68,7 +68,7 @@ class NightFactsTest {
             List.of(), List.of(new NightEvening.Activity("röplabda", DAY.minusDays(1).atTime(20, 0), DAY.minusDays(1).atTime(22, 10),
                 8.0, null, false, false)), null, List.of(), List.of(), null, null, null, null, List.of(), null, false));
         NightFacts f = NightFacts.of(night(DAY, "Oura", 350, 65, 85, 200, 25, 52), earlier("Oura", 4), 480,
-            LocalTime.of(22, 45), BoopBriefFixtures.day(null, null, List.of()), null, evening, null);
+            LocalTime.of(22, 45), BoopBriefFixtures.day(null, null, List.of()), evening, null);
 
         assertThat(f.text()).contains("[Lefekvés előtt] Röplabda 22:10: Kemény volt, és 2 óra 25 perccel lefekvés előtt ért"
             + " véget. (közrejátszhatott)", "Aznapra nem írtál be étkezést");
@@ -96,15 +96,6 @@ class NightFactsTest {
         assertThat(facts(light, List.of()).ruleReview().paragraphs()).allMatch(p -> !p.isBlank());
     }
 
-    @Test
-    void testText_shouldNameWhatYesterdayMayHaveDone() {
-        BoopDay yesterday = BoopBriefFixtures.day(null, null, List.of())
-            .withMovements(new BoopDay.Movements(List.of("Röplabda 20:00, 90 perc"), List.of()));
-        String text = NightFacts.of(night(DAY, "Oura", 350, 65, 85, 200, 25, 52), List.of(), 480, LocalTime.of(22, 45),
-            BoopBriefFixtures.day(null, null, List.of()), yesterday, null, null).text();
-        assertThat(text).contains("[Tegnap]", "Röplabda 20:00, 90 perc");
-    }
-
     /** mezo-r36n9.618: written at nine in the evening, it told the 18:00 volleyball as still to come. */
     @Test
     void testText_shouldNotTellAPassedPlanAsComing() {
@@ -119,11 +110,11 @@ class NightFactsTest {
 
     private static String today(List<BoopDay.Sport> sport, LocalTime now) {
         return NightFacts.of(night(DAY, "Oura", 350, 65, 85, 200, 25, 52), List.of(), 480, LocalTime.of(22, 45),
-            BoopBriefFixtures.withSport(sport), null, null, now).text();
+            BoopBriefFixtures.withSport(sport), null, now).text();
     }
 
     static NightFacts facts(Night night, List<Night> before) {
-        return NightFacts.of(night, before, 480, LocalTime.of(22, 45), BoopBriefFixtures.day(null, null, List.of()), null, null, null);
+        return NightFacts.of(night, before, 480, LocalTime.of(22, 45), BoopBriefFixtures.day(null, null, List.of()), null, null);
     }
 
     static Night night(LocalDate date, String device, int total, Integer deep, Integer rem, Integer light, Integer awake,

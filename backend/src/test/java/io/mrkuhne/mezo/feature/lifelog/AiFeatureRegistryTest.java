@@ -186,6 +186,14 @@ class AiFeatureRegistryTest {
         });
     }
 
+    /** What Atlas writes by itself never brings up somebody first; what answers him may. */
+    @Test
+    void whatTheExpertsOfferAndTheCauseFinderWriteDoesNotBringUpAPerson() {
+        assertThat(List.of(AiFeature.EXPERT_EXPERIMENT, AiFeature.EXPERT_PREDICTION, AiFeature.DIAGNOSIS))
+            .allSatisfy(f -> assertThat(f.profile().orElseThrow().showsPeople()).as(f + " brings up a person").isFalse());
+        assertThat(AiFeature.CHARACTER_REPLY.profile().orElseThrow().showsPeople()).isTrue();
+    }
+
     private static Stream<String> labels() {
         return Arrays.stream(AiFeature.values())
             .flatMap(f -> f.operations().stream().map(operation -> f.feature() + "/" + operation));

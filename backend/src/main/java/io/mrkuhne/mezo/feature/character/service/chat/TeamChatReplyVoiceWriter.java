@@ -7,6 +7,10 @@ import io.mrkuhne.mezo.feature.character.service.edition.EditionVoiceGuard;
 import io.mrkuhne.mezo.feature.character.service.edition.TeamCharacter;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.flags.service.FlagCatalog;
+import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
+import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -70,6 +74,9 @@ public class TeamChatReplyVoiceWriter {
     private final PromptPersona promptPersona;
     private final TeamChatBudget budget;
     private final TeamChatContext context;
+    private final ContextSnapshotAssembler snapshots;
+    private final SensitivityGate gate;
+    private final OwnerToday ownerToday;
     private final ObjectMapper objectMapper;
 
     /** The model's answer; every field optional. */
@@ -94,7 +101,11 @@ public class TeamChatReplyVoiceWriter {
             }
             TeamChatContextBlock background = context.build(owner, thread, Instant.now());
             String system = promptPersona.render(owner, SYSTEM_PROMPT);
-            String user = userMessage(who, thread, userTexts, threadFacts, offerNote, background);
+            OpenAreas areas = gate.forQuestion(owner, null,
+                    String.join("\n", userTexts == null ? List.<String>of() : userTexts));
+            String lived = snapshots.render(AiFeature.TEAM_CHAT_REPLY, owner, ownerToday.today(), areas);
+            String user = userMessage(who, thread, userTexts, threadFacts, offerNote, background)
+                    + TeamChatVoiceWriter.lived(lived);
             String raw = llmCallContextHolder.runWith(
                     LlmCallContext.of(AiFeature.TEAM_CHAT_REPLY, "reply", "team_chat_thread", thread.getId()),
                     () -> companionLlm.complete(system, user));

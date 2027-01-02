@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.api.dto.CreateConversationRequest.ChannelEnum;
 import io.mrkuhne.mezo.api.dto.CreateConversationRequestContext;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.boop.service.BoopBriefService;
+import io.mrkuhne.mezo.feature.boop.service.NightScenario;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.InlineAudio;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.InlineImage;
@@ -60,6 +61,7 @@ import org.junit.jupiter.api.TestFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -71,7 +73,10 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Transactional
 @ActiveProfiles("companion-fake")
-@Import({FactSamples.class, FindingSamples.class, RecordingCompanionLlm.class, PlanningScenarios.class})
+// as it runs live (the chat looks up what it needs before it answers), and the team chat, which is switched off there
+@TestPropertySource(properties = {"mezo.companion.conversation.enabled=true", "mezo.feature.team-chat.enabled=true"})
+@Import({FactSamples.class, FindingSamples.class, RecordingCompanionLlm.class, PlanningScenarios.class,
+    WriterScenarios.class, NightScenario.class})
 class PromptCaptureIT extends AbstractIntegrationTest {
 
     /** Features whose prompt is the shared context; {@link #scenarios} proves each. */
@@ -81,7 +86,9 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         AiFeature.WEEKLY_REVIEW, AiFeature.WEEKLY_SUGGESTION, AiFeature.DAILY_SUMMARY, AiFeature.RECIPE_WORKSHOP,
         AiFeature.RECIPE_CARD, AiFeature.SUPPLEMENT_PLACEMENT, AiFeature.MEAL_PLAN_CHECK, AiFeature.TRAINING_PLAN,
         AiFeature.TRAINING_TECHNIQUE, AiFeature.TRAINING_REVIEW, AiFeature.HABIT_SUGGESTION,
-        AiFeature.LIFE_GOAL_SUGGESTION);
+        AiFeature.LIFE_GOAL_SUGGESTION, AiFeature.NIGHT_REVIEW, AiFeature.DIAGNOSIS, AiFeature.EXPERT_EXPERIMENT,
+        AiFeature.EXPERT_PREDICTION, AiFeature.CHARACTER_REPLY, AiFeature.TEAM_CHAT, AiFeature.TEAM_CHAT_REPLY,
+        AiFeature.CHAT_PLAN, AiFeature.CHAT_RETRY);
 
     /**
      * Two kinds of exception. An advice reads only the kinds its own suggestion is about, so there is no one text to look
@@ -103,7 +110,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             .filter(f -> !CHECKED_ELSEWHERE.containsKey(f)).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 21;
+    private static final int STILL_TO_MOVE_AT_MOST = 12;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
@@ -113,6 +120,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     @Autowired private FindingSamples findings;
     @Autowired private FindingShelf shelf;
     @Autowired private PlanningScenarios planning;
+    @Autowired private WriterScenarios writers;
     @Autowired private EntityManager em;
     @Autowired private ChatService chat;
     @Autowired private ConversationService conversations;
@@ -171,6 +179,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         scenarios.put(AiFeature.WEEKLY_SUGGESTION, o -> suggestions.generate(o, today));
         scenarios.put(AiFeature.DAILY_SUMMARY, o -> dailySummaries.generate(o, yesterday.minusDays(1)));
         scenarios.putAll(planning.all());
+        scenarios.putAll(writers.all());
     }
 
     private void confirmedPattern(UUID owner) {

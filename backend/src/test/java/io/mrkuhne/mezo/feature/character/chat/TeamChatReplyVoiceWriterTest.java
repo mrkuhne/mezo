@@ -55,6 +55,7 @@ class TeamChatReplyVoiceWriterTest {
 
     private TeamChatReplyVoiceWriter writerAnsweringNothing(PromptPersona persona) {
         return new TeamChatReplyVoiceWriter(llm, new LlmCallContextHolder(), persona, budget, context,
+                TeamChatSources.snapshots(), TeamChatSources.gate(), TeamChatSources.today(),
                 JsonMapper.builder().build());
     }
 
@@ -194,7 +195,8 @@ class TeamChatReplyVoiceWriterTest {
         PromptPersona persona = mock(PromptPersona.class);
         when(persona.render(any(), anyString())).thenAnswer(inv -> inv.getArgument(1));
         TeamChatReplyVoiceWriter fakeWriter = new TeamChatReplyVoiceWriter(fake, new LlmCallContextHolder(), persona,
-                budget, context, JsonMapper.builder().build());
+                budget, context, TeamChatSources.snapshots(), TeamChatSources.gate(), TeamChatSources.today(),
+                JsonMapper.builder().build());
 
         var d = fakeWriter.write(OWNER, falatThread, List.of("nem volt kedvem enni"), List.of(), null);
 

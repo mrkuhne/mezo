@@ -43,33 +43,31 @@ final class NightFacts {
     private final int targetMin;
     private final LocalTime tonight;
     private final BoopDay today;
-    private final BoopDay yesterday;
     private final NightEvening evening;
     private final LocalTime now;
     private final Course course;
 
     private NightFacts(Night night, List<Night> before, int targetMin, LocalTime tonight, BoopDay today,
-                       BoopDay yesterday, NightEvening evening, LocalTime now) {
+                       NightEvening evening, LocalTime now) {
         this.night = night;
         this.before = before;
         this.sameDevice = before.stream().filter(n -> Objects.equals(n.device(), night.device())).toList();
         this.targetMin = targetMin;
         this.tonight = tonight;
         this.today = today;
-        this.yesterday = yesterday;
         this.evening = evening;
         this.now = now;
         this.course = Course.of(night);
     }
 
     /**
-     * {@code before}: his earlier nights, any order; {@code yesterday} null when that day could not be read;
-     * {@code evening} null when the night has no bedtime; {@code now} the clock when this is written on the night's own
-     * day, null on a later one.
+     * {@code before}: his earlier nights, any order; {@code evening} null when the night has no bedtime; {@code now} the
+     * clock when this is written on the night's own day, null on a later one. What he did and ate the day before comes
+     * from the common source ({@link NightReviewWriter}).
      */
     static NightFacts of(Night night, List<Night> before, int targetMin, LocalTime tonight, BoopDay today,
-                         BoopDay yesterday, NightEvening evening, LocalTime now) {
-        return new NightFacts(night, List.copyOf(before), targetMin, tonight, today, yesterday, evening, now);
+                         NightEvening evening, LocalTime now) {
+        return new NightFacts(night, List.copyOf(before), targetMin, tonight, today, evening, now);
     }
 
     /** The answer must then carry the sentences on the hours before the night. */
@@ -129,10 +127,6 @@ final class NightFacts {
             : "átlagosan " + night.sleepingHr() + " ütés percenként").append('\n');
         b.append("[Ugyanezzel a készülékkel] ").append(sameDeviceText()).append('\n');
 
-        String past = yesterdayText();
-        if (!past.isEmpty()) {
-            b.append("[Tegnap] ").append(past).append('\n');
-        }
         if (evening != null) {
             b.append("[Lefekvés előtt] ").append(evening.text()).append('\n');
         }
@@ -183,28 +177,6 @@ final class NightFacts {
         }
         return parts.isEmpty() ? "a szakaszaihoz és a pulzusához még nincs mihez mérni, mert kevés az előző éjszaka"
             : String.join("; ", parts);
-    }
-
-    private String yesterdayText() {
-        if (yesterday == null) {
-            return "";
-        }
-        List<String> parts = new ArrayList<>();
-        if (yesterday.session() != null && yesterday.session().done()) {
-            BoopDay.Session s = yesterday.session();
-            parts.add("edzés: " + s.title() + (s.time() == null ? "" : " " + HH_MM.format(s.time()))
-                + (s.doneMinutes() == null ? "" : ", " + s.doneMinutes() + " perc"));
-        }
-        parts.addAll(yesterday.movements().today());
-        if (!parts.isEmpty() && evening != null) {
-            parts.add("az itteni időpont a kezdés"); // the evening's block tells the end of the same session
-        }
-        if (evening == null && yesterday.meals() != null) {
-            yesterday.meals().stream().filter(m -> m.logged() && m.time() != null)
-                .max(Comparator.comparing(BoopDay.Meal::time))
-                .ifPresent(m -> parts.add("utolsó étkezés " + HH_MM.format(m.time()) + "-kor"));
-        }
-        return String.join("; ", parts);
     }
 
     private String todayText() {
