@@ -11,9 +11,9 @@ struct TudasStoreTests {
      {"id":"f2","factText":"Fáj a térd.","category":"health","source":"chat","createdAt":"2026-11-02T06:00:00Z"}]
     """
 
-    static func stubbed(_ stub: StubTransport, facts: String = facts) {
+    static func stubbed(_ stub: StubTransport, facts: String = facts, people: String = #"{"persons":[]}"#) {
         stub.on("listFacts", .json(200, facts))
-        stub.on("getPeopleBootstrap", .json(200, #"{"persons":[]}"#))
+        stub.on("getPeopleBootstrap", .json(200, people))
         stub.on("getKnowledgePortrait", .json(200, #"{"text":"Korán kelő vagy.","groups":[]}"#))
         stub.on("getFactUsage", .json(200, "[]"))
     }
@@ -181,8 +181,7 @@ struct TudasStoreTests {
 
     /// mezo-r36n9.485.52: „Megint igaz” on what Atlas let go about a person; the newer fact stays beside it.
     @Test func reopenBringsALetGoPersonFactBack() async {
-        let stub = StubTransport(); Self.stubbed(stub, facts: "[]")
-        stub.on("getPeopleBootstrap", .json(200, Self.annaPeople))
+        let stub = StubTransport(); Self.stubbed(stub, facts: "[]", people: Self.annaPeople)
         let s = Self.store(stub)
         await s.load()
         #expect(s.page?.endedRefs.first?.fact.personName == "Anna")
@@ -197,8 +196,7 @@ struct TudasStoreTests {
     }
 
     @Test func forgettingALetGoPersonFactGoesToTheServerAndStaysGone() async {
-        let stub = StubTransport(); Self.stubbed(stub, facts: "[]")
-        stub.on("getPeopleBootstrap", .json(200, Self.annaPeople))
+        let stub = StubTransport(); Self.stubbed(stub, facts: "[]", people: Self.annaPeople)
         stub.on("undoPersonFact", .status(204))
         let s = Self.store(stub)
         await s.load()
@@ -209,6 +207,7 @@ struct TudasStoreTests {
         s.forget(factID: "g1", personID: "p1")
         await s.commitPendingForgets()
         #expect(stub.ops.contains("undoPersonFact"))
+        Self.stubbed(stub, facts: "[]", people: Self.annaPeople)
         await s.load()   // a read answered earlier must not bring it back
         #expect(s.page?.endedRefs.isEmpty == true)
     }
