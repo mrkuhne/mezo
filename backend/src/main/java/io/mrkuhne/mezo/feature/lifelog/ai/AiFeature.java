@@ -15,6 +15,7 @@ import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
 import io.mrkuhne.mezo.feature.lifelog.context.Detail;
 import io.mrkuhne.mezo.feature.lifelog.context.Window;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.FindingType;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -64,43 +65,46 @@ public enum AiFeature {
     DAY_REVIEW("day_review", new Rewrite(AiFeature.REWRITE_DAYS, BACKGROUND),
         begun(closed("day_review", 1, Detail.FULL)), "narrate"),
     DAILY_SUMMARY("companion_daily_summary", new Rewrite(AiFeature.REWRITE_DAYS, OWN_JOB),
-        closed("daily_summary", 1, Detail.FULL).learns()
+        remembered("daily_summary", 1, Detail.FULL)
             .withoutStanding("it is a memory of that day: what he aims at now says nothing about it"), "narrative"),
     WEEKLY_SUMMARY("companion_consolidation", new Rewrite(AiFeature.REWRITE_DAYS, OWN_JOB),
-        closed("weekly_summary", 7, Detail.HEADLINE).learns(), "weekly"),
+        remembered("weekly_summary", 7, Detail.HEADLINE), "weekly"),
     MONTHLY_SUMMARY("companion_consolidation", new Rewrite(AiFeature.REWRITE_DAYS, OWN_JOB),
-        closed("monthly_summary", 31, Detail.HEADLINE).learns(), "monthly"),
+        remembered("monthly_summary", 31, Detail.HEADLINE), "monthly"),
     WEEKLY_REVIEW("proactive_weekly_review", new Rewrite(AiFeature.REWRITE_DAYS, BACKGROUND),
-        closed("weekly_review", 7, Detail.HEADLINE).learns(), "generate"),
+        listing(closed("weekly_review", 7, Detail.HEADLINE)).learns(), "generate"),
     MEMOIR("proactive_memoir", new Rewrite(AiFeature.REWRITE_DAYS, BACKGROUND),
-        closed("memoir", 7, Detail.HEADLINE).learns(), "generate"),
+        listing(closed("memoir", 7, Detail.HEADLINE)).learns(), "generate"),
     WEEKLY_SUGGESTION("proactive_weekly", new Rewrite(AiFeature.REWRITE_DAYS, BACKGROUND),
-        begun(closed("weekly_suggestion", 7, Detail.HEADLINE)).learns()
+        begun(listing(closed("weekly_suggestion", 7, Detail.HEADLINE))).learns()
             .withoutStanding("it plans the week that begins: what holds is told as of today, not as of last Sunday"),
         "generate"),
     /** Watches its own foods and amounts only (owner, 2026-12-14); the meal's save starts it. */
     MEAL_VERDICT("meal_coach", new Rewrite(AiFeature.REWRITE_DAYS, OWN_JOB), day("meal_verdict")
-        .watchOnly(Set.of(FactType.MEAL), "the verdict of a meal is about that meal"), "verdict"),
+        .watchOnly(Set.of(FactType.MEAL), "the verdict of a meal is about that meal")
+        .withoutFindings("the verdict of a meal is about that meal"), "verdict"),
 
     // ---- messages, predictions, offers
     /** One exception lives outside: the morning message is written again when its night turns out wrong (decision #353). */
     MESSAGE("proactive_feed", new Snapshot("a message stays as it was sent"), begun(message()), "morning", "midday",
         "evening", "sleep", "weight", "people", "hydration", "advice", "intervention", "setup"),
-    ADVICE("proactive_advice", new Snapshot("an advice stays as it was sent"), begun(talk("advice")), "sustained_stress",
+    ADVICE("proactive_advice", new Snapshot("an advice stays as it was sent"), begun(talk("advice"))
+        .withoutFindings("one signal, one suggestion: with more in front of it the model linked what does not belong"),
+        "sustained_stress",
         "sleep_debt", "momentum_at_risk", "recovery_needed", "all_healthy", "logging_gap", "missed_workouts",
         "acute_bad_day", "load_fuel_mismatch", "rapid_weight_loss", "joint_overuse", "ignored_nudge", "late_eating",
         "protocol_lapse", "meal_rhythm_drift", "energy_dip_meal_timing", "persistent_pain", "poor_restedness",
         "craving_streak", "motivation_slump", "missing_sleep_goal", "plan_feasibility", "question_feature_abandonment",
         "question_flat_feedback"),
     PREDICTION("proactive_prediction", new Snapshot("a prediction is measured against what it said"),
-        begun(weeks("prediction", 2)), "generate"),
+        offer("prediction"), "generate"),
     CHALLENGE("proactive_challenge", new Snapshot("what he accepted does not change under him"),
-        begun(weeks("challenge", 2)), "generate"),
+        offer("challenge"), "generate"),
     EXPERIMENT("proactive_experiment", new Snapshot("what he accepted does not change under him"),
-        begun(weeks("experiment", 2)), "generate"),
+        offer("experiment"), "generate"),
     DIAGNOSIS("proactive_diagnosis", new OnDemand(), weeks("diagnosis", 2), "generate"),
     QUARTERLY("companion_quarterly", new Snapshot("a finished quarter is told once"),
-        closed("quarterly", 31, Detail.HEADLINE).learns(), "season_candidates"),
+        remembered("quarterly", 31, Detail.HEADLINE), "season_candidates"),
 
     // ---- the experts
     OBSERVATION("character", new Recomputed(), learner("observation", 7), "observe"),
@@ -184,6 +188,9 @@ public enum AiFeature {
         "query_rewrite", "rerank", "recall_embed"),
     SMOKE("companion_smoke", reads("a greeting, to see that the provider answers"), null, "hello");
 
+    private static final String CONFIRMED = "he said yes to them, so they stand among the confirmed facts there";
+    private static final String LISTED = "the prompt lists them itself, with their numbers";
+
     /** How long a stored text of a closed period is still written again (owner, 2026-12-29: two weeks). */
     public static final int REWRITE_DAYS = 14;
 
@@ -254,13 +261,19 @@ public enum AiFeature {
 
     /** His words about a person are in the conversation, in its recall or in what Atlas knows of them. */
     private static ContextProfile conversation(String name) {
-        return talk(name).withoutWords(FactType.MENTION, "one request would say the same sentence twice");
+        return talk(name).withoutWords(FactType.MENTION, "one request would say the same sentence twice")
+            .exclude(FindingType.PATTERN, CONFIRMED)
+            .exclude(FindingType.CLAIM, "the experts' picture of him has its own block there")
+            .exclude(FindingType.MESSAGE, "the messages Atlas sent him have their own block there");
     }
 
     /** The days before these stand in it already, one line a day; told twice, an old day was told as today's. */
     private static ContextProfile message() {
         return ContextProfile.of("message").window(Window.lastDays(2), Detail.HEADLINE)
-            .window(Window.TODAY, Detail.FULL).window(Window.nextDays(1), Detail.FULL);
+            .window(Window.TODAY, Detail.FULL).window(Window.nextDays(1), Detail.FULL)
+            .exclude(FindingType.PATTERN, CONFIRMED)
+            .exclude(FindingType.EFFECT, "at most one comes up in a message, with days between two")
+            .exclude(FindingType.CLAIM, "who he is does not change from one day to the next");
     }
 
     /** A text Atlas begins: people come up only when he brings them up. */
@@ -277,14 +290,27 @@ public enum AiFeature {
     private static ContextProfile sentence(String name) {
         return begun(day(name)).watchOnly(
             EnumSet.complementOf(EnumSet.of(FactType.DAILY_METRIC, FactType.JOURNAL)),
-            "steps move with every sync, and the entry of the same evening arrives after the sentence");
+            "steps move with every sync, and the entry of the same evening arrives after the sentence")
+            .withoutFindings("one sentence about that day: an old conclusion would take its place");
     }
 
     private static ContextProfile brief() {
         return ContextProfile.of("brief").window(Window.lastDays(2), Detail.HEADLINE).window(Window.TODAY, Detail.FULL)
             .window(Window.nextDays(1), Detail.HEADLINE)
             .watchOnly(EnumSet.complementOf(EnumSet.of(FactType.DAILY_METRIC)),
-                "steps and pulse move with every sync of the watch");
+                "steps and pulse move with every sync of the watch")
+            .withoutSaid("the page shows them right next to it");
+    }
+
+    /** Kept as a memory of the period. */
+    private static ContextProfile remembered(String name, int days, Detail detail) {
+        return closed(name, days, detail).learns()
+            .withoutFindings("a conclusion in a memory would come back as something that happened");
+    }
+
+    /** The prompt of these lists the patterns and the predictions itself, with their numbers. */
+    private static ContextProfile listing(ContextProfile profile) {
+        return profile.exclude(FindingType.PATTERN, LISTED).exclude(FindingType.PREDICTION, LISTED);
     }
 
     /** The night, the evening before it and the morning it led to. */
@@ -292,7 +318,8 @@ public enum AiFeature {
         return ContextProfile.of("night_review").window(Window.lastDays(2), Detail.FULL)
             .watchOnly(EnumSet.of(FactType.SLEEP, FactType.DAYTIME_SLEEP, FactType.MEAL, FactType.INTAKE_MARK, FactType.WATER,
                 FactType.SPORT, FactType.GYM, FactType.RUN, FactType.WATCH_WORKOUT, FactType.CHECK_IN, FactType.DAY_MARKER),
-                "the words are about the night and what could have touched it");
+                "the words are about the night and what could have touched it")
+            .withoutFindings("it weighs this one night, not what other nights were like");
     }
 
     /** A finished period and nothing outside it, so a late log makes only its own period old. */
@@ -300,24 +327,32 @@ public enum AiFeature {
         return ContextProfile.of(name).window(Window.lastDays(days), detail)
             .watchOnly(EnumSet.complementOf(EnumSet.of(FactType.PLANNED_SESSION, FactType.DAILY_METRIC)),
                 "a timetable changed today says nothing new about a day that is over, and the watch corrects the totals "
-                    + "of past days for a week by itself");
+                    + "of past days for a week by itself")
+            .withoutSaid("a closed period is told from what happened in it, not from what was written about it");
+    }
+
+    /** What Atlas proposes to him by itself. */
+    private static ContextProfile offer(String name) {
+        return begun(weeks(name, 2)).exclude(FindingType.PATTERN, LISTED);
     }
 
     private static ContextProfile weeks(String name, int weeks) {
         return ContextProfile.of(name).window(Window.lastDays(7 * weeks), Detail.HEADLINE)
             .window(Window.TODAY, Detail.FULL).window(Window.nextDays(7), Detail.HEADLINE)
-            .window(Window.nextDays(1), Detail.FULL);
+            .window(Window.nextDays(1), Detail.FULL)
+            .withoutSaid("an offer builds on what was found, not on how it was told");
     }
 
     /** Draws conclusions about him, so a pause of learning hides those days from it. */
     private static ContextProfile learner(String name, int days) {
         return ContextProfile.of(name).window(Window.lastDays(days), Detail.HEADLINE).window(Window.TODAY, Detail.FULL)
-            .learns();
+            .learns().withoutFindings("a finding is never evidence: what learns reads facts only");
     }
 
     private static ContextProfile planner(String name, int days) {
         return ContextProfile.of(name).window(Window.lastDays(days), Detail.HEADLINE)
             .window(Window.TODAY, Detail.FULL).window(Window.nextDays(7), Detail.HEADLINE)
-            .withoutIntimate("a plan needs what he did, not what he wrote in his diary");
+            .withoutIntimate("a plan needs what he did, not what he wrote in his diary")
+            .withoutSaid("a plan builds on what was found, not on how it was told");
     }
 }

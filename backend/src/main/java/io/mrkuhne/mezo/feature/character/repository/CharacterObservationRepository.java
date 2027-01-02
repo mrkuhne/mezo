@@ -29,6 +29,15 @@ public interface CharacterObservationRepository extends JpaRepository<CharacterO
             """, nativeQuery = true)
     List<CharacterObservationEntity> findFeed(UUID owner, Pageable pageable);
 
+    /** What was noticed between the two days, the weightiest first; an echo of his own reply is not one. */
+    @org.springframework.data.jpa.repository.Query(value = """
+            select * from character_observation
+            where created_by = :owner and is_deleted = false and day between :from and :to
+              and not (coalesce(signals, '{}'::jsonb) @> cast('{"signals":[{"detectorKey":"contextual-reply"}]}' as jsonb))
+            order by salience desc, day desc, created_at desc, id
+            """, nativeQuery = true)
+    List<CharacterObservationEntity> findWeightiest(UUID owner, LocalDate from, LocalDate to);
+
 
     java.util.Optional<CharacterObservationEntity> findByIdAndCreatedBy(UUID id, UUID owner);
 

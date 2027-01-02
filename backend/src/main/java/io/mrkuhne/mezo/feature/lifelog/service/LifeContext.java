@@ -19,9 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
@@ -51,8 +49,8 @@ public class LifeContext {
 
     public LifeContext(List<FactReader> factReaders, List<StandingReader> standingReaders,
                        LearningPausePort learningPause) {
-        this.factReaders = byType(factReaders, FactReader::type);
-        this.standingReaders = byType(standingReaders, StandingReader::type);
+        this.factReaders = Readers.byType(factReaders, FactReader::type);
+        this.standingReaders = Readers.byType(standingReaders, StandingReader::type);
         this.learningPause = learningPause;
     }
 
@@ -189,13 +187,6 @@ public class LifeContext {
 
     private static boolean covered(ContextProfile profile, LocalDate anchorDay, LocalDate day) {
         return profile.detailAt((int) ChronoUnit.DAYS.between(anchorDay, day)).isPresent();
-    }
-
-    /** Two readers of one kind would tell the same thing twice: the server must not start with that. */
-    private static <T extends Enum<T>, R> Map<T, R> byType(List<R> readers, Function<R, T> type) {
-        return readers.stream().collect(Collectors.toMap(type, Function.identity(), (a, b) -> {
-            throw new org.springframework.beans.factory.BeanCreationException("Two readers of " + type.apply(a));
-        }, TreeMap::new));
     }
 
     /** @param hiddenDays days with paused material: neither shown nor called empty */
