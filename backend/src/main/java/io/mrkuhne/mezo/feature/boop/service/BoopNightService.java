@@ -172,6 +172,12 @@ public class BoopNightService {
         if (running != null) {
             return running;
         }
+        // another write may have been stored between the first look and taking the slot: look again before paying for one
+        if (isCurrent(reviews.findByCreatedByAndDate(owner, date), key, now)) {
+            inFlight.remove(flight);
+            job.complete(null);
+            return job;
+        }
         asked.keySet().removeIf(k -> !k.endsWith(date.toString()));
         asked.merge(askedOf(owner, date), new Asked(1, key), (a, b) -> new Asked(a.times() + 1, key));
         try {
