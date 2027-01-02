@@ -5,11 +5,6 @@ import io.mrkuhne.mezo.api.dto.PillarDayStatus;
 import io.mrkuhne.mezo.api.dto.TrendArrow;
 import io.mrkuhne.mezo.feature.companion.entity.PeriodSummaryEntity;
 import io.mrkuhne.mezo.feature.companion.repository.PeriodSummaryRepository;
-import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
-import io.mrkuhne.mezo.feature.journal.entity.DecisionEntryEntity;
-import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
-import io.mrkuhne.mezo.feature.journal.repository.DecisionEntryRepository;
-import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
 import io.mrkuhne.mezo.feature.lifegoal.service.LifeGoalProgressService;
 import io.mrkuhne.mezo.feature.medication.entity.MedicationEntity;
 import io.mrkuhne.mezo.feature.medication.repository.MedicationRepository;
@@ -39,9 +34,9 @@ import org.springframework.stereotype.Service;
 
 /**
  * The weekly review's WIDER gather input (bd mezo-d20.7.8, handoff §6.4 item D) — the sources the
- * design spec listed and the first cut dropped: journal entries, decisions, running N=1
- * experiments, people mentions, the medication cycle, and the week's {@code period_summary}
- * narrative. Split out of {@link WeeklyReviewGenerator} so the generator's constructor stays
+ * design spec listed and the first cut dropped: running N=1 experiments, people mentions, the
+ * medication cycle, and the week's {@code period_summary} narrative. His journal, his decisions and
+ * everything else he logged arrive with the common facts (mezo-r36n9.585). Split out of {@link WeeklyReviewGenerator} so the generator's constructor stays
  * readable and so every NEW cross-feature import this slice adds sits in ONE auditable place.
  *
  * <p><b>Code-collected, model-selected — unchanged.</b> Every section below is a rendered FACT
@@ -53,13 +48,6 @@ import org.springframework.stereotype.Service;
  * <p><b>The prompt has a budget.</b> More context is not free, so each source is rendered at the
  * COARSEST granularity that still carries its signal, and every list is capped:
  * <ul>
- *   <li><b>Journal</b> — the one source that earns full prose, clipped to {@value #JOURNAL_CLIP}
- *       chars (roughly the opening sentences) and capped at {@value #MAX_JOURNAL} entries, so one
- *       long entry cannot dominate the week.</li>
- *   <li><b>Decisions</b> — the decision line only, clipped to {@value #DECISION_CLIP}; a decision
- *       REVIEWED in the week also carries its 1–5 rating. The {@code contextSnapshot} is
- *       deliberately NOT rendered: it is a machine snapshot of the day's metrics, which the day
- *       lines above already say better.</li>
  *   <li><b>Experiments</b> — title + status + the window position; the hypothesis prose is cut
  *       (the title states it, and P2 titles are {@code varchar(200)} of exactly that).</li>
  *   <li><b>Mentions</b> — a COUNT per person, nothing else. The excerpts are short, numerous and
@@ -75,8 +63,7 @@ import org.springframework.stereotype.Service;
  * </ul>
  * Worst case the whole block is ~3 kB of text; a typical week is a fraction of that.
  *
- * <p><b>Left out on purpose:</b> gratitude entries (a fixed three-a-day ritual list — high volume,
- * near-zero week-to-week variance), {@code daily_summary} narratives (the week's
+ * <p><b>Left out on purpose:</b> {@code daily_summary} narratives (the week's
  * {@code period_summary} IS their consolidation — rendering both is the same week twice), mention
  * excerpts/tone and the owner-curated person prose ({@code knownFacts}/{@code notes} are not
  * week-scoped), the medication dose ledger (the cycle position already encodes it), and
@@ -87,10 +74,9 @@ import org.springframework.stereotype.Service;
  * renders the house {@code –}, never a fabricated number, and a clipped text carries an explicit
  * {@code …} so the model never reads a cut sentence as a finished one.
  *
- * <p><b>Cycle check (ADR 0012 / {@code ArchitectureTest#feature_slices_are_cycle_free}).</b> Three
- * of these edges are new: {@code proactive → journal}, {@code proactive → people},
- * {@code proactive → medication}. All three point into slices with NO path back to proactive
- * (journal and medication import no other feature at all; people imports {@code auth} and
+ * <p><b>Cycle check (ADR 0012 / {@code ArchitectureTest#feature_slices_are_cycle_free}).</b> Two
+ * of these edges are new: {@code proactive → people}, {@code proactive → medication}. Both point into
+ * slices with NO path back to proactive (medication imports no other feature at all; people imports {@code auth} and
  * {@code goal}, and {@code goal} imports {@code auth}/{@code biometrics}/{@code train} — none of
  * which import proactive; the ONLY feature that imports proactive today is {@code notification}).
  * A consumer-owned port is therefore NOT warranted here: ADR 0012 prescribes it where the direct
@@ -103,7 +89,7 @@ import org.springframework.stereotype.Service;
  * may NOT import {@code lifegoal}: {@code lifegoal} already imports {@code companion}
  * ({@code MetricSeriesService}, {@code LifeGoalProposePort}), so the reverse edge would close a
  * cycle that {@code ArchitectureTest#feature_slices_are_cycle_free} catches. The weekly review,
- * however, lives in {@code feature/proactive}, which already reads journal/medication/people
+ * however, lives in {@code feature/proactive}, which already reads medication/people
  * directly (above), and {@code lifegoal} imports NO proactive class — so {@code proactive →
  * lifegoal} is one-directional and precedent-following. No port/adapter is introduced here; the
  * companion-side reading, whose direction genuinely IS cycle-closing, gets its
@@ -116,13 +102,6 @@ import org.springframework.stereotype.Service;
         havingValue = "true")
 public class WeeklyReviewContextSources {
 
-    /** One entry per day of the week is the natural ceiling; beyond that it is a journalling spree. */
-    static final int MAX_JOURNAL = 7;
-    /** Prose clip — roughly the opening sentences of an entry. */
-    static final int JOURNAL_CLIP = 180;
-    /** Decisions made + decisions reviewed, combined. */
-    static final int MAX_DECISIONS = 6;
-    static final int DECISION_CLIP = 140;
     /** More overlapping experiments than this is not a week's worth of signal. */
     static final int MAX_EXPERIMENTS = 5;
     /** The inner circle a week actually touches. */
@@ -137,15 +116,12 @@ public class WeeklyReviewContextSources {
      */
     static final String NO_DATA_PHRASE = "ezen a héten még nincs adata";
 
-    private final JournalEntryRepository journalEntryRepository;
-    private final DecisionEntryRepository decisionEntryRepository;
     private final ExperimentRepository experimentRepository;
     private final MentionRepository mentionRepository;
     private final PersonRepository personRepository;
     private final MedicationRepository medicationRepository;
     private final MedicationCycleService medicationCycleService;
     private final PeriodSummaryRepository periodSummaryRepository;
-    private final LearningPauseService learningPause;
     /**
      * Cycle-free DIRECT read ({@code lifegoal} imports no proactive class — see the class javadoc);
      * the companion direction needs a port instead, which is mezo-iizd.10. Held through an
@@ -158,85 +134,18 @@ public class WeeklyReviewContextSources {
 
     /**
      * The wider-context block for {@code [weekStart, weekEnd]}, or an EMPTY string when not one of
-     * the six sources has anything to say (the caller appends it verbatim, so "nothing" must cost
+     * the five sources has anything to say (the caller appends it verbatim, so "nothing" must cost
      * nothing). {@code since}/{@code until} are {@code WeeklyReviewWeekWindow}'s instant bounds,
      * passed in so the timestamped sources share the generator's ONE window definition.
      */
     public String render(UUID userId, LocalDate weekStart, LocalDate weekEnd, Instant since, Instant until) {
         StringBuilder out = new StringBuilder();
-        appendJournal(out, userId, weekStart, weekEnd);
-        appendDecisions(out, userId, weekStart, weekEnd, since, until);
         appendExperiments(out, userId, weekStart, weekEnd);
         appendMentions(out, userId, since, until);
         appendMedicationCycle(out, userId, weekStart, weekEnd);
         appendWeekNarrative(out, userId, weekStart);
         appendLifeGoals(out, userId, weekStart, weekEnd);
         return out.toString();
-    }
-
-    private java.util.function.Predicate<Instant> pausedRecords(UUID userId, LocalDate weekStart) {
-        return learningPause.pausedPredicate(userId,
-                weekStart.minusDays(1).atStartOfDay(LearningPauseService.ZONE).toInstant(),
-                Instant.now().plusSeconds(60));
-    }
-
-    private void appendJournal(StringBuilder out, UUID userId, LocalDate weekStart, LocalDate weekEnd) {
-        // mezo-rrjxe ("Most ne tanulj"): the paused days and anything written inside a pause are dropped
-        var pausedDays = learningPause.pausedDays(userId, weekStart, weekEnd);
-        var paused = pausedRecords(userId, weekStart);
-        List<JournalEntryEntity> entries = new ArrayList<>(journalEntryRepository
-                .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
-                        userId, weekStart, weekEnd).stream()
-                .filter(e -> !pausedDays.contains(e.getOccurredOn()) && !paused.test(e.getCreatedAt())
-                        && !learningPause.isTainted("journal_entry", e.getId()))
-                .toList());
-        if (entries.isEmpty()) {
-            return;
-        }
-        // the finder is newest-first (it backs a reverse-chronological list UI); the week reads
-        // forwards here, so sort before capping.
-        entries.sort(Comparator.comparing(JournalEntryEntity::getOccurredOn));
-        out.append("\nNAPLÓBEJEGYZÉSEK:\n");
-        for (JournalEntryEntity entry : entries.subList(0, Math.min(entries.size(), MAX_JOURNAL))) {
-            out.append("- ").append(entry.getOccurredOn()).append(": ")
-                    .append(clip(entry.getText(), JOURNAL_CLIP)).append('\n');
-        }
-    }
-
-    private void appendDecisions(StringBuilder out, UUID userId, LocalDate weekStart, LocalDate weekEnd,
-            Instant since, Instant until) {
-        List<String> lines = new ArrayList<>();
-        var pausedDays = learningPause.pausedDays(userId, weekStart, weekEnd);
-        var paused = pausedRecords(userId, weekStart);
-        for (DecisionEntryEntity decision : decisionEntryRepository
-                .findByCreatedByAndDecidedOnBetweenAndDeletedFalseOrderByDecidedOnAsc(userId, weekStart, weekEnd)) {
-            if (pausedDays.contains(decision.getDecidedOn()) || paused.test(decision.getCreatedAt())
-                    || learningPause.isTainted("decision_entry", decision.getId())) {
-                continue;
-            }
-            lines.add("- meghozva " + decision.getDecidedOn() + ": "
-                    + clip(decision.getDecisionText(), DECISION_CLIP));
-        }
-        for (DecisionEntryEntity decision : decisionEntryRepository
-                .findByCreatedByAndReviewedAtGreaterThanEqualAndReviewedAtLessThanAndDeletedFalseOrderByReviewedAtAsc(
-                        userId, since.plusSeconds(1), until)) {
-            if (paused.test(decision.getCreatedAt()) || pausedDays.contains(decision.getDecidedOn())
-                    || learningPause.isTainted("decision_entry", decision.getId())) {
-                continue;
-            }
-            // the rating is null until the user gives one — an ungraded review says so, it does
-            // not borrow a number from anywhere
-            String rating = decision.getOutcomeRating() != null ? decision.getOutcomeRating() + "/5" : "–";
-            lines.add("- értékelve " + decision.getDecidedOn() + " (" + rating + "): "
-                    + clip(decision.getDecisionText(), DECISION_CLIP));
-        }
-        if (lines.isEmpty()) {
-            return;
-        }
-        out.append("\nDÖNTÉSEK:\n");
-        for (String line : lines.subList(0, Math.min(lines.size(), MAX_DECISIONS))) {
-            out.append(line).append('\n');
-        }
     }
 
     private void appendExperiments(StringBuilder out, UUID userId, LocalDate weekStart, LocalDate weekEnd) {

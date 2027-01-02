@@ -21,7 +21,11 @@ related: [companion, proactive, boop-ios, capacity, character, insights, _platfo
 > has a name with a freshness rule.
 >
 > **Slice 3:** the chat, Ma's words, the messages, the advice, predictions, challenges, experiments and the decision
-> snapshot read from it. The engine that writes a stored text again is in, without a text registered with it yet.
+> snapshot read from it.
+>
+> **Slice 4 (2027-01-01):** the texts about a closed day or week (day review, daily summary, memoir, weekly review, weekly
+> suggestion, the evening line) read from it and are written again when a fact behind them changed.
+>
 > The other AI features still collect their own data. What has not moved yet is a list two tests hold (`PromptCaptureIT`, the frozen ArchUnit rule): it can only
 > get shorter.
 
@@ -78,6 +82,9 @@ with `mezo.wearable.zone`. No HTTP API yet (`GET /api/lifelog/versions` comes wi
 
 ## 5. Integrations
 
+- **Who follows a late log:** `RewritableText` beans: `DayReviewText` (companion), `MemoirText`, `WeeklyReviewText`,
+  `WeeklySuggestionText` (proactive). The daily, weekly and monthly summaries keep `SummaryRefreshService` (forget lock, the
+  ladder); only their stamp comes from here. The evening line and Ma's words refresh at the next read.
 - **Who reads it:** the chat (`ChatDay`, `WeekContextRenderer`, `get_days`), the words of Ma (`BoopVerdictWriter`)
   and, through `ContextSnapshotAssembler` ([`companion.md`](companion.md)), the messages, advice, weekly suggestion
   (standing states only), predictions, challenges, experiments and the decision snapshot.
@@ -118,7 +125,8 @@ strings are the keys of cost history and of the model settings; never rename one
 day) · `AiFeatureRegistryTest` (labels, settings keys, profiles) · `AbstractIntegrationTest.everyAiCallWasNamed` ·
 `SkiTest` (a sample of every fact and state reaches every personal feature) · `PromptCaptureIT` (the prompt really holds
 the whole context) · `ArchitectureTest.ai_features_read_facts_from_the_common_source` (frozen debt) · `FactReadersIT`,
-`StandingReadersIT` (wording and numbers of each reader) · `FreshnessGateIT` (when a text is written again, and when not) · `LifeContextTest` / `LifeContextIT`. A test that calls the
+`StandingReadersIT` (wording and numbers of each reader) · `FreshnessGateIT` (when a text is written again, and when not) ·
+`RewriteSideEffectsIT` (every rewritable text: a late log changes the words and nothing else) · `LifeContextTest` / `LifeContextIT`. A test that calls the
 model directly binds `CallLabels.direct()`.
 
 ## 9. Decisions, gotchas & deferred
@@ -145,11 +153,27 @@ model directly binds `CallLabels.direct()`.
   `PromptCaptureIT.STILL_TO_MOVE`, which can only get shorter.
 - **The rewrite gate (`FreshnessGate`):** a change of a fact wakes it, ten minutes after the last one; it compares fingerprints
   and lets the feature write its own text. Two weeks back, at most 20 rewrites a day for one person, three failures and
-  the text stays as it is for that day, the same credit right as the first writing. A text that changed facts under it while it was
-  being written is not stored.
+  the text stays as it is for that day, the same credit right as the first writing. Only the text changes: no notification, no lesson,
+  no new memory entry, his rating stays. A text that changed facts under it while it was being written is not stored,
+  and neither is one whose owner asked for a new one himself meanwhile. The right to write is asked before the facts
+  are read: a refused text is looked at every minute.
+- **What the app settles by itself rewrites nothing** (`LifeFact.settled`): a habit closed as missed by the night or
+  ticked from another log is told in the texts, but it is not in the fingerprint. Only what he ticks himself is. A
+  reader whose rows change without him marks them so; otherwise every closed text would be written again each night.
+- **A text about an hour of the day** (the sentence after a check-in) neither tells nor signs what came later: the
+  `about` filter of `LifeContext.assemble`. The day's water is one sum without an hour, so it is left out of that one.
+  Its prompt tells no goals or targets, and the diary is background: measured, both drew the sentence away from the hour.
+- **An entry without an hour says so.** When a shown fact has none (most gym sets, a late meal), the text ends with one
+  line that forbids a part of the day or an order for it (`ContextRenderer.NO_HOUR`). Without it the models invented
+  „délelőtt” and „utána”.
+- **The suggestion of a week that is over stays:** it would speak of the goals of today.
 - **A text notes itself in `AiOutputStates`,** never through `FreshnessGate`: the gate holds every `RewritableText`, so that would
   be a bean cycle.
-- **Deferred to the later slices:** registering the closed-day and weekly texts with the gate, the findings shelf, the series built from `Measure`, the
+- **Not watched, only told:** the plan and the watch's day totals in texts about a closed day (the watch corrects eight days
+  at every sync), what holds for longer, and findings.
+- **The morning message is the one message written again** ([`proactive.md`](proactive.md), decision #353): when the night it spoke
+  of turns out wrong. Every other message is a snapshot of its hour.
+- **Deferred to the later slices:** the findings shelf, the series built from `Measure`, the
   phone's day signal, and deleting the old collectors.
 
 ## 10. Key files

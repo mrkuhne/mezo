@@ -572,11 +572,8 @@ class WeeklyReviewGeneratorIT extends AbstractIntegrationTest {
 
         String context = generator.gather(user, WEEK_START).payload();
 
-        assertThat(context).contains("\nNAPLÓBEJEGYZÉSEK:\n- " + WEEK_START.plusDays(2)
-                + ": Nehéz nap a melóban, de bírtam.\n");
-        assertThat(context).contains("- meghozva " + WEEK_START.plusDays(1) + ": Váltok reggeli edzésre.");
-        assertThat(context).contains("- értékelve " + WEEK_START.minusWeeks(4)
-                + " (4/5): Elhagyom a késői kávét.");
+        assertThat(context).contains("Nehéz nap a melóban, de bírtam.", "Váltok reggeli edzésre.",
+                "Elhagyom a késői kávét.");
         assertThat(context).contains("\nKÍSÉRLETEK A HÉTEN:\n- Teszt kísérlet [active, 9/14. nap]\n");
         assertThat(context).contains("\nEMBER-EMLÍTÉSEK A HÉTEN:\n- Anna: 2 említés\n");
         // dose on the Monday -> cycle day 1 (peak) at the week's start, day 7 (trough) at its end
@@ -597,29 +594,21 @@ class WeeklyReviewGeneratorIT extends AbstractIntegrationTest {
 
         assertThat(context).contains("A HÉT NAPJAI (" + WEEK_START + " – " + WEEK_START.plusDays(6) + "):");
         assertThat(context).contains("HORGONY-JELÖLTEK");
-        assertThat(context).doesNotContain("NAPLÓBEJEGYZÉSEK", "DÖNTÉSEK", "KÍSÉRLETEK A HÉTEN",
+        assertThat(context).doesNotContain("KÍSÉRLETEK A HÉTEN",
                 "EMBER-EMLÍTÉSEK", "GYÓGYSZER-CIKLUS", "A HÉT KONSZOLIDÁLT NARRATÍVÁJA");
     }
 
-    /** The budget in force: the journal cap holds and an over-long entry is clipped with a visible
-     *  {@code …} rather than silently truncated into a half-claim. */
+    /** The guard of the hero lines knows the numbers of the week, and no clock time or date passes for one. */
     @Test
-    void journalEntriesAreCappedAndOverLongProseIsVisiblyClipped() {
-        UUID user = userPopulator.createUser("wr-wider-journal@test.local").getId();
-        seedDay(user, WEEK_START.plusDays(1));
-        for (int i = 0; i < 7; i++) {
-            journalPopulator.createEntry(user, WEEK_START.plusDays(i % 7), "Bejegyzés " + i + ".",
-                    JournalEntryEntity.SOURCE_QUICKINPUT);
-        }
-        journalPopulator.createEntry(user, WEEK_START, "x".repeat(400), JournalEntryEntity.SOURCE_RITUAL);
+    void theHeroLinesAreCheckedAgainstTheWeeksFactsWithoutTheirTimes() {
+        UUID user = userPopulator.createUser("wr-hero-facts@test.local").getId();
+        checkInPopulator.createCheckIn(user, WEEK_START.plusDays(1), "19:47", 8, 3, null);
+        journalPopulator.createEntry(user, WEEK_START.plusDays(2), "Ma 63 percet sétáltam.",
+                JournalEntryEntity.SOURCE_QUICKINPUT);
 
-        String context = generator.gather(user, WEEK_START).payload();
+        String facts = generator.gather(user, WEEK_START).weekFacts();
 
-        String block = context.substring(context.indexOf("NAPLÓBEJEGYZÉSEK:"));
-        block = block.substring(0, block.indexOf("\nHORGONY-JELÖLTEK"));
-        assertThat(block.lines().filter(l -> l.startsWith("- ")).count()).isEqualTo(7);
-        assertThat(context).contains("x".repeat(180) + "…");
-        assertThat(context).doesNotContain("x".repeat(181));
+        assertThat(facts).contains("63 percet").doesNotContain("19:47").doesNotContain(WEEK_START.plusDays(2).toString());
     }
 
     /** Honest medication rendering: no logged dose at all ⇒ the section is absent entirely (never a

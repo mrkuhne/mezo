@@ -109,6 +109,9 @@ public class DiagnosisService {
                             userId, anchorStart, windowTo)
                     .stream().map(WeightLogEntity::getDate).distinct().count();
             if (weighInDays < MIN_WEIGHINS) {
+                if (existing != null) {
+                    return withStale(userId, existing);
+                }
                 throw new SystemRuntimeErrorException(
                         SystemMessage.error("DIAGNOSIS_INSUFFICIENT_WEIGHINS").build(), HttpStatus.CONFLICT);
             }

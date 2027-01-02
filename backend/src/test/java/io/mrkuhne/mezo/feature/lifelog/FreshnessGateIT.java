@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.lifelog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.habit.entity.HabitDayEntity;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.config.FreshnessProperties;
 import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
@@ -16,6 +17,7 @@ import io.mrkuhne.mezo.feature.lifelog.service.FreshnessGate;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.feature.lifelog.service.OwnerClock;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.populator.HabitPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import io.mrkuhne.mezo.techcore.credit.AiCreditGate;
 import io.mrkuhne.mezo.techcore.credit.CreditFeature;
@@ -58,6 +60,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
     @Autowired private UserPopulator users;
     @Autowired private PlatformTransactionManager transactions;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private HabitPopulator habits;
     @MockitoSpyBean private io.mrkuhne.mezo.feature.meal.service.WaterFactReader water;
 
     private final Credit credit = new Credit();
@@ -101,6 +104,39 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         assertThat(daily.calls).containsExactly(yesterday);
         assertThat(daily.texts.get(yesterday)).contains("Víz: 0,7 l");
         assertThat(marked()).isZero();
+    }
+
+    /** The night settles what was left open, and the app ticks what it worked out from another log: nothing he did. */
+    @Test
+    void aHabitThatSettlesByItselfRewritesNothing() {
+        List<HabitDayEntity> open = habits.pendingDay(owner, yesterday);
+        written(daily, yesterday);
+        open.getFirst().setStatus(HabitDayEntity.STATUS_MISSED);
+        open.getLast().setStatus(HabitDayEntity.STATUS_DONE);
+        open.getLast().setSource(HabitDayEntity.SOURCE_DERIVED);
+        open.getLast().setDoneAt(Instant.now());
+        changed(FactType.HABIT, yesterday);
+        waited(Duration.ofMinutes(11));
+
+        gate().rewriteDue();
+
+        assertThat(daily.calls).isEmpty();
+        assertThat(marked()).isZero();
+    }
+
+    @Test
+    void aHabitHeTicksLateRewrites() {
+        List<HabitDayEntity> open = habits.pendingDay(owner, yesterday);
+        written(daily, yesterday);
+        open.getFirst().setStatus(HabitDayEntity.STATUS_DONE);
+        open.getFirst().setSource(HabitDayEntity.SOURCE_MANUAL);
+        open.getFirst().setDoneAt(Instant.now());
+        changed(FactType.HABIT, yesterday);
+        waited(Duration.ofMinutes(11));
+
+        gate().rewriteDue();
+
+        assertThat(daily.calls).containsExactly(yesterday);
     }
 
     @Test
@@ -289,6 +325,22 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         assertThat(daily.texts.get(yesterday)).contains("81,2 kg");
     }
 
+    /** He asked for a new one himself while this one was being written: his is the one that stays. */
+    @Test
+    void aTextWrittenMeanwhileIsNotOverwritten() {
+        written(daily, yesterday);
+        log(FactType.WATER, yesterday);
+        daily.meanwhile = () -> {
+            written(daily, yesterday);
+            daily.texts.put(yesterday, "az övé");
+        };
+
+        gate().rewriteDue();
+
+        assertThat(daily.calls).containsExactly(yesterday);
+        assertThat(daily.texts.get(yesterday)).isEqualTo("az övé");
+    }
+
     @Test
     void failedCallKeepsTheOldText() {
         written(daily, yesterday);
@@ -387,6 +439,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         gate().rewriteDue();
         assertThat(daily.calls).isEmpty();
         assertThat(credit.asked).containsExactly(CreditFeature.BASE_AI);
+        assertThat(daily.reads).as("the job looks every minute: the facts are not read in vain").isEqualTo(1);
 
         credit.allowed = true;
         gate().rewriteDue();
@@ -518,6 +571,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         private final Map<LocalDate, String> texts = new TreeMap<>();
         private final List<LocalDate> calls = new ArrayList<>();
         private Runnable meanwhile = () -> { };
+        private int reads;
         private boolean broken;
 
         private Text(AiFeature feature, int lastDay) {
@@ -547,6 +601,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
 
         @Override
         public RenderedContext context(UUID user, LocalDate periodStart) {
+            reads++;
             return context.assemble(user, feature.profile().orElseThrow(), lastDay(periodStart));
         }
 

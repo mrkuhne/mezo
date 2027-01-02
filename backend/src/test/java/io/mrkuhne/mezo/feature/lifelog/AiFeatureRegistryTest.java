@@ -135,7 +135,9 @@ class AiFeatureRegistryTest {
         assertThat(AiFeature.values()).filteredOn(f -> f.policy() instanceof FreshnessPolicy.Rewrite r && r.days() > 1)
             .hasSizeGreaterThan(6)
             .allSatisfy(feature -> assertThat(feature.profile().orElseThrow().watches(FactType.PLANNED_SESSION))
-                .as(feature.name() + " would be rewritten when a timetable changes").isFalse());
+                .as(feature.name() + " would be rewritten when a timetable changes").isFalse())
+            .allSatisfy(feature -> assertThat(feature.profile().orElseThrow().watches(FactType.DAILY_METRIC))
+                .as(feature.name() + " would be rewritten each time the watch corrects an old day").isFalse());
     }
 
     @Test

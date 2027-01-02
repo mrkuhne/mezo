@@ -14,6 +14,9 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 ---
 
 
+> **2027-01-01 — a day that cannot be read (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** New error key `COMPANION_DAY_UNREADABLE`: the daily summary
+> waits for the next run instead of being written from half a day. No endpoint changed.
+>
 > **2027-01-01 — the rewrite engine of stored AI texts (`mezo-r36n9.585`).** One new techcore switch constant,
 > `FRESHNESS_JOB_SWITCH`, for the job behind `feature/lifelog`'s `FreshnessGate`. No text is registered with it yet, so it writes nothing.
 

@@ -9,6 +9,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface WeeklyReviewRepository extends JpaRepository<WeeklyReviewEntity, UUID> {
 
+    /** Everyone's, for the texts that are kept up to date. */
+    List<WeeklyReviewEntity> findByWeekStartGreaterThanEqual(LocalDate from);
+
+
     Optional<WeeklyReviewEntity> findByCreatedByAndWeekStart(UUID createdBy, LocalDate weekStart);
 
     /** The trailing window behind {@code HighlightCitationSourceAdapter} — live rows only

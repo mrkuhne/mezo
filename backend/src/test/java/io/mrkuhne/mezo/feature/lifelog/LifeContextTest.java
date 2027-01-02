@@ -99,6 +99,17 @@ class LifeContextTest {
             "2026-06-09, kedd:\n- 18:00 Séta, 40 perc; saját szavaival: „esett”").doesNotContain("laza");
     }
 
+    /** Texts kept writing "in the evening" for an entry without an hour: the one text that knows says so. */
+    @Test
+    void anEntryWithoutAnHourSaysThatItsTimeIsNotKnown() {
+        String said = "Ahol nem áll óra, ott nem tudni, mikor történt: napszakot és sorrendet ne írj hozzá.";
+        meal("12:30", "Ebéd");
+        assertThat(assemble(WEEK).text()).doesNotContain(said);
+
+        log(LifeFact.of(FactType.JOURNAL, UUID.randomUUID(), DAY).headline("Napló").note("jó nap").build());
+        assertThat(assemble(WEEK).text()).contains(said);
+    }
+
     @Test
     void ownerWordsOfAnOlderDayAreCutNotDropped() {
         log(LifeFact.of(FactType.JOURNAL, UUID.randomUUID(), DAY).headline("Napló").note("a".repeat(1_200)).build());

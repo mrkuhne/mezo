@@ -2143,9 +2143,6 @@ mezo:
       cron: "0 20 2 * * *"
       # Finished days back the job checks and self-heals (idempotent catch-up doubles as backfill)
       catch-up-days: 7
-      # V3.4 digest-gazdagitas: minosegi mezonkenti karakter-cap (jegyzetek, emlites-kivonat,
-      # reflexio) - a digest ossz-merete tovabbra is konstrukcio szerint korlatos
-      note-max-chars: 200
     consolidation:
       # W3.2 (mezo-b3pp.13, spec §7.2): the ladder's crons — 03:30 Monday (weekly rung, after the
       # 02:20 daily summaries of the same dawn) and 03:50 on the 1st (monthly rung, after that

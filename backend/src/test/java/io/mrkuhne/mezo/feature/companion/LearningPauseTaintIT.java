@@ -13,7 +13,10 @@ import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryItemRepository;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemorySourceRepairQuery;
 import io.mrkuhne.mezo.feature.companion.repository.PersonalRecordQuery;
 import io.mrkuhne.mezo.feature.companion.repository.PersonalRecordSource;
+import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
@@ -50,7 +53,7 @@ class LearningPauseTaintIT extends AbstractIntegrationTest {
     @Autowired private MemoryEmbeddingWriter writer;
     @Autowired private JournalEntryRepository journalRepository;
     @Autowired private JdbcTemplate jdbc;
-    @Autowired private io.mrkuhne.mezo.feature.proactive.service.WeeklyReviewContextSources weeklyContext;
+    @Autowired private ContextSnapshotAssembler snapshot;
     @Autowired private io.mrkuhne.mezo.feature.character.service.CharacterSignalReads signalReads;
     @Autowired private UserPopulator users;
     @Autowired private JournalPopulator journal;
@@ -190,10 +193,11 @@ class LearningPauseTaintIT extends AbstractIntegrationTest {
         pauses.closeNow(pause);
 
         LocalDate weekStart = day.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
-        String ctx = weeklyContext.render(owner, weekStart, weekStart.plusDays(6),
-                weekStart.atStartOfDay(LearningPauseService.ZONE).toInstant(),
-                weekStart.plusDays(7).atStartOfDay(LearningPauseService.ZONE).toInstant());
-        assertThat(ctx).contains("tavaszi kirandulas").doesNotContain("kajaktura").doesNotContain("hajovasarlas");
+        for (AiFeature text : List.of(AiFeature.WEEKLY_REVIEW, AiFeature.MEMOIR, AiFeature.WEEKLY_SUGGESTION,
+                AiFeature.WEEKLY_SUMMARY)) {
+            assertThat(snapshot.facts(text, owner, weekStart.plusDays(6), OpenAreas.ALL).text()).as(text.name())
+                    .contains("tavaszi kirandulas").doesNotContain("kajaktura").doesNotContain("hajovasarlas");
+        }
 
         var input = signalReads.gather(owner, today);
         assertThat(input.journalTexts().values().stream().flatMap(List::stream).toList())

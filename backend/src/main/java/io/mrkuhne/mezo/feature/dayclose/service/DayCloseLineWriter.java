@@ -6,18 +6,21 @@ import io.mrkuhne.mezo.api.dto.DayClosePlanGoal;
 import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInText;
 import io.mrkuhne.mezo.feature.dayclose.config.DayCloseProperties;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
-import java.util.HexFormat;
+import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Map;
-import java.util.function.Function;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -60,17 +63,43 @@ public class DayCloseLineWriter {
 
         Most töltött ki egy napközbeni kitöltést. Mondj egy mondatot róla: vesd össze az energiáját a nap \
         korábbi kitöltéseivel, ha vannak, és ha van órás adat (pulzus, HRV a szokotthoz képest, lépés, \
-        alvás), arra is utalhatsz.""";
+        alvás), arra is utalhatsz. A nap naplója csak háttér: legfeljebb egy dolgot említs belőle, úgy, ahogy \
+        ott áll, és ne mondd, hogy attól ilyen az energiája.""";
 
     private static final String[] RATING_WORDS = {"nehéz", "inkább nehéz", "rendben", "jó", "remek"};
 
-    /** The day's inputs to Boop's evening sentence — the journal text is deliberately not one of them (it
-     *  arrives later and must not invalidate the line). */
+    /** What the close itself says about the day; the rest comes from the diary ({@link DayCloseLlm#diary}). */
     public record DayInputs(LocalDate date, Integer dayRating, Integer eveningEnergy, String goalText,
-                            String goalOutcome, List<DayClosePlanGoal> planGoals, List<String> movements) {}
+                            String goalOutcome, List<DayClosePlanGoal> planGoals) {}
 
-    /** One prompt and the hash of all of it — the cache key. */
-    public record Prompt(String systemPrompt, String userMessage, String hash, AiFeature feature) {}
+    /** Half of a SHA-256: a stored line's key is two of them, and its column holds 64 characters. */
+    private static final int HALF = 32;
+
+    /**
+     * One prompt and the key of the line written from it.
+     *
+     * @param own   the signature of what the close or the check-in itself says
+     * @param facts the signature of the diary; null when there is none (yet) or a source of it was down
+     */
+    public record Prompt(String systemPrompt, String userMessage, String own, String facts, AiFeature feature) {
+
+        /** With all he logged for the day. */
+        Prompt with(RenderedContext diary) {
+            return new Prompt(systemPrompt, userMessage + "A nap naplója (minden, amit aznapra feljegyzett; részben ugyanaz, "
+                + "mint fent):\n" + diary.text() + '\n', own,
+                diary.fingerprint() == null ? null : diary.fingerprint().substring(0, HALF), feature);
+        }
+
+        /** Without the signature of the facts it is the start of every line written from the same close. */
+        String key() {
+            return own + (facts == null ? "" : facts);
+        }
+
+        /** Is the line stored under {@code key} still the one to show? Unknown facts are no reason to write again. */
+        boolean stands(String key) {
+            return key != null && (facts == null ? key.startsWith(own) : key.equals(key()));
+        }
+    }
 
     private final ObjectProvider<DayCloseLlm> llm;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -109,15 +138,7 @@ public class DayCloseLineWriter {
                 sb.append('\n');
             }
         }
-        appendMovements(sb, "Elvégzett sport és mozgás ezen a napon", in.movements());
         return prompt(DAY_SYSTEM_PROMPT, sb.toString(), AiFeature.DAY_CLOSE_LINE);
-    }
-
-    /** Only when there is any, so a day without movement keeps its prompt and its stored sentence (mezo-r36n9.581). */
-    private static void appendMovements(StringBuilder sb, String label, List<String> movements) {
-        if (movements != null && !movements.isEmpty()) {
-            sb.append(label).append(": ").append(String.join("; ", movements)).append('\n');
-        }
     }
 
     /** The scales the 7-day context averages (the label the prompt uses, how to read it). */
@@ -136,10 +157,10 @@ public class DayCloseLineWriter {
     /**
      * {@code earlier} = the day's other done check-ins before {@code current}'s slot, in slot order;
      * {@code lastSevenDays} = done check-ins of the 7 days before {@code current}'s date (any order).
-     * {@code movements} = what he had already done by then. Every answered item is rendered through {@link CheckInText} (mezo-r36n9.340 spec §5.4).
+     * Every answered item is rendered through {@link CheckInText} (mezo-r36n9.340 spec §5.4).
      */
     public Prompt checkInPrompt(CheckInResponse current, List<CheckInResponse> earlier,
-                                List<CheckInResponse> lastSevenDays, List<String> movements) {
+                                List<CheckInResponse> lastSevenDays) {
         StringBuilder sb = new StringBuilder();
         sb.append("Nap: ").append(current.getDate()).append(", kitöltés: ").append(current.getSlotTime()).append('\n');
         sb.append("Most: ").append(CheckInText.render(current)).append('\n');
@@ -156,7 +177,6 @@ public class DayCloseLineWriter {
                     .append('\n');
             }
         }
-        appendMovements(sb, "Elvégzett sport és mozgás ma eddig", movements);
         appendWeek(sb, current, lastSevenDays);
         CheckInSnapshot s = current.getSnapshot();
         if (s != null && (s.getHrBpm() != null || s.getHrvMs() != null || s.getSteps() != null
@@ -221,6 +241,11 @@ public class DayCloseLineWriter {
         return String.format(java.util.Locale.of("hu"), "%.1f", v);
     }
 
+    /** What he logged for the day; empty when the model is not there. */
+    public Optional<RenderedContext> diary(AiFeature feature, UUID owner, LocalDate date, LocalTime until) {
+        return Optional.ofNullable(llm.getIfAvailable()).map(model -> model.diary(feature, owner, date, until));
+    }
+
     /** Boop's sentence, or empty when the model is not there, failed or answered nothing usable. */
     public Optional<String> write(Prompt prompt) {
         DayCloseLlm model = llm.getIfAvailable();
@@ -253,7 +278,7 @@ public class DayCloseLineWriter {
     }
 
     private static Prompt prompt(String system, String user, AiFeature feature) {
-        return new Prompt(system, user, sha256(system + "\n\n" + user), feature);
+        return new Prompt(system, user, sha256(system + "\n\n" + user).substring(0, HALF), null, feature);
     }
 
 

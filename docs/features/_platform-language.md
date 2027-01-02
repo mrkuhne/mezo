@@ -14,6 +14,8 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 ---
 
 
+> **2027-01-01 — one new message (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** `COMPANION_DAY_UNREADABLE` in both message files.
+>
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** The output-language rule is
 > bound by `AiFeature` constants instead of free-text labels; the stored label strings are the same. Details:
 > [`lifelog.md`](lifelog.md).

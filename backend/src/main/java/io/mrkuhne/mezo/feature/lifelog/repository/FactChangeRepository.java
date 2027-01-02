@@ -2,8 +2,10 @@ package io.mrkuhne.mezo.feature.lifelog.repository;
 
 import io.mrkuhne.mezo.feature.lifelog.entity.FactChangeEntity;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -18,6 +20,14 @@ public interface FactChangeRepository extends JpaRepository<FactChangeEntity, Lo
     @Transactional
     @Query(value = "update fact_change set processed_at = :at where id in (:ids)", nativeQuery = true)
     int markProcessed(Collection<Long> ids, Instant at);
+
+    /** Whether anything of these kinds that touches the days was logged, edited or deleted after {@code since}. */
+    @Query(value = """
+        select exists (select 1 from fact_change c
+         where c.created_by = :user and c.changed_at > :since and c.fact_type in (:types)
+           and c.day_from <= :to and (c.day_to is null or c.day_to >= :from))
+        """, nativeQuery = true)
+    boolean changedAfter(UUID user, LocalDate from, LocalDate to, Collection<String> types, Instant since);
 
     /** Keeps the newest entry of each day and type, and everything newer than {@code before}. */
     @Modifying

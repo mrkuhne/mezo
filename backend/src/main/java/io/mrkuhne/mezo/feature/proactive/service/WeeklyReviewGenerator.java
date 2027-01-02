@@ -1,17 +1,10 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
-import io.mrkuhne.mezo.feature.companion.service.FactCardWording;
-import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
-import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
-import io.mrkuhne.mezo.techcore.json.ModelJson;
-import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
-import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
-import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
-import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.MeWeekDay;
 import io.mrkuhne.mezo.api.dto.MeWeekResponse;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CharacterPromptSource;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
@@ -23,11 +16,19 @@ import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.repository.GraphNodeRepository;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternEventRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
+import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
+import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
+import io.mrkuhne.mezo.feature.companion.service.FactCardWording;
 import io.mrkuhne.mezo.feature.companion.service.MeWeekService;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
+import io.mrkuhne.mezo.feature.lifelog.service.AiOutputStates;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
@@ -39,13 +40,16 @@ import io.mrkuhne.mezo.feature.proactive.entity.WeeklyReviewHighlightsEnvelope.H
 import io.mrkuhne.mezo.feature.proactive.repository.MemoirRepository;
 import io.mrkuhne.mezo.feature.proactive.repository.PredictionRepository;
 import io.mrkuhne.mezo.feature.proactive.repository.WeeklyReviewRepository;
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -54,7 +58,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -142,7 +147,9 @@ public class WeeklyReviewGenerator {
     /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
     private final SensitivityGate gate;
     private final MeWeekService meWeekService;
-    private final LoggedMovements loggedMovements;
+    private final ContextSnapshotAssembler snapshot;
+    private final AiOutputStates states;
+    private final PlatformTransactionManager transactions;
     private final PatternEventRepository patternEventRepository;
     private final PatternRepository patternRepository;
     private final KnowledgeFactRepository knowledgeFactRepository;
@@ -180,7 +187,8 @@ public class WeeklyReviewGenerator {
     /** Hero-line cap, in characters (mezo-lhqw7). */
     private static final int HERO_LINE_MAX = 160;
 
-    private static final Pattern ISO_DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
+    /** Dates and clock times: numbers of the week that no sentence about it may lean on. */
+    private static final Pattern WHEN = Pattern.compile("\\d{4}-\\d{2}-\\d{2}|\\b\\d{1,2}:\\d{2}\\b");
 
     /** {@code weekFacts} is the NARROW grounding text for the hero lines' number guard: only this
      *  week's own logged/measured data, see {@link #gather}. {@code payload} is what the model sees. */
@@ -212,29 +220,73 @@ public class WeeklyReviewGenerator {
         return ProseNumberGuard.grounded(text, grounding) ? text : null;
     }
 
-    @Transactional
+    /** A review that is written and not saved. */
+    public record Review(String summary, String wentWell, String watchOut, WeeklyReviewDayNotesEnvelope dayNotes,
+            WeeklyReviewHighlightsEnvelope highlights, List<WeeklyLessonService.LessonProposal> lessons) {
+
+        void into(WeeklyReviewEntity review) {
+            review.setSummary(summary);
+            review.setWentWell(wentWell);
+            review.setWatchOut(watchOut);
+            review.setDayNotes(dayNotes);
+            review.setHighlights(highlights);
+            review.setGeneratedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
+        }
+    }
+
     public WeeklyReviewEntity generate(UUID userId, LocalDate weekStart) {
         return generate(userId, weekStart, false);
     }
 
-    /** mezo-r36n9.458: {@code shortVariant} = the Free tier's review — the cheap model, at most five sentences. */
-    @Transactional
+    /**
+     * mezo-r36n9.458: {@code shortVariant} = the Free tier's review — the cheap model, at most five sentences. The week
+     * is read and the model answers before the transaction opens; a failed read would end it.
+     */
     public WeeklyReviewEntity generate(UUID userId, LocalDate weekStart, boolean shortVariant) {
         WeeklyReviewEntity existing = weeklyReviewRepository
                 .findByCreatedByAndWeekStart(userId, weekStart).orElse(null);
         if (existing != null) {
             return existing;
         }
+        RenderedContext facts = facts(userId, weekStart);
+        Review review = write(userId, weekStart, shortVariant, facts).orElse(null);
+        return review == null ? null : new TransactionTemplate(transactions)
+                .execute(status -> save(userId, weekStart, review, facts));
+    }
+
+    /** His own button: the full review anew, in place of the stored one and the lessons he has not decided on. */
+    public WeeklyReviewEntity regenerate(UUID userId, LocalDate weekStart) {
+        RenderedContext facts = facts(userId, weekStart);
+        Review review = write(userId, weekStart, false, facts).orElse(null);
+        return review == null ? null : new TransactionTemplate(transactions).execute(status -> {
+            weeklyReviewRepository.findByCreatedByAndWeekStart(userId, weekStart)
+                    .ifPresent(weeklyReviewRepository::delete);
+            weeklyReviewRepository.flush();
+            // mezo-d20.7.6: the STILL-OPEN weekly candidates are archived with the review they came
+            // with; the DECIDED ones stay — a regeneration must never silently undo a user decision
+            // (nor orphan the knowledge fact an accept already minted).
+            weeklyLessonService.archiveOpen(userId, weekStart);
+            return save(userId, weekStart, review, facts);
+        });
+    }
+
+    /** What happened in the week. */
+    public RenderedContext facts(UUID userId, LocalDate weekStart) {
+        return snapshot.facts(AiFeature.WEEKLY_REVIEW, userId, weekStart.plusDays(6), gate.proactive());
+    }
+
+    /** Writes the review and saves nothing; empty when the week has no data or the answer cannot be used. */
+    public Optional<Review> write(UUID userId, LocalDate weekStart, boolean shortVariant, RenderedContext facts) {
         if (learningPause.allDaysPaused(userId, weekStart, weekStart.plusDays(6))) {
             // mezo-rrjxe ("Most ne tanulj"): only a week that is paused end to end gets no review; a partly
-            // paused week keeps its other days (the paused days' notes are dropped in WeeklyReviewContextSources)
+            // paused week keeps its other days (the common source leaves the paused days' facts out)
             log.info("Week {} of user {} is paused end to end - no weekly review", weekStart, userId);
-            return null;
+            return Optional.empty();
         }
-        WeeklyReviewGather gather = gather(userId, weekStart);
+        WeeklyReviewGather gather = gather(userId, weekStart, facts.text());
         if (gather == null) {
             log.debug("No logged data in week {} for {} — no weekly review", weekStart, userId);
-            return null;
+            return Optional.empty();
         }
         // mezo-eq85.8 fix round 2: CONTEXT is also the memory-retrieval feature in memoryBlock —
         // see its javadoc.
@@ -244,24 +296,28 @@ public class WeeklyReviewGenerator {
                         : companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gate.startedByAtlas(gather.payload())));
         ParsedReview parsed = parse(answer);
         if (parsed == null || parsed.summary() == null || parsed.summary().isBlank()) {
-            log.warn("Unusable weekly review answer for {} week {} — no row", userId, weekStart);
-            return null;
+            log.warn("Unusable weekly review answer for {} week {} — nothing kept", userId, weekStart);
+            return Optional.empty();
         }
+        return Optional.of(new Review(parsed.summary().strip(),
+                heroLineOf(parsed.wentWell(), gather.weekFacts()), heroLineOf(parsed.watchOut(), gather.weekFacts()),
+                new WeeklyReviewDayNotesEnvelope(resolveDayNotes(parsed.dayNotes(), weekStart),
+                        shortVariant ? Boolean.TRUE : null),
+                new WeeklyReviewHighlightsEnvelope(resolveHighlights(parsed.anchorIndexes(), gather.candidates())),
+                toProposals(parsed.candidateFacts())));
+    }
+
+    private WeeklyReviewEntity save(UUID userId, LocalDate weekStart, Review written, RenderedContext facts) {
         WeeklyReviewEntity review = new WeeklyReviewEntity();
         review.setCreatedBy(userId);
         review.setWeekStart(weekStart);
-        review.setSummary(parsed.summary().strip());
-        review.setWentWell(heroLineOf(parsed.wentWell(), gather.weekFacts()));
-        review.setWatchOut(heroLineOf(parsed.watchOut(), gather.weekFacts()));
-        review.setDayNotes(new WeeklyReviewDayNotesEnvelope(resolveDayNotes(parsed.dayNotes(), weekStart)));
-        review.setHighlights(new WeeklyReviewHighlightsEnvelope(
-                resolveHighlights(parsed.anchorIndexes(), gather.candidates())));
-        review.setGeneratedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
+        written.into(review);
         WeeklyReviewEntity saved = weeklyReviewRepository.saveAndFlush(review);
+        states.written(userId, AiFeature.WEEKLY_REVIEW, weekStart, facts.fingerprint());
         // "A hét tanulságai" (mezo-d20.7.6): the round PROPOSES onto the existing candidate flow —
         // bounds-checked, deduped and capped inside the service, and deliberately WITHOUT a
         // per-candidate FACT_CANDIDATE notification (the WEEKLY_REVIEW_READY below already speaks).
-        int lessons = weeklyLessonService.propose(userId, weekStart, toProposals(parsed.candidateFacts()));
+        int lessons = weeklyLessonService.propose(userId, weekStart, written.lessons());
         if (lessons > 0) {
             log.debug("Weekly review {} for {} proposed {} knowledge candidate(s)", weekStart, userId, lessons);
         }
@@ -274,8 +330,13 @@ public class WeeklyReviewGenerator {
         return saved;
     }
 
-    /** PURE-CODE payload; null when NO day in the week carries any logged data. */
+    /** {@link #gather(UUID, LocalDate, String)} with the facts read now. */
     public WeeklyReviewGather gather(UUID userId, LocalDate weekStart) {
+        return gather(userId, weekStart, facts(userId, weekStart).text());
+    }
+
+    /** PURE-CODE payload; null when NO day in the week carries any logged data. */
+    private WeeklyReviewGather gather(UUID userId, LocalDate weekStart, String journal) {
         LocalDate weekEnd = weekStart.plusDays(6);
         MeWeekResponse week = meWeekService.week(userId, weekStart);
         boolean anyData = week.getDays().stream().anyMatch(WeeklyReviewGenerator::hasLoggedData);
@@ -289,18 +350,15 @@ public class WeeklyReviewGenerator {
         // week's own logged/measured data. IN: day lines, pattern events, new facts, life events,
         // the wider-context sections. OUT: header, [Karakter] dossier, memoir title, predictions,
         // the long-term memory block (other weeks) and the numbered HORGONY-JELÖLTEK list — their
-        // small integers would ground almost any invented count. ISO dates are stripped at the end.
+        // small integers would ground almost any invented count. Dates and clock times are stripped at the end.
         StringBuilder weekFacts = new StringBuilder();
         for (MeWeekDay day : week.getDays()) {
             String line = MeWeekService.renderDayLine(day);
             payload.append(line).append('\n');
             weekFacts.append(line).append('\n');
         }
-        String movements = loggedMovements.days(userId, weekStart, weekEnd);
-        if (!movements.isEmpty()) {
-            payload.append("\nELVÉGZETT SPORT ÉS MOZGÁS:\n").append(movements);
-            weekFacts.append(movements);
-        }
+        payload.append("\nA HÉT NAPLÓJA (minden, amit feljegyzett):\n").append(journal).append('\n');
+        weekFacts.append(journal).append('\n');
 
         Instant since = WeeklyReviewWeekWindow.since(weekStart);
         Instant until = WeeklyReviewWeekWindow.until(weekEnd);
@@ -363,9 +421,9 @@ public class WeeklyReviewGenerator {
             }
         }
 
-        // The WIDER context (mezo-d20.7.8): journal, decisions, running experiments, mentions, the
-        // medication cycle and the week's consolidated narrative. Deliberately contributes NO
-        // anchor candidates — see the section below and WeeklyReviewContextSources' javadoc.
+        // The WIDER context (mezo-d20.7.8): running experiments, mentions, the medication cycle and the week's
+        // consolidated narrative. Deliberately contributes NO anchor candidates — see the section below and
+        // WeeklyReviewContextSources' javadoc.
         String wider = contextSources.render(userId, weekStart, weekEnd, since, until);
         payload.append(wider);
         weekFacts.append(wider);
@@ -391,7 +449,7 @@ public class WeeklyReviewGenerator {
                     .append(candidates.get(i).label()).append('\n');
         }
         return new WeeklyReviewGather(payload.toString(), candidates,
-                ISO_DATE.matcher(weekFacts).replaceAll(""));
+                WHEN.matcher(weekFacts).replaceAll(""));
     }
 
     /** mezo-1gim.11: the [Karakter] dossier's contribution — "" when the bean is absent (either

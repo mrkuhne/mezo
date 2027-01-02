@@ -101,7 +101,7 @@ class DayReviewWarmupJobIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void testRun_shouldWriteYesterdaysReviewOnce_andRewriteItOnlyAfterALateLog() {
+    void testRun_shouldWriteYesterdaysReviewOnce_andLeaveALateLogToTheFreshnessJob() {
         UUID user = userPopulator.createUser().getId();
         LocalDate yesterday = LocalDate.now().minusDays(1);
         seedDenseDay(user, yesterday);
@@ -113,17 +113,14 @@ class DayReviewWarmupJobIT extends AbstractIntegrationTest {
         int afterFirstRun = llm.calls();
         assertThat(afterFirstRun).isEqualTo(1);
 
-        // unchanged day -> the hash still matches -> a cache hit, no second call
+        // the stored text stands -> no second call
         job.run();
         assertThat(llm.calls()).isEqualTo(afterFirstRun);
 
-        // a late log changes the day's facts -> exactly ONE regeneration, same row
+        // a late log changes the day's facts -> the text is written again by FreshnessGate, never here or on a read
         seedMeal(user, yesterday);
         job.run();
-        assertThat(llm.calls()).isEqualTo(afterFirstRun + 1);
-        DayReviewEntity rewritten = dayReviewRepository.findByCreatedByAndDate(user, yesterday).orElseThrow();
-        assertThat(rewritten.getId()).isEqualTo(first.getId());
-        assertThat(rewritten.getInputsHash()).isNotEqualTo(first.getInputsHash());
+        assertThat(llm.calls()).isEqualTo(afterFirstRun);
     }
 
     /** {@code DayEvaluationApiIT.seedDenseDay} — sleep + an at-target meal + all four check-ins +

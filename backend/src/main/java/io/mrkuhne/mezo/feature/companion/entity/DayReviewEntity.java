@@ -23,10 +23,8 @@ import org.hibernate.type.SqlTypes;
  *
  * <p><b>This is a cache, not a truth.</b> The score itself is a deterministic function of the
  * day's logs ({@code DayEvaluationEngine} via {@code DayScoreService}); this row exists only to
- * avoid re-asking the LLM for prose the numbers already justify. {@link #inputsHash} is the
- * fingerprint of the deterministic inputs the cached {@link #envelope} was generated from —
- * {@code DayReviewService} (task 8) recomputes it on every read and regenerates the envelope on
- * a mismatch, exactly like {@code WeeklyScoreEntity#computedAt} gates the weekly score cache.
+ * avoid re-asking the LLM for prose the numbers already justify. {@code ai_output_state} remembers what it was written from, and a change has it written again
+ * in the background ({@code DayReviewText}).
  *
  * <p>A day whose review was never generated (not yet asked for, LLM disabled, LLM failed) has NO
  * row: an absent review is absent, never a stored empty envelope. In that case the day still has
@@ -56,7 +54,7 @@ public class DayReviewEntity extends OwnedEntity {
     @Column(nullable = false)
     private DayReviewJson envelope;
 
-    /** Fingerprint of the deterministic day inputs the cached {@link #envelope} was built from. */
+    /** The fingerprint of the facts the {@link #envelope} was written from, "" when unknown; nothing decides by it. */
     @NotNull
     @Column(name = "inputs_hash", nullable = false, length = 64)
     private String inputsHash;

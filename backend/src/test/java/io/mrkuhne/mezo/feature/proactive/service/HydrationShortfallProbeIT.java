@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.proactive.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.populator.HabitPopulator;
 import io.mrkuhne.mezo.support.populator.SleepGoalPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
@@ -32,6 +33,7 @@ class HydrationShortfallProbeIT extends AbstractIntegrationTest {
     @Autowired private WaterLogPopulator waterLogPopulator;
     @Autowired private SleepGoalPopulator sleepGoalPopulator;
     @Autowired private TrainPopulator trainPopulator;
+    @Autowired private HabitPopulator habitPopulator;
 
     /** A user with a wake/bed anchor and a gym slot on {@code day}'s weekday. */
     private UUID trainingUser(LocalDate day) {
@@ -71,6 +73,16 @@ class HydrationShortfallProbeIT extends AbstractIntegrationTest {
     void testEvaluate_shouldBeSilent_whenNothingHasBeenLoggedTodayAtAll() {
         LocalDate day = LocalDate.now();
         UUID owner = trainingUser(day);
+
+        assertThat(probe.evaluate(owner, day, AT_15)).isEmpty();
+    }
+
+    /** The phone loaded the day's habits; that is not a log of his. */
+    @Test
+    void testEvaluate_shouldBeSilent_whenOnlyTheHabitsOfTheDayWereLoaded() {
+        LocalDate day = LocalDate.now();
+        UUID owner = trainingUser(day);
+        habitPopulator.pendingDay(owner, day);
 
         assertThat(probe.evaluate(owner, day, AT_15)).isEmpty();
     }

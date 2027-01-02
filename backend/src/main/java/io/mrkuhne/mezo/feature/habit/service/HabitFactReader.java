@@ -57,6 +57,7 @@ public class HabitFactReader implements FactReader {
             .headline("Szokás " + (done ? "megvolt" : "kimaradt") + ": "
                 + titles.getOrDefault(d.getHabitKey(), "egy azóta törölt szokás"))
             .measure(Measure.DONE, done ? 1 : 0)
+            .settled(!done || HabitDayEntity.SOURCE_DERIVED.equals(d.getSource()))
             .recordedAt(d.getCreatedAt())
             .build();
     }

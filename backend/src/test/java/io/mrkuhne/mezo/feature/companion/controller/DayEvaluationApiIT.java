@@ -2,8 +2,6 @@ package io.mrkuhne.mezo.feature.companion.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.api.dto.DayDimension;
-import io.mrkuhne.mezo.api.dto.DayDimensionFactsInner;
 import io.mrkuhne.mezo.api.dto.DayEvaluationResponse;
 import io.mrkuhne.mezo.api.dto.MacroSet;
 import io.mrkuhne.mezo.feature.auth.OwnerProperties;
@@ -23,9 +21,6 @@ import io.mrkuhne.mezo.support.populator.PantryItemPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -131,31 +126,26 @@ class DayEvaluationApiIT extends ApiIntegrationTest {
     /**
      * The house pattern (mezo-jcpt.9): the artifact the feedback chips vote on is the artifact's
      * OWN row id — {@code FeedMessageResponse}, {@code WeeklySuggestionResponse} and
-     * {@code MemoirResponse} all gained one for exactly this reason. {@code DayReviewService}
-     * only ever serves a non-null {@code reviewId} from a CACHE HIT (the fake companion LLM never
-     * answers parseable JSON, so no row is ever freshly generated in this test process) — so this
-     * test seeds the {@code day_review} row itself, with an {@code inputsHash} it derives from a
-     * first, un-cached read's own wire response, using the exact algorithm
-     * {@code DayReviewService#inputsHash} hashes over (dimension id|score|status + facts, then
-     * base). A second read then must hit that row.
+     * {@code MemoirResponse} all gained one for exactly this reason. The stored row is served as it
+     * is, whatever it was written from: a later log has it written again in the background, never while he waits. The
+     * fake model never answers parseable JSON, so the row is seeded here.
      */
     @Test
-    void scoredDay_carriesTheReviewId_soTheUserHasSomethingToVoteOn() throws NoSuchAlgorithmException {
+    void scoredDay_carriesTheReviewId_soTheUserHasSomethingToVoteOn() {
         UUID owner = ownerId();
-        LocalDate date = LocalDate.of(2026, 6, 20);
+        LocalDate date = LocalDate.now().minusDays(1);
         seedDenseDay(owner, date);
 
         DayEvaluationResponse uncached = evaluation(date);
         assertThat(uncached.getState()).isEqualTo("scored");
         assertThat(uncached.getReviewId()).isNull();
 
-        String hash = inputsHash(uncached);
         DayReviewEntity row = new DayReviewEntity();
         row.setCreatedBy(owner);
         row.setDate(date);
         row.setEnvelope(new DayReviewJson(List.of("Szemből a rendszer."), java.util.Map.of(),
             List.of(), null, List.of()));
-        row.setInputsHash(hash);
+        row.setInputsHash("");
         row.setComputedAt(Instant.now());
         UUID seededId = dayReviewRepository.saveAndFlush(row).getId();
 
@@ -171,37 +161,6 @@ class DayEvaluationApiIT extends ApiIntegrationTest {
 
         assertThat(thin.getState()).isIn("empty", "thin");
         assertThat(thin.getReviewId()).isNull();
-    }
-
-    /** The day's logged sport is in the key too (mezo-r36n9.581); this is seedDenseDay's own. */
-    private static final String MOVEMENTS = "\nmovements|röplabda 18:15, 90 perc, intenzitás 6,8/10";
-
-    /** Mirrors {@code DayReviewService#inputsHash} exactly, over the PUBLIC wire response —
-     *  dimension order and fact order are preserved end to end, so this is a faithful black-box
-     *  reconstruction, not a guess. The {@code prompt|<version>} prefix mirrors
-     *  {@code DayReviewService#PROMPT_VERSION} (mezo-yjzhw.2) folding the warm-voice version into
-     *  the key — a package-private constant this controller-package test can't reference directly,
-     *  so the value is inlined and must move in lockstep with the service's own bump. */
-    private static String inputsHash(DayEvaluationResponse response) throws NoSuchAlgorithmException {
-        StringBuilder sb = new StringBuilder("prompt|v4-boop\n");
-        for (DayDimension d : response.getDimensions()) {
-            sb.append(d.getId()).append('|')
-                .append(d.getScore() == null ? "" : d.getScore()).append('|')
-                .append(d.getStatus()).append('\n');
-            for (DayDimensionFactsInner f : d.getFacts()) {
-                sb.append("  fact|").append(f.getLabel()).append('|').append(f.getValue()).append('\n');
-            }
-        }
-        sb.append("base|").append(response.getBase() == null ? "" : response.getBase());
-        sb.append(MOVEMENTS);
-        byte[] digest = MessageDigest.getInstance("SHA-256")
-            .digest(sb.toString().getBytes(StandardCharsets.UTF_8));
-        StringBuilder hex = new StringBuilder(digest.length * 2);
-        for (byte b : digest) {
-            hex.append(Character.forDigit((b >> 4) & 0xF, 16))
-                .append(Character.forDigit(b & 0xF, 16));
-        }
-        return hex.toString();
     }
 
     /** The switch-ON half of the pair {@code DayEvaluationSwitchOffApiIT} completes: with
