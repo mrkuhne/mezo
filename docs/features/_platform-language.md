@@ -20,6 +20,9 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 
 > **2027-01-02 — one new message (`mezo-r36n9.585`, slice 6).** `COMPANION_METRIC_WITHOUT_SOURCE` in both message files.
 
+> **2027-01-02 — one new message (`mezo-r36n9.585`, slice 7, [`lifelog.md`](lifelog.md)).** `LIFELOG_FACTS_UNREADABLE` in both message files: a finder that
+> reads his own words once a day stops when one source cannot be read, instead of taking half a day for a whole one.
+>
 > **2027-01-01 — one new message (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** `COMPANION_DAY_UNREADABLE` in both message files.
 >
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** The output-language rule is

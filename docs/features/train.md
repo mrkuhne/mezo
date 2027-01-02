@@ -20,6 +20,9 @@ related: [season, _platform-data-layer, _platform-design-system, today, fuel, me
 > the block plan gets the last 28 days, the technique step 14 days, both with today and the coming week, as background: pain,
 > illness, other sports, sleep. The plan's rules, volume numbers and the allowed exercises stay stronger. `MesoPlanLlm.propose`
 > and `TechniqueLlm.refine` take the owner's id. The block review counts sport and run sessions from the common record.
+> What the texts get of a gym session now also holds the reps in reserve of the top set, the pump, whether the amount was
+> too little or too much, and the notes of the sets (`GymFactReader`); an exercise replaced since keeps its name. His notes
+> on the block's exercises are a standing fact (`MesocycleStandingReader`).
 
 > **2027-01-02 — A block may alternate an A and a B week (`mezo-r36n9.593`, decision #357, spec
 > [`2026-12-30-atlas-ab-hetek-design`](../superpowers/specs/2026-12-30-atlas-ab-hetek-design.md)).** Two weekly plans
