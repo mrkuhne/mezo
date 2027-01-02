@@ -211,6 +211,27 @@ class RutinApproveIT extends AbstractIntegrationTest {
         assertThat(seasonRepository.findActive(owner)).isEmpty();
     }
 
+    /** A block done again is stamped from its template as that is now: two weeks since, so a Monday and full rounds. */
+    @Test
+    void aBlockDoneAgainFollowsItsTemplatesWeeks() {
+        UUID owner = fixture.owner("rutin-ab-rerun@test.local");
+        UUID template = templatePopulator.template(owner).getId();
+        UUID done = templates.start(owner, template, io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest.builder()
+            .startDate(LocalDate.now().minusWeeks(8))
+            .status(io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest.StatusEnum.ACTIVE).build()).getId();
+        templates.update(owner, template, AbBlock.template(9));
+        em.flush();
+
+        SeasonResponse out = api.approveRutin(owner, body(rutin(9, "by_day", null)
+            .withBlock(new SeasonDraftJson.Block("rerun", done, null))).mealsPerDay(4));
+        em.flush();
+
+        assertThat(out.getBlockAlternates()).isTrue();
+        MesocycleEntity run = mesocycles.findById(
+            seasonRepository.findById(out.getId()).orElseThrow().getDraft().block().mesocycleId()).orElseThrow();
+        assertThat(run.getStartDate()).isEqualTo(LocalDate.now().with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY)));
+    }
+
     /** Changing something else on a running Rutin never fails on a length he did not touch. */
     @Test
     void aRunningRutinKeepsTheLengthItHas() {

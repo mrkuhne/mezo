@@ -31,7 +31,7 @@ struct PBlokkNapok: View {
         VStack(alignment: .leading, spacing: 18) {
             if !single {
                 PBlokkDayStrip(days: days, shown: model.shownDays, minutes: { model.day($0)?.minutesEstimate ?? 0 }, running: model.lockedDayIndex,
-                               current: model.currentWeek,
+                               current: model.currentLetter,
                                week: model.shownWeek.map { w in Binding(get: { w }, set: { model.shownWeek = $0 }) },
                                selected: Binding(get: { index }, set: { day = $0 }))
             }

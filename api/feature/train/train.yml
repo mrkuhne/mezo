@@ -636,7 +636,8 @@ paths:
         commit) and stamps a new ACTIVE run starting today from the old run's CURRENT state — every edit made to its
         days, settings and priorities. The new run keeps the old run's template (a legacy run gets one materialized
         and linked). updateTemplate=true also overwrites that template with the run's state. Any failure (e.g.
-        SEASON_REQUIRED) changes nothing.
+        SEASON_REQUIRED) changes nothing. A run that alternates an A and a B week starts on a Monday: on any other day
+        the new run is PLANNED for the next one and the old run stays active until then (mezo-r36n9.623).
       parameters:
         - name: id
           in: path
@@ -652,7 +653,7 @@ paths:
               $ref: '#/components/schemas/MesocycleRestartRequest'
       responses:
         '200':
-          description: The new active run
+          description: The new run; active, or planned for the next Monday in a block that alternates two weeks
           content:
             application/json:
               schema:

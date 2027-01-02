@@ -22,6 +22,44 @@ import BoopCore
         #expect(PBlokkText.reserve(2).value == "2")
     }
 
+    /// The week is named by when it comes; when no more of its letter is left, nothing is promised.
+    @Test func theNumbersSayWhichWeekTheyStandFor() {
+        #expect(PBlokkText.baseWeek(nil) == "az első héten")
+        #expect(PBlokkText.baseWeek(nil, letter: .b, turn: .first) == "az első B\u{00A0}héten")
+        #expect(PBlokkText.baseWeek(nil, letter: .b, turn: .now) == "ezen a héten")
+        #expect(PBlokkText.baseWeek(nil, letter: .a, turn: .next) == "a következő A\u{00A0}héten")
+        #expect(PBlokkText.baseWeek(nil, letter: .a, turn: .over) == "az\u{00A0}A\u{00A0}héten")
+        #expect(PBlokkText.baseWeek(nil, letter: .b, turn: .over) == "a\u{00A0}B\u{00A0}héten")
+        #expect(PBlokkText.movesTo("2027-01-11") == "Jan. 11-én, hétfőn indul, mert a váltott hetek hétfőn kezdődnek.")
+    }
+
+    /// The server always sends the whole block, its heaviest week too. Once no more of the shown letter comes, neither
+    /// that week nor its full keret means anything: the keret counts the days on screen.
+    @Test func aLetterThatDoesNotComeAgainCountsItselfAndNoHeaviestWeek() throws {
+        let muscles = [("back", 24), ("quad", 17)].map { m, sets in
+            #"{"muscle":"\#(m)","tier":"grow","weeklySets":\#(sets),"fit":"inside","diff":0,"spread":[],"proposal":[],"proposalBlocked":false,"band":{"low":10,"high":30,"limit":35,"sportAdjusted":false}}"#
+        }
+        let path = (1...7).map { w in
+            let total = w == 7 ? 21 : 41 + 4 * ((w - 1) / 2)
+            return #"{"week":\#(w),"phase":"\#(w == 7 ? "Deload" : "MAV")","total":\#(total),"muscles":{"back":\#(total - 17),"quad":17}}"#
+        }
+        let e = try JSONDecoder().decode(WireEvaluation.self, from: Data("""
+            {"deficit":false,"sportDays":[],"suggestedSportGroups":[],"muscles":[\(muscles.joined(separator: ","))],"days":[],"path":[\(path.joined(separator: ","))],
+             "budget":{"capacitySets":50,"usedSets":49,"emphasizeCount":0,"emphasizeMax":2,"raiseCost":{"back":4,"quad":4}}}
+            """.utf8))
+        func budget(_ letter: BlockWeek, _ turn: BlockWeekTurn) throws -> PlanBudget {
+            try #require(PlanBudget(e.budget, evaluation: e, tier: { _ in .grow }, minutes: 75, days: 5,
+                                    path: e.path.filter { .of($0.week) == letter }, letter: letter, turn: turn))
+        }
+        let now = try budget(.a, .now)
+        #expect(now.base == 41 && now.used == 49 && now.full)
+        for letter in BlockWeek.allCases {
+            let over = try budget(letter, .over)
+            #expect(over.base == 41 && over.used == 41, "one number: what stands on the days")
+            #expect(!over.full && !over.over)
+        }
+    }
+
     /// Seven columns with two words spanning them grew wider than the card on the large phone.
     @Test func theWeeksFillTheirWidthAndNeverMore() {
         let column = PBlokkColumns.column(346, count: 7, spacing: 6)

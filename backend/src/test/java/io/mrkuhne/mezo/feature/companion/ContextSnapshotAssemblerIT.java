@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDayEntity;
@@ -11,8 +12,10 @@ import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity;
 import io.mrkuhne.mezo.feature.train.entity.RunningBlockStructure;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.RunningBlockRepository;
+import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
 import io.mrkuhne.mezo.feature.train.service.WorkoutService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.fixture.AbBlock;
 import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import io.mrkuhne.mezo.support.populator.HabitPopulator;
 import io.mrkuhne.mezo.support.populator.LifeGoalPopulator;
@@ -31,9 +34,11 @@ import io.mrkuhne.mezo.support.populator.WaterLogPopulator;
 import io.mrkuhne.mezo.support.populator.WorkoutDayAdjustmentPopulator;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -76,6 +81,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
     @Autowired private LifeGoalPopulator lifeGoalPopulator;
     @Autowired private RecoveryPeriodPopulator recoveryPeriodPopulator;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private MesoTemplateService mesoTemplates;
     @Autowired private EntityManager em;
 
     private final LocalDate today = LocalDate.now();
@@ -221,6 +227,22 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
 
         assertThat(render(today)).contains("mára nincs gym-edzés a tervben", "a terv heti 5 alkalom")
             .doesNotContain("Terv: edzés");
+    }
+
+    /** An A–B plan of five and four workouts: the number beside this week is this week's own (mezo-r36n9.623). */
+    @Test
+    void plan_shouldSayThisWeeksOwnCount_whenTheWeeksAlternate() {
+        UUID template = mesoTemplates.create(owner, AbBlock.template(7, AbBlock.fridayOffInB())).getId();
+        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        UUID run = mesoTemplates.start(owner, template, MesoTemplateStartRequest.builder().startDate(monday)
+            .status(MesoTemplateStartRequest.StatusEnum.ACTIVE).build()).getId();
+        jdbc.update("update mesocycle set split = 'Teljes test + kar · 5×/hét' where id = ?", run);
+        em.clear();
+        assertThat(render(today)).contains("a terv heti 5 alkalom");
+
+        jdbc.update("update mesocycle set start_date = start_date - 7, current_week = 2 where id = ?", run);
+        em.clear();
+        assertThat(render(today)).contains("a terv heti 4 alkalom");
     }
 
     /** The usual time of the gym is no plan for today, but no reason to call it an easy day either (mezo-r36n9.585). */

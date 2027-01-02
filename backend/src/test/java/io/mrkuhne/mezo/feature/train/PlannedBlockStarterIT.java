@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
+import io.mrkuhne.mezo.feature.train.service.MesocyclePauseService;
 import io.mrkuhne.mezo.feature.train.service.PlannedBlockStarter;
 import io.mrkuhne.mezo.feature.train.service.TrainService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -56,6 +57,7 @@ class PlannedBlockStarterIT extends AbstractIntegrationTest {
 
     @Autowired private PlannedBlockStarter starter;
     @Autowired private TrainService trainService;
+    @Autowired private MesocyclePauseService pauseService;
     @Autowired private MesoTemplateService templateService;
     @Autowired private MesoTemplatePopulator templatePopulator;
     @Autowired private TrainPopulator trainPopulator;
@@ -191,5 +193,50 @@ class PlannedBlockStarterIT extends AbstractIntegrationTest {
 
         assertThat(status(planned)).isEqualTo("planned");
         assertThat(status(running.getId())).isEqualTo("active");
+    }
+
+    /** An A–B block restarted on a Saturday waits for its Monday; until then the old one goes on (mezo-r36n9.623). */
+    @Test
+    void aRestartedAbBlockWaitsForMondayAndTheOldOneRunsUntilThen() {
+        UUID owner = databasePopulator.populateUser("starter-ab-restart@test.local");
+        UUID old = abRun(owner);
+
+        var again = templateService.restart(owner, old, false);
+
+        assertThat(again.getStartDate()).isEqualTo(LocalDate.of(2026, 11, 23));
+        assertThat(again.getStatus().getValue()).isEqualTo("planned");
+        assertThat(status(old)).as("no days without a block").isEqualTo("active");
+    }
+
+    /** A paused block would hold the planned one back for ever (the starter waits for his hand), so it closes at once. */
+    @Test
+    void aPausedAbBlockClosesWhenItIsRestarted() {
+        UUID owner = databasePopulator.populateUser("starter-ab-paused@test.local");
+        UUID old = abRun(owner);
+        pauseService.pause(owner, old);
+
+        var again = templateService.restart(owner, old, false);
+
+        assertThat(again.getStatus().getValue()).isEqualTo("planned");
+        assertThat(status(old)).isEqualTo("archived");
+    }
+
+    /** Asked twice before the Monday, there is still one block waiting for it. */
+    @Test
+    void anAbBlockRestartedTwiceWaitsOnce() {
+        UUID owner = databasePopulator.populateUser("starter-ab-twice@test.local");
+        UUID old = abRun(owner);
+
+        var first = templateService.restart(owner, old, false);
+        var second = templateService.restart(owner, old, false);
+
+        assertThat(second.getId()).isEqualTo(first.getId());
+        assertThat(mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(owner, "planned")).hasSize(1);
+    }
+
+    private UUID abRun(UUID owner) {
+        UUID template = templateService.create(owner, AbBlock.template(7)).getId();
+        return templateService.start(owner, template, MesoTemplateStartRequest.builder()
+            .startDate(LocalDate.of(2026, 11, 9)).status(MesoTemplateStartRequest.StatusEnum.ACTIVE).build()).getId();
     }
 }

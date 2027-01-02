@@ -16,6 +16,9 @@ public enum BlockWeek: String, CaseIterable, Codable, Sendable, Identifiable {
     public static func of(_ week: Int) -> BlockWeek { week.isMultiple(of: 2) ? .b : .a }
 }
 
+/// When one of the two weeks comes, seen from where the block stands.
+public enum BlockWeekTurn: Equatable, Sendable { case first, now, next, over }
+
 /// One workout of an A–B block with the days it stands on (indices into the draft's days).
 public struct DraftWorkout: Identifiable, Equatable, Sendable {
     public let id: String
@@ -58,6 +61,13 @@ extension BlockDraft {
         return workouts.first { $0.id == k }
     }
 
+    /// When `week` comes: not started yet, running now, still ahead, or no more of it (the light week is nobody's turn).
+    public func turn(of week: BlockWeek) -> BlockWeekTurn {
+        func has(_ w: Int) -> Bool { .of(w) == week && phaseCurve.indices.contains(w - 1) && phaseCurve[w - 1] != "Deload" }
+        if startedWeek == 0 { return .first }
+        return has(startedWeek) ? .now : (startedWeek...max(startedWeek, weeks)).contains(where: has) ? .next : .over
+    }
+
     // MARK: a day's workout
 
     /// Puts one of the block's workouts on a day; what the day held stays on its other days.
@@ -71,23 +81,31 @@ extension BlockDraft {
     /// Another day's rows on this one. The row this day already holds keeps its own id (a tap on Friday's row finds
     /// Friday's row, and the server knows it); a row new to the day gets one made of both.
     private mutating func adopt(_ rows: [DraftExercise], on index: Int) {
-        let held = Dictionary(days[index].exercises.map { ($0.rowKey, $0.id) }, uniquingKeysWith: { a, _ in a })
+        remember(index)
+        let held = rowIds[days[index].id] ?? [:]
         days[index].exercises = rows.map { $0.withId(held[$0.rowKey] ?? "\($0.rowKey)#\(days[index].id)", link: $0.rowKey) }
+    }
+
+    private mutating func remember(_ index: Int) {
+        for e in days[index].exercises { rowIds[days[index].id, default: [:]][e.rowKey] = e.id }
     }
 
     public mutating func rest(on index: Int) {
         guard days.indices.contains(index) else { return }
+        remember(index)
         days[index].title = Self.restTitle; days[index].exercises = []; days[index].workoutKey = nil
     }
 
     public mutating func startNew(on index: Int) {
         guard days.indices.contains(index) else { return }
+        remember(index)
         days[index].title = free(Self.newTitle, except: index); days[index].exercises = []; days[index].workoutKey = Self.newKey()
     }
 
     /// „Külön másolat": this day keeps its exercises and stops following the others.
     public mutating func detach(_ index: Int) {
         guard days.indices.contains(index), days[index].workoutKey != nil else { return }
+        remember(index)
         let base = days[index].title.replacing(#/ másolat( \d+)?$/#, with: "")
         days[index].title = free(String(base.prefix(Self.dayNameMax - 11)) + " másolat", except: nil)
         days[index].workoutKey = Self.newKey()
@@ -110,8 +128,9 @@ extension BlockDraft {
     struct DaySaves: Equatable { var renames: [Int] = []; var saves: [DaySave] = []; var names: [Int] = [] }
 
     /// A new workout he left empty is a rest day once it is saved.
-    func savedTitle(_ index: Int) -> String {
-        days[index].week != nil && days[index].exercises.isEmpty && days[index].workoutKey != nil ? Self.restTitle : days[index].title
+    func savedTitle(_ index: Int) -> String { savedTitle(days[index]) }
+    func savedTitle(_ day: DraftDay) -> String {
+        day.week != nil && day.exercises.isEmpty && day.workoutKey != nil ? Self.restTitle : day.title
     }
 
     func daySaves(since base: BlockDraft) -> DaySaves {
@@ -213,6 +232,7 @@ extension BlockDraft {
         guard alternates else { return }
         days = days.filter { $0.week != .b }
         for i in days.indices {
+            days[i].title = savedTitle(i)
             days[i].week = nil; days[i].workoutKey = nil
             for r in days[i].exercises.indices { days[i].exercises[r].link = nil }
         }

@@ -150,13 +150,24 @@ public class MesoTemplateService {
      * {@code updateTemplate}, overwritten; the year block it fills is released so the new run takes it over; the run
      * is closed exactly like {@link TrainService#closeMesocycle} (closedAt, frozen report, AI review after commit);
      * then a new active run is stamped from the captured state. Any failure — {@code SEASON_REQUIRED} included —
-     * rolls all of it back.
+     * rolls all of it back. A block that alternates two weeks starts on a Monday (mezo-r36n9.623): on another day the new
+     * run is planned for the next one and the old one goes on until then ({@link PlannedBlockStarter}); asked again, the
+     * one already waiting is the answer. A paused old one would hold it back for ever, so that closes at once.
      */
     @Transactional
     public MesocycleResponse restart(UUID createdBy, UUID mesocycleId, boolean updateTemplate) {
         MesocycleEntity run = lockedActiveRun(createdBy, mesocycleId);
         List<MesoDayJson> days = daysOf(createdBy, run.getId());
         MesoTemplateEntity template = templateOf(createdBy, run, updateTemplate);
+        LocalDate today = LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZONE));
+        LocalDate start = AbTemplate.alternates(days) ? today.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY)) : today;
+        boolean waits = start.isAfter(today);
+        if (waits && "active".equals(run.getStatus())) {
+            return mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(createdBy, "planned").stream()
+                .filter(p -> start.equals(p.getStartDate()) && template.getId().equals(p.getTemplateId())).findFirst()
+                .map(p -> trainService.assembleResponse(createdBy, p))
+                .orElseGet(() -> stampAgain(createdBy, run, template, days, start, "planned", null));
+        }
 
         // Release the year block this run fills (as supersedePlannedRuns does) so the restarted run is linked back
         // to the same block, not to whichever planned block happens to start nearest to today.
@@ -170,18 +181,18 @@ public class MesoTemplateService {
         }
 
         trainService.closeMesocycle(createdBy, run.getId(), null);
-        return trainService.stampRun(createdBy, new TrainService.StampSource(
-            template.getId(), run.getTitle(), run.getShortTitle(), run.getGoal(), run.getGoalPreset(),
-            restartDay(days), run.getWeeks(), run.getSplit(),
-            run.getStyle(), run.getTrainingStyle(), run.getPhaseCurve(), run.getNotes(), "active",
-            mapper.toDayInputs(days), null, run.getMusclePriorities(), run.getSportGroups(),
-            run.isTechniquesEnabled(), yearBlockId, run.getWeeklyReviewMode()));
+        return stampAgain(createdBy, run, template, days, start, waits ? "planned" : "active", yearBlockId);
     }
 
-    /** Today; a block that alternates two weeks starts on a Monday, so today or the next one (mezo-r36n9.593). */
-    private LocalDate restartDay(List<MesoDayJson> days) {
-        LocalDate today = LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZONE));
-        return AbTemplate.alternates(days) ? today.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY)) : today;
+    /** A new run with the state of {@code run}. */
+    private MesocycleResponse stampAgain(UUID createdBy, MesocycleEntity run, MesoTemplateEntity template,
+                                         List<MesoDayJson> days, LocalDate start, String status, UUID yearBlockId) {
+        return trainService.stampRun(createdBy, new TrainService.StampSource(
+            template.getId(), run.getTitle(), run.getShortTitle(), run.getGoal(), run.getGoalPreset(),
+            start, run.getWeeks(), run.getSplit(),
+            run.getStyle(), run.getTrainingStyle(), run.getPhaseCurve(), run.getNotes(), status,
+            mapper.toDayInputs(days), null, run.getMusclePriorities(), run.getSportGroups(),
+            run.isTechniquesEnabled(), yearBlockId, run.getWeeklyReviewMode()));
     }
 
     /**
@@ -285,11 +296,11 @@ public class MesoTemplateService {
         template.setMusclePriorities(normalizedPriorities.isEmpty() ? null : normalizedPriorities);
         template.setSportGroups(SportGroups.normalize(req.getSportGroups(), volumeProperties.baselines().keySet()));
         template.setWeeks(req.getWeeks());
-        template.setSplit(req.getSplit());
         template.setStyle(req.getStyle());
         List<MesoDayJson> incoming = AbTemplate.checked(
             mapper.toDaysJson(req.getDays() != null ? req.getDays() : List.of()), req.getWeeks());
         boolean alternates = AbTemplate.alternates(incoming);
+        template.setSplit(AbTemplate.split(req.getSplit(), incoming));
         // Two alternating weeks climb by full rounds: the curve is the server's, not the client's (mezo-r36n9.593).
         template.setPhaseCurve(alternates ? Rounds.curve(List.of(), req.getWeeks(), 0) : req.getPhaseCurve().stream()
             .map(MesoTemplateUpsertRequest.PhaseCurveEnum::getValue).toList());

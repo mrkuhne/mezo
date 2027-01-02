@@ -102,6 +102,12 @@ struct OtherDayTests {
         #expect(b.currentLetter == nil)
     }
 
+    /// After the light week there is no other: a rest day then names no workout that never comes (mezo-r36n9.623).
+    @Test func nothingComesAfterTheLastWeek() {
+        #expect(!alternating(currentWeek: 6).nextWeek.isEmpty)
+        #expect(alternating(currentWeek: 7).nextWeek.isEmpty)
+    }
+
     /// The server counts the week when he opens a workout, and the phone may keep an older copy: on Monday morning the
     /// calendar already says the next week.
     @Test func theWeekTurnsWithTheCalendarNotWithTheLastAnswer() {

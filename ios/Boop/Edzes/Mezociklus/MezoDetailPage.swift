@@ -59,7 +59,7 @@ struct MezoDetailPage: View {
 
 // MARK: bottom bar
 
-    var waitsForMonday: String? { PMcWords.waits(card, model.starts(card)) }
+    var waitsForMonday: String? { PMcWords.waits(card, model.starts(card), running: model.groups.running) }
 
     var primaryTitle: String { card.kind == .closed ? "Újrafuttatás" : PMcWords.startTitle(card, model.starts(card)) }
 

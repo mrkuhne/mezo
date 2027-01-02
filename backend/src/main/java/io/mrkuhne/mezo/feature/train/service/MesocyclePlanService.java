@@ -55,6 +55,7 @@ public class MesocyclePlanService {
         List<MesoDayJson> days = AbTemplate.linked(styler.styleTemplateDays(templates.daysOf(owner, id), incoming,
             TrainingStyle.fromWire(run.getTrainingStyle())));
         techniqueGuard.validateDays(days);
+        run.setSplit(AbTemplate.split(run.getSplit(), days));
         List<String> curve = request.getPhaseCurve().stream()
             .map(UpdateMesocyclePlanRequest.PhaseCurveEnum::getValue).toList();
         if (AbTemplate.alternates(days)) {

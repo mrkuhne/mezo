@@ -43,7 +43,8 @@ public final class BlockBuilderModel {
             guard shownWeek != oldValue else { return }
             coverage = []
             coverageBasis = nil
-            guard let shownWeek, let mine = byWeek[shownWeek] else { return }
+            // One week again: A is what stays, so its numbers hold until the new answer.
+            guard let mine = byWeek[shownWeek ?? .a] else { return }
             evaluation = mine
             if coverageHints { Task { await refreshCoverage(mine) } }
         }
@@ -59,6 +60,15 @@ public final class BlockBuilderModel {
     public var currentWeek: BlockWeek? {
         guard let draft, draft.alternates, started else { return nil }
         return .of(draft.startedWeek)
+    }
+    /// The week he is in, as he reads it; nil in the light week too, which is nobody's turn.
+    public var currentLetter: BlockWeek? { BlockWeek.allCases.first { started && draft?.alternates == true && draft?.turn(of: $0) == .now } }
+    /// The Monday a planned block moves to once its new alternating weeks are saved (the server's rule: the two weeks are
+    /// calendar weeks); nil when saving moves nothing.
+    public var movedStart: String? {
+        guard !isDetached, !started, let draft, let original, draft.alternates, !original.alternates,
+              let start = draft.startDate.map({ String($0.prefix(10)) }), let monday = mezoMondayFrom(start), monday != start else { return nil }
+        return monday
     }
     /// The block has started: its weeks can no longer be switched on or off.
     public var started: Bool { !isDetached && (draft?.startedWeek ?? 0) > 0 }
@@ -310,7 +320,7 @@ public final class BlockBuilderModel {
                 return .object(row)
             })
             if day.week == nil { for key in ["weekVariant", "workoutKey"] { d.removeValue(forKey: key) } }
-            else if day.workoutKey == nil { d.removeValue(forKey: "workoutKey") }
+            else if day.workoutKey == nil || day.exercises.isEmpty { d.removeValue(forKey: "workoutKey") }
             return .object(d)
         })
         o["weeks"] = .int(draft.weeks)
@@ -847,8 +857,10 @@ public final class BlockBuilderModel {
         }
         for s in plan.saves {
             let day = working.days[s.day]
+            // A row that stood on another day has nothing on this one to carry its technique, rest and own values over from.
+            let known = s.key == nil ? Set(base.days.first { $0.id == day.id }?.exercises.map(\.id) ?? []) : []
             try await client.saveDay(blockId: working.blockId, dayId: day.id, workoutKey: s.key,
-                                     working.dayInput(day, forSave: true, whole: s.key != nil).exercises)
+                                     day.exercises.map { working.exerciseInput($0, forSave: true, whole: !known.contains($0.id)) })
             saved(day.week == nil ? day.name.lowercased() : day.exercises.isEmpty ? "\(day.name.lowercased()) (\(day.week!.title))" : day.title)
         }
         for index in plan.names {

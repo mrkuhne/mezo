@@ -45,8 +45,18 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > Rutin wizard opens again on the programme he had and keeps its block, B week too, as long as the programme and the
 > muscles' weights are the same (`RTWizardFlow.lead` / `keeps`); switched off there, the block takes the Rutin's own
 > length back; a running Rutin says that the new block waits for Monday (`PRVLines.approveMeans`). Server rules:
-> [`train.md`](train.md) §4 *A–B weeks*. Review launches: `-previewBlokkAB sablon|egy|fut|konnyu`, `-previewMezo
-> nullarol` (the wizard from nothing to a planned block).
+> [`train.md`](train.md) §4 *A–B weeks*. Review launches: `-previewBlokkAB sablon|egy|fut|konnyu|tervezett`, `-previewMezo
+> nullarol` (the wizard from nothing to a planned block) and `detailPlanned` (one that waits behind a paused block).
+>
+> **Smaller rules of the same day (`mezo-r36n9.623`, `.624`).** The light last week is nobody's turn: no letter is marked
+> as running (`BlockBuilderModel.currentLetter`, `BlockDraft.turn(of:)`). Once a letter does not come again, *Izmok* counts
+> its days as they stand and names no heaviest week: the server's path always holds the whole block, the weeks that are
+> over too (`PlanBudget.init`, `turn`). After the light week no next workout is named (`BlockPlan.nextWeek`). Switching a planned block on says the Monday it moves to
+> (`movedStart`); a planned block behind a paused one says that it will not start by itself (`PMcWords.waits`). Two weeks
+> with different counts are both told on the block's page (`PMcWords.size`). A row taken off and put back keeps its id
+> (`BlockDraft.rowIds`), and a row from another day is saved whole, technique and rest included (`saveDays`). Text that
+> stays pinned while the page scrolls stops growing at the second accessibility size (`PCStepFoot`, `PMcFootNote`), so
+> the step or the block keeps room on a small phone.
 
 > **2027-01-02 — The character is Atlas himself, and he blinks (`mezo-r36n9.611`, decision #360).** The man and the woman are gone: every scene (`pc-fig-<scene>`, 95 cut-outs and 7 full-screen `pc-ind-<scene>`) shows the small robot with the woven ring on his chest, the same for everyone, in a helper's role (he hands over, holds, times, writes down, greets, celebrates; he never does the user's exercise). `PCFigure.name(scene)` lost its `sex` parameter, the `\.pcFigureSex` environment value and the widgets' `WidgetLook` are removed, and the two sex choices (Indulás, Testadatok) are plain tiles. `PCFigureImage` adds two motions from extra stills: a blink everywhere and a soft glow of the chest ring where Atlas speaks to the user. Details: §The character pictures and the icon set.
 

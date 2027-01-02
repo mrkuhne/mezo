@@ -23,14 +23,14 @@ import BoopDesign
 //                                          only hinge and whose back only rows: Combhajlító + Hát hints, Mell silent
 //                                          (Tartás); why: the „miért?" open, added: the leg curl taken, none: no hint
 //                                          block just created, with „Mégsem, eldobom")
-//   -previewBlokkAB sablon|egy|fut|konnyu  two alternating weeks (mezo-r36n9.593): a template with them, a one-week
-//                                          template to turn them on in, a running block in its 3rd week (A), one in
-//                                          its light last week
+//   -previewBlokkAB sablon|egy|fut|konnyu|tervezett  two alternating weeks (mezo-r36n9.593): a template with them, a
+//                                          one-week template to turn them on in, a running block in its 3rd week (A), one
+//                                          in its light last week, a planned one-week block that starts on a Wednesday
 //   -previewBlokkValtott YES               turns the two weeks on when the builder opens
 //   -previewBlokkHossz 7 · -previewBlokkHet A|B · -previewBlokkLap masik|napok
 //                                          the block's length · the shown week · a day's „másik edzés" / „hol szerepel"
 //   -previewMezo nullarol                  nothing yet: „Rutin építése" opens the wizard, its finale starts the block
-//   -previewMezo tab|list|detail|detailClosed|restart|close|report|pending|save|offline|empty|load|muscle
+//   -previewMezo tab|list|detail|detailPlanned|detailClosed|restart|close|report|pending|save|offline|empty|load|muscle
 //                                          the Mezociklus tab (mezo-r36n9.177): the card + tiles (tab), Mezociklusaim,
 //                                          a template's / a closed run's detail page, the restart / close sheets, the
 //                                          zárójelentés ready or with Boop still writing, the save confirmation, the
@@ -99,6 +99,7 @@ struct MezoPreviewRoot: View {
             switch state {
             case "list", "offline", "empty", "paused", "pausedLong", "plannedOnly": flow.cover = .list
             case "detail": if let t = g.templates.first { flow.cover = .detail(t) }
+            case "detailPlanned": if let p = g.upcoming.first { flow.cover = .detail(p) }
             case "detailRunning", "paused2": if let r = g.running { flow.cover = .detail(r) }
             case "detailClosed": if let c = g.closed.first { flow.cover = .detail(c) }
             case "report", "pending": if let id = g.closed.first?.blockId { flow.cover = .report(id) }
@@ -335,7 +336,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         var running = block
         running["startDate"] = "2026-11-16"; running["templateId"] = Self.mezoTemplateIds[0]; running["split"] = "5 napos"
         // `-previewMezo paused` (mezo-r36n9.288.28): stopped six days ago (pausedLong: sixteen), in its 3rd week.
-        if state == "paused" || state == "pausedLong" || state == "paused2" {
+        // detailPlanned: the next block's own page while this one is stopped.
+        if state == "paused" || state == "pausedLong" || state == "paused2" || state == "detailPlanned" {
             running["status"] = "paused"; running["pausedWeek"] = 3; running["currentWeek"] = 3
             running["pausedOn"] = Self.isoDay(daysAgo: state == "pausedLong" ? 16 : 6); running["endDate"] = "2026-12-28"
         }
@@ -355,7 +357,7 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         let all: [[String: Any]] = [
             running,
             run("b0000000-0000-4000-8000-0000000000b1", "Erő · Tél", "planned", "2027-01-05", nil, report: false,
-                split: "felső-alsó", curve: curve6, days: Array(base.prefix(4))),
+                split: "felső-alsó", curve: curve6, days: Self.abState == nil ? Array(base.prefix(4)) : base),
             run("b0000000-0000-4000-8000-0000000000c1", "Hipertrófia · Nyár", "archived", "2026-07-07", "2026-08-17", report: true,
                 split: "push-pull-láb", curve: curve6, days: base),
             run("b0000000-0000-4000-8000-0000000000c2", "Hipertrófia · Nyár", "archived", "2026-06-23", "2026-07-04", report: true,
@@ -575,6 +577,7 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
     }
 
     static func initialBlock() -> [String: Any] {
+        if abState == "tervezett" { return plannedOneWeek() }
         if abState != nil, abState != "egy" { return abBlock() }
         return UserDefaults.standard.string(forKey: "previewBlokkHiany") == nil ? baseBlock() : hianyBlock()
     }
@@ -588,10 +591,20 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         guard abState == "sablon" || abState == "egy" else { return nil }
         var b = abBlock()
         b["id"] = abTemplateId; b["status"] = "template"; b["currentWeek"] = 0; b["runCount"] = 0
-        if abState == "egy", let days = b["days"] as? [[String: Any]] {
-            b["days"] = days.prefix(7).map { d in var x = d; x.removeValue(forKey: "weekVariant"); x.removeValue(forKey: "workoutKey"); return x }
-            b["weeks"] = 8; b["phaseCurve"] = ["MEV", "MEV", "MAV", "MAV", "MAV", "MAV", "MRV", "Deload"]
-        }
+        if abState == "egy" { b.merge(oneWeek(b)) { $1 } }
+        return b
+    }
+
+    private static func oneWeek(_ b: [String: Any]) -> [String: Any] {
+        let days = (b["days"] as? [[String: Any]] ?? []).prefix(7).map { d in var x = d; x.removeValue(forKey: "weekVariant"); x.removeValue(forKey: "workoutKey"); return x }
+        return ["days": days, "weeks": 8, "phaseCurve": ["MEV", "MEV", "MAV", "MAV", "MAV", "MAV", "MRV", "Deload"]]
+    }
+
+    private static func plannedOneWeek() -> [String: Any] {
+        var b = abBlock()
+        b.merge(oneWeek(b)) { $1 }
+        let weekday = (Calendar.current.component(.weekday, from: .now) + 5) % 7
+        b["status"] = "planned"; b["currentWeek"] = 0; b["startDate"] = isoDay(daysAgo: weekday - 9)
         return b
     }
 
@@ -907,9 +920,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         let known = Set(order.filter { landmarks[$0] != nil })
         let weeks = ["A", "B"].map { counted($0).filter { known.contains($0.key) } }
         let phases = req["phaseCurve"] as? [String] ?? []
-        // The server's path starts at the current week; only the A–B review needs that here.
-        let first = abState == "fut" ? 2 : abState == "konnyu" ? 6 : 0
-        let path: [[String: Any]] = phases.enumerated().dropFirst(first).map { w, phase in
+        // The whole block from its first week, like the server's, also when it runs.
+        let path: [[String: Any]] = phases.enumerated().map { w, phase in
             let ms = weeks[w % 2].reduce(into: [String: Int]()) { out, kv in
                 let tier = tiers[kv.key] ?? "grow"
                 // The first round is the base for A and for B; the sets grow from the third week on.

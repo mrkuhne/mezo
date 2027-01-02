@@ -18,6 +18,8 @@ import io.mrkuhne.mezo.feature.meal.service.FuelDayService;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.RunningBlockRepository;
+import io.mrkuhne.mezo.feature.train.service.BlockDays;
+import io.mrkuhne.mezo.feature.train.service.BlockDaysReader;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
 import io.mrkuhne.mezo.feature.train.service.GymScheduleService;
 import io.mrkuhne.mezo.feature.train.service.PlannedSkipService;
@@ -66,6 +68,7 @@ class WorkedOutState {
 
     private final LifeContext lifeContext;
     private final MesocycleRepository mesocycles;
+    private final BlockDaysReader blockDays;
     private final GymScheduleService gymSchedule;
     private final EffectivePlanService effectivePlan;
     private final RunningBlockRepository runningBlocks;
@@ -139,7 +142,7 @@ class WorkedOutState {
             + ", nem a naptári hét): " + count(moved, window.and(IS_GYM)) + " gym-edzés, "
             + count(moved, window.and(IS_SPORT)) + " sportalkalom, " + count(moved, window.and(IS_RUN)) + " futás");
         todaysRun(moved, day).ifPresent(parts::add);
-        weeklyGymPlan(user).ifPresent(planned -> parts.add("gym ezen a naptári héten (hétfőtől): "
+        weeklyGymPlan(user, day).ifPresent(planned -> parts.add("gym ezen a naptári héten (hétfőtől): "
             + count(moved, IS_GYM.and(f -> !f.day().isBefore(monday)))
             + " elvégzett edzés (a futás és a sport nem ide számít), a terv heti " + planned + " alkalom"));
         if (!effectivePlan.plannedSessions(user, day, day).containsKey(day)) {
@@ -187,8 +190,15 @@ class WorkedOutState {
             .map(f -> f.measures().get(Measure.DURATION_MIN)).filter(Objects::nonNull).map(Double::intValue).toList();
     }
 
-    /** The sessions a week his plan means: the mesocycle's own "N×/hét", else the gym days of the weekly schedule. */
-    private Optional<Integer> weeklyGymPlan(UUID user) {
+    /**
+     * The sessions a week his plan means: this week's own ones in a block that alternates two weeks, else the mesocycle's
+     * own "N×/hét", else the gym days of the weekly schedule.
+     */
+    private Optional<Integer> weeklyGymPlan(UUID user, LocalDate day) {
+        BlockDays block = blockDays.active(user);
+        if (block.alternates()) {
+            return Optional.of(block.trainingDaysOfWeek(day));
+        }
         Optional<Integer> split = mesocycles.findByCreatedByAndStatusAndDeletedFalse(user, "active")
             .stream().findFirst().map(MesocycleEntity::getSplit)
             .map(SPLIT_PER_WEEK::matcher).filter(Matcher::find).map(m -> Integer.parseInt(m.group(1)));

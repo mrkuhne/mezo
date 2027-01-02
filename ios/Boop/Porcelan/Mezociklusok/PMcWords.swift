@@ -33,15 +33,30 @@ enum PMcWords {
             guard let running else { return "Ma indul, az 1. héttől." }
             return "A most \(running.kind == .paused ? "szünetelő" : "futó") „\(running.title)” lezárul, és megmarad a lezártak között."
         }
-        let when = "\((creditDay(day) ?? day).capitalizedFirst), hétfőn indul, mert a váltott hetek hétfőn kezdődnek."
+        let when = PBlokkText.movesTo(day)
         guard let running else { return when }
         return when + (running.kind == .paused ? " Amíg a „\(running.title)” szünetel, nem indul el magától." : " A most futó „\(running.title)” addig tart.")
     }
 
-    /// A planned block of two alternating weeks has its Monday: until then there is nothing to tap.
-    static func waits(_ card: MezoCard, _ start: MezoStart) -> String? {
+    /// A planned block of two alternating weeks has its Monday: until then there is nothing to tap. The server starts it only
+    /// when no other block runs or is paused, so behind a paused one the line does not promise it.
+    static func waits(_ card: MezoCard, _ start: MezoStart, running: MezoCard? = nil) -> String? {
         guard card.kind == .planned, case .monday(let day) = start else { return nil }
-        return "\((creditDay(day) ?? day).capitalizedFirst), hétfőn indul magától."
+        let when = (creditDay(day) ?? day).capitalizedFirst
+        if let running, running.kind == .paused { return "\(when), hétfőn indulna, de amíg a „\(running.title)” szünetel, nem indul el magától." }
+        return "\(when), hétfőn indul magától."
+    }
+
+    /// How long it is, how many trainings a week and how big one is.
+    static func size(_ card: MezoCard) -> String {
+        let weeks = card.weekDays.isEmpty ? [card.days] : BlockWeek.allCases.map { card.weekDays[$0] ?? [] }
+        let training = weeks.map { $0.filter { $0.exerciseCount > 0 } }, all = training.flatMap { $0 }
+        guard !all.isEmpty else { return "\(card.weeks)\u{00A0}hét." }
+        let per = Int((Double(all.reduce(0) { $0 + $1.exerciseCount }) / Double(all.count)).rounded())
+        let often = Set(training.map(\.count)).count == 1 ? "hetente \(training[0].count)"
+            : "az\u{00A0}A\u{00A0}héten \(training[0].count), a\u{00A0}B\u{00A0}héten \(training[1].count)"
+        return "\(card.weeks)\u{00A0}hét\(card.weekDays.isEmpty ? "" : ", váltott hetekkel"), \(often)\u{00A0}edzés"
+            + (per > 0 ? ", alkalmanként \(per)\u{00A0}gyakorlat." : ".")
     }
 
     /// The block whose weekly proposal the home reads; nil while none runs. A paused block keeps its id, so a resume has to

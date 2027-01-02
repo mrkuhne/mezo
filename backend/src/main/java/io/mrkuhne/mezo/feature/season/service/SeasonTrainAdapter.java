@@ -224,7 +224,14 @@ public class SeasonTrainAdapter implements SeasonTrainPort {
         }
         UUID run = block.mesocycleId() != null || !"adopt".equals(block.source()) ? block.mesocycleId()
             : activeMesocycle(owner).map(Block::id).orElse(null);
-        return run != null && workoutSessionRepository.existsByCreatedByAndMesocycleIdAndWeekVariantIsNotNull(owner, run);
+        if (run == null) {
+            return false;
+        }
+        // a block done again is stamped from its template as that is today ({@link #templateOf})
+        UUID template = !"rerun".equals(block.source()) ? null
+            : mesocycleRepository.findByIdAndCreatedByAndDeletedFalse(run, owner).map(MesocycleEntity::getTemplateId).orElse(null);
+        return template != null ? mesoTemplateService.alternates(owner, template)
+            : workoutSessionRepository.existsByCreatedByAndMesocycleIdAndWeekVariantIsNotNull(owner, run);
     }
 
     @Override

@@ -27,4 +27,18 @@ struct NaploCatchUpModelTests {
         let out = NaploCatchUpModel.mergedLines(local: local, server: server)
         #expect(out.map(\.text) == ["Legújabb", "Még a telefonon", "Régebbi"])
     }
+
+    /// Two alternating weeks have the same weekday twice: the day of the date's own week counts (mezo-r36n9.623).
+    @Test func aPastDayOfABlockWithTwoWeeksIsTheOneOfItsOwnWeek() {
+        func d(_ day: String, _ type: String, _ week: String) -> BlockDay {
+            BlockDay(id: UUID(), day: day, type: type, muscle: "", exerciseCount: 5, note: nil, isCurrent: false, weekVariant: week)
+        }
+        let plan = BlockPlan(id: UUID(), title: "Minta", shortTitle: "Minta", status: "active", startDate: "2026-11-16", endDate: "2027-01-03", weeks: 7,
+                             currentWeek: 1, split: "", style: "", goal: nil,
+                             phaseCurve: [.mev, .mev, .mav, .mav, .mrv, .mrv, .deload], musclePriorities: [:],
+                             days: [d("Hét", "A edzés", "A"), d("Kedd", "Kar 1", "A"), d("Hét", "B edzés", "B"), d("Kedd", "Kar 2", "B")])
+        #expect(NaploCatchUpModel.templateDay(in: plan, on: "2026-11-17", calendar: cal)?.type == "Kar 1")
+        #expect(NaploCatchUpModel.templateDay(in: plan, on: "2026-11-24", calendar: cal)?.type == "Kar 2")
+        #expect(NaploCatchUpModel.templateDay(in: plan, on: "2026-11-25", calendar: cal) == nil)
+    }
 }

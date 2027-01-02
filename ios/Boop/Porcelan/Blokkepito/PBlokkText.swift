@@ -71,10 +71,23 @@ enum PBlokkText {
     }
 
     /// The week the cards' sets stand for: the block's first, or the one running now (the server projects from there).
-    static func baseWeek(_ path: [WirePathWeek]?, letter: BlockWeek? = nil, current: BlockWeek? = nil) -> String {
+    static func baseWeek(_ path: [WirePathWeek]?, letter: BlockWeek? = nil, turn: BlockWeekTurn = .first) -> String {
         guard let letter else { return (path?.first?.week ?? 1) > 1 ? "ezen a héten" : "az első héten" }
-        if letter == current { return "ezen a héten" }
-        return current == nil ? "az első \(letter.rawValue)\u{00A0}héten" : "a következő \(letter.rawValue)\u{00A0}héten"
+        switch turn {
+        case .first: return "az első \(letter.rawValue)\u{00A0}héten"
+        case .now: return "ezen a héten"
+        case .next: return "a következő \(letter.rawValue)\u{00A0}héten"
+        case .over: return "\(letter.the)\u{00A0}héten"
+        }
+    }
+
+    @MainActor static func baseWeek(_ model: BlockBuilderModel) -> String {
+        baseWeek(model.shownPath, letter: model.shownWeek, turn: model.shownWeek.flatMap { model.draft?.turn(of: $0) } ?? .first)
+    }
+
+    /// The Monday a planned block moves to when its weeks start to alternate.
+    static func movesTo(_ monday: String) -> String {
+        "\((creditDay(monday) ?? monday).capitalizedFirst), hétfőn indul, mert a váltott hetek hétfőn kezdődnek."
     }
 
     /// „hétfő, péntek": the weekdays of some days, each once, in the week's order.

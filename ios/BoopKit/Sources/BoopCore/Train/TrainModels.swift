@@ -506,7 +506,10 @@ public struct BlockPlan: Codable, Equatable, Sendable, Identifiable {
     /// The days of the week he is in, and of the one after it: a block with two alternating weeks has different ones
     /// (mezo-r36n9.593).
     public var thisWeek: [BlockDay] { days(ofWeek: currentWeek) }
-    public var nextWeek: [BlockDay] { days(ofWeek: currentWeek + 1) }
+    /// Nothing comes after an alternating block's last week (mezo-r36n9.623).
+    public var nextWeek: [BlockDay] {
+        days.contains { $0.weekVariant != nil } && currentWeek >= weeks ? [] : days(ofWeek: currentWeek + 1)
+    }
 
     /// The letter of the week he is in; none in a one-week block and in the light week, which is nobody's turn.
     public var currentLetter: BlockWeek? {

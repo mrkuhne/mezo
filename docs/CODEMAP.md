@@ -1721,7 +1721,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/train/run-sessions · POST /api/train/run-sessions · GET /api/train/timing-profile ·
     POST /api/train/year-plans/preview · POST /api/train/year-plans · GET /api/train/year-plans/active ·
     PATCH /api/train/year-plans/blocks/{blockId} · POST /api/train/year-plans/{id}/archive
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/train` — 166 IT + 79 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/train` — 166 IT + 80 unit
   - **ITs:** `AbRightDayIT`, `AbWeeksIT`, `BlockCoverageIT`, `BlockExerciseSuggestionsIT`, `CatalogMediaResolutionIT`,
     `CatalogWriteContractIT`, `ClosingBlockIT`, `ClosingBlockSwitchOffIT`, `ClosingBlockVolumeFlagIT`,
     `ComebackTodayIT`, `CrossDayWorkoutIT`, `CustomWorkoutIT`, `DayMovementApiIT`, `ExerciseCatalogContractIT`,

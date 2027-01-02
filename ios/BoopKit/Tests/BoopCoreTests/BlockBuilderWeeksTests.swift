@@ -300,6 +300,89 @@ struct BlockBuilderWeeksTests {
         #expect(sent["weeks"] as? Int == 7 && (sent["days"] as? [[String: Any]])?.count == 5)
         #expect((sent["days"] as? [[String: Any]])?.first?["exercises"] != nil)
     }
+
+    // MARK: the small faults of the first release (mezo-r36n9.623)
+
+    @Test func noWeekIsMarkedInTheLightWeek() async {
+        let m = await running(StubTransport(), weeksAgo: 6)
+        #expect(m.started && m.shownWeek == .a && m.currentWeek == .a, "the light week takes A's days")
+        #expect(m.currentLetter == nil, "but it is not an A week")
+        let third = await running(StubTransport(), weeksAgo: 2)
+        #expect(third.currentLetter == .a)
+    }
+
+    @Test func switchingOffFromWeekBShowsTheNumbersOfA() async {
+        let stub = StubTransport()
+        let m = await template(stub, alternating: true)
+        m.shownWeek = .b
+        #expect(m.muscle("back")?.weeklySets == 4)
+        m.draft?.turnOffWeeks()
+        #expect(m.shownWeek == nil && m.muscle("back")?.weeklySets == 8, "A is what stays; B's numbers belong to days that are gone")
+    }
+
+    @Test func anEmptyNewWorkoutInATemplateIsSavedAsARestDay() async throws {
+        let stub = StubTransport()
+        let m = await template(stub, alternating: true)
+        m.draft?.startNew(on: 6)
+        stub.on("updateMesoTemplate", .json(200, PlanFixtures.templateJSON()))
+        stub.on("listMesoTemplates", .json(200, F.templatesJSON(alternating: true)))
+        Self.evaluate(stub)
+        await m.save()
+        let sent = try body(stub.sent.last { $0.op == "updateMesoTemplate" })
+        let day = try #require(sent["days"] as? [[String: Any]])[6]
+        #expect(day["type"] as? String == BlockDraft.restTitle && day["workoutKey"] == nil && day["weekVariant"] as? String == "B")
+    }
+
+    private func planned(_ stub: StubTransport, start: String) async -> BlockBuilderModel {
+        let json = F.blocksJSON(status: "planned", start: start, days: F.oneWeekDaysJSON(ids: true), weeks: 8, curve: F.curve8)
+        stub.on("listMesocycles", .json(200, json))
+        stub.on("getExerciseCatalog", .json(200, PlanFixtures.catalogJSON))
+        stub.on("listWeekProposals", .json(200, "[]"))
+        stub.on("evaluateMesoPlan", .json(200, F.evaluationJSON(back: 8)))
+        let m = BlockBuilderModel(client: PlanFixtures.planClient(stub), source: .run(id: F.blockId), debounce: .seconds(30), coverageHints: false)
+        await m.load()
+        return m
+    }
+
+    /// On and off again leaves a one-week block: the rows that came from another day have nothing on theirs to keep
+    /// their technique, rest and own values, so they go out whole.
+    @Test func aWorkoutPutOnADayBeforeSwitchingOffKeepsItsTechnique() async throws {
+        let stub = StubTransport()
+        let m = await planned(stub, start: "2027-02-01")
+        m.draft?.turnOnWeeks(length: 7)
+        let kar = try #require(m.draft?.days[1].workoutKey)
+        m.draft?.put(kar, on: 0)
+        m.draft?.turnOffWeeks()
+        m.draft?.step(day: 3, exercise: 0, by: 1)
+        stub.on("renameMesocycleDay", .json(200, String(F.blocksJSON().dropFirst().dropLast())))
+        for _ in 0..<2 { stub.on("replaceDayExercises", .json(200, Self.dayReply)) }
+        stub.on("listMesocycles", .json(200, F.blocksJSON(status: "planned", days: F.oneWeekDaysJSON(ids: true), weeks: 8, curve: F.curve8)))
+        stub.on("evaluateMesoPlan", .json(200, F.evaluationJSON(back: 8)))
+        await m.save()
+        #expect(m.saveState == .saved)
+        let sent = stub.sent.filter { $0.op == "replaceDayExercises" }
+        #expect(sent.map(\.path) == [0, 3].map { "/api/train/mesocycles/\(F.blockId)/days/\(F.dayId($0))/exercises" })
+        for row in try rows(sent.first) {
+            #expect(row["technique"] as? String == "drop" && row["techniqueSource"] as? String == "planner" && row["overrides"] as? [String] == ["repRange"])
+        }
+        #expect(try rows(sent.last)[0]["technique"] == nil, "a row of the day itself is still carried over by the server")
+    }
+
+    /// The server moves a planned block to a Monday when its weeks start to alternate; the page can say so beforehand.
+    @Test func switchingOnAPlannedBlockNamesItsNewMonday() async {
+        let m = await planned(StubTransport(), start: "2027-02-03")
+        #expect(m.movedStart == nil)
+        m.draft?.turnOnWeeks(length: 7)
+        #expect(m.movedStart == "2027-02-08")
+        m.draft?.turnOffWeeks()
+        #expect(m.movedStart == nil)
+        let monday = await planned(StubTransport(), start: "2027-02-01")
+        monday.draft?.turnOnWeeks(length: 7)
+        #expect(monday.movedStart == nil, "it is a Monday already")
+        let stored = await template(StubTransport())
+        stored.draft?.turnOnWeeks(length: 7)
+        #expect(stored.movedStart == nil, "a template has no start")
+    }
 }
 
 // The order of the day saves: pure, so a swap of two workouts can be checked without a server.

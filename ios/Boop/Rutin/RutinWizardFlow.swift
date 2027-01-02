@@ -31,6 +31,8 @@ import BoopDesign
         builder = BlockBuilderModel(client: plan, source: model.draft.blockTemplateId.map { .template(id: $0) } ?? .running)
     }
 
+    static let programmeOutdated = "Változott a heted vagy az edzésidő, ezért a programot újra kell választani."
+
     var page: RTPage { rtFlow[min(index, rtFlow.count - 1)] }
 
     /// A recap row's way back to its step.
@@ -42,7 +44,7 @@ import BoopDesign
         if rtFlow[min(old, rtFlow.count - 1)] == .eletmod, old != new { Task { await model.saveLifestyle() } }
         if [.mezo, .napok, .izmok].contains(page), !model.draft.blockFresh {
             // days, minutes or weeks changed since the programme was made: it no longer fits, choose again
-            problem = "Változott a heted vagy az edzésidő, ezért a programot újra kell választani."
+            problem = Self.programmeOutdated
             index = rtFlow.firstIndex(of: .hangsuly) ?? new
         }
         syncIntake()

@@ -63,7 +63,9 @@ struct PBlokkMezo: View {
         } message: { Text(leavingText) }
     }
 
-    private var alternatingLine: String {
+    private var alternatingLine: String { [weeksLine, model.movedStart.map(PBlokkText.movesTo)].compactMap { $0 }.joined(separator: " ") }
+
+    private var weeksLine: String {
         guard let d = model.draft, d.alternates else { return "Két külön heted lesz, és hétről hétre váltják egymást." }
         guard d.sameWeeks else { return "Az A és a B hét felváltva jön, mindkettő ugyanannyiszor." }
         return fixedWeeks == nil ? "Most mindkét hét egyforma. A Napok résznél írhatod át a B\u{00A0}hetet."

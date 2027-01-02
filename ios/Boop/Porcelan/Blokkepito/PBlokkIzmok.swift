@@ -41,7 +41,7 @@ struct PBlokkIzmok: View {
     private var asksForMinutes: Bool { model.minutesTarget == nil && figure }
 
     private var lead: some View {
-        PCSceneCard(hue: PBlokk.hue, scene: "tervez", object: "pc-obj-kettlebell", fallback: "list.clipboard.fill", height: figure ? 150 : 0, share: 0.36, figureShown: figure,
+        PCSceneCard(hue: PBlokk.hue, scene: "tervez", object: "pc-obj-kettlebell", fallback: "list.clipboard.fill", height: figure ? 150 : 0, share: 0.42, figureShown: figure,
                     footShown: budget != nil || asksForMinutes) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(PBlokkText.headline(outside: model.outside.count)).font(PCFont.display(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
@@ -50,7 +50,7 @@ struct PBlokkIzmok: View {
             }
             .animation(reduceMotion ? nil : .smooth, value: model.outside.count)
         } foot: {
-            if let budget { PBlokkBudget(data: budget, path: model.shownPath, baseWeek: PBlokkText.baseWeek(model.shownPath, letter: model.shownWeek, current: model.currentWeek), flatWeek: model.shownWeek.map { "\($0.the)\u{00A0}héten" } ?? "egy héten") } else {
+            if let budget { PBlokkBudget(data: budget, baseWeek: PBlokkText.baseWeek(model), flatWeek: model.shownWeek.map { "\($0.the)\u{00A0}héten" } ?? "egy héten") } else {
                 Text("Állítsd be a Mezociklus résznél, meddig tarthat egy edzés, és megmutatom, mennyi fér bele egy hétbe.")
                     .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             }
@@ -85,7 +85,6 @@ struct PBlokkIzmok: View {
 /// on the tiles, the Hangsúly limit in the muscle's sheet.
 struct PBlokkBudget: View {
     let data: PlanBudget
-    let path: [WirePathWeek]
     let baseWeek: String
     /// When every week carries the same: „egy héten", or the shown one of an A–B block („a B héten").
     var flatWeek = "egy héten"
@@ -115,8 +114,7 @@ struct PBlokkBudget: View {
         .accessibilityLabel("\(base) sorozat \(grows ? baseWeek + ", \(data.week) \(data.used)" : flatWeek), \(data.capacity) fér bele.\(data.over ? " Túlléped a keretet." : data.full ? " A keret tele." : "")")
     }
 
-    /// The week the muscle cards show; the bar and the limit speak for the heaviest one.
-    private var base: Int { path.first?.total ?? data.used }
+    private var base: Int { data.base }
     private var grows: Bool { base != data.used }
     @ViewBuilder private var peak: some View {
         if grows { Text("\(data.week) \(data.used)").foregroundStyle(data.over ? PC.worseText : PC.ink2).fixedSize(horizontal: false, vertical: true) }
@@ -338,7 +336,7 @@ struct PBlokkMuscleSheet: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(m.weeklySets)").font(PCFont.number(44, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                         .contentTransition(.numericText())
-                    Text("sorozat \(PBlokkText.baseWeek(model.shownPath, letter: model.shownWeek, current: model.currentWeek))").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text("sorozat \(PBlokkText.baseWeek(model))").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
                 VStack(alignment: .leading, spacing: 8) {

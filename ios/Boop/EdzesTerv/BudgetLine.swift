@@ -10,6 +10,8 @@ import BoopDesign
 struct PlanBudget: Equatable {
     let capacity: Int
     let used: Int
+    /// The week the muscle cards show; the bar and the limit speak for `used`.
+    let base: Int
     let emphasizeMax: Int
     /// Sets of the week the keret speaks for, by tier (Hangsúly · Építés · Tartás).
     let emphasize: Int, grow: Int, maintain: Int
@@ -24,16 +26,20 @@ struct PlanBudget: Equatable {
 
     /// The builder's keret: the peak loading week. nil without a capacity (no minutes target): the keret is not shown.
     init?(_ budget: WireBudget?, evaluation: WireEvaluation?, tier: (String) -> MuscleTier, minutes: Int?, days: Int, emphasized: Int? = nil,
-          path: [WirePathWeek]? = nil, letter: BlockWeek? = nil) {
+          path: [WirePathWeek]? = nil, letter: BlockWeek? = nil, turn: BlockWeekTurn = .first) {
         guard let budget, let capacity = budget.capacitySets, let minutes else { return nil }
-        let loading = (path ?? evaluation?.path ?? []).filter { $0.phase.lowercased() != "deload" }
-        let peak = loading.max { $0.total < $1.total }
+        let weeks = path ?? evaluation?.path ?? []
+        let peak = weeks.filter { $0.phase.lowercased() != "deload" }.max { $0.total < $1.total }
+        // No more of this letter comes (the light last week, mezo-r36n9.623): the server's path still holds the weeks that
+        // are over, so the keret counts the days on screen and names no heavier week.
+        let over = letter != nil && turn == .over
+        let now = Dictionary((evaluation?.muscles ?? []).map { ($0.muscle, $0.weeklySets) }, uniquingKeysWith: +)
         var by: [MuscleTier: Int] = [:]
-        for (muscle, sets) in peak?.muscles ?? [:] { by[tier(muscle), default: 0] += sets }
-        let used = letter == nil ? budget.usedSets : (peak?.total ?? budget.usedSets)
-        self.init(capacity: capacity, used: used, emphasizeMax: budget.emphasizeMax, by: by, minutes: minutes,
+        for (muscle, sets) in over ? now : peak?.muscles ?? [:] { by[tier(muscle), default: 0] += sets }
+        let used = over ? now.values.reduce(0, +) : letter == nil ? budget.usedSets : (peak?.total ?? budget.usedSets)
+        self.init(capacity: capacity, used: used, base: over ? used : weeks.first?.total ?? used, emphasizeMax: budget.emphasizeMax, by: by, minutes: minutes,
                   days: days, emphasizeCount: emphasized ?? budget.emphasizeCount,
-                  full: (budget.raiseCost.values.filter { $0 > 0 }.min() ?? .max) > capacity - used,
+                  full: !over && (budget.raiseCost.values.filter { $0 > 0 }.min() ?? .max) > capacity - used,
                   week: "a legnehezebb \(letter.map { "\($0.rawValue)\u{00A0}" } ?? "")héten")
     }
 
@@ -43,15 +49,16 @@ struct PlanBudget: Equatable {
         guard let intake, let capacity = intake.capacitySets else { return nil }
         var by: [MuscleTier: Int] = [:]
         for m in evaluation?.muscles ?? [] { by[tier(m.muscle), default: 0] += m.weeklySets }
-        self.init(capacity: capacity, used: intake.usedSets, emphasizeMax: intake.emphasizeMax, by: by, minutes: minutes,
+        self.init(capacity: capacity, used: intake.usedSets, base: intake.usedSets, emphasizeMax: intake.emphasizeMax, by: by, minutes: minutes,
                   days: days, emphasizeCount: emphasized,
                   full: !intake.raiseAllowed.isEmpty && !intake.raiseAllowed.values.contains(true), week: "az első héten")
     }
 
-    private init(capacity: Int, used: Int, emphasizeMax: Int, by: [MuscleTier: Int], minutes: Int, days: Int,
+    private init(capacity: Int, used: Int, base: Int, emphasizeMax: Int, by: [MuscleTier: Int], minutes: Int, days: Int,
                  emphasizeCount: Int, full: Bool, week: String) {
         self.capacity = capacity
         self.used = used
+        self.base = base
         self.emphasizeMax = emphasizeMax
         emphasize = by[.emphasize] ?? 0
         grow = by[.grow] ?? 0
