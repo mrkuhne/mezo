@@ -12,8 +12,6 @@ import io.mrkuhne.mezo.feature.character.repository.CharacterObservationReposito
 import io.mrkuhne.mezo.feature.character.repository.CharacterRunRepository;
 import io.mrkuhne.mezo.feature.character.service.CharacterObservationService;
 import io.mrkuhne.mezo.feature.character.service.CharacterSignalReads;
-import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
-import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
 import io.mrkuhne.mezo.support.RecordingCompanionLlm;
 import io.mrkuhne.mezo.support.populator.CharacterReplyPopulator;
@@ -52,7 +50,6 @@ class CharacterObservationAgainIT extends ApiIntegrationTest {
     @Autowired private MealPopulator meals;
     @Autowired private CheckInPopulator checkIns;
     @Autowired private JournalPopulator journal;
-    @Autowired private JournalEntryRepository journalEntries;
     @Autowired private WaterLogPopulator water;
     @Autowired private RecordingCompanionLlm recorder;
 
@@ -168,7 +165,8 @@ class CharacterObservationAgainIT extends ApiIntegrationTest {
     /** The day stays done for everybody who waits for it, and what got no answer is asked again the next night. */
     @Test
     void aFailedSecondLookIsTriedAgain() {
-        JournalEntryEntity entry = journal.createEntry(owner, DAY, "[fake-fail] Mégis írtam.", "quickinput");
+        journal.createEntry(owner, DAY, "Mégis írtam.", "quickinput");
+        recorder.leaveUnanswered(call -> call.prompt().contains("Te vagy a Pszichológus"));
         service.generateForDay(owner, DAY);
 
         assertThat(run().getStatus()).isEqualTo("SUCCESS");
@@ -177,11 +175,30 @@ class CharacterObservationAgainIT extends ApiIntegrationTest {
 
         service.generateForDay(owner, DAY);
         assertThat(recorder.calls()).as("the psychologist only").hasSize(1);
-
-        entry.setText("Mégis írtam.");
-        journalEntries.saveAndFlush(entry);
-        service.generateForDay(owner, DAY);
         assertThat(keys(only("pszichologus"))).containsExactly("journal-note");
+    }
+
+    /** mezo-r36n9.585: an expert that knows a signal alone scolds a day it does not know. */
+    @Test
+    void everyExpertKnowsTheDayBehindItsSignals() {
+        journal.createEntry(owner, DAY, "Mégis írtam valamit.", "quickinput");
+        water.createWaterLog(owner, DAY, 700);
+        service.generateForDay(owner, DAY);
+
+        assertThat(recorder.calls()).hasSize(2).allSatisfy(call -> {
+            assertThat(call.prompt()).contains("Naplóbejegyzés; saját szavaival: „Mégis írtam valamit.”", "Víz: 0,7 l");
+            assertThat(call.prompt().indexOf("A fenti kép csak háttér")).as("the signals are the task, they come last")
+                .isGreaterThan(call.prompt().indexOf("Víz: 0,7 l")).isLessThan(call.prompt().indexOf("\n1. "));
+        });
+    }
+
+    /** A model call takes many seconds: no connection waits for it, and a source that fails takes no answer with it. */
+    @Test
+    void theExpertsAreAskedOutsideTheSave() {
+        journal.createEntry(owner, DAY, "Mégis írtam valamit.", "quickinput");
+        service.generateForDay(owner, DAY);
+
+        assertThat(recorder.calls()).hasSize(2).noneMatch(RecordingCompanionLlm.Call::saving);
     }
 
     /** The signals are the day's own; if one named the moment of asking, every night would ask again. */

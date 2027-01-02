@@ -88,7 +88,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         AiFeature.TRAINING_TECHNIQUE, AiFeature.TRAINING_REVIEW, AiFeature.HABIT_SUGGESTION,
         AiFeature.LIFE_GOAL_SUGGESTION, AiFeature.NIGHT_REVIEW, AiFeature.DIAGNOSIS, AiFeature.EXPERT_EXPERIMENT,
         AiFeature.EXPERT_PREDICTION, AiFeature.CHARACTER_REPLY, AiFeature.TEAM_CHAT, AiFeature.TEAM_CHAT_REPLY,
-        AiFeature.CHAT_PLAN, AiFeature.CHAT_RETRY);
+        AiFeature.CHAT_PLAN, AiFeature.CHAT_RETRY, AiFeature.OBSERVATION);
 
     /**
      * Two kinds of exception. An advice reads only the kinds its own suggestion is about, so there is no one text to look
@@ -114,7 +114,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             .filter(f -> !CHECKED_ELSEWHERE.containsKey(f)).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 8;
+    private static final int STILL_TO_MOVE_AT_MOST = 7;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
@@ -151,7 +151,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     /** The last day of a text about a period that is over; every other text is about today. */
     private final Map<AiFeature, LocalDate> closed = Map.of(AiFeature.DAY_REVIEW, yesterday, AiFeature.MEMOIR, yesterday,
         AiFeature.WEEKLY_REVIEW, yesterday, AiFeature.WEEKLY_SUGGESTION, yesterday,
-        AiFeature.DAILY_SUMMARY, yesterday.minusDays(1));
+        AiFeature.DAILY_SUMMARY, yesterday.minusDays(1), AiFeature.OBSERVATION, yesterday);
 
     /** What makes each feature write. */
     @BeforeEach

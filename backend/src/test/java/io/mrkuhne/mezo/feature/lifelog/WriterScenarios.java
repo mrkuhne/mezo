@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.CreateConversationRequest.ChannelEnum;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.boop.service.NightScenario;
 import io.mrkuhne.mezo.feature.character.entity.TeamChatThreadEntity;
+import io.mrkuhne.mezo.feature.character.service.CharacterObservationService;
 import io.mrkuhne.mezo.feature.character.service.CharacterReplyEvaluation;
 import io.mrkuhne.mezo.feature.character.service.chat.TeamChatReplyVoiceWriter;
 import io.mrkuhne.mezo.feature.character.service.chat.TeamChatVoiceWriter;
@@ -17,6 +18,7 @@ import io.mrkuhne.mezo.feature.proactive.entity.DiagnosisEntity;
 import io.mrkuhne.mezo.feature.proactive.service.DiagnosisGenerator;
 import io.mrkuhne.mezo.support.populator.CharacterReplyPopulator;
 import io.mrkuhne.mezo.support.populator.CheckInPopulator;
+import io.mrkuhne.mezo.support.populator.JournalPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -41,6 +43,8 @@ public class WriterScenarios {
     @Autowired private NightScenario nights;
     @Autowired private DiagnosisGenerator diagnoses;
     @Autowired private SzakertokProposer experts;
+    @Autowired private CharacterObservationService observations;
+    @Autowired private JournalPopulator journal;
     @Autowired private CharacterReplyEvaluation replies;
     @Autowired private CharacterReplyPopulator character;
     @Autowired private TeamChatVoiceWriter teamChat;
@@ -68,6 +72,10 @@ public class WriterScenarios {
             daysBefore(o, 12);
             character.claim(o);
             experts.proposePrediction(o, today);
+        });
+        all.put(AiFeature.OBSERVATION, o -> {
+            journal.createEntry(o, today.minusDays(1), "Fáradtan keltem.", "quickinput");
+            observations.generateForDay(o, today.minusDays(1));
         });
         all.put(AiFeature.CHARACTER_REPLY,
             o -> replies.evaluate(character.savedReply(o, character.claim(o), "Csak hétköznap van így.")));

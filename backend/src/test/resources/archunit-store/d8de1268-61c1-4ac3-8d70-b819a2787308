@@ -72,8 +72,6 @@ io.mrkuhne.mezo.feature.companion.flags.service.rule.ProtocolLapseRule reads Sup
 io.mrkuhne.mezo.feature.companion.flags.service.rule.ProtocolLapseRule reads WorkoutSessionRepository
 io.mrkuhne.mezo.feature.companion.flags.service.rule.RapidWeightLossRule reads WeightLogRepository
 io.mrkuhne.mezo.feature.companion.flags.service.rule.RecoveryNeededRule reads CheckInRepository
-io.mrkuhne.mezo.feature.companion.graph.service.LifeEventExtractionService reads JournalEntryRepository
-io.mrkuhne.mezo.feature.companion.graph.service.LifeEventExtractionService reads RitualDayRepository
 io.mrkuhne.mezo.feature.companion.profile.service.ProfileAssembler reads DecisionEntryRepository
 io.mrkuhne.mezo.feature.companion.reflection.service.EffectLinkService reads MentionRepository
 io.mrkuhne.mezo.feature.companion.reflection.service.QuickNoticeService reads GratitudeEntryRepository
@@ -98,13 +96,7 @@ io.mrkuhne.mezo.feature.companion.service.MetricSeriesService reads HabitDayRepo
 io.mrkuhne.mezo.feature.companion.service.MetricSeriesService reads MedicationDoseRepository
 io.mrkuhne.mezo.feature.companion.service.MetricSeriesService reads RitualDayRepository
 io.mrkuhne.mezo.feature.companion.service.MetricSeriesService reads WorkoutSessionRepository
-io.mrkuhne.mezo.feature.companion.service.PersonExtractionService reads DecisionEntryRepository
-io.mrkuhne.mezo.feature.companion.service.PersonExtractionService reads GratitudeEntryRepository
-io.mrkuhne.mezo.feature.companion.service.PersonExtractionService reads JournalEntryRepository
 io.mrkuhne.mezo.feature.companion.service.PersonExtractionService reads MentionRepository
-io.mrkuhne.mezo.feature.companion.service.PersonExtractionService reads RitualDayRepository
-io.mrkuhne.mezo.feature.companion.service.PersonExtractionService reads SportSessionRepository
-io.mrkuhne.mezo.feature.companion.service.PersonExtractionService reads WorkoutSessionRepository
 io.mrkuhne.mezo.feature.companion.service.PersonalBaselineContext reads WeightLogRepository
 io.mrkuhne.mezo.feature.companion.service.RestatingTurns reads MentionRepository
 io.mrkuhne.mezo.feature.companion.service.WeightByDateSupport reads WeightLogRepository

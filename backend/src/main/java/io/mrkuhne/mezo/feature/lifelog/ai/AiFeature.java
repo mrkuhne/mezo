@@ -107,7 +107,8 @@ public enum AiFeature {
         remembered("quarterly", 31, Detail.HEADLINE), "season_candidates"),
 
     // ---- the experts
-    OBSERVATION("character", new Recomputed(), learner("observation", 7), "observe"),
+    OBSERVATION("character", new Recomputed(), learner("observation", 2).budgetChars(8_000)
+        .exclude(FactType.MENTION, "an observation is about him, not about who he named"), "observe"),
     COUNCIL("character", new Recomputed(), learner("council", 14), "crosstalk", "propose", "skeptic", "integrate",
         "integrate-complex"),
     COUNCIL_MONTHLY("character", new Recomputed(), learner("council_monthly", 31), "monthly"),
