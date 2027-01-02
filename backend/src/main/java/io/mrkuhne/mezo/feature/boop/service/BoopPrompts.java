@@ -210,10 +210,11 @@ final class BoopPrompts {
             .append(", fehérje ").append(d.proteinG()).append(" g / cél ")
             .append(d.proteinTarget() <= 0 ? NO_DATA : d.proteinTarget() + " g")
             .append('\n');
-        String ahead = d.meals() == null ? "" : d.meals().stream().filter(m -> !m.logged())
-            .map(m -> RuleVerdicts.hhmm(m.time()) + " " + m.title()).collect(Collectors.joining(", "));
-        if (!ahead.isEmpty()) {
-            b.append("[Hátralévő étkezések] ").append(ahead).append('\n');
+        if (d.meals() != null && !d.meals().isEmpty()) {
+            String ahead = d.meals().stream()
+                .filter(m -> !m.logged() && m.time() != null && !m.time().isBefore(now))
+                .map(m -> RuleVerdicts.hhmm(m.time()) + " " + m.title()).collect(Collectors.joining(", "));
+            b.append("[Hátralévő étkezések] ").append(ahead.isEmpty() ? "mára nincs" : ahead).append('\n');
         }
         b.append("[Naptár] ").append(calendar(d)).append('\n');
         if (conflict != null) {

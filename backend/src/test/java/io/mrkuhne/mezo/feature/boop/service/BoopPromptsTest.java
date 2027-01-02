@@ -68,6 +68,18 @@ class BoopPromptsTest {
         assertThat(prompt).contains("[Hátralévő étkezések] 12:30 Ebéd\n").doesNotContain("Zabkása");
     }
 
+    /** In the evening a planned mid-morning snack was told as still ahead, and the tip put it to tomorrow morning. */
+    @Test
+    void aPlannedMealWhoseTimeIsOverIsNotAhead() {
+        BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of(), List.of(
+            new BoopDay.Meal(LocalTime.of(9, 41), "Tízórai", "snack", 200, 10, false),
+            new BoopDay.Meal(LocalTime.of(19, 30), "Vacsora", "dinner", 700, 45, false)));
+
+        assertThat(prompts.context(d, SCORES, LocalTime.of(18, 0), null))
+            .contains("[Hátralévő étkezések] 19:30 Vacsora\n").doesNotContain("Tízórai");
+        assertThat(prompts.context(d, SCORES, LocalTime.of(20, 0), null)).contains("[Hátralévő étkezések] mára nincs\n");
+    }
+
     @Test
     void regeneracioLineCarriesTheSignalsButNeverTheNumber() {
         BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of())
