@@ -296,6 +296,31 @@ struct PRVWizardTests {
         #expect(f.page == .sport)
     }
 
+    /// Approving an empty „Nem" would take every sport out of his week (mezo-r36n9.640).
+    @Test func aNewRutinOpensWithTheSportsHeHas() async {
+        let week = [SportSlot(dayOfWeek: 1, time: "18:00", durationMin: 120, kind: "match", location: "Csarnok")]
+        func model(_ d: RutinDraft) -> RTModel {
+            RTModel(draft: d, client: nil, body: nil, weights: nil, store: nil, schedule: { week })
+        }
+        let new = model(RutinDraft())
+        await new.takeSports()
+        #expect(new.sportOn && new.draft.sportSlots.first?.location == "Csarnok" && new.draft.sportSlots.first?.kind == "match")
+        var said = RutinDraft(); said.step = RutinStep.flow.firstIndex(of: .het)!
+        let later = model(said)
+        await later.takeSports()
+        #expect(!later.sportOn, "he said no: it stays no")
+    }
+
+    @Test func yesWithoutASportHoldsTheStep() {
+        var d = RutinDraft(); d.sportOn = true
+        let m = RTModel(draft: d, client: nil, body: nil, weights: nil, store: nil)
+        #expect(m.blocked(on: .sport) != nil)
+        m.draft.replaceSport(SportPlan(sport: "running", days: [SportPlanDay(dayOfWeek: 2, time: "06:30", durationMin: 45)]))
+        #expect(m.blocked(on: .sport) == nil && m.sportName == "Futás")
+        m.sportOn = false
+        #expect(m.blocked(on: .sport) == nil)
+    }
+
     @Test func aReviewLaunchApprovesWithoutSendingAndShowsTheLoader() async {
         let f = flow(at: .jovahagy, lancaid: false)
         f.next(szokasok: nil)
@@ -368,7 +393,7 @@ struct PRVWizardTests {
     }
 
     @Test func hisDayFollowsTheWakingAndWhatTheDayHolds() {
-        var draft = RutinDraft(); draft.gymDays = [0: 1]; draft.sportOn = true; draft.sportDays = [2]
+        var draft = RutinDraft(); draft.gymDays = [0: 1]; draft.sportOn = true; draft.sportSlots = [EvadSportSlot(dayOfWeek: 2, time: "19:00", durationMin: 90, sport: "volleyball")]
         let m = RTModel(draft: draft, client: nil, body: nil, weights: nil, store: nil)
         m.meals = 4
         for _ in 0..<10 { m.stepWake(15) }

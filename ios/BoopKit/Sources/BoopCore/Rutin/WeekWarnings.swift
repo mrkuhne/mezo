@@ -15,7 +15,7 @@ public enum WeekWarnings {
     /// - Parameters:
     ///   - gymDays: weekday (0 = hétfő) → slot (0 reggel · 1 délután · 2 este).
     ///   - sportEndMinute / bedMinute: minutes after midnight.
-    public static func check(gymDays: [Int: Int], gymWanted: Int, sportDays: [Int], sportWanted: Int, sportEndMinute: Int,
+    public static func check(gymDays: [Int: Int], gymWanted: Int, sportDays: [Int], sportEndMinute: Int,
                              sportHard: Bool, bedMinute: Int, sportName: String = "Sport") -> [WeekWarning] {
         var w: [WeekWarning] = []
         if gymDays.count < gymWanted {
@@ -25,10 +25,6 @@ public enum WeekWarnings {
         if gymDays.count > gymWanted {
             w.append(.init(key: "many", title: "\(gymDays.count - gymWanted) nappal többet jelöltél",
                            line: "Heti \(gymWanted) edzést adtál meg. Vegyél le egy napot, vagy lépj vissza és emeld a számot.", mild: false))
-        }
-        if sportDays.count != sportWanted {
-            w.append(.init(key: "sport", title: "\(sportName): \(sportDays.count) / \(sportWanted) nap kijelölve",
-                           line: "Jelöld ki, mely napokon van.", mild: false))
         }
         for d in 0..<5 where gymDays[d] != nil && gymDays[d + 1] != nil && gymDays[d + 2] != nil {
             w.append(.init(key: "row\(d)", title: "\(days[d])–\(days[d + 2]): három edzésnap egymás után",

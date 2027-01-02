@@ -129,6 +129,62 @@ class SportEventContractIT extends ApiIntegrationTest {
         assertHasFieldError(body, "kind", "VALIDATION_INVALID_VALUE");
     }
 
+    // ---- PUT (mezo-r36n9.640) ---------------------------------------------------
+
+    @Test
+    void testUpdateSportEvent_shouldReturn401_whenUnauthenticated() {
+        putForBody("/api/train/sport-events/" + UUID.randomUUID(), eventReq(LocalDate.now()).build(), null,
+            HttpStatus.UNAUTHORIZED, Void.class);
+    }
+
+    @Test
+    void testUpdateSportEvent_shouldChangeEveryField_whenOwned() {
+        HttpHeaders auth = ownerAuthHeaders();
+        LocalDate day = LocalDate.now().plusDays(3);
+        SportEventResponse created = postForBody("/api/train/sport-events",
+            eventReq(day).kind("match").sport("volleyball").location("BVSC csarnok").build(),
+            auth, HttpStatus.CREATED, SportEventResponse.class);
+
+        SportEventResponse updated = putForBody("/api/train/sport-events/" + created.getId(),
+            SportEventCreateRequest.builder().date(day.plusDays(1)).time("09:30").durationMin(330).kind("training")
+                .sport("hike").build(), auth, HttpStatus.OK, SportEventResponse.class);
+
+        assertThat(updated.getId()).isEqualTo(created.getId());
+        List<SportEventResponse> events =
+            getForList("/api/train/sport-events", auth, HttpStatus.OK, SportEventResponse.class);
+        assertThat(events).filteredOn(e -> e.getId().equals(created.getId())).singleElement().satisfies(e -> {
+            assertThat(e.getDate()).isEqualTo(day.plusDays(1));
+            assertThat(e.getTime()).isEqualTo("09:30");
+            assertThat(e.getDurationMin()).isEqualTo(330);
+            assertThat(e.getKind()).isEqualTo(SportEventResponse.KindEnum.TRAINING);
+            assertThat(e.getSport()).isEqualTo("hike");
+            assertThat(e.getLocation()).isNull(); // a cleared place stays cleared
+        });
+    }
+
+    @Test
+    void testUpdateSportEvent_shouldReturn404_whenAnotherOwners() {
+        HttpHeaders auth = ownerAuthHeaders();
+        SportEventResponse created = postForBody("/api/train/sport-events",
+            eventReq(LocalDate.now().plusDays(1)).build(), auth, HttpStatus.CREATED, SportEventResponse.class);
+
+        putForBody("/api/train/sport-events/" + created.getId(), eventReq(LocalDate.now()).time("06:00").build(),
+            registerUser("Sport Event Other").headers(), HttpStatus.NOT_FOUND, String.class);
+
+        List<SportEventResponse> events =
+            getForList("/api/train/sport-events", auth, HttpStatus.OK, SportEventResponse.class);
+        assertThat(events).filteredOn(e -> e.getId().equals(created.getId())).singleElement()
+            .satisfies(e -> assertThat(e.getTime()).isEqualTo("19:00"));
+    }
+
+    @Test
+    void testUpdateSportEvent_shouldReturn400RequiredField_whenDateMissing() {
+        String body = putForBody("/api/train/sport-events/" + UUID.randomUUID(),
+            SportEventCreateRequest.builder().time("19:00").durationMin(90).build(),
+            ownerAuthHeaders(), HttpStatus.BAD_REQUEST, String.class);
+        assertHasFieldError(body, "date", "VALIDATION_REQUIRED_FIELD");
+    }
+
     // ---- DELETE -----------------------------------------------------------------
 
     @Test

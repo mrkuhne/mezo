@@ -349,7 +349,7 @@ public class SportReadService {
             }
             SportLaneItem item = new SportLaneItem().layer(SportLaneItem.LayerEnum.GYM).label(w.label())
                 .time(w.start() == null ? null : w.start().format(HHMM))
-                .durationMin(span(w)).state(state(w.done(), day, d.today));
+                .durationMin(span(w)).state(state(w.done(), day, d.today)).planned(w.planned());
             if (w.done() && !loadUsed) {
                 item.load(doneLoad);
                 loadUsed = true;
@@ -363,7 +363,7 @@ public class SportReadService {
                     .time(i.getStartedAt() == null ? null
                         : i.getStartedAt().atZone(zoneProperties.zoneId()).toLocalTime().format(HHMM))
                     .durationMin(WorkoutWindowQueryService.gymMinutes(i, trainProperties.gymDefaultMinutes()))
-                    .state(SportItemState.DONE).load(loadUsed ? null : doneLoad));
+                    .state(SportItemState.DONE).load(loadUsed ? null : doneLoad).planned(false));
                 loadUsed = true;
             }
         }
@@ -385,7 +385,7 @@ public class SportReadService {
             }
             SportLaneItem item = new SportLaneItem().layer(SportLaneItem.LayerEnum.SPORT).sport(sportOf(w))
                 .time(w.start() == null ? null : w.start().format(HHMM)).durationMin(span(w))
-                .state(state(w.done(), day, d.today));
+                .state(state(w.done(), day, d.today)).planned(w.planned());
             if (w.done()) {
                 loggedFor(d, day, w, used).ifPresent(s -> item.load(SportMath.sportLoad(fact(s))));
             }

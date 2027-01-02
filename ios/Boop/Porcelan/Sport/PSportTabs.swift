@@ -378,13 +378,15 @@ struct PSportTest: View {
     let gaps: SportGaps?
     let week: SportOverview?
     let offline: Bool
+    /// The one-sentence lead above the map; the page behind the Edzés tab goes without it.
+    let head: Bool
     let why: (SportWhy) -> Void
     @State private var mode: SportMapMode
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(body: SportBodyWeek?, shoulder: SportShoulder?, gaps: SportGaps?, week: SportOverview?, offline: Bool,
-         why: @escaping (SportWhy) -> Void) {
-        self.body_ = body; self.shoulder = shoulder; self.gaps = gaps; self.week = week; self.offline = offline; self.why = why
+         head: Bool = true, why: @escaping (SportWhy) -> Void) {
+        self.body_ = body; self.shoulder = shoulder; self.gaps = gaps; self.week = week; self.offline = offline; self.why = why; self.head = head
         var start = SportMapMode.together
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "sportMap") {
@@ -403,7 +405,7 @@ struct PSportTest: View {
             PSportOffline(text: "Nincs net — a legutóbb látott képet mutatom.")
         }
         if let b = body_ {
-            PCAtlasNote(text: sportTestHead(b).sentence)
+            if head { PCAtlasNote(text: sportTestHead(b).sentence) }
             map(b)
         }
         if let s = shoulder {
@@ -413,7 +415,7 @@ struct PSportTest: View {
         }
         if let g = gaps {
             VStack(alignment: .leading, spacing: 14) {
-                PCCalmCard("Pihenő a kettő között", icon: "moon.fill", hue: .sleep, status: "ezen a héten", quiet: true, pressed: true, inset: true) { rest(g) }
+                PCCalmCard("Pihenő kondi és sport között", icon: "moon.fill", hue: .sleep, status: "ezen a héten", quiet: true, pressed: true, inset: true) { rest(g) }
             }
         }
         if let w = week { PSportHints(lines: sportHints(w), why: why) }
@@ -445,7 +447,7 @@ struct PSportTest: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
-                let figures = sportTestFigures(b, gaps: gaps)
+                let figures = head ? sportTestFigures(b, gaps: gaps) : []
                 if !figures.isEmpty { PSportFigures(figures: figures) }
             }
         }
@@ -512,8 +514,9 @@ struct PSportTest: View {
                     }
                     .frame(height: 14)
                     Text(r.gap).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink)
-                        .lineLimit(1).minimumScaleFactor(0.7).frame(width: 52, alignment: .trailing)
+                        .lineLimit(1).minimumScaleFactor(0.7).frame(width: 64, alignment: .trailing)
                 }
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // a strip with its day and hours: one line is the picture
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(r.accessibility)
             }

@@ -17,7 +17,7 @@ struct SportLogSheet: View {
     let remove: (() async throws -> Void)?
     @State var confirmDelete = false
     @Environment(\.dismiss) var dismiss
-    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
+    @Environment(RitmusEnvironment.self) var ritmus: RitmusEnvironment?
     @Environment(\.dynamicTypeSize) var typeSize
     @State var kind: SportKind
     @State var minutes: Int
@@ -34,6 +34,8 @@ struct SportLogSheet: View {
     /// The movement Atlas noticed and he now names (`mezo-r36n9.547`): its own start and length, both his to correct.
     var detected: DetectedMovement?
     @State var startedAt = Date()
+    /// The planned session this log is for (the day card's check): named on the sheet, and the log lands on its day.
+    var plannedFor: SportLogDay?
     /// His own pick; until then the suggested effort follows the kind.
     @State var effortPicked = false
 
@@ -46,11 +48,13 @@ struct SportLogSheet: View {
         _rpe = State(initialValue: DetectedMovement.effort(for: detected.guess))
     }
 
-    init(tonight: SportTonight?, lastRpe: Int, withWhen: Bool = false, saved: @escaping (SportSessionPayload) -> Void) {
+    init(tonight: SportTonight?, lastRpe: Int, withWhen: Bool = false, plannedFor: SportLogDay? = nil,
+         saved: @escaping (SportSessionPayload) -> Void) {
+        self.plannedFor = plannedFor
         self.tonight = tonight; self.saved = saved; editing = nil; update = nil; remove = nil
         self.withWhen = withWhen
-        _kind = State(initialValue: tonight?.sportKind ?? .volleyball)
-        _minutes = State(initialValue: tonight?.health?.minutes ?? tonight?.durationMin ?? 90)
+        _kind = State(initialValue: plannedFor?.kind ?? tonight?.sportKind ?? .volleyball)
+        _minutes = State(initialValue: tonight?.health?.minutes ?? plannedFor?.minutes ?? tonight?.durationMin ?? 90)
         _rpe = State(initialValue: (1...10).contains(lastRpe) ? lastRpe : 6)
     }
 
@@ -77,6 +81,7 @@ struct SportLogSheet: View {
         if editing != nil { return "Alkalom javítása" }
         if detected != nil { return "Mi volt ez?" }
         guard let h = health else { return "Mit sportoltál?" }
+        if plannedFor != nil { return kind.name }
         return "\(kind.name) · ma\(sportStartClock(h).map { " \($0)" } ?? "")"
     }
 
@@ -96,19 +101,11 @@ struct SportLogSheet: View {
         busy = true
         defer { busy = false }
         let now = BoopClock.now()
-        let h = health
-        var payload = SportSessionPayload(
-            sport: kind.rawValue, date: ritmus.day(of: now),
-            time: h.flatMap { sportStartClock($0) } ?? tonight?.time ?? clockLabel(now),
-            durationMinutes: h?.minutes ?? minutes,
-            setsPlayed: kind.hasSetsAndShoulder ? sets : nil, rpe: Double(rpe),
-            shoulderStrain: kind.hasSetsAndShoulder ? shoulder : nil,
-            notes: note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : note,
-            kcalOverride: h?.kcal)
+        var payload = payload(today: ritmus.day(of: now), now: now)
         if let detected {
             payload.kcalOverride = detected.kcal(for: minutes)
             payload = Self.dated(payload, day: ritmus.day(of: startedAt), moment: startedAt)
-        } else if withWhen, h == nil {
+        } else if withWhen, health == nil {
             let moment = whenResolved(when, now: now, calendar: .current)
             payload = Self.dated(payload, day: ritmus.day(of: moment), moment: moment)
         }
@@ -122,6 +119,20 @@ struct SportLogSheet: View {
 }
 
 extension SportLogSheet {
+    /// What he sees on the sheet, for the planned day or for now. A past day's session without a time stays without one.
+    func payload(today: String, now: Date) -> SportSessionPayload {
+        let h = health
+        let day = plannedFor?.date ?? today
+        return SportSessionPayload(
+            sport: kind.rawValue, date: day,
+            time: h.flatMap { sportStartClock($0) } ?? plannedFor?.time ?? tonight?.time ?? (day == today ? clockLabel(now) : nil),
+            durationMinutes: h?.minutes ?? minutes,
+            setsPlayed: kind.hasSetsAndShoulder ? sets : nil, rpe: Double(rpe),
+            shoulderStrain: kind.hasSetsAndShoulder ? shoulder : nil,
+            notes: note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : note,
+            kcalOverride: h?.kcal)
+    }
+
     /// The session moved to the „Mikor?" choice: its day and its clock time reach the server unchanged.
     static func dated(_ payload: SportSessionPayload, day: String, moment: Date) -> SportSessionPayload {
         var p = payload
@@ -145,6 +156,8 @@ extension SportLogSheet {
 /// Sport → „Ma kihagyom" (spec §5.6): eight reasons; illness or injury does not count as a skip, and the gym follows.
 struct SportSkipSheet: View {
     let tonight: SportTonight?
+    /// The session's day when it is not today (nil = today).
+    var date: String?
     let skip: (SportSkipReason) async throws -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @State var reason: SportSkipReason = .TIRED
@@ -158,6 +171,13 @@ struct SportSkipSheet: View {
     }
 
     var kind: SportKind { tonight?.sportKind ?? .other }
+
+    static func title(date: String?, kind: SportKind) -> String {
+        "Kihagyod a \(date.map(hetDayAdjective) ?? "mai") \(sportAccusative(kind))?"
+    }
+    static func line(date: String?, time: String?) -> String {
+        [date.map { hetDayLine($0, today: "") } ?? "Ma", time.map(hetClock)].compactMap { $0 }.joined(separator: " · ")
+    }
 
     func send() async {
         busy = true

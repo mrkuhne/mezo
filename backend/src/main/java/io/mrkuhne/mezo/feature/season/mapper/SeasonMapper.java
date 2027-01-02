@@ -53,7 +53,8 @@ public class SeasonMapper {
             d.getGymDays() == null ? List.of() : d.getGymDays().stream().distinct().sorted().toList(),
             d.getGymTime(),
             d.getSport() == null ? List.of() : d.getSport().stream()
-                .map(s -> new SeasonDraftJson.SportSlot(s.getDayOfWeek(), s.getTime(), s.getDurationMin(), s.getSport()))
+                .map(s -> new SeasonDraftJson.SportSlot(s.getDayOfWeek(), s.getTime(), s.getDurationMin(), s.getSport(),
+                    s.getKind(), blankToNull(s.getLocation()), blankToNull(s.getIntensityLabel())))
                 .toList(),
             d.getSleepAnchor() == null ? null
                 : new SeasonDraftJson.SleepAnchor(d.getSleepAnchor().getAnchor().getValue(), d.getSleepAnchor().getTime()),
@@ -61,6 +62,10 @@ public class SeasonMapper {
             d.getBlock() == null ? null : new SeasonDraftJson.Block(d.getBlock().getSource().getValue(),
                 d.getBlock().getMesocycleId(), d.getBlock().getTemplateId()),
             rutin(d.getRutin()));
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.strip();
     }
 
     private static SeasonDraftJson.Rutin rutin(SeasonRutin r) {
@@ -116,7 +121,8 @@ public class SeasonMapper {
             .gymDays(new ArrayList<>(j.gymDaysOrEmpty()))
             .gymTime(j.gymTime())
             .sport(new ArrayList<>(j.sportOrEmpty().stream().map(s -> SeasonSportSlot.builder()
-                .dayOfWeek(s.dayOfWeek()).time(s.time()).durationMin(s.durationMin()).sport(s.sport()).build()).toList()))
+                .dayOfWeek(s.dayOfWeek()).time(s.time()).durationMin(s.durationMin()).sport(s.sport())
+                .kind(s.kind()).location(s.location()).intensityLabel(s.intensityLabel()).build()).toList()))
             .sleepAnchor(j.sleepAnchor() == null ? null : SeasonSleepAnchor.builder()
                 .anchor(SeasonSleepAnchor.AnchorEnum.fromValue(j.sleepAnchor().anchor()))
                 .time(j.sleepAnchor().time()).build())

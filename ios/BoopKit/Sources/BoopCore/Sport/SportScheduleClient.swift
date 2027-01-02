@@ -23,6 +23,11 @@ extension SportClient {
         try await raw.send(.post, "/api/train/sport-events", operationID: "createSportEvent", body: draft.body)
     }
 
+    /// Changes an event; every field is sent.
+    public func updateEvent(id: String, _ draft: SportEventDraft) async throws(PlanFetchError) -> SportEvent {
+        try await raw.send(.put, "/api/train/sport-events/\(id)", operationID: "updateSportEvent", body: draft.body)
+    }
+
     /// Deletes an event. Gone already counts as deleted.
     public func deleteEvent(id: String) async throws(PlanFetchError) {
         do {

@@ -256,6 +256,25 @@ struct SportStoreTests {
         #expect(sportMoment(store.week!) == .done)            // still shown until the server has it
     }
 
+    /// The day card's check writes the day it shows (`mezo-r36n9.640`): that day shows it at once, tonight stays open.
+    @Test func aPastDaysQueuedLogShowsOnItsOwnDay() async throws {
+        let stub = StubTransport()
+        stub.on("getSportOverview", .json(200, SportFixtures.week()))
+        stub.on("getSportOverview", .json(200, SportFixtures.week()))
+        let store = SportStore(client: SportClient(raw: SportFixtures.raw(stub)), cache: ServerCache(directory: Self.tempDir()))
+        await store.load()
+        let before = try #require(store.week)
+        store.noteLogged(SportSessionPayload(sport: "running", date: "2026-11-24", time: "06:30", durationMinutes: 45, rpe: 6))
+        func done(_ o: SportOverview?) -> Bool {
+            o?.days.first { $0.date == "2026-11-24" }?.sport.contains { $0.done && $0.kind == .running && $0.time == "06:30" } == true
+        }
+        #expect(done(store.week))
+        #expect(store.week?.tonight == before.tonight && store.week?.todayDay == before.todayDay)
+        #expect(store.week?.weekCount?.done == (before.weekCount?.done ?? 0) + 1)
+        await store.load(force: true)
+        #expect(done(store.week), "still shown until the server has it")
+    }
+
     /// A walk is no volleyball: tonight's plan stays open (mezo-r36n9.547).
     @Test func aQueuedWalkLeavesThePlannedSportOpen() async throws {
         let stub = StubTransport()

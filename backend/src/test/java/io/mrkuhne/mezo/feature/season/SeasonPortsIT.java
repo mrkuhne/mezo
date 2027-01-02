@@ -41,6 +41,7 @@ class SeasonPortsIT extends AbstractIntegrationTest {
     @Autowired private SleepGoalPopulator sleepGoalPopulator;
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private io.mrkuhne.mezo.feature.train.repository.GymScheduleSlotRepository gymRepo;
+    @Autowired private io.mrkuhne.mezo.feature.train.repository.SportScheduleSlotRepository sportRepo;
 
     @Test
     void replaceSlotsRecomputesGoal() {
@@ -96,6 +97,75 @@ class SeasonPortsIT extends AbstractIntegrationTest {
         trainPort.replaceSlots(owner, draftAt(List.of(0, 2, 5), "07:00")); // an explicit new time moves them all
         assertThat(times(owner)).containsExactly("0@07:00", "2@07:00", "5@07:00");
         assertThat(trainPort.currentSchedule(owner).gymTime()).isEqualTo("07:00");
+    }
+
+    /** A Rutin approve writes back what the draft holds: two sports, each with its own hour, kind and place. */
+    @Test
+    void replaceSlotsKeepsTwoSportsWithTheirOwnHoursKindAndPlace() {
+        UUID owner = databasePopulator.populateUser("season-ports-sport@test.local");
+
+        trainPort.replaceSlots(owner, sportDraft(
+            new SeasonDraftJson.SportSlot(0, "18:00", 120, "volleyball", "match", "Sportcsarnok", "hard"),
+            new SeasonDraftJson.SportSlot(2, "06:30", 45, "running", "training", null, null)));
+
+        assertThat(sport(owner)).containsExactly("0@18:00 120 volleyball match Sportcsarnok hard",
+            "2@06:30 45 running training null null");
+        assertThat(trainPort.currentSchedule(owner).sport()).first()
+            .isEqualTo(new SeasonDraftJson.SportSlot(0, "18:00", 120, "volleyball", "match", "Sportcsarnok", "hard"));
+    }
+
+    @Test
+    void replaceSlotsKeepsBothSlotsOfOneSportOnOneDay() {
+        UUID owner = databasePopulator.populateUser("season-ports-twice@test.local");
+
+        trainPort.replaceSlots(owner, sportDraft(
+            new SeasonDraftJson.SportSlot(5, "10:00", 90, "volleyball", "training", "A terem", null),
+            new SeasonDraftJson.SportSlot(5, "18:00", 120, "volleyball", "match", "B terem", null)));
+
+        assertThat(sport(owner)).containsExactly("5@10:00 90 volleyball training A terem null",
+            "5@18:00 120 volleyball match B terem null");
+
+        // an older app sends the two without their kind and place: each takes its own back, by its hour
+        trainPort.replaceSlots(owner, sportDraft(new SeasonDraftJson.SportSlot(5, "10:00", 90, "volleyball"),
+            new SeasonDraftJson.SportSlot(5, "18:00", 120, "volleyball")));
+
+        assertThat(sport(owner)).containsExactly("5@10:00 90 volleyball training A terem null",
+            "5@18:00 120 volleyball match B terem null");
+    }
+
+    @Test
+    void replaceSlotsFallsBackToTodaysKindAndPlaceWhenTheDraftHasNone() {
+        UUID owner = databasePopulator.populateUser("season-ports-old@test.local");
+        trainPopulator.createScheduleSlot(owner, 1, "18:00", 120, "match");
+
+        trainPort.replaceSlots(owner, sportDraft(new SeasonDraftJson.SportSlot(1, "19:00", 120, "volleyball"),
+            new SeasonDraftJson.SportSlot(3, "19:00", 60, "volleyball")));
+
+        assertThat(sport(owner)).containsExactly("1@19:00 120 volleyball match BVSC csarnok közepes",
+            "3@19:00 60 volleyball training null null");
+    }
+
+    /** A draft that names the kind knows the whole slot: a place he cleared stays cleared. */
+    @Test
+    void replaceSlotsClearsThePlaceWhenTheDraftNamesTheKindWithoutOne() {
+        UUID owner = databasePopulator.populateUser("season-ports-clear@test.local");
+        trainPopulator.createScheduleSlot(owner, 1, "18:00", 120, "match");
+
+        trainPort.replaceSlots(owner,
+            sportDraft(new SeasonDraftJson.SportSlot(1, "18:00", 120, "volleyball", "match", null, null)));
+
+        assertThat(sport(owner)).containsExactly("1@18:00 120 volleyball match null null");
+    }
+
+    private List<String> sport(UUID owner) {
+        return sportRepo.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(owner).stream()
+            .map(s -> "%d@%s %d %s %s %s %s".formatted(s.getDayOfWeek(), s.getTime(), s.getDurationMin(), s.getSport(),
+                s.getKind(), s.getLocation(), s.getIntensityLabel())).toList();
+    }
+
+    private static SeasonDraftJson sportDraft(SeasonDraftJson.SportSlot... slots) {
+        return new SeasonDraftJson("Évad", "cut", null, null, null, LocalDate.now(), 8, List.of(), null, List.of(slots),
+            null, List.of(), null);
     }
 
     private List<String> times(UUID owner) {

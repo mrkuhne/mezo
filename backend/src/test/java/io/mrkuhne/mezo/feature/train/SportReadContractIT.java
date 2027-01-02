@@ -166,6 +166,35 @@ class SportReadContractIT extends ApiIntegrationTest {
         });
     }
 
+    /** The phone counts planned sessions: one he adds on a free day raises neither number (mezo-r36n9.640). */
+    @Test
+    void testGetSportOverview_shouldMarkAnUnplannedSessionAsNotPlanned_whenItIsLoggedOnAFreeDay() {
+        RegisteredUser user = registerUser("Sport Unplanned");
+        LocalDate today = today();
+        train.createSportSessionAt(user.id(), today, "18:00", 90);
+
+        assertThat(day(overview(user), today).getSport()).singleElement().satisfies(i -> {
+            assertThat(i.getState()).isEqualTo(SportItemState.DONE);
+            assertThat(i.getPlanned()).isFalse();
+        });
+    }
+
+    @Test
+    void testGetSportOverview_shouldKeepPlannedTrue_whenAPlannedSlotIsDoneOrSkipped() {
+        RegisteredUser user = registerUser("Sport Planned");
+        LocalDate today = today();
+        train.createScheduleSlot(user.id(), dow(today), "18:00", 90, "training");
+        train.createSportSessionAt(user.id(), today, "18:00", 90);
+        train.createScheduleSlot(user.id(), dow(today), "10:00", 60, "training");
+        train.createGymSlot(user.id(), dow(today), "07:00");
+
+        SportOverviewResponse o = overview(user);
+
+        assertThat(day(o, today).getSport()).hasSize(2).allSatisfy(i -> assertThat(i.getPlanned()).isTrue());
+        assertThat(day(o, today).getSport()).extracting(i -> i.getState().getValue()).contains("DONE", "PLANNED");
+        assertThat(day(o, today).getGym()).allSatisfy(i -> assertThat(i.getPlanned()).isTrue());
+    }
+
     /** He named the watch's cycling something else: the same window is that session (mezo-r36n9.547). */
     @Test
     void testGetSportOverview_shouldNotOfferTheWorkoutAgain_whenItWasLoggedAsAnotherKind() {

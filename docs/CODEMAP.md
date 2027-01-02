@@ -1698,7 +1698,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/train/train-week-proposal.yml` — 2 operations
   - **endpoints:** GET /api/train/mesocycles/{id}/week-proposals ·
     POST /api/train/mesocycles/{id}/week-proposals/{proposalId}/decisions
-- **Contract** `api/feature/train/train.yml` — 83 operations
+- **Contract** `api/feature/train/train.yml` — 84 operations
   - **endpoints:** GET /api/train/mesocycles · POST /api/train/mesocycles/{id}/activate ·
     POST /api/train/mesocycles/{id}/close · POST /api/train/mesocycles/{id}/discard ·
     PUT /api/train/mesocycles/{id}/muscle-priorities · PUT /api/train/mesocycles/{id}/settings ·
@@ -1717,9 +1717,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     PUT /api/train/exercises/{id}/images · GET /api/train/exercise-records · GET /api/train/medals ·
     GET /api/train/sport-sessions · POST /api/train/sport-sessions · PUT /api/train/sport-sessions/{id} ·
     DELETE /api/train/sport-sessions/{id} · GET /api/train/sport-schedule · PUT /api/train/sport-schedule ·
-    GET /api/train/sport-events · POST /api/train/sport-events · DELETE /api/train/sport-events/{id} ·
-    GET /api/train/sport-slot-skips · GET /api/train/gym-schedule · PUT /api/train/gym-schedule ·
-    GET /api/train/workouts/today · GET /api/train/workouts · POST /api/train/workouts ·
+    GET /api/train/sport-events · POST /api/train/sport-events · PUT /api/train/sport-events/{id} ·
+    DELETE /api/train/sport-events/{id} · GET /api/train/sport-slot-skips · GET /api/train/gym-schedule ·
+    PUT /api/train/gym-schedule · GET /api/train/workouts/today · GET /api/train/workouts · POST /api/train/workouts ·
     POST /api/train/workouts/as-planned · GET /api/train/workouts/{id} · POST /api/train/workouts/{id}/sets ·
     PUT /api/train/workouts/{id}/sets/{setId} · DELETE /api/train/workouts/{id}/sets/{setId} ·
     POST /api/train/workouts/{id}/feedback · POST /api/train/workouts/{id}/skip ·

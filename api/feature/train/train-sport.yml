@@ -120,7 +120,7 @@ components:
         SKIPPED = skipped with a reason; MISSED = a past planned occurrence neither done nor skipped
     SportLaneItem:
       type: object
-      required: [layer, state]
+      required: [layer, state, planned]
       properties:
         layer: { type: string, enum: [GYM, SPORT] }
         sport: { type: string, nullable: true, description: The sport kind (SPORT layer only) }
@@ -130,6 +130,7 @@ components:
         state: { $ref: '#/components/schemas/SportItemState' }
         load: { type: integer, nullable: true, description: Session-RPE × minutes of the done session; null when unknown }
         skipId: { type: string, format: uuid, nullable: true, description: The skip to undo (SKIPPED only) }
+        planned: { type: boolean, default: true, description: 'False = nothing planned it (a session or workout logged on its own): the week count leaves it out' }
     SportWeekDay:
       type: object
       required: [date, gym, sport]

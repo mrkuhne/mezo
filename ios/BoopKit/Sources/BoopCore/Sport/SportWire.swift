@@ -58,8 +58,21 @@ public struct SportLaneItem: Codable, Equatable, Sendable {
     public var state: String
     public var load: Int?
     public var skipId: String?
+    /// False for something done that no plan asked for; missing (an older server or cache) counts as planned.
+    public var planned: Bool
+    private enum CodingKeys: String, CodingKey { case layer, sport, label, time, durationMin, state, load, skipId, planned }
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        layer = try c.decode(String.self, forKey: .layer)
+        sport = try c.decodeIfPresent(String.self, forKey: .sport); label = try c.decodeIfPresent(String.self, forKey: .label)
+        time = try c.decodeIfPresent(String.self, forKey: .time); durationMin = try c.decodeIfPresent(Int.self, forKey: .durationMin)
+        state = try c.decode(String.self, forKey: .state); load = try c.decodeIfPresent(Int.self, forKey: .load)
+        skipId = try c.decodeIfPresent(String.self, forKey: .skipId)
+        planned = try c.decodeIfPresent(Bool.self, forKey: .planned) ?? true
+    }
     public init(layer: String, sport: String? = nil, label: String? = nil, time: String? = nil, durationMin: Int? = nil,
-                state: String, load: Int? = nil, skipId: String? = nil) {
+                state: String, load: Int? = nil, skipId: String? = nil, planned: Bool = true) {
+        self.planned = planned
         self.layer = layer; self.sport = sport; self.label = label; self.time = time; self.durationMin = durationMin
         self.state = state; self.load = load; self.skipId = skipId
     }

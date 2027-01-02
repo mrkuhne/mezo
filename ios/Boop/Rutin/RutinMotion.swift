@@ -20,7 +20,9 @@ struct RutinPreviewRoot: View {
     /// food steps, and eight recipes picked, so the later steps show a real-looking week.
     static let previewFull: RTModel = {
         var draft = RutinDraft()
-        draft.gymDays = [0: 1, 1: 1, 3: 1, 4: 1]; draft.sportOn = true; draft.sportDays = [2, 5]
+        draft.gymDays = [0: 1, 1: 1, 3: 1, 4: 1]; draft.sportOn = true; draft.sportSlots = [
+            EvadSportSlot(dayOfWeek: 2, time: "19:00", durationMin: 90, sport: "volleyball", kind: "training", location: "Sportcsarnok"),
+            EvadSportSlot(dayOfWeek: 5, time: "10:00", durationMin: 120, sport: "volleyball", kind: "match", location: "Sportcsarnok")]
         let food = FoodClient(client: makeClient(tokens: MemoryTokenStore("preview"), transport: PreviewTransport()))
         let model = RTModel(draft: draft, client: nil, body: previewBody, weights: SulyClient(raw: SulyPreview.raw), store: nil, food: food)
         if UserDefaults.standard.object(forKey: "rutinPicked") as? String != "0" {

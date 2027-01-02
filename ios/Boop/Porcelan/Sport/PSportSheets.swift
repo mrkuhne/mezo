@@ -12,6 +12,10 @@ import BoopDesign
 extension SportLogSheet {
     var porcelain: some View {
         PCSheetPage(title, scene: TrainScene.sport(kind), onClose: { dismiss() }) {
+            if let day = plannedFor {
+                Text([hetDayLine(day.date, today: ritmus?.day(of: BoopClock.now()) ?? ""), (health.flatMap { sportStartClock($0) } ?? day.time).map(hetClock)].compactMap { $0 }.joined(separator: " · "))
+                    .font(PCFont.bodyStrong).foregroundStyle(PC.ink2).padding(.horizontal, 4)
+            }
             if let editing {
                 Text(([sportMonthDay(editing.date), editing.time].compactMap { $0 }).joined(separator: " · "))
                     .font(PCFont.bodyStrong).foregroundStyle(PC.ink2).padding(.horizontal, 4)
@@ -35,7 +39,7 @@ extension SportLogSheet {
                     if detected != nil, !effortPicked { rpe = DetectedMovement.effort(for: $0) }
                 }
                 if let detected { PSportDetected(movement: detected, start: $startedAt, minutes: $minutes) } else {
-                    PCStepper(label: "Mennyi ideig?", value: sportClock(minutes),
+                    PCStepper(label: "Mennyi ideig?", value: hetSpan(minutes),
                               onDown: { minutes = max(15, minutes - 15) }, onUp: { minutes = min(300, minutes + 15) })
                 }
             }
@@ -90,8 +94,8 @@ extension SportLogSheet {
 
 extension SportSkipSheet {
     var porcelain: some View {
-        PCSheetPage("Kihagyod a mai \(sportAccusative(kind))?", scene: "kihagy", onClose: { dismiss() }) {
-            Text(tonight?.time.map { "Ma · \($0)" } ?? "Ma").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+        PCSheetPage(Self.title(date: date, kind: kind), scene: "kihagy", onClose: { dismiss() }) {
+            Text(Self.line(date: date, time: tonight?.time)).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                 .padding(.horizontal, 4)
             Text("Az ok nem kötelező, de segít: betegségnél nem számít kihagyásnak, és a kondit is ehhez igazítom.")
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
@@ -318,8 +322,8 @@ struct PSportKindPicker: View {
             }
             NKFlowRow {
                 ForEach(SportKind.chips, id: \.self) { k in
-                    // „Mi volt ez?" is answered by „Egyéb", not by „Sport"
-                    let name = !headed && k == .other ? "Egyéb" : k.name
+                    // the question is answered by „Egyéb", not by „Sport"
+                    let name = k == .other ? "Egyéb" : k.name
                     PCChip(name, selected: k == selected) { pick(k) }
                         .accessibilityLabel(name)
                 }

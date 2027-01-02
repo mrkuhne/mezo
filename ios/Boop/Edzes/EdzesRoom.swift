@@ -109,7 +109,9 @@ struct EdzesRoom: View {
     /// Days with any done workout, logged or watch-only, for the last half year (Aznapi mozgás, mezo-r36n9.326).
     @State private var movementDays: Set<String> = []
     @State private var fulCalendar = false
-    @State private var fulSportLog = false
+    /// The sport to log: the shown day's session, or nothing planned (the free one).
+    @State private var fulSportLog: FulSportLog?
+    private struct FulSportLog: Identifiable { let id = UUID(); var planned: SportLogDay? }
     /// „Izmok terhelése" from the server's fatigue now; nil (not deployed yet, offline) = the week's heat.
     @State private var fulRecovery: WireSportRecovery?
 
@@ -397,10 +399,14 @@ struct EdzesRoom: View {
             }
             .pcSheetStyle()
         }
-        .sheet(isPresented: $fulSportLog) {
-            let log = SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in
+        .sheet(item: $fulSportLog) { s in
+            // tonight's card (and what the watch recorded for it) belongs to today's own sport only
+            let tonight = sportStore?.week?.tonight.flatMap { t in
+                s.planned.map { $0.date == fulToday && $0.kind == t.sportKind && $0.time == t.time } ?? true ? t : nil
+            }
+            let log = SportLogSheet(tonight: tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: s.planned == nil, plannedFor: s.planned) { payload in
                 sportStore?.noteLogged(payload)
-                fulSportLog = false
+                fulSportLog = nil
                 Task { if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r } }
                 toast = "\(SportKind(wire: payload.sport).name) · \(payload.durationMinutes) perc rögzítve"
             }
@@ -500,7 +506,8 @@ struct EdzesRoom: View {
                 let detail = item.done ? item.durationMin.map { "\($0) perc" }
                     : d.date < today ? "kimaradt" : item.durationMin.map { "tervezett, \($0) perc" } ?? "tervezett"
                 return EdzesFulSport.Row(id: "\(d.date)-\(i)", name: item.label ?? item.kind.name, when: when,
-                                         done: item.done, detail: detail, date: d.date, kind: item.sport)
+                                         done: item.done, detail: detail, date: d.date, kind: item.sport,
+                                         planned: SportLogDay(date: d.date, time: item.time, minutes: item.durationMin, kind: item.kind))
             }
         }
         return EdzesFulSport(rows: rows, done: rows.filter(\.done).count, planned: rows.count)
@@ -588,9 +595,9 @@ struct EdzesRoom: View {
             openMezo: { mezoFlow.cover = .list },
             buildOrStart: { openBuild() },
             openSport: { openDestination(.room(RoomEntry(.sport))) },
-            logSport: { fulSportLog = true },
+            logSport: { fulSportLog = FulSportLog(planned: $0) },
             customWorkout: { fulLayer = .custom },
-            customSport: { fulSportLog = true },
+            customSport: { fulSportLog = FulSportLog() },
             calendar: { fulCalendar = true },
             pickDay: { fulPick($0) },
             openSettings: { showGym = true },

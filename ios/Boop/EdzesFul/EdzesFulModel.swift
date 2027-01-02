@@ -1,3 +1,4 @@
+import BoopCore
 import Foundation
 
 /// What the new Edzés tab shows (spec 2026-12-07 §5.6, owner round 2 of the spike, `mezo-r36n9.288.6`) — plain values,
@@ -125,6 +126,8 @@ struct EdzesFulSport: Equatable {
         /// The day (yyyy-MM-dd) and the sport's wire kind — what the Porcelán day card reads for that day's sport.
         var date: String? = nil
         var kind: String? = nil
+        /// What the check logs: this day's own session.
+        var planned: SportLogDay? = nil
     }
     var rows: [Row]
     var done: Int
@@ -140,7 +143,7 @@ struct EdzesFulActions {
     var openMezo: () -> Void = {}
     var buildOrStart: () -> Void = {}
     var openSport: () -> Void = {}
-    var logSport: () -> Void = {}
+    var logSport: (SportLogDay?) -> Void = { _ in }
     var customWorkout: () -> Void = {}
     var customSport: () -> Void = {}
     var calendar: () -> Void = {}
