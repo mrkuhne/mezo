@@ -1,5 +1,6 @@
 import SwiftUI
 import Testing
+import BoopDesign
 @testable import BoopCore
 @testable import Boop
 
@@ -80,6 +81,30 @@ struct MezociklusokPorcelanTests {
         let note = PMcFootNote(text: line).frame(width: 335).environment(\.dynamicTypeSize, .accessibility5)
         let height = UIHostingController(rootView: note).sizeThatFits(in: CGSize(width: 335, height: 2000)).height
         #expect(height > 44 && height < 667 / 3, "\(height)")
+    }
+
+    /// What the head shows on the smallest iPhone at the largest text, beside the back button and `buttons` more: the
+    /// whole title, or its short form; nil = cut with „…".
+    private func shown(_ title: String, _ short: String?, buttons: Int) -> String? {
+        let room = 375 - 2 * (PC.margin - 4) - CGFloat(buttons + 1) * 44 - CGFloat(buttons + 2) * 10
+        func width(_ text: String, _ font: Font) -> CGFloat {
+            UIHostingController(rootView: Text(text).font(font).lineLimit(1).fixedSize().environment(\.dynamicTypeSize, .accessibility2))
+                .sizeThatFits(in: CGSize(width: 2000, height: 2000)).width
+        }
+        guard let short else { return width(title, PCFont.group) * 0.7 <= room ? title : nil }
+        if min(width(title, PCFont.group), width(title, PCFont.bodyStrong)) <= room { return title }
+        return width(short, PCFont.group) <= room ? short : nil
+    }
+
+    @Test(arguments: [MezoCard.Kind.running, .paused, .planned, .closed, .template])
+    func aBlocksPageNamesItselfWithoutACutWordAtTheLargestText(_ kind: MezoCard.Kind) {
+        #expect(shown(PMc.name(kind), PMc.shortName(kind), buttons: 1) != nil, "\(PMc.name(kind))")
+    }
+
+    @Test(arguments: [("Mezociklusaim", nil, 1), ("Zárójelentés", nil, 0), ("A hét javaslata", nil, 0),
+                      ("Egyedi edzés", nil, 0), ("Aznapi mozgás", "Mozgás", 2)] as [(String, String?, Int)])
+    func theOtherPagesUnderTheSameHeadHaveNoCutTitle(_ title: String, _ short: String?, _ buttons: Int) {
+        #expect(shown(title, short, buttons: buttons) != nil)
     }
 
     @Test func aPlanOfTwoWeeksSaysBothCounts() {

@@ -7,7 +7,7 @@ import BoopDesign
 
 extension MezoDetailPage {
     var porcelainFace: some View {
-        PMcPage(title: pKind, onBack: onBack) {
+        PMcPage(title: PMc.name(card.kind), short: PMc.shortName(card.kind), onBack: onBack) {
             PCRoundButton("ellipsis", label: "További lépések", size: 44) { menu = true }
         } content: {
             pLead
@@ -36,15 +36,6 @@ extension MezoDetailPage {
             }
         } foot: {
             pFoot
-        }
-    }
-
-    private var pKind: String {
-        switch card.kind {
-        case .running, .paused: "Mezociklus"
-        case .planned: "Tervezett mezociklus"
-        case .closed: "Lezárt mezociklus"
-        case .template: "Sablon"
         }
     }
 

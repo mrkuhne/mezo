@@ -56,7 +56,7 @@ struct PNapiMozgasView: View {
     }
 
     var body: some View {
-        PMcPage(title: "Aznapi mozgás", onBack: onBack) {
+        PMcPage(title: "Aznapi mozgás", short: "Mozgás", onBack: onBack) {
             if let day, !day.blocks.isEmpty {
                 PCRoundButton("info", label: "Hogyan számolunk?", size: 44) { info = true }
             }

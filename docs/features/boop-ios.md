@@ -58,7 +58,9 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > with different counts are both told on the block's page (`PMcWords.size`). A row taken off and put back keeps its id
 > (`BlockDraft.rowIds`), and a row from another day is saved whole, technique and rest included (`saveDays`). Text that
 > stays pinned while the page scrolls stops growing at the second accessibility size (`PCStepFoot`, `PMcFootNote`), so
-> the step or the block keeps room on a small phone.
+> the step or the block keeps room on a small phone. A title that has no room at the largest text on the smallest iPhone
+> gives way to one whole word, never to „…" (`PMcPage.short`: „Tervezett", „Mozgás"; `mezo-r36n9.629`); VoiceOver still
+> says the whole title.
 
 > **2027-01-02 — The chest ring's glow can be seen (`mezo-r36n9.630`).** Owner after the install: „figyi a ragyogást egyáltalán nem látom”. The glow ran, but its still was a whitish halo on a cream chest. All 22 glow stills now carry the lit ring and a halo in the ring's own colours (`atlas_glow.py` in the picture scripts, made from the existing pictures); `PCPictureTests.aGlowStillIsColoured` holds it. No code change in `PCFigureImage`.
 
