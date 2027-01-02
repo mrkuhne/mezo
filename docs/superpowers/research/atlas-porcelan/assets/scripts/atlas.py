@@ -121,4 +121,5 @@ def main():
             jobs.append(job(name, [ident], p, ratio, f'Atlas in his own role: {spec}, face {face}'))
     json.dump(dict(round='p1', round_cap_usd=1.5, jobs=jobs), open(os.path.join(ROOT, f'prompts/{tag}.batch.json'), 'w'), indent=1, ensure_ascii=False)
     print(len(jobs), 'jobs ->', f'prompts/{tag}.batch.json')
-main()
+if __name__ == '__main__':
+    main()
