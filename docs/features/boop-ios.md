@@ -1909,7 +1909,8 @@ target and the usual, stages against the month, bed and wake times, short nights
 `NightReviewWriter` (`BOOP_NIGHT_V1`) turns the facts into a headline, three paragraphs and a „ma este” part, asks once more when a figure does not hold, and falls back to
 the rule words. A request never waits for the model; `NightReviewListener` starts the writing 75 seconds after the night arrives or is
 corrected, because one sync of the phone sends the night first and the workouts and the pulse after it. It asks only for an
-active user whose background AI is allowed (`AiCreditGate`), and `BoopNightService` tries at most 6 times a day per user.
+active user whose background AI is allowed (`AiCreditGate`), and `BoopNightService` tries at most 6 times a day per user. It looks for a
+stored evaluation again after taking the in-flight slot, so two requests that meet pay for one write (`mezo-r36n9.626`).
 
 What happened before the night (`mezo-r36n9.595`): `NightEveningReader` collects the evening (sport, gym and wearable
 workouts, meals, water, day markers, the check-in's tension, the day's load, heart-rate buckets) and `NightEvening`, pure
