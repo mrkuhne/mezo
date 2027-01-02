@@ -89,6 +89,8 @@ final class RitmusEnvironment {
     @ObservationIgnored private var closeLineStamps: [String: Int] = [:]
     /// The question on its way: the page asks when it opens and when the close is on the server, often in one moment.
     @ObservationIgnored private var closeLineAsks: [String: Int] = [:]
+    /// The days whose closing sentence is being asked for right now: the face shows the writing sign only while one is.
+    private(set) var closeLineAsking: Set<String> = []
     /// What stopped in the outbox — refused by the server, or out of tries — by item id: shown as a quiet
     /// "nem sikerült elküldeni" row with *Újra* where the item lives, never as "waiting for the net".
     private(set) var refused: [UUID: OutboxItem] = [:]
@@ -750,7 +752,10 @@ final class RitmusEnvironment {
         guard let closeLineSource, closeLines[date] == nil || closeLineStamps[date] != stamp,
               closeLineAsks[date] != stamp, let close = ledger.ledger(for: date).close, !close.pending else { return }
         closeLineAsks[date] = stamp
-        defer { if closeLineAsks[date] == stamp { closeLineAsks[date] = nil } }
+        closeLineAsking.insert(date)
+        defer {
+            if closeLineAsks[date] == stamp { closeLineAsks[date] = nil; closeLineAsking.remove(date) }
+        }
         guard let line = try? await closeLineSource(date) else { return }
         closeLines[date] = line
         closeLineStamps[date] = stamp
