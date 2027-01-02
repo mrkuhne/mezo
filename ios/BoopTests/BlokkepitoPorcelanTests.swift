@@ -33,6 +33,31 @@ import BoopCore
         #expect(PBlokkText.movesTo("2027-01-11") == "Jan. 11-én, hétfőn indul, mert a váltott hetek hétfőn kezdődnek.")
     }
 
+    /// In the light last week no loading week is left, so the server's peak is 0: the keret counts the week on screen
+    /// instead, and promises neither a heavier week nor a full keret.
+    @Test func theLightWeekCountsItselfInsteadOfAHeaviestWeekOfZero() throws {
+        func light(_ path: String) throws -> WireEvaluation {
+            try JSONDecoder().decode(WireEvaluation.self, from: Data("""
+            {"deficit":false,"sportDays":[],"suggestedSportGroups":[],"muscles":[{"muscle":"back","tier":"grow","weeklySets":24,"fit":"inside","diff":0,"spread":[],"proposal":[],"proposalBlocked":false,
+                         "band":{"low":10,"high":30,"limit":35,"sportAdjusted":false}},
+                        {"muscle":"quad","tier":"grow","weeklySets":17,"fit":"inside","diff":0,"spread":[],"proposal":[],"proposalBlocked":false,
+                         "band":{"low":10,"high":30,"limit":35,"sportAdjusted":false}}],
+             "days":[],"path":\(path),"budget":{"capacitySets":120,"usedSets":0,"emphasizeCount":0,"emphasizeMax":2,"raiseCost":{"back":0,"quad":0}}}
+            """.utf8))
+        }
+        func budget(_ e: WireEvaluation, _ path: [WirePathWeek], _ letter: BlockWeek?) throws -> PlanBudget {
+            try #require(PlanBudget(e.budget, evaluation: e, tier: { _ in .grow }, minutes: 75, days: 5, path: path, letter: letter))
+        }
+        let a = try light(#"[{"week":7,"phase":"Deload","total":41,"muscles":{"back":24,"quad":17}}]"#)
+        for letter in [BlockWeek.a, nil] {
+            let b = try budget(a, a.path, letter)
+            #expect(b.used == 41 && !b.full && !b.over, "the path's first week is the one on screen: no second number beside it")
+        }
+        // B has no week of its own left, so its path is empty: its own days' sets stand there.
+        let b = try budget(a, [], .b)
+        #expect(b.used == 41 && !b.full)
+    }
+
     /// Seven columns with two words spanning them grew wider than the card on the large phone.
     @Test func theWeeksFillTheirWidthAndNeverMore() {
         let column = PBlokkColumns.column(346, count: 7, spacing: 6)

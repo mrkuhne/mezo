@@ -26,14 +26,17 @@ struct PlanBudget: Equatable {
     init?(_ budget: WireBudget?, evaluation: WireEvaluation?, tier: (String) -> MuscleTier, minutes: Int?, days: Int, emphasized: Int? = nil,
           path: [WirePathWeek]? = nil, letter: BlockWeek? = nil) {
         guard let budget, let capacity = budget.capacitySets, let minutes else { return nil }
-        let loading = (path ?? evaluation?.path ?? []).filter { $0.phase.lowercased() != "deload" }
-        let peak = loading.max { $0.total < $1.total }
+        let weeks = path ?? evaluation?.path ?? []
+        let peak = weeks.filter { $0.phase.lowercased() != "deload" }.max { $0.total < $1.total }
+        // In the light last week no loading week is left: the server's peak is 0, so the week on screen speaks for itself.
+        let last = peak == nil && (letter != nil || !weeks.isEmpty)
         var by: [MuscleTier: Int] = [:]
         for (muscle, sets) in peak?.muscles ?? [:] { by[tier(muscle), default: 0] += sets }
-        let used = letter == nil ? budget.usedSets : (peak?.total ?? budget.usedSets)
+        let used = last ? weeks.first?.total ?? (evaluation?.muscles ?? []).reduce(0) { $0 + $1.weeklySets }
+            : letter == nil ? budget.usedSets : (peak?.total ?? budget.usedSets)
         self.init(capacity: capacity, used: used, emphasizeMax: budget.emphasizeMax, by: by, minutes: minutes,
                   days: days, emphasizeCount: emphasized ?? budget.emphasizeCount,
-                  full: (budget.raiseCost.values.filter { $0 > 0 }.min() ?? .max) > capacity - used,
+                  full: !last && (budget.raiseCost.values.filter { $0 > 0 }.min() ?? .max) > capacity - used,
                   week: "a legnehezebb \(letter.map { "\($0.rawValue)\u{00A0}" } ?? "")héten")
     }
 
