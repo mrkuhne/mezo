@@ -814,16 +814,22 @@ Spec [`2026-12-30-atlas-ab-hetek-design.md`](../superpowers/specs/2026-12-30-atl
 - **The week he is in.** The stored `currentWeek` only moves when he opens a workout, so on a Monday it lags. Whatever
   **names** the running week of an A–B block reads the calendar: the coach's block text (`TrainTools.renderMeso`) and the
   phone (`BlockPlan.on`, `MezoCard.on`).
+- **Workouts a week.** The two weeks may differ: the split label then says both counts („A héten 5×, B héten 4×”,
+  `AbTemplate.split`, written on every save of a template or a planned run), and the chat's own sentence says the count of
+  the week a date falls in (`BlockDays.trainingDaysOfWeek`).
 - **Changing it.** `PUT …/mesocycles/{id}/plan` (`MesocyclePlanService`) replaces the whole plan of a **planned** run,
   which is how it takes two weeks or gives them back; a started run keeps its kind (409 `TRAIN_RUN_NOT_EDITABLE`).
   `PUT …/{id}/weeks` goes by a round, never cuts a started week, and is closed in the light week. Re-run, restart and
   save-to-template keep letters and keys. The season's day re-arrange refuses such a block
   (`SEASON_BLOCK_ALTERNATES`, [`season.md`](season.md)). A consolidation block (1–3 weeks) cannot alternate. Resuming a
-  paused block pushes a planned A–B run to the next **Monday** (`MesocyclePauseService`). An app older than this
+  paused block pushes a planned A–B run to the next **Monday** (`MesocyclePauseService`). A restart on any other day plans
+  the new run for the next Monday and leaves the old one running until then (`MesoTemplateService`, `mezo-r36n9.623`).
+  An app older than this
   sends such a template's fourteen days back without letters: that save is refused, never flattened
   (`AbTemplate.keepsItsWeeks`, 400 `TRAIN_WEEK_VARIANT_INVALID`); one week's days without letters switch the weeks off.
 - **Tests.** `AbWeeksIT`, `AbRightDayIT`, `LinkedWorkoutIT`, `WeekProposalAbIT`, `MesoPlanEvaluateAbIT`, `RoundsTest`,
-  and `OneWeekBlockGoldenIT` against `train/one-week-block.golden.json`; builders `support/fixture/AbBlock`,
+  and `OneWeekBlockGoldenIT` against `train/one-week-block.golden.json` and, for a block with a style and techniques,
+  `one-week-block-styled.golden.json`; builders `support/fixture/AbBlock`,
   `AbWorkout`.
 
 ### Training readiness (Check-in 2.0, `mezo-ck2`, spec 2026-09-27 §3.3)
