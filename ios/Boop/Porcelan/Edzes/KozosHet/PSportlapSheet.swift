@@ -50,7 +50,7 @@ struct PHetDaysPicker: View {
                 ForEach(0..<7, id: \.self) { d in
                     let on = chosen.contains(d)
                     Button { toggle(d) } label: {
-                        Text(sportDayTiles[d]).font(.system(.body, design: .rounded).weight(.semibold))
+                        Text(hetDayLetters[d]).font(.system(.body, design: .rounded).weight(.semibold))
                             .foregroundStyle(on ? PEdzes.sport.text : PC.ink2).lineLimit(1).minimumScaleFactor(0.5)
                             .frame(maxWidth: .infinity, minHeight: 46)
                             .background { if on { PCPressed(radius: 14, tint: PEdzes.sport) } else { PCRaised(radius: 14) } }

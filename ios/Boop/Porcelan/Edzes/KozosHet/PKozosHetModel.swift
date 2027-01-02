@@ -123,7 +123,7 @@ struct HetDayDots: View {
         HStack(spacing: 6) {
             ForEach(0..<7, id: \.self) { d in
                 let on = days.contains(d)
-                Text(sportDayTiles[d]).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                Text(hetDayLetters[d]).font(.system(.subheadline, design: .rounded).weight(.semibold))
                     .foregroundStyle(on ? hue.text : PC.ink3.opacity(0.7))
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity, minHeight: box)
@@ -140,3 +140,6 @@ func hetDaysSpoken(_ days: Set<Int>) -> String {
     let n = days.sorted().map { sportDayNames[$0].lowercased() }
     return n.count < 2 ? n.joined() : n.dropLast().joined(separator: ", ") + " és " + n.last!
 }
+
+/// The days' short names: Wednesday and Saturday must not read the same.
+let hetDayLetters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]

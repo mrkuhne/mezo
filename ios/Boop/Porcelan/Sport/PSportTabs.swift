@@ -378,13 +378,15 @@ struct PSportTest: View {
     let gaps: SportGaps?
     let week: SportOverview?
     let offline: Bool
+    /// The one-sentence lead above the map; the page behind the Edzés tab goes without it.
+    let head: Bool
     let why: (SportWhy) -> Void
     @State private var mode: SportMapMode
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(body: SportBodyWeek?, shoulder: SportShoulder?, gaps: SportGaps?, week: SportOverview?, offline: Bool,
-         why: @escaping (SportWhy) -> Void) {
-        self.body_ = body; self.shoulder = shoulder; self.gaps = gaps; self.week = week; self.offline = offline; self.why = why
+         head: Bool = true, why: @escaping (SportWhy) -> Void) {
+        self.body_ = body; self.shoulder = shoulder; self.gaps = gaps; self.week = week; self.offline = offline; self.why = why; self.head = head
         var start = SportMapMode.together
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "sportMap") {
@@ -403,7 +405,7 @@ struct PSportTest: View {
             PSportOffline(text: "Nincs net — a legutóbb látott képet mutatom.")
         }
         if let b = body_ {
-            PCAtlasNote(text: sportTestHead(b).sentence)
+            if head { PCAtlasNote(text: sportTestHead(b).sentence) }
             map(b)
         }
         if let s = shoulder {

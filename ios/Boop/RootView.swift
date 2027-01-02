@@ -74,6 +74,9 @@ struct RootView: View {
             } else if UserDefaults.standard.bool(forKey: "previewWait") {
                 // The shared waiting tile in every state (mezo-r36n9.526).
                 PWaitGallery()
+            } else if let what = UserDefaults.standard.string(forKey: "previewKozosHet") {
+                // The shared week of gym and sport, its editor and its pages on fixtures (mezo-r36n9.640).
+                PKozosHetPreviewRoot(what: what)
             } else if let what = UserDefaults.standard.string(forKey: "previewTobbi") {
                 // The Aznapi mozgás page and Egyedi edzés list in every state (mezo-r36n9.421.75).
                 PTobbiPreviewRoot(what: what)

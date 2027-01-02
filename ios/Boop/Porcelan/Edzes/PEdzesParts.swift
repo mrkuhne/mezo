@@ -102,14 +102,21 @@ private struct PEdzesWeekBars: View {
 /// under them (owner, 2026-12-31).
 struct PEdzesFree: View {
     let actions: EdzesFulActions
+    var onHistory: (() -> Void)?
 
     var body: some View {
+        VStack(spacing: PC.gap) {
         PMealDoorRow(doors: [
             PMealDoor(symbol: "dumbbell.fill", title: "Egyedi edzés", line: PAbout.customWorkout, icon: "pc-obj-edzes", hue: PEdzes.gym,
                       action: actions.customWorkout),
             PMealDoor(symbol: "figure.run", title: "Egyedi sport", line: PAbout.customSport, icon: "pc-obj-futas", hue: PEdzes.sport,
                       action: actions.customSport),
         ])
+        if let onHistory {
+            PCQuietButton(title: "Előzmények", symbol: "clock.arrow.circlepath", chevron: true, action: onHistory)
+                .accessibilityHint("Minden edzésed és sportod, hetenként")
+        }
+        }
     }
 }
 
@@ -119,6 +126,7 @@ struct PEdzesFree: View {
 /// „Egyedi sport" carry the sport).
 struct PEdzesHeted: View {
     let loads: [EdzesFulLoad]
+    var onOpen: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -126,9 +134,10 @@ struct PEdzesHeted: View {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 18) {
-                    PCCardHead(fallback: "bolt.fill", hue: PEdzes.gym, name: "A heted terhelése", about: PAbout.weekLoad, end: .none)
+                    PCCardHead(fallback: "bolt.fill", hue: PEdzes.gym, name: "A heted terhelése", about: PAbout.weekLoad, end: onOpen == nil ? .none : .chevron)
                         .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityAddTraits(onOpen == nil ? .isHeader : [.isHeader, .isButton])
+                        .accessibilityAction { onOpen?() }
                     layout { ForEach(loads) { dial($0) } }
                     if loads.contains(where: { $0.status == .calibrating }) {
                         // once for both dials: what the weeks are counted for (mezo-r36n9.526)
@@ -137,6 +146,7 @@ struct PEdzesHeted: View {
                     }
                 }
             }
+            .modifier(PEdzesOpens(action: onOpen))
         }
     }
 
@@ -250,6 +260,14 @@ struct PEdzesWeekPlan: View {
     }
 }
 
+/// The whole card opens a page, when it has one.
+struct PEdzesOpens: ViewModifier {
+    let action: (() -> Void)?
+    func body(content: Content) -> some View {
+        if let action { content.pcTap(perform: action) } else { content }
+    }
+}
+
 // MARK: - The muscles
 
 /// This week's load per muscle group, gym and sport together. No figure and no colour key
@@ -260,6 +278,7 @@ struct PEdzesMuscles: View {
     /// The rows say how rested each muscle is, not only this week's load.
     let fromRecovery: Bool
     let sex: String?
+    var onOpen: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -267,9 +286,10 @@ struct PEdzesMuscles: View {
             VStack(alignment: .leading, spacing: 18) {
                 PCCardHead(fallback: "figure.arms.open", hue: PEdzes.gym, name: "Izmok terhelése",
                            status: muscles.isEmpty ? "Ezen a héten még nincs terhelés" : nil, 
-                           about: PAbout.musclesCard(fromRecovery: fromRecovery, hasRows: !muscles.isEmpty), end: .none)
+                           about: PAbout.musclesCard(fromRecovery: fromRecovery, hasRows: !muscles.isEmpty), end: onOpen == nil ? .none : .chevron)
                     .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityAddTraits(onOpen == nil ? .isHeader : [.isHeader, .isButton])
+                    .accessibilityAction { onOpen?() }
                 if !muscles.isEmpty {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .topLeading),
                                              count: typeSize.isAccessibilitySize ? 1 : 2), alignment: .leading, spacing: 20) {
@@ -278,6 +298,7 @@ struct PEdzesMuscles: View {
                 }
             }
         }
+        .modifier(PEdzesOpens(action: onOpen))
     }
 
     private func row(_ m: EdzesFulMuscle) -> some View {
