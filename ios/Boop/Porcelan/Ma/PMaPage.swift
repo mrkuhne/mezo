@@ -52,6 +52,8 @@ struct PMaPage: View {
     @State private var pastFailed = false
     @State private var calendarOpen = false
     @State private var messageOpen = false
+    /// The text open on the card. It stays what it is while he reads, also when a newer message arrives or this one is written again.
+    @State private var reading: DayMessage?
     // „Mozgást észleltem" (mezo-r36n9.547)
     @Environment(MovementStore.self) private var mozgas: MovementStore?
     @Environment(SportStore.self) private var sportStore: SportStore?
@@ -68,7 +70,9 @@ struct PMaPage: View {
     /// The day could not be read: unknown is not none, so the doors keep their names and carry no value.
     private var unread: Bool { brief == nil && !waiting }
 
-    var body: some View {
+    var body: some View { ScrollViewReader { page($0) } }
+
+    private func page(_ scroll: ScrollViewProxy) -> some View {
         PCPage(tab: .ma, lean: lean, shelfAfter: 14) {   // the shelf waits for the lead's first line: the sky is behind the header
             PCHeader(isToday: pastDay == nil, day: pastDay, onCalendar: { calendarOpen = true }, onSettings: openAccount,
                      onToday: { pick(nil) })
@@ -76,10 +80,10 @@ struct PMaPage: View {
             // one lead in every state, the landscape behind it
             VStack(alignment: .leading, spacing: PC.groupGap) {
                 if let brief {
-                    atlasNote(brief)
+                    atlasNote(brief, scroll)
                 } else if message != nil, waiting || problemNote != nil {
                     // his message does not need the brief: it leads while the brief is on its way or cannot be reached
-                    atlasNote(nil)
+                    atlasNote(nil, scroll)
                 } else if waiting {
                     PMaSkeleton().transition(.opacity)
                 } else if let note = problemNote {
@@ -91,6 +95,7 @@ struct PMaPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .pcLandscape(.dusk)
+            .id(Self.leadAnchor)
             if pastDay == nil, noticeMovement, let movement = mozgas?.movement {
                 PMaMozgasCard(movement: movement, waiting: mozgas?.waiting ?? [], onAnswer: { movementOpen = movement },
                               onDismiss: dismissMovement)
@@ -158,6 +163,8 @@ struct PMaPage: View {
         .animation(reduceMotion ? nil : PCMotion.component, value: testadatok?.card)
         // a day change is never animated over the whole page: it would morph every text while the week's seat slides
         .onChange(of: scenePhase) { _, p in
+            // the next look starts with the newest message; with nothing newer he finds his place
+            if p == .background, reading != nil, lead(brief).newerWaits { reading = nil }
             guard p == .active else { return }
             Task {
                 await vitals?.load(); await loadFood(); await testadatok?.loadCard(); await aHeted?.load(); await szakertok?.load()
@@ -181,6 +188,7 @@ struct PMaPage: View {
                     .vkSheetStyle([.large])   // a text to read: it opens whole, also on the smallest phone
             }
         }
+        .onChange(of: messageDay) { reading = nil }
         .task(id: MessageKey(day: messageDay, active: scenePhase == .active, ready: dayMessages != nil)) { await loadMessages() }
         // a message written again since (`TEXT` of the day): shown with the next look, not at the next minute
         .onDayChange(messageDay, only: [.texts]) { await dayMessages?.load(messageDay, force: true) }
@@ -444,22 +452,52 @@ struct PMaPage: View {
 
     // MARK: - Atlas's verdict
 
-    private func atlasNote(_ brief: Brief?) -> some View {
+    private static let leadAnchor = "ma-lead"
+
+    private func lead(_ brief: Brief?) -> MaLead {
+        maLead(message: message, brief: brief.map(Self.briefMessage), reading: reading,
+               hasReview: pastDay != nil && dayReviews?.review(for: messageDay) != nil, day: messageDay)
+    }
+
+    private func atlasNote(_ brief: Brief?, _ scroll: ScrollViewProxy) -> some View {
         // the day's latest message leads; until the first one the brief's own sentence does
         // a finished day is told by its review
-        let review = pastDay == nil ? nil : dayReviews?.review(for: messageDay)
+        let lead = lead(brief)
+        let review = lead.review ? dayReviews?.review(for: messageDay) : nil
+        let message = lead.message, text = lead.text
         let head = review != nil ? "Így telt a napod" : message?.title ?? brief.map { maiCopy($0, .forma).headline } ?? ""
         let whose = pastDay.map { "Atlas aznapi üzenete, \(Self.dayWord($0))" } ?? "Atlas mai üzenete"
         // the day's marks say more than the text's first sentence („Jó nap volt.")
         let marks = review.map { $0.chips.isEmpty ? $0.preview : $0.chips.map(\.label).joined(separator: " · ") }
         let sentence = marks ?? message.map { $0.lead ?? "" } ?? brief.map { maiCopy($0, .forma).sentence } ?? ""
-        let isNew = pastDay == nil && message.map { dayMessages?.isNew($0) ?? false } ?? false
+        let isNew = !lead.open && pastDay == nil && message.map { dayMessages?.isNew($0) ?? false } ?? false
         return PMaAtlasCard(part: review != nil ? .evening : message?.part ?? .morning, headline: head, sentence: sentence,
                             // the time belongs to the brief's own sentence; a message says its part of the day instead
-                            spoken: "\(whose)\(isNew ? ", új" : ""). \((review == nil ? message : nil).map { $0.part.word + ". " } ?? "")\(head). \(sentence)\(message == nil && review == nil ? brief.map { " " + maClock($0.generatedAt) } ?? "" : "")",
-                            isNew: isNew, onToday: { messageOpen = true },
-                            hasMore: maHasMoreToRead(message: message, hasReview: review != nil,
-                                                     brief: brief.map(Self.briefMessage), day: messageDay))
+                            spoken: "\(whose)\(isNew ? ", új" : ""). \((review == nil ? message : nil).map { $0.part.word + ". " } ?? "")\(head). \(text == nil ? sentence : maLeadSentence(sentence, body: text?.body ?? []) ?? "")\(message == nil && review == nil ? brief.map { " " + maClock($0.generatedAt) } ?? "" : "")",
+                            isNew: isNew, textId: text?.id, text: text?.body ?? [], open: lead.open, onlySheet: review != nil,
+                            onToggle: {
+                                withAnimation(reduceMotion ? nil : PCMotion.component) { reading = lead.open ? nil : text }
+                                if !lead.open { markRead(text) }
+                            },
+                            onRead: { markRead(text) },
+                            onClosedBelow: { withAnimation(reduceMotion ? nil : PCMotion.component) { scroll.scrollTo(Self.leadAnchor, anchor: .top) } },
+                            others: hasOthers, newerWaits: lead.newerWaits,
+                            onDiscuss: { onDiscuss(PMaUzenetSheet.question(text, today: evadToday(BoopClock.now(), calendar: .current))) },
+                            onSheet: { messageOpen = true })
+    }
+
+    /// Today's newest message was read on the card: it stops being new.
+    private func markRead(_ text: DayMessage?) {
+        guard pastDay == nil, let dayMessages, let message, message.id == text?.id else { return }
+        Task { await dayMessages.markRead(message) }
+    }
+
+    /// Another message of the day, or an earlier day with something to read.
+    private var hasOthers: Bool {
+        guard let dayMessages else { return false }
+        let reviewed = dayReviews.flatMap { r in r.review(for: r.yesterday) == nil ? nil : r.yesterday }
+        return dayMessages.messages.messages(on: messageDay).count > 1
+            || dayMessages.messages.day(before: messageDay, also: Set([reviewed].compactMap { $0 })) != nil
     }
 
     private static func dayWord(_ d: Date) -> String {
@@ -468,7 +506,7 @@ struct PMaPage: View {
 
     /// The brief in its own words, for a day (or the hours before the morning message) without one.
     private static func briefMessage(_ b: Brief) -> DayMessage {
-        DayMessage(date: b.date, part: .morning, title: maiCopy(b, .forma).headline,
+        DayMessage(date: b.date, part: .morning, title: maiCopy(b, .forma).headline, lead: maiCopy(b, .forma).sentence,
                    body: b.brief.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty })
     }
 
