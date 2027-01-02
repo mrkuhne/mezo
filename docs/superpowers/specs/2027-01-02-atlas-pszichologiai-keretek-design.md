@@ -62,15 +62,21 @@ Visible: the returning greeting, the „AI” mark, the onboarding sentence, the
 
 ### Package 2 — Megbocsátó számlálók és visszatérés (framework 2)
 
-- **The number in front is a total, not a run:** on habit chains and in A heted the lead figure becomes
-  „18 a 21-ből” over a rolling window (chains: the last 28 days, the window habit strength already uses;
-  A heted: the last 8 weeks). The consecutive run and the best run move behind the door (the chain's detail page).
-  Nothing resets to zero in front.
-- **Reserve days:** a Rutin (season) week has one reserve day. The first missed target day of a week uses it
-  automatically, it shows as used, and Atlas does not ask about it. Recovery mode days and skips with a reason
-  never use a reserve day and never count as a miss (already so for chains).
+- **The number in front is a total, not a run:** every run counter that stands in front becomes a total over a
+  rolling window. These are: the habit card on Ma, the Rutin page tiles, the Szokások chain cards („18 a 21-ből”
+  style, over the last 28 days, the window habit strength already uses), the A heted header („6 a 8-ból”, closed
+  weekly reviews of the last 8 weeks) and the week run on the training close. The consecutive run and the best
+  run move behind the door (the detail page). Nothing resets to zero in front, and „Kezdjük újra” goes.
+- **Reserve days:** each judged area (habit chains, training, food, sleep) has one reserve day a week. It is the
+  forgiveness the chains already have (one miss in a rolling week), made visible and extended to the other three
+  areas. The first missed day of a week in an area is shown as a reserve day, not as a miss, on the Rutin page's
+  week row and the chain's week strip; the week still counts as kept. The total stays honest: a reserve day is
+  not a completed day in „18 a 21-ből”. A second miss is shown as a plain miss; nothing resets. Atlas never asks
+  about either. Recovery mode days and skips with a reason use no reserve day and are no miss (already so for
+  chains). One a week, not a stock per season: a stock can be used up in one bad week, which is when it is needed.
 - **Coming back is recognised:** the first completed item after one or more missed days gets one sentence from
-  Atlas and the middle celebration tier, once. No sentence is shown about the miss itself.
+  Atlas and the existing success haptic, once (package 5 later names this the middle tier). No sentence is shown
+  about the miss itself.
 - **Skipping and recovery mode are reachable in the current look:** the recon suggests that skipping a gym
   session, skipping a meal and starting recovery mode may have no entry point in Porcelán outside the chat cards.
   Step one of this package checks it in the simulator; whatever is missing gets its entry point back (parity).
@@ -83,11 +89,16 @@ Today the phone schedules about ten kinds of local notifications with no common 
 master switch, and asks for permission in several places.
 
 - **Two kinds of notification:**
-  - *asked for by the user* (own reminders and alarms, the rest timer, „elkészült az étel vázlata”, a habit chain
-    reminder he switched on): unchanged, never capped;
-  - *started by Atlas* (check-in reminders, day close, bedtime, bell rules, movement detected): **at most two a
-    day**, one morning and one evening. The 12:30 and 16:00 check-in reminders become opt-in, off by default;
-    the check-ins themselves stay in the app.
+  - *asked for by the user*: he set it, he switched it on, or it reports the result of something he just did or
+    started (own reminders and alarms, the rest timer, „elkészült az étel vázlata”, „kész a heti menü”, movement
+    detected, a habit chain reminder or the bedtime reminder he switched on). Unchanged, never capped;
+  - *started by Atlas* (the three check-in reminders, the day close, the „holnap mérj” bell): **at most two a
+    day**.
+- **The morning one** is a single notice at his usual wake time: the morning brief is ready, and it opens on the
+  morning check-in. It replaces the 07:30 check-in reminder. **The evening one** is the day close (bedtime −75
+  minutes, as today); when a weigh-in is due tomorrow, that is one clause in its text, and the separate 20:00
+  bell goes. The 12:30 and 16:00 check-in reminders become opt-in, off by default; the check-ins themselves stay
+  in the app.
 - **Own rhythm:** the morning one follows his usual wake time (from sleep data), the evening one the bedtime
   already used; both can be set by hand.
 - **Never sent:** when the thing is already done, during a workout, in a Focus mode, in recovery mode, in quiet
@@ -98,8 +109,12 @@ master switch, and asks for permission in several places.
 - **Never „sürgős”** (time-sensitive) for anything Atlas starts.
 - **Permission is asked once, at a moment that explains itself:** after the first morning brief was read in the
   app, saying what will arrive and when. People who already gave it see no change.
-- **Four switches in one place** (the account sheet): Atlas's own messages · counters and celebrations ·
-  Atlas's personality (off = neutral, factual wording, no greeting, no character reactions) · one master mute.
+- **Four switches in one place** (the account sheet): Atlas's own messages · counters and celebrations (off
+  hides the totals and runs, the celebration animations and the comeback sentence; today's own progress and the
+  basic tap haptic stay) · Atlas's personality (off = neutral, factual wording, no greeting, no character
+  reactions) · one master mute.
+- **A quiet return signal:** one of the existing home-screen widgets shows whether today is closed or open. No
+  Watch element (there is no Watch app).
 - **Not in this package:** notifications sent by the server. They need the paid Apple developer account
   (`mezo-r36n9.19`, new spending: the owner decides separately). Everything above works with the phone's own
   notifications.
@@ -114,9 +129,12 @@ master switch, and asks for permission in several places.
 - **A one-minute plan at the start of a Rutin:** wish, best outcome, main obstacle, „ha–akkor”; Atlas leads it as
   a short conversation, it is saved on the season, skippable. The obstacle and the plan come back in the weekly
   review.
-- **Weekly review of the goal, inside A heted:** one card on Sunday: progress against his own earlier weeks, and
-  one question with three answers (marad · könnyítünk · emelünk) that adjusts the day targets, editable before
-  saving. The hidden weekly review of Évad is not brought back.
+- **Weekly review of the goal, inside A heted:** A heted already opens on Monday about the closed week; its
+  lead card becomes the goal card: the closed week's progress against his own earlier weeks, and one question
+  with three answers (marad · könnyítünk · emelünk). The answer changes only the number of weekly training and
+  sport sessions, the sleep target and which habit chain items are active, shown as a proposal he edits before
+  saving. It never changes calories, macros or the weight goal: those change only in the Rutin's own editor.
+  The hidden weekly review of Évad is not brought back.
 - **The end of a Rutin leads on:** a closing step offers to continue with the same or adjusted targets.
 - **If–then on a habit chain step** is already covered by the wizard's anchor; no new field.
 
@@ -144,15 +162,16 @@ Marks: *kiemelt* (the one lead) · *elöl* · *ajtó mögött* · *elhagynám*. 
 | 1 | Over-agreement result | elhagynám | A developer measure; not shown in the app. |
 | 2 | „18 a 21-ből” | kiemelt | The chain card's and the A heted header's one figure. |
 | 2 | Run and best run | ajtó mögött | On the chain's detail page. |
-| 2 | Reserve day mark | elöl | A small mark on the Rutin week; no text. |
+| 2 | Reserve day mark | elöl | A small mark on the Rutin week row and the chain's week strip; no text. |
 | 2 | Comeback sentence | elöl | One sentence, once, where the item was ticked. |
 | 3 | The four switches | ajtó mögött | On the account sheet, one group. |
 | 3 | Morning and evening time | ajtó mögött | Beside the switches; default is his own rhythm. |
 | 3 | „Atlas ritkábban ír” notice | elhagynám | Thinning happens silently. |
+| 3 | Day open / closed on a widget | elöl | On an existing home-screen widget. |
 | 4 | Tomorrow's plan | elöl | The last, skippable step of the evening close. |
 | 4 | Rotating question | elöl | One question per evening in the close. |
 | 4 | Rutin start plan | elöl | A short conversation step in creating a Rutin. |
-| 4 | Weekly goal card | kiemelt | Sunday's lead card in A heted. |
+| 4 | Weekly goal card | kiemelt | The lead card of Monday's A heted. |
 | 5 | Rutin closing summary | kiemelt | Its own page at the end of a Rutin. |
 | 5 | Sport records | elöl | On the sport's closing view. |
 | 5 | Data-earned clause | ajtó mögött | On the observation's detail page. |
@@ -233,12 +252,12 @@ parity, gates, docs, shipped) and these:
 
 - **P1:** one rule set is read by every AI text generator (a test lists them); no prompt says „Boop” or „mezo”;
   the bait-question run has a recorded baseline; the returning greeting and the „AI” mark are on the phone.
-- **P2:** no counter in front resets to zero; a reserve day is used and shown; the comeback sentence appears once;
+- **P2:** none of the five named counters resets to zero in front; a reserve day is shown in each of the four areas; the comeback sentence appears once;
   gym skip, meal skip and recovery mode start are each reachable in two taps.
 - **P3:** on a test day at most two Atlas-started notifications fire; none in quiet hours, Focus, workout or
   recovery mode; the four switches work; the lock screen shows neutral text by default.
 - **P4:** a plan made in the evening is quoted next morning and asked about next evening; the rotating question
-  can be skipped; the Sunday card changes the day targets.
+  can be skipped; Monday's goal card changes sessions, sleep target or chain items, and never calories.
 - **P5:** the three tiers are used as listed; the Rutin summary opens at the end of a Rutin; sport records show.
 - **After four weeks of use** (a query, no new screen): meaningful days per week, returns after a missed day, and
   whether the Rutin goal moved, compared with the four weeks before.
