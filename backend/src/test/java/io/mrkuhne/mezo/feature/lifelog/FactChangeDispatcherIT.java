@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.feature.lifelog.port.FactChangeListener;
 import io.mrkuhne.mezo.feature.lifelog.port.FactsChangedEvent;
+import io.mrkuhne.mezo.feature.lifelog.port.FactsChangedEvent.Change;
 import io.mrkuhne.mezo.feature.lifelog.repository.FactChangeRepository;
 import io.mrkuhne.mezo.feature.lifelog.service.FactChangeDispatcher;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -57,8 +58,9 @@ class FactChangeDispatcherIT extends AbstractIntegrationTest {
         assertThat(dispatcher(heard::add).dispatch()).isEqualTo(4);
 
         assertThat(heard).containsExactlyInAnyOrder(
-            new FactsChangedEvent(owner, DAY.minusDays(4), DAY, false, Set.of(FactType.WATER, FactType.WEIGHT), Set.of()),
-            new FactsChangedEvent(other, DAY.minusDays(9), DAY.minusDays(9), false, Set.of(FactType.WATER), Set.of()));
+            new FactsChangedEvent(owner, Set.of(on(FactType.WATER, DAY), on(FactType.WATER, DAY.minusDays(4)),
+                on(FactType.WEIGHT, DAY.minusDays(1)))),
+            new FactsChangedEvent(other, Set.of(on(FactType.WATER, DAY.minusDays(9)))));
     }
 
     @Test
@@ -84,8 +86,36 @@ class FactChangeDispatcherIT extends AbstractIntegrationTest {
 
         dispatcher(heard::add).dispatch();
 
-        assertThat(heard).containsExactly(new FactsChangedEvent(owner, DAY.minusDays(2), null, true,
-            Set.of(FactType.PLANNED_SESSION, FactType.RECOVERY, FactType.WATER), Set.of(StandingType.GOAL)));
+        assertThat(heard).containsExactly(new FactsChangedEvent(owner, Set.of(Change.of(StandingType.GOAL),
+            Change.of(FactType.PLANNED_SESSION, null, null), Change.of(FactType.RECOVERY, DAY, null),
+            on(FactType.WATER, DAY.minusDays(2)))));
+        assertThat(heard.get(0).standing()).containsExactly(StandingType.GOAL);
+        assertThat(heard.get(0).types()).containsExactlyInAnyOrder(FactType.PLANNED_SESSION, FactType.RECOVERY, FactType.WATER);
+    }
+
+    /** What the watch sent about last week and what he logged now are two things, not one long week. */
+    @Test
+    void everyKindKeepsItsOwnDays() {
+        FactsChangedEvent event = new FactsChangedEvent(owner, Set.of(
+            Change.of(FactType.DAILY_METRIC, DAY.minusDays(8), DAY.minusDays(6)),
+            Change.of(FactType.RECOVERY, DAY, null), on(FactType.CHECK_IN, DAY)));
+
+        assertThat(event.touches(type -> true, DAY.minusDays(5), DAY.minusDays(1))).isFalse();
+        assertThat(event.touches(FactType.CHECK_IN::equals, DAY, DAY)).isTrue();
+        assertThat(event.touches(FactType.DAILY_METRIC::equals, DAY, DAY)).isFalse();
+        assertThat(event.touches(FactType.RECOVERY::equals, DAY.plusDays(30), DAY.plusDays(30))).as("no end yet").isTrue();
+        assertThat(event.days(FactType.CHECK_IN::equals, DAY.minusDays(14), DAY)).containsExactly(DAY);
+        assertThat(event.days(type -> true, DAY.minusDays(7), DAY.plusDays(1)))
+            .containsExactly(DAY.minusDays(7), DAY.minusDays(6), DAY, DAY.plusDays(1));
+    }
+
+    /** A weekly slot belongs to no day, so it may be about any of them; it names none. */
+    @Test
+    void whatHasNoDayTouchesAllAndNamesNone() {
+        FactsChangedEvent event = new FactsChangedEvent(owner, Set.of(Change.of(FactType.PLANNED_SESSION, null, null)));
+
+        assertThat(event.touches(type -> true, DAY, DAY)).isTrue();
+        assertThat(event.days(type -> true, DAY.minusDays(7), DAY)).isEmpty();
     }
 
     @Test
@@ -131,18 +161,6 @@ class FactChangeDispatcherIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void touchesSaysWhichDaysMayHaveChanged() {
-        FactsChangedEvent days = event(DAY, DAY.plusDays(1), false);
-        assertThat(days.touches(DAY)).isTrue();
-        assertThat(days.touches(DAY.plusDays(1))).isTrue();
-        assertThat(days.touches(DAY.minusDays(1))).isFalse();
-        assertThat(days.touches(DAY.plusDays(2))).isFalse();
-        assertThat(event(DAY, null, false).touches(DAY.plusDays(40))).isTrue();
-        assertThat(event(null, null, true).touches(DAY)).isTrue();
-        assertThat(event(null, null, false).touches(DAY)).isFalse();
-    }
-
-    @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void aSaveThatWasRolledBackLeavesNothing() {
         inTransaction().executeWithoutResult(status -> {
@@ -178,8 +196,8 @@ class FactChangeDispatcherIT extends AbstractIntegrationTest {
         return new TransactionTemplate(transactions);
     }
 
-    private FactsChangedEvent event(LocalDate from, LocalDate to, boolean undated) {
-        return new FactsChangedEvent(owner, from, to, undated, Set.of(), Set.of());
+    private static Change on(FactType type, LocalDate day) {
+        return Change.of(type, day, day);
     }
 
     private void water(UUID user, LocalDate day) {

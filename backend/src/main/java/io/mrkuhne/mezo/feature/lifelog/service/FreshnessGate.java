@@ -176,16 +176,8 @@ public class FreshnessGate implements FactChangeListener {
 
     private boolean touches(FactsChangedEvent event, AiOutputState state) {
         ContextProfile profile = profile(state.feature());
-        if (event.undated()) {
-            return true;
-        }
-        if (event.from() == null || profile.firstDay().isEmpty() || profile.lastDay().isEmpty()) {
-            return false;
-        }
         LocalDate anchor = texts.get(state.feature()).lastDay(state.periodStart());
-        LocalDate from = firstDay(state, anchor);
-        LocalDate to = anchor.plusDays(profile.lastDay().getAsInt());
-        return !event.from().isAfter(to) && (event.to() == null || !event.to().isBefore(from));
+        return event.touches(profile::watches, firstDay(state, anchor), anchor.plusDays(profile.lastDay().orElse(0)));
     }
 
     /** The first day a text tells about; it need not be the start of its period. */

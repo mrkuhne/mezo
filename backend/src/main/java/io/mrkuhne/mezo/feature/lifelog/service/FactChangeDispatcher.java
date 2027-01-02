@@ -5,19 +5,15 @@ import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.feature.lifelog.port.FactChangeListener;
 import io.mrkuhne.mezo.feature.lifelog.port.FactsChangedEvent;
+import io.mrkuhne.mezo.feature.lifelog.port.FactsChangedEvent.Change;
 import io.mrkuhne.mezo.feature.lifelog.repository.FactChangeRepository;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -78,22 +74,15 @@ public class FactChangeDispatcher {
     }
 
     private static FactsChangedEvent event(UUID owner, List<FactChangeEntity> entries) {
-        Set<FactType> types = EnumSet.noneOf(FactType.class);
-        Set<StandingType> standing = EnumSet.noneOf(StandingType.class);
-        for (FactChangeEntity entry : entries) {
-            String type = entry.getFactType();
-            if (type.startsWith(FactChangeEntity.STANDING_PREFIX)) {
-                known(StandingType.class, type.substring(FactChangeEntity.STANDING_PREFIX.length())).ifPresent(standing::add);
-            } else {
-                known(FactType.class, type).ifPresent(types::add);
-            }
+        return new FactsChangedEvent(owner, entries.stream().map(FactChangeDispatcher::change).flatMap(Optional::stream)
+            .collect(Collectors.toUnmodifiableSet()));
+    }
+
+    private static Optional<Change> change(FactChangeEntity entry) {
+        String type = entry.getFactType();
+        if (type.startsWith(FactChangeEntity.STANDING_PREFIX)) {
+            return known(StandingType.class, type.substring(FactChangeEntity.STANDING_PREFIX.length())).map(Change::of);
         }
-        List<FactChangeEntity> dated = entries.stream().filter(e -> e.getDayFrom() != null).toList();
-        LocalDate from = dated.stream().map(FactChangeEntity::getDayFrom).min(Comparator.naturalOrder()).orElse(null);
-        boolean open = dated.stream().anyMatch(e -> e.getDayTo() == null);
-        LocalDate to = open ? null
-            : dated.stream().map(FactChangeEntity::getDayTo).filter(Objects::nonNull).max(Comparator.naturalOrder())
-                .orElse(null);
-        return new FactsChangedEvent(owner, from, to, dated.size() < entries.size(), types, standing);
+        return known(FactType.class, type).map(known -> Change.of(known, entry.getDayFrom(), entry.getDayTo()));
     }
 }
