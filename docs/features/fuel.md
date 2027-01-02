@@ -27,7 +27,7 @@ related: [_platform-data-layer, _platform-design-system, train, today, _platform
 >
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Meals, water, supplements,
 > targets, protocol and profile have one reader each for the common source; the database notes the changed day (the
-> coach's own text on a meal does not count as a change). Details: [`lifelog.md`](lifelog.md).
+> coach's own text on a meal does not count as a change). Details: [`lifelog.md`](lifelog.md). Water is told to the centilitre („Víz: 1,85 l”), not rounded to a tenth (2027-01-02).
 
 > **2026-12-28 — the meal coach reads its answer through the tolerant JSON reader (`mezo-r36n9.573`).** Prompt, model and stored scores are unchanged: a clearer input (shares, direction, what is left) was built and measured, fell below the live version on the held-out meals twice (3.17 → 2.87 → 2.57 facts, n=30) and was taken out. `MacroDirection` stays, used by recipe prose.
 
