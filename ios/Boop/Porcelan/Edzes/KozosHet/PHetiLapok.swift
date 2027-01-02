@@ -173,7 +173,7 @@ struct PElozmenyekPage: View {
                             .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                     }
                 } else {
-                    HStack(spacing: 8) {
+                    NKFlowRow {
                         ForEach(HetSzuro.allCases, id: \.self) { f in
                             PCChip(f.rawValue, selected: f == filter) { filter = f }
                         }

@@ -170,7 +170,7 @@ public struct SportRestRow: Equatable, Sendable {
     }
 }
 
-private let dayShort = ["Hé", "Ke", "Sze", "Csü", "Pé", "Szo", "Va"]
+private let dayShort = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
 
 func sportHourOf(_ hhmm: String) -> Double? {
     let p = hhmm.split(separator: ":")
@@ -191,7 +191,7 @@ public func sportRestRows(_ g: SportGaps) -> [SportRestRow] {
             return "\(what) \(b.start)–\(b.end)"
         }.joined(separator: ", ")
         let gapSpoken = d.gapHours.map { ", \(sportDecimal(($0 * 2).rounded() / 2)) óra pihenő köztük" } ?? ""
-        return SportRestRow(day: dayShort[wd], blocks: blocks, gap: d.gapHours.map(sportHoursShort) ?? "—",
+        return SportRestRow(day: dayShort[wd], blocks: blocks, gap: d.gapHours.map { "\(sportDecimal(($0 * 2).rounded() / 2)) óra" } ?? "—",
                             accessibility: "\(sportDayNames[wd]): \(spoken)\(gapSpoken)")
     }
 }

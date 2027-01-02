@@ -73,6 +73,8 @@ struct PSportlapSheet: View {
     let save: (SportPlan) async throws -> Void
     let delete: (SportPlan) async throws -> Void
     @State private var plan: SportPlan
+    /// As it was opened: nothing „changes" until something does.
+    private let saved: SportPlan
     /// The common values: what a day takes when it is chosen, also while none is.
     @State private var terms: SportPlanDay
     @State private var openDay: String?
@@ -84,6 +86,7 @@ struct PSportlapSheet: View {
     init(plan: SportPlan, isNew: Bool, slots: [SportSlot], gym: [SportPlanGym], save: @escaping (SportPlan) async throws -> Void,
          delete: @escaping (SportPlan) async throws -> Void) {
         self.isNew = isNew; self.slots = slots; self.gym = gym; self.save = save; self.delete = delete
+        saved = plan
         _plan = State(initialValue: plan); _terms = State(initialValue: plan.common)
     }
 
@@ -96,6 +99,10 @@ struct PSportlapSheet: View {
             PHetDaysPicker(chosen: plan.chosen) { d in
                 plan.toggle(d, falling: terms)
                 if plan.days.isEmpty { plan.perDay = false }
+            }
+            if plan.days.isEmpty {   // why „Mentés" sleeps, where the answer is
+                Text("Válassz legalább egy napot.").font(PCFont.body).foregroundStyle(PC.ink2).padding(.horizontal, 4)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if plan.perDay {
                 VStack(spacing: PC.gap) { ForEach($plan.days) { $d in dayRow($d) } }
@@ -115,7 +122,7 @@ struct PSportlapSheet: View {
                     }))
                 .background { PCRaised() }
             }
-            if !plan.days.isEmpty { PSportEffect(text: effect, clash: clash.map(clashLine)) }
+            if !plan.days.isEmpty, isNew || plan.days != saved.days || clash != nil { PSportEffect(text: effect, clash: clash.map(clashLine)) }
             if !isNew {
                 PCSecondaryButton("\(plan.kind.name) törlése", symbol: "trash", destructive: true) { confirm = true }
                     .disabled(busy).frame(maxWidth: .infinity)
@@ -128,7 +135,7 @@ struct PSportlapSheet: View {
             }
         } foot: {
             PCSheetFoot(problem != nil ? "Újra próbálom" : "Mentés", busy: busy, disabled: plan.days.isEmpty || clash?.blocks == true,
-                        problem: problem ?? (plan.days.isEmpty ? "Válassz legalább egy napot." : nil)) {
+                        problem: problem) {
                 Task { await run { try await save(plan) } }
             }
         }
@@ -298,7 +305,7 @@ struct PEsemenySheet: View {
             PSportKindPicker(selected: event.sportKind) { event.sport = $0.rawValue }
             dayRow
             PHetTimeRow(label: "Kezdés", time: $event.time)
-            PCStepper(label: "Hossz", value: hetLength(event.durationMin),
+            PCStepper(label: "Hossz", value: hetSpan(event.durationMin),
                       onDown: { event.durationMin = max(15, event.durationMin - 15) }, onUp: { event.durationMin = min(720, event.durationMin + 15) })
             PSportMatchPicker(match: Binding(get: { event.isMatch }, set: { event.kind = $0 ? "match" : "training" }))
             PSportField(title: "Hol?", prompt: "például: Budaörs", text: Binding(get: { event.location ?? "" }, set: { event.location = $0 }))

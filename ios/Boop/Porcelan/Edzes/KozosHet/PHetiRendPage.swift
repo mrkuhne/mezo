@@ -111,7 +111,7 @@ struct PHetiRendPage: View {
                     }
                     .padding(.horizontal, 4)
                 }
-                PCQuietButton(title: plans.isEmpty ? "Sport hozzáadása" : "Új sport", symbol: "plus") { sheet = .newSport }
+                PCQuietButton(title: "Új sport", symbol: "plus") { sheet = .newSport }
                     .disabled(offline).opacity(offline ? 0.45 : 1)
             }
         }
@@ -221,13 +221,10 @@ struct PHetiRendWeek: View {
         }
         return (g + s).sorted { $0.from < $1.from }
     }
-    /// The scale: whole hours around what there is, never shorter than ten hours.
+    /// The scale: a waking day from six to ten, stretched when something falls outside it.
     private var span: (from: Double, to: Double) {
         let all = (0..<7).flatMap(blocks)
-        guard let lo = all.map(\.from).min(), let hi = all.map(\.to).max() else { return (7, 21) }
-        var a = max(0, lo.rounded(.down) - 1), b = min(24, hi.rounded(.up) + 1)
-        if b - a < 10 { a = max(0, b - 10); b = min(24, a + 10) }
-        return (a, b)
+        return (min(6, all.map(\.from).min()?.rounded(.down) ?? 6), min(24, max(22, all.map(\.to).max()?.rounded(.up) ?? 22)))
     }
     private var marks: [Int] {
         let s = span
@@ -239,7 +236,7 @@ struct PHetiRendWeek: View {
         PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .load, lead: true) {
             VStack(spacing: 10) {
                 HStack(spacing: 6) {
-                    Color.clear.frame(width: 22, height: 1)
+                    Color.clear.frame(width: 34, height: 1)
                     ForEach(0..<7, id: \.self) { d in
                         Text(hetDayLetters[d]).font(.system(.subheadline, design: .rounded).weight(.semibold))
                             .foregroundStyle(blocks(d).isEmpty ? PC.ink3 : PC.ink).frame(maxWidth: .infinity)
@@ -248,11 +245,11 @@ struct PHetiRendWeek: View {
                 HStack(alignment: .top, spacing: 6) {
                     ZStack(alignment: .topLeading) {
                         ForEach(marks, id: \.self) { h in
-                            Text("\(h)").font(.system(.caption, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
-                                .position(x: 11, y: y(Double(h), s))
+                            Text("\(h):00").font(.system(.caption, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+                                .fixedSize().position(x: 15, y: y(Double(h), s))
                         }
                     }
-                    .frame(width: 22, height: height)
+                    .frame(width: 34, height: height)
                     ForEach(0..<7, id: \.self) { d in column(d, s) }
                 }
                 if slots.isEmpty && gym.isEmpty {
@@ -299,6 +296,11 @@ struct PHetiRendWeek: View {
 struct PHetiRendEvent: View {
     let event: SportEvent
     var opens = true
+    private var line: String {
+        let day = sportLegacyWeekday(event.date).map { sportDayNames[$0].lowercased() } ?? ""
+        return ["\(day) \(hetClock(event.time))", hetSpan(event.durationMin), event.location ?? ""]
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: " · ")
+    }
     var body: some View {
         let tile = sportEventTile(event.date)
         PCTile(padding: 16) {
@@ -312,7 +314,7 @@ struct PHetiRendEvent: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(sportEventTitle(event)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    Text(sportEventLine(event)).font(PCFont.body).foregroundStyle(PC.ink2)
+                    Text(line).font(PCFont.body).foregroundStyle(PC.ink2)
                 }
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)

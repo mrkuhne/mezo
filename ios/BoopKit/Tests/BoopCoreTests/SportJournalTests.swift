@@ -203,7 +203,7 @@ struct SportBodyLogicTests {
             SportGapDay(date: "2026-11-26", blocks: [SportBlock(layer: "GYM", start: "07:00", end: "08:00")]),
         ])
         let rows = sportRestRows(g)
-        #expect(rows.map(\.day) == ["Hé", "Csü"] && rows.map(\.gap) == ["10 ó", "—"])
+        #expect(rows.map(\.day) == ["H", "Cs"] && rows.map(\.gap) == ["10 óra", "—"])
         #expect(rows[0].accessibility == "Hétfő: kondi 07:00–08:10, röpi 18:00–20:00, 10 óra pihenő köztük")
         #expect(sportRestSentence(g) == "Ahol egy napon kondi és sport is van, legalább 10 óra jut köztük — ez elég.")
         #expect(sportRestSentence(SportGaps(weekStart: "2026-11-23")) == "Ezen a héten még nincs se kondi, se sport a tervben.")

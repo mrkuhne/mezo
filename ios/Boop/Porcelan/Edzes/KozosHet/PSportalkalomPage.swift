@@ -123,7 +123,7 @@ struct PSportalkalomPage: View {
         PCTile(padding: PCCalm.padding) {
             VStack(alignment: .leading, spacing: 6) {
                 if let r = item.skipReason { Text(r).font(PCFont.bodyStrong).foregroundStyle(PC.ink) }
-                Text("Nem számít bele a heti alkalmaidba, így nem is hiányzik belőlük.").font(PCFont.body).foregroundStyle(PC.ink2)
+                Text("Nem számít bele a heti alkalmaidba, így nem is hiányzik belőlük." + (item.skipFree ? " A heti egy szabad kihagyásod ez lett." : "")).font(PCFont.body).foregroundStyle(PC.ink2)
             }
             .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
         }

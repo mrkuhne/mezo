@@ -31,6 +31,8 @@ struct HetAlkalom: Equatable, Identifiable {
     var fromWatch = false
     /// „Fáradt voltam": the reason of a skip he made.
     var skipReason: String?
+    /// This week's one free pass went on it.
+    var skipFree = false
     /// Atlas's one sentence about this session, with its „miért?".
     var atlas: String?
 
@@ -164,3 +166,6 @@ struct HetUzenet: View {
         }
     }
 }
+
+/// A session's own length: minutes as everywhere on these pages, hours from three on (a tournament day).
+func hetSpan(_ minutes: Int) -> String { minutes < 180 ? "\(minutes) perc" : hetLength(minutes) }

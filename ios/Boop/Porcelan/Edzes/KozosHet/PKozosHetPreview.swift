@@ -104,13 +104,13 @@ struct PKozosHetPreviewRoot: View {
                     why: i.atlas == nil ? nil : { toast = "Itt nyílik a magyarázat" }))
             }
         case .terheles:
-            PTerhelesPage(load: state == "tolt" || state == "hiba" ? nil : state == "ures" ? SportLoad(weeks: []) : SportPreview.load(),
+            PTerhelesPage(load: state == "tolt" || state == "hiba" ? nil : state == "ures" ? SportLoad(weeks: []) : s.load,
                           totals: SportWeekTotals(gymMinutes: 210, sportMinutes: 270, movementMinutes: 480, gymSessions: 3, sportSessions: 2),
                           sentence: "Ezen a héten a sport adja a terhelésed nagyobb felét. A hétvége pihenő, addig ez rendben van.",
                           why: { toast = "Itt nyílik a magyarázat" }, offline: state == "offline", failed: state == "hiba", back: back)
         case .izmok:
             let none = state == "tolt" || state == "hiba"
-            PIzmokPage(bodyWeek: none ? nil : SportPreview.body(), shoulder: none ? nil : SportPreview.shoulder(), gaps: none ? nil : SportPreview.gaps(),
+            PIzmokPage(bodyWeek: none ? nil : SportPreview.body(), shoulder: none ? nil : s.shoulder, gaps: none ? nil : SportPreview.gaps(),
                        week: none ? nil : SportPreview.week(), failed: state == "hiba", why: { sheet = .why($0) }, back: back)
         case .elozmenyek:
             PElozmenyekPage(weeks: state == "tolt" || state == "hiba" ? nil : state == "ures" ? [] : s.history, waiting: state == "offline" ? [s.waiting] : [],
@@ -189,7 +189,7 @@ struct PKozosHetPreviewRoot: View {
                 if let p = logged[i.id] {
                     i.state = .done; i.atlas = nil; i.minutes = p.durationMinutes; fill(&i, rpe: Int(p.rpe ?? 6), shoulder: p.shoulderStrain, note: p.notes, watch: false)
                 }
-                if let r = skipped[i.id] { i.state = .skipped; i.skipReason = r; i.atlas = nil }
+                if let r = skipped[i.id] { i.state = .skipped; i.skipReason = r; i.skipFree = true; i.atlas = nil }
                 return i
             }
             if d == 2 {
@@ -226,6 +226,20 @@ struct PKozosHetPreviewRoot: View {
             }
             return HetElozmeny(weekStart: start, title: titles[w], items: items)
         }
+    }
+
+    /// The sport fixtures count from the real today; here the week is December 7's.
+    private func start(_ i: Int) -> String { sportAddDays("2026-12-07", (i - 5) * 7) }
+    var load: SportLoad {
+        SportLoad(weeks: SportPreview.load().weeks.enumerated().map { i, w in
+            SportLoadWeek(weekStart: start(i), sportLoad: w.sportLoad, gymLoad: w.gymLoad, sportSessions: w.sportSessions,
+                          gymSessions: w.gymSessions, sportUnknown: w.sportUnknown)
+        })
+    }
+    var shoulder: SportShoulder {
+        SportShoulder(weeks: SportPreview.shoulder().weeks.enumerated().map { i, w in
+            SportShoulderWeek(weekStart: start(i), average: w.average, sessions: w.sessions)
+        })
     }
 
     var waiting: HetAlkalom { HetAlkalom(id: "w", date: "2026-12-10", sport: .volleyball, name: "Röplabda", time: "18:00", minutes: 110, state: .done, rpe: 7) }
