@@ -18,6 +18,7 @@ struct PTudasScreen: View {
     /// Everything forgotten in the open undo window: „Visszavonom” takes all of it back (a double tap may hit two rows).
     @State private var lastForgotten: [TudasForgotten] = []
     @State private var forgetCount = 0
+    @State private var reopenCount = 0
     var initialDeck: TudasDeckTarget?
 
     var body: some View {
@@ -53,9 +54,11 @@ struct PTudasScreen: View {
         toast = "Elfelejtettem." + (forgetCount.isMultiple(of: 2) ? "\u{200B}" : "")
     }
 
-    private func reopened() {
+    private func reopened(_ muted: Bool) {
         commit()   // an open undo window closes first: the toast's „Visszavonom” belongs to a forget
-        toast = "Megint igaz, visszatettem."
+        reopenCount += 1   // and a different text each time, as in `forgot`: a second one must show again
+        toast = (muted ? "Megint igaz. Továbbra sem használom." : "Megint igaz, visszatettem.")
+            + (reopenCount.isMultiple(of: 2) ? "\u{200B}" : "")
     }
 
     private func commit() {

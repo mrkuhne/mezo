@@ -368,7 +368,11 @@ public class ForgetService {
         java.util.Set<java.time.LocalDate> days = new java.util.HashSet<>(blockSourceTurns(userId, old.getId()));
         // the turn that replaced it („már nem X, hanem Y") quoted the wording too
         days.addAll(blockTurns(userId, learnedFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
-                .filter(c -> c.getPromotedFactId() != null && old.getId().equals(c.getReplacesFactId()))
+                .filter(c -> c.getPromotedFactId() != null && (old.getId().equals(c.getReplacesFactId())
+                        // mezo-r36n9.485.25: a confirmed contradiction names it as its target, or took over its successor
+                        || (MemoryAction.REQUEST_CONFIRMATION.name().equals(c.getDecision())
+                                && (old.getId().equals(c.getTargetFactId())
+                                        || c.getPromotedFactId().equals(old.getSupersededBy())))))
                 .map(LearnedFactEntity::getDerivedFromMessageId).toList()));
         for (KnowledgeFactEntity before : factRepository.findByCreatedByAndSupersededByAndDeletedFalse(userId, old.getId())) {
             before.setSupersededBy(old.getSupersededBy());

@@ -290,10 +290,23 @@ public class KnowledgeFactService {
             fact.setLastReinforcedAt(now);
             fact.setOwnerConfirmedAt(now);
             repository.save(fact);
+            answerOpenProposals(userId, fact, key);
             eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, factId)); // its derived copies come back
         }
         return withHistory(userId,
                 mapper.toKnowledgeFactResponse(fact, null, citedWeeksOf(citedWeeks(userId), factId)), fact);
+    }
+
+    /** He may have said the ended sentence again since: that open proposal is answered too, or „Igen” on it would make a
+     *  second, identical fact. */
+    private void answerOpenProposals(UUID userId, KnowledgeFactEntity fact, String key) {
+        learnedFactRepository.findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(userId).stream()
+                .filter(c -> key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getCandidateText())))
+                .forEach(c -> {
+                    c.setUserDecision(LearnedFactEntity.DECISION_ACCEPT);
+                    c.setPromotedFactId(fact.getId());
+                    learnedFactRepository.save(c);
+                });
     }
 
     private static boolean isEnded(KnowledgeFactEntity fact, LocalDate today) {

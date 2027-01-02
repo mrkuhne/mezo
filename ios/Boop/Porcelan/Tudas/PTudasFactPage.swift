@@ -9,7 +9,8 @@ struct PTudasDeck: View {
     let target: TudasDeckTarget
     let onClose: () -> Void
     let onForget: (TudasForgotten) -> Void
-    let onReopened: () -> Void
+    /// Called with whether he had told Atlas not to use it: that stays so.
+    let onReopened: (Bool) -> Void
     @State private var page: String?
 
     private var group: TudasGroup? { store?.page?.group(target.groupID) }
@@ -80,7 +81,7 @@ struct PTudasDeck: View {
         if let i = facts.firstIndex(where: { $0.id == f.id }), facts.count > 1 {
             page = facts[i + 1 < facts.count ? i + 1 : i - 1].id
         }
-        onReopened()
+        onReopened(f.muted)
         return nil
     }
 
@@ -368,7 +369,10 @@ struct PTudasFactPage: View {
     // MARK: Actions
 
     private var actions: some View {
-        HStack(alignment: .top, spacing: 12) {
+        // at the accessibility sizes three columns break the words in the middle, so the answers go under each other
+        let under = typeSize.isAccessibilitySize
+        let row = under ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return row {
             action("pencil", "Javítom", "Javítom") { editing = true }
             if !isPerson, !fact.ended {
                 if fact.muted {
@@ -378,7 +382,7 @@ struct PTudasFactPage: View {
                 }
             }
             if fact.canReopen {
-                action("checkmark", "Megint\nigaz", "Megint igaz") { reopen() }
+                action("checkmark", "Megint igaz", "Megint igaz") { reopen() }
             }
             action("trash", "Felejtsd el", "Felejtsd el", destructive: true, run: onForget)
         }
@@ -402,16 +406,18 @@ struct PTudasFactPage: View {
     /// A round action with its word under it; the whole column is one button (the old three tiles' targets).
     private func action(_ symbol: String, _ title: String, _ a11y: String, destructive: Bool = false,
                         run: @escaping () -> Void) -> some View {
-        Button(action: run) {
-            VStack(spacing: 8) {
+        let under = typeSize.isAccessibilitySize
+        let column = under ? AnyLayout(HStackLayout(spacing: 14)) : AnyLayout(VStackLayout(spacing: 8))
+        return Button(action: run) {
+            column {
                 PCSymbol(symbol).font(.system(size: 19, weight: .semibold, design: .rounded))
                     .foregroundStyle(destructive ? PC.worseText : PC.ink)
                     .frame(width: 52, height: 52)
                     .background { PCRaised(radius: 26) }
-                Text(title).font(PCFont.label).foregroundStyle(destructive ? PC.worseText : PC.ink2)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                Text(under ? a11y : title).font(PCFont.label).foregroundStyle(destructive ? PC.worseText : PC.ink2)
+                    .multilineTextAlignment(under ? .leading : .center).fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity).padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: under ? .leading : .center).padding(.vertical, 6)
             .contentShape(Rectangle())
         }
         .buttonStyle(PCPress())

@@ -6,18 +6,23 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.mrkuhne.mezo.api.dto.FactCandidateResponse;
 import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
 import io.mrkuhne.mezo.api.dto.KnowledgeFactResponse;
+import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.FactMergeLedgerEntity;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
+import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.repository.FactMergeLedgerRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
 import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
 import io.mrkuhne.mezo.feature.companion.service.FactCandidateService;
+import io.mrkuhne.mezo.feature.companion.service.ForgetService;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
+import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.util.List;
@@ -37,11 +42,13 @@ import org.springframework.test.context.TestPropertySource;
     "mezo.companion.atlas.supersede-on-correction=true",
     "mezo.companion.atlas.decision-engine=true",
     "mezo.companion.atlas.change-history=true",
+    "mezo.companion.atlas.forget-v2=true",
     "mezo.companion.atlas.settle-conflicts=true"
 })
 class SettleConflictsIT extends AbstractIntegrationTest {
 
     private static final String THREE = "Hetente háromszor úszom";
+    private static final String FOUR = "Hetente négyszer úszom";
     private static final String FIVE = "Hetente ötször úszom";
 
     @Autowired private FactCandidateService candidates;
@@ -52,11 +59,19 @@ class SettleConflictsIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator users;
     @Autowired private KnowledgeFactPopulator knowledgeFacts;
     @Autowired private OwnerToday ownerToday;
+    @Autowired private ForgetService forget;
+    @Autowired private AiConversationPopulator conversations;
+    @Autowired private AiMessagePopulator messages;
+    @Autowired private AiMessageRepository messageRepository;
 
     private LearnedFactEntity contradicts(UUID user, UUID target) {
+        return contradicts(user, target, FIVE);
+    }
+
+    private LearnedFactEntity contradicts(UUID user, UUID target, String text) {
         LearnedFactEntity c = new LearnedFactEntity();
         c.setCreatedBy(user);
-        c.setCandidateText(FIVE);
+        c.setCandidateText(text);
         c.setCategory("train");
         c.setSource(LearnedFactEntity.SOURCE_CHAT);
         c.setDecision("REQUEST_CONFIRMATION");
@@ -175,6 +190,96 @@ class SettleConflictsIT extends AbstractIntegrationTest {
         decide(user, contradicts(user, theirs.getId()), "accept", null);
 
         assertThat(currentTexts(other)).containsExactly(THREE);
+    }
+
+    @Test
+    void testAccept_shouldMeetTheFirstAnswer_whenTwoProposalsNameTheSameFact() {
+        UUID user = users.populateUser("settle-two@test.local");
+        KnowledgeFactEntity old = knowledgeFacts.fact(user, THREE, "train", 1);
+        LearnedFactEntity first = contradicts(user, old.getId());
+        LearnedFactEntity second = contradicts(user, old.getId(), FOUR);
+        decide(user, first, "accept", null);
+
+        assertThat(candidates.listPending(user)).singleElement().satisfies(r -> {
+            assertThat(r.getRelationLine()).isEqualTo("Ezt váltja: " + FIVE);
+            assertThat(r.getCanKeepBoth()).isTrue();
+        });
+        FactCandidateResponse decided = decide(user, second, "accept", null);
+
+        assertThat(currentTexts(user)).containsExactly(FOUR);
+        assertThat(decided.getRelationLine()).as("a decided row does not say it replaces itself").isNull();
+    }
+
+    @Test
+    void testKeepBoth_shouldKeepTheSuccessorApart_whenTheNamedFactWasReplacedSince() {
+        UUID user = users.populateUser("settle-two-both@test.local");
+        KnowledgeFactEntity old = knowledgeFacts.fact(user, THREE, "train", 1);
+        LearnedFactEntity first = contradicts(user, old.getId());
+        LearnedFactEntity second = contradicts(user, old.getId(), FOUR);
+        UUID five = decide(user, first, "accept", null).getPromotedFactId();
+
+        UUID four = decide(user, second, "keep_both", null).getPromotedFactId();
+
+        assertThat(currentTexts(user)).containsExactlyInAnyOrder(FIVE, FOUR);
+        assertThat(mergeLedger.existsByCreatedByAndMemberKeyAndDeletedFalse(user,
+                FactMergeLedgerEntity.keyOf(List.of(five, four)))).isTrue();
+    }
+
+    @Test
+    void testAccept_shouldLeaveTheLastingFact_whenTheSentenceIsTemporary() {
+        UUID user = users.populateUser("settle-temporary@test.local");
+        KnowledgeFactEntity old = knowledgeFacts.fact(user, THREE, "train", 1);
+        LearnedFactEntity week = contradicts(user, old.getId(), "Ezen a héten ötször úszom");
+        week.setValidTo(ownerToday.today().plusDays(3));
+        week.setDuration("temporary");
+        learnedFactRepository.saveAndFlush(week);
+
+        assertThat(candidates.listPending(user)).singleElement().satisfies(r -> {
+            assertThat(r.getRelationLine()).isEqualTo("Ehhez kapcsolódik: " + THREE);
+            assertThat(r.getCanKeepBoth()).isNull();
+        });
+        decide(user, week, "accept", null);
+
+        assertThat(currentTexts(user)).containsExactlyInAnyOrder(THREE, "Ezen a héten ötször úszom");
+    }
+
+    @Test
+    void testForget_shouldHideTheTurnThatReplacedIt() {
+        UUID user = users.populateUser("settle-forget@test.local");
+        UUID message = messages.message(conversations.conversation(user), AiMessageEntity.ROLE_USER,
+                "Már nem háromszor, hanem ötször úszom hetente.").getId();
+        KnowledgeFactEntity old = knowledgeFacts.fact(user, THREE, "train", 1);
+        LearnedFactEntity c = contradicts(user, old.getId());
+        c.setDerivedFromMessageId(message);
+        learnedFactRepository.saveAndFlush(c);
+        UUID living = decide(user, c, "accept", null).getPromotedFactId();
+
+        forget.forgetEarlierWording(user, living, THREE);
+
+        assertThat(messageRepository.findById(message).orElseThrow().isExtractionBlocked()).isTrue();
+        assertThat(currentTexts(user)).containsExactly(FIVE);
+    }
+
+    @Test
+    void testDecide_shouldRefuseASecondAnswer() {
+        UUID user = users.populateUser("settle-twice@test.local");
+        LearnedFactEntity c = contradicts(user, knowledgeFacts.fact(user, THREE, "train", 1).getId());
+        decide(user, c, "keep_both", null);
+
+        assertThatThrownBy(() -> decide(user, c, "accept", null)).isInstanceOf(SystemRuntimeErrorException.class);
+        assertThat(currentTexts(user)).containsExactlyInAnyOrder(THREE, FIVE);
+    }
+
+    @Test
+    void testReopen_shouldAnswerTheOpenProposalThatSaysTheSame() {
+        UUID user = users.populateUser("settle-reopen-open@test.local");
+        KnowledgeFactEntity fact = ended(user, THREE);
+        contradicts(user, null, THREE);
+
+        facts.reopen(user, fact.getId());
+
+        assertThat(candidates.listPending(user)).isEmpty();
+        assertThat(currentTexts(user)).containsExactly(THREE);
     }
 
     @Test

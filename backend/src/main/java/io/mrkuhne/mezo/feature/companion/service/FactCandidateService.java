@@ -132,7 +132,8 @@ public class FactCandidateService {
             throw new SystemRuntimeErrorException(
                     SystemMessage.field("VALIDATION_INVALID_VALUE", "decision").build());
         }
-        UUID other = candidate.getTargetFactId();
+        KnowledgeFactEntity replaced = candidateReplacement.replaced(userId, candidate);
+        UUID other = replaced != null ? replaced.getId() : candidate.getTargetFactId();
         candidate.setTargetFactId(null);
         UUID factId = promoteDecision(userId, candidate.getCandidateText(), candidate);
         if (other != null) {
@@ -223,13 +224,18 @@ public class FactCandidateService {
             if (target != null) {
                 return actOnTarget(userId, factText, candidate, target);
             }
-            UUID newFactId = promote(userId, factText, candidate, 0);
-            supersedeReplaced(userId, candidate, newFactId);
+            KnowledgeFactEntity replaced = candidateReplacement.replaced(userId, candidate);
+            LocalDate start = startOf(candidate, replaced != null || candidateReplacement.namesReplacement(candidate));
+            UUID newFactId = promote(userId, factText, candidate, 0, start);
+            if (replaced != null) {
+                // Atlas 1.2: the old fact becomes historical; when it is no longer current nothing is replaced
+                factSupersession.supersede(userId, replaced, newFactId, start);
+            }
             return newFactId;
         }
         List<KnowledgeFactEntity> liveMembers = liveMergeMembers(userId, candidate);
         int reinforcement = liveMembers.stream().mapToInt(KnowledgeFactEntity::getReinforcementCount).sum();
-        UUID newFactId = promote(userId, factText, candidate, reinforcement);
+        UUID newFactId = promote(userId, factText, candidate, reinforcement, startOf(candidate, false));
         Instant now = Instant.now();
         for (KnowledgeFactEntity member : liveMembers) {
             member.mute(KnowledgeFactEntity.MUTED_MERGED, now);
@@ -337,22 +343,6 @@ public class FactCandidateService {
         target.setSensitivity(StructuredFactGate.stricter(target.getSensitivity(), candidate.getSensitivity()));
     }
 
-    /**
-     * Atlas 1.2 (mezo-r36n9.485.2, switch {@code supersede-on-correction}): accepting a candidate that replaces a fact
-     * (the extractor proposed it, code validated it) supersedes that fact — unless it is no longer current (deleted,
-     * already superseded, or its validity ended meanwhile). Rejecting never reaches here, so the old fact stands.
-     */
-    private void supersedeReplaced(UUID userId, LearnedFactEntity candidate, UUID newFactId) {
-        UUID replaced = candidateReplacement.replacedFactId(candidate);
-        if (replaced == null) {
-            return;
-        }
-        LocalDate today = ownerToday.today();
-        knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(replaced, userId)
-                .filter(old -> CurrentFactRule.isCurrent(old, today))
-                .ifPresent(old -> factSupersession.supersede(userId, old, newFactId, startOf(candidate)));
-    }
-
     /** Atlas 1.2 / 2.2: whether accepting supersedes {@code replaces_fact_id} — the 1.2 switch, or a SUPERSEDE the
      *  decision engine wrote (row-driven, like {@link #currentTarget}). */
     static boolean supersedes(LearnedFactEntity candidate, boolean supersedeSwitch) {
@@ -373,10 +363,10 @@ public class FactCandidateService {
      * day it was said at the latest — the replaced fact is superseded on accept, so a later start would leave neither
      * current until then — and the replaced fact ends the day before this start (no gap, no overlap).
      */
-    private LocalDate startOf(LearnedFactEntity candidate) {
+    private LocalDate startOf(LearnedFactEntity candidate, boolean replaces) {
         LocalDate stated = statedOn(candidate);
         LocalDate validFrom = candidate.getValidFrom() != null ? candidate.getValidFrom() : stated;
-        if (candidateReplacement.replacedFactId(candidate) != null && validFrom.isAfter(stated)) {
+        if (replaces && validFrom.isAfter(stated)) {
             validFrom = stated;
         }
         if (candidate.getValidTo() != null && candidate.getValidTo().isBefore(validFrom)) {
@@ -385,11 +375,12 @@ public class FactCandidateService {
         return validFrom;
     }
 
-    private UUID promote(UUID userId, String factText, LearnedFactEntity candidate, int reinforcementCount) {
+    private UUID promote(UUID userId, String factText, LearnedFactEntity candidate, int reinforcementCount,
+            LocalDate validFrom) {
         KnowledgeFactEntity fact = new KnowledgeFactEntity();
         fact.setCreatedBy(userId);
         fact.setFactText(factText);
-        fact.setValidFrom(startOf(candidate));
+        fact.setValidFrom(validFrom);
         fact.setValidTo(candidate.getValidTo());
         fact.setExplicitness(candidate.getExplicitness());
         fact.setSensitivity(candidate.getSensitivity());
