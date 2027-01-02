@@ -431,3 +431,99 @@ case for the Egészség page, the fate of the `VKTab` enum.
 - [ ] `xcodebuild test` for BoopKit and Boop; backend focused ITs and `ArchitectureTest` with Testcontainers; `gen-codemap`; `lint-docs` 0 errors / 0 stale
 - [ ] `docs/features/boop-ios.md`, the companion feature doc, the feature index, `docs/IZLES.md` („Így néz ki most az app”), the decisions log, a dated milestone entry
 - [ ] Merged, deployed (backend), installed on the phone and walked through
+
+## 12. „Így ismerlek” and the smarter experts (scope addition, 2027-01-02)
+
+**The owner, 2027-01-02:** „volt egy olyan featurenk, hogy van több segéd AI, akik a saját domainjüket vizsgálják meg
+rólad és éjszaka vitatkoznak stb. ezeket kéne valahogy felokosítani és az így ismerlek kártya oda kéne, hogy vigyen
+hogy ezekről tudsz olvasni és ott tudod elolvasni a részletes így ismerlek részt, hogy mit gondol rólad az app.” Then,
+to the three options: „új oldal és okosítás viszont fusson heti kétszer szerintem az izgibb. illetve azt akkor nézzük
+már meg okosan, hogy a most meglévő AI featurekből és tudásból adjunk át mindent megfelelően”.
+
+### 12.1 What is wrong today (production, 30 days, counts only; recon 2027-01-02)
+
+- The council runs every night, but an expert is asked **only when one of its detectors fired**, and it gets only the
+  fired sentences. The last ten nights were all „no journal entry”, mostly with „logging gap”; since 2026-12-14 only
+  the discipline expert spoke nearly every night, the physician never wrote a claim. 20 active claims, 4 new in 45 days.
+- The daily proposal reads observations, follow-ups, two stale claims and the expert's own claims. Its domain's real
+  data, the standing context (goals, targets, season, block, protocol), the confirmed facts and people, recovery mode
+  and skips, watch data, the pattern engine's results, its own predictions and experiments with their outcomes, and
+  the reviews he already read **never reach it**. Only six proposals a night are judged, in expert order.
+- The debate (`KonziliumCrossTalkRound`) is off since 2026-12-14 (`mezo-r36n9.486`, his OK): it had no reader.
+- The phone reads `{claimId, expertKey, text}` only; no portrait of a dimension, no conference. The card's text is
+  the facts portrait (`GET /api/companion/portrait`, 3–4 sentences from facts, no claims).
+- A daily publish blanks the portrait of every changed dimension; only the weekly and monthly passes rewrite it.
+
+### 12.2 Approaches
+
+| | What | Cost |
+|---|---|---|
+| A | The page only, on today's content | none; most experts stay silent |
+| **B (chosen)** | A deep review of every domain **twice a week**, fed from the one source of the day and the shared findings; a debate only on a real disagreement, readable; the page | about 12 USD a month (3 today) |
+| C | Every expert every night on the best model | 30–40 USD a month; little new from one day to the next |
+
+### 12.3 The page — content list (agreed 2027-01-02; look round 8)
+
+| Place | What |
+|---|---|
+| Atlas root card „Így ismerlek” | count of opinions, one line on what is behind it, the seven experts' marks (lit = holds something), the red count of new; opens the page. No showcase sentence (round 5 rule) |
+| *kiemelt* | The picture: one headline sentence, then 4–6 sentences, read-only |
+| *elöl* | „A szakértőim”: one equal card per expert, new on top, the one that holds nothing last: area name, one sentence, „n vélemény” |
+| *elöl* | „Amin vitatkoztak”: the last debate on one card: the question, two voices, how it ended |
+| *ajtó mögött* | An expert's page: its paragraph, then its opinions one card each with how sure it is; a card opens the opinion („Mire alapozom”, the three answers) |
+| *ajtó mögött* | A debate's page: the ruling on top, who said what, earlier debates |
+| stays on Szakértők | today's to-do, experiments, predictions. Its „Vélemények rólad” door now opens „Így ismerlek” (one place for opinions; the three answers live on the opinion page) |
+
+Empty: „A szakértőim még nem írtak rólad” + when the next review comes; an expert with nothing says so on its card
+and page; no debate → no group. Names are the areas in his words (`PSzk.area`); never „Szomnológus” in front.
+
+### 12.4 The deep review (server)
+
+- **When:** Wednesday and Sunday evening in the council's slot, **instead of** that day's daily council (one publisher
+  at a time). These are the days the credit gate already gives PLUS accounts a council; PRO keeps the daily one on the
+  other five days. Conference kind `REVIEW`.
+- **Who:** all seven experts, signal or not, each on its own domain. The learning pause and the sensitive-claim rules
+  hold as today.
+- **What each reads — through the one source, no new context builder** (`mezo-r36n9.585`): a new `AiFeature`
+  constant with a reviewer profile, rendered by `ContextSnapshotAssembler`, narrowed per expert by a new
+  expert → kinds table (`ExpertDomain`; a test holds every `FactType` and `StandingType` to at least one expert or to
+  a written exclusion, so a new kind of data cannot be forgotten). Three blocks:
+  1. *the facts of its domain*, 28 days, with ids: the only thing a claim may cite;
+  2. *what he said about himself*: confirmed facts and people of its categories (self-report, citable as such);
+  3. *what we already know — background, never evidence*: confirmed, refuted and watched patterns, effects, flags, its
+     own predictions and experiments with outcomes and his ratings, the day and week reviews he read, the other
+     experts' active non-sensitive claims.
+- **Rules in the prompt:** what he did not log is unknown, never a finding about him (`mezo-r36n9.574`); a claim's
+  confidence may rise only on a cited fact newer than its last movement; at most three proposals, and „nothing new”
+  is a valid answer.
+- **Models:** review and debate turns on the middle model, the ruling and the picture on the most capable one, the
+  dimension portraits stay on the cheap one (measured 4.53). The skeptic (measured 2.00) keeps its veto on evidence
+  but **never decides whether there is a debate**.
+- **Debate only on real disagreement:** after the reviews one call pairs statements of different experts that
+  contradict each other or pull the same decision opposite ways, across dimensions. At most two debates a review;
+  each: one turn and one reply per side, a third voice only when its domain is named, then the chair's ruling as one
+  plain sentence, or „not decided yet” with a follow-up. Stored in the existing deliberation envelope plus `question`
+  and `outcomeText`. The daily council's cross-talk stays off.
+- **Portraits:** the review rewrites each dimension's portrait and the whole picture (headline + 4–6 sentences, from
+  all active claims and the confirmed facts). A daily publish no longer blanks a portrait; it stays until rewritten.
+- **Ceiling:** the review's own spend is summed per month from the call log; above 15 USD the next review is skipped
+  and logged. Estimate: about 1.1 USD a review, nine a month.
+
+### 12.5 The phone's read
+
+`GET /api/character/ismerlek`: the picture; per shown expert its key, its one sentence, its portrait, its non-sensitive
+active claims (id, text, certainty 1–3 from confidence, evidence lines, changed-at); the last ten debates (id,
+question, day, turns, outcome, open or closed). „Új” is the phone's own mark per item since he last opened the page
+(`NewMarkStore`). Claim feedback keeps today's endpoint.
+
+### 12.6 Kész, ha… (this addition)
+
+- Two reviews ran in production (one Wednesday, one Sunday): every expert was asked, each prompt holds the three
+  blocks (PromptCaptureIT), a claim cites only ids of block 1 or 2, the month's spend is under the ceiling.
+- A constructed disagreement produces one debate with a ruling; none produces none.
+- No portrait is blank after a daily publish.
+- The page, an expert's page, a debate's page and an opinion match the approved stills; empty, loading, error and
+  offline states; the largest text size; VoiceOver labels; swipe-back from each; parity of the old „Vélemények
+  rólad” deck (three answers, the undo).
+- ArchUnit, the Testcontainers suite, CODEMAP, lint-docs; `docs/features/character.md`, `lifelog.md`, `boop-ios.md`.
+

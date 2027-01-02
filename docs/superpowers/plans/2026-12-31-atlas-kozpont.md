@@ -53,6 +53,11 @@ One `feat/atlas-kozpont-s<n>` branch per slice, cut from fresh `origin/main`.
 - **A szerver frissítése kétszer:** az S1 után (a válasz átállításának szabálya, és a lista megmondja, ki erősítette
   meg) és az S5 után (a beszélgetésből nyitható képernyők listája). Az adatbázis szerkezete nem változik, éles adatot
   kézzel nem írok és nem törlök.
+- **A szakértők heti két mély átnézése és az „Így ismerlek” oldal (S6, S7; spec §12):** a szerver harmadszor is
+  frissül (az S6 után), és az adatbázis **egy új táblát** kap a rólad alkotott képnek, a vitáknál két új mezőt
+  (üresen indulnak, meglévő adat nem változik). **Új költség:** a mostani havi kb. 3 dollár helyett havi kb. 12
+  dollár AI-díj; ha egy hónapban az átnézések 15 dollár fölé mennének, a következő kimarad, és szólok. A telepítés
+  estéjén **egyszer külön lefuttatom** az átnézést (kb. 1 dollár), hogy legyen mit olvasnod.
 - **Mi változik a meglévő adataidban:** semmi a telepítéskor. A szabály attól kezdve él, hogy egy választ átállítasz:
   ha egy „Igaz” megfigyelést „Figyeljük”-re vagy „Nem rólam szól”-ra teszel, Atlas nem használja tovább tényként, és
   ha visszaállítod „Igaz”-ra, újra használja. (Ma 47 megerősített megfigyelés tényét használja; ezekhez nem nyúlok.)
@@ -71,7 +76,8 @@ One `feat/atlas-kozpont-s<n>` branch per slice, cut from fresh `origin/main`.
 
 The five pieces of work this plan waited for all reached `main` on 2026-12-31 evening (`.599` the observation page,
 `.606` „Jól tudom?”, `.603` „mire való”, `.610` the drawn landscapes, `.595` the Alvás page), so the slices run in
-order: **S1 → S2 → S3 → S4 → S5**, each on fresh `origin/main`. S5 is always last.
+order: **S1 → S6 → S2 → S3 → S4 → S5 → S7**, each on fresh `origin/main`. S6 (server only) goes early so that real
+reviews have run by the time S7 (its page) ships; S7 follows S5 because its card sits on the hub page of Task 7.
 
 Other sessions keep landing on `main`: fetch right before every merge and rebase (CLAUDE.md §Parallel sessions).
 If a session is found editing a file a slice needs, it is settled with that session directly (`SendMessage` to its
@@ -183,6 +189,10 @@ Its stills are the reference for layout; where a task below says otherwise, this
   Atlas pages use that.
 
 ## Review Focus
+
+*Added with S6–S7 (tests named in Tasks 16–20):* a review with no new data must not raise any confidence · a day he
+did not log must never become a claim about him · a sensitive claim must never reach the picture, a debate or the
+phone · a review and a daily council must never publish in the same evening · a runaway month must stop at the cap.
 
 1. **A changed answer that cannot be sent** (offline, server error): the observation returns to its old group, one
    plain line says it was not saved, nothing is lost. Pinned in Task 4 (`changeThatFailsReturnsTheItem`).
@@ -685,7 +695,100 @@ computed there from the morning brief and the reminder settings. Sign-out cancel
   `git pull --rebase && bd dolt push && git push`; delete the spike branches and the session's simulators.
 - [ ] Hungarian final report: merged / deployed / installed stated separately, „Eltérések a tervtől”, what was not checked.
 
+## S6 — the experts' deep review (server; spec §12.4–12.5; bd `mezo-r36n9.612.7`)
+
+Step 0: read `docs/features/lifelog.md`, `character.md` §Daily council, and the recon notes in the bd issue; re-check
+with the `mezo-r36n9.585` session which of its slices are on `main` and whether it is moving the council's reads (its
+files are not touched without agreeing with it). Paths below are under
+`backend/src/main/java/io/mrkuhne/mezo/feature/`.
+
+### Task 16: An expert's domain, and the reviewer's context
+
+**Files:** create `character/service/review/ExpertDomain.java`, `ExpertReviewContext.java`; modify
+`lifelog/ai/AiFeature.java` (constant `EXPERT_REVIEW`, a non-learner profile with findings, window 28 days);
+test `ExpertDomainTest`, `ExpertReviewContextIT`.
+**Produces:** `ExpertDomain.of(String expertKey) -> Domain(Set<FactType>, Set<StandingType>, Set<String> factCategories,
+Predicate<Finding>)`; `ExpertReviewContext.render(UUID owner, String expertKey, LocalDate day) -> ReviewBlocks(String
+facts, String selfReport, String background, Set<String> citableIds)`, called outside a transaction.
+
+- [ ] Failing tests: `everyFactKindBelongsToAnExpertOrIsExcludedWithAReason`, `everyStandingKindBelongsToAnExpertOr…`,
+  `theSleepExpertGetsSleepAndWatchVitalsNotMeals`, `backgroundHoldsPatternsPredictionsAndOthersClaimsButNoSensitiveClaim`,
+  `anUnloggedDayIsNamedUnknown`, `aPausedDayIsLeftOut`.
+- [ ] Implement by deriving from `AiFeature.EXPERT_REVIEW.profile()` with `.exclude(kind, reason)` per expert and
+  rendering through `ContextSnapshotAssembler`; the `FindingShelf` allow-list in `ArchitectureTest` gains this one
+  class, with the reason „background, never evidence”.
+- [ ] Run the tests + `ArchitectureTest` (Testcontainers) · commit.
+
+### Task 17: The review run
+
+**Files:** create `character/service/review/ExpertReviewService.java`, `ExpertReviewPrompt.java`,
+`ExpertReviewSchedule.java`; modify `CharacterCouncilJob.java` (on a review day the review takes the slot),
+`CharacterCouncilService.java` (a publish keeps the portrait), `application.yml` (`mezo.character.review`: `days:
+[WEDNESDAY, SUNDAY]`, `window-days: 28`, `max-proposals: 3`, `monthly-usd-cap: 15`, `owner-run-date`; model routing
+`character/review`, `character/debate` → the middle model, `character/ruling`, `character/picture` → the most capable),
+`FakeCompanionLlm.java` (marker lines); test `ExpertReviewServiceIT`, `PromptCaptureIT`.
+**Consumes:** Task 16. **Produces:** a `REVIEW` conference with one item per proposal, published through the existing
+lease and claim-version guard.
+
+- [ ] Failing tests: `everyExpertIsAskedWithoutAnySignal`, `aClaimCitingAnIdOutsideTheFactsIsDropped`,
+  `confidenceRisesOnlyOnAFactNewerThanTheLastMovement`, `nothingNewIsAQuietReview`, `onAReviewDayNoDailyCouncilRuns`,
+  `aboveTheMonthlyCapTheReviewIsSkippedAndLogged`, `aDailyPublishKeepsThePortrait`, `aFreeAccountGetsNoReview`.
+- [ ] Implement: per-expert failure isolation, `budget.run`, model work before the publish transaction.
+- [ ] Run + commit.
+
+### Task 18: A debate only where two experts disagree, and the picture
+
+**Files:** create `character/service/review/ReviewDisagreements.java`, `ReviewDebate.java`, `PictureWriter.java`,
+`character/entity/CharacterPictureEntity.java`, its repository, a Liquibase script (table `character_picture`:
+owner, headline, text, conference id, generated at; `question` and `outcome_text` on the deliberation thread record);
+modify `ConferenceDeliberationEnvelope.java`; tests `ReviewDebateIT`, `PictureWriterIT`.
+
+- [ ] Failing tests: `twoOpposedProposalsAcrossDimensionsMakeOneDebate`, `agreementMakesNoDebate`,
+  `atMostTwoDebatesAReview`, `theSkepticsVerdictNeverStartsADebate`, `anUndecidedDebateLeavesAFollowUp`,
+  `thePictureIsWrittenFromClaimsAndFactsAndNeverQuotesASensitiveClaim`, `everyChangedDimensionGetsItsPortraitRewritten`.
+- [ ] Implement · run · commit. (Liquibase: no bare `?` in jsonb expressions.)
+
+### Task 19: What the phone reads
+
+**Files:** `api/feature/character/character.yml` (operation `getIsmerlek`), `character/controller/CharacterController.java`,
+create `character/service/review/IsmerlekFeedService.java`; test `IsmerlekFeedIT`; `ios/scripts/sync-openapi.sh`.
+**Produces:** `GET /api/character/ismerlek` → `IsmerlekResponse { picture{headline,text,generatedAt}?, experts[{expertKey,
+says, portrait, opinions[{claimId, text, certainty, evidence[], changedAt}]}], debates[{id, question, day, turns[{expertKey,
+text}], outcome, open}] }` (spec §12.5).
+
+- [ ] Failing tests: `aSensitiveClaimNeverLeaves`, `certaintyIsOneToThreeFromConfidence`, `evidenceLinesAreInHisWords`,
+  `anAccountWithNoReviewYetGetsEmptyListsNotAnError`, `anotherUsersDataIsNeverServed`.
+- [ ] Implement · focused ITs + `ArchitectureTest` · `node scripts/gen-codemap.mjs` · docs (`character.md`, `lifelog.md`)
+  · merge, deploy, set the one-time owner run for that evening, read the next morning: seven experts asked, the three
+  blocks in a captured prompt, the spend.
+
+## S7 — the „Így ismerlek” pages (phone; spec §12.3; bd `mezo-r36n9.612.8`)
+
+### Task 20: The read model
+
+**Files:** create `ios/BoopKit/Sources/BoopCore/Ismerlek/IsmerlekWire.swift`, `IsmerlekClient.swift`, `IsmerlekStore.swift`
+(cache first, fresh behind; a cut-off read is not a failure, as in `TudasStore`); tests `IsmerlekStoreTests`.
+**Produces:** `IsmerlekStore.page: IsmerlekPage?`, `.state`, `IsmerlekPage.ordered` (new first, the expert with nothing
+last), `.newCount(since:)` with `NewMarkStore`.
+
+- [ ] Failing tests: `newStandsOnTopAndTheEmptyExpertLast`, `aNewerServerFieldNeverFailsThePage`,
+  `cacheShowsFirstThenOfflineKeepsIt`, `aCutOffReadIsNotAFailure`, `openingThePageClearsItsNewMarks`.
+- [ ] Implement · `xcodebuild test` BoopKit · commit.
+
+### Task 21: The pages
+
+**Files:** from the spike (`spike/atlas-kozpont`: `Porcelan/Atlas/PIsmerlekPage.swift`, the `eyebrow` of `PAtlasTile`,
+`knowCard` in `PAtlasPage.swift`, three routes) onto the real store; create `Porcelan/Atlas/PVelemenyPage.swift` (an
+opinion: how sure in three grades, „Mire alapozom” lines, „Így van · Már nem igaz · Nem tudom” with the undo, built
+from the observation page's parts, no occasions chart); modify `Porcelan/Szakertok/PSzakertokPage.swift` (the
+„Vélemények rólad” door opens `.atlasIsmerlek`), `PAbout.swift`, the chat's screen list (Task 14's table).
+
+- [ ] The *Kész, ha…* of spec §12.6 for the phone: stills of every state at the default and the largest text,
+  VoiceOver read of each page, swipe-back from each, the parity rows of the old opinions deck.
+- [ ] `xcodebuild test` Boop · `docs/features/boop-ios.md` · the most capable fresh-context review of S6 + S7 · merge
+  · install · walk through on the phone.
+
 ## Kész, ha…
 
-Spec §11, in full, is this plan's done-list; each slice's own list is in its bd issue (`.612.1`–`.612.5`).
+Spec §11 and §12.6, in full, are this plan's done-list; each slice's own list is in its bd issue (`.612.1`–`.612.8`).
 Tick only with evidence (a test run's tail, a still, a VoiceOver read, a production read).
