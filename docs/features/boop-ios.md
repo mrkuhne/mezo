@@ -18,7 +18,7 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
-> **2027-01-02 — Ma's message begins on the card and opens in place (`mezo-r36n9.648`, decision #TBD).** Owner: „a subtitle rész is
+> **2027-01-02 — Ma's message begins on the card and opens in place (`mezo-r36n9.648`, decision #369).** Owner: „a subtitle rész is
 > nagyon rövid alatta, 1 mondat. lehetne hosszabb, fadelve és koppintásra expandel”. `PMaAtlasCard` shows the start of the text with a
 > fading end; details in *Porcelán Ma: the layout*, **Lead**. App only.
 
