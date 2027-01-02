@@ -7,7 +7,6 @@ import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEvidenceEnvelope;
 import io.mrkuhne.mezo.feature.companion.entity.TestPlanEnvelope;
-import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope;
 import io.mrkuhne.mezo.feature.companion.reflection.service.KnowledgeRecheckService;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
@@ -54,7 +53,6 @@ class KnowledgeRecheckServiceIT extends AbstractIntegrationTest {
     @Autowired private KnowledgeFactRepository knowledgeFactRepository;
     @Autowired private PatternPopulator patternPopulator;
     @Autowired private UserPopulator userPopulator;
-    @Autowired private FakeCompanionLlm fakeCompanionLlm;
     @Autowired private RecordingCompanionLlm recorded;
     @Autowired private PantryItemPopulator pantry;
     @Autowired private SupplementIntakePopulator intakes;
@@ -174,12 +172,12 @@ class KnowledgeRecheckServiceIT extends AbstractIntegrationTest {
         fact = knowledgeFactRepository.saveAndFlush(fact);
         drift.setPromotedFactId(fact.getId());
         patternPopulator.save(drift);
-        int callsBefore = fakeCompanionLlm.completeCallCount();
+        int callsBefore = recorded.calls().size();
 
         int created = recheckService.runFor(owner);
 
         assertThat(created).isEqualTo(0);
-        assertThat(fakeCompanionLlm.completeCallCount()).isEqualTo(callsBefore);
+        assertThat(recorded.calls().size()).isEqualTo(callsBefore);
     }
 
     @Test
@@ -237,13 +235,13 @@ class KnowledgeRecheckServiceIT extends AbstractIntegrationTest {
     void testRunFor_shouldSkip_whenFactIsMutedFromPrompt() {
         UUID owner = userPopulator.createUser().getId();
         confirmedPlanlessPromoted(owner, DEFAULT_CLAIM, false);
-        int callsBefore = fakeCompanionLlm.completeCallCount();
+        int callsBefore = recorded.calls().size();
 
         int created = recheckService.runFor(owner);
 
         assertThat(created).isEqualTo(0);
         // A muted fact is the user's own "leave it alone" — never even ASKED about.
-        assertThat(fakeCompanionLlm.completeCallCount()).isEqualTo(callsBefore);
+        assertThat(recorded.calls().size()).isEqualTo(callsBefore);
     }
 
     @Test

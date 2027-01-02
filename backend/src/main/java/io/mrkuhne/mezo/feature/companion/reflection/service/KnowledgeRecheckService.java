@@ -24,7 +24,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,15 +56,18 @@ import tools.jackson.databind.ObjectMapper;
  * ANY status): a rejected drift proposal must never be re-proposed next quarter — the
  * refuted-never-resurfaces posture the whole L2 surface already follows for hypotheses.
  *
- * <p><b>One transaction per ROW, never one per run</b> (the {@code HypothesisEvaluationService}
- * idiom, copied exactly). A single row's recheck writes a drift row PLUS its {@code observation}
- * event; both have to commit or roll back together, and one row's DB failure must never mark a
- * SHARED {@code runFor} transaction rollback-only and so silently discard every other row's
- * already-good work. The boundary is opened explicitly with a {@link TransactionTemplate} at
- * {@code REQUIRES_NEW} rather than with {@code @Transactional} on {@link #recheckRow}, because
- * {@link #runFor} calls it on the SAME bean — Spring's proxy would never see the call and the
- * annotation would be decorative. {@code REQUIRES_NEW} also keeps the per-row try/catch in
- * {@link #runFor} honest. The service itself is NOT class-level {@code @Transactional}.
+ * <p><b>One write transaction per ROW, never one per run</b> (the {@code HypothesisEvaluationService}
+ * idiom). A single row's recheck writes a drift row PLUS its {@code observation} event; both have to
+ * commit or roll back together, and one row's DB failure must never mark a SHARED {@code runFor}
+ * transaction rollback-only and so silently discard every other row's already-good work. The boundary
+ * is opened explicitly with a {@link TransactionTemplate} at {@code REQUIRES_NEW} rather than with
+ * {@code @Transactional}, because {@link #runFor} calls it on the SAME bean — Spring's proxy would
+ * never see the call and the annotation would be decorative. {@code REQUIRES_NEW} also keeps the
+ * per-row try/catch in {@link #runFor} honest. The service itself is NOT class-level
+ * {@code @Transactional}.
+ *
+ * <p><b>The model is asked between two transactions</b> (mezo-r36n9.585): what it is asked about is
+ * read in one, its verdict is saved in another, and no connection is held for the minutes it takes.
  */
 @Slf4j
 @Service
@@ -121,7 +126,7 @@ public class KnowledgeRecheckService {
     /**
      * One quarterly pass over ONE user's confirmed, plan-less, still-prompt-eligible facts.
      * Deliberately NOT {@code @Transactional} — see the class javadoc: each row opens its own
-     * {@code REQUIRES_NEW} transaction in {@link #recheckOne}, so one row's failure can never
+     * {@code REQUIRES_NEW} transactions in {@link #recheckOne}, so one row's failure can never
      * roll back another row's already-committed drift row.
      * @return how many hedged drift rows were created (0..N — the job logs this count).
      */
@@ -161,66 +166,81 @@ public class KnowledgeRecheckService {
                 .toList();
     }
 
-    /** Opens this row's own {@code REQUIRES_NEW} transaction — see the class javadoc. */
+    /** Reads, asks, saves; only the first and the last in a transaction of its own — see the class javadoc. */
     private boolean recheckOne(UUID userId, UUID patternId) {
         TransactionTemplate own = new TransactionTemplate(transactionManager);
         own.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        return Boolean.TRUE.equals(own.execute(status -> recheckRow(userId, patternId)));
+        Claim claim = own.execute(status -> claimToCheck(userId, patternId));
+        if (claim == null) {
+            return false;
+        }
+        RecheckAnswer answer = ask(userId, patternId, claim.text());
+        // a background write that creates text is checked against the forget tombstones first: before any row
+        // lock (the check may call the embedding service), and closed on doubt
+        if (atlas.backgroundSynthesis() && answer != null && "drift".equals(answer.verdict())
+                && (restatesForgotten(userId, answer.text()) || restatesForgotten(userId, answer.claim()))) {
+            log.info("Knowledge recheck for pattern {} refused — the observation may restate a forgotten fact",
+                    patternId);
+            return false;
+        }
+        return Boolean.TRUE.equals(own.execute(status -> save(userId, patternId, claim, answer)));
     }
 
-    /** The row's body — always runs inside {@link #recheckOne}'s transaction. Re-reads the row by
-     *  id so a stale copy from the work-list read can never be written back. Budget is checked
-     *  BEFORE the LLM call: an exhausted budget must cost zero smart-tier calls, not just zero
-     *  rows (a review finding — the LLM answer was previously wasted on every over-budget row). */
-    private boolean recheckRow(UUID userId, UUID patternId) {
+    /** What the model is asked about, with the state of the fact before it was read. */
+    private record Claim(String text, Map<UUID, String> stamp) {}
+
+    /** The claim to ask about, or null when there is nothing to ask. Budget is checked BEFORE the LLM call: an
+     *  exhausted budget must cost zero smart-tier calls, not just zero rows (a review finding — the LLM answer was
+     *  previously wasted on every over-budget row). */
+    private Claim claimToCheck(UUID userId, UUID patternId) {
         PatternEntity row = patternRepository.findByIdAndCreatedByAndDeletedFalse(patternId, userId)
                 .orElse(null);
         if (row == null) {
-            return false;
+            return null;
         }
-        String pairKey = PAIR_KEY_PREFIX + row.getId();
         if (patternRepository.findByCreatedByAndKindAndPairKeyAndDeletedFalse(
-                userId, PatternEntity.KIND_REFLECTION, pairKey).isPresent()) {
+                userId, PatternEntity.KIND_REFLECTION, PAIR_KEY_PREFIX + row.getId()).isPresent()) {
             log.info("Knowledge recheck skipping pattern {} — a drift row already exists", row.getId());
-            return false;
+            return null;
         }
         // Atlas 3.2 stale-input guard: the fact is stamped BEFORE it is loaded (and long before the slow model
         // call), so a change that lands at any later moment leaves a stale stamp behind ...
-        java.util.Map<UUID, String> stamp = atlas.backgroundSynthesis() && row.getPromotedFactId() != null
-                ? factStamps.stamps(userId, List.of(row.getPromotedFactId())) : java.util.Map.of();
+        Map<UUID, String> stamp = atlas.backgroundSynthesis() && row.getPromotedFactId() != null
+                ? factStamps.stamps(userId, List.of(row.getPromotedFactId())) : Map.of();
         KnowledgeFactEntity fact = knowledgeFactRepository
                 .findByIdAndCreatedByAndDeletedFalse(row.getPromotedFactId(), userId).orElse(null);
         if (fact == null) {
             log.info("Knowledge recheck skipping pattern {} — its promoted fact is gone", row.getId());
-            return false;
+            return null;
         }
         if (!fact.isIncludeInPrompt()) {
             // A muted fact is the user's own "leave it alone" — never re-litigated, and never
             // even asked about (no LLM call for a row the user already silenced).
             log.info("Knowledge recheck skipping pattern {} — its fact is muted from the prompt",
                     row.getId());
-            return false;
+            return null;
         }
         if (!observationBudget.allows(userId, Instant.now())) {
             // No invisible rows AND no wasted smart-tier calls: a quarterly retry is free
             // precisely because no row was created and no LLM call was spent on this one.
             log.info("Knowledge recheck for pattern {} of user {} skipped — over budget",
                     row.getId(), userId);
+            return null;
+        }
+        return new Claim(fact.getFactText(), stamp);
+    }
+
+    /** Re-reads the row by id: a copy from before the slow answer must never be written back. */
+    private boolean save(UUID userId, UUID patternId, Claim claim, RecheckAnswer answer) {
+        PatternEntity row = patternRepository.findByIdAndCreatedByAndDeletedFalse(patternId, userId)
+                .orElse(null);
+        if (row == null) {
             return false;
         }
-        RecheckAnswer answer = ask(userId, row, fact);
         if (atlas.backgroundSynthesis()) {
-            // a background write that creates text is checked against the forget tombstones first: before any row
-            // lock (the check may call the embedding service), and closed on doubt
-            if (answer != null && "drift".equals(answer.verdict())
-                    && (restatesForgotten(userId, answer.text()) || restatesForgotten(userId, answer.claim()))) {
-                log.info("Knowledge recheck for pattern {} refused — the observation may restate a forgotten fact",
-                        row.getId());
-                return false;
-            }
             // ... and when the owner edited, muted, closed or forgot it meanwhile, the verdict is about a text that
             // no longer stands: nothing is written, not even the "checked" date
-            if (stamp.isEmpty() || !factStamps.unchanged(userId, stamp)) {
+            if (claim.stamp().isEmpty() || !factStamps.unchanged(userId, claim.stamp())) {
                 log.info("Knowledge recheck for pattern {} refused — its fact changed while it was being judged",
                         row.getId());
                 return false;
@@ -237,7 +257,7 @@ public class KnowledgeRecheckService {
             return false;
         }
         List<String> evidenceRefs = evidenceRefs(userId, row);
-        PatternEntity drift = driftRow(userId, row, pairKey, answer, evidenceRefs);
+        PatternEntity drift = driftRow(userId, row, answer, evidenceRefs);
         PatternEventEntity event = patternEventAppender.append(userId, drift.getId(),
                 PatternEventEntity.KIND_OBSERVATION,
                 PatternEventPayloadEnvelope.observation(answer.text(), evidenceRefs, true));
@@ -261,17 +281,17 @@ public class KnowledgeRecheckService {
      *  {@code QuickNoticeService.ask} precedent). S2 delta (final-review adjudications
      *  2026-09-25): judges the fact's LIVE {@code factText} — the user-editable text that also
      *  feeds the prompt injection — not the row's frozen {@code mechanism} snapshot. */
-    private RecheckAnswer ask(UUID userId, PatternEntity row, KnowledgeFactEntity fact) {
+    private RecheckAnswer ask(UUID userId, UUID patternId, String claim) {
         String raw;
         try {
-            String prompt = promptPersona.render(userId, RECHECK_PROMPT.formatted(fact.getFactText()));
+            String prompt = promptPersona.render(userId, RECHECK_PROMPT.formatted(claim));
             ObservationContextService.Context context = observationContextService.collect(AiFeature.RECHECK, userId,
                     LocalDate.now());
             raw = llmCallContextHolder.runWith(
                     LlmCallContext.of(AiFeature.RECHECK),
                     () -> companionLlm.completeSmart(prompt, context.text()));
         } catch (Exception e) {
-            log.warn("Knowledge recheck LLM call failed for user {} pattern {}", userId, row.getId(), e);
+            log.warn("Knowledge recheck LLM call failed for user {} pattern {}", userId, patternId, e);
             return null;
         }
         return parse(raw);
@@ -310,12 +330,12 @@ public class KnowledgeRecheckService {
 
     /** The {@code QuickNoticeService.holdingRow} idiom: a fresh, plan-less, un-addressable
      *  {@code proposed} row — never the source row, which stays exactly as Daniel confirmed it. */
-    private PatternEntity driftRow(UUID userId, PatternEntity source, String pairKey,
-                                   RecheckAnswer answer, List<String> evidenceRefs) {
+    private PatternEntity driftRow(UUID userId, PatternEntity source, RecheckAnswer answer,
+                                   List<String> evidenceRefs) {
         PatternEntity row = new PatternEntity();
         row.setCreatedBy(userId);
         row.setKind(PatternEntity.KIND_REFLECTION);
-        row.setPairKey(pairKey);
+        row.setPairKey(PAIR_KEY_PREFIX + source.getId());
         row.setHypothesisKey(null);
         row.setTestPlan(null);
         row.setOrigin(PatternEntity.ORIGIN_NIGHTLY_REFLECTION);
@@ -326,7 +346,9 @@ public class KnowledgeRecheckService {
         row.setTitle(claim.isEmpty() ? firstSentence(answer.text())
                 : claim.length() > MAX_TITLE_CHARS ? claim.substring(0, MAX_TITLE_CHARS) : claim);
         row.setMechanism(answer.text());
-        row.setEvidence(new PatternEvidenceEnvelope(new ArrayList<>(evidenceRefs)));
+        var labels = new HashMap<>(source.getEvidence().labels());
+        labels.keySet().retainAll(evidenceRefs);
+        row.setEvidence(new PatternEvidenceEnvelope(new ArrayList<>(evidenceRefs), labels));
         // timestamptz stores micros and ROUNDS nanos — truncate so the re-read row equals this one
         row.setLastDetectedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
         return patternRepository.saveAndFlush(row);
