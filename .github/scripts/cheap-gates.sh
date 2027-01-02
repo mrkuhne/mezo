@@ -30,6 +30,7 @@ run node scripts/lint-conflict-markers.mjs
 run node scripts/check-ios-contract.mjs
 run node --test scripts/lint-ios-haptics.test.mjs
 run node scripts/lint-ios-haptics.mjs
+run node --test scripts/sim-pool.test.mjs
 run node --test scripts/gen-codemap.test.mjs
 run node scripts/gen-codemap.mjs --check
 run bash .github/scripts/compute-release.test.sh

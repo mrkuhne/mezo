@@ -126,7 +126,8 @@ page): show both in the look round with your pick.
 
 ## 5. The look, then one OK
 
-Build the first cut of the real screens on the run's branch and open it in **your own simulator**,
+Build the first cut of the real screens on the run's branch and open it in **your own simulator**
+(borrowed from the pool: `atlas` skill §Your own simulator),
 in the app's one dark look, with real-looking sample content. **Before he sees anything, tick the checks of
 `elso-valtozat.md` §3 on every screen and fix the misses, then have a separate agent review the first cut on the
 most capable model** (`munkamenet` §Review before the look: the diff, the parity list and the checklist; logic,
