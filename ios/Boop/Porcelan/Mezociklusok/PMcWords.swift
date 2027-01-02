@@ -22,6 +22,28 @@ enum PMcWords {
         }
     }
 
+    static func startTitle(_ card: MezoCard, _ start: MezoStart) -> String {
+        if case .monday = start { return "Indítás hétfőtől" }
+        return card.kind == .planned ? "Indítás ma" : "Indítás"
+    }
+
+    /// What starting it does, before he says yes.
+    static func startMessage(_ start: MezoStart, running: MezoCard?) -> String {
+        guard case .monday(let day) = start else {
+            guard let running else { return "Ma indul, az 1. héttől." }
+            return "A most \(running.kind == .paused ? "szünetelő" : "futó") „\(running.title)” lezárul, és megmarad a lezártak között."
+        }
+        let when = "\((creditDay(day) ?? day).capitalizedFirst), hétfőn indul, mert a váltott hetek hétfőn kezdődnek."
+        guard let running else { return when }
+        return when + (running.kind == .paused ? " Amíg a „\(running.title)” szünetel, nem indul el magától." : " A most futó „\(running.title)” addig tart.")
+    }
+
+    /// A planned block of two alternating weeks has its Monday: until then there is nothing to tap.
+    static func waits(_ card: MezoCard, _ start: MezoStart) -> String? {
+        guard card.kind == .planned, case .monday(let day) = start else { return nil }
+        return "\((creditDay(day) ?? day).capitalizedFirst), hétfőn indul magától."
+    }
+
     /// The block whose weekly proposal the home reads; nil while none runs. A paused block keeps its id, so a resume has to
     /// change this value for the proposal to be read again.
     static func reviewKey(_ state: MezoHomeState) -> String? {

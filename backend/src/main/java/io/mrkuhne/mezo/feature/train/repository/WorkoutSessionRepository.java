@@ -29,6 +29,9 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSessionEn
     /** True when the run has any workout instance (a logged session of any status). */
     boolean existsByCreatedByAndMesocycleIdAndTemplateSessionIdIsNotNull(UUID createdBy, UUID mesocycleId);
 
+    /** Does this run alternate an A and a B week (mezo-r36n9.593)? Only template days carry a letter. */
+    boolean existsByCreatedByAndMesocycleIdAndWeekVariantIsNotNull(UUID createdBy, UUID mesocycleId);
+
     /** The instance a Boop as-planned booking made for this client ref (mezo-r36n9.161), if any. */
     Optional<WorkoutSessionEntity> findByCreatedByAndClientRef(UUID createdBy, UUID clientRef);
 
@@ -159,9 +162,9 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSessionEn
         nativeQuery = true)
     Optional<UUID> findMesocycleIdIncludingDeleted(@Param("id") UUID id, @Param("owner") UUID owner);
 
-    /** The template day's newest completed instance before a day — the movement page's comparison (mezo-r36n9.326). */
-    Optional<WorkoutSessionEntity> findFirstByCreatedByAndTemplateSessionIdAndStatusAndDateBeforeOrderByDateDescCreatedAtDesc(
-        UUID createdBy, UUID templateSessionId, String status, LocalDate date);
+    /** The newest completed instance of these template days before a day — the movement page's comparison (mezo-r36n9.326). */
+    Optional<WorkoutSessionEntity> findFirstByCreatedByAndTemplateSessionIdInAndStatusAndDateBeforeOrderByDateDescCreatedAtDesc(
+        UUID createdBy, Collection<UUID> templateSessionIds, String status, LocalDate date);
 
     /** The newest completed instance of the same workout type in a window — the comparison's fallback (mezo-r36n9.326). */
     Optional<WorkoutSessionEntity> findFirstByCreatedByAndTypeAndStatusAndDateBetweenAndTemplateSessionIdIsNotNullOrderByDateDescCreatedAtDesc(

@@ -390,6 +390,6 @@ public class ExerciseStyler {
     }
 
     private static MesoDayJson withExercises(MesoDayJson day, List<GymExerciseJson> exercises) {
-        return new MesoDayJson(day.day(), day.type(), day.muscle(), day.muscleAccent(), day.note(), exercises);
+        return day.withExercises(exercises);
     }
 }

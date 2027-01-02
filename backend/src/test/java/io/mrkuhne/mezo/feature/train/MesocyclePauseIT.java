@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.train;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.api.dto.MesoTemplateResponse;
 import io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest;
 import io.mrkuhne.mezo.api.dto.MesocycleResponse;
 import io.mrkuhne.mezo.api.dto.WorkoutTodayResponse;
@@ -10,10 +11,13 @@ import io.mrkuhne.mezo.feature.train.entity.MesoTemplateEntity;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
+import io.mrkuhne.mezo.support.fixture.AbBlock;
 import io.mrkuhne.mezo.support.populator.MesoTemplatePopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -260,5 +264,29 @@ class MesocyclePauseIT extends ApiIntegrationTest {
             .filter(m -> m.getStatus() == MesocycleResponse.StatusEnum.ACTIVE
                 || m.getStatus() == MesocycleResponse.StatusEnum.PAUSED).toList();
         assertThat(current).hasSize(1);
+    }
+
+    /** A block that alternates two weeks starts on a Monday only (mezo-r36n9.593): pushed by a resume too. */
+    @Test
+    void resumePushesAnAlternatingPlannedRunToAMonday() {
+        HttpHeaders auth = ownerAuthHeaders();
+        LocalDate on = today().minusWeeks(2);
+        MesocycleResponse run = start(templatePopulator.template(owner()),
+            on.getDayOfWeek() == DayOfWeek.MONDAY ? on.plusDays(1) : on, MesoTemplateStartRequest.StatusEnum.ACTIVE, auth);
+        pause(run.getId(), auth);
+        ageThePause(run.getId(), 14);
+        MesoTemplateResponse alternating = postForBody(TEMPLATES, AbBlock.template(7), auth, HttpStatus.OK,
+            MesoTemplateResponse.class);
+        MesocycleResponse next = postForBody(TEMPLATES + "/" + alternating.getId() + "/start",
+            MesoTemplateStartRequest.builder()
+                .startDate(run.getEndDate().minusDays(14).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY)))
+                .status(MesoTemplateStartRequest.StatusEnum.PLANNED).build(), auth, HttpStatus.OK, MesocycleResponse.class);
+
+        MesocycleResponse back = resume(run.getId(), auth);
+
+        MesocycleResponse moved = listed(auth, next.getId());
+        assertThat(moved.getStartDate()).isEqualTo(back.getEndDate().with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY)))
+            .isNotEqualTo(back.getEndDate());
+        assertThat(moved.getEndDate()).isEqualTo(moved.getStartDate().plusWeeks(7));
     }
 }

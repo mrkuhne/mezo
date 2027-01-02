@@ -1775,7 +1775,7 @@ extension PreviewTransport {
     }
 
     static func testadatokReply(_ op: String, _ request: HTTPRequest, sent: String) -> (HTTPResponse, HTTPBody?)? {
-        guard UserDefaults.standard.string(forKey: "preview") == "shell" || op != "getBiometricProfile" else { return nil }
+        guard UserDefaults.standard.string(forKey: "preview") == "shell" || PlanPreviewTransport.walking || op != "getBiometricProfile" else { return nil }
         let latest = tdLastWeek
         switch op {
         case "getBiometricProfile":

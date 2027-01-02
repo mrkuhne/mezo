@@ -224,6 +224,89 @@ struct RutinTests {
 
     // MARK: Modify: the running Rutin back into the wizard
 
+    // MARK: two alternating weeks (mezo-r36n9.593)
+
+    private var picked: RutinDraft {
+        var d = RutinDraft()
+        d.gymDays = [0: 1, 1: 1, 2: 1, 3: 1, 4: 1]
+        d.blockTemplateId = "t1"; d.blockKey = d.blockInputs
+        return d
+    }
+
+    @Test func theAlternatingWeeksChangeTheLengthButNotTheProgramme() {
+        var d = picked
+        d.setWeeks(7, alternates: true)
+        #expect(d.weeks == 7)
+        #expect(d.alternates)
+        #expect(d.blockFresh, "the switch does not ask for another programme")
+        #expect(d.programmeWeeks == 8, "the choices still stand for the length he picked them with")
+        d.stepWeeks(1)
+        #expect(d.weeks == 9)
+        #expect(d.blockFresh)
+        #expect(d.programmeWeeks == 8)
+        d.stepWeeks(1)
+        #expect(d.weeks == 9, "nine weeks is the longest")
+        d.stepWeeks(-1); d.stepWeeks(-1); d.stepWeeks(-1)
+        #expect(d.weeks == 5, "and five the shortest")
+        d.setWeeks(8, alternates: false)
+        #expect(!d.alternates)
+        #expect(d.blockFresh)
+        #expect(d.programmeWeeks == 8)
+    }
+
+    @Test func oneKindOfWeekKeepsFourToEightWeeksAndAsksAgain() {
+        var d = picked
+        d.stepWeeks(1)
+        #expect(d.weeks == 8)
+        for _ in 0..<6 { d.stepWeeks(-1) }
+        #expect(d.weeks == 4)
+        #expect(!d.blockFresh)
+        #expect(d.programmeWeeks == 4)
+    }
+
+    @Test func anotherDayStillMakesTheAlternatingProgrammeStale() {
+        var d = picked
+        d.setWeeks(7, alternates: true)
+        d.gymDays = [0: 1, 2: 1]
+        #expect(!d.blockFresh)
+        d.setWeeks(9, alternates: true)
+        #expect(!d.blockFresh, "a new length does not hide the changed days")
+    }
+
+    @Test func anotherProgrammeIsOneKindOfWeekAgain() {
+        var d = picked
+        d.setWeeks(7, alternates: true)
+        d.pick(templateId: "t2", name: "Felső-alsó")
+        #expect(!d.alternates)
+        #expect(d.weeks == 8)
+        #expect(d.blockFresh)
+        d.setWeeks(7, alternates: true)
+        d.pick(templateId: "t2", name: "Felső-alsó")
+        #expect(d.alternates, "the same programme stays the same block")
+        #expect(d.weeks == 7)
+    }
+
+    @Test func anAlternatingBlockStartsOnAMonday() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Budapest")!
+        let day = { (d: Int) in cal.date(from: DateComponents(year: 2027, month: 1, day: d, hour: 9))! }
+        var d = picked
+        d.startToday = true
+        #expect(d.startsToday(day(6), calendar: cal))                       // a Wednesday
+        d.setWeeks(7, alternates: true)
+        #expect(!d.startsToday(day(6), calendar: cal))
+        #expect(d.serverDraft(today: day(6), calendar: cal).startDate == "2027-01-11")
+        #expect(d.startsToday(day(11), calendar: cal), "a Monday is today")
+    }
+
+    @Test func aRunningRutinSaysItsBlockAlternates() throws {
+        var d = RutinDraft(modifying: RutinDraft().serverDraft(), seasonId: "s1", alternates: true)
+        d.weeks = 7
+        #expect(d.alternates)
+        d.stepWeeks(1)
+        #expect(d.weeks == 9)
+        #expect(d.blockFresh, "the running block is kept")
+    }
+
     @Test func modifyRefillsTheWizardAndKeepsTheRunningBlock() throws {
         var d = RutinDraft()
         d.goal = .cut; d.paceIndex = 2; d.weeks = 6; d.gymDays = [0: 0, 2: 1, 4: 2]; d.sessionMinutes = 75

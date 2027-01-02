@@ -1,13 +1,17 @@
 package io.mrkuhne.mezo.feature.train;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
 import io.mrkuhne.mezo.feature.train.service.PlannedBlockStarter;
+import io.mrkuhne.mezo.feature.train.service.TrainService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.fixture.AbBlock;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.MesoTemplatePopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
@@ -51,6 +55,7 @@ class PlannedBlockStarterIT extends AbstractIntegrationTest {
     }
 
     @Autowired private PlannedBlockStarter starter;
+    @Autowired private TrainService trainService;
     @Autowired private MesoTemplateService templateService;
     @Autowired private MesoTemplatePopulator templatePopulator;
     @Autowired private TrainPopulator trainPopulator;
@@ -170,5 +175,21 @@ class PlannedBlockStarterIT extends AbstractIntegrationTest {
         assertThat(status(due.getId())).isEqualTo("planned");
         assertThat(status(paused.getId())).isEqualTo("paused");
         assertThat(events.seen).isEmpty();
+    }
+
+    /** The A and the B week are calendar weeks (mezo-r36n9.593): on a Saturday the block still waits for its Monday. */
+    @Test
+    void twoAlternatingWeeksDoNotStartEarlyOnASaturday() {
+        UUID owner = databasePopulator.populateUser("starter-ab@test.local");
+        UUID template = templateService.create(owner, AbBlock.template(7)).getId();
+        UUID planned = templateService.start(owner, template, MesoTemplateStartRequest.builder()
+            .startDate(LocalDate.of(2026, 11, 30)).status(MesoTemplateStartRequest.StatusEnum.PLANNED).build()).getId();
+        MesocycleEntity running = meso(owner, LocalDate.of(2026, 11, 2), "active");
+
+        assertThatThrownBy(() -> trainService.activateMesocycle(owner, planned))
+            .isInstanceOf(SystemRuntimeErrorException.class).hasMessageContaining("TRAIN_WEEK_VARIANT_MONDAY");
+
+        assertThat(status(planned)).isEqualTo("planned");
+        assertThat(status(running.getId())).isEqualTo("active");
     }
 }

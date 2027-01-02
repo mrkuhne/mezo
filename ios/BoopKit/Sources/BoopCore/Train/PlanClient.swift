@@ -45,9 +45,12 @@ public struct PlanClient: Sendable {
                            operationID: "decideWeekProposal", body: request)
     }
 
-    /// Full-list replace of one template day; the style fields omitted are carried over by the server.
-    public func saveDay(blockId: String, dayId: String, _ exercises: [WireExerciseInput]) async throws(PlanFetchError) {
-        let _: WireDay = try await raw.send(.put, "/api/train/mesocycles/\(blockId)/days/\(dayId)/exercises",
+    /// Full-list replace of one template day; the style fields omitted are carried over by the server. In an A–B block
+    /// (mezo-r36n9.593) the list goes to every day of the workout; `workoutKey` puts that workout on the day (a new key =
+    /// a workout of its own, an empty list = a rest day).
+    public func saveDay(blockId: String, dayId: String, workoutKey: String? = nil, _ exercises: [WireExerciseInput]) async throws(PlanFetchError) {
+        let query = workoutKey.map { "?workoutKey=\($0)" } ?? ""
+        let _: WireDay = try await raw.send(.put, "/api/train/mesocycles/\(blockId)/days/\(dayId)/exercises\(query)",
                                             operationID: "replaceDayExercises", body: exercises)
     }
 
@@ -186,6 +189,11 @@ public struct PlanClient: Sendable {
     public func updateWeeks(id: String, weeks: Int, lightWeek: Int?) async throws(PlanFetchError) -> WireBlock {
         try await raw.send(.put, "/api/train/mesocycles/\(id)/weeks", operationID: "updateMesocycleWeeks",
                            body: WireWeeksRequest(weeks: weeks, lightWeek: lightWeek))
+    }
+
+    /// The whole weekly plan of a run that has not started: one week, or two that alternate (mezo-r36n9.593).
+    public func savePlan(id: String, _ request: WirePlanRequest) async throws(PlanFetchError) -> WireBlock {
+        try await raw.send(.put, "/api/train/mesocycles/\(id)/plan", operationID: "updateMesocyclePlan", body: request)
     }
 
     /// Renames one day of a run (1–40 characters after trimming); a logged workout keeps its old name.

@@ -207,7 +207,8 @@ public struct TrainClient: Sendable {
                                days: b.days.compactMap { day in
                                    UUID(uuidString: day.templateSessionId).map {
                                        RecordDay(templateSessionId: $0, dayLabel: day.dayLabel,
-                                                 isCurrent: day.isCurrent, best: day.best.map { map($0.value1) })
+                                                 isCurrent: day.isCurrent, best: day.best.map { map($0.value1) },
+                                                 workout: day.workout)
                                    }
                                })
             })
@@ -281,7 +282,8 @@ public struct TrainClient: Sendable {
             muscles: muscles,
             days: (m.days ?? []).map {
                 BlockDay(id: $0.id.flatMap(UUID.init(uuidString:)), day: $0.day, type: $0._type, muscle: $0.muscle,
-                         exerciseCount: $0.exerciseCount, note: $0.note, isCurrent: $0.current ?? false)
+                         exerciseCount: $0.exerciseCount, note: $0.note, isCurrent: $0.current ?? false,
+                         weekVariant: $0.weekVariant)
             },
             hasReport: m.hasReport)
     }

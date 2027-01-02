@@ -55,4 +55,11 @@ public record GymExerciseJson(
             anchorWeightKg, type, warning, catalogId, countsTowardVolume, trainingStyle, restSec, overrides,
             technique, techniqueSource, challenge);
     }
+
+    /** Same exercise under another identity (mezo-r36n9.593). */
+    public GymExerciseJson withId(UUID id) {
+        return new GymExerciseJson(id, name, muscle, warmupSets, workingSets, repMin, repMax, targetRir,
+            anchorWeightKg, type, warning, catalogId, countsTowardVolume, trainingStyle, restSec, overrides,
+            technique, techniqueSource, challenge);
+    }
 }

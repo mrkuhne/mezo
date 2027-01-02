@@ -91,7 +91,8 @@ public class SeasonOverviewService {
         SeasonInsights.Result insights = seasonInsights.compute(owner, s, draft.trajectory(), computed.warnings(), today);
 
         return SeasonOverview.builder()
-            .season(mapper.toResponse(s, draft, block.map(SeasonTrainPort.Block::id).orElse(null)))
+            .season(mapper.toResponse(s, draft, block.map(SeasonTrainPort.Block::id).orElse(null),
+                trainPort.alternates(owner, s.getDraft(), block.map(SeasonTrainPort.Block::id).orElse(null))))
             .head(SeasonOverviewHead.builder()
                 .title(s.getTitle()).week(week).weeks(s.getWeeks())
                 .trajectory(SeasonOverviewHead.TrajectoryEnum.fromValue(draft.trajectory()))

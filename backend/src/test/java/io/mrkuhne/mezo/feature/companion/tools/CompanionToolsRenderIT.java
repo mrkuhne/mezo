@@ -37,6 +37,7 @@ import io.mrkuhne.mezo.support.populator.RunningPopulator;
 import io.mrkuhne.mezo.support.populator.SleepGoalPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity;
+import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.support.populator.PlannedSkipPopulator;
 import io.mrkuhne.mezo.support.populator.SportSlotSkipPopulator;
 import io.mrkuhne.mezo.support.populator.SupplementIntakePopulator;
@@ -67,6 +68,7 @@ import org.springframework.transaction.annotation.Transactional;
 @ActiveProfiles("companion-fake")
 class CompanionToolsRenderIT extends AbstractIntegrationTest {
 
+    @Autowired private WorkoutSessionRepository workoutSessionRepository;
     @Autowired private ContextSnapshotAssembler contextSnapshotAssembler;
     @Autowired private BiometricsTools biometricsTools;
     @Autowired private TrainTools trainTools;
@@ -528,6 +530,41 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
                 .contains("Hét").contains("Pull A").contains("Húzódzkodás 3×6-8");
         assertThat(audit.toRefsEnvelope().refs())
                 .containsExactly(new RefsEnvelope.Ref("TrainingPlan", "Blokk"));
+    }
+
+    /** Two alternating weeks (mezo-r36n9.593): every day says its week, and the head says which one runs. */
+    @Test
+    void testGetTrainingPlan_shouldNameTheWeekOfEveryDay_whenTheMesoAlternates() {
+        UUID owner = userPopulator.createUser().getId();
+        MesocycleEntity meso = trainPopulator.activeMesoStartedWeeksAgo(owner, 1, 7,
+                List.of("MEV", "MEV", "MAV", "MAV", "MRV", "MRV", "Deload"));
+        lettered(owner, meso, 0, "A", "Egész test 1", "Húzódzkodás");
+        lettered(owner, meso, 7, "B", "Egész test 2", "Vállnyomás");
+
+        assertThat(trainTools.getTrainingPlan("meso", null, ctx(owner)))
+                .contains("2/7. hét, váltott hetek: most a B hét megy")
+                .contains("\nA hét, Hét: Egész test 1 — Húzódzkodás 3×6-8")
+                .contains("\nB hét, Hét: Egész test 2 — Vállnyomás 3×6-8");
+    }
+
+    @Test
+    void testGetTrainingPlan_shouldNameNoWeek_whenTheLightWeekOfAnAlternatingMesoRuns() {
+        UUID owner = userPopulator.createUser().getId();
+        MesocycleEntity meso = trainPopulator.activeMesoStartedWeeksAgo(owner, 6, 7,
+                List.of("MEV", "MEV", "MAV", "MAV", "MRV", "MRV", "Deload"));
+        lettered(owner, meso, 0, "A", "Egész test 1", "Húzódzkodás");
+        lettered(owner, meso, 7, "B", "Egész test 2", "Vállnyomás");
+
+        assertThat(trainTools.getTrainingPlan("meso", null, ctx(owner)))
+                .contains("7/7. hét, váltott hetek: most a könnyű hét megy, az A hét napjaival");
+    }
+
+    private void lettered(UUID owner, MesocycleEntity meso, int index, String letter, String title, String exercise) {
+        WorkoutSessionEntity day = trainPopulator.createWorkoutSession(owner, meso.getId(), "Hét", title, index, "planned");
+        day.setWeekVariant(letter);
+        day.setWorkoutKey(UUID.randomUUID());
+        workoutSessionRepository.saveAndFlush(day);
+        trainPopulator.createExercise(owner, day.getId(), exercise, 0);
     }
 
     @Test

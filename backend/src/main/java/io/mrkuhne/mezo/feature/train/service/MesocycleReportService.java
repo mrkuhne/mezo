@@ -38,6 +38,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
@@ -200,10 +201,12 @@ public class MesocycleReportService {
 
     /**
      * Plan vs reality. {@code plannedSessions} counts only template days that actually carry
-     * exercises (an empty day is not a session anyone could have done) times {@code weeksElapsed} —
+     * exercises (an empty day is not a session anyone could have done), each elapsed week by its own
+     * plan ({@link WeekVariant}: every day of a one-week block, one of the two weeks' in an A–B one) over
+     * {@code weeksElapsed} —
      * {@code MesoWeeks.weekOf} against the close window's end, which at close time IS
      * {@code clampWeek(startDate, weeks)} and stays stable if the report is regenerated later —
-     * minus the excused GYM dates inside the run's window that fall on one of those non-empty
+     * minus the excused GYM dates inside the run's window that fall on one of that week's non-empty
      * planned weekdays (Kihagyás S1, mezo-q4xt2.1): a serious reason, a free pass or an advice skip
      * leaves the planned count, but a skip on a rest day or an empty template day never had a
      * planned session to remove. Never negative; {@code completionPct} is NOT capped — an over-achieving run legitimately
@@ -212,15 +215,14 @@ public class MesocycleReportService {
     private MesoReportJson.Adherence adherence(UUID createdBy, MesocycleEntity run,
             int weeksElapsed, List<WorkoutSessionEntity> instances, LocalDate windowEnd) {
         List<WorkoutSessionEntity> nonEmptyDays = nonEmptyTemplateDays(createdBy, run.getId());
-        Set<String> plannedLabels = nonEmptyDays.stream()
-            .map(WorkoutSessionEntity::getDayLabel)
-            .collect(Collectors.toSet());
+        BlockDays planned = new BlockDays(run.getStartDate(), run.getWeeks(), nonEmptyDays, Set.of());
         int excusedCount = (int) plannedSkipService
             .excusedDates(createdBy, PlannedSkipEntity.Kind.GYM, run.getStartDate(), windowEnd).stream()
-            .filter(d -> plannedLabels.contains(
-                WorkoutService.HU_DAY_LABELS.get(d.getDayOfWeek().getValue() - 1)))
+            .filter(d -> planned.at(d).isPresent())
             .count();
-        int plannedSessions = Math.max(0, nonEmptyDays.size() * weeksElapsed - excusedCount);
+        int plannedCount = IntStream.rangeClosed(1, weeksElapsed)
+            .map(week -> WeekVariant.rowsFor(nonEmptyDays, WeekVariant.ofWeek(week)).size()).sum();
+        int plannedSessions = Math.max(0, plannedCount - excusedCount);
         int completedSessions = instances.size();
         int completedWeeks = (int) instances.stream()
             .map(i -> MesoWeeks.weekOf(run.getStartDate(), i.getDate(), run.getWeeks()))

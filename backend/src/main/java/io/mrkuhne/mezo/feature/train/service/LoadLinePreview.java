@@ -135,8 +135,9 @@ public class LoadLinePreview {
                 ex.getId(), run.getId(), calWeek);
             return null;
         }
+        Rounds.Climb climb = Rounds.climb(row.linked().workoutKey() != null, calWeek, run.getPhaseCurve());
         StyleContext style = runStyle == null ? StyleContext.NONE
-            : exerciseStyler.context(ex, runStyle, calWeek, run.getPhaseCurve(), stability);
+            : exerciseStyler.context(ex, runStyle, climb.step(), climb.phases(), stability);
         Prescription p = setRecommendationService.prescribe(createdBy, ex,
             new SetRecommendationService.PrescribeOptions(false, ex.getWorkingSets(), false, null, 0, style, today,
                 history));

@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -14,6 +14,13 @@ key_files:
   - ios/BoopKit/Sources/BoopCore/Evad
 related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 ---
+
+> **2027-01-02 — a block that alternates two weeks (`mezo-r36n9.593`, decision #357).** The Rutin takes such a template
+> as it is: the block starts on a Monday and lasts 5, 7 or 9 weeks, the preview and the overview speak of the week a date
+> falls in. `SeasonResponse.blockAlternates` tells the phone that the length goes by rounds. Moving the gym days from the
+> Rutin is refused for a running one (409 `SEASON_BLOCK_ALTERNATES`): its days change with the next block. A
+> running Rutin that gets such a block midweek keeps the present one until that Monday, and the wizard says so. Rules:
+> [`train.md`](train.md) §4 *A–B weeks*.
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `SeasonStandingReader`
 > offers the running season and its goals to the common source. Details: [`lifelog.md`](lifelog.md).

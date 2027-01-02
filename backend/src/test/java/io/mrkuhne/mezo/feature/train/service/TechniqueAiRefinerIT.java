@@ -60,6 +60,7 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
     @Autowired ExerciseCatalogRepository catalogRepository;
     @Autowired MesoWeekProposalRepository proposalRepository;
     @Autowired PlatformTransactionManager transactionManager;
+    @Autowired io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository sessionRepository;
     @MockitoBean TechniqueLlm llm;
 
     private UUID owner;
@@ -205,6 +206,53 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
         workoutService.getToday(owner, null);
 
         verify(llm, after(2_000).never()).refine(any());
+    }
+
+    @Test
+    void inAlternatingWeeksItSeesTheAskedWeeksWorkoutsAndTheirOwnLastTime() {
+        Chest c = chest("manual", true);   // week 3 = A; the day becomes week A's Monday, and its workout Friday's too
+        UUID key = UUID.randomUUID();
+        WorkoutSessionEntity monday = place(sessionRepository.findById(c.pecDeck().getWorkoutSessionId()).orElseThrow(),
+            "A", key);
+        WorkoutSessionEntity friday = place(train.createWorkoutSession(owner, c.meso().getId(), "Pén", "gym", 4, "active"),
+            "A", key);
+        exercise(friday, "Pec Deck", 0, "pec-deck");
+        exercise(friday, "Cable Fly", 1, "cable-fly");
+        WorkoutSessionEntity other = place(train.createWorkoutSession(owner, c.meso().getId(), "Hét", "gym", 7, "active"),
+            "B", UUID.randomUUID());
+        ExerciseEntity onlyB = train.createExercise(owner, other.getId(), "Cable Curl", 0, "biceps-long", "isolation",
+            catalogRepository.findBySlug("cable-curl").orElseThrow().getId());   // no chest in B: its last time was in A
+        WorkoutSessionEntity twoWeeksAgo = train.createWorkoutInstance(owner, monday, c.meso().getStartDate(), "completed");
+        train.createLoggedSet(owner, c.cableFly().getId(), twoWeeksAgo.getId(), 0, "17.5", 11, 2);
+        train.createFeedback(owner, twoWeeksAgo.getId(), c.cableFly().getId(), 3, 2, 2);
+        MesoWeekProposalEntity built = build(c);
+        when(llm.refine(any())).thenReturn(Optional.of(new TechniqueLlm.Suggestion(List.of(
+            new TechniqueLlm.Change(c.cableFly().getId(), "none", "Most egyszerű szettekkel jobb.")), List.of())));
+
+        refiner.refine(owner, built.getId());
+
+        ArgumentCaptor<TechniqueLlm.Request> req = ArgumentCaptor.forClass(TechniqueLlm.Request.class);
+        verify(llm).refine(req.capture());
+        assertThat(req.getValue().days()).singleElement().satisfies(d -> {
+            assertThat(d.rows()).extracting(TechniqueLlm.RowView::exerciseId)
+                .containsExactly(c.pecDeck().getId(), c.cableFly().getId()).doesNotContain(onlyB.getId());
+            assertThat(d.rows().get(1).lastWeek()).contains("17.5×11");   // A was not done last week: its own last time
+        });
+        assertThat(req.getValue().signals()).filteredOn(g -> "chest".equals(g.group())).singleElement()
+            .satisfies(g -> assertThat(g.jointPain()).as("the pain of its own last time, two weeks ago").isTrue());
+        // the straight set the technique would have replaced stays on both of the week's days
+        MesoWeekProposalEntity p = proposalRepository.findById(built.getId()).orElseThrow();
+        WeekProposalLineJson dropped = techniqueLines(built).stream()
+            .filter(l -> l.exerciseId().equals(c.cableFly().getId())).findFirst().orElseThrow();
+        assertThat(dropped.from() - dropped.to()).isEqualTo(1);
+        assertThat(techniqueLines(p)).noneMatch(l -> l.exerciseId().equals(c.cableFly().getId()));
+        assertThat(p.getGroups().get(0).setsAfter()).isEqualTo(built.getGroups().get(0).setsAfter() + 2);
+    }
+
+    private WorkoutSessionEntity place(WorkoutSessionEntity day, String letter, UUID key) {
+        day.setWeekVariant(letter);
+        day.setWorkoutKey(key);
+        return sessionRepository.saveAndFlush(day);
     }
 
     private ExerciseEntity exercise(WorkoutSessionEntity day, String name, int order, String slug) {

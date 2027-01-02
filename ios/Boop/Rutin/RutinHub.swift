@@ -31,7 +31,7 @@ struct RutinLaunch: Identifiable {
     /// „Módosítás": the running Rutin in the wizard, opened on the summary.
     func modifyLaunch(_ season: EvadSeason) -> RutinLaunch {
         if let saved, saved.seasonId == season.id { return RutinLaunch(draft: saved) }
-        return RutinLaunch(draft: RutinDraft(modifying: season.draft, seasonId: season.id), startAt: RutinStep.flow.firstIndex(of: .jovahagy))
+        return RutinLaunch(draft: RutinDraft(modifying: season.draft, seasonId: season.id, alternates: season.blockAlternates == true), startAt: RutinStep.flow.firstIndex(of: .jovahagy))
     }
 
     /// Boop's draft from the chat takes the half-done one's place (he was asked first when there was one).

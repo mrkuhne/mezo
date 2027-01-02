@@ -50,7 +50,7 @@ struct PBlokkIzmok: View {
             }
             .animation(reduceMotion ? nil : .smooth, value: model.outside.count)
         } foot: {
-            if let budget { PBlokkBudget(data: budget, path: model.evaluation?.path ?? []) } else {
+            if let budget { PBlokkBudget(data: budget, path: model.shownPath, baseWeek: PBlokkText.baseWeek(model.shownPath, letter: model.shownWeek, current: model.currentWeek), flatWeek: model.shownWeek.map { "\($0.the)\u{00A0}héten" } ?? "egy héten") } else {
                 Text("Állítsd be a Mezociklus résznél, meddig tarthat egy edzés, és megmutatom, mennyi fér bele egy hétbe.")
                     .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             }
@@ -86,12 +86,15 @@ struct PBlokkIzmok: View {
 struct PBlokkBudget: View {
     let data: PlanBudget
     let path: [WirePathWeek]
+    let baseWeek: String
+    /// When every week carries the same: „egy héten", or the shown one of an A–B block („a B héten").
+    var flatWeek = "egy héten"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             (Text("\(base)").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-             + Text("  sorozat \(grows ? PBlokkText.baseWeek(path) : "egy héten")").font(PCFont.body).foregroundStyle(PC.ink))
+             + Text("  sorozat \(grows ? baseWeek : flatWeek)").font(PCFont.body).foregroundStyle(PC.ink))
                 .contentTransition(.numericText()).fixedSize(horizontal: false, vertical: true)
             bar
             ViewThatFits(in: .horizontal) {
@@ -99,6 +102,8 @@ struct PBlokkBudget: View {
                 VStack(alignment: .leading, spacing: 4) { peak; fits }
             }
             .font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2)
+            // „a legnehezebb" does not fit the smallest phone at the very largest size.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility4)
             if data.over || data.full {
                 Text(data.over ? "Ennyi nem fér bele \(data.days) nap \(data.minutes) percébe: vegyél le egy izmot Tartásra, vagy adj hozzá időt."
                                : "A keret tele: feljebb csak úgy tehetsz egy izmot, ha egy másikat lejjebb veszel.")
@@ -107,14 +112,14 @@ struct PBlokkBudget: View {
         }
         .animation(reduceMotion ? nil : .snappy, value: data.used)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(base) sorozat \(grows ? PBlokkText.baseWeek(path) + ", \(data.week) \(data.used)" : "egy héten"), \(data.capacity) fér bele.\(data.over ? " Túlléped a keretet." : data.full ? " A keret tele." : "")")
+        .accessibilityLabel("\(base) sorozat \(grows ? baseWeek + ", \(data.week) \(data.used)" : flatWeek), \(data.capacity) fér bele.\(data.over ? " Túlléped a keretet." : data.full ? " A keret tele." : "")")
     }
 
     /// The week the muscle cards show; the bar and the limit speak for the heaviest one.
     private var base: Int { path.first?.total ?? data.used }
     private var grows: Bool { base != data.used }
     @ViewBuilder private var peak: some View {
-        if grows { Text("\(data.week) \(data.used)").foregroundStyle(data.over ? PC.worseText : PC.ink2) }
+        if grows { Text("\(data.week) \(data.used)").foregroundStyle(data.over ? PC.worseText : PC.ink2).fixedSize(horizontal: false, vertical: true) }
     }
     private var fits: some View { Text("\(data.capacity) fér bele") }
 
@@ -333,7 +338,7 @@ struct PBlokkMuscleSheet: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(m.weeklySets)").font(PCFont.number(44, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                         .contentTransition(.numericText())
-                    Text("sorozat \(PBlokkText.baseWeek(model.evaluation?.path))").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text("sorozat \(PBlokkText.baseWeek(model.shownPath, letter: model.shownWeek, current: model.currentWeek))").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
                 VStack(alignment: .leading, spacing: 8) {
@@ -385,6 +390,9 @@ struct PBlokkMuscleSheet: View {
         }
     }
 
+    /// A–B weeks: whose turn the week is; the light week is nobody's.
+    private func letter(_ w: WirePathWeek) -> BlockWeek? { model.shownWeek == nil || w.phase == "Deload" ? nil : .of(w.week) }
+
     /// The muscle's sets week by week through the whole block.
     @ViewBuilder private var weeks: some View {
         let path = model.evaluation?.path ?? []
@@ -393,8 +401,8 @@ struct PBlokkMuscleSheet: View {
                 PCGroupHead("Hétről hétre")
                 PCColumns(path.map { w in
                     let v = w.muscles[muscle] ?? 0
-                    return .init(w.week, name: "\(w.week).", value: Double(v), text: "\(v)")
-                }, height: 74, summary: "Hétről hétre: " + path.map { "\($0.week). hét \($0.muscles[muscle] ?? 0) sorozat" }.joined(separator: ", "))
+                    return .init(w.week, name: letter(w).map { "\(w.week). \($0.rawValue)" } ?? "\(w.week).", value: Double(v), text: "\(v)")
+                }, height: 74, summary: "Hétről hétre: " + path.map { w in "\(w.week). hét, \(letter(w).map { $0.title + ", " } ?? "")\(w.muscles[muscle] ?? 0) sorozat" }.joined(separator: ", "))
             }
         }
     }
@@ -454,14 +462,14 @@ struct PBlokkMuscleRows: View {
 
     var body: some View {
         if let draft = model.draft {
-            let trained = PBlokkText.trained(draft.days, muscle: muscle)
+            let trained = shown(draft)
             VStack(alignment: .leading, spacing: 14) {
                 PCGroupHead("Gyakorlatok")
                 if trained.isEmpty {
                     Text("Még nincs rá gyakorlat ezen a héten.").font(PCFont.body).foregroundStyle(PC.ink2)
                 }
                 ForEach(trained, id: \.day) { t in day(draft, t.day, t.rows) }
-                if let d = ui.deleted, d.row.muscle == muscle { PBlokkUndo(model: model, ui: ui) }
+                if let d = ui.deleted, d.row.muscle == muscle, ui.canUndo(model.draft) { PBlokkUndo(model: model, ui: ui) }
                 add(draft)
             }
             #if DEBUG
@@ -479,16 +487,30 @@ struct PBlokkMuscleRows: View {
         }
     }
 
+    /// The days of the week on screen; a workout that stands on several of them comes once, with all its days.
+    private func places(_ draft: BlockDraft) -> [Int] {
+        var seen: Set<String> = []
+        return model.shownDays.filter { i in draft.days[i].workoutKey.map { seen.insert($0).inserted } ?? true }
+    }
+    private func shown(_ draft: BlockDraft) -> [(day: Int, rows: [Int])] {
+        let keep = Set(places(draft))
+        return PBlokkText.trained(draft.days, muscle: muscle).filter { keep.contains($0.day) }
+    }
+    private func weekdays(_ draft: BlockDraft, _ index: Int) -> String {
+        guard let key = draft.days[index].workoutKey else { return draft.days[index].name }
+        return PBlokkText.weekdays(model.shownDays.filter { draft.days[$0].workoutKey == key }, draft.days).capitalizedFirst
+    }
+
     private func day(_ draft: BlockDraft, _ index: Int, _ rows: [Int]) -> some View {
         let d = draft.days[index]
         let capped = model.indicesFresh ? Set((model.day(index)?.exerciseCapWarnings ?? []).map(\.exerciseIndex)) : []
         let warned = EditorRules.warnings(d)
         return VStack(alignment: .leading, spacing: 8) {
-            (Text(d.name).foregroundStyle(PBlokk.hue.text) + Text("  \(d.title)").foregroundStyle(PC.ink2))
+            (Text(weekdays(draft, index)).foregroundStyle(PBlokk.hue.text) + Text("  \(d.title)").foregroundStyle(PC.ink2))
                 .font(PCFont.label).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
             ForEach(rows.map { (index: $0, row: d.exercises[$0]) }, id: \.row.id) { r in
                 PBlokkExerciseCard(exercise: r.row, techniques: draft.techniquesEnabled, capped: capped.contains(r.index),
-                                   warnings: warned.filter { $0.exerciseId == r.row.id }, locked: model.lockedDayIndex == index,
+                                   warnings: warned.filter { $0.exerciseId == r.row.id }, locked: model.isLocked(index),
                                    lifted: false, reorder: false,
                                    settings: { sheet = .settings(r.row.id) },
                                    swap: { sheet = .swap(r.row.id) },
@@ -502,9 +524,10 @@ struct PBlokkMuscleRows: View {
     /// He picks the day, then the finder opens on this muscle. The running day is not offered (the server refuses it).
     private func add(_ draft: BlockDraft) -> some View {
         Menu {
-            ForEach(Array(draft.days.enumerated()), id: \.offset) { i, d in
-                if i != model.lockedDayIndex {
-                    PCSystemButton(d.exercises.isEmpty ? "\(d.name), pihenőnap" : "\(d.name), \(d.title)") { sheet = .add(i, muscles: [muscle]) }
+            ForEach(places(draft), id: \.self) { i in
+                let d = draft.days[i]
+                if !model.isLocked(i) {
+                    PCSystemButton(d.exercises.isEmpty ? "\(d.name), pihenőnap" : "\(weekdays(draft, i)), \(d.title)") { sheet = .add(i, muscles: [muscle]) }
                 }
             }
         } label: {

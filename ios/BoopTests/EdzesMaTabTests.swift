@@ -57,4 +57,15 @@ struct EdzesMaTabTests {
         #expect(maNextSession(days: [], todayIndex: 1) == nil)
         #expect(maNextSessionLine(days: days, todayIndex: 1) == "Következő: Alsó A · szerda")
     }
+
+    /// Two alternating weeks (mezo-r36n9.593): after this week's last training day the other week comes.
+    @Test func restDayNamesTheNextSessionOfTheOtherWeek() {
+        func day(_ d: String, _ t: String, _ w: String) -> BlockDay {
+            BlockDay(id: UUID(), day: d, type: t, muscle: "", exerciseCount: 5, note: nil, isCurrent: false, weekVariant: w)
+        }
+        let a = [day("Hétfő", "Egész test 1", "A"), day("Szerda", "Egész test 2", "A")]
+        let b = [day("Hétfő", "Egész test 2", "B"), day("Szerda", "Egész test 1", "B")]
+        #expect(maNextSessionLine(days: a, next: b, todayIndex: 1) == "Következő: Egész test 2 · szerda")
+        #expect(maNextSessionLine(days: a, next: b, todayIndex: 5) == "Következő: Egész test 2 · hétfő")
+    }
 }

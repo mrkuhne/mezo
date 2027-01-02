@@ -1,0 +1,1951 @@
+{
+  "proposals" : [ {
+    "id" : "id1",
+    "mesocycleId" : "id2",
+    "week" : 2,
+    "kind" : "weekly",
+    "status" : "pending",
+    "mode" : "manual",
+    "createdAt" : "an instant",
+    "lines" : [ {
+      "id" : "id3",
+      "exerciseId" : "id4",
+      "exerciseName" : "Húzódzkodás",
+      "dayIndex" : 0,
+      "dayName" : "Hét",
+      "muscleGroup" : "back",
+      "kind" : "sets",
+      "from" : 3,
+      "to" : 4,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "id" : "id5",
+      "exerciseId" : "id6",
+      "exerciseName" : "Kalapács",
+      "dayIndex" : 1,
+      "dayName" : "Kedd",
+      "muscleGroup" : "biceps",
+      "kind" : "sets",
+      "from" : 3,
+      "to" : 4,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "id" : "id7",
+      "exerciseId" : "id8",
+      "exerciseName" : "Ferde nyomás",
+      "dayIndex" : 1,
+      "dayName" : "Kedd",
+      "muscleGroup" : "chest",
+      "kind" : "sets",
+      "from" : 3,
+      "to" : 4,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "id" : "id9",
+      "exerciseId" : "id10",
+      "exerciseName" : "Román felhúzás",
+      "dayIndex" : 0,
+      "dayName" : "Hét",
+      "muscleGroup" : "ham",
+      "kind" : "sets",
+      "from" : 3,
+      "to" : 4,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "id" : "id11",
+      "exerciseId" : "id12",
+      "exerciseName" : "Bolgár guggolás",
+      "dayIndex" : 2,
+      "dayName" : "Sze",
+      "muscleGroup" : "quad",
+      "kind" : "sets",
+      "from" : 3,
+      "to" : 4,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "id" : "id13",
+      "exerciseId" : "id14",
+      "exerciseName" : "Vállnyomás",
+      "dayIndex" : 2,
+      "dayName" : "Sze",
+      "muscleGroup" : "shoulder",
+      "kind" : "sets",
+      "from" : 3,
+      "to" : 4,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "id" : "id15",
+      "exerciseId" : "id16",
+      "exerciseName" : "Koponyazúzó",
+      "dayIndex" : 3,
+      "dayName" : "Csü",
+      "muscleGroup" : "triceps",
+      "kind" : "sets",
+      "from" : 3,
+      "to" : 4,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "id" : "id17",
+      "exerciseId" : "id4",
+      "exerciseName" : "Húzódzkodás",
+      "dayIndex" : 0,
+      "dayName" : "Hét",
+      "muscleGroup" : "back",
+      "kind" : "weight",
+      "from" : 40.0,
+      "to" : 42.5,
+      "reasons" : [ "top_of_rep_range", "reserve_left", "next_plate" ]
+    }, {
+      "id" : "id18",
+      "exerciseId" : "id10",
+      "exerciseName" : "Román felhúzás",
+      "dayIndex" : 0,
+      "dayName" : "Hét",
+      "muscleGroup" : "ham",
+      "kind" : "weight",
+      "from" : 40.0,
+      "to" : 42.5,
+      "reasons" : [ "top_of_rep_range", "reserve_left", "next_plate" ]
+    }, {
+      "id" : "id19",
+      "exerciseId" : "id8",
+      "exerciseName" : "Ferde nyomás",
+      "dayIndex" : 1,
+      "dayName" : "Kedd",
+      "muscleGroup" : "chest",
+      "kind" : "weight",
+      "from" : 40.0,
+      "to" : 42.5,
+      "reasons" : [ "top_of_rep_range", "reserve_left", "next_plate" ]
+    }, {
+      "id" : "id20",
+      "exerciseId" : "id6",
+      "exerciseName" : "Kalapács",
+      "dayIndex" : 1,
+      "dayName" : "Kedd",
+      "muscleGroup" : "biceps",
+      "kind" : "weight",
+      "from" : 40.0,
+      "to" : 42.5,
+      "reasons" : [ "top_of_rep_range", "reserve_left", "next_plate" ]
+    }, {
+      "id" : "id21",
+      "exerciseId" : "id14",
+      "exerciseName" : "Vállnyomás",
+      "dayIndex" : 2,
+      "dayName" : "Sze",
+      "muscleGroup" : "shoulder",
+      "kind" : "weight",
+      "from" : 40.0,
+      "to" : 42.5,
+      "reasons" : [ "top_of_rep_range", "reserve_left", "next_plate" ]
+    }, {
+      "id" : "id22",
+      "exerciseId" : "id12",
+      "exerciseName" : "Bolgár guggolás",
+      "dayIndex" : 2,
+      "dayName" : "Sze",
+      "muscleGroup" : "quad",
+      "kind" : "weight",
+      "from" : 40.0,
+      "to" : 42.5,
+      "reasons" : [ "top_of_rep_range", "reserve_left", "next_plate" ]
+    }, {
+      "id" : "id23",
+      "exerciseId" : "id24",
+      "exerciseName" : "Fekvenyomás",
+      "dayIndex" : 3,
+      "dayName" : "Csü",
+      "muscleGroup" : "chest",
+      "kind" : "weight",
+      "from" : 40.0,
+      "to" : 42.5,
+      "reasons" : [ "top_of_rep_range", "reserve_left", "next_plate" ]
+    }, {
+      "id" : "id25",
+      "exerciseId" : "id16",
+      "exerciseName" : "Koponyazúzó",
+      "dayIndex" : 3,
+      "dayName" : "Csü",
+      "muscleGroup" : "triceps",
+      "kind" : "weight",
+      "from" : 40.0,
+      "to" : 42.5,
+      "reasons" : [ "top_of_rep_range", "reserve_left", "next_plate" ]
+    }, {
+      "id" : "id26",
+      "exerciseId" : "id27",
+      "exerciseName" : "Húzódzkodás",
+      "dayIndex" : 4,
+      "dayName" : "Pén",
+      "muscleGroup" : "back",
+      "kind" : "weight",
+      "from" : 40.0,
+      "to" : 42.5,
+      "reasons" : [ "top_of_rep_range", "reserve_left", "next_plate" ]
+    }, {
+      "id" : "id28",
+      "exerciseId" : "id29",
+      "exerciseName" : "Román felhúzás",
+      "dayIndex" : 4,
+      "dayName" : "Pén",
+      "muscleGroup" : "ham",
+      "kind" : "weight",
+      "from" : 40.0,
+      "to" : 42.5,
+      "reasons" : [ "top_of_rep_range", "reserve_left", "next_plate" ]
+    } ],
+    "muscles" : [ {
+      "muscle" : "back",
+      "tier" : "grow",
+      "bandLow" : 10,
+      "bandHigh" : 16,
+      "sportAdjusted" : false,
+      "setsBefore" : 6,
+      "setsAfter" : 7,
+      "lineCount" : 3,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "muscle" : "biceps",
+      "tier" : "grow",
+      "bandLow" : 6,
+      "bandHigh" : 10,
+      "sportAdjusted" : false,
+      "setsBefore" : 3,
+      "setsAfter" : 4,
+      "lineCount" : 2,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "muscle" : "chest",
+      "tier" : "grow",
+      "bandLow" : 8,
+      "bandHigh" : 14,
+      "sportAdjusted" : false,
+      "setsBefore" : 6,
+      "setsAfter" : 7,
+      "lineCount" : 3,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "muscle" : "ham",
+      "tier" : "grow",
+      "bandLow" : 6,
+      "bandHigh" : 10,
+      "sportAdjusted" : false,
+      "setsBefore" : 6,
+      "setsAfter" : 7,
+      "lineCount" : 3,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "muscle" : "quad",
+      "tier" : "grow",
+      "bandLow" : 8,
+      "bandHigh" : 12,
+      "sportAdjusted" : false,
+      "setsBefore" : 3,
+      "setsAfter" : 4,
+      "lineCount" : 2,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "muscle" : "shoulder",
+      "tier" : "grow",
+      "bandLow" : 8,
+      "bandHigh" : 12,
+      "sportAdjusted" : false,
+      "setsBefore" : 3,
+      "setsAfter" : 4,
+      "lineCount" : 2,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    }, {
+      "muscle" : "triceps",
+      "tier" : "grow",
+      "bandLow" : 6,
+      "bandHigh" : 10,
+      "sportAdjusted" : false,
+      "setsBefore" : 3,
+      "setsAfter" : 4,
+      "lineCount" : 2,
+      "reasons" : [ "all_sets_done", "room_in_band" ]
+    } ]
+  } ],
+  "list" : [ {
+    "techniquesEnabled" : false,
+    "id" : "id2",
+    "templateId" : "id30",
+    "title" : "Egyhetes",
+    "shortTitle" : "Egyhetes",
+    "status" : "active",
+    "startDate" : "monday-7",
+    "endDate" : "monday+35",
+    "hasReport" : false,
+    "weeks" : 6,
+    "currentWeek" : 2,
+    "split" : "Teljes test",
+    "style" : "RP",
+    "phaseCurve" : [ "MEV", "MAV", "MAV", "MRV", "MRV", "Deload" ],
+    "volumeRecompute" : {
+      "lastRun" : "W2",
+      "nextRun" : "W3",
+      "trigger" : "weekly-rollover",
+      "changes" : [ {
+        "muscle" : "back",
+        "change" : "javaslat: +1 (6 → 7)",
+        "reason" : "minden sorozat megvolt, van még hely a sávban"
+      }, {
+        "muscle" : "biceps",
+        "change" : "javaslat: +1 (3 → 4)",
+        "reason" : "minden sorozat megvolt, van még hely a sávban"
+      }, {
+        "muscle" : "chest",
+        "change" : "javaslat: +1 (6 → 7)",
+        "reason" : "minden sorozat megvolt, van még hely a sávban"
+      }, {
+        "muscle" : "ham",
+        "change" : "javaslat: +1 (6 → 7)",
+        "reason" : "minden sorozat megvolt, van még hely a sávban"
+      }, {
+        "muscle" : "quad",
+        "change" : "javaslat: +1 (3 → 4)",
+        "reason" : "minden sorozat megvolt, van még hely a sávban"
+      }, {
+        "muscle" : "shoulder",
+        "change" : "javaslat: +1 (3 → 4)",
+        "reason" : "minden sorozat megvolt, van még hely a sávban"
+      }, {
+        "muscle" : "triceps",
+        "change" : "javaslat: +1 (3 → 4)",
+        "reason" : "minden sorozat megvolt, van még hely a sávban"
+      } ]
+    },
+    "volumePerMuscle" : {
+      "back" : {
+        "mev" : 10,
+        "mav" : 16,
+        "mrv" : 22,
+        "current" : 6,
+        "source" : {
+          "baseline" : {
+            "name" : "A terv szerint",
+            "mev" : 10,
+            "mav" : 16,
+            "mrv" : 22
+          },
+          "adjustments" : [ ],
+          "confidence" : 0.5,
+          "note" : "A heti sorozatszám a terv gyakorlataiból adódik össze."
+        }
+      },
+      "biceps" : {
+        "mev" : 6,
+        "mav" : 10,
+        "mrv" : 14,
+        "current" : 3,
+        "source" : {
+          "baseline" : {
+            "name" : "A terv szerint",
+            "mev" : 6,
+            "mav" : 10,
+            "mrv" : 14
+          },
+          "adjustments" : [ ],
+          "confidence" : 0.5,
+          "note" : "A heti sorozatszám a terv gyakorlataiból adódik össze."
+        }
+      },
+      "chest" : {
+        "mev" : 8,
+        "mav" : 14,
+        "mrv" : 20,
+        "current" : 6,
+        "source" : {
+          "baseline" : {
+            "name" : "A terv szerint",
+            "mev" : 8,
+            "mav" : 14,
+            "mrv" : 20
+          },
+          "adjustments" : [ ],
+          "confidence" : 0.5,
+          "note" : "A heti sorozatszám a terv gyakorlataiból adódik össze."
+        }
+      },
+      "ham" : {
+        "mev" : 6,
+        "mav" : 10,
+        "mrv" : 14,
+        "current" : 6,
+        "source" : {
+          "baseline" : {
+            "name" : "A terv szerint",
+            "mev" : 6,
+            "mav" : 10,
+            "mrv" : 14
+          },
+          "adjustments" : [ ],
+          "confidence" : 0.5,
+          "note" : "A heti sorozatszám a terv gyakorlataiból adódik össze."
+        }
+      },
+      "quad" : {
+        "mev" : 8,
+        "mav" : 12,
+        "mrv" : 18,
+        "current" : 3,
+        "source" : {
+          "baseline" : {
+            "name" : "A terv szerint",
+            "mev" : 8,
+            "mav" : 12,
+            "mrv" : 18
+          },
+          "adjustments" : [ ],
+          "confidence" : 0.5,
+          "note" : "A heti sorozatszám a terv gyakorlataiból adódik össze."
+        }
+      },
+      "shoulder" : {
+        "mev" : 8,
+        "mav" : 12,
+        "mrv" : 18,
+        "current" : 3,
+        "source" : {
+          "baseline" : {
+            "name" : "A terv szerint",
+            "mev" : 8,
+            "mav" : 12,
+            "mrv" : 18
+          },
+          "adjustments" : [ ],
+          "confidence" : 0.5,
+          "note" : "A heti sorozatszám a terv gyakorlataiból adódik össze."
+        }
+      },
+      "triceps" : {
+        "mev" : 6,
+        "mav" : 10,
+        "mrv" : 14,
+        "current" : 3,
+        "source" : {
+          "baseline" : {
+            "name" : "A terv szerint",
+            "mev" : 6,
+            "mav" : 10,
+            "mrv" : 14
+          },
+          "adjustments" : [ ],
+          "confidence" : 0.5,
+          "note" : "A heti sorozatszám a terv gyakorlataiból adódik össze."
+        }
+      }
+    },
+    "days" : [ {
+      "id" : "id31",
+      "day" : "Hét",
+      "type" : "A edzés",
+      "muscle" : "back",
+      "exerciseCount" : 2,
+      "exercises" : [ {
+        "challenge" : false,
+        "id" : "id4",
+        "name" : "Húzódzkodás",
+        "muscle" : "back",
+        "warmupSets" : 0,
+        "workingSets" : 3,
+        "repMin" : 8,
+        "repMax" : 12,
+        "targetRIR" : 2,
+        "type" : "compound",
+        "countsTowardVolume" : true,
+        "overrides" : [ ]
+      }, {
+        "challenge" : false,
+        "id" : "id10",
+        "name" : "Román felhúzás",
+        "muscle" : "ham",
+        "warmupSets" : 0,
+        "workingSets" : 3,
+        "repMin" : 8,
+        "repMax" : 12,
+        "targetRIR" : 2,
+        "type" : "compound",
+        "countsTowardVolume" : true,
+        "overrides" : [ ]
+      } ]
+    }, {
+      "id" : "id32",
+      "day" : "Kedd",
+      "type" : "Kar 1",
+      "muscle" : "chest",
+      "exerciseCount" : 2,
+      "exercises" : [ {
+        "challenge" : false,
+        "id" : "id8",
+        "name" : "Ferde nyomás",
+        "muscle" : "chest",
+        "warmupSets" : 0,
+        "workingSets" : 3,
+        "repMin" : 8,
+        "repMax" : 12,
+        "targetRIR" : 2,
+        "type" : "compound",
+        "countsTowardVolume" : true,
+        "overrides" : [ ]
+      }, {
+        "challenge" : false,
+        "id" : "id6",
+        "name" : "Kalapács",
+        "muscle" : "biceps",
+        "warmupSets" : 0,
+        "workingSets" : 3,
+        "repMin" : 8,
+        "repMax" : 12,
+        "targetRIR" : 2,
+        "type" : "compound",
+        "countsTowardVolume" : true,
+        "overrides" : [ ]
+      } ]
+    }, {
+      "id" : "id33",
+      "day" : "Sze",
+      "type" : "B edzés",
+      "muscle" : "shoulder",
+      "exerciseCount" : 2,
+      "exercises" : [ {
+        "challenge" : false,
+        "id" : "id14",
+        "name" : "Vállnyomás",
+        "muscle" : "shoulder",
+        "warmupSets" : 0,
+        "workingSets" : 3,
+        "repMin" : 8,
+        "repMax" : 12,
+        "targetRIR" : 2,
+        "type" : "compound",
+        "countsTowardVolume" : true,
+        "overrides" : [ ]
+      }, {
+        "challenge" : false,
+        "id" : "id12",
+        "name" : "Bolgár guggolás",
+        "muscle" : "quad",
+        "warmupSets" : 0,
+        "workingSets" : 3,
+        "repMin" : 8,
+        "repMax" : 12,
+        "targetRIR" : 2,
+        "type" : "compound",
+        "countsTowardVolume" : true,
+        "overrides" : [ ]
+      } ]
+    }, {
+      "id" : "id34",
+      "day" : "Csü",
+      "type" : "Kar 2",
+      "muscle" : "chest",
+      "exerciseCount" : 2,
+      "exercises" : [ {
+        "challenge" : false,
+        "id" : "id24",
+        "name" : "Fekvenyomás",
+        "muscle" : "chest",
+        "warmupSets" : 0,
+        "workingSets" : 3,
+        "repMin" : 8,
+        "repMax" : 12,
+        "targetRIR" : 2,
+        "type" : "compound",
+        "countsTowardVolume" : true,
+        "overrides" : [ ]
+      }, {
+        "challenge" : false,
+        "id" : "id16",
+        "name" : "Koponyazúzó",
+        "muscle" : "triceps",
+        "warmupSets" : 0,
+        "workingSets" : 3,
+        "repMin" : 8,
+        "repMax" : 12,
+        "targetRIR" : 2,
+        "type" : "compound",
+        "countsTowardVolume" : true,
+        "overrides" : [ ]
+      } ]
+    }, {
+      "id" : "id35",
+      "day" : "Pén",
+      "type" : "A edzés",
+      "muscle" : "back",
+      "exerciseCount" : 2,
+      "exercises" : [ {
+        "challenge" : false,
+        "id" : "id27",
+        "name" : "Húzódzkodás",
+        "muscle" : "back",
+        "warmupSets" : 0,
+        "workingSets" : 3,
+        "repMin" : 8,
+        "repMax" : 12,
+        "targetRIR" : 2,
+        "type" : "compound",
+        "countsTowardVolume" : true,
+        "overrides" : [ ]
+      }, {
+        "challenge" : false,
+        "id" : "id29",
+        "name" : "Román felhúzás",
+        "muscle" : "ham",
+        "warmupSets" : 0,
+        "workingSets" : 3,
+        "repMin" : 8,
+        "repMax" : 12,
+        "targetRIR" : 2,
+        "type" : "compound",
+        "countsTowardVolume" : true,
+        "overrides" : [ ]
+      } ]
+    }, {
+      "id" : "id36",
+      "day" : "Szo",
+      "type" : "Pihenőnap",
+      "muscle" : "",
+      "exerciseCount" : 0,
+      "exercises" : [ ]
+    }, {
+      "id" : "id37",
+      "day" : "Vas",
+      "type" : "Pihenőnap",
+      "muscle" : "",
+      "exerciseCount" : 0,
+      "exercises" : [ ]
+    } ],
+    "weeklyReviewMode" : "manual"
+  } ],
+  "arc" : {
+    "mesocycleId" : "id2",
+    "title" : "Egyhetes",
+    "currentWeek" : 2,
+    "weeks" : 6,
+    "startDate" : "monday-7",
+    "endDate" : "monday+35",
+    "status" : "active",
+    "phaseCurve" : [ "MEV", "MAV", "MAV", "MRV", "MRV", "Deload" ],
+    "muscles" : [ {
+      "muscle" : "back",
+      "region" : "sky",
+      "mrv" : 22,
+      "weeks" : [ {
+        "week" : 1,
+        "phase" : "MEV",
+        "planned" : 6,
+        "actual" : 6,
+        "isCurrent" : false
+      }, {
+        "week" : 2,
+        "phase" : "MAV",
+        "planned" : 6,
+        "actual" : 0,
+        "isCurrent" : true
+      }, {
+        "week" : 3,
+        "phase" : "MAV",
+        "planned" : 7,
+        "isCurrent" : false
+      }, {
+        "week" : 4,
+        "phase" : "MRV",
+        "planned" : 8,
+        "isCurrent" : false
+      }, {
+        "week" : 5,
+        "phase" : "MRV",
+        "planned" : 9,
+        "isCurrent" : false
+      }, {
+        "week" : 6,
+        "phase" : "Deload",
+        "planned" : 5,
+        "isCurrent" : false
+      } ]
+    }, {
+      "muscle" : "biceps",
+      "region" : "rose",
+      "mrv" : 14,
+      "weeks" : [ {
+        "week" : 1,
+        "phase" : "MEV",
+        "planned" : 3,
+        "actual" : 3,
+        "isCurrent" : false
+      }, {
+        "week" : 2,
+        "phase" : "MAV",
+        "planned" : 3,
+        "actual" : 0,
+        "isCurrent" : true
+      }, {
+        "week" : 3,
+        "phase" : "MAV",
+        "planned" : 4,
+        "isCurrent" : false
+      }, {
+        "week" : 4,
+        "phase" : "MRV",
+        "planned" : 5,
+        "isCurrent" : false
+      }, {
+        "week" : 5,
+        "phase" : "MRV",
+        "planned" : 5,
+        "isCurrent" : false
+      }, {
+        "week" : 6,
+        "phase" : "Deload",
+        "planned" : 3,
+        "isCurrent" : false
+      } ]
+    }, {
+      "muscle" : "chest",
+      "region" : "coral",
+      "mrv" : 20,
+      "weeks" : [ {
+        "week" : 1,
+        "phase" : "MEV",
+        "planned" : 6,
+        "actual" : 6,
+        "isCurrent" : false
+      }, {
+        "week" : 2,
+        "phase" : "MAV",
+        "planned" : 6,
+        "actual" : 0,
+        "isCurrent" : true
+      }, {
+        "week" : 3,
+        "phase" : "MAV",
+        "planned" : 7,
+        "isCurrent" : false
+      }, {
+        "week" : 4,
+        "phase" : "MRV",
+        "planned" : 8,
+        "isCurrent" : false
+      }, {
+        "week" : 5,
+        "phase" : "MRV",
+        "planned" : 9,
+        "isCurrent" : false
+      }, {
+        "week" : 6,
+        "phase" : "Deload",
+        "planned" : 5,
+        "isCurrent" : false
+      } ]
+    }, {
+      "muscle" : "ham",
+      "region" : "sage",
+      "mrv" : 14,
+      "weeks" : [ {
+        "week" : 1,
+        "phase" : "MEV",
+        "planned" : 6,
+        "actual" : 6,
+        "isCurrent" : false
+      }, {
+        "week" : 2,
+        "phase" : "MAV",
+        "planned" : 6,
+        "actual" : 0,
+        "isCurrent" : true
+      }, {
+        "week" : 3,
+        "phase" : "MAV",
+        "planned" : 7,
+        "isCurrent" : false
+      }, {
+        "week" : 4,
+        "phase" : "MRV",
+        "planned" : 8,
+        "isCurrent" : false
+      }, {
+        "week" : 5,
+        "phase" : "MRV",
+        "planned" : 9,
+        "isCurrent" : false
+      }, {
+        "week" : 6,
+        "phase" : "Deload",
+        "planned" : 5,
+        "isCurrent" : false
+      } ]
+    }, {
+      "muscle" : "quad",
+      "region" : "sage",
+      "mrv" : 18,
+      "weeks" : [ {
+        "week" : 1,
+        "phase" : "MEV",
+        "planned" : 3,
+        "actual" : 3,
+        "isCurrent" : false
+      }, {
+        "week" : 2,
+        "phase" : "MAV",
+        "planned" : 3,
+        "actual" : 0,
+        "isCurrent" : true
+      }, {
+        "week" : 3,
+        "phase" : "MAV",
+        "planned" : 4,
+        "isCurrent" : false
+      }, {
+        "week" : 4,
+        "phase" : "MRV",
+        "planned" : 5,
+        "isCurrent" : false
+      }, {
+        "week" : 5,
+        "phase" : "MRV",
+        "planned" : 5,
+        "isCurrent" : false
+      }, {
+        "week" : 6,
+        "phase" : "Deload",
+        "planned" : 3,
+        "isCurrent" : false
+      } ]
+    }, {
+      "muscle" : "shoulder",
+      "region" : "lav",
+      "mrv" : 18,
+      "weeks" : [ {
+        "week" : 1,
+        "phase" : "MEV",
+        "planned" : 3,
+        "actual" : 3,
+        "isCurrent" : false
+      }, {
+        "week" : 2,
+        "phase" : "MAV",
+        "planned" : 3,
+        "actual" : 0,
+        "isCurrent" : true
+      }, {
+        "week" : 3,
+        "phase" : "MAV",
+        "planned" : 4,
+        "isCurrent" : false
+      }, {
+        "week" : 4,
+        "phase" : "MRV",
+        "planned" : 5,
+        "isCurrent" : false
+      }, {
+        "week" : 5,
+        "phase" : "MRV",
+        "planned" : 5,
+        "isCurrent" : false
+      }, {
+        "week" : 6,
+        "phase" : "Deload",
+        "planned" : 3,
+        "isCurrent" : false
+      } ]
+    }, {
+      "muscle" : "triceps",
+      "region" : "rose",
+      "mrv" : 14,
+      "weeks" : [ {
+        "week" : 1,
+        "phase" : "MEV",
+        "planned" : 3,
+        "actual" : 3,
+        "isCurrent" : false
+      }, {
+        "week" : 2,
+        "phase" : "MAV",
+        "planned" : 3,
+        "actual" : 0,
+        "isCurrent" : true
+      }, {
+        "week" : 3,
+        "phase" : "MAV",
+        "planned" : 4,
+        "isCurrent" : false
+      }, {
+        "week" : 4,
+        "phase" : "MRV",
+        "planned" : 5,
+        "isCurrent" : false
+      }, {
+        "week" : 5,
+        "phase" : "MRV",
+        "planned" : 5,
+        "isCurrent" : false
+      }, {
+        "week" : 6,
+        "phase" : "Deload",
+        "planned" : 3,
+        "isCurrent" : false
+      } ]
+    } ]
+  },
+  "evaluation" : {
+    "deficit" : false,
+    "sportDays" : [ ],
+    "suggestedSportGroups" : [ ],
+    "muscles" : [ {
+      "muscle" : "chest",
+      "tier" : "grow",
+      "band" : {
+        "low" : 8,
+        "high" : 14,
+        "limit" : 20,
+        "sportAdjusted" : false
+      },
+      "weeklySets" : 6,
+      "fit" : "below",
+      "diff" : 2,
+      "spread" : [ {
+        "dayIndex" : 1,
+        "sets" : 3
+      }, {
+        "dayIndex" : 3,
+        "sets" : 3
+      } ],
+      "proposal" : [ {
+        "dayIndex" : 1,
+        "exerciseIndex" : 0,
+        "delta" : 1
+      }, {
+        "dayIndex" : 3,
+        "exerciseIndex" : 0,
+        "delta" : 1
+      } ],
+      "proposalBlocked" : false,
+      "basis" : {
+        "source" : "landmarks_rp"
+      },
+      "consecutiveHeavy" : [ ]
+    }, {
+      "muscle" : "back",
+      "tier" : "grow",
+      "band" : {
+        "low" : 10,
+        "high" : 16,
+        "limit" : 22,
+        "sportAdjusted" : false
+      },
+      "weeklySets" : 6,
+      "fit" : "below",
+      "diff" : 4,
+      "spread" : [ {
+        "dayIndex" : 0,
+        "sets" : 3
+      }, {
+        "dayIndex" : 4,
+        "sets" : 3
+      } ],
+      "proposal" : [ {
+        "dayIndex" : 0,
+        "exerciseIndex" : 0,
+        "delta" : 2
+      }, {
+        "dayIndex" : 4,
+        "exerciseIndex" : 0,
+        "delta" : 2
+      } ],
+      "proposalBlocked" : false,
+      "basis" : {
+        "source" : "landmarks_rp"
+      },
+      "consecutiveHeavy" : [ ]
+    }, {
+      "muscle" : "shoulder",
+      "tier" : "grow",
+      "band" : {
+        "low" : 8,
+        "high" : 12,
+        "limit" : 18,
+        "sportAdjusted" : false
+      },
+      "weeklySets" : 3,
+      "fit" : "below",
+      "diff" : 5,
+      "spread" : [ {
+        "dayIndex" : 2,
+        "sets" : 3
+      } ],
+      "proposal" : [ {
+        "dayIndex" : 2,
+        "exerciseIndex" : 0,
+        "delta" : 2
+      } ],
+      "proposalBlocked" : true,
+      "basis" : {
+        "source" : "landmarks_rp"
+      },
+      "consecutiveHeavy" : [ ]
+    }, {
+      "muscle" : "biceps",
+      "tier" : "grow",
+      "band" : {
+        "low" : 6,
+        "high" : 10,
+        "limit" : 14,
+        "sportAdjusted" : false
+      },
+      "weeklySets" : 3,
+      "fit" : "below",
+      "diff" : 3,
+      "spread" : [ {
+        "dayIndex" : 1,
+        "sets" : 3
+      } ],
+      "proposal" : [ {
+        "dayIndex" : 1,
+        "exerciseIndex" : 1,
+        "delta" : 2
+      } ],
+      "proposalBlocked" : true,
+      "basis" : {
+        "source" : "landmarks_rp"
+      },
+      "consecutiveHeavy" : [ ]
+    }, {
+      "muscle" : "triceps",
+      "tier" : "grow",
+      "band" : {
+        "low" : 6,
+        "high" : 10,
+        "limit" : 14,
+        "sportAdjusted" : false
+      },
+      "weeklySets" : 3,
+      "fit" : "below",
+      "diff" : 3,
+      "spread" : [ {
+        "dayIndex" : 3,
+        "sets" : 3
+      } ],
+      "proposal" : [ {
+        "dayIndex" : 3,
+        "exerciseIndex" : 1,
+        "delta" : 2
+      } ],
+      "proposalBlocked" : true,
+      "basis" : {
+        "source" : "landmarks_rp"
+      },
+      "consecutiveHeavy" : [ ]
+    }, {
+      "muscle" : "quad",
+      "tier" : "grow",
+      "band" : {
+        "low" : 8,
+        "high" : 12,
+        "limit" : 18,
+        "sportAdjusted" : false
+      },
+      "weeklySets" : 3,
+      "fit" : "below",
+      "diff" : 5,
+      "spread" : [ {
+        "dayIndex" : 2,
+        "sets" : 3
+      } ],
+      "proposal" : [ {
+        "dayIndex" : 2,
+        "exerciseIndex" : 1,
+        "delta" : 2
+      } ],
+      "proposalBlocked" : true,
+      "basis" : {
+        "source" : "landmarks_rp"
+      },
+      "consecutiveHeavy" : [ ]
+    }, {
+      "muscle" : "ham",
+      "tier" : "grow",
+      "band" : {
+        "low" : 6,
+        "high" : 10,
+        "limit" : 14,
+        "sportAdjusted" : false
+      },
+      "weeklySets" : 6,
+      "fit" : "inside",
+      "diff" : 0,
+      "spread" : [ {
+        "dayIndex" : 0,
+        "sets" : 3
+      }, {
+        "dayIndex" : 4,
+        "sets" : 3
+      } ],
+      "proposal" : [ ],
+      "proposalBlocked" : false,
+      "basis" : {
+        "source" : "landmarks_rp"
+      },
+      "consecutiveHeavy" : [ ]
+    } ],
+    "days" : [ {
+      "dayIndex" : 0,
+      "day" : "Hét",
+      "minutesEstimate" : 20,
+      "sessionCapWarnings" : [ ],
+      "exerciseCapWarnings" : [ ],
+      "sportSameDay" : false
+    }, {
+      "dayIndex" : 1,
+      "day" : "Kedd",
+      "minutesEstimate" : 20,
+      "sessionCapWarnings" : [ ],
+      "exerciseCapWarnings" : [ ],
+      "sportSameDay" : false
+    }, {
+      "dayIndex" : 2,
+      "day" : "Sze",
+      "minutesEstimate" : 20,
+      "sessionCapWarnings" : [ ],
+      "exerciseCapWarnings" : [ ],
+      "sportSameDay" : false
+    }, {
+      "dayIndex" : 3,
+      "day" : "Csü",
+      "minutesEstimate" : 20,
+      "sessionCapWarnings" : [ ],
+      "exerciseCapWarnings" : [ ],
+      "sportSameDay" : false
+    }, {
+      "dayIndex" : 4,
+      "day" : "Pén",
+      "minutesEstimate" : 20,
+      "sessionCapWarnings" : [ ],
+      "exerciseCapWarnings" : [ ],
+      "sportSameDay" : false
+    }, {
+      "dayIndex" : 5,
+      "day" : "Szo",
+      "minutesEstimate" : 0,
+      "sessionCapWarnings" : [ ],
+      "exerciseCapWarnings" : [ ],
+      "sportSameDay" : false
+    }, {
+      "dayIndex" : 6,
+      "day" : "Vas",
+      "minutesEstimate" : 0,
+      "sessionCapWarnings" : [ ],
+      "exerciseCapWarnings" : [ ],
+      "sportSameDay" : false
+    } ],
+    "path" : [ {
+      "week" : 1,
+      "phase" : "MEV",
+      "total" : 30,
+      "muscles" : {
+        "back" : 6,
+        "biceps" : 3,
+        "chest" : 6,
+        "ham" : 6,
+        "quad" : 3,
+        "shoulder" : 3,
+        "triceps" : 3
+      }
+    }, {
+      "week" : 2,
+      "phase" : "MAV",
+      "total" : 30,
+      "muscles" : {
+        "back" : 6,
+        "biceps" : 3,
+        "chest" : 6,
+        "ham" : 6,
+        "quad" : 3,
+        "shoulder" : 3,
+        "triceps" : 3
+      }
+    }, {
+      "week" : 3,
+      "phase" : "MAV",
+      "total" : 37,
+      "muscles" : {
+        "back" : 7,
+        "biceps" : 4,
+        "chest" : 7,
+        "ham" : 7,
+        "quad" : 4,
+        "shoulder" : 4,
+        "triceps" : 4
+      }
+    }, {
+      "week" : 4,
+      "phase" : "MRV",
+      "total" : 44,
+      "muscles" : {
+        "back" : 8,
+        "biceps" : 5,
+        "chest" : 8,
+        "ham" : 8,
+        "quad" : 5,
+        "shoulder" : 5,
+        "triceps" : 5
+      }
+    }, {
+      "week" : 5,
+      "phase" : "MRV",
+      "total" : 47,
+      "muscles" : {
+        "back" : 9,
+        "biceps" : 5,
+        "chest" : 9,
+        "ham" : 9,
+        "quad" : 5,
+        "shoulder" : 5,
+        "triceps" : 5
+      }
+    }, {
+      "week" : 6,
+      "phase" : "Deload",
+      "total" : 27,
+      "muscles" : {
+        "back" : 5,
+        "biceps" : 3,
+        "chest" : 5,
+        "ham" : 5,
+        "quad" : 3,
+        "shoulder" : 3,
+        "triceps" : 3
+      }
+    } ],
+    "budget" : {
+      "usedSets" : 50,
+      "emphasizeCount" : 0,
+      "emphasizeMax" : 2,
+      "raiseCost" : {
+        "back" : 0,
+        "biceps" : 0,
+        "chest" : 0,
+        "ham" : 0,
+        "quad" : 0,
+        "shoulder" : 0,
+        "triceps" : 0
+      }
+    }
+  },
+  "workout Hét" : {
+    "templateSessionId" : "id31",
+    "dayLabel" : "Hét",
+    "title" : "A edzés",
+    "exercises" : [ {
+      "challenge" : false,
+      "id" : "id4",
+      "name" : "Húzódzkodás",
+      "muscle" : "back",
+      "warmupSets" : 0,
+      "workingSets" : 3,
+      "repMin" : 8,
+      "repMax" : 12,
+      "targetRIR" : 2,
+      "type" : "compound",
+      "lastWeek" : {
+        "weightKg" : 40.0,
+        "reps" : 12,
+        "rir" : 3,
+        "date" : "monday-7"
+      },
+      "recordBaseline" : {
+        "scope" : "DAY",
+        "source" : "DAY",
+        "allTimeBest" : {
+          "weightKg" : 40.0,
+          "reps" : 12,
+          "date" : "monday-7"
+        },
+        "days" : [ {
+          "templateSessionId" : "id31",
+          "dayLabel" : "Hét",
+          "isCurrent" : true,
+          "best" : {
+            "weightKg" : 40.0,
+            "reps" : 12,
+            "date" : "monday-7"
+          }
+        }, {
+          "templateSessionId" : "id35",
+          "dayLabel" : "Pén",
+          "isCurrent" : false,
+          "best" : {
+            "weightKg" : 40.0,
+            "reps" : 12,
+            "date" : "monday-3"
+          }
+        } ]
+      },
+      "prescribedSets" : [ {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      } ],
+      "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)",
+      "progression" : {
+        "lever" : "weight",
+        "deltaKg" : 2.5,
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)"
+      },
+      "planSlot" : true,
+      "overrides" : [ ]
+    }, {
+      "challenge" : false,
+      "id" : "id10",
+      "name" : "Román felhúzás",
+      "muscle" : "ham",
+      "warmupSets" : 0,
+      "workingSets" : 3,
+      "repMin" : 8,
+      "repMax" : 12,
+      "targetRIR" : 2,
+      "type" : "compound",
+      "lastWeek" : {
+        "weightKg" : 40.0,
+        "reps" : 12,
+        "rir" : 3,
+        "date" : "monday-7"
+      },
+      "recordBaseline" : {
+        "scope" : "DAY",
+        "source" : "DAY",
+        "allTimeBest" : {
+          "weightKg" : 40.0,
+          "reps" : 12,
+          "date" : "monday-7"
+        },
+        "days" : [ {
+          "templateSessionId" : "id31",
+          "dayLabel" : "Hét",
+          "isCurrent" : true,
+          "best" : {
+            "weightKg" : 40.0,
+            "reps" : 12,
+            "date" : "monday-7"
+          }
+        }, {
+          "templateSessionId" : "id35",
+          "dayLabel" : "Pén",
+          "isCurrent" : false,
+          "best" : {
+            "weightKg" : 40.0,
+            "reps" : 12,
+            "date" : "monday-3"
+          }
+        } ]
+      },
+      "prescribedSets" : [ {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      } ],
+      "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)",
+      "progression" : {
+        "lever" : "weight",
+        "deltaKg" : 2.5,
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)"
+      },
+      "planSlot" : true,
+      "overrides" : [ ]
+    } ],
+    "weekDoneDates" : [ ],
+    "overloadSummary" : {
+      "weightUp" : 2,
+      "weightDown" : 0,
+      "repUp" : 0,
+      "hold" : 0
+    },
+    "sportToday" : [ ]
+  },
+  "workout Kedd" : {
+    "templateSessionId" : "id32",
+    "dayLabel" : "Kedd",
+    "title" : "Kar 1",
+    "exercises" : [ {
+      "challenge" : false,
+      "id" : "id8",
+      "name" : "Ferde nyomás",
+      "muscle" : "chest",
+      "warmupSets" : 0,
+      "workingSets" : 3,
+      "repMin" : 8,
+      "repMax" : 12,
+      "targetRIR" : 2,
+      "type" : "compound",
+      "lastWeek" : {
+        "weightKg" : 40.0,
+        "reps" : 12,
+        "rir" : 3,
+        "date" : "monday-6"
+      },
+      "recordBaseline" : {
+        "scope" : "SHARED",
+        "source" : "SHARED",
+        "allTimeBest" : {
+          "weightKg" : 40.0,
+          "reps" : 12,
+          "date" : "monday-6"
+        },
+        "days" : [ ]
+      },
+      "prescribedSets" : [ {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      } ],
+      "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)",
+      "progression" : {
+        "lever" : "weight",
+        "deltaKg" : 2.5,
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)"
+      },
+      "planSlot" : true,
+      "overrides" : [ ]
+    }, {
+      "challenge" : false,
+      "id" : "id6",
+      "name" : "Kalapács",
+      "muscle" : "biceps",
+      "warmupSets" : 0,
+      "workingSets" : 3,
+      "repMin" : 8,
+      "repMax" : 12,
+      "targetRIR" : 2,
+      "type" : "compound",
+      "lastWeek" : {
+        "weightKg" : 40.0,
+        "reps" : 12,
+        "rir" : 3,
+        "date" : "monday-6"
+      },
+      "recordBaseline" : {
+        "scope" : "SHARED",
+        "source" : "SHARED",
+        "allTimeBest" : {
+          "weightKg" : 40.0,
+          "reps" : 12,
+          "date" : "monday-6"
+        },
+        "days" : [ ]
+      },
+      "prescribedSets" : [ {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      } ],
+      "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)",
+      "progression" : {
+        "lever" : "weight",
+        "deltaKg" : 2.5,
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)"
+      },
+      "planSlot" : true,
+      "overrides" : [ ]
+    } ],
+    "weekDoneDates" : [ ],
+    "overloadSummary" : {
+      "weightUp" : 2,
+      "weightDown" : 0,
+      "repUp" : 0,
+      "hold" : 0
+    },
+    "sportToday" : [ ]
+  },
+  "workout Sze" : {
+    "templateSessionId" : "id33",
+    "dayLabel" : "Sze",
+    "title" : "B edzés",
+    "exercises" : [ {
+      "challenge" : false,
+      "id" : "id14",
+      "name" : "Vállnyomás",
+      "muscle" : "shoulder",
+      "warmupSets" : 0,
+      "workingSets" : 3,
+      "repMin" : 8,
+      "repMax" : 12,
+      "targetRIR" : 2,
+      "type" : "compound",
+      "lastWeek" : {
+        "weightKg" : 40.0,
+        "reps" : 12,
+        "rir" : 3,
+        "date" : "monday-5"
+      },
+      "recordBaseline" : {
+        "scope" : "SHARED",
+        "source" : "SHARED",
+        "allTimeBest" : {
+          "weightKg" : 40.0,
+          "reps" : 12,
+          "date" : "monday-5"
+        },
+        "days" : [ ]
+      },
+      "prescribedSets" : [ {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      } ],
+      "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)",
+      "progression" : {
+        "lever" : "weight",
+        "deltaKg" : 2.5,
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)"
+      },
+      "planSlot" : true,
+      "overrides" : [ ]
+    }, {
+      "challenge" : false,
+      "id" : "id12",
+      "name" : "Bolgár guggolás",
+      "muscle" : "quad",
+      "warmupSets" : 0,
+      "workingSets" : 3,
+      "repMin" : 8,
+      "repMax" : 12,
+      "targetRIR" : 2,
+      "type" : "compound",
+      "lastWeek" : {
+        "weightKg" : 40.0,
+        "reps" : 12,
+        "rir" : 3,
+        "date" : "monday-5"
+      },
+      "recordBaseline" : {
+        "scope" : "SHARED",
+        "source" : "SHARED",
+        "allTimeBest" : {
+          "weightKg" : 40.0,
+          "reps" : 12,
+          "date" : "monday-5"
+        },
+        "days" : [ ]
+      },
+      "prescribedSets" : [ {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      } ],
+      "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)",
+      "progression" : {
+        "lever" : "weight",
+        "deltaKg" : 2.5,
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)"
+      },
+      "planSlot" : true,
+      "overrides" : [ ]
+    } ],
+    "weekDoneDates" : [ ],
+    "overloadSummary" : {
+      "weightUp" : 2,
+      "weightDown" : 0,
+      "repUp" : 0,
+      "hold" : 0
+    },
+    "sportToday" : [ ]
+  },
+  "workout Csü" : {
+    "templateSessionId" : "id34",
+    "dayLabel" : "Csü",
+    "title" : "Kar 2",
+    "exercises" : [ {
+      "challenge" : false,
+      "id" : "id24",
+      "name" : "Fekvenyomás",
+      "muscle" : "chest",
+      "warmupSets" : 0,
+      "workingSets" : 3,
+      "repMin" : 8,
+      "repMax" : 12,
+      "targetRIR" : 2,
+      "type" : "compound",
+      "lastWeek" : {
+        "weightKg" : 40.0,
+        "reps" : 12,
+        "rir" : 3,
+        "date" : "monday-4"
+      },
+      "recordBaseline" : {
+        "scope" : "SHARED",
+        "source" : "SHARED",
+        "allTimeBest" : {
+          "weightKg" : 40.0,
+          "reps" : 12,
+          "date" : "monday-4"
+        },
+        "days" : [ ]
+      },
+      "prescribedSets" : [ {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      } ],
+      "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)",
+      "progression" : {
+        "lever" : "weight",
+        "deltaKg" : 2.5,
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)"
+      },
+      "planSlot" : true,
+      "overrides" : [ ]
+    }, {
+      "challenge" : false,
+      "id" : "id16",
+      "name" : "Koponyazúzó",
+      "muscle" : "triceps",
+      "warmupSets" : 0,
+      "workingSets" : 3,
+      "repMin" : 8,
+      "repMax" : 12,
+      "targetRIR" : 2,
+      "type" : "compound",
+      "lastWeek" : {
+        "weightKg" : 40.0,
+        "reps" : 12,
+        "rir" : 3,
+        "date" : "monday-4"
+      },
+      "recordBaseline" : {
+        "scope" : "SHARED",
+        "source" : "SHARED",
+        "allTimeBest" : {
+          "weightKg" : 40.0,
+          "reps" : 12,
+          "date" : "monday-4"
+        },
+        "days" : [ ]
+      },
+      "prescribedSets" : [ {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      } ],
+      "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)",
+      "progression" : {
+        "lever" : "weight",
+        "deltaKg" : 2.5,
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)"
+      },
+      "planSlot" : true,
+      "overrides" : [ ]
+    } ],
+    "weekDoneDates" : [ ],
+    "overloadSummary" : {
+      "weightUp" : 2,
+      "weightDown" : 0,
+      "repUp" : 0,
+      "hold" : 0
+    },
+    "sportToday" : [ ]
+  },
+  "workout Pén" : {
+    "templateSessionId" : "id35",
+    "dayLabel" : "Pén",
+    "title" : "A edzés",
+    "exercises" : [ {
+      "challenge" : false,
+      "id" : "id27",
+      "name" : "Húzódzkodás",
+      "muscle" : "back",
+      "warmupSets" : 0,
+      "workingSets" : 3,
+      "repMin" : 8,
+      "repMax" : 12,
+      "targetRIR" : 2,
+      "type" : "compound",
+      "lastWeek" : {
+        "weightKg" : 40.0,
+        "reps" : 12,
+        "rir" : 3,
+        "date" : "monday-3"
+      },
+      "recordBaseline" : {
+        "scope" : "DAY",
+        "source" : "DAY",
+        "allTimeBest" : {
+          "weightKg" : 40.0,
+          "reps" : 12,
+          "date" : "monday-7"
+        },
+        "days" : [ {
+          "templateSessionId" : "id31",
+          "dayLabel" : "Hét",
+          "isCurrent" : false,
+          "best" : {
+            "weightKg" : 40.0,
+            "reps" : 12,
+            "date" : "monday-7"
+          }
+        }, {
+          "templateSessionId" : "id35",
+          "dayLabel" : "Pén",
+          "isCurrent" : true,
+          "best" : {
+            "weightKg" : 40.0,
+            "reps" : 12,
+            "date" : "monday-3"
+          }
+        } ]
+      },
+      "prescribedSets" : [ {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      } ],
+      "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)",
+      "progression" : {
+        "lever" : "weight",
+        "deltaKg" : 2.5,
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)"
+      },
+      "planSlot" : true,
+      "overrides" : [ ]
+    }, {
+      "challenge" : false,
+      "id" : "id29",
+      "name" : "Román felhúzás",
+      "muscle" : "ham",
+      "warmupSets" : 0,
+      "workingSets" : 3,
+      "repMin" : 8,
+      "repMax" : 12,
+      "targetRIR" : 2,
+      "type" : "compound",
+      "lastWeek" : {
+        "weightKg" : 40.0,
+        "reps" : 12,
+        "rir" : 3,
+        "date" : "monday-3"
+      },
+      "recordBaseline" : {
+        "scope" : "DAY",
+        "source" : "DAY",
+        "allTimeBest" : {
+          "weightKg" : 40.0,
+          "reps" : 12,
+          "date" : "monday-7"
+        },
+        "days" : [ {
+          "templateSessionId" : "id31",
+          "dayLabel" : "Hét",
+          "isCurrent" : false,
+          "best" : {
+            "weightKg" : 40.0,
+            "reps" : 12,
+            "date" : "monday-7"
+          }
+        }, {
+          "templateSessionId" : "id35",
+          "dayLabel" : "Pén",
+          "isCurrent" : true,
+          "best" : {
+            "weightKg" : 40.0,
+            "reps" : 12,
+            "date" : "monday-3"
+          }
+        } ]
+      },
+      "prescribedSets" : [ {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      }, {
+        "legs" : [ ],
+        "kind" : "working",
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "targetRIR" : 2
+      } ],
+      "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)",
+      "progression" : {
+        "lever" : "weight",
+        "deltaKg" : 2.5,
+        "targetWeightKg" : 42.5,
+        "targetReps" : 10,
+        "rationale" : "Múlt hét 12×40 kg a tartomány tetején → +2,5 kg (+6%)"
+      },
+      "planSlot" : true,
+      "overrides" : [ ]
+    } ],
+    "weekDoneDates" : [ ],
+    "overloadSummary" : {
+      "weightUp" : 2,
+      "weightDown" : 0,
+      "repUp" : 0,
+      "hold" : 0
+    },
+    "sportToday" : [ ]
+  },
+  "workout Szo" : {
+    "exercises" : [ ],
+    "weekDoneDates" : [ ],
+    "sportToday" : [ ]
+  },
+  "workout Vas" : {
+    "exercises" : [ ],
+    "weekDoneDates" : [ ],
+    "sportToday" : [ ]
+  },
+  "template again" : {
+    "templateId" : "id30"
+  }
+}

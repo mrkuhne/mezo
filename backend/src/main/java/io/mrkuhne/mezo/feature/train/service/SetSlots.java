@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Which exercise of one muscle group takes one more set, or gives one up. Pure function: the caps
@@ -34,7 +35,13 @@ public final class SetSlots {
      * weight), fewest sets first, then the lighter day (group total by cap weight), then list order.
      */
     public static Optional<UUID> pickUp(List<Slot> group, int exerciseCap, int sessionCap) {
+        return pickUp(group, id -> true, exerciseCap, sessionCap);
+    }
+
+    /** The same pick among the exercises {@code may} lets through; the others still fill their day. */
+    static Optional<UUID> pickUp(List<Slot> group, Predicate<UUID> may, int exerciseCap, int sessionCap) {
         return group.stream()
+                .filter(s -> may.test(s.exerciseId()))
                 .filter(s -> s.capWeight() < exerciseCap && dayTotal(group, s.dayIndex()) < sessionCap)
                 .min(Comparator.<Slot>comparingInt(Slot::sets)
                         .thenComparingInt(s -> dayTotal(group, s.dayIndex())))   // min() keeps the first of equals

@@ -56,6 +56,7 @@ import io.mrkuhne.mezo.feature.people.repository.MentionRepository;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryItemEntity;
 import io.mrkuhne.mezo.feature.pantry.repository.PantryItemRepository;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
+import io.mrkuhne.mezo.feature.train.service.BlockDaysReader;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseFeedbackEntity;
@@ -141,6 +142,7 @@ public class CharacterSignalReads {
     private final MesocycleRepository mesocycleRepository;
     private final GymScheduleSlotRepository gymScheduleSlotRepository;
     private final TrainDayAdjustmentPort dayAdjustments;
+    private final BlockDaysReader blockDays;
     private final WaterLogRepository waterLogRepository;
     private final GoalRepository goalRepository;
     private final NutritionTargetsProperties nutritionTargets;
@@ -759,7 +761,7 @@ public class CharacterSignalReads {
         Set<Integer> slotDows = plannedDays.stream().map(dow -> dow.getValue() - 1)
                 .collect(java.util.stream.Collectors.toSet());
         LocalDate plannedFrom = trendStart.isBefore(windowStart) ? trendStart : windowStart;
-        Set<LocalDate> plannedDates = EffectivePlanService.plannedGymDates(slotDows,
+        Set<LocalDate> plannedDates = EffectivePlanService.plannedGymDates(slotDows, blockDays.active(owner),
                 dayAdjustments.effectiveSessions(owner, plannedFrom, day), plannedFrom, day);
         return new DetectorInput.MesoContext(meso.getTitle(), meso.getCurrentWeek(), meso.getWeeks(),
                 isDeloadPhase(meso), plannedDays, doneDays, plannedDates);

@@ -158,6 +158,7 @@ public class WorkoutService {
     // Boop B7 K3 (mezo-r36n9.17): the day-adjustment ledger (an accepted move / lighten / shorten), read beside the
     // plan. The capacity adapter behind it is repository-only — no cycle back into train.
     private final TrainDayAdjustmentPort dayAdjustmentPort;
+    private final BlockDaysReader blockDays;
 
     /**
      * Today's kímélő-mód lightening (spec §9.1.4 / §9.1.6): the DTO shown on the hero, plus the
@@ -243,9 +244,7 @@ public class WorkoutService {
         } else if (templateSessionId != null) {
             day = ownedTemplateOrThrow(createdBy, templateSessionId);
         } else if (activeMeso != null) {
-            List<WorkoutSessionEntity> mesoSessions = workoutSessionRepository
-                .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(activeMeso.getId()));
-            day = effectiveTemplate(mesoSessions, LocalDate.now(), todayLedger).orElse(null);
+            day = effectiveTemplate(blockDays.of(createdBy, activeMeso), LocalDate.now(), todayLedger).orElse(null);
         } else {
             day = null;
         }
@@ -312,6 +311,8 @@ public class WorkoutService {
         TrainingStyle runStyle = activeMeso != null && activeMeso.getId().equals(day.getMesocycleId())
             ? TrainingStyle.fromWire(activeMeso.getTrainingStyle()) : null;
         CatalogAttributes.Lookup stability = exerciseStyler.lookupRows(exercises, runStyle != null);
+        Rounds.Climb climb = activeMeso == null ? null
+            : Rounds.climb(day.getWeekVariant() != null, activeMeso.getCurrentWeek(), activeMeso.getPhaseCurve());
         // A custom workout (mezo-r36n9.352) carries the techniques he set on it, run or no run; the safety overlays
         // below still win, and so does the run's deload week, which already lightens a custom day's sets.
         boolean customDay = "custom".equals(day.getOrigin());
@@ -340,8 +341,7 @@ public class WorkoutService {
             SlotHistory history = histories.get(e.getId());
             t.setRecordBaseline(history.toBaseline());
             StyleContext style = runStyle == null ? StyleContext.NONE
-                : exerciseStyler.context(e, runStyle, activeMeso.getCurrentWeek(), activeMeso.getPhaseCurve(),
-                    stability);
+                : exerciseStyler.context(e, runStyle, climb.step(), climb.phases(), stability);
             t.setEffectiveTrainingStyle(
                 exerciseStyler.effective(e.getTrainingStyle(), e.getType(), e.getCatalogId(), runStyle, stability,
                     e.isCountsTowardVolume()));
@@ -613,13 +613,12 @@ public class WorkoutService {
      * away from it does not.
      */
     public Optional<WorkoutSessionEntity> findPlannedTemplateForDate(UUID createdBy, LocalDate date) {
-        return findPlannedTemplateForDate(createdBy, activeMesoSessions(createdBy), date);
+        return findPlannedTemplateForDate(createdBy, activeMesoDays(createdBy), date);
     }
 
-    /** {@link #findPlannedTemplateForDate(UUID, LocalDate)} over a pre-fetched meso session list. */
-    Optional<WorkoutSessionEntity> findPlannedTemplateForDate(
-            UUID createdBy, List<WorkoutSessionEntity> mesoSessions, LocalDate date) {
-        return effectiveTemplate(mesoSessions, date, dayAdjustmentPort.effectiveSession(createdBy, date).orElse(null));
+    /** {@link #findPlannedTemplateForDate(UUID, LocalDate)} over the pre-fetched days of the block. */
+    Optional<WorkoutSessionEntity> findPlannedTemplateForDate(UUID createdBy, BlockDays block, LocalDate date) {
+        return effectiveTemplate(block, date, dayAdjustmentPort.effectiveSession(createdBy, date).orElse(null));
     }
 
     /** True when {@code day} is today's effective planned template (the ledger's lighten / shorten target). */
@@ -627,30 +626,24 @@ public class WorkoutService {
         if (activeMeso == null) {
             return false;
         }
-        List<WorkoutSessionEntity> mesoSessions = workoutSessionRepository
-            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(day.getCreatedBy(), List.of(activeMeso.getId()));
-        return effectiveTemplate(mesoSessions, LocalDate.now(), ledger)
+        return effectiveTemplate(blockDays.of(day.getCreatedBy(), activeMeso), LocalDate.now(), ledger)
             .map(t -> t.getId().equals(day.getId())).orElse(false);
     }
 
     /**
      * The date's template with the ledger applied (B7 K3, mezo-r36n9.17): a session moved onto the date wins (it was
      * only allowed onto a day with no gym session), a session moved away leaves the date empty, otherwise the plan's
-     * label match. A moved-in session already trained where a newer block trains too leaves the label match to that
+     * label match, in the date's own week when the block alternates two ({@link BlockDays}). A moved-in session already trained where a newer block trains too leaves the label match to that
      * block ({@code movedInPlanned}, mezo-kpe9s). Pure — {@code WorkoutWindowQueryService} feeds it a range-batched ledger read.
      */
-    static Optional<WorkoutSessionEntity> effectiveTemplate(
-            List<WorkoutSessionEntity> mesoSessions, LocalDate date, EffectiveSession ledger) {
+    static Optional<WorkoutSessionEntity> effectiveTemplate(BlockDays block, LocalDate date, EffectiveSession ledger) {
         if (ledger != null && ledger.movedInPlanned()) {
-            return mesoSessions.stream().filter(s -> ledger.movedInTemplateId().equals(s.getId())).findFirst();
+            return block.rows().stream().filter(s -> ledger.movedInTemplateId().equals(s.getId())).findFirst();
         }
         if (ledger != null && ledger.movedAway()) {
             return Optional.empty();
         }
-        String dayLabel = HU_DAY_LABELS.get(date.getDayOfWeek().getValue() - 1);
-        return mesoSessions.stream()
-            .filter(s -> s.getTemplateSessionId() == null && dayLabel.equals(s.getDayLabel()))
-            .findFirst();
+        return block.at(date);
     }
 
     /** Like {@link #findPlannedTemplateForDate} but empty when the user skipped that gym day
@@ -680,22 +673,15 @@ public class WorkoutService {
     }
 
     /**
-     * The active mesocycle's planned session rows, unbounded — the fetch {@link
+     * The active mesocycle's planned days, unbounded — the fetch {@link
      * #findPlannedTemplateForDate(UUID, LocalDate)} performs per date, extracted so a RANGE caller
      * (mezo-jcpt.6: {@code WorkoutWindowQueryService}'s ranged {@code windowsFor}) can fetch it ONCE
-     * for a whole date span instead of once per date — this list is user-global, not date-scoped.
-     * Empty (never null) when there is no active mesocycle, matching {@link
-     * #effectiveTemplate}'s no-match resolution over an empty list.
+     * for a whole date span instead of once per date — the block is user-global, not date-scoped.
+     * {@link BlockDays#NONE} (never null) when there is no active mesocycle, matching {@link
+     * #effectiveTemplate}'s no-match resolution over no rows.
      */
-    List<WorkoutSessionEntity> activeMesoSessions(UUID createdBy) {
-        MesocycleEntity activeMeso = mesocycleRepository
-            .findByCreatedByAndStatusAndDeletedFalse(createdBy, "active")
-            .stream().findFirst().orElse(null);
-        if (activeMeso == null) {
-            return List.of();
-        }
-        return workoutSessionRepository
-            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(activeMeso.getId()));
+    BlockDays activeMesoDays(UUID createdBy) {
+        return blockDays.active(createdBy);
     }
 
     /**

@@ -133,6 +133,8 @@ public struct EvadSeason: Codable, Equatable, Sendable {
     public let goalId: String?
     public let sleepNeedMin: Int?
     public let mesocycleId: String?
+    /// The block alternates an A and a B week: the length goes by full rounds (mezo-r36n9.593); nil from an older server.
+    public var blockAlternates: Bool? = nil
     public let rules: EvadRules
     public let draft: EvadDraft
 }

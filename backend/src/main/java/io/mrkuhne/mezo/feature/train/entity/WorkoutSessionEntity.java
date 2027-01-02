@@ -117,6 +117,21 @@ public class WorkoutSessionEntity extends OwnedEntity {
     @Column(name = "order_index", nullable = false)
     private Integer orderIndex = 0;
 
+    /**
+     * TEMPLATE rows of an A–B block only (mezo-r36n9.593): the week this day belongs to ({@code A} / {@code B}, DB
+     * CHECK). NULL = the day stands in every week, which is every row of a one-week block. Read it through
+     * {@code WeekVariant}, never by hand.
+     */
+    @Column(name = "week_variant", length = 1)
+    private String weekVariant;
+
+    /**
+     * TEMPLATE rows of an A–B block only: the workout this day holds. Days with the same key hold the same workout, so
+     * an edit or a set change goes to all of them. NULL on a rest day and in a one-week block.
+     */
+    @Column(name = "workout_key")
+    private UUID workoutKey;
+
     /** Template/instance origin: mesocycle plan day vs custom (saját) workout (DB CHECK, mezo-ws2x). */
     @NotNull
     @Column(nullable = false)

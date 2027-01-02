@@ -15,6 +15,7 @@ let prvGoals: [(title: String, line: String, symbol: String)] = [
 /// 2 · „Merre tartasz?" The goal, its pace (kilos a week) and its length; what it leads to sits on top, live.
 struct PRVCel: View {
     @Environment(RTModel.self) private var d
+    @Environment(RTWizardFlow.self) private var flow
 
     var body: some View {
         PRVStep(step: .cel, title: "Merre tartasz?") {
@@ -35,8 +36,9 @@ struct PRVCel: View {
             }
             PCStepper(label: PRVLines.starts(d.draft, start: d.draft.startDate(today: d.clock(), calendar: .current), today: d.clock()),
                       value: "\(Int(d.weeks)) hét",
-                      onDown: { d.weeks = max(4, d.weeks - 1) }, onUp: { d.weeks = min(8, d.weeks + 1) })
-                .accessibilityHint("A Rutin hossza, 4 és 8 hét között; a blokkod is ennyi hetes lesz")
+                      onDown: { flow.stepWeeks(-1) }, onUp: { flow.stepWeeks(1) })
+                .accessibilityHint(d.draft.alternates ? "A Rutin hossza váltott hetekkel 5, 7 vagy 9 hét; a blokkod is ennyi hetes lesz"
+                    : "A Rutin hossza, 4 és 8 hét között; a blokkod is ennyi hetes lesz")
         }
     }
 }

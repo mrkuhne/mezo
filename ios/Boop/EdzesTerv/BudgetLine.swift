@@ -23,16 +23,18 @@ struct PlanBudget: Equatable {
     let week: String
 
     /// The builder's keret: the peak loading week. nil without a capacity (no minutes target): the keret is not shown.
-    init?(_ budget: WireBudget?, evaluation: WireEvaluation?, tier: (String) -> MuscleTier, minutes: Int?, days: Int, emphasized: Int? = nil) {
+    init?(_ budget: WireBudget?, evaluation: WireEvaluation?, tier: (String) -> MuscleTier, minutes: Int?, days: Int, emphasized: Int? = nil,
+          path: [WirePathWeek]? = nil, letter: BlockWeek? = nil) {
         guard let budget, let capacity = budget.capacitySets, let minutes else { return nil }
-        let loading = (evaluation?.path ?? []).filter { $0.phase.lowercased() != "deload" }
+        let loading = (path ?? evaluation?.path ?? []).filter { $0.phase.lowercased() != "deload" }
         let peak = loading.max { $0.total < $1.total }
         var by: [MuscleTier: Int] = [:]
         for (muscle, sets) in peak?.muscles ?? [:] { by[tier(muscle), default: 0] += sets }
-        self.init(capacity: capacity, used: budget.usedSets, emphasizeMax: budget.emphasizeMax, by: by, minutes: minutes,
+        let used = letter == nil ? budget.usedSets : (peak?.total ?? budget.usedSets)
+        self.init(capacity: capacity, used: used, emphasizeMax: budget.emphasizeMax, by: by, minutes: minutes,
                   days: days, emphasizeCount: emphasized ?? budget.emphasizeCount,
-                  full: (budget.raiseCost.values.filter { $0 > 0 }.min() ?? .max) > capacity - budget.usedSets,
-                  week: "a legnehezebb héten")
+                  full: (budget.raiseCost.values.filter { $0 > 0 }.min() ?? .max) > capacity - used,
+                  week: "a legnehezebb \(letter.map { "\($0.rawValue)\u{00A0}" } ?? "")héten")
     }
 
     /// The new-block intake's keret (mezo-r36n9.113): week 1 of the lead candidate, consistent with the candidate

@@ -76,4 +76,59 @@ struct OtherDayTests {
         #expect(TrainWeekdays.adjective(1) == "keddi")
         #expect(TrainWeekdays.adjective(0) == "hétfői")
     }
+
+    // MARK: two alternating weeks (mezo-r36n9.593)
+
+    private func alternating(currentWeek: Int) -> BlockPlan {
+        let days = ["A", "B"].flatMap { w in days.map { d in
+            BlockDay(id: w == "A" ? d.id : UUID(), day: d.day, type: "\(d.type) \(w)", muscle: d.muscle, exerciseCount: 5, weekVariant: w) } }
+        return BlockPlan(id: UUID(), title: "Váltott", shortTitle: "V", status: "active", startDate: "2026-11-16", endDate: "2027-01-04",
+                         weeks: 7, currentWeek: currentWeek, split: "x", style: "x", days: days)
+    }
+
+    @Test func onlyTheDaysOfTheWeekHeIsInAreOffered() {
+        let b = alternating(currentWeek: 2)
+        #expect(b.thisWeek.map(\.type) == ["Push B", "Pull B", "Láb B", "Felsőtest B", "Alsótest B"])
+        #expect(otherDayChoices(days: b.thisWeek, todayIndex: 2, done: []).map(\.title) == ["Pull B", "Push B", "Felsőtest B", "Alsótest B"])
+        #expect(b.nextWeek.first?.type == "Push A", "after the B week comes the A one")
+    }
+
+    /// The light week stands outside the rounds: it is nobody's turn.
+    @Test func theWeeksLetterIsNamedExceptInTheLightWeek() {
+        var b = alternating(currentWeek: 2)
+        b.phaseCurve = [.mev, .mev, .mav, .mav, .mrv, .mrv, .deload]
+        #expect(b.currentLetter == .b)
+        b.currentWeek = 7
+        #expect(b.currentLetter == nil)
+    }
+
+    /// The server counts the week when he opens a workout, and the phone may keep an older copy: on Monday morning the
+    /// calendar already says the next week.
+    @Test func theWeekTurnsWithTheCalendarNotWithTheLastAnswer() {
+        let monday = ISO8601DateFormatter().date(from: "2026-11-30T05:00:00Z")!
+        let b = alternating(currentWeek: 2).on(monday)
+        #expect(b.currentWeek == 3)
+        #expect(b.currentLetter == .a)
+        #expect(b.thisWeek.first?.type == "Push A")
+        #expect(b.nextWeek.first?.type == "Push B")
+        var paused = alternating(currentWeek: 2)
+        paused.status = "paused"
+        #expect(paused.on(monday) == paused, "a paused block stands in the week it stopped in")
+        #expect(alternating(currentWeek: 2).on(monday.addingTimeInterval(90 * 86_400)).currentWeek == 7, "never past its last week")
+    }
+
+    @Test func aBlockWithOneKindOfWeekKeepsTheServersCount() {
+        var b = alternating(currentWeek: 2)
+        b.days = days
+        #expect(b.on(ISO8601DateFormatter().date(from: "2026-11-30T05:00:00Z")!) == b)
+    }
+
+    @Test func aBlockWithOneKindOfWeekHasItsEveryDayInEachWeek() {
+        let days = days
+        let b = BlockPlan(id: UUID(), title: "x", shortTitle: "x", status: "active", startDate: "2026-11-16", endDate: "2027-01-10",
+                          weeks: 8, currentWeek: 2, split: "x", style: "x", days: days)
+        #expect(b.thisWeek == days)
+        #expect(b.currentLetter == nil)
+        #expect(b.nextWeek == days)
+    }
 }

@@ -81,6 +81,8 @@ struct EdzesFulMezo: Equatable {
     var loads: [Double]
     var phases: [String]
     var dateText: String
+    /// „A hét" in a block with alternating weeks; nil otherwise.
+    var letter: String? = nil
 }
 
 /// One training-load gauge: this week's load against the band the past four weeks set.

@@ -125,7 +125,7 @@ struct EdzesRoom: View {
     private let hue = Hue.mozgas
     private var brief: Brief? { morning?.brief }
     private var workout: TodayWorkout? { store?.today?.value }
-    private var block: BlockPlan? { store?.block?.value }
+    private var block: BlockPlan? { store?.plan }
 
     var body: some View {
         vilagosFace
@@ -469,7 +469,8 @@ struct EdzesRoom: View {
         if isToday, let xs = workout?.exercises, !xs.isEmpty {
             return TrainScene.workout(xs.map { .init(muscle: $0.muscle, sets: $0.sets.count) }, name: title)
         }
-        let same = (mezo?.groups.running?.days ?? []).filter { $0.focus == title }
+        let all = mezo?.groups.running.map { r in r.weekDays.isEmpty ? r.days : BlockWeek.allCases.flatMap { r.weekDays[$0] ?? [] } }
+        let same = (all ?? []).filter { $0.focus == title }
         let weekday = EdzesFulBuild.dayTitle(date, today: "").prefix(2).lowercased()
         if let day = same.first(where: { $0.name.lowercased().hasPrefix(weekday) }) ?? same.first { return day.scene }
         return TrainScene.workout([], name: title)
@@ -478,14 +479,17 @@ struct EdzesRoom: View {
     private var fulMezo: EdzesFulMezo? {
         if let r = mezo?.groups.running {
             return EdzesFulMezo(title: r.title, split: r.split, week: r.currentWeek, weeks: r.weeks, loads: r.loads,
-                                phases: r.phases, dateText: r.dateText)
+                                phases: r.phases, dateText: r.dateText, letter: fulLetter(r.currentLetter))
         }
         // The list has not arrived (or failed) but today's block is known: show it from the block, never „nincs".
         guard let b = block, b.weeks > 0 else { return nil }
         let loads = (1...b.weeks).map { 0.45 + 0.5 * Double($0) / Double(b.weeks) }
         return EdzesFulMezo(title: b.title, split: b.split.isEmpty ? nil : b.split, week: b.currentWeek, weeks: b.weeks,
-                            loads: loads, phases: [], dateText: EdzesFulBuild.dateLine(b.endDate).components(separatedBy: ",").first.map { "\($0)-ig" } ?? "")
+                            loads: loads, phases: [], dateText: EdzesFulBuild.dateLine(b.endDate).components(separatedBy: ",").first.map { "\($0)-ig" } ?? "",
+                            letter: fulLetter(b.currentLetter))
     }
+    /// „most az A hét".
+    private func fulLetter(_ week: BlockWeek?) -> String? { week.map { "most \($0.the)\u{00A0}hét" } }
 
     private var fulSport: EdzesFulSport {
         let today = fulToday
@@ -529,7 +533,7 @@ struct EdzesRoom: View {
         case .today, .potlas, .done:
             let own = brief?.day.session?.title ?? workout?.title ?? ""
             let title = kind == .potlas ? (workout?.title ?? own) : kind == .done ? doneTitle(own) : own
-            let dayNumber = block?.days.firstIndex(where: \.isCurrent).map { $0 + 1 }
+            let dayNumber = block?.thisWeek.firstIndex(where: \.isCurrent).map { $0 + 1 }
             return EdzesFulToday(
                 kind: kind == .done ? .done : kind == .potlas ? .potlas : .workout,
                 label: kind == .done ? "megvolt" : kind == .potlas ? "pótlás" : "mai edzés",
@@ -547,7 +551,7 @@ struct EdzesRoom: View {
                                      canPickOtherDay: canPickOtherDay, canTakeToday: false)
             }
             return EdzesFulToday(kind: .rest, label: "ma", title: "Pihenőnap",
-                                 line: store?.todayIndex.flatMap { maNextSessionLine(days: block?.days ?? [], todayIndex: $0) }
+                                 line: store?.todayIndex.flatMap { maNextSessionLine(days: block?.thisWeek ?? [], next: block?.nextWeek, todayIndex: $0) }
                                      ?? "A mezociklusod szerint ma nincs edzés.",
                                  primary: .none, canPickOtherDay: canPickOtherDay, canTakeToday: false)
         case .none:
@@ -677,7 +681,7 @@ struct EdzesRoom: View {
     /// (mezo-r36n9.163); today's own keeps the brief's words.
     private func doneTitle(_ own: String) -> String {
         guard let store, let i = store.todayIndex else { return own }
-        let todays = block?.days.first(where: { TrainWeekdays.index(of: $0.day) == i })?.id
+        let todays = block?.thisWeek.first(where: { TrainWeekdays.index(of: $0.day) == i })?.id
         if let other = store.doneTodayTemplate, let title = store.doneTodayTitle {
             return other != todays ? title : own
         }
@@ -692,7 +696,7 @@ struct EdzesRoom: View {
     /// The week's other open training days (mezo-r36n9.163), once the week's done days are known.
     private var otherDays: [OtherDayChoice] {
         guard let b = block, let i = store?.todayIndex, let done = store?.weekDone else { return [] }
-        return otherDayChoices(days: b.days, todayIndex: i, done: done)
+        return otherDayChoices(days: b.thisWeek, todayIndex: i, done: done)
     }
 
     /// Offered while nothing runs, today is not done yet and no other day is picked — also on a rest day.
@@ -1051,17 +1055,18 @@ enum MaHeroPrimary: Equatable {
     }
 }
 
-/// The block's next training day after `todayIndex` (0 = Monday), wrapping to next week; a rest day (no exercises)
-/// is never „the next session".
-func maNextSession(days: [BlockDay], todayIndex: Int) -> BlockDay? {
-    let indexed = days.filter { $0.exerciseCount > 0 }
-        .compactMap { d in TrainWeekdays.index(of: d.day).map { (i: $0, day: d) } }
-    return (indexed.filter { $0.i > todayIndex }.min { $0.i < $1.i } ?? indexed.min { $0.i < $1.i })?.day
+/// The block's next training day after `todayIndex` (0 = Monday), wrapping to next week (`next`: its days when the
+/// block's weeks alternate); a rest day (no exercises) is never „the next session".
+func maNextSession(days: [BlockDay], next: [BlockDay]? = nil, todayIndex: Int) -> BlockDay? {
+    func indexed(_ list: [BlockDay]) -> [(i: Int, day: BlockDay)] {
+        list.filter { $0.exerciseCount > 0 }.compactMap { d in TrainWeekdays.index(of: d.day).map { (i: $0, day: d) } }
+    }
+    return (indexed(days).filter { $0.i > todayIndex }.min { $0.i < $1.i } ?? indexed(next ?? days).min { $0.i < $1.i })?.day
 }
 
 /// „Következő: Alsó A · szerda" — the rest day's line.
-func maNextSessionLine(days: [BlockDay], todayIndex: Int) -> String? {
-    guard let next = maNextSession(days: days, todayIndex: todayIndex),
+func maNextSessionLine(days: [BlockDay], next: [BlockDay]? = nil, todayIndex: Int) -> String? {
+    guard let next = maNextSession(days: days, next: next, todayIndex: todayIndex),
           let i = TrainWeekdays.index(of: next.day) else { return nil }
     return "Következő: \(next.type) · \(TrainWeekdays.name(i).lowercased())"
 }

@@ -286,7 +286,8 @@ public class RecoveryReturnService {
     /**
      * STEP_BACK on amounts (volume engine v2, spec §6.5): every muscle group the run trains with
      * counting exercises gives up ONE set — {@link SetSlots#pickDown} picks the exercise (the biggest,
-     * never below 1). Returns exercise id → sets before, for the changed rows only (the undo data).
+     * never below 1); in a block that alternates two weeks on every day the picked workout stands on, so its copies
+     * stay equal ({@link WorkoutCopies}). Returns exercise id → sets before, for the changed rows only (the undo data).
      * Gate off: no amounts, no ledger.
      */
     private Map<String, Integer> stepBackAmounts(UUID user, UUID mesoId) {
@@ -301,9 +302,11 @@ public class RecoveryReturnService {
         if (dayIndex.isEmpty()) {
             return prev;
         }
+        List<ExerciseEntity> plan = exercises
+            .findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(user, List.copyOf(dayIndex.keySet()));
+        WorkoutCopies copies = WorkoutCopies.of(all.stream().filter(s -> dayIndex.containsKey(s.getId())).toList(), plan);
         Map<String, List<ExerciseEntity>> byGroup = new TreeMap<>();
-        exercises.findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(user, List.copyOf(dayIndex.keySet()))
-            .stream().filter(ExerciseEntity::isCountsTowardVolume)
+        plan.stream().filter(copies::first).filter(ExerciseEntity::isCountsTowardVolume)
             .filter(e -> e.getMuscle() != null && !e.getMuscle().isBlank())
             .forEach(e -> {
                 String group = MuscleGroup.of(e.getMuscle());
@@ -317,11 +320,11 @@ public class RecoveryReturnService {
                 .map(e -> new SetSlots.Slot(e.getId(), dayIndex.get(e.getWorkoutSessionId()), e.getWorkingSets()))
                 .toList();
             SetSlots.pickDown(slots).ifPresent(id -> rows.stream().filter(e -> e.getId().equals(id)).findFirst()
-                .ifPresent(e -> {
-                    prev.put(id.toString(), e.getWorkingSets());
+                .ifPresent(picked -> copies.all(picked).forEach(e -> {
+                    prev.put(e.getId().toString(), e.getWorkingSets());
                     e.setWorkingSets(e.getWorkingSets() - 1);
                     changed.add(e);
-                }));
+                })));
         });
         exercises.saveAllAndFlush(changed);
         volumeLedger.sync(user, mesoId);

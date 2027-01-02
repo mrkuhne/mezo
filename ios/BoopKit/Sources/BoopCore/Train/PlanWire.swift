@@ -38,10 +38,13 @@ public struct WireDay: Codable, Equatable, Sendable {
     public let id: String
     public let day: String
     public let type: String
-    public let muscle: String?
-    public let muscleAccent: Bool?
+    public var muscle: String?
+    public var muscleAccent: Bool?
     public let note: String?
     public let exercises: [WireExercise]
+    /// `A` / `B` in a block that alternates two weeks, and the workout the day holds (mezo-r36n9.593); absent = every week.
+    public var weekVariant: String? = nil
+    public var workoutKey: String? = nil
 }
 
 public struct WireExercise: Codable, Equatable, Sendable {
@@ -121,6 +124,8 @@ public struct WireDayInput: Encodable, Equatable, Sendable {
     public var muscleAccent: Bool
     public var note: String?
     public var exercises: [WireExerciseInput]
+    public var weekVariant: String? = nil
+    public var workoutKey: String? = nil
 }
 
 public struct WireEvaluateRequest: Encodable, Equatable, Sendable {
@@ -133,6 +138,8 @@ public struct WireEvaluateRequest: Encodable, Equatable, Sendable {
     public var techniquesEnabled: Bool?
     /// The session-minutes target (mezo-r36n9.113); absent = no capacity, no per-day over-target.
     public var sessionMinutesTarget: Int? = nil
+    /// Whose week the answer is of in an A–B plan; the path is always the whole block's.
+    public var weekVariant: String? = nil
 }
 
 public struct WireBand: Decodable, Equatable, Sendable {
@@ -783,6 +790,13 @@ public struct WireWeeksRequest: Encodable, Equatable, Sendable {
     public let weeks: Int
     public let lightWeek: Int?
     public init(weeks: Int, lightWeek: Int?) { self.weeks = weeks; self.lightWeek = lightWeek }
+}
+
+/// `PUT /mesocycles/{id}/plan` (mezo-r36n9.593): the days a run that has not started is planned with, and its length.
+public struct WirePlanRequest: Encodable, Equatable, Sendable {
+    public let weeks: Int
+    public let phaseCurve: [String]
+    public let days: [WireDayInput]
 }
 
 /// `PATCH /mesocycles/{id}/days/{dayId}` (mezo-r36n9.288.28): the day's new name.

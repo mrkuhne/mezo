@@ -47,7 +47,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class WeeklySignalReader {
 
     /** {@code logged} counting working sets; the four flags are the decider's inputs. */
-    public record GroupSignals(int logged, boolean grind, boolean tooMuch, boolean jointPain, boolean sorenessHigh) {}
+    public record GroupSignals(int logged, boolean grind, boolean tooMuch, boolean jointPain, boolean sorenessHigh) {
+
+        /** These sets, and every flag either of the two weeks raised. */
+        private GroupSignals or(GroupSignals other) {
+            return new GroupSignals(logged, grind || other.grind, tooMuch || other.tooMuch, jointPain || other.jointPain,
+                sorenessHigh || other.sorenessHigh);
+        }
+    }
 
     private final WorkoutSessionRepository workoutSessionRepository;
     private final ExerciseSetRepository exerciseSetRepository;
@@ -56,6 +63,26 @@ public class WeeklySignalReader {
     private final DayCheckInPort dayCheckInPort;
     private final ExerciseStyler exerciseStyler;
     private final VolumeProperties props;
+
+    /**
+     * {@link #read(UUID, MesocycleEntity, int)} for a block that alternates two weeks (mezo-r36n9.593): a group of
+     * {@code oneWeekOnly} is trained in every second week, so what its last time said was said two weeks ago. Last
+     * week's flags stay beside it: a swap of the day may have trained the group then too. Without such a group, as is.
+     */
+    @Transactional(readOnly = true)
+    public Map<String, GroupSignals> read(UUID createdBy, MesocycleEntity meso, int week, Set<String> oneWeekOnly) {
+        Map<String, GroupSignals> lastWeek = read(createdBy, meso, week);
+        if (oneWeekOnly.isEmpty()) {
+            return lastWeek;
+        }
+        Map<String, GroupSignals> signals = new HashMap<>(lastWeek);
+        read(createdBy, meso, week - 1).forEach((group, before) -> {
+            if (oneWeekOnly.contains(group)) {
+                signals.merge(group, new GroupSignals(0, false, false, false, false).or(before), GroupSignals::or);
+            }
+        });
+        return signals;
+    }
 
     /** The week BEFORE {@code week} (1-based, {@link MesoWeeks}); empty for week 1. */
     @Transactional(readOnly = true)
@@ -66,8 +93,10 @@ public class WeeklySignalReader {
         MesoWeeks.Window window = MesoWeeks.weekWindow(meso.getStartDate(), week - 1);
 
         // Completed instances of THIS run from the previous week on, oldest first.
-        List<WorkoutSessionEntity> instances = workoutSessionRepository
-            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(meso.getId())).stream()
+        List<WorkoutSessionEntity> rows = workoutSessionRepository
+            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(meso.getId()));
+        boolean alternates = WeekVariant.alternates(rows);
+        List<WorkoutSessionEntity> instances = rows.stream()
             .filter(s -> s.getTemplateSessionId() != null && "completed".equals(s.getStatus())
                 && s.getDate() != null && !s.getDate().isBefore(window.from()))
             .sorted(Comparator.comparing(WorkoutSessionEntity::getDate)
@@ -124,13 +153,14 @@ public class WeeklySignalReader {
         }
 
         TrainingStyle runStyle = TrainingStyle.fromWire(meso.getTrainingStyle());
+        Rounds.Climb climb = Rounds.climb(alternates, week - 1, meso.getPhaseCurve());
         CatalogAttributes.Lookup stability = runStyle == null ? CatalogAttributes.Lookup.EMPTY
             : exerciseStyler.lookupRows(latestSet.keySet().stream().map(exercises::get).toList(), true);
         Set<String> grind = new HashSet<>();
         latestSet.forEach((exerciseId, set) -> {
             ExerciseEntity e = exercises.get(exerciseId);
             StyleContext style = runStyle == null ? StyleContext.NONE
-                : exerciseStyler.context(e, runStyle, week - 1, meso.getPhaseCurve(), stability);
+                : exerciseStyler.context(e, runStyle, climb.step(), climb.phases(), stability);
             boolean grinding = style.styled()
                 ? GrindRule.styled(set.getRir(), set.getReps(), set.getTargetReps(), style.effectiveReserve(),
                     props.grindRirGap())
@@ -166,6 +196,41 @@ public class WeeklySignalReader {
                 sorenessHigh(createdBy, group, lastTrained.get(group), instances, groupsOfSession)));
         }
         return result;
+    }
+
+    /**
+     * The counting working sets logged in {@code week} (1-based) per workout and group (mezo-r36n9.593): the completed
+     * sessions of a block that alternates two weeks, by their day's {@code workout_key}.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, Map<String, Integer>> loggedByWorkout(UUID createdBy, MesocycleEntity meso, int week) {
+        MesoWeeks.Window window = MesoWeeks.weekWindow(meso.getStartDate(), week);
+        List<WorkoutSessionEntity> rows = workoutSessionRepository
+            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(meso.getId()));
+        Map<UUID, UUID> keyOfDay = new HashMap<>();
+        rows.stream().filter(s -> s.getTemplateSessionId() == null && s.getWorkoutKey() != null)
+            .forEach(s -> keyOfDay.put(s.getId(), s.getWorkoutKey()));
+        Map<UUID, List<ExerciseSetEntity>> sets = new LinkedHashMap<>();
+        rows.stream().filter(s -> s.getTemplateSessionId() != null && keyOfDay.containsKey(s.getTemplateSessionId())
+                && "completed".equals(s.getStatus()) && s.getDate() != null
+                && !s.getDate().isBefore(window.from()) && !s.getDate().isAfter(window.to()))
+            .forEach(s -> sets.computeIfAbsent(keyOfDay.get(s.getTemplateSessionId()), k -> new ArrayList<>())
+                .addAll(exerciseSetRepository.findByCreatedByAndWorkoutSessionIdOrderByCreatedAtAsc(createdBy, s.getId())));
+        Set<UUID> ids = sets.values().stream().flatMap(List::stream).map(ExerciseSetEntity::getExerciseId)
+            .collect(Collectors.toSet());
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, ExerciseEntity> exercises = exerciseRepository.findOwnedByIdIncludingDeleted(createdBy, ids).stream()
+            .collect(Collectors.toMap(ExerciseEntity::getId, Function.identity(), (a, b) -> a));
+        Map<UUID, Map<String, Integer>> out = new HashMap<>();
+        sets.forEach((key, of) -> of.stream().filter(WeeklySignalReader::isLoggedWorking).forEach(set -> {
+            String group = countingGroup(exercises.get(set.getExerciseId()));
+            if (group != null) {
+                out.computeIfAbsent(key, k -> new HashMap<>()).merge(group, 1, Integer::sum);
+            }
+        }));
+        return out;
     }
 
     /** High soreness on the day of the run's next completed session that trained the group. */

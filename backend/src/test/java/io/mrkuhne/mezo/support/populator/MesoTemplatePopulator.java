@@ -36,11 +36,11 @@ public class MesoTemplatePopulator {
             new MesoDayJson("Hét", "gym", "chest", false, null,
                 List.of(
                     exercise("Bench Press", "chest", 2),
-                    exercise("Incline Bench Press", "chest", 1))),
+                    exercise("Incline Bench Press", "chest", 1)), null, null),
             new MesoDayJson("Csüt", "gym", "back", false, null,
                 List.of(
                     exercise("Row", "back", 2),
-                    exercise("Lat Pulldown", "back", 1)))
+                    exercise("Lat Pulldown", "back", 1)), null, null)
         ));
         t.setVolumePerMuscle(Map.of(
             "chest", new VolumeBaselineJson("RP guidelines · intermediate", 8, 14, 20),

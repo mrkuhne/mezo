@@ -108,4 +108,35 @@ class VolumePathTest {
         assertThat(w.get(1).sets()).containsOnlyKeys("back");
         assertThat(totals(w)).containsExactly(3, 4);
     }
+
+    // ── two alternating weeks (mezo-r36n9.593) ──────────────────────────────────────────────────
+
+    private static final List<String> THREE_ROUNDS = Rounds.curve(List.of(), 7, 0);
+
+    private static Input alternating(List<Exercise> amounts, Group group) {
+        return new Input(7, THREE_ROUNDS, 1, amounts, Map.of(), Map.of("back", group), false, 2, 1, 1,
+            new BigDecimal("0.5"), 5, 8, true);
+    }
+
+    /** a: twice in week A, once in week B; b: the other way round. Nine sets in both weeks. */
+    @Test void bothWeeksGrowFromTheSecondRoundOnUnderOneCeiling() {
+        List<Exercise> amounts = List.of(new Exercise("a", "back", 0, 3, 0, 2, 1), new Exercise("b", "back", 1, 3, 0, 1, 2));
+        List<Week> w = VolumePath.project(alternating(amounts, new Group(GROW, new Band(8, 14, 22, false))));
+        // week 3: b +1 (once here) · week 4: a +1 (once here) · week 5: b +1 · week 6: B is at the ceiling
+        assertThat(totals(w)).containsExactly(9, 9, 10, 12, 13, 14, 7);
+        assertThat(w).extracting(Week::phase)
+            .containsExactly("MEV", "MEV", "MAV", "MAV", "MRV", "MRV", "Deload");
+    }
+
+    @Test void aWeekCountsOnlyItsOwnWorkoutsAndTheLightWeekIsA() {
+        List<Exercise> amounts = List.of(new Exercise("a", "back", 0, 4, 0, 1, 0), new Exercise("b", "back", 1, 2, 0, 0, 1));
+        assertThat(totals(VolumePath.project(alternating(amounts, new Group(MAINTAIN, new Band(1, 9, 22, false))))))
+            .containsExactly(4, 2, 4, 2, 4, 2, 2);
+    }
+
+    @Test void aWorkoutOfOneWeekGrowsEverySecondWeek() {
+        List<Exercise> amounts = List.of(new Exercise("a", "back", 0, 2, 0, 1, 0), new Exercise("b", "back", 1, 2, 0, 0, 1));
+        assertThat(totals(VolumePath.project(alternating(amounts, new Group(GROW, new Band(1, 9, 22, false))))))
+            .containsExactly(2, 2, 3, 3, 4, 4, 2);
+    }
 }

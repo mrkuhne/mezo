@@ -46,13 +46,25 @@ struct PRVWizardTests {
 
     @Test func theApproveButtonSaysWhatHappens() {
         var d = RutinDraft()
-        #expect(PRVLines.approveTitle(d) == "Jóváhagyom — hétfőn indul" && PRVLines.approveShort(d) == "Jóváhagyom")
+        let tuesday = date(2026, 12, 22)
+        #expect(PRVLines.approveTitle(d, today: tuesday) == "Jóváhagyom — hétfőn indul" && PRVLines.approveShort(d) == "Jóváhagyom")
         d.startToday = true
-        #expect(PRVLines.approveTitle(d) == "Jóváhagyom — ma indul")
+        #expect(PRVLines.approveTitle(d, today: tuesday) == "Jóváhagyom — ma indul")
         d.gymDays = [0: 1]
-        #expect(PRVLines.approveTitle(d) == "Edzésprogramot választok" && PRVLines.approveShort(d) == "Programot választok")
+        #expect(PRVLines.approveTitle(d, today: tuesday) == "Edzésprogramot választok" && PRVLines.approveShort(d) == "Programot választok")
         d.seasonId = "s1"
-        #expect(PRVLines.approveTitle(d) == "Jóváhagyom a változást")
+        #expect(PRVLines.approveTitle(d, today: tuesday) == "Jóváhagyom a változást")
+    }
+
+    /// Two alternating weeks start on a Monday, whatever the chat's draft asked for (mezo-r36n9.593).
+    @Test func anAlternatingBlockNeverSaysItStartsTodayOnATuesday() {
+        var d = RutinDraft(); d.gymDays = [0: 1]; d.blockTemplateId = "t1"; d.blockKey = d.blockInputs; d.startToday = true
+        d.setWeeks(7, alternates: true)
+        let tuesday = date(2026, 12, 22), start = d.startDate(today: tuesday, calendar: cal)
+        #expect(PRVLines.approveTitle(d, today: tuesday) == "Jóváhagyom — hétfőn indul")
+        #expect(PRVLines.starts(d, start: start, calendar: cal, today: tuesday) == "Hétfőn indul, dec. 28.")
+        #expect(PRVLines.finaleText(d, start: start, today: tuesday) == "Hétfőn indulunk, dec. 28. Addig minden marad a régiben.")
+        #expect(PRVLines.finaleText(d, start: start, today: start) == "Ma indulunk.")
     }
 
     @Test func theWeekEnergyIsOneNumberOrTheRange() {
@@ -78,6 +90,21 @@ struct PRVWizardTests {
     @Test func theFinaleListsOnlyWhatWasSet() {
         let l = PRVLines.finale(blockBuilt: false, startToday: false, recipes: false, sleep: "7 ó 30 p", supplements: false)
         #expect(l == ["Kalóriacél beállítva", "Alvásigény beállítva: 7 ó 30 p"])
+    }
+
+    /// The running Rutin gets a new block with two alternating weeks: that one waits for Monday, the running one goes on.
+    @Test func aChangeThatBringsAnAlternatingBlockSaysItWaitsForMonday() {
+        var d = RutinDraft(); d.seasonId = "s1"; d.gymDays = [0: 1]; d.blockTemplateId = "t1"; d.blockKey = d.blockInputs
+        d.fixedStart = "2026-12-07"
+        let tuesday = date(2026, 12, 22), monday = date(2026, 12, 28), start = date(2026, 12, 7)
+        #expect(PRVLines.approveMeans(d, today: tuesday) == "Jóváhagyás után a változás azonnal él.")
+        d.setWeeks(7, alternates: true)
+        #expect(PRVLines.approveMeans(d, today: tuesday) == "Jóváhagyás után a változás azonnal él. Az új edzésblokkod hétfőn indul, addig a mostani tart.")
+        #expect(PRVLines.finaleText(d, start: start, today: tuesday) == "A változás él. Az új edzésblokkod hétfőn indul, addig a mostani tart.")
+        #expect(PRVLines.approveMeans(d, today: monday) == "Jóváhagyás után a változás azonnal él.", "on a Monday it starts at once")
+        #expect(PRVLines.finaleText(d, start: start, today: monday) == "A változás él: a mai naptól ezzel számolok.")
+        d.blockTemplateId = nil
+        #expect(PRVLines.approveMeans(d, today: tuesday) == "Jóváhagyás után a változás azonnal él.", "the running block stays")
     }
 
     // MARK: the moves (`RutinWizardFlow.swift`)
@@ -121,6 +148,136 @@ struct PRVWizardTests {
         f.index = mezo
         f.indexChanged(from: mezo - 1, to: mezo)
         #expect(f.page == .hangsuly && f.problem?.contains("újra kell választani") == true)
+    }
+
+    // MARK: two alternating weeks (mezo-r36n9.593)
+
+    private var picked: RutinDraft {
+        var d = RutinDraft(); d.gymDays = [0: 1, 1: 1, 2: 1, 3: 1, 4: 1]; d.blockTemplateId = "t1"; d.blockKey = d.blockInputs
+        return d
+    }
+
+    @Test func theProgrammeStepKeepsAskingWithTheLengthFromBeforeTheSwitch() {
+        let f = flow(picked, at: .mezo, lancaid: true)
+        f.model.draft.setWeeks(7, alternates: true)
+        let i = RutinStep.flow.firstIndex(of: .program)!
+        f.index = i
+        f.indexChanged(from: i + 1, to: i)
+        #expect(f.intake?.weeks == 8)
+        #expect(Int(f.model.weeks) == 7)
+    }
+
+    @Test func theLengthStepsByARoundAndDoesNotAskForAnotherProgramme() {
+        let f = flow(picked, at: .cel, lancaid: true)
+        f.model.draft.setWeeks(7, alternates: true)
+        f.stepWeeks(1)
+        #expect(Int(f.model.weeks) == 9)
+        let mezo = RutinStep.flow.firstIndex(of: .mezo)!
+        f.index = mezo
+        f.indexChanged(from: mezo - 1, to: mezo)
+        #expect(f.page == .mezo && f.problem == nil)
+    }
+
+    /// A flow whose template is really stored, on a server of its own.
+    private func stored(_ draft: RutinDraft, at step: RutinStep) async throws -> RTWizardFlow {
+        let plan = PlanClient(raw: RawJSONClient(transport: PlanPreviewTransport(), baseURL: URL(string: "https://preview.invalid")!, token: { "t" }))
+        var d = draft
+        let week = try JSONEncoder().encode(try #require(try await plan.runningBlock()))
+        d.blockTemplateId = try await plan.createTemplate(WireTemplate(json: JSONDecoder().decode(WireJSON.self, from: week)))
+        return RTWizardFlow(model: RTModel(draft: d, client: nil, body: nil, weights: nil, store: nil), plan: plan,
+                            startAt: RutinStep.flow.firstIndex(of: step)!, lancaidOn: true)
+    }
+
+    @Test func theBuilderOpensAsLongAsTheRutinAndKeepsTheRounds() async throws {
+        let f = try await stored(picked, at: .mezo)
+        await f.builder.load()
+        #expect(f.builder.phase == .ready)
+        var block = try #require(f.builder.draft)
+        block.turnOnWeeks(length: 7)
+        f.builder.draft = block
+        f.setWeeks(7)
+        #expect(f.model.draft.alternates && Int(f.model.weeks) == 7)
+        f.stepWeeks(1)
+        f.syncBuilder()
+        #expect(f.builder.draft?.weeks == 9)
+        #expect(f.builder.draft?.phaseCurve == ["MEV", "MEV", "MAV", "MAV", "MAV", "MAV", "MRV", "MRV", "Deload"])
+    }
+
+    /// He left before the block was saved: the stored one has one kind of week, and the wizard goes by that.
+    @Test func theWizardForgetsASwitchThatWasNeverSaved() async throws {
+        var d = picked
+        d.setWeeks(7, alternates: true)
+        let f = try await stored(d, at: .mezo)
+        await f.builder.load()
+        f.syncBuilder()
+        #expect(!f.model.draft.alternates)
+        #expect(f.builder.draft?.weeks == Int(f.model.weeks))
+        #expect(f.model.draft.blockFresh)
+    }
+
+    /// He closed the wizard and came back: the programme step opens on his own programme, and „Tovább" keeps the block he
+    /// has already shaped, with its B week.
+    @Test func comingBackKeepsHisProgrammeAndItsBWeek() async throws {
+        let f = try await resumed()
+        let list = try await offered(f)
+        let at = f.lead(list)
+        #expect(list[at].template.title == f.model.draft.blockName && !list[at].recommended)
+        f.picked = list[at]
+        let id = f.model.draft.blockTemplateId
+        f.makeTemplate()
+        try await settled(f)
+        #expect(f.page == .mezo)
+        #expect(f.model.draft.blockTemplateId == id)
+        #expect(f.model.draft.alternates && Int(f.model.weeks) == 7)
+    }
+
+    /// A muscle he weighs differently now asks for another programme, also when he had one.
+    @Test func anotherWeightOnAMuscleMakesANewProgramme() async throws {
+        let f = try await resumed()
+        let list = try await offered(f)
+        f.picked = list[f.lead(list)]
+        let id = f.model.draft.blockTemplateId
+        f.intake?.tiers = ["chest": "maintain"]
+        f.makeTemplate()
+        try await settled(f)
+        #expect(f.model.draft.blockTemplateId != id)
+        #expect(!f.model.draft.alternates && Int(f.model.weeks) == 8)
+    }
+
+    /// Another programme is another block.
+    @Test func anotherProgrammeMakesANewBlock() async throws {
+        let f = try await resumed()
+        let list = try await offered(f)
+        f.picked = try #require(list.first { $0.template.title != f.model.draft.blockName })
+        let id = f.model.draft.blockTemplateId
+        f.makeTemplate()
+        try await settled(f)
+        #expect(f.model.draft.blockTemplateId != id && f.model.draft.blockName == f.picked?.template.title)
+    }
+
+    /// A draft he left with two alternating weeks, opened again on the programme step; its programme is not the
+    /// recommended one.
+    private func resumed() async throws -> RTWizardFlow {
+        let probe = flow(picked, at: .program, lancaid: true)
+        probe.syncIntake()
+        let other = try #require(try await offered(probe).first { !$0.recommended })
+        var d = picked
+        d.pick(templateId: "t1", name: other.template.title)
+        d.setWeeks(7, alternates: true)
+        let f = flow(d, at: .program, lancaid: true)
+        f.syncIntake()
+        return f
+    }
+
+    private func offered(_ f: RTWizardFlow) async throws -> [WireCandidate] {
+        let intake = try #require(f.intake)
+        await intake.refresh()
+        guard case .candidates(let c) = intake.phase else { Issue.record("no programmes: \(intake.phase)"); return [] }
+        return c.candidates
+    }
+
+    private func settled(_ f: RTWizardFlow) async throws {
+        for _ in 0..<100 where f.working || f.page == .program { try await Task.sleep(for: .milliseconds(20)) }
     }
 
     @Test func backKeepsTheAnswers() {

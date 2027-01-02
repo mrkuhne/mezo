@@ -42,6 +42,7 @@ public class WorkoutExerciseChangeService {
     private final MesocycleRepository mesocycleRepository;
     private final ExerciseStyler styler;
     private final CatalogAttributes catalogAttributes;
+    private final LinkedRows linkedRows;
 
     @Transactional
     public WorkoutExerciseChangeResponse change(UUID createdBy, UUID workoutId, WorkoutExerciseChangeRequest req) {
@@ -88,7 +89,8 @@ public class WorkoutExerciseChangeService {
 
     /**
      * "Szett hozzáadása → Minden hétre" without the full-list day replace (mezo-mobji): bumps the
-     * one template row's working sets, so no id under the running session changes.
+     * one template row's working sets ({@link LinkedRows} of it in a block that alternates two weeks), so no id under
+     * the running session changes.
      */
     @Transactional
     public void addPlanWorkingSets(UUID createdBy, UUID workoutId, UUID exerciseId, int delta) {
@@ -105,8 +107,10 @@ public class WorkoutExerciseChangeService {
         if (!hasPlanSlot(e, instance.getTemplateSessionId(), closingBlockService.closingCatalogIds())) {
             throw noPlanSlot();
         }
-        e.setWorkingSets(e.getWorkingSets() + delta);
-        exerciseRepository.save(e);
+        int sets = e.getWorkingSets() + delta;
+        List<ExerciseEntity> copies = linkedRows.of(e);
+        copies.forEach(copy -> copy.setWorkingSets(sets));
+        exerciseRepository.saveAll(copies);
         volumeLedger.sync(createdBy, mesoIdOf(instance.getTemplateSessionId()));
     }
 
@@ -116,7 +120,19 @@ public class WorkoutExerciseChangeService {
             .map(WorkoutSessionEntity::getMesocycleId).orElse(null);
     }
 
+    /** The change on every day of the template day's workout: the plan of a workout is one. */
     private void writePlan(UUID createdBy, WorkoutSessionEntity instance, UUID templateId,
+            WorkoutExerciseChangeRequest req, ExerciseEntity replaced, Set<UUID> closing, TrainingStyle block) {
+        if (replaced != null) {
+            linkedRows.of(replaced).forEach(row -> writeDay(createdBy, instance, row.getWorkoutSessionId(), req, row,
+                closing, block));
+            return;
+        }
+        workoutSessionRepository.findById(templateId).map(day -> linkedRows.days(createdBy, day)).orElse(List.of())
+            .forEach(day -> writeDay(createdBy, instance, day.getId(), req, null, closing, block));
+    }
+
+    private void writeDay(UUID createdBy, WorkoutSessionEntity instance, UUID templateId,
             WorkoutExerciseChangeRequest req, ExerciseEntity replaced, Set<UUID> closing, TrainingStyle block) {
         ExerciseEntity plan = fromRequest(createdBy, templateId, req);
         plan.setAddedInWorkoutId(instance.getId());

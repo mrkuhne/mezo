@@ -2,7 +2,7 @@
 title: Train
 type: feature-domain
 status: done
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [train, season, running, sport, frontend, backend, data-layer, progression, hypertrophy]
 key_files:
   - api/feature/train/train.yml
@@ -15,6 +15,11 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/train
 related: [season, _platform-data-layer, _platform-design-system, today, fuel, me, companion, ../research/concepts/personalized-exercise-selection.md]
 ---
+
+> **2027-01-02 — A block may alternate an A and a B week (`mezo-r36n9.593`, decision #357, spec
+> [`2026-12-30-atlas-ab-hetek-design`](../superpowers/specs/2026-12-30-atlas-ab-hetek-design.md)).** Two weekly plans
+> take turns in full rounds, then one light week: 5, 7 or 9 weeks. The rules, the contract and the classes are in §4
+> *A–B weeks*. A block with one kind of week is unchanged in every number (`OneWeekBlockGoldenIT`).
 
 > **2027-01-01 — closed texts follow a late workout (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** The "changed after" read of `LoggedMovements` is gone.
 >
@@ -773,6 +778,53 @@ All tables: UUID PKs (`gen_random_uuid()`), `created_by` ownership via `OwnedEnt
   sessions. Switch `mezo.season.mesocycle-gate.enabled` — **true** in production, **false** in the test profile (the
   many block-starting ITs predate seasons); `season/MesocycleGateIT` opts back in. A season's own activation starts its
   template block through the same gate (the season row goes active first).
+
+### A–B weeks — a block that alternates two weekly plans (`mezo-r36n9.593`, decision #357)
+
+Spec [`2026-12-30-atlas-ab-hetek-design.md`](../superpowers/specs/2026-12-30-atlas-ab-hetek-design.md); all classes in
+`feature/train/service`.
+
+- **Storage.** Two nullable columns on the template rows of `workout_session`
+  (`1.1.0/script/202612312200_mezo-r36n9.593_ab_weeks.sql`): `week_variant` (`A` · `B`, null = every week) and
+  `workout_key` (days with the same key hold the same workout). Null in both is a one-week block, so nothing was
+  migrated. In a template document the same two fields sit on `MesoDayJson`. An A–B block has one row per weekday **and**
+  week: a finder that returns a block's template rows returns both weeks.
+- **Which week a date is in — one place.** `WeekVariant` is the only class that compares letters: odd block weeks are A,
+  even ones B, from `MesoWeeks`. `BlockDaysReader` / `BlockDays` answer "which row stands on this date"; readers of the
+  plan (the effective plan, skips, windows, capacity, hydration, missed-workout rules, adherence, the week's amounts) go
+  through them. **A new reader of template rows must ask them too**, never `dayOfWeek` alone.
+- **Length and climb (`Rounds`).** 2, 3 or 4 full rounds and one light week: **5, 7 or 9 weeks**, the curve is the
+  server's. Both weeks of a round share its phase (first `MEV`, last `MRV`, between `MAV`), the light week is last, takes
+  A's days at half sets and belongs to no letter. Nothing grows between an A and its own B. The start is always a Monday
+  (`AbTemplate.startedOn`); 400 `TRAIN_WEEK_VARIANT_INVALID` (a week without days, mixed rows, linked days that differ),
+  400 `TRAIN_MESO_ROUNDS_INVALID`, 400 `TRAIN_WEEK_VARIANT_MONDAY`.
+- **One workout on many days.** `WorkoutCopies` / `LinkedRows`: an edit, a set change, a restore, a technique or a style
+  reaches every row of the same `workout_key`. `replaceDayExercises?workoutKey=` puts another workout on a day (a key of
+  the block joins it, a new key is a copy of its own, an empty list a rest day). 409 `TRAIN_DAY_WORKOUT_RUNNING` covers a
+  workout that runs on **any** of its days. History (`SlotHistoryResolver`), records and the next target follow the
+  workout, not the weekday, so A on Monday and A on Friday are one line.
+- **The engine.** `PlanEvaluator` and `POST /api/train/meso-plans/evaluate` answer for the asked `weekVariant`
+  (absent = A): muscles, days, advice and budget are that week's, with the day indices of the whole plan; `path` and the
+  recommendations are the whole block's. The ceiling must hold in **both** weeks. The weekly review raises only
+  exercises of the coming week (`AlternatingRaises`: workouts of both weeks grow first); cuts stay weekly. What the last
+  training of a muscle said (pain, soreness, too much) is last week's; for a muscle that only the coming week trains it is
+  the word of **two weeks ago** (`TemplatePlan.WeekPlan.oneWeekOnly` → `WeeklySignalReader.read(…, oneWeekOnly)`), for
+  the review and for the technique AI alike. The movement card compares with the workout's own last time, whichever of its
+  days that was (`DayMovementService`).
+- **The week he is in.** The stored `currentWeek` only moves when he opens a workout, so on a Monday it lags. Whatever
+  **names** the running week of an A–B block reads the calendar: the coach's block text (`TrainTools.renderMeso`) and the
+  phone (`BlockPlan.on`, `MezoCard.on`).
+- **Changing it.** `PUT …/mesocycles/{id}/plan` (`MesocyclePlanService`) replaces the whole plan of a **planned** run,
+  which is how it takes two weeks or gives them back; a started run keeps its kind (409 `TRAIN_RUN_NOT_EDITABLE`).
+  `PUT …/{id}/weeks` goes by a round, never cuts a started week, and is closed in the light week. Re-run, restart and
+  save-to-template keep letters and keys. The season's day re-arrange refuses such a block
+  (`SEASON_BLOCK_ALTERNATES`, [`season.md`](season.md)). A consolidation block (1–3 weeks) cannot alternate. Resuming a
+  paused block pushes a planned A–B run to the next **Monday** (`MesocyclePauseService`). An app older than this
+  sends such a template's fourteen days back without letters: that save is refused, never flattened
+  (`AbTemplate.keepsItsWeeks`, 400 `TRAIN_WEEK_VARIANT_INVALID`); one week's days without letters switch the weeks off.
+- **Tests.** `AbWeeksIT`, `AbRightDayIT`, `LinkedWorkoutIT`, `WeekProposalAbIT`, `MesoPlanEvaluateAbIT`, `RoundsTest`,
+  and `OneWeekBlockGoldenIT` against `train/one-week-block.golden.json`; builders `support/fixture/AbBlock`,
+  `AbWorkout`.
 
 ### Training readiness (Check-in 2.0, `mezo-ck2`, spec 2026-09-27 §3.3)
 - **Contract** `api/feature/train/train-readiness.yml` (tag `TrainReadiness` → `ReadinessController implements TrainReadinessApi`): `GET /api/train/readiness/today` → `ReadinessTodayResponse {suggest, state: OFFER|LIGHTENED|KEPT|NONE, reasons: [{item: rested|soreness|motivation, value}], care: [{exerciseName, region, regionLabel, intensity}]}`; `POST` with `ReadinessChoiceRequest {choice: LIGHTEN|KEEP}` (idempotent upsert of today's choice); `DELETE` = „Visszaállítom a tervet" (soft-deletes today's choice; no-op when none). All return the fresh `ReadinessTodayResponse`.

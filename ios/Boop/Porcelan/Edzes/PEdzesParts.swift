@@ -21,14 +21,14 @@ struct PEdzesBlock: View {
         Button(action: onOpen) {
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 18) {
-                    PCCardHead(fallback: "calendar", hue: PEdzes.gym, name: m.title, status: "\(m.week). hét · \(m.weeks) hetes blokk")
+                    PCCardHead(fallback: "calendar", hue: PEdzes.gym, name: m.title, status: "\(m.week). hét · \(m.letter ?? "\(m.weeks) hetes blokk")")
                     PEdzesWeekBars(mezo: m)
                 }
             }
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Mezociklus: \(m.title), \(m.week). hét · \(m.weeks) hetes blokk. \([m.phases[safe: m.week - 1], m.split, m.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))")
+        .accessibilityLabel("Mezociklus: \(m.title), \(m.week). hét\(m.letter.map { ", \($0)" } ?? "") · \(m.weeks) hetes blokk. \([m.phases[safe: m.week - 1], m.split, m.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))")
         .accessibilityAddTraits(.isHeader)
         .accessibilityHint("Megnyitja a mezociklus részleteit")
         .accessibilityAddTraits(.isButton)

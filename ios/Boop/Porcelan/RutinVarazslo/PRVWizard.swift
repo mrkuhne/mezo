@@ -97,13 +97,13 @@ struct PRVWizard: View {
         let move = PRVMove(next: { forward = true; flow.next(szokasok: szokasok) }, back: { forward = false; flow.back() }, go: { _ in })
         return BlockBuilderPage(model: flow.builder, initialMode: mode,
                                 wizard: .init(step: flow.page.step ?? 0, eyebrow: "Mezociklus", title: title, sub: sub,
-                                              weeks: Int(flow.model.weeks), back: move.back, next: move.next),
+                                              weeks: Int(flow.model.weeks), back: move.back, next: move.next,
+                                              setWeeks: { flow.setWeeks($0) },
+                                              weeksAfterOff: flow.model.draft.alternates ? Int(flow.model.draft.programmeWeeks) : nil),
                                 onClose: move.back)
             .environment(videos)
             .task(id: flow.builder.phase == .ready) {
-                flow.builder.minutesTarget = [45, 60, 75, 90][flow.model.minutes]
-                let w = Int(flow.model.weeks)
-                if let d = flow.builder.draft, d.weeks != w { flow.builder.draft?.setWeeks(w, lightWeek: w, started: 0) }
+                flow.syncBuilder()
             }
     }
 }

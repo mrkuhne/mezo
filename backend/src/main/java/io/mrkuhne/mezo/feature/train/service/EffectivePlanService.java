@@ -74,8 +74,8 @@ public class EffectivePlanService {
 
     /** {@link #plannedSession} for every date of {@code from..to} that has one, each table read once for the range. */
     public Map<LocalDate, PlannedSession> plannedSessions(UUID owner, LocalDate from, LocalDate to) {
-        List<WorkoutSessionEntity> mesoSessions = workoutService.activeMesoSessions(owner);
-        if (mesoSessions.isEmpty()) {
+        BlockDays block = workoutService.activeMesoDays(owner);
+        if (block.rows().isEmpty()) {
             return Map.of();
         }
         Map<LocalDate, EffectiveSession> adjustments = ledger.effectiveSessions(owner, from, to);
@@ -84,7 +84,7 @@ public class EffectivePlanService {
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
             LocalDate date = d;
             if (!skipped.contains(date)) {
-                WorkoutService.effectiveTemplate(mesoSessions, date, adjustments.get(date))
+                WorkoutService.effectiveTemplate(block, date, adjustments.get(date))
                     .ifPresent(t -> templates.put(date, t));
             }
         }
@@ -127,11 +127,12 @@ public class EffectivePlanService {
     /**
      * The dates of {@code from..to} with a planned gym session by the weekly gym slots, with the ledger's moves
      * applied: a moved-away day drops out, a moved-in day joins when its plan day's weekday has a slot. (Skips are the
-     * caller's business.) {@code gymWeekdays} (0 = Monday) are the weekly gym slots' weekdays, {@code ledger} the
-     * range's {@link TrainDayAdjustmentPort#effectiveSessions}.
+     * caller's business.) {@code gymWeekdays} (0 = Monday) are the weekly gym slots' weekdays, {@code block} the running
+     * block — a weekday only its other week trains on is no gym day here ({@link BlockDays#restsHere}) — and
+     * {@code ledger} the range's {@link TrainDayAdjustmentPort#effectiveSessions}.
      */
-    public static Set<LocalDate> plannedGymDates(Set<Integer> gymWeekdays, Map<LocalDate, EffectiveSession> ledger,
-            LocalDate from, LocalDate to) {
+    public static Set<LocalDate> plannedGymDates(Set<Integer> gymWeekdays, BlockDays block,
+            Map<LocalDate, EffectiveSession> ledger, LocalDate from, LocalDate to) {
         Set<LocalDate> out = new HashSet<>();
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
             EffectiveSession m = ledger.get(d);
@@ -142,7 +143,7 @@ public class EffectivePlanService {
             } else if (m != null && m.movedAway()) {
                 planned = false;
             } else {
-                planned = gymWeekdays.contains(d.getDayOfWeek().getValue() - 1);
+                planned = gymWeekdays.contains(d.getDayOfWeek().getValue() - 1) && !block.restsHere(d);
             }
             if (planned) {
                 out.add(d);

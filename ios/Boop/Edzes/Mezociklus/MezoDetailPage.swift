@@ -20,6 +20,9 @@ struct MezoDetailPage: View {
     @State private var editor: MezoEditorCover?
     @State var openingEditor = false
     @State var menu = false
+    /// The week of an A–B block on screen; nil = the one he is in, else A.
+    @State var pickedWeek: BlockWeek?
+    @Environment(\.dynamicTypeSize) var typeSize
     @State var deleting: MezoDeleteRequest?
 
     var closed: Bool { card.kind == .closed }
@@ -35,14 +38,10 @@ struct MezoDetailPage: View {
         .sheet(isPresented: $menu) { porcelainMenu }
         .confirmationDialog(closed ? "Újrafuttatod: \(card.title)?" : "Elindítod: \(card.title)?",
                             isPresented: $confirmStart, titleVisibility: .visible) {
-            PCSystemButton(card.kind == .planned ? "Indítás ma" : "Indítás") { start() }
+            PCSystemButton(PMcWords.startTitle(card, model.starts(card))) { start() }
             PCSystemButton("Mégsem", role: .cancel) {}
         } message: {
-            if let running = model.groups.running {
-                Text("A most \(running.kind == .paused ? "szünetelő" : "futó") „\(running.title)” lezárul, és megmarad a lezártak között.")
-            } else {
-                Text("Ma indul, az 1. héttől.")
-            }
+            Text(PMcWords.startMessage(model.starts(card), running: model.groups.running))
         }
         .mezoDeleteConfirm($deleting, model: model) { ok, text in
             if ok { onDeleted(text) }
@@ -60,13 +59,9 @@ struct MezoDetailPage: View {
 
 // MARK: bottom bar
 
-    var primaryTitle: String {
-        switch card.kind {
-        case .closed: "Újrafuttatás"
-        case .planned: "Indítás ma"
-        default: "Indítás"
-        }
-    }
+    var waitsForMonday: String? { PMcWords.waits(card, model.starts(card)) }
+
+    var primaryTitle: String { card.kind == .closed ? "Újrafuttatás" : PMcWords.startTitle(card, model.starts(card)) }
 
     var deleteSub: String {
         switch card.kind {
@@ -84,7 +79,9 @@ struct MezoDetailPage: View {
             case .closed: await model.rerun(closed: card)
             case .running, .paused: nil
             }
-            if let started { onStarted("Elindult: \(started.title) · 1. hét") }
+            guard let started else { return }
+            let day = started.status == "planned" ? started.startDate.flatMap { creditDay(String($0.prefix(10))) } : nil
+            onStarted(day.map { "\(started.title) \($0) indul" } ?? "Elindult: \(started.title) · 1. hét")
         }
     }
 

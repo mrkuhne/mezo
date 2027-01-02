@@ -242,7 +242,9 @@ struct PRVProgram: View {
                 }
                 .onChange(of: model.phase, initial: true) { _, phase in
                     guard case .candidates(let c) = phase else { return }
-                    if shown?.candidates.map(\.splitKey) != c.candidates.map(\.splitKey) { chosen = c.candidates.firstIndex { $0.recommended } ?? 0 }
+                    if shown?.candidates.map(\.splitKey) != c.candidates.map(\.splitKey) {
+                        chosen = flow.lead(c.candidates)
+                    }
                     shown = c
                     flow.picked = c.candidates.indices.contains(chosen) ? c.candidates[chosen] : nil
                 }

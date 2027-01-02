@@ -149,7 +149,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### boop
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-31, in-progress) ·
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2027-01-02, in-progress) ·
   [docs/features/capacity.md](features/capacity.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/boop`
@@ -764,7 +764,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### dayclose
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-31, in-progress) ·
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2027-01-02, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/dayclose`
@@ -829,7 +829,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-31, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-12-31, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-31, in-progress)
+  [docs/features/season.md](features/season.md) (updated 2027-01-02, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -1529,7 +1529,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-31, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2027-01-02, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1567,11 +1567,11 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/seasons/experiments · POST /api/seasons/experiments · POST /api/seasons/experiments/{id}/start ·
     PUT /api/seasons/experiments/{id}/days · POST /api/seasons/experiments/{id}/dismiss ·
     POST /api/seasons/experiments/{id}/keep
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 19 IT + 11 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 20 IT + 11 unit
   - **ITs:** `AdherenceServiceIT`, `ExperimentApiIT`, `ExperimentServiceIT`, `MenuServiceIT`, `MenuTrainingDayIT`,
-    `MesocycleGateIT`, `MesocycleRestartGateIT`, `RutinApproveIT`, `SeasonApiIT`, `SeasonBlockRearrangeIT`,
-    `SeasonBlockRelinkIT`, `SeasonContextExperimentFaultIT`, `SeasonInsightsIT`, `SeasonMenuApiIT`, `SeasonOverviewIT`,
-    `SeasonPortsIT`, `SeasonPreviewIT`, `SeasonRepositoryIT`, `SeasonServiceIT`
+    `MesocycleGateIT`, `MesocycleRestartGateIT`, `RutinAbBlockApiIT`, `RutinApproveIT`, `SeasonApiIT`,
+    `SeasonBlockRearrangeIT`, `SeasonBlockRelinkIT`, `SeasonContextExperimentFaultIT`, `SeasonInsightsIT`,
+    `SeasonMenuApiIT`, `SeasonOverviewIT`, `SeasonPortsIT`, `SeasonPreviewIT`, `SeasonRepositoryIT`, `SeasonServiceIT`
   - **populators:** `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`, `JournalPopulator`,
     `MealPopulator`, `MesoTemplatePopulator`, `PantryItemPopulator`, `PlannedSkipPopulator`, `ProtocolPopulator`,
     `RecipePopulator`, `RecoveryPeriodPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`, `TrainPopulator`,
@@ -1581,8 +1581,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-31, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-31, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-31, in-progress) ·
-  [docs/features/train.md](features/train.md) (updated 2026-12-31, done)
+  [docs/features/season.md](features/season.md) (updated 2027-01-02, in-progress) ·
+  [docs/features/train.md](features/train.md) (updated 2027-01-02, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
   - **sub-features:** `port`
@@ -1607,25 +1607,26 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `RunningBlockRepository`, `SportEventRepository`, `SportScheduleSlotRepository`, `SportSessionRepository`,
     `SportSlotSkipRepository`, `TrainingYearBlockRepository`, `TrainingYearPlanRepository`,
     `WorkoutDayAdjustmentRepository`, `WorkoutSessionRepository`, `WorkoutTimingProfileRepository`
-  - **services:** `ActivityEnergyModel`, `AthleteBodyPort`, `BlockDayArrangeService`, `BlockDayArrangement`,
-    `BlockSuggestionService`, `CandidateRanker`, `CatalogAttributes`, `CatalogMediaResolver`, `ClosingBlockService`,
-    `ComebackRamp`, `CoverageRules`, `CoverageService`, `CustomWorkoutRecommender`, `DayCheckInPort`, `DayFuelPort`,
+  - **services:** `AbTemplate`, `ActivityEnergyModel`, `AlternatingRaises`, `AthleteBodyPort`,
+    `BlockDayArrangeService`, `BlockDayArrangement`, `BlockDays`, `BlockDaysReader`, `BlockSuggestionService`,
+    `CandidateRanker`, `CatalogAttributes`, `CatalogMediaResolver`, `ClosingBlockService`, `ComebackRamp`,
+    `CoverageRules`, `CoverageService`, `CustomWorkoutRecommender`, `DayCheckInPort`, `DayFuelPort`,
     `DayMovementHealthPort`, `DayMovementService`, `DiscomfortHistory`, `E1rmSeries`, `EffectivePlanService`,
     `EffortRamp`, `EnergyBalancePort`, `EvaluatorTechniques`, `EwmaEstimator`, `ExerciseCatalogLookup`,
     `ExerciseCatalogService`, `ExerciseClass`, `ExerciseDiscomfortService`, `ExerciseHistoryResolver`,
     `ExerciseRecordService`, `ExerciseStyler`, `ExerciseSubstituteRanker`, `ExerciseSubstituteService`,
     `ExerciseTechniqueService`, `GoalRecomputePort`, `GrindRule`, `GymAvailability`, `GymFactReader`,
-    `GymProfileService`, `GymScheduleService`, `HealthWorkoutView`, `LegacySetDistribution`, `LoadLinePreview`,
-    `LoggedMovements`, `LoggedSession`, `LoggedSessionReadPort`, `MedalEvaluator`, `MedalService`,
+    `GymProfileService`, `GymScheduleService`, `HealthWorkoutView`, `LegacySetDistribution`, `LinkedRows`,
+    `LoadLinePreview`, `LoggedMovements`, `LoggedSession`, `LoggedSessionReadPort`, `MedalEvaluator`, `MedalService`,
     `MesoPlanCandidatesService`, `MesoPlanEvaluateService`, `MesoPlanFiller`, `MesoPlanGeneratorService`,
     `MesoPlanLlm`, `MesoPlanMerger`, `MesoPlanSkeleton`, `MesoTemplateDays`, `MesoTemplateService`, `MesoWeeks`,
     `MesoWeeksGuard`, `MesocycleDayRenameService`, `MesocycleDeleteService`, `MesocycleDiscardService`,
-    `MesocyclePauseService`, `MesocycleReportService`, `MesocycleStandingReader`, `MesocycleWeeksService`,
-    `MovementMath`, `MuscleGroup`, `MuscleProgressReader`, `MuscleStallDetector`, `OneRepMax`, `PainJointMap`,
-    `PainLevel`, `PainRegionMap`, `PartialsBest`, `PlanEvaluator`, `PlanWords`, `PlannedBlockStarter`,
+    `MesocyclePauseService`, `MesocyclePlanService`, `MesocycleReportService`, `MesocycleStandingReader`,
+    `MesocycleWeeksService`, `MovementMath`, `MuscleGroup`, `MuscleProgressReader`, `MuscleStallDetector`, `OneRepMax`,
+    `PainJointMap`, `PainLevel`, `PainRegionMap`, `PartialsBest`, `PlanEvaluator`, `PlanWords`, `PlannedBlockStarter`,
     `PlannedSkipLock`, `PlannedSkipPolicy`, `PlannedSkipService`, `Prescription`, `PriorityGuard`, `PriorityTier`,
     `ProgressionDecider`, `ReadinessAssessor`, `ReadinessService`, `RecoveryFactReader`, `RecoveryFuelMode`,
-    `RecoveryPeriodService`, `RecoveryReturnPolicy`, `RecoveryReturnService`, `RecoveryStandingReader`,
+    `RecoveryPeriodService`, `RecoveryReturnPolicy`, `RecoveryReturnService`, `RecoveryStandingReader`, `Rounds`,
     `RunFactReader`, `RunningBlockStandingReader`, `RunningService`, `SessionExerciseAssembler`, `SessionLoad`,
     `SessionTimingCalculator`, `SetLegService`, `SetRecommendationService`, `SetSlots`, `SetTonnage`, `SkipFactReader`,
     `SlotHistory`, `SlotHistoryResolver`, `SplitCatalog`, `SportEventFactReader`, `SportFactReader`, `SportGroups`,
@@ -1638,10 +1639,11 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `TimingProfileService`, `TrainService`, `TrainingStyle`, `TrainingTimesStandingReader`, `VolumeArcService`,
     `VolumeBands`, `VolumeDecider`, `VolumeLedger`, `VolumePath`, `VolumeProgressionService`, `WarmupRule`,
     `WatchWorkoutEnergyPort`, `WeekProposalDecisionService`, `WeekProposalQueryService`, `WeekProposalService`,
-    `WeeklyPin`, `WeeklyScheduledActivityService`, `WeeklySignalReader`, `WeightGapService`, `WeightSnapper`,
-    `WorkoutAutoCloseService`, `WorkoutEnergyService`, `WorkoutExerciseChangeService`, `WorkoutFinishedEvent`,
-    `WorkoutService`, `WorkoutWindowQueryService`, `YearGenerator`, `YearPlanAssembler`, `YearPlanLinker`,
-    `YearPlanService`, `YearReconciler`, `YearRules`, `YearSchedule`
+    `WeekVariant`, `WeeklyPin`, `WeeklyScheduledActivityService`, `WeeklySignalReader`, `WeightGapService`,
+    `WeightSnapper`, `WorkoutAutoCloseService`, `WorkoutCopies`, `WorkoutEnergyService`,
+    `WorkoutExerciseChangeService`, `WorkoutFinishedEvent`, `WorkoutService`, `WorkoutWindowQueryService`,
+    `YearGenerator`, `YearPlanAssembler`, `YearPlanLinker`, `YearPlanService`, `YearReconciler`, `YearRules`,
+    `YearSchedule`
   - **controllers→contract:** `MesoLifeController`→`TrainMesoLifeApi`, `MovementController`→`MovementApi`,
     `PlannedSkipController`→`TrainSkipApi`, `ReadinessController`→`TrainReadinessApi`,
     `RecoveryController`→`TrainRecoveryApi`, `SportReadController`→`SportApi`, `TrainController`→`TrainApi`,
@@ -1658,9 +1660,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `SportLoadRule`, `SportMath`, `SportMuscleTable`, `SportReadService`, `SportWeek`, `SportWorkoutKinds`,
     `TrainDayAdjustmentPort`, `TrainSeedData`, `VolumeAmountMigrationRunner`, `VolumeBaselineJson`,
     `VolumeProgressionGate`, `VolumeRecomputeJson`, `WeekProposalGroupJson`, `WeekProposalLineJson`
-- **Contract** `api/feature/train/train-meso-life.yml` — 5 operations
+- **Contract** `api/feature/train/train-meso-life.yml` — 6 operations
   - **endpoints:** POST /api/train/mesocycles/{id}/pause · POST /api/train/mesocycles/{id}/resume ·
-    DELETE /api/train/mesocycles/{id} · PUT /api/train/mesocycles/{id}/weeks ·
+    DELETE /api/train/mesocycles/{id} · PUT /api/train/mesocycles/{id}/weeks · PUT /api/train/mesocycles/{id}/plan ·
     PATCH /api/train/mesocycles/{id}/days/{dayId}
 - **Contract** `api/feature/train/train-movement.yml` — 2 operations
   - **endpoints:** GET /api/train/movement/{date} · GET /api/train/movement
@@ -1714,47 +1716,48 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/train/run-sessions · POST /api/train/run-sessions · GET /api/train/timing-profile ·
     POST /api/train/year-plans/preview · POST /api/train/year-plans · GET /api/train/year-plans/active ·
     PATCH /api/train/year-plans/blocks/{blockId} · POST /api/train/year-plans/{id}/archive
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/train` — 160 IT + 75 unit
-  - **ITs:** `BlockCoverageIT`, `BlockExerciseSuggestionsIT`, `CatalogMediaResolutionIT`, `CatalogWriteContractIT`,
-    `ClosingBlockIT`, `ClosingBlockSwitchOffIT`, `ClosingBlockVolumeFlagIT`, `ComebackTodayIT`, `CrossDayWorkoutIT`,
-    `CustomWorkoutIT`, `DayMovementApiIT`, `ExerciseCatalogContractIT`, `ExerciseCatalogLoaderIT`,
-    `ExerciseCatalogPermissionIT`, `ExerciseCatalogSlugRaceIT`, `ExerciseCatalogSoftDeleteIT`, `ExerciseDiscomfortIT`,
-    `ExerciseHistoryResolverRangeIT`, `ExerciseImagesIT`, `ExerciseRecordContractIT`, `ExerciseRecordServiceIT`,
-    `ExerciseSetLegRepositoryIT`, `ExerciseSubstitutesIT`, `ExerciseTechniqueApiIT`, `ExerciseVolumeFlagIT`,
-    `FailingWeeklyEngineIT`, `GoalPresetBackfillSqlIT`, `GoalPresetCarryIT`, `GymProfileIT`, `GymScheduleContractIT`,
-    `HypertrophyPropertiesIT`, `LoadLinePreviewDayIT`, `MedalApiIT`, `MesoPlanCandidatesContractIT`,
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/train` — 166 IT + 79 unit
+  - **ITs:** `AbRightDayIT`, `AbWeeksIT`, `BlockCoverageIT`, `BlockExerciseSuggestionsIT`, `CatalogMediaResolutionIT`,
+    `CatalogWriteContractIT`, `ClosingBlockIT`, `ClosingBlockSwitchOffIT`, `ClosingBlockVolumeFlagIT`,
+    `ComebackTodayIT`, `CrossDayWorkoutIT`, `CustomWorkoutIT`, `DayMovementApiIT`, `ExerciseCatalogContractIT`,
+    `ExerciseCatalogLoaderIT`, `ExerciseCatalogPermissionIT`, `ExerciseCatalogSlugRaceIT`,
+    `ExerciseCatalogSoftDeleteIT`, `ExerciseDiscomfortIT`, `ExerciseHistoryResolverRangeIT`, `ExerciseImagesIT`,
+    `ExerciseRecordContractIT`, `ExerciseRecordServiceIT`, `ExerciseSetLegRepositoryIT`, `ExerciseSubstitutesIT`,
+    `ExerciseTechniqueApiIT`, `ExerciseVolumeFlagIT`, `FailingWeeklyEngineIT`, `GoalPresetBackfillSqlIT`,
+    `GoalPresetCarryIT`, `GymProfileIT`, `GymScheduleContractIT`, `HypertrophyPropertiesIT`, `LinkedWorkoutIT`,
+    `LoadLinePreviewDayIT`, `MedalApiIT`, `MesoPlanCandidatesContractIT`, `MesoPlanEvaluateAbIT`,
     `MesoPlanEvaluateContractIT`, `MesoPlanEvaluateTechniqueIT`, `MesoPlanGenerateAiIT`, `MesoPlanGenerateContractIT`,
     `MesoPlanGenerateFallbackIT`, `MesoPlanGenerateUnstyledIT`, `MesoPlanPropertiesBindingIT`, `MesoRestartIT`,
     `MesoReviewSwitchOffIT`, `MesoTemplateIT`, `MesoTemplateSportGroupsIT`, `MesoTemplateStyleIT`,
     `MesoTemplateTechniqueIT`, `MesoTemplateVolumeBackfillSqlIT`, `MesoTemplateVolumeFlagIT`,
     `MesoWeekProposalRepositoryIT`, `MesocycleCloseReportIT`, `MesocycleDayRenameIT`, `MesocycleDeleteIT`,
     `MesocycleDiscardIT`, `MesocyclePauseIT`, `MesocycleSettingsApiIT`, `MesocycleWeeksIT`, `MusclePrioritiesCarryIT`,
-    `MuscleProgressReaderIT`, `PartialsBestIT`, `PlannedBlockStarterIT`, `PlannedSkipConsumersIT`,
-    `PlannedSkipContractIT`, `PlannedSkipPersistenceIT`, `PrescribedSetsFoundationIT`, `ProvenanceRoundTripIT`,
-    `ReadinessContractIT`, `ReadinessLightenIT`, `ReadinessServiceIT`, `RecoveryApiIT`, `RecoveryCentralReadIT`,
-    `RecoveryFuelDaysIT`, `RecoveryPeriodPersistenceIT`, `ReplaceDayExercisesRunningWorkoutIT`,
-    `RunSessionNoLevelUpApiIT`, `RunningContractIT`, `ScheduleGoalRecomputeIT`, `SetLegLogIT`,
-    `SetRecommendationServiceIT`, `SlotHistoryResolverIT`, `SportContractIT`, `SportEventContractIT`,
+    `MuscleProgressReaderIT`, `OneWeekBlockGoldenIT`, `PartialsBestIT`, `PlannedBlockStarterIT`,
+    `PlannedSkipConsumersIT`, `PlannedSkipContractIT`, `PlannedSkipPersistenceIT`, `PrescribedSetsFoundationIT`,
+    `ProvenanceRoundTripIT`, `ReadinessContractIT`, `ReadinessLightenIT`, `ReadinessServiceIT`, `RecoveryApiIT`,
+    `RecoveryCentralReadIT`, `RecoveryFuelDaysIT`, `RecoveryPeriodPersistenceIT`,
+    `ReplaceDayExercisesRunningWorkoutIT`, `RunSessionNoLevelUpApiIT`, `RunningContractIT`, `ScheduleGoalRecomputeIT`,
+    `SetLegLogIT`, `SetRecommendationServiceIT`, `SlotHistoryResolverIT`, `SportContractIT`, `SportEventContractIT`,
     `SportReadContractIT`, `SportServiceIT`, `SportSessionEditContractIT`, `SportSessionRangeIT`,
     `SportSlotSkipContractIT`, `SportSlotSkipPersistenceIT`, `TechniqueAiRefinerIT`, `TechniqueExclusionIT`,
     `TechniquePlanServiceIT`, `TimingProfileIT`, `TimingProfileSwitchOffIT`, `TodaySportContractIT`,
     `TrainClientRefIT`, `TrainContractIT`, `TrainSeedDataIT`, `TrainServiceIT`, `TrainStylePropertiesIT`,
     `TrainTechniquePropertiesIT`, `TrainingYearPlanRepositoryIT`, `VolumeAmountMigrationRunnerIT`,
     `VolumeArcContractIT`, `VolumeArcVolumeFlagIT`, `VolumeLedgerIT`, `VolumeLedgerSwitchOffIT`,
-    `VolumeProgressionTierIT`, `VolumePropertiesIT`, `WarmupExclusionIT`, `WeekProposalApiAutoIT`, `WeekProposalApiIT`,
-    `WeekProposalAutoIT`, `WeekProposalAutoSwitchOffIT`, `WeekProposalDaySaveIT`, `WeekProposalLoadLinesIT`,
-    `WeekProposalLoadLinesSwitchOffIT`, `WeekProposalManualIT`, `WeekProposalRunModeIT`, `WeekProposalStallFailureIT`,
-    `WeekProposalStallIT`, `WeekProposalTechniqueIT`, `WeekProposalTierChangeApiIT`, `WeekProposalTierChangeIT`,
-    `WeekProposalTierIT`, `WeeklyPinIT`, `WeeklyScheduledActivityServiceIT`, `WeeklyScheduledActivityTrainingDaysIT`,
-    `WeeklySignalReaderIT`, `WorkoutAsPlannedIT`, `WorkoutAutoCloseIT`, `WorkoutClosingNoteApiIT`, `WorkoutContractIT`,
-    `WorkoutDayAdjustmentPersistenceIT`, `WorkoutDetailContractIT`, `WorkoutDoneSemanticsIT`, `WorkoutEnergyServiceIT`,
-    `WorkoutExerciseChangeIT`, `WorkoutFinishNoLevelUpApiIT`, `WorkoutFinishStarsApiIT`,
-    `WorkoutPlannedMuscleGroupsIT`, `WorkoutServiceIT`, `WorkoutSessionRepositoryChallengeIT`, `WorkoutSetMutationIT`,
-    `WorkoutTimingBackfillIT`, `WorkoutTimingIT`, `WorkoutTodayAmountIT`, `WorkoutTodayAmountSwitchOffIT`,
-    `WorkoutTodayBaselineIT`, `WorkoutTodayPrescriptionIT`, `WorkoutTodayProgressionIT`, `WorkoutTodayStyleIT`,
-    `WorkoutTodayStyleSwitchOffIT`, `WorkoutTodayTechniqueIT`, `WorkoutWeightGapIT`, `WorkoutWindowQueryServiceIT`,
-    `YearPlanContractIT`, `YearPlanFinalReviewIT`, `YearPlanLinkContractIT`, `YearPlanNextDueIT`,
-    `YearPlanPropertiesBindingIT`
+    `VolumeProgressionTierIT`, `VolumePropertiesIT`, `WarmupExclusionIT`, `WeekProposalAbIT`, `WeekProposalApiAutoIT`,
+    `WeekProposalApiIT`, `WeekProposalAutoIT`, `WeekProposalAutoSwitchOffIT`, `WeekProposalDaySaveIT`,
+    `WeekProposalLoadLinesIT`, `WeekProposalLoadLinesSwitchOffIT`, `WeekProposalManualIT`, `WeekProposalRunModeIT`,
+    `WeekProposalStallFailureIT`, `WeekProposalStallIT`, `WeekProposalTechniqueIT`, `WeekProposalTierChangeApiIT`,
+    `WeekProposalTierChangeIT`, `WeekProposalTierIT`, `WeeklyPinIT`, `WeeklyScheduledActivityServiceIT`,
+    `WeeklyScheduledActivityTrainingDaysIT`, `WeeklySignalReaderIT`, `WorkoutAsPlannedIT`, `WorkoutAutoCloseIT`,
+    `WorkoutClosingNoteApiIT`, `WorkoutContractIT`, `WorkoutDayAdjustmentPersistenceIT`, `WorkoutDetailContractIT`,
+    `WorkoutDoneSemanticsIT`, `WorkoutEnergyServiceIT`, `WorkoutExerciseChangeIT`, `WorkoutFinishNoLevelUpApiIT`,
+    `WorkoutFinishStarsApiIT`, `WorkoutPlannedMuscleGroupsIT`, `WorkoutServiceIT`,
+    `WorkoutSessionRepositoryChallengeIT`, `WorkoutSetMutationIT`, `WorkoutTimingBackfillIT`, `WorkoutTimingIT`,
+    `WorkoutTodayAmountIT`, `WorkoutTodayAmountSwitchOffIT`, `WorkoutTodayBaselineIT`, `WorkoutTodayPrescriptionIT`,
+    `WorkoutTodayProgressionIT`, `WorkoutTodayStyleIT`, `WorkoutTodayStyleSwitchOffIT`, `WorkoutTodayTechniqueIT`,
+    `WorkoutWeightGapIT`, `WorkoutWindowQueryServiceIT`, `YearPlanContractIT`, `YearPlanFinalReviewIT`,
+    `YearPlanLinkContractIT`, `YearPlanNextDueIT`, `YearPlanPropertiesBindingIT`
   - **populators:** `BiometricProfilePopulator`, `CheckInPopulator`, `DatabasePopulator`, `GoalPopulator`,
     `HealthSamplePopulator`, `MealPopulator`, `MesoTemplatePopulator`, `PantryItemPopulator`, `PlannedSkipPopulator`,
     `ReadinessChoicePopulator`, `RecoveryPeriodPopulator`, `RunningPopulator`, `SleepLogPopulator`,
@@ -1763,7 +1766,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### wearable
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-31, in-progress) ·
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2027-01-02, in-progress) ·
   [docs/features/capacity.md](features/capacity.md) (updated 2026-12-31, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/wearable`

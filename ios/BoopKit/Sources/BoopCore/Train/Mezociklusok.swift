@@ -15,6 +15,12 @@ public struct MezoDayPeek: Equatable, Sendable {
     public var scene: String { TrainScene.workout(loads, name: focus) }
 }
 
+public enum MezoStart: Equatable, Sendable {
+    case today
+    /// yyyy-MM-dd, a Monday ahead.
+    case monday(String)
+}
+
 public struct MezoCard: Identifiable, Equatable, Sendable {
     /// `paused`: the current run, stopped by him (mezo-r36n9.288.28) — `MezoGroups.running` holds it too.
     public enum Kind: Equatable, Sendable { case running, paused, planned, closed, template }
@@ -27,20 +33,20 @@ public struct MezoCard: Identifiable, Equatable, Sendable {
     public let dateText: String
     public let split: String?
     public let weeks: Int
-    public let currentWeek: Int
+    public private(set) var currentWeek: Int
     /// The weekly load shape, 0…1, from the phase curve.
     public let loads: [Double]
     /// The phase names in his words (Alap / Építés / Csúcs / Pihenőhét).
     public let phases: [String]
     /// Working sets per muscle over the whole week, relative to the most-worked muscle (0…1).
-    public let heat: [String: Double]
+    public var heat: [String: Double]
     public let runCount: Int
     public let hasReport: Bool
     /// Share of planned sessions done (0…1), once the closed run's report is loaded.
     public var adherence: Double?
     public let templateId: String?
     public let blockId: String?
-    public let days: [MezoDayPeek]
+    public var days: [MezoDayPeek]
     /// yyyy-MM-dd; nil for a template.
     public var startDate: String? = nil
     /// yyyy-MM-dd the run was paused and the meso-week it stopped in; nil unless `paused`.
@@ -48,6 +54,52 @@ public struct MezoCard: Identifiable, Equatable, Sendable {
     public var pausedWeek: Int? = nil
     /// yyyy-MM-dd the run ends (the day after its last day); nil for a template.
     public var endDate: String? = nil
+    /// A–B weeks (mezo-r36n9.593): each week's own days; empty for a one-week block. `days` and `heat` are then the week
+    /// he is in, or A.
+    public var weekDays: [BlockWeek: [MezoDayPeek]] = [:]
+    /// The week he is in; nil before the start, after the end, in the light week and in a template.
+    public var currentLetter: BlockWeek? {
+        guard !weekDays.isEmpty, kind == .running || kind == .paused else { return nil }
+        return letter(of: pausedWeek ?? currentWeek)
+    }
+
+    /// The card as it stands on `today`: a running one with two alternating weeks is in the calendar's week, whatever the
+    /// server last counted (see `BlockPlan.on`).
+    func on(_ today: Date) -> MezoCard {
+        guard kind == .running, !weekDays.isEmpty, let startDate else { return self }
+        var c = self
+        c.currentWeek = BlockDraft.startedWeek(from: startDate, weeks: weeks, today: today)
+        return c.only(c.currentLetter ?? .a)
+    }
+
+    /// When a tap on „Indítás" can start it: two alternating weeks are calendar weeks, so they begin on a Monday.
+    /// `today` is yyyy-MM-dd.
+    public func starts(today: String) -> MezoStart {
+        guard !weekDays.isEmpty, let monday = mezoMondayFrom(today), monday != today else { return .today }
+        guard kind == .planned, let start = startDate.map({ String($0.prefix(10)) }) else { return .monday(monday) }
+        return start <= today ? .today : .monday(start)
+    }
+
+    /// A week's letter as he reads it; the light week stands outside the rounds and has none.
+    public func letter(of week: Int) -> BlockWeek? {
+        weekDays.isEmpty || phases.indices.contains(week - 1) && phases[week - 1] == "Pihenőhét" ? nil : .of(week)
+    }
+
+    /// The card as one of its two weeks shows it.
+    public func only(_ week: BlockWeek?) -> MezoCard {
+        guard let week, let list = weekDays[week] else { return self }
+        var c = self
+        c.days = list
+        c.heat = mezoHeat(list.flatMap { $0.loads.map { (muscle: $0.muscle, sets: $0.sets) } })
+        return c
+    }
+
+    fileprivate func splitting(_ letters: [String?]) -> MezoCard {
+        guard letters.contains(where: { $0 != nil }), letters.count == days.count else { return self }
+        var c = self
+        for w in BlockWeek.allCases { c.weekDays[w] = zip(days, letters).filter { $0.1 == w.rawValue }.map(\.0) }
+        return c.only(c.currentLetter ?? .a)
+    }
 }
 
 /// What the Mezociklus home leads with (mezo-r36n9.288.28, spec 2026-12-08 §5).
@@ -82,11 +134,28 @@ public func mezoDaysSince(_ iso: String?, today: Date) -> Int {
     return max(0, cal.dateComponents([.day], from: cal.startOfDay(for: d), to: cal.startOfDay(for: today)).day ?? 0)
 }
 
+/// The Monday on or after `iso` (both yyyy-MM-dd); nil for something that is not a day.
+func mezoMondayFrom(_ iso: String) -> String? {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "Europe/Budapest") ?? .current
+    let f = DateFormatter()
+    f.calendar = cal; f.timeZone = cal.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+    guard let day = f.date(from: iso) else { return nil }
+    let ahead = (9 - cal.component(.weekday, from: day)) % 7   // 1 = Sunday, 2 = Monday
+    return cal.date(byAdding: .day, value: ahead, to: day).map(f.string(from:))
+}
+
 public struct MezoGroups: Equatable, Sendable {
     public var running: MezoCard?
     public var upcoming: [MezoCard]
     public var closed: [MezoCard]
     public var templates: [MezoCard]
+
+    func on(_ today: Date) -> MezoGroups {
+        var g = self
+        g.running = running?.on(today)
+        return g
+    }
 
     public static let empty = MezoGroups(running: nil, upcoming: [], closed: [], templates: [])
     public var isEmpty: Bool { running == nil && upcoming.isEmpty && closed.isEmpty && templates.isEmpty }
@@ -115,6 +184,7 @@ public func mezoCards(blocks: [WireBlock], templates: [WireTemplate]) -> MezoGro
                         templateId: id, blockId: nil,
                         days: days.map { MezoDayPeek(name: $0.name, focus: $0.focus, exerciseCount: $0.sets.count,
                                                      loads: $0.sets.map { .init(muscle: $0.muscle, sets: $0.sets) }) })
+            .splitting((t.json["days"]?.array ?? []).map { $0["weekVariant"]?.string })
     }
     return MezoGroups(running: running, upcoming: upcoming, closed: closed, templates: cards)
 }
@@ -132,6 +202,7 @@ private func card(block b: WireBlock, kind: MezoCard.Kind) -> MezoCard {
                     days: days.map { MezoDayPeek(name: $0.day, focus: $0.type, exerciseCount: $0.exercises.count,
                                                  loads: $0.exercises.map { .init(muscle: $0.muscle, sets: $0.workingSets) }) },
                     startDate: b.startDate, pausedOn: b.pausedOn, pausedWeek: b.pausedWeek, endDate: b.endDate)
+        .splitting(days.map(\.weekVariant))
 }
 
 func mezoLoads(_ curve: [String]) -> [Double] {
@@ -191,7 +262,9 @@ public final class MezociklusokModel {
     static let reportLimit = 8
 
     public private(set) var phase: Phase = .loading
-    public private(set) var groups: MezoGroups = .empty
+    /// The running block turns to its other week with the calendar, also while the list is an older one.
+    public var groups: MezoGroups { listed.on(clock()) }
+    private var listed: MezoGroups = .empty
     /// The cached copy's age while the server cannot be reached; nil when the list is fresh.
     public private(set) var ageText: String?
     public private(set) var busy = false
@@ -246,7 +319,7 @@ public final class MezociklusokModel {
     private func apply(_ snap: Snapshot) {
         var g = mezoCards(blocks: snap.blocks, templates: snap.templates)
         for i in g.closed.indices { g.closed[i].adherence = adherence(reports[g.closed[i].blockId ?? ""]) }
-        groups = g
+        listed = g
     }
 
     private func adherence(_ r: WireReport?) -> Double? {
@@ -265,7 +338,7 @@ public final class MezociklusokModel {
             return out
         }
         reports.merge(loaded) { _, new in new }
-        for i in groups.closed.indices { groups.closed[i].adherence = adherence(reports[groups.closed[i].blockId ?? ""]) }
+        for i in listed.closed.indices { listed.closed[i].adherence = adherence(reports[listed.closed[i].blockId ?? ""]) }
     }
 
     // MARK: actions — one at a time; a tap while one runs is ignored
@@ -308,11 +381,16 @@ public final class MezociklusokModel {
         }
     }
 
+    public func starts(_ card: MezoCard) -> MezoStart { card.starts(today: today) }
+
     public func start(template: MezoCard) async -> WireBlock? {
         guard let id = template.templateId else { return nil }
         let day = today
         return await act { () throws(PlanFetchError) -> WireBlock in
-            try await replacingRunning { () throws(PlanFetchError) -> WireBlock in
+            if case .monday(let monday) = template.starts(today: day) {
+                return try await client.startTemplate(id: id, startDate: monday, status: "planned")
+            }
+            return try await replacingRunning { () throws(PlanFetchError) -> WireBlock in
                 try await client.startTemplate(id: id, startDate: day, status: "active")
             }
         }
@@ -329,7 +407,10 @@ public final class MezociklusokModel {
         guard let id = closed.blockId else { return nil }
         let day = today
         return await act { () throws(PlanFetchError) -> WireBlock in
-            try await replacingRunning { () throws(PlanFetchError) -> WireBlock in
+            if case .monday(let monday) = closed.starts(today: day) {
+                return try await client.startTemplate(id: try await client.rerun(id: id), startDate: monday, status: "planned")
+            }
+            return try await replacingRunning { () throws(PlanFetchError) -> WireBlock in
                 let templateId = try await client.rerun(id: id)
                 return try await client.startTemplate(id: templateId, startDate: day, status: "active")
             }

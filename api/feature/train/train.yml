@@ -530,6 +530,9 @@ paths:
       tags: [Train]
       operationId: replaceDayExercises
       summary: Replace the exercise list of one template day (full-list, order = array order)
+      description: >-
+        In a block that alternates two weeks a workout can stand on several days: the list is saved on all of them.
+        workoutKey first puts another workout on the day.
       parameters:
         - name: id
           in: path
@@ -540,6 +543,16 @@ paths:
         - name: dayId
           in: path
           required: true
+          schema:
+            type: string
+            format: uuid
+        - name: workoutKey
+          in: query
+          required: false
+          description: >-
+            The workout that stands on the day from now on. A key of another day of the block: the day joins that
+            workout, and the list is saved on all its days. Any other key: a workout of its own, only this day's. With
+            an empty list the day becomes a rest day, whatever the key. No effect in a block whose weeks are the same.
           schema:
             type: string
             format: uuid
@@ -3428,6 +3441,16 @@ components:
           type: boolean
         muscleAccent:
           type: boolean
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: "The week this day belongs to in a block that alternates two weeks ('A' odd block weeks, 'B' even ones); null = every week"
+        workoutKey:
+          type: string
+          format: uuid
+          nullable: true
+          description: Days with the same key hold the same workout (A–B blocks only); null = stands alone
     GymExercise:
       type: object
       required:
@@ -3615,6 +3638,13 @@ components:
           minimum: 10
           maximum: 300
           description: Target session length; per-day overTarget is null when absent
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: >-
+            Which of two alternating weeks the muscles, days, recommendations and budget are of; the path is always the
+            whole block's. Absent = A. No effect in a plan whose weeks are the same.
     VolumeBandView:
       type: object
       required: [low, high, limit, sportAdjusted]
@@ -4444,6 +4474,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GymExerciseInput'
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: "The week this day belongs to in a block that alternates two weeks ('A' odd block weeks, 'B' even ones); null = every week"
+        workoutKey:
+          type: string
+          format: uuid
+          nullable: true
+          description: Days with the same key hold the same workout (A–B blocks only), so they must carry the same exercises; null = stands alone
     GymExerciseInput:
       type: object
       required:
@@ -5661,6 +5701,12 @@ components:
         isCurrent:
           type: boolean
           description: True on the day this exercise is read for; its best is the day record.
+        workout:
+          type: string
+          nullable: true
+          description: >-
+            The workout's name in a block with two alternating weeks, where one workout stands on many days and the
+            record is the workout's; null when the record is a weekday's.
         best:
           allOf:
             - $ref: '#/components/schemas/RecordSetRef'

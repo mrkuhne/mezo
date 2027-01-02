@@ -13,6 +13,7 @@ import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity.Kind;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.repository.GymScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.BlockDaysReader;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
 import io.mrkuhne.mezo.feature.train.service.PlannedSkipService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -39,6 +40,7 @@ public class MomentumAtRiskRule implements FlagRule {
     private final PlannedSkipService plannedSkipService;
     /** Boop B7 K3 (mezo-r36n9.17): an accepted move re-dates a planned gym day. */
     private final TrainDayAdjustmentPort dayAdjustments;
+    private final BlockDaysReader blockDays;
 
     /**
      * Habit completions in the recent window vs the baseline window before it, AND at least one
@@ -107,7 +109,7 @@ public class MomentumAtRiskRule implements FlagRule {
         Set<LocalDate> trained = Set.copyOf(workoutSessionRepository.findDoneInstanceDates(userId, from, to));
         Set<LocalDate> excused = plannedSkipService.excusedDates(userId, Kind.GYM, from, to);
         // The effective planned days (B7 K3): a session moved away leaves its day, a moved-in day is planned.
-        Set<LocalDate> planned = EffectivePlanService.plannedGymDates(plannedDows,
+        Set<LocalDate> planned = EffectivePlanService.plannedGymDates(plannedDows, blockDays.active(userId),
             dayAdjustments.effectiveSessions(userId, from, to), from, to);
         List<String> missed = new ArrayList<>();
         for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {

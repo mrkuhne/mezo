@@ -90,4 +90,27 @@ class EffortRampTest {
         assertThat(run(2, 6, false)).containsExactly(2, 2, 1, 1, 0, 4);
         assertThat(run(3, 6, true)).containsExactly(3, 3, 2, 2, 1, 5);
     }
+
+    /** Both weeks of a round ask for the same effort (mezo-r36n9.593). */
+    @Test void anAlternatingBlockClimbsByRounds() {
+        assertThat(rounds(2, 5)).containsExactly(2, 2, 0, 0, 4);
+        assertThat(rounds(2, 7)).containsExactly(2, 2, 1, 1, 0, 0, 4);
+        assertThat(rounds(2, 9)).containsExactly(2, 2, 2, 2, 1, 1, 0, 0, 4);
+        assertThat(rounds(3, 7)).containsExactly(3, 3, 2, 2, 1, 1, 5);
+    }
+
+    @Test void aOneWeekBlockClimbsByWeeks() {
+        Rounds.Climb c = Rounds.climb(false, 3, block(6));
+        assertThat(c.step()).isEqualTo(3);
+        assertThat(c.phases()).isEqualTo(block(6));
+    }
+
+    private static List<Integer> rounds(int base, int weeks) {
+        List<Integer> out = new ArrayList<>();
+        for (int w = 1; w <= weeks; w++) {
+            Rounds.Climb c = Rounds.climb(true, w, Rounds.curve(List.of(), weeks, 0));
+            out.add(EffortRamp.effectiveReserve(base, c.step(), c.phases(), false, CFG));
+        }
+        return out;
+    }
 }

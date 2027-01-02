@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.train.entity.json;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * A single template day, persisted verbatim inside {@code meso_template.days} — mirrors the
@@ -19,10 +20,22 @@ public record MesoDayJson(
     String muscle,
     Boolean muscleAccent,
     String note,
-    List<GymExerciseJson> exercises
+    List<GymExerciseJson> exercises,
+    String weekVariant,          // A|B in a block that alternates two weeks, else null (mezo-r36n9.593)
+    UUID workoutKey              // days with the same key hold the same workout; null = stands alone
 ) {
     public MesoDayJson {
         muscle = muscle != null ? muscle : "";
         exercises = exercises != null ? List.copyOf(exercises) : List.of();
+    }
+
+    /** Same day with other exercises. */
+    public MesoDayJson withExercises(List<GymExerciseJson> exercises) {
+        return new MesoDayJson(day, type, muscle, muscleAccent, note, exercises, weekVariant, workoutKey);
+    }
+
+    /** Same day under another workout key. */
+    public MesoDayJson withWorkoutKey(UUID workoutKey) {
+        return new MesoDayJson(day, type, muscle, muscleAccent, note, exercises, weekVariant, workoutKey);
     }
 }

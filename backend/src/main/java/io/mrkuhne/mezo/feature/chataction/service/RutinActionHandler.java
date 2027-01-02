@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightLogService;
 import io.mrkuhne.mezo.feature.chataction.config.ChatActionsEnabled;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
 import io.mrkuhne.mezo.feature.season.service.SeasonApiService;
+import io.mrkuhne.mezo.feature.train.service.Rounds;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
@@ -95,7 +96,8 @@ public class RutinActionHandler implements ChatActionHandler {
         if (!TRAJECTORY.containsKey(goal)) {
             throw ChatActionErrors.field("goalKind");
         }
-        Integer weeks = new ActionPayload(input).integer("weeks", MIN_WEEKS, MAX_WEEKS);
+        Integer weeks = weeks(new ActionPayload(input),
+            running.map(s -> Boolean.TRUE.equals(s.getBlockAlternates())).orElse(false));
         if (weeks != null || origin == null && previous.isEmpty()) {
             d.setWeeks(weeks != null ? weeks : MAX_WEEKS);
         }
@@ -159,6 +161,18 @@ public class RutinActionHandler implements ChatActionHandler {
             "guess", HabitActionHandler.cut(in.text("guess"), 200),
             "draft", objectMapper.convertValue(d, MAP)),
             "goalKind", "targetWeightKg", "weeks", "startDate", "gymDays", "kcal", "sleepMinutes");
+    }
+
+    /** The length he asked for; a running block that alternates two weeks takes full rounds only (mezo-r36n9.593). */
+    private static Integer weeks(ActionPayload asked, boolean alternates) {
+        if (!alternates) {
+            return asked.integer("weeks", MIN_WEEKS, MAX_WEEKS);
+        }
+        Integer weeks = asked.integer("weeks", 1, 52);
+        if (weeks != null && !Rounds.allowed(weeks)) {
+            throw ChatActionErrors.stale("CHAT_ACTION_WEEKS_ROUNDS");
+        }
+        return weeks;
     }
 
     private static String goalKind(SeasonDraft d) {

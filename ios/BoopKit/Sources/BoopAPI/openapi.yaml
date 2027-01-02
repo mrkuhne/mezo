@@ -1510,6 +1510,10 @@ paths:
       summary: >-
         Replace the exercise list of one template day (full-list, order = array
         order)
+      description: >-
+        In a block that alternates two weeks a workout can stand on several
+        days: the list is saved on all of them. workoutKey first puts another
+        workout on the day.
       parameters:
         - name: id
           in: path
@@ -1520,6 +1524,18 @@ paths:
         - name: dayId
           in: path
           required: true
+          schema:
+            type: string
+            format: uuid
+        - name: workoutKey
+          in: query
+          required: false
+          description: >-
+            The workout that stands on the day from now on. A key of another day
+            of the block: the day joins that workout, and the list is saved on
+            all its days. Any other key: a workout of its own, only this day's.
+            With an empty list the day becomes a rest day, whatever the key. No
+            effect in a block whose weeks are the same.
           schema:
             type: string
             format: uuid
@@ -4845,7 +4861,78 @@ paths:
         '422':
           description: >-
             TRAIN_MESO_WEEKS_INVALID — the weeks cut the current week, the light
-            week is not ahead, or the weeks are out of range
+            week is not ahead, or the weeks are out of range;
+            TRAIN_MESO_ROUNDS_INVALID — a block that alternates two weeks takes
+            only full rounds and is closed in its light week
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/train/mesocycles/{id}/plan':
+    put:
+      tags:
+        - TrainMesoLife
+      operationId: updateMesocyclePlan
+      summary: >-
+        Replace the weekly plan of a planned run that has not started - one
+        week, or two that alternate
+      description: >-
+        All the days, the length and the phase curve at once. Days that carry a
+        weekVariant follow the rules of a template with two alternating weeks:
+        the curve is the server's, and the start moves to a Monday.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMesocyclePlanRequest'
+      responses:
+        '200':
+          description: The run with its new plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MesocycleResponse'
+        '400':
+          description: >-
+            TRAIN_WEEK_VARIANT_INVALID, TRAIN_MESO_ROUNDS_INVALID or an invalid
+            technique - nothing is changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: The run is not the caller's (TRAIN_MESO_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            TRAIN_RUN_NOT_EDITABLE when the run has started;
+            TRAIN_MESO_WEEKS_OVERLAP when the new end reaches another planned
+            run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '422':
+          description: >-
+            TRAIN_MESO_WEEKS_INVALID - a block of one kind of week takes 4-8
+            weeks and one phase per week
           content:
             application/json:
               schema:
@@ -22675,6 +22762,20 @@ components:
           type: boolean
         muscleAccent:
           type: boolean
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: >-
+            The week this day belongs to in a block that alternates two weeks
+            ('A' odd block weeks, 'B' even ones); null = every week
+        workoutKey:
+          type: string
+          format: uuid
+          nullable: true
+          description: >-
+            Days with the same key hold the same workout (A–B blocks only); null
+            = stands alone
     GymExercise:
       type: object
       required:
@@ -22907,6 +23008,14 @@ components:
           minimum: 10
           maximum: 300
           description: Target session length; per-day overTarget is null when absent
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: >-
+            Which of two alternating weeks the muscles, days, recommendations
+            and budget are of; the path is always the whole block's. Absent = A.
+            No effect in a plan whose weeks are the same.
     VolumeBandView:
       type: object
       required:
@@ -23963,6 +24072,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GymExerciseInput'
+        weekVariant:
+          type: string
+          nullable: true
+          pattern: '^[AB]$'
+          description: >-
+            The week this day belongs to in a block that alternates two weeks
+            ('A' odd block weeks, 'B' even ones); null = every week
+        workoutKey:
+          type: string
+          format: uuid
+          nullable: true
+          description: >-
+            Days with the same key hold the same workout (A–B blocks only), so
+            they must carry the same exercises; null = stands alone
     GymExerciseInput:
       type: object
       required:
@@ -25462,6 +25585,13 @@ components:
           description: >-
             True on the day this exercise is read for; its best is the day
             record.
+        workout:
+          type: string
+          nullable: true
+          description: >-
+            The workout's name in a block with two alternating weeks, where one
+            workout stands on many days and the record is the workout's; null
+            when the record is a weekday's.
         best:
           allOf:
             - $ref: '#/components/schemas/RecordSetRef'
@@ -27414,11 +27544,40 @@ components:
       properties:
         weeks:
           type: integer
-          description: 'New total weeks (4–8, or 1–3 for a consolidation block)'
+          description: >-
+            New total weeks (4–8, 1–3 for a consolidation block, 5/7/9 for a
+            block that alternates two weeks)
         lightWeek:
           type: integer
           nullable: true
-          description: 1-based light (deload) week; null = no light week
+          description: >-
+            1-based light (deload) week; null = no light week. A block that
+            alternates two weeks always ends in its light week: null or the last
+            week only
+    UpdateMesocyclePlanRequest:
+      type: object
+      required:
+        - weeks
+        - phaseCurve
+        - days
+      properties:
+        weeks:
+          type: integer
+          description: '4-8, or 5/7/9 for a block that alternates two weeks'
+        phaseCurve:
+          type: array
+          items:
+            type: string
+            enum:
+              - MEV
+              - MAV
+              - MRV
+              - Deload
+        days:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/MesoDayInput'
     RenameMesocycleDayRequest:
       type: object
       required:
@@ -47222,6 +47381,11 @@ components:
           type: string
           format: uuid
           nullable: true
+        blockAlternates:
+          type: boolean
+          description: >-
+            The block alternates an A and a B week, so the length goes by full
+            rounds (5, 7 or 9 weeks)
         rules:
           $ref: '#/components/schemas/SeasonRules'
         draft:

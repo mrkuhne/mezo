@@ -47,6 +47,8 @@ final class EdzesStore {
     /// its own so a block the server cannot produce never blanks today's session, and the
     /// other way round.
     private(set) var block: Cached<BlockPlan>?
+    /// The block as it stands today: two alternating weeks turn on Monday, also in an answer from last week.
+    var plan: BlockPlan? { block?.value.on(clock()) }
     private(set) var blockProblem: TrainFetchError?
     private(set) var blockLoaded = false
     /// The first block answer (or failure) has come back: until then the Mezociklus hero shows its calm loading state,

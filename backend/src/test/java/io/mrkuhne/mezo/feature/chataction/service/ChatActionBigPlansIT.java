@@ -17,11 +17,14 @@ import io.mrkuhne.mezo.feature.pantry.entity.PantryItemEntity;
 import io.mrkuhne.mezo.feature.pantry.repository.PantryItemRepository;
 import io.mrkuhne.mezo.feature.recipe.service.RecipeService;
 import io.mrkuhne.mezo.feature.season.SeasonFixture;
+import io.mrkuhne.mezo.feature.season.entity.SeasonDraftJson;
 import io.mrkuhne.mezo.feature.season.repository.SeasonMenuWeekRepository;
 import io.mrkuhne.mezo.feature.season.repository.SeasonRepository;
 import io.mrkuhne.mezo.feature.season.service.ExperimentService;
 import io.mrkuhne.mezo.feature.season.service.SeasonService;
 import io.mrkuhne.mezo.feature.season.service.ShoppingListService;
+import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
+import io.mrkuhne.mezo.support.fixture.AbBlock;
 import io.mrkuhne.mezo.support.populator.HabitPopulator;
 import io.mrkuhne.mezo.support.populator.PantryItemPopulator;
 import io.mrkuhne.mezo.support.populator.RecipePopulator;
@@ -45,6 +48,7 @@ class ChatActionBigPlansIT extends AbstractChatActionIT {
 
     @Autowired private SeasonFixture fixture;
     @Autowired private SeasonService seasons;
+    @Autowired private MesoTemplateService templates;
     @Autowired private SeasonRepository seasonRows;
     @Autowired private SeasonMenuWeekRepository weeks;
     @Autowired private ShoppingListService shopping;
@@ -459,6 +463,16 @@ class ChatActionBigPlansIT extends AbstractChatActionIT {
         double four = ((Number) card("propose_rutin", "{\"weeks\":4,\"correction\":true}").getPayload().get("targetWeightKg"))
             .doubleValue();
         assertThat(84 - eight).isCloseTo(2 * (84 - four), org.assertj.core.api.Assertions.within(0.11));
+    }
+
+    @Test
+    void testRutin_shouldOfferFullRoundsOnly_whenTheRunningBlockAlternatesTwoWeeks() {
+        UUID template = templates.create(user, AbBlock.template(7)).getId();
+        seasons.activate(user, seasons.create(user, SeasonFixture.draft()
+            .withBlock(new SeasonDraftJson.Block("template", null, template))).getId());
+
+        assertThat(say("propose_rutin", "{\"weeks\":8}")).isEmpty();
+        assertThat(card("propose_rutin", "{\"weeks\":9}").getPayload()).containsEntry("weeks", 9);
     }
 
     @Test

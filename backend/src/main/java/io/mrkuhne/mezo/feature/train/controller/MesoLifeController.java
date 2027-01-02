@@ -3,10 +3,12 @@ package io.mrkuhne.mezo.feature.train.controller;
 import io.mrkuhne.mezo.api.controller.TrainMesoLifeApi;
 import io.mrkuhne.mezo.api.dto.MesocycleResponse;
 import io.mrkuhne.mezo.api.dto.RenameMesocycleDayRequest;
+import io.mrkuhne.mezo.api.dto.UpdateMesocyclePlanRequest;
 import io.mrkuhne.mezo.api.dto.UpdateMesocycleWeeksRequest;
 import io.mrkuhne.mezo.feature.train.service.MesocycleDayRenameService;
 import io.mrkuhne.mezo.feature.train.service.MesocycleDeleteService;
 import io.mrkuhne.mezo.feature.train.service.MesocyclePauseService;
+import io.mrkuhne.mezo.feature.train.service.MesocyclePlanService;
 import io.mrkuhne.mezo.feature.train.service.MesocycleWeeksService;
 import io.mrkuhne.mezo.techcore.security.CurrentUserId;
 import java.util.UUID;
@@ -21,6 +23,7 @@ public class MesoLifeController implements TrainMesoLifeApi {
     private final MesocyclePauseService pauseService;
     private final MesocycleDeleteService deleteService;
     private final MesocycleWeeksService weeksService;
+    private final MesocyclePlanService planService;
     private final MesocycleDayRenameService renameService;
     private final CurrentUserId currentUserId;
 
@@ -42,6 +45,11 @@ public class MesoLifeController implements TrainMesoLifeApi {
     @Override
     public MesocycleResponse updateMesocycleWeeks(UUID id, UpdateMesocycleWeeksRequest request) {
         return weeksService.update(currentUserId.get(), id, request.getWeeks(), request.getLightWeek());
+    }
+
+    @Override
+    public MesocycleResponse updateMesocyclePlan(UUID id, UpdateMesocyclePlanRequest request) {
+        return planService.replace(currentUserId.get(), id, request);
     }
 
     @Override

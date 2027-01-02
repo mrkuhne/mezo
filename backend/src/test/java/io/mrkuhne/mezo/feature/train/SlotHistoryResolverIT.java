@@ -22,6 +22,7 @@ import io.mrkuhne.mezo.feature.train.service.ExerciseHistoryResolver;
 import io.mrkuhne.mezo.feature.train.service.MesoPlanGeneratorService;
 import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.DayBest;
+import io.mrkuhne.mezo.api.dto.RecordBaselineDay;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Instance;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Scope;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Source;
@@ -176,6 +177,7 @@ class SlotHistoryResolverIT extends AbstractIntegrationTest {
         assertThat(thu.reference()).extracting(Instance::id).containsExactly(onThursday.getId());
         assertThat(mon.shared()).extracting(Instance::id).containsExactly(onThursday.getId(), onMonday.getId());
         assertThat(mon.days()).extracting(DayBest::dayLabel).containsExactly("Hét", "Csü");
+        assertThat(mon.toBaseline().getDays()).extracting(RecordBaselineDay::getWorkout).containsOnlyNulls();
         assertThat(thu.days()).extracting(DayBest::current).containsExactly(false, true);
         assertBest(thu.allTimeBest(), "80", 8);
     }

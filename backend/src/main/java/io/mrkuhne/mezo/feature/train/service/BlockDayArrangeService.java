@@ -166,8 +166,13 @@ public class BlockDayArrangeService {
         return new Read(run, days, rows);
     }
 
+    /** Never for a block that alternates two weeks (mezo-r36n9.593): the callers refuse it with a sentence first. */
     private BlockDayArrangement.Plan plan(Read r, List<Integer> gymWeekdays, Set<Integer> sportWeekdays,
                                           boolean deficit) {
+        if (WeekVariant.alternates(r.days())) {
+            throw new SystemRuntimeErrorException(SystemMessage.error("SEASON_BLOCK_ALTERNATES").build(),
+                HttpStatus.CONFLICT);
+        }
         List<BlockDayArrangement.Day> days = r.days().stream()
             .map(d -> new BlockDayArrangement.Day(d.getId(), MesoPlanSkeleton.DAY_ORDER.indexOf(d.getDayLabel()),
                 d.getType()))

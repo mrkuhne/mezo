@@ -11,6 +11,7 @@ import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity.Kind;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.repository.GymScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.BlockDaysReader;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
 import io.mrkuhne.mezo.feature.train.service.PlannedSkipService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -57,6 +58,7 @@ public class MissedWorkoutsRule implements FlagRule {
     private final FlagProperties properties;
     /** Boop B7 K3 (mezo-r36n9.17): an accepted move re-dates a planned gym day. */
     private final TrainDayAdjustmentPort dayAdjustments;
+    private final BlockDaysReader blockDays;
 
     @Override
     public FlagVerdict evaluate(UUID userId, LocalDate today) {
@@ -89,7 +91,7 @@ public class MissedWorkoutsRule implements FlagRule {
         Set<LocalDate> trained =
             Set.copyOf(workoutSessionRepository.findDoneInstanceDates(userId, from, to));
         // The effective planned days (B7 K3): a session moved away leaves its day, a moved-in day is planned.
-        Set<LocalDate> plannedDates = EffectivePlanService.plannedGymDates(plannedDows,
+        Set<LocalDate> plannedDates = EffectivePlanService.plannedGymDates(plannedDows, blockDays.active(userId),
             dayAdjustments.effectiveSessions(userId, from, to), from, to);
         // Kihagyás S1 (mezo-q4xt2.1): an excused GYM day is not a violation of the schedule —
         // it neither extends nor resets the miss-streak run, so it is skipped over entirely (unless

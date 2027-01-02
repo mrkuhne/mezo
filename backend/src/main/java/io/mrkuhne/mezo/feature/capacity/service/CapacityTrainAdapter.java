@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.train.repository.GymScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.SportScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.BlockDaysReader;
 import io.mrkuhne.mezo.feature.train.service.RecoveryPeriodService;
 import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
 import java.time.Duration;
@@ -35,6 +36,7 @@ public class CapacityTrainAdapter implements CapacityTrainPort {
     private final MesocycleRepository mesocycles;
     private final WorkoutSessionRepository workoutSessions;
     private final BlockPlan blockPlan;
+    private final BlockDaysReader blockDays;
 
     @Override
     public Map<LocalDate, List<Session>> sessions(UUID owner, LocalDate from, LocalDate to) {
@@ -75,7 +77,7 @@ public class CapacityTrainAdapter implements CapacityTrainPort {
     public boolean gymPlanned(UUID owner, LocalDate date) {
         int dow = date.getDayOfWeek().getValue() - 1; // 0 = Monday, the gym_schedule_slot convention
         return gymSlots.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(owner).stream()
-            .anyMatch(s -> s.getDayOfWeek() == dow)
+            .anyMatch(s -> s.getDayOfWeek() == dow) && !blockDays.active(owner).restsHere(date)
             || plannedTemplate(owner, date).isPresent();
     }
 
@@ -118,6 +120,9 @@ public class CapacityTrainAdapter implements CapacityTrainPort {
 
     @Override
     public List<LocalDate> deloadMondays(UUID owner) {
+        if (blockDays.active(owner).alternates()) {
+            return List.of(); // its light week closes full rounds: it is never brought forward (mezo-r36n9.593)
+        }
         return mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, "active").stream().findFirst()
             .filter(meso -> meso.getStartDate() != null && meso.getPhaseCurve() != null)
             .map(meso -> {

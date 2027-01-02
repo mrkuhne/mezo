@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -80,6 +81,7 @@ public class WeekProposalService {
     private final EnergyBalancePort energyBalance;
     private final VolumeLedger volumeLedger;
     private final TemplatePlan templatePlan;
+    private final LinkedRows linkedRows;
     private final VolumeProperties props;
     private final MuscleProgressReader muscleProgress;
     private final LoadLinePreview loadLinePreview;
@@ -139,6 +141,7 @@ public class WeekProposalService {
         if (calWeek <= 1) {
             // Week 1: the plan stands. Recorded once, nothing generated (no earlier proposal can pend).
             stamp(run, calWeek, List.of());
+            turnLedger(createdBy, run);
             return;
         }
         // The week boundary: whatever was left undecided before this week never happens. Before the
@@ -149,6 +152,7 @@ public class WeekProposalService {
             // The week was decided before (a kímélő step-back moved the run back and the calendar
             // is repeating it, or the unique index backstop): record it, regenerate nothing.
             stamp(run, calWeek, List.of());
+            turnLedger(createdBy, run);
             return;
         }
         Draft draft = build(createdBy, run, calWeek);
@@ -163,12 +167,21 @@ public class WeekProposalService {
                 eventPublisher.publishEvent(new TechniqueRefineRequested(createdBy, draft.proposal().getId()));
             }
             stamp(run, calWeek, draft.outcomes().values().stream().map(WeekProposalService::proposedChange).toList());
+            turnLedger(createdBy, run);
             return;
         }
         apply(draft.proposal());
         volumeLedger.sync(createdBy, run.getId());
         appendAdjustments(createdBy, run.getId(), calWeek, draft.outcomes());
         stamp(run, calWeek, draft.outcomes().values().stream().map(WeekProposalService::change).toList());
+    }
+
+    /** In a block that alternates two weeks the ledger follows the running week, so a new week turns it even when no amount moved. */
+    private void turnLedger(UUID createdBy, MesocycleEntity run) {
+        if (WeekVariant.alternates(workoutSessionRepository
+                .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(run.getId())))) {
+            volumeLedger.sync(createdBy, run.getId());
+        }
     }
 
     /** Every still-pending proposal of the run (weekly and tier_change) before {@code calWeek} → {@code expired}. */
@@ -180,14 +193,22 @@ public class WeekProposalService {
     /**
      * Decides every participating group on a working copy of the week's slots (so consecutive picks
      * see each other) and persists the proposal as {@code pending}, lines undecided.
+     *
+     * <p>In a block that alternates two weeks (mezo-r36n9.593) the plan is the coming week's: one row per exercise,
+     * counted as often as its workout comes. Each workout is judged by the last week that planned it
+     * ({@link #lastTimes}), nothing grows before the second round, {@link AlternatingRaises} keeps both weeks under the
+     * ceiling, and a week that was too much at the top takes a set off in the next one as well.
      */
     Draft build(UUID createdBy, MesocycleEntity meso, int calWeek) {
-        List<TemplatePlan.Row> plan = templatePlan.rows(createdBy, meso.getId());
+        TemplatePlan.WeekPlan weekPlan = templatePlan.week(createdBy, meso, calWeek);
+        boolean alternates = weekPlan.alternates();
+        List<TemplatePlan.Row> plan = weekPlan.rows();
+        List<TemplatePlan.Row> all = weekPlan.all();
         Map<String, List<TemplatePlan.Row>> byGroup = new TreeMap<>();
         plan.stream().filter(r -> r.group() != null)
             .forEach(r -> byGroup.computeIfAbsent(r.group(), k -> new ArrayList<>()).add(r));
 
-        Map<String, GroupSignals> signals = signalReader.read(createdBy, meso, calWeek);
+        Map<String, GroupSignals> signals = signalReader.read(createdBy, meso, calWeek, weekPlan.oneWeekOnly());
         // Styled runs only (empty otherwise): groups whose every exercise held for the stall window — audited, and
         // given one offer when the run opts in to the planner (T3).
         Set<String> stalledGroups = muscleProgress.stalledGroups(createdBy, meso, calWeek - 1);
@@ -195,7 +216,7 @@ public class WeekProposalService {
         boolean deloadPhase = isDeloadPhase(meso, calWeek);
 
         Map<UUID, Integer> working = new HashMap<>();
-        plan.forEach(r -> working.put(r.exercise().getId(), r.exercise().getWorkingSets()));
+        all.forEach(r -> working.put(r.exercise().getId(), r.exercise().getWorkingSets()));
         Map<UUID, Integer> fromSets = new LinkedHashMap<>(); // insertion order = line order
         Map<UUID, List<String>> lineReasons = new HashMap<>();
         List<RestoreEntryJson> restore = new ArrayList<>();
@@ -204,27 +225,51 @@ public class WeekProposalService {
 
         Map<String, Integer> beforeByGroup = new HashMap<>();
         byGroup.forEach((group, rows) -> beforeByGroup.put(group, sum(rows, working)));
-        Map<String, Integer> tierMoves = tierChangeMovesSinceLastWeek(createdBy, meso.getId(), calWeek);
-        Set<String> keptOwn = restoreAfterDeload(createdBy, meso.getId(), calWeek, plan, working, fromSets, lineReasons);
+        Map<String, LastTime> lastTimes = alternates ? lastTimes(createdBy, meso, calWeek, plan) : Map.of();
+        Map<String, Integer> tierMoves = alternates ? Map.of() : tierChangeMovesSinceLastWeek(createdBy, meso.getId(), calWeek);
+        Set<String> keptOwn = restoreAfterDeload(createdBy, meso.getId(), calWeek, all, working, fromSets, lineReasons);
 
         byGroup.forEach((group, rows) -> {
             int before = beforeByGroup.get(group);
             // What last week prescribed while he trained it: a tier change since then moved the plan after.
-            int plannedLastWeek = Math.max(0, before - tierMoves.getOrDefault(group, 0));
+            LastTime last = lastTimes.getOrDefault(group, new LastTime(0, 0));
+            int plannedLastWeek = alternates ? last.planned() : Math.max(0, before - tierMoves.getOrDefault(group, 0));
             int restored = sum(rows, working);
             GroupSignals s = signals.getOrDefault(group, new GroupSignals(0, false, false, false, false));
+            List<TemplatePlan.Row> inBlock = all.stream().filter(r -> group.equals(r.group())).toList();
+            int otherWeek = inBlock.stream().mapToInt(r -> working.get(r.exercise().getId()) * r.otherTimes()).sum();
+            boolean tired = s.grind() || s.tooMuch();
             PriorityTier tier = PriorityTier.of(meso.getMusclePriorities(), group);
             VolumeBands.Band band = VolumeBands.band(props.baselines().get(group), tier,
                 meso.isSportLoaded(group), props.bands());
             bands.put(group, band);
             VolumeDecider.Result result = VolumeDecider.decide(new VolumeDecider.Input(
                 calWeek, tier, band,
-                restored, plannedLastWeek, s.logged(), s.grind(), s.tooMuch(), s.jointPain(), s.sorenessHigh(),
+                alternates && tired ? Math.max(restored, otherWeek) : restored, plannedLastWeek,
+                alternates ? last.logged() : s.logged(), s.grind(), s.tooMuch(), s.jointPain(), s.sorenessHigh(),
                 deficit, deloadPhase, props.stepEmphasize(), props.stepGrow(), props.stepDeficit()));
+            AlternatingRaises.Raises raises = null;
+            if (alternates && result.lever() == Lever.UP) {
+                raises = Rounds.of(calWeek) == 1 ? new AlternatingRaises.Raises(List.of(), false)
+                    : AlternatingRaises.pick(inBlock.stream().map(r -> new AlternatingRaises.Row(r.exercise().getId(),
+                            r.slotDay(), working.get(r.exercise().getId()), r.capExtra(), r.times(), r.otherTimes())).toList(),
+                        VolumeDecider.step(tier, deficit, props.stepEmphasize(), props.stepGrow(), props.stepDeficit()),
+                        band.high(), props.bands().exerciseCap(), props.bands().sessionCap());
+                int added = raises.ids().stream().mapToInt(id -> rows.stream().filter(r -> r.is(id)).findFirst()
+                    .map(TemplatePlan.Row::times).orElse(0)).sum();
+                result = Rounds.of(calWeek) == 1 ? new VolumeDecider.Result(Lever.NONE, 0, List.of())
+                    : raises.atCeiling() ? new VolumeDecider.Result(Lever.HOLD, 0, List.of(Reason.AT_CEILING))
+                    : new VolumeDecider.Result(Lever.UP, added, result.reasons());
+            }
             List<String> reasons = result.reasons().stream().map(WeekProposalService::code).toList();
             boolean noSlot = false;
             switch (result.lever()) {
                 case UP -> {
+                    if (raises != null) {
+                        raises.ids().forEach(id -> move(id, +1, working, fromSets, lineReasons, reasons));
+                        noSlot = raises.ids().isEmpty();
+                        break;
+                    }
                     int placed = 0;
                     for (int i = 0; i < result.delta(); i++) {
                         Optional<UUID> pick = SetSlots.pickUp(slots(rows, working),
@@ -237,7 +282,8 @@ public class WeekProposalService {
                     }
                     noSlot = placed == 0 && result.delta() > 0;
                 }
-                case DOWN -> SetSlots.pickDown(slots(rows, working))
+                case DOWN -> SetSlots.pickDown(slots(restored >= band.high() ? rows
+                        : rows.stream().filter(r -> r.otherTimes() > 0).toList(), working))
                     .ifPresent(id -> move(id, -1, working, fromSets, lineReasons, reasons));
                 case DELOAD -> rows.forEach(r -> {
                     UUID id = r.exercise().getId();
@@ -267,7 +313,7 @@ public class WeekProposalService {
             restore.add(r.restore());
         });
 
-        Map<UUID, TemplatePlan.Row> rowById = plan.stream()
+        Map<UUID, TemplatePlan.Row> rowById = all.stream()
             .collect(Collectors.toMap(r -> r.exercise().getId(), r -> r, (a, b) -> a));
         List<WeekProposalLineJson> lines = new ArrayList<>();
         fromSets.forEach((id, from) -> {
@@ -343,6 +389,42 @@ public class WeekProposalService {
         }
     }
 
+    /** What a group's coming workouts prescribed the last time each of them came, and what he logged in them. */
+    private record LastTime(int planned, int logged) {
+        LastTime plus(LastTime other) {
+            return new LastTime(planned + other.planned, logged + other.logged);
+        }
+    }
+
+    /**
+     * Per group of a block that alternates two weeks: a workout that is in both was last planned a week ago, one of
+     * this week only two weeks ago. The sets a tier change moved since are taken back, as in a one-week block; nothing
+     * else can have moved them, since a week's review touches its own workouts only.
+     */
+    private Map<String, LastTime> lastTimes(UUID createdBy, MesocycleEntity meso, int calWeek, List<TemplatePlan.Row> plan) {
+        Map<String, LastTime> out = new HashMap<>();
+        for (int back = 1; back <= 2 && calWeek - back >= 1; back++) {
+            boolean everyWeek = back == 1;
+            List<TemplatePlan.Row> rows = plan.stream()
+                .filter(r -> r.group() != null && (r.otherTimes() > 0) == everyWeek).toList();
+            if (rows.isEmpty()) {
+                continue;
+            }
+            Map<UUID, Map<String, Integer>> logged = signalReader.loggedByWorkout(createdBy, meso, calWeek - back);
+            List<WeekProposalLineJson> moves = tierChangeLinesSinceLastWeek(createdBy, meso.getId(), calWeek - back + 1);
+            Set<String> counted = new HashSet<>();
+            for (TemplatePlan.Row r : rows) {
+                int moved = moves.stream().filter(l -> r.is(l.exerciseId())).mapToInt(l -> l.to() - l.from()).sum();
+                int planned = Math.max(0, r.exercise().getWorkingSets() - moved) * (everyWeek ? r.otherTimes() : r.times());
+                UUID workout = r.linked().workoutKey();
+                int done = counted.add(workout + r.group())
+                    ? logged.getOrDefault(workout, Map.of()).getOrDefault(r.group(), 0) : 0;
+                out.merge(r.group(), new LastTime(planned, done), LastTime::plus);
+            }
+        }
+        return out;
+    }
+
     /**
      * Per group, the net sets the run's tier changes wrote since the previous week's weekly proposal was built
      * (since the run's start when there is none): the accepted set lines (an accepted set line is always a
@@ -351,16 +433,21 @@ public class WeekProposalService {
      * week was logged under the plan before it, so {@code SETS_MISSED} is judged against that plan.
      */
     private Map<String, Integer> tierChangeMovesSinceLastWeek(UUID createdBy, UUID mesoId, int calWeek) {
+        Map<String, Integer> moves = new HashMap<>();
+        tierChangeLinesSinceLastWeek(createdBy, mesoId, calWeek)
+            .forEach(l -> moves.merge(l.muscleGroup(), l.to() - l.from(), Integer::sum));
+        return moves;
+    }
+
+    private List<WeekProposalLineJson> tierChangeLinesSinceLastWeek(UUID createdBy, UUID mesoId, int calWeek) {
         Instant since = proposalRepository.findWeeklyBefore(createdBy, mesoId, calWeek).stream()
             .findFirst().map(MesoWeekProposalEntity::getCreatedAt).orElse(Instant.EPOCH);
-        Map<String, Integer> moves = new HashMap<>();
-        proposalRepository.findTierChangesCreatedAfter(createdBy, mesoId, since).stream()
+        return proposalRepository.findTierChangesCreatedAfter(createdBy, mesoId, since).stream()
             .flatMap(p -> p.getLines().stream())
             .filter(l -> WeekProposalLineJson.KIND_SETS.equals(l.kind()))
             .filter(l -> WeekProposalLineJson.DECISION_ACCEPTED.equals(l.decision()))
             .filter(l -> l.muscleGroup() != null && l.from() != null && l.to() != null)
-            .forEach(l -> moves.merge(l.muscleGroup(), l.to() - l.from(), Integer::sum));
-        return moves;
+            .toList();
     }
 
     /**
@@ -387,32 +474,25 @@ public class WeekProposalService {
         boolean written = switch (line.kind() == null ? "" : line.kind()) {
             case WeekProposalLineJson.KIND_SETS -> ownRow(proposal, line)
                 .filter(e -> Objects.equals(e.getWorkingSets(), line.from()))
-                .map(e -> {
-                    e.setWorkingSets(line.to());
-                    return save(e);
-                }).orElse(false);
+                .map(e -> onEveryDay(e, row -> row.setWorkingSets(line.to()))).orElse(false);
             case WeekProposalLineJson.KIND_TECHNIQUE -> ownRow(proposal, line)
                 .filter(e -> Objects.equals(e.getWorkingSets(), line.from()))
                 .filter(WeekProposalService::plannerMayWrite)
                 .filter(e -> holdsFromTechnique(e, line))
-                .map(e -> {
-                    writeTechnique(e, line);
-                    return save(e);
-                }).orElse(false);
+                .map(e -> onEveryDay(e, row -> writeTechnique(row, line))).orElse(false);
             case WeekProposalLineJson.KIND_REP_RANGE -> ownRow(proposal, line)
                 .filter(e -> Objects.equals(e.getRepMin(), line.fromRepMin())
                     && Objects.equals(e.getRepMax(), line.fromRepMax()))
-                .map(e -> {
-                    e.setRepMin(line.toRepMin());
-                    e.setRepMax(line.toRepMax());
-                    List<String> overrides = e.getOverrides() == null ? new ArrayList<>()
-                        : new ArrayList<>(e.getOverrides());
+                .map(e -> onEveryDay(e, row -> {
+                    row.setRepMin(line.toRepMin());
+                    row.setRepMax(line.toRepMax());
+                    List<String> overrides = row.getOverrides() == null ? new ArrayList<>()
+                        : new ArrayList<>(row.getOverrides());
                     if (!overrides.contains(OVERRIDE_REP_RANGE)) {
                         overrides.add(OVERRIDE_REP_RANGE);
                     }
-                    e.setOverrides(overrides);
-                    return save(e);
-                }).orElse(false);
+                    row.setOverrides(overrides);
+                })).orElse(false);
             default -> true; // weight / rep preview line: accepted, nothing to write
         };
         return line.withDecision(written ? WeekProposalLineJson.DECISION_ACCEPTED : WeekProposalLineJson.DECISION_KEPT);
@@ -424,8 +504,11 @@ public class WeekProposalService {
             .filter(e -> proposal.getCreatedBy().equals(e.getCreatedBy()));
     }
 
-    private boolean save(ExerciseEntity e) {
-        exerciseRepository.save(e);
+    /** Writes the row and, in a block that alternates two weeks, the same exercise on its workout's other days. */
+    private boolean onEveryDay(ExerciseEntity e, Consumer<ExerciseEntity> write) {
+        List<ExerciseEntity> rows = linkedRows.of(e);
+        rows.forEach(write);
+        exerciseRepository.saveAll(rows);
         return true;
     }
 
@@ -538,7 +621,8 @@ public class WeekProposalService {
             return entries;
         }
         Map<RestoreEntryJson, TemplatePlan.Row> pairs = TemplatePlan.matchEntries(entries,
-            templatePlan.rows(proposal.getCreatedBy(), proposal.getMesocycleId()));
+            mesocycleRepository.findById(proposal.getMesocycleId())
+                .map(run -> templatePlan.week(proposal.getCreatedBy(), run, proposal.getWeek()).all()).orElse(List.of()));
         return entries.stream()
             .filter(e -> !givenBack.contains(e.exerciseId()))
             .filter(e -> pairs.get(e) == null || !givenBack.contains(pairs.get(e).exercise().getId()))
@@ -682,7 +766,7 @@ public class WeekProposalService {
     }
 
     private static int sum(List<TemplatePlan.Row> rows, Map<UUID, Integer> working) {
-        return rows.stream().mapToInt(r -> working.get(r.exercise().getId())).sum();
+        return rows.stream().mapToInt(r -> working.get(r.exercise().getId()) * r.times()).sum();
     }
 
     /** One set moved on the working copy; repeated moves of one exercise (a restore included) merge

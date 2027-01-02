@@ -5,7 +5,7 @@ import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseRepository;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
-import io.mrkuhne.mezo.feature.train.service.WorkoutService;
+import io.mrkuhne.mezo.feature.train.service.BlockDaysReader;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +24,7 @@ class BlockPlan {
     private final MesocycleRepository mesocycles;
     private final WorkoutSessionRepository workoutSessions;
     private final ExerciseRepository exercises;
+    private final BlockDaysReader blockDays;
 
     /**
      * The raw label match of {@code WorkoutService#findPlannedTemplateForDate}, read from the repositories so a
@@ -36,7 +37,8 @@ class BlockPlan {
         return active(owner).flatMap(block -> plannedTemplate(owner, block.getId(), date));
     }
 
-    /** {@code blockId} (running or not) has its own session on {@code date}'s weekday; a rest day has none. */
+    /** {@code blockId} (running or not) has its own session on {@code date}: its weekday's day in the date's own week
+     *  when it alternates two (mezo-r36n9.593); a rest day has none. */
     boolean trainsOn(UUID owner, UUID blockId, LocalDate date) {
         return plannedTemplate(owner, blockId, date).isPresent();
     }
@@ -62,11 +64,7 @@ class BlockPlan {
     }
 
     private Optional<UUID> plannedTemplate(UUID owner, UUID blockId, LocalDate date) {
-        String label = WorkoutService.HU_DAY_LABELS.get(date.getDayOfWeek().getValue() - 1);
-        return workoutSessions.findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(owner, List.of(blockId))
-            .stream()
-            .filter(s -> s.getTemplateSessionId() == null && label.equals(s.getDayLabel()))
-            .findFirst()
+        return blockDays.of(owner, blockId).at(date)
             .filter(s -> !exercises.findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(owner, List.of(s.getId()))
                 .isEmpty())
             .map(WorkoutSessionEntity::getId);

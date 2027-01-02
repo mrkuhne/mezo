@@ -186,18 +186,18 @@ struct PMcWeekBars: View {
 
     private func spoken(_ n: Int) -> String {
         let state = now == 0 ? "" : n < now ? ", kész" : n == at ? (card.kind == .paused ? ", itt állt meg" : ", most") : ""
-        return "\(n). hét\(PMc.isLight(card, n) ? ", könnyítő" : "")\(state)"
+        return "\(n). hét\(card.letter(of: n).map { ", \($0.title)" } ?? "")\(PMc.isLight(card, n) ? ", könnyítő" : "")\(state)"
     }
 
     private func column(_ n: Int) -> some View {
         let load = card.loads.indices.contains(n - 1) ? card.loads[n - 1] : 0.5
         return VStack(spacing: 6) {
             bar(n).frame(height: max(16, height * load))
-            Text("\(n)")
+            Text(card.letter(of: n).map { "\(n). \($0.rawValue)" } ?? "\(n)\(card.weekDays.isEmpty ? "" : ".")")
                 .font(.system(.footnote, design: .rounded).weight(n == picked || n == at ? .bold : .medium))
                 .foregroundStyle(n == picked ? PC.onAction : n == at ? PC.warmDeep : PC.ink2)
                 .frame(minWidth: 26, minHeight: 26)
-                .background { if n == picked { Circle().fill(PC.action) } }
+                .background { if n == picked { if card.letter(of: n) == nil { Circle().fill(PC.action) } else { Capsule().fill(PC.action).padding(.horizontal, -5) } } }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
@@ -342,6 +342,20 @@ struct PMcBesideOrBelow<Content: View>: View {
             VStack(alignment: .leading, spacing: min(spacing, 14)) { content }.frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack(spacing: spacing) { content }
+        }
+    }
+}
+
+/// A name with its count on the right; at the accessibility sizes the count goes under the name, or it eats the word.
+struct PMcNameAndCount<Name: View, Count: View>: View {
+    @ViewBuilder var name: Name
+    @ViewBuilder var count: Count
+    @Environment(\.dynamicTypeSize) private var type
+    var body: some View {
+        if type.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) { name; count }.frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 12) { name; Spacer(minLength: 8); count }
         }
     }
 }

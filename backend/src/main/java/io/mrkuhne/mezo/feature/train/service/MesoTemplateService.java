@@ -23,8 +23,10 @@ import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.techcore.persistence.OwnershipGuard;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -94,6 +96,7 @@ public class MesoTemplateService {
     public MesoTemplateResponse update(UUID createdBy, UUID id, MesoTemplateUpsertRequest req) {
         MesoTemplateEntity template = ownedTemplateOrThrow(createdBy, id);
         List<String> storedSportGroups = template.getSportGroups();
+        AbTemplate.keepsItsWeeks(template.getDays(), mapper.toDaysJson(req.getDays() != null ? req.getDays() : List.of()));
         applyUpsert(template, req);
         if (req.getSportGroups() == null) { // absent keeps (an older client must not wipe it); [] clears
             template.setSportGroups(storedSportGroups);
@@ -169,10 +172,16 @@ public class MesoTemplateService {
         trainService.closeMesocycle(createdBy, run.getId(), null);
         return trainService.stampRun(createdBy, new TrainService.StampSource(
             template.getId(), run.getTitle(), run.getShortTitle(), run.getGoal(), run.getGoalPreset(),
-            LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZONE)), run.getWeeks(), run.getSplit(),
+            restartDay(days), run.getWeeks(), run.getSplit(),
             run.getStyle(), run.getTrainingStyle(), run.getPhaseCurve(), run.getNotes(), "active",
             mapper.toDayInputs(days), null, run.getMusclePriorities(), run.getSportGroups(),
             run.isTechniquesEnabled(), yearBlockId, run.getWeeklyReviewMode()));
+    }
+
+    /** Today; a block that alternates two weeks starts on a Monday, so today or the next one (mezo-r36n9.593). */
+    private LocalDate restartDay(List<MesoDayJson> days) {
+        LocalDate today = LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZONE));
+        return AbTemplate.alternates(days) ? today.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY)) : today;
     }
 
     /**
@@ -243,6 +252,12 @@ public class MesoTemplateService {
         return template;
     }
 
+    /** Does this template alternate an A and a B week (mezo-r36n9.593)? False when it is gone. */
+    public boolean alternates(UUID createdBy, UUID id) {
+        return templateRepository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
+            .map(t -> AbTemplate.alternates(t.getDays())).orElse(false);
+    }
+
     /** Ownership gate: a missing row and a foreign row are indistinguishable to the caller (404). */
     MesoTemplateEntity ownedTemplateOrThrow(UUID createdBy, UUID id) {
         return templateRepository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
@@ -272,14 +287,18 @@ public class MesoTemplateService {
         template.setWeeks(req.getWeeks());
         template.setSplit(req.getSplit());
         template.setStyle(req.getStyle());
-        template.setPhaseCurve(req.getPhaseCurve().stream()
+        List<MesoDayJson> incoming = AbTemplate.checked(
+            mapper.toDaysJson(req.getDays() != null ? req.getDays() : List.of()), req.getWeeks());
+        boolean alternates = AbTemplate.alternates(incoming);
+        // Two alternating weeks climb by full rounds: the curve is the server's, not the client's (mezo-r36n9.593).
+        template.setPhaseCurve(alternates ? Rounds.curve(List.of(), req.getWeeks(), 0) : req.getPhaseCurve().stream()
             .map(MesoTemplateUpsertRequest.PhaseCurveEnum::getValue).toList());
         template.setNotes(req.getNotes());
         String style = req.getTrainingStyle() != null
             ? req.getTrainingStyle().getValue() : template.getTrainingStyle();
         template.setTrainingStyle(style);
-        template.setDays(styler.styleTemplateDays(template.getDays(),
-            mapper.toDaysJson(req.getDays() != null ? req.getDays() : List.of()), TrainingStyle.fromWire(style)));
+        template.setDays(AbTemplate.linked(
+            styler.styleTemplateDays(template.getDays(), incoming, TrainingStyle.fromWire(style))));
         techniqueGuard.validateDays(template.getDays()); // 400 on a free exercise, a 2nd challenge, ...
         // absent keeps the stored flag (the frozen web client never sends it); a create starts false
         if (req.getTechniquesEnabled() != null) {
@@ -312,7 +331,7 @@ public class MesoTemplateService {
     }
 
     /** The run's TEMPLATE days (instances carry a templateSessionId) folded back into the plan jsonb. */
-    private List<MesoDayJson> daysOf(UUID createdBy, UUID mesocycleId) {
+    List<MesoDayJson> daysOf(UUID createdBy, UUID mesocycleId) {
         List<WorkoutSessionEntity> days = workoutSessionRepository
             .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(mesocycleId))
             .stream().filter(s -> s.getTemplateSessionId() == null).toList();
@@ -325,7 +344,8 @@ public class MesoTemplateService {
             .stream().collect(Collectors.groupingBy(ExerciseEntity::getWorkoutSessionId));
         return days.stream()
             .map(d -> new MesoDayJson(d.getDayLabel(), d.getType(), d.getMuscle(), d.isMuscleAccent(),
-                d.getNote(), mapper.toExercisesJson(exercisesByDay.getOrDefault(d.getId(), List.of()))))
+                d.getNote(), mapper.toExercisesJson(exercisesByDay.getOrDefault(d.getId(), List.of())),
+                d.getWeekVariant(), d.getWorkoutKey()))
             .toList();
     }
 }

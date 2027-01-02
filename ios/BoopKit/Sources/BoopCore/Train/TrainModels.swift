@@ -454,10 +454,13 @@ public struct BlockDay: Codable, Equatable, Sendable, Identifiable {
     public var exerciseCount: Int
     public var note: String?
     public var isCurrent: Bool
+    /// „A" or „B" in a block with two alternating weeks (mezo-r36n9.593); nil in a one-week block.
+    public var weekVariant: String?
     public init(id: UUID? = nil, day: String, type: String, muscle: String, exerciseCount: Int,
-                note: String? = nil, isCurrent: Bool = false) {
+                note: String? = nil, isCurrent: Bool = false, weekVariant: String? = nil) {
         self.id = id; self.day = day; self.type = type; self.muscle = muscle
         self.exerciseCount = exerciseCount; self.note = note; self.isCurrent = isCurrent
+        self.weekVariant = weekVariant
     }
 }
 
@@ -489,6 +492,29 @@ public struct BlockPlan: Codable, Equatable, Sendable, Identifiable {
         self.startDate = startDate; self.endDate = endDate; self.weeks = weeks; self.currentWeek = currentWeek
         self.split = split; self.style = style; self.goal = goal; self.phaseCurve = phaseCurve
         self.musclePriorities = musclePriorities; self.muscles = muscles; self.days = days; self.hasReport = hasReport
+    }
+
+    /// The block as it stands on `today`: a running one with two alternating weeks is in the calendar's week. The
+    /// server's own count moves only when he opens a workout, and this copy may be days old (mezo-r36n9.593).
+    public func on(_ today: Date) -> BlockPlan {
+        guard status == "active", days.contains(where: { $0.weekVariant != nil }) else { return self }
+        var b = self
+        b.currentWeek = BlockDraft.startedWeek(from: startDate, weeks: weeks, today: today)
+        return b
+    }
+
+    /// The days of the week he is in, and of the one after it: a block with two alternating weeks has different ones
+    /// (mezo-r36n9.593).
+    public var thisWeek: [BlockDay] { days(ofWeek: currentWeek) }
+    public var nextWeek: [BlockDay] { days(ofWeek: currentWeek + 1) }
+
+    /// The letter of the week he is in; none in a one-week block and in the light week, which is nobody's turn.
+    public var currentLetter: BlockWeek? {
+        days.contains { $0.weekVariant != nil } && currentPhase != .deload ? .of(currentWeek) : nil
+    }
+
+    private func days(ofWeek week: Int) -> [BlockDay] {
+        days.filter { $0.weekVariant == nil || $0.weekVariant == BlockWeek.of(week).rawValue }
     }
 
     /// The phase of the week he is in, when the curve reaches that far.

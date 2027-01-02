@@ -10,6 +10,7 @@ import io.mrkuhne.mezo.feature.train.entity.GymScheduleSlotEntity;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.repository.GymScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.BlockDaysReader;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
@@ -62,6 +63,7 @@ public class HydrationShortfallProbe {
     private final LogFreshnessProbe logFreshnessProbe;
     /** Boop B7 K3 (mezo-r36n9.17): a session moved onto a day makes it a planned training day. */
     private final TrainDayAdjustmentPort dayAdjustments;
+    private final BlockDaysReader blockDays;
 
     /** Empty whenever the honest answer is "not enough to say anything" — see the gates inline. */
     @Transactional(readOnly = true)
@@ -103,7 +105,7 @@ public class HydrationShortfallProbe {
                 .map(GymScheduleSlotEntity::getDayOfWeek)
                 .filter(java.util.Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
-        boolean planned = EffectivePlanService.plannedGymDates(dows,
+        boolean planned = EffectivePlanService.plannedGymDates(dows, blockDays.active(userId),
                 dayAdjustments.effectiveSessions(userId, date, date), date, date).contains(date);
         if (planned) {
             return true;

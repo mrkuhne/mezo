@@ -76,6 +76,10 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     public var blockName: String?
     /// What the template was made for (gym days · minutes · weeks); a later change of any of them makes it stale.
     public var blockKey: String?
+    /// The programme's weeks are an A and a B one in turn (mezo-r36n9.593): the builder's switch, or the running block's.
+    public var blockAlternates: Bool?
+    /// The length the programme was picked with, before the alternating weeks changed it.
+    public var blockWeeks: Int?
     // Étel
     public var meals = 4
     /// He changed meals per day in this wizard run: a modify sends it only then (final review I1).
@@ -120,6 +124,33 @@ public struct RutinDraft: Codable, Equatable, Sendable {
         return blockTemplateId != nil && blockKey == blockInputs
     }
 
+    public var alternates: Bool { blockAlternates == true && (blockTemplateId != nil || seasonId != nil) }
+    /// The length the programmes are offered for: with another one the same pick would be a new block, without his B week.
+    public var programmeWeeks: Int { alternates ? blockWeeks ?? min(weeks, 8) : weeks }
+
+    /// The goal step's minus and plus: two alternating weeks grow by a round (5 · 7 · 9), one kind of week by one (4–8).
+    public mutating func stepWeeks(_ by: Int) {
+        let n = weeks + (alternates ? 2 * by : by)
+        guard (alternates ? 5...9 : 4...8).contains(n) else { return }
+        if alternates { setWeeks(n, alternates: true) } else { weeks = n }
+    }
+
+    /// The builder's switch or length on the programme he has: it stays his programme.
+    public mutating func setWeeks(_ n: Int, alternates on: Bool) {
+        let fresh = blockKey == blockInputs
+        if on, !alternates { blockWeeks = weeks }
+        if !on { blockWeeks = nil }
+        weeks = n
+        blockAlternates = on
+        if fresh { blockKey = blockInputs }
+    }
+
+    /// The programme he picked. Another one has one kind of week and the length from before the switch.
+    public mutating func pick(templateId: String, name: String?) {
+        if templateId != blockTemplateId, alternates { weeks = programmeWeeks; blockAlternates = nil; blockWeeks = nil }
+        blockTemplateId = templateId; blockName = name; blockKey = blockInputs
+    }
+
     static func minutes(_ clock: String?) -> Int? {
         guard let parts = clock?.split(separator: ":"), parts.count >= 2, let h = Int(parts[0]), let m = Int(parts[1]) else { return nil }
         return h * 60 + m
@@ -127,9 +158,10 @@ public struct RutinDraft: Codable, Equatable, Sendable {
 
     /// The running Rutin back in the wizard („Módosítás"): opens on the summary, the running block is kept unless he
     /// picks a new programme.
-    public init(modifying d: EvadDraft, seasonId: String) {
+    public init(modifying d: EvadDraft, seasonId: String, alternates: Bool = false) {
         self.init()
         self.seasonId = seasonId
+        if alternates { blockAlternates = true }
         self.lancaid = .skip                                     // a change of Rutin leaves his chains alone
         fixedStart = d.startDate
         step = RutinStep.resume(index: .max)
@@ -193,7 +225,8 @@ public struct RutinDraft: Codable, Equatable, Sendable {
         return String(format: "%02d:%02d", m / 60, m % 60)
     }
 
-    /// The first day of the Rutin: today, or the next Monday (a Monday today means the one a week later).
+    /// The first day of the Rutin: today, or the next Monday (a Monday today means the one a week later). Two alternating
+    /// weeks always start on a Monday.
     public func startDate(today: Date, calendar: Calendar) -> Date {
         let day = calendar.startOfDay(for: today)
         if let fixedStart {
@@ -201,9 +234,14 @@ public struct RutinDraft: Codable, Equatable, Sendable {
             f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
             if let d = f.date(from: fixedStart) { return d }
         }
-        if startToday { return day }
         let weekday = (calendar.component(.weekday, from: day) + 5) % 7      // 0 = hétfő
+        if startToday, !alternates || weekday == 0 { return day }
         return calendar.date(byAdding: .day, value: 7 - weekday, to: day) ?? day
+    }
+
+    /// „Ma indul": he asked for today and the block can start on it.
+    public func startsToday(_ today: Date, calendar: Calendar = .current) -> Bool {
+        startToday && calendar.isDate(startDate(today: today, calendar: calendar), inSameDayAs: today)
     }
 
     /// The season draft the server previews and approves.

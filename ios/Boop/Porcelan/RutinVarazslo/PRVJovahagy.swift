@@ -32,12 +32,13 @@ struct PRVJovahagy: View {
         let block = d.draft.gymDays.isEmpty ? "Még nincs edzésnap"
             : d.draft.needsProgramme ? "Válassz edzésprogramot, heti \(d.draft.gymDays.count) nap"
             : "\(d.draft.blockName ?? "Edzésblokk"), heti \(d.draft.gymDays.count) nap"
+        let weeks = !d.draft.needsProgramme && d.draft.alternates ? ", váltott hetek" : ""
         var r = [
             Row(symbol: "flame.fill", hue: .food, title: PRVLines.kcalLine(kcals), line: "\(rtNum(d.protein)) g fehérje, \(mode)", step: .hatas),
             Row(symbol: "chart.bar.fill", hue: .food, title: "Arány: \(rtStyleName(d.macroStyle))",
                 line: "fehérje \(rtNum(g.p)) g, szénhidrát \(rtNum(g.c)) g, zsír \(rtNum(g.f)) g", step: .arany),
             Row(symbol: "dumbbell.fill", hue: .load, title: block,
-                line: "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]), \(d.draft.sessionMinutes) perc" + (d.volley > 0 ? ", mellette \(d.volley) sport" : ""),
+                line: "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]), \(d.draft.sessionMinutes) perc" + weeks + (d.volley > 0 ? ", mellette \(d.volley) sport" : ""),
                 step: d.draft.needsProgramme ? .hangsuly : .program),
             Row(symbol: "fork.knife", hue: .food, title: "\(d.meals) étkezés, heti menü",
                 line: ([d.pickedRecipes.isEmpty ? "Atlas választ receptet" : "\(d.pickedRecipes.count) recept"] + (avoid.isEmpty ? [] : ["kerülöd: " + avoid.joined(separator: ", ")])).joined(separator: ", "),
@@ -53,7 +54,7 @@ struct PRVJovahagy: View {
     }
 
     var body: some View {
-        PRVStep(step: .jovahagy, title: "Így néz ki a Rutinod", why: PRVLines.approveMeans(d.draft)) {
+        PRVStep(step: .jovahagy, title: "Így néz ki a Rutinod", why: PRVLines.approveMeans(d.draft, today: d.clock())) {
             PRVRutinLead()
             VStack(spacing: 0) {
                 let rows = rows
@@ -69,7 +70,7 @@ struct PRVJovahagy: View {
             .padding(.vertical, 4)
             .background { PCRaised(radius: PC.tileRadius) }
         } foot: {
-            PRVFoot(step: .jovahagy, title: typeSize.isAccessibilitySize ? PRVLines.approveShort(d.draft) : PRVLines.approveTitle(d.draft))
+            PRVFoot(step: .jovahagy, title: typeSize.isAccessibilitySize ? PRVLines.approveShort(d.draft) : PRVLines.approveTitle(d.draft, today: d.clock()))
         }
     }
 }
@@ -184,9 +185,9 @@ struct PRVKesz: View {
     @State private var shown = false
     var body: some View {
         let start = d.draft.startDate(today: d.clock(), calendar: .current)
-        let lines = PRVLines.finale(blockBuilt: d.blockBuilt, startToday: d.draft.startToday, recipes: !d.draft.allowedRecipeIds.isEmpty,
+        let lines = PRVLines.finale(blockBuilt: d.blockBuilt, startToday: d.draft.startsToday(d.clock()), recipes: !d.draft.allowedRecipeIds.isEmpty,
                                     sleep: d.sleepText, supplements: d.draft.supplements.contains(where: \.on))
-        PCStepPage("Kész a Rutinod", why: PRVLines.finaleText(d.draft, start: start), scene: "siker") {
+        PCStepPage("Kész a Rutinod", why: PRVLines.finaleText(d.draft, start: start, today: d.clock()), scene: "siker") {
             VStack(spacing: 0) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { i, l in
                     if i > 0 { PCRule(inset: 52) }

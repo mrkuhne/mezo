@@ -94,7 +94,7 @@ struct TrainClientReadTests {
               "days":[
                 {"templateSessionId":"\#(sessionId)","dayLabel":"Hét","isCurrent":true,
                  "best":{"weightKg":80,"reps":8,"date":"2026-10-05"}},
-                {"templateSessionId":"\#(otherDay)","isCurrent":false}]},
+                {"templateSessionId":"\#(otherDay)","isCurrent":false,"workout":"Kar 1"}]},
             """#)
         stub.on("getTodayWorkout", .json(200, json))
         let first = try #require(try await train().todayWorkout().exercises.first)
@@ -105,7 +105,7 @@ struct TrainClientReadTests {
             scope: .day, source: .dayStale, allTimeBest: RecordSet(weightKg: 85, reps: 8, date: "2026-11-12"),
             days: [RecordDay(templateSessionId: UUID(uuidString: sessionId)!, dayLabel: "Hét", isCurrent: true,
                              best: RecordSet(weightKg: 80, reps: 8, date: "2026-10-05")),
-                   RecordDay(templateSessionId: UUID(uuidString: otherDay)!, isCurrent: false)]))
+                   RecordDay(templateSessionId: UUID(uuidString: otherDay)!, isCurrent: false, workout: "Kar 1")]))
     }
 
     /// An older server sends none of them; nothing is made up in their place.

@@ -7,10 +7,13 @@ import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.entity.json.WeekProposalLineJson;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseRepository;
 import io.mrkuhne.mezo.feature.train.repository.MesoWeekProposalRepository;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -18,9 +21,10 @@ import org.springframework.stereotype.Component;
 /**
  * The weekly pin (volume engine v2 S3, spec §6.4 "Load lines"): a weight or rep line he {@code kept} in the
  * run's weekly proposal for the current week holds that exercise at last week's load for the week — the
- * today view prescribes it hold-only. A line finds today's row by exercise id, else (a day edit re-mints
- * rows) by identity (catalog id / name) when the line sits on today's template day. Failure-isolated: any
- * error is logged and the day is served unpinned — the pin never breaks the today view.
+ * today view prescribes it hold-only, on every day its workout comes that week. A line finds today's row by exercise id
+ * ({@link LinkedRows}), else (a day edit re-mints rows) by identity (catalog id / name) when the line sits on a template
+ * day of today's workout. Failure-isolated: any error is logged and the day is served unpinned — the pin never breaks
+ * the today view.
  */
 @Slf4j
 @Component
@@ -29,6 +33,7 @@ class WeeklyPin {
 
     private final MesoWeekProposalRepository proposalRepository;
     private final ExerciseRepository exerciseRepository;
+    private final LinkedRows linkedRows;
 
     /**
      * Today's pinned row ids. {@code run} is the active run after the weekly rollover; {@code day} is the
@@ -55,15 +60,16 @@ class WeeklyPin {
         if (kept.isEmpty()) {
             return Set.of();
         }
-        Set<UUID> todayIds = new HashSet<>();
-        rows.forEach(r -> todayIds.add(r.getId()));
+        Map<UUID, UUID> todayRow = new HashMap<>();   // every row of the exercise -> the one on today's day
+        rows.forEach(r -> linkedRows.of(r).forEach(copy -> todayRow.put(copy.getId(), r.getId())));
         Set<UUID> pinned = new HashSet<>();
         Set<UUID> byIdentity = new HashSet<>();
-        int dayIndex = day.getOrderIndex() == null ? 0 : day.getOrderIndex();
+        Set<Integer> dayIndexes = linkedRows.days(createdBy, day).stream()
+            .map(d -> d.getOrderIndex() == null ? 0 : d.getOrderIndex()).collect(Collectors.toSet());
         for (WeekProposalLineJson line : kept) {
-            if (todayIds.contains(line.exerciseId())) {
-                pinned.add(line.exerciseId());
-            } else if (line.dayIndex() == dayIndex) {
+            if (todayRow.containsKey(line.exerciseId())) {
+                pinned.add(todayRow.get(line.exerciseId()));
+            } else if (dayIndexes.contains(line.dayIndex())) {
                 byIdentity.add(line.exerciseId());
             }
         }

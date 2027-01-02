@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
 import io.mrkuhne.mezo.feature.train.entity.MuscleGroupVolumeLogEntity;
 import io.mrkuhne.mezo.feature.train.entity.ProvenanceEnvelope;
+import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseRepository;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.MuscleGroupVolumeLogRepository;
@@ -14,8 +15,10 @@ import jakarta.persistence.EntityManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -58,7 +61,7 @@ public class VolumeLedger {
         if (meso.getVolumeModel() < 2) {
             return; // the old targets in the ledger are the migration's input — never overwrite them
         }
-        Map<String, Integer> setsByGroup = planSetsByGroup(createdBy, mesocycleId);
+        Map<String, Integer> setsByGroup = planSetsByGroup(createdBy, meso);
         Map<String, MuscleGroupVolumeLogEntity> existing = new TreeMap<>();
         volumeLogRepository.findByCreatedByAndMesocycleIdInOrderByMuscleAsc(createdBy, List.of(mesocycleId))
             .forEach(r -> existing.put(r.getMuscle(), r));
@@ -111,10 +114,15 @@ public class VolumeLedger {
     }
 
     /** Σ working_sets per coarse group over the run's template days; exempt exercises and groups
-     *  without a landmark entry (core, traps) never appear. */
-    private Map<String, Integer> planSetsByGroup(UUID createdBy, UUID mesocycleId) {
-        List<UUID> templateIds = MesoTemplateDays.ids(workoutSessionRepository
-            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(mesocycleId)));
+     *  without a landmark entry (core, traps) never appear. In a block that alternates two weeks the running
+     *  week's days count, and a group only the other week trains stays in with zero (mezo-r36n9.593). */
+    private Map<String, Integer> planSetsByGroup(UUID createdBy, MesocycleEntity meso) {
+        List<WorkoutSessionEntity> rows = workoutSessionRepository
+            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(meso.getId()));
+        List<UUID> templateIds = MesoTemplateDays.ids(rows);
+        String running = WeekVariant.ofWeek(MesoWeeks.clampWeek(meso.getStartDate(), meso.getWeeks()));
+        Set<UUID> resting = rows.stream().filter(d -> d.getWeekVariant() != null && !running.equals(d.getWeekVariant()))
+            .map(WorkoutSessionEntity::getId).collect(Collectors.toSet());
         Map<String, Integer> sets = new TreeMap<>();
         if (templateIds.isEmpty()) {
             return sets;
@@ -126,7 +134,7 @@ public class VolumeLedger {
             }
             String group = MuscleGroup.of(e.getMuscle());
             if (props.baselines().containsKey(group)) {
-                sets.merge(group, e.getWorkingSets(), Integer::sum);
+                sets.merge(group, resting.contains(e.getWorkoutSessionId()) ? 0 : e.getWorkingSets(), Integer::sum);
             }
         }
         return sets;

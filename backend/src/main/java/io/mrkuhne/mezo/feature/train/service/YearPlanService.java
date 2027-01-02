@@ -443,8 +443,10 @@ public class YearPlanService {
             .map(m -> {
                 Map<String, String> pr = m.getMusclePriorities() == null ? Map.of() : m.getMusclePriorities();
                 List<String> focus = order.stream().filter(g -> EMPHASIZE.equals(pr.get(g))).toList();
-                return new YearGenerator.Adopted(m.getId(), m.getStartDate(), Math.min(m.getWeeks(), MAX_LOADING_WEEKS),
-                    focus);
+                // a block of alternating weeks keeps its own length, up to 9 (mezo-r36n9.593)
+                int weeks = workoutSessions.existsByCreatedByAndMesocycleIdAndWeekVariantIsNotNull(owner, m.getId())
+                    ? m.getWeeks() : Math.min(m.getWeeks(), MAX_LOADING_WEEKS);
+                return new YearGenerator.Adopted(m.getId(), m.getStartDate(), weeks, focus);
             })
             .orElse(null);
     }
