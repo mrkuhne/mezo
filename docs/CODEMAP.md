@@ -169,7 +169,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/boop/boop.yml` — 5 operations
   - **endpoints:** GET /api/boop/brief · POST /api/boop/brief/regenerate · GET /api/boop/night ·
     PUT /api/boop/session-time · DELETE /api/boop/session-time
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/boop` — 17 IT + 14 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/boop` — 17 IT + 15 unit
   - **ITs:** `BoopBriefCapacityIT`, `BoopBriefCapacityOffIT`, `BoopBriefConcurrencyIT`, `BoopBriefFactsIT`,
     `BoopBriefLateWordsIT`, `BoopBriefParityIT`, `BoopBriefServiceIT`, `BoopContractIT`, `BoopDayAssemblerIT`,
     `BoopNightIT`, `BoopNightWrittenOnceIT`, `BoopRepositoriesIT`, `BoopSessionDoneIT`, `BoopSportLayerIT`,

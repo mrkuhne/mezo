@@ -48,7 +48,9 @@ import tools.jackson.databind.ObjectMapper;
  * The sleep page's read model (mezo-r36n9.595): the last 30 days' nights and the written evaluation of the last one.
  * A request never waits for the model: a night without its evaluation answers with the rule words and
  * {@code reviewState = writing}, and the model writes in the background. One evaluation belongs to one night
- * ({@code night_key}); a corrected night or a moved bedtime target gets a new one. A past day is never written again.
+ * ({@code night_key}); a corrected night or a moved bedtime target gets a new one. While the new one is written, the
+ * words the model wrote of the same night stay (mezo-r36n9.634): only the evening or tonight's bedtime moved, so
+ * they are still true of the night. A past day is never written again.
  */
 @Slf4j
 @Service
@@ -79,7 +81,8 @@ public class BoopNightService {
     /** What was asked of the model for each user's night; a restart starts the count again. */
     private final Map<String, Asked> asked = new ConcurrentHashMap<>();
 
-    private record Asked(int times, String key) {}
+    /** {@code failedAt}: the model gave nothing usable and the words it wrote before were kept; it is not asked again at once. */
+    private record Asked(int times, String key, Instant failedAt) {}
 
     public BoopNightService(SleepLogRepository sleepLogs, DaytimeSleepService daytimeSleeps,
                             SleepAnchorPort sleepAnchor, SleepTargetPort sleepTarget,
@@ -135,10 +138,13 @@ public class BoopNightService {
             out.setBefore(before(evening, words.before()));
             return out;
         }
-        out.setReviewState(writer.available() && mayAsk(owner, date) ? WRITING : READY);
+        out.setReviewState(writer.available() && mayAsk(owner, date, now) ? WRITING : READY);
+        // the model's own words are still about this night and this bedtime: they stay until new ones are there
+        Optional<BoopNightReviewEntity> kept = kept(stored, nightPart(last, bedtime(owner, date)));
         // the rule words need nothing of the day before: that day is assembled for the model only
-        out.setReview(dto(facts(owner, date, now, nights, last, day, null, evening).ruleReview()));
-        out.setBefore(before(evening, null));
+        out.setReview(dto(kept.isPresent() ? objectMapper.readValue(kept.get().getPayload(), NightReview.class)
+            : facts(owner, date, now, nights, last, day, null, evening).ruleReview()));
+        out.setBefore(before(evening, null)); // what changed is named at once: the rule's sentence on the evening
         prepare(owner, date, now, nights, last, day, evening);
         return out;
     }
@@ -148,6 +154,9 @@ public class BoopNightService {
      * it is stored (or when there was nothing to do), never exceptionally.
      */
     public CompletableFuture<Void> prepare(UUID owner, LocalDate date, Instant now) {
+        if (date.isBefore(now.atZone(zone).toLocalDate())) { // a past day is never written again
+            return CompletableFuture.completedFuture(null);
+        }
         List<Night> nights = nights(owner, date);
         Night last = lastNight(nights, date);
         if (last == null || !writer.available()) {
@@ -159,10 +168,12 @@ public class BoopNightService {
 
     private CompletableFuture<Void> prepare(UUID owner, LocalDate date, Instant now, List<Night> nights, Night last,
                                             BoopDay day, NightEvening evening) {
-        if (!writer.available() || !mayAsk(owner, date)) {
+        if (!writer.available() || !mayAsk(owner, date, now)) {
             return CompletableFuture.completedFuture(null);
         }
-        String key = key(last, bedtime(owner, date), evening);
+        LocalTime bedtime = bedtime(owner, date);
+        String key = key(last, bedtime, evening);
+        String nightPart = nightPart(last, bedtime);
         if (isCurrent(reviews.findByCreatedByAndDate(owner, date), key, now)) {
             return CompletableFuture.completedFuture(null);
         }
@@ -179,7 +190,7 @@ public class BoopNightService {
             return job;
         }
         asked.keySet().removeIf(k -> !k.endsWith(date.toString()));
-        asked.merge(askedOf(owner, date), new Asked(1, key), (a, b) -> new Asked(a.times() + 1, key));
+        asked.merge(askedOf(owner, date), new Asked(1, key, null), (a, b) -> new Asked(a.times() + 1, key, null));
         try {
             executor.execute(() -> {
                 try {
@@ -187,9 +198,16 @@ public class BoopNightService {
                         NightReview r = writer.write(facts(owner, date, now, nights, last, day,
                             assembler.assemble(owner, date.minusDays(1)), evening));
                         Asked latest = asked.get(askedOf(owner, date));
-                        if (latest == null || latest.key().equals(key)) { // else the night changed meanwhile: newer words are coming
-                            store.save(owner, date, key, objectMapper.writeValueAsString(r), r.aiWords(), now);
+                        if (latest != null && !latest.key().equals(key)) {
+                            return; // the night changed meanwhile: newer words are coming
                         }
+                        if (!r.aiWords() && kept(reviews.findByCreatedByAndDate(owner, date), nightPart).isPresent()) {
+                            // the model gave nothing usable: what it wrote of this night before is worth more than
+                            // the rule words, so it stays, and the model is asked again later
+                            asked.computeIfPresent(askedOf(owner, date), (k, a) -> new Asked(a.times(), a.key(), now));
+                            return;
+                        }
+                        store.save(owner, date, key, nightPart, objectMapper.writeValueAsString(r), r.aiWords(), now);
                     });
                 } catch (RuntimeException e) {
                     log.warn("Night evaluation not stored: {}", e.getMessage());
@@ -205,9 +223,15 @@ public class BoopNightService {
         return job;
     }
 
-    private boolean mayAsk(UUID owner, LocalDate date) {
+    private boolean mayAsk(UUID owner, LocalDate date, Instant now) {
         Asked a = asked.get(askedOf(owner, date));
-        return a == null || a.times() < WRITES_A_DAY;
+        return a == null || a.times() < WRITES_A_DAY && (a.failedAt() == null
+            || Duration.between(a.failedAt(), now).compareTo(BoopBriefService.RULE_RETRY) >= 0);
+    }
+
+    /** The model's words of this very night and bedtime, under whatever evening they were written. */
+    private static Optional<BoopNightReviewEntity> kept(Optional<BoopNightReviewEntity> stored, String nightPart) {
+        return stored.filter(r -> r.isAiWords() && nightPart.equals(r.getNightPart()));
     }
 
     private static String askedOf(UUID owner, LocalDate date) {
@@ -258,7 +282,18 @@ public class BoopNightService {
      * evening is part of it: a meal or a workout that reaches the server after the night belongs into the words.
      */
     static String key(Night n, LocalTime bedtimeTarget, NightEvening evening) {
-        String s = "v1|" + n + "|" + bedtimeTarget + "|" + (evening == null ? "" : evening.text());
+        return hash("v1|" + n + "|" + bedtimeTarget + "|" + (evening == null ? "" : evening.text()));
+    }
+
+    /**
+     * The night's own figures and tonight's bedtime, without the evening: while it stands, the words are still true of
+     * the night and name the right bedtime.
+     */
+    static String nightPart(Night n, LocalTime bedtimeTarget) {
+        return hash("v1|" + n + "|" + bedtimeTarget);
+    }
+
+    private static String hash(String s) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {

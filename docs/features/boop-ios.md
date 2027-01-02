@@ -1919,6 +1919,15 @@ the rule words. A request never waits for the model; `NightReviewListener` start
 corrected, because one sync of the phone sends the night first and the workouts and the pulse after it. It asks only for an
 active user whose background AI is allowed (`AiCreditGate`), and `BoopNightService` tries at most 6 times a day per user. It looks for a
 stored evaluation again after taking the in-flight slot, so two requests that meet pay for one write (`mezo-r36n9.626`).
+**While new words are written, the model's own stay** (`mezo-r36n9.634`): `night_part` (changeset
+`202701021440_mezo-r36n9.634_boop_night_review_night_part.sql`) is the hash of the night's figures and tonight's bedtime,
+without the evening. When only the evening moved, `get` answers with the stored words (`reviewState = writing` while the
+model may be asked, else `ready`), and the sentence on the evening is the rule's, which names what is new at once. A
+corrected night, a moved bedtime, a row from before the column, or stored rule words give the rule words as before. A
+rewrite that gives nothing usable does not replace kept words: they stay and the model is asked again after
+`RULE_RETRY`. `NightReviewListener` is also a `FactChangeListener` ([`lifelog.md`](lifelog.md) §3): a daytime sleep, meal,
+water, workout, daily metric, day marker, check-in or day adjustment of yesterday or today starts the same delayed write,
+so the page seldom has to start it (a late pulse has no fact kind and still waits for the page).
 
 What happened before the night (`mezo-r36n9.595`): `NightEveningReader` collects the evening (sport, gym and wearable
 workouts, meals, water, day markers, the check-in's tension, the day's load, heart-rate buckets) and `NightEvening`, pure

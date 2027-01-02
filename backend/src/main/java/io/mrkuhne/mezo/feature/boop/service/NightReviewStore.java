@@ -17,7 +17,8 @@ public class NightReviewStore {
     private final BoopNightReviewRepository reviews;
 
     @Transactional
-    public void save(UUID owner, LocalDate date, String nightKey, String payload, boolean aiWords, Instant at) {
+    public void save(UUID owner, LocalDate date, String nightKey, String nightPart, String payload, boolean aiWords,
+                     Instant at) {
         BoopNightReviewEntity row = reviews.findByCreatedByAndDate(owner, date).orElseGet(() -> {
             BoopNightReviewEntity fresh = new BoopNightReviewEntity();
             fresh.setCreatedBy(owner);
@@ -25,6 +26,7 @@ public class NightReviewStore {
             return fresh;
         });
         row.setNightKey(nightKey);
+        row.setNightPart(nightPart);
         row.setPayload(payload);
         row.setAiWords(aiWords);
         row.setGeneratedAt(at);
