@@ -112,6 +112,8 @@ final class AtlasScenarioRunner {
         d.llm().relations(s);
         Map<String, String> actions = new HashMap<>();
         eventOrder = 0;
+        // the hour stands in the day's summary, whose vector is recorded: it must not depend on the scenarios before
+        logged = 0;
         for (AtlasScenario.Event e : s.events()) {
             eventOrder++;
             UUID user = persona(s, personas, e.persona());
