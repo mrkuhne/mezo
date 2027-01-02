@@ -72,6 +72,10 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 
 > **2026-12-31 — reviewed after `mezo-r36n9.595` (no companion change).** Only the test double `FakeCompanionLlm` learned to answer the sleep evaluation; the evaluation itself is `BoopNightService` ([`boop-ios.md`](boop-ios.md)).
 
+> **2027-01-02 — the memory searches of Atlas's own messages count as background (`mezo-r36n9.485.51`).** 2 s per retriever
+> instead of 200 ms, embed label `recall_embed_background`; a question's recall is unchanged. Details: §„Two retriever
+> budgets, by who waits”.
+
 > **2027-01-02 — what was let go about a person can come back (`mezo-r36n9.485.52`, switch `mezo.people.way-back` /
 > `MEZO_PEOPLE_WAY_BACK`, on in production since 2027-01-02, decision #364).** `person_fact` records why, when and by what message or day a fact was
 > switched off (`retired_how`: replaced · retracted · undone; always, whatever the switch says). With the switch on the turn
@@ -2722,6 +2726,12 @@ budget above the retriever deadline so the two can never collapse back into one 
 seconds, nearly always in a job, and gets `execution.background-retriever-timeout-ms` (2 s, env `MEZO_MEMORY_BACKGROUND_RETRIEVER_TIMEOUT_MS`; 200
 restores the old behaviour). Reason: the word search takes 90–220 ms over about 310 memories and grows with them, so
 the short budget cut it out of every nightly extraction, weekly memoir and prediction after 2026-12-25.
+
+One recall can differ from its policy: `MemoryRequest.inBackground()` (`mezo-r36n9.485.51`). The same memory tools serve a
+conversation and a message Atlas writes (feed cards, the window message): `search_personal_memory` recalls as
+`CHAT_AMBIENT`, `find_similar_past_days` as `SIMILAR_DAYS`. In the second case nobody waits, so those recalls get the
+background budget and the background embed label; everything else about them (shape, limits, sensitivity) is unchanged.
+Ask `MemoryRequest.someoneWaits()`, not the policy. The marker is `ToolContexts.STARTED_BY_ATLAS`.
 
 **The word search's bound (`mezo-r36n9.485.50`, switch `bounded-word-search`).** Without the switch `LexicalMemoryQuery` checks
 every memory for similar words (`:query <% search_text`) and scores every match with `similarity` and `word_similarity`: about

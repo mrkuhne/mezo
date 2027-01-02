@@ -15,6 +15,9 @@ import io.mrkuhne.mezo.feature.companion.memory.service.MemoryCandidateFusion.Fu
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryQueryEmbedder;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryQueryRewriter;
 import io.mrkuhne.mezo.feature.companion.service.ConversationService;
+import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
+import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
+import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
 import io.mrkuhne.mezo.feature.meal.entity.MealEntity;
 import io.mrkuhne.mezo.feature.meal.repository.MealRepository;
 import io.mrkuhne.mezo.feature.meal.service.MealCoachService;
@@ -29,11 +32,15 @@ import io.mrkuhne.mezo.support.populator.PantryItemPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -189,6 +196,7 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
     @Autowired private CapturingEmbeddingPort capturingEmbeddingPort;
     @Autowired private MemoryQueryEmbedder memoryQueryEmbedder;
     @Autowired private LlmCallContextHolder taggingContextHolder;
+    @Autowired private CompanionToolRegistry toolRegistry;
 
     @BeforeEach
     void resetCapture() {
@@ -338,5 +346,29 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
         assertThat(captured).isNotNull();
         assertThat(captured.feature()).isEqualTo("companion_recall");
         assertThat(captured.operation()).isEqualTo("recall_embed");
+    }
+
+    /** mezo-r36n9.485.51: the same memory tools serve a conversation and a message Atlas writes; only in the first does
+     *  someone wait for them. */
+    @ParameterizedTest
+    @CsvSource({"search_personal_memory, query", "find_similar_past_days, description"})
+    void testMemoryTool_shouldEmbedInTheBackground_onlyWhileAtlasWritesAMessageOfItsOwn(String tool, String argument) {
+        UUID owner = databasePopulator.populateUser(tool + "@test.local");
+        ToolCallAudit audit = new ToolCallAudit(6, 12);
+        Map<String, Object> asked = toolRegistry.toolContext(owner, audit);
+        Map<String, Object> startedByAtlas = new HashMap<>(asked);
+        startedByAtlas.put(ToolContexts.STARTED_BY_ATLAS, true);
+
+        call(toolRegistry.feedCallbacks(audit), tool, argument, startedByAtlas);
+        assertThat(capturingEmbeddingPort.captured().operation()).isEqualTo("recall_embed_background");
+
+        capturingEmbeddingPort.reset();
+        call(toolRegistry.conversationCallbacks(audit), tool, argument, asked);
+        assertThat(capturingEmbeddingPort.captured().operation()).isEqualTo("recall_embed");
+    }
+
+    private static void call(List<ToolCallback> tools, String tool, String argument, Map<String, Object> context) {
+        tools.stream().filter(t -> t.getToolDefinition().name().equals(tool)).findFirst().orElseThrow()
+                .call("{\"" + argument + "\":\"Mi történt Boglárkával?\"}", new ToolContext(context));
     }
 }

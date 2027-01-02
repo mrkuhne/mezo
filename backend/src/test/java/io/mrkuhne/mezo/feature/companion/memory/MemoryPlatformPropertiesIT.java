@@ -75,7 +75,7 @@ class MemoryPlatformPropertiesIT {
             assertThat(properties.fusion().retrieverWeights()).containsEntry("dense", 1.0);
             assertThat(properties.execution().retrieverTimeoutMs()).isEqualTo(200);
             assertThat(ConsumerPolicy.values()).allSatisfy(policy ->
-                    assertThat(properties.execution().retrieverTimeoutMsFor(policy)).as(policy.name())
+                    assertThat(properties.execution().retrieverTimeoutMsFor(policy.someoneWaits())).as(policy.name())
                             .isEqualTo(policy == ConsumerPolicy.CHAT_AMBIENT || policy == ConsumerPolicy.SIMILAR_DAYS
                                     ? 200 : 2000));
             // mezo-iddo: the embedding budget must stay far above the retriever deadline — the two

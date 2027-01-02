@@ -200,7 +200,7 @@ class MemoryToolsSimilarDaysIT extends AbstractIntegrationTest {
         }
 
         @Override
-        public Recall recall(UUID userId, String query, int limit, OpenAreas areas) {
+        public Recall recall(UUID userId, String query, int limit, OpenAreas areas, boolean background) {
             throw new IllegalStateException("retrieval exploded");
         }
     }

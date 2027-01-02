@@ -30,13 +30,16 @@ public record MemoryRequest(
          *  policy and the question. Read only while the gate is on. */
         OpenAreas areas,
         /** Atlas 4.4 (fast-recall): the question's embedding the caller already started; {@code null} = not started. */
-        QueryEmbedding embedding) {
+        QueryEmbedding embedding,
+        /** mezo-r36n9.485.51: nobody waits for this recall though its policy is one where someone does — the search tool
+         *  while Atlas writes a message of its own. */
+        boolean background) {
 
     public MemoryRequest(UUID userId, ConsumerPolicy consumerPolicy, String currentQuery,
             List<CompanionLlm.Turn> shortConversationHistory, LocalDate asOf, int maxTokenBudget,
             UUID conversationId, boolean deep, Set<UUID> recallableFactIds, RecallPlan plan, OpenAreas areas) {
         this(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf, maxTokenBudget, conversationId,
-                deep, recallableFactIds, plan, areas, null);
+                deep, recallableFactIds, plan, areas, null, false);
     }
 
     public MemoryRequest(UUID userId, ConsumerPolicy consumerPolicy, String currentQuery,
@@ -62,16 +65,26 @@ public record MemoryRequest(
 
     public MemoryRequest withRecallableFactIds(Set<UUID> ids) {
         return new MemoryRequest(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf,
-                maxTokenBudget, conversationId, deep, ids, plan, areas, embedding);
+                maxTokenBudget, conversationId, deep, ids, plan, areas, embedding, background);
     }
 
     public MemoryRequest withAreas(OpenAreas open) {
         return new MemoryRequest(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf,
-                maxTokenBudget, conversationId, deep, recallableFactIds, plan, open, embedding);
+                maxTokenBudget, conversationId, deep, recallableFactIds, plan, open, embedding, background);
     }
 
     public MemoryRequest withEmbedding(QueryEmbedding started) {
         return new MemoryRequest(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf,
-                maxTokenBudget, conversationId, deep, recallableFactIds, plan, areas, started);
+                maxTokenBudget, conversationId, deep, recallableFactIds, plan, areas, started, background);
+    }
+
+    public MemoryRequest inBackground() {
+        return new MemoryRequest(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf,
+                maxTokenBudget, conversationId, deep, recallableFactIds, plan, areas, embedding, true);
+    }
+
+    /** Whether a person waits for this recall: decides the retrievers' time budget and the embedding's cost label. */
+    public boolean someoneWaits() {
+        return !background && consumerPolicy.someoneWaits();
     }
 }

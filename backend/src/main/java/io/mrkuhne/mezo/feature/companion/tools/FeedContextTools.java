@@ -6,7 +6,6 @@ import io.mrkuhne.mezo.feature.lifelog.ai.DerivedOperation;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
@@ -34,7 +33,7 @@ public class FeedContextTools {
         if (query == null || query.isBlank()) return "Adj meg keresőkérdést.";
         var date = (LocalDate) ctx.getContext().getOrDefault(AS_OF_DATE, LocalDate.now());
         var caller = (LlmCallContext) ctx.getContext().getOrDefault(CALLER, LlmCallContext.UNBOUND);
-        var result = memory.search(ToolContexts.userId(ctx), null, query, List.of(), date,
+        var result = memory.searchInBackground(ToolContexts.userId(ctx), query, date,
                 caller.derived(DerivedOperation.MEMORY_READ), gate.proactive());
         var audit = ToolContexts.audit(ctx);
         result.refs().forEach(r -> audit.addRef(r.kind(), r.id(), r.label()));

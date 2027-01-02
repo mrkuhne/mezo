@@ -230,7 +230,7 @@ public class MemoryObservatoryService {
         // copies kept in step by hand (mezo-eq85.10 fix round 2, FIX C). It raises on a total
         // outage of the retrievers the run asked (FIX A) instead of handing back an empty list
         // this surface would render as "nincs ilyen napod"; the failure propagates to the FE.
-        SimilarDaysRecall.Recall recall = similarDaysRecall.recall(userId, query, limit, OpenAreas.ALL); // his own screen
+        SimilarDaysRecall.Recall recall = similarDaysRecall.recall(userId, query, limit, OpenAreas.ALL, false); // his own screen
         List<SimilarDayItem> items = new ArrayList<>();
         int rank = 0;
         for (MemoryContextItem item : recall.days()) {
