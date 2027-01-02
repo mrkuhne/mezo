@@ -310,7 +310,7 @@ struct PIFactRow: View {
 
 // MARK: - 1. Rólad
 
-/// 3 · „Szia, ‹név›. Férfi vagy nő?" The two tiles carry the two figures; from here every scene follows the choice.
+/// 3 · „Szia, ‹név›. Férfi vagy nő?" Two plain tiles: the answer feeds the calculations, the pictures show Atlas for everyone.
 struct PINemPage: View {
     @Bindable var m: IndulasModel
     @Environment(\.dynamicTypeSize) private var typeSize

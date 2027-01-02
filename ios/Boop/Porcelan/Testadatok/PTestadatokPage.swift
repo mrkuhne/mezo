@@ -115,7 +115,7 @@ struct PTestadatokPage: View {
             HStack(spacing: 8) {
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onClose)
                 if !leads {
-                    // no scene (no sex in the profile, accessibility sizes): the title moves up beside the back button
+                    // no scene (accessibility sizes): the title moves up beside the back button
                     Text("Testadatok").font(PCFont.group).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
                         .accessibilityAddTraits(.isHeader)
                 }

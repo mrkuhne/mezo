@@ -93,6 +93,7 @@ def patch(B, V, kind, box=None, scene=False):
         soft = 5
     mk = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * soft + 1)).filter(ImageFilter.GaussianBlur(soft))
     o = np.asarray(V).copy(); o[..., 3] = (o[..., 3].astype(np.float32) * np.asarray(mk) / 255 * solid).astype(np.uint8)
+    o[o[..., 3] == 0] = 0   # an emptied picture under the see-through part: the file is a tenth of the size
     return Image.fromarray(o), f'kept {int((o[..., 3] > 8).sum())} px, ' + note, box
 
 def figure(key):

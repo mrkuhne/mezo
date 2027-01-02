@@ -29,7 +29,7 @@ extension PCFigure {
     private static let standing: Set<String> = [
         "iras", "futas", "piheno", "roplabda", "test", "hat", "mell", "lab", "far", "torzs", "ugras", "suly", "joga", "tura",
         "foci", "kosar", "tenisz", "trx", "cross", "sport", "merleg", "alvas", "cel", "eletmod", "seta", "terheles", "regen", "ebredes",
-        "terem", "szunet", "kihagy", "ci-body-1", "ci-motivation-1",
+        "terem", "szunet", "kihagy",
     ]
 }
 
@@ -271,14 +271,21 @@ public struct PCFigureImage: View {
     private var moves: Bool {
         !reduceMotion && !ProcessInfo.processInfo.isLowPowerModeEnabled && !UserDefaults.standard.bool(forKey: "pcStill")
     }
+    /// The two loops start again when the picture or the Reduce Motion setting changes; Low Power Mode is read every round.
+    private var key: String { "\(name)|\(reduceMotion)" }
+
     public var body: some View {
         Image(name, bundle: .main).resizable()
             .overlay { if let glow { Image(glow, bundle: .main).resizable().opacity(lit) } }
             .overlay { if let blink { Image(blink, bundle: .main).resizable().opacity(closed ? 1 : 0) } }
-            .task(id: name) {
-                guard moves, blink != nil else { return }
+            .accessibilityHidden(true)   // decoration at every call site
+            .task(id: key) {
+                closed = false
+                guard blink != nil else { return }
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(Double.random(in: 2.6...5.5)))
+                    guard !Task.isCancelled else { break }
+                    guard moves else { continue }
                     let twice = Int.random(in: 0..<5) == 0
                     for _ in 0..<(twice ? 2 : 1) {
                         closed = true
@@ -288,13 +295,16 @@ public struct PCFigureImage: View {
                     }
                 }
             }
-            .task(id: name) {
-                guard moves, glow != nil else { return }
+            .task(id: key) {
+                lit = 0
+                guard glow != nil else { return }
                 try? await Task.sleep(for: .seconds(1.2))
                 while !Task.isCancelled {
-                    withAnimation(.easeInOut(duration: 1.1)) { lit = 1 }
-                    try? await Task.sleep(for: .seconds(1.5))
-                    withAnimation(.easeInOut(duration: 1.6)) { lit = 0 }
+                    if moves {
+                        withAnimation(.easeInOut(duration: 1.1)) { lit = 1 }
+                        try? await Task.sleep(for: .seconds(1.5))
+                        withAnimation(.easeInOut(duration: 1.6)) { lit = 0 }
+                    }
                     try? await Task.sleep(for: .seconds(Double.random(in: 5...8)))
                 }
             }

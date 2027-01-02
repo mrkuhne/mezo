@@ -15,8 +15,8 @@ struct PSplash: View {
     }
 }
 
-/// Signed in, but the server does not answer: the same words and the same one action as the old page. The character
-/// stands in when the person's profile is known; otherwise the Atlas mark, dimmed.
+/// Signed in, but the server does not answer: the same words and the same one action as the old page. Atlas stands
+/// in when the picture fits (not at the accessibility text sizes); otherwise the Atlas mark, dimmed.
 struct POffline: View {
     @Environment(Session.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize

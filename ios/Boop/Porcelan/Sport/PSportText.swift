@@ -14,7 +14,7 @@ enum PSportText {
         return item.map { TrainScene.sport($0.kind, label: $0.label) } ?? TrainScene.anySport
     }
 
-    /// The object shown when the profile has no sex (the Edzés page's sport card uses the same three).
+    /// The object that stands for a sport where no picture fits (the Edzés page's sport card uses the same three).
     static func object(_ kind: SportKind) -> (name: String, symbol: String) {
         switch kind {
         case .volleyball: ("pc-obj-ropi", "volleyball.fill")
