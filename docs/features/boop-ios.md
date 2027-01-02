@@ -18,6 +18,10 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2027-01-02 — Ma's message begins on the card and opens in place (`mezo-r36n9.648`, decision #TBD).** Owner: „a subtitle rész is
+> nagyon rövid alatta, 1 mondat. lehetne hosszabb, fadelve és koppintásra expandel”. `PMaAtlasCard` shows the start of the text with a
+> fading end; details in *Porcelán Ma: the layout*, **Lead**. App only.
+
 > **2027-01-02 — Ma's lead says something, and shows that there is more to read (`mezo-r36n9.642`, decision #366).** The „Következik” row
 > is off the card (`PMaNext.swift` removed); „Elolvasom” / „Tovább olvasom” stands in its place. The title and the one sentence come
 > from the server, whose rules for them are new ([`proactive.md`](proactive.md) top entry). Details: *Porcelán Ma: the layout*.
@@ -2458,10 +2462,14 @@ Ma (`ios/Boop/Porcelan/Ma/PMaPage.swift`) reads top to bottom; what a section sh
 by `maSections`, the order is the page's own.
 
 - **Lead** (`PMaAtlasCard.swift`, no pane of its own, words left and figure right on the landscape since 2026-12-31): Atlas's headline and one sentence, or his newest message of the day with the
-  „Új üzenet” / „Atlas üzenete” line (§ *Atlas's messages of the day*); the whole card opens the message sheet, and when
-  there is a longer text behind it (`maHasMoreToRead`: a message's or that day's brief's text, or a finished day's review) a button under the words
-  says so: **„Elolvasom”** (`PCPrimaryButton`) while the message is new, **„Tovább olvasom”** (`PCQuietButton`) once read. VoiceOver has
-  the card as the one door. The „Következik” row that stood there is gone (owner, 2027-01-02, `mezo-r36n9.642`): the day's things are in
+  „Új üzenet” / „Atlas üzenete” line (§ *Atlas's messages of the day*). Under the sentence **the text itself begins and fades out**
+  after about five lines (`maReadable`: the message, before the first one that day's brief); a tap on the card, the text or the
+  button („Elolvasom” while new, „Tovább olvasom” once read) **opens the whole of it in place**, another tap closes it
+  (owner, 2027-01-02, `mezo-r36n9.648`). Open, it has two quiet buttons: „Beszéljük meg” (the chat) and „Többi üzenet” (the
+  sheet: the day's other messages, the earlier days). A text that fits is shown whole. Opening today's newest message marks it
+  read. The open text is held (`PMaPage.reading`), so a newer or rewritten message never changes it under his eyes; closing it,
+  another day or leaving the app lets it go. A finished day's review opens in the sheet only. VoiceOver: the card is the door and
+  says whether it is open; the open text is read by paragraph. The „Következik” row that stood there is gone (owner, 2027-01-02, `mezo-r36n9.642`): the day's things are in
   „A nap menete” below, the check-in behind the „+”, the day's close in Napló and behind the bell. Without a brief the lead is
   the skeleton, the problem line with „Újra”, or the empty tile.
 - **Readings**: the three dials (Terhelés, Regeneráció, Alvás) on one card, each opening its score page.
