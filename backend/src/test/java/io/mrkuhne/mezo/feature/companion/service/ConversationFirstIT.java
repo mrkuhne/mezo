@@ -7,6 +7,8 @@ import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.api.dto.StreamDelta;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
@@ -35,6 +37,7 @@ class ConversationFirstIT extends AbstractIntegrationTest {
     @Autowired private io.mrkuhne.mezo.feature.companion.tools.ConversationContextTools contextTools;
     @Autowired private io.mrkuhne.mezo.support.populator.MemoryItemPopulator memories;
     @Autowired private io.mrkuhne.mezo.feature.companion.EmbeddingPort embeddings;
+    @Autowired private LlmCallContextHolder callContext;
 
     private static final String SLEEP_PLAN = " [fake-plan:{\"needsData\":true,\"steps\":["
             + "{\"tool\":\"get_recovery\",\"args\":{\"scope\":\"sleep\",\"days\":3},\"why\":\"folytatás\"}]}]";
@@ -209,7 +212,7 @@ class ConversationFirstIT extends AbstractIntegrationTest {
         UUID other = users.populateUser("free-memory-other@test.local");
         var conversation = conversations.conversation(user);
         String query = "kirándulás";
-        float[] vector = embeddings.embedQuery(query);
+        float[] vector = callContext.runWith(CallLabels.direct(), () -> embeddings.embedQuery(query));
         memory(user, "Saját kirándulás a hegyre.", vector);
         memory(other, "IDEGEN TITKOS kirándulás.", vector);
         var answer = chatService.sendMessage(user, conversation.getId(), request("Emlékszel rá? "

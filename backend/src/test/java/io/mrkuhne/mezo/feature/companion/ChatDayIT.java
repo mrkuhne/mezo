@@ -5,30 +5,42 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.biometrics.checkin.entity.CheckInEntity;
 import io.mrkuhne.mezo.feature.biometrics.checkin.entity.CheckInSnapshotEntity;
 import io.mrkuhne.mezo.feature.biometrics.checkin.repository.CheckInSnapshotRepository;
-import io.mrkuhne.mezo.feature.companion.service.BoopDayContext;
-import io.mrkuhne.mezo.feature.companion.service.BoopDayContext.DayBlock;
-import io.mrkuhne.mezo.feature.companion.service.BoopDayContext.DayChip;
+import io.mrkuhne.mezo.feature.companion.service.ChatDay;
+import io.mrkuhne.mezo.feature.companion.service.ChatDay.Day;
+import io.mrkuhne.mezo.feature.companion.service.ChatDay.DayChip;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.companion.tools.DayTools;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
 import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
+import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity;
+import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity;
+import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.wearable.entity.DailyMetricEntity;
 import io.mrkuhne.mezo.feature.wearable.repository.DailyMetricRepository;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.BiometricProfilePopulator;
 import io.mrkuhne.mezo.support.populator.CalendarEventPopulator;
 import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import io.mrkuhne.mezo.support.populator.DailyMetricPopulator;
 import io.mrkuhne.mezo.support.populator.GoalPopulator;
 import io.mrkuhne.mezo.support.populator.IntentionPopulator;
+import io.mrkuhne.mezo.support.populator.JournalPopulator;
 import io.mrkuhne.mezo.support.populator.MealPopulator;
+import io.mrkuhne.mezo.support.populator.MedicationDosePopulator;
+import io.mrkuhne.mezo.support.populator.MedicationPopulator;
+import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
+import io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator;
 import io.mrkuhne.mezo.support.populator.RunningPopulator;
 import io.mrkuhne.mezo.support.populator.SleepGoalPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
 import io.mrkuhne.mezo.support.populator.WorkoutTimeOverridePopulator;
-import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -40,16 +52,18 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Boop B3 (mezo-r36n9.13, spec §7.6): the deterministic "Ma" block Boop's chat carries every turn, the
- * "Boop látja" chips built from the same block, the rule-based ready questions and the two day read tools.
+ * Boop B3 (mezo-r36n9.13, spec §7.6): the block the chat carries every turn — the shared context (mezo-r36n9.585) and
+ * what is worked out for the chat —, the "Boop látja" chips built from the same day, the rule-based ready questions and
+ * the two day read tools.
  */
 @Transactional
 @ActiveProfiles("companion-fake")
-class BoopDayContextIT extends AbstractIntegrationTest {
+class ChatDayIT extends AbstractIntegrationTest {
 
     /** A Thursday; the owner's "now" is noon Budapest time. */
     private static final LocalDate DAY = LocalDate.of(2026, 11, 12);
@@ -57,7 +71,7 @@ class BoopDayContextIT extends AbstractIntegrationTest {
     private static final Instant NOON = DAY.atTime(12, 0).atZone(ZONE).toInstant();
     private static final String SECRET_TITLE = "Titkos ügyféltárgyalás a Kovács Bt-vel";
 
-    @Autowired private BoopDayContext context;
+    @Autowired private ChatDay chatDay;
     @Autowired private DayTools dayTools;
     @Autowired private OwnerToday ownerToday;
     @Autowired private DatabasePopulator databasePopulator;
@@ -75,17 +89,26 @@ class BoopDayContextIT extends AbstractIntegrationTest {
     @Autowired private WorkoutTimeOverridePopulator timeOverrides;
     @Autowired private WeightLogPopulator weights;
     @Autowired private RunningPopulator running;
+    @Autowired private JournalPopulator journal;
+    @Autowired private LifeContext lifeContext;
+    @Autowired private MemoryItemPopulator memoryItems;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private BiometricProfilePopulator profiles;
+    @Autowired private RecoveryPeriodPopulator recoveries;
+    @Autowired private MedicationPopulator medications;
+    @Autowired private MedicationDosePopulator doses;
 
-    // mezo-r36n9.468 (owner 2026-12-14): the recent days and the last logged values ride after „Ma”
+    // mezo-r36n9.468 (owner 2026-12-14: „nem vette bele, hogy tegnap voltam edzeni”)
     @Test
-    void testRecent_shouldShowTheLastDaysAndLastValues_whenTodayHasNothingLogged() {
-        UUID user = databasePopulator.populateUser("boop-day-recent@test.local");
+    void theDaysBeforeAreInTheBlock_whenTodayHasNothingLogged() {
+        UUID user = databasePopulator.populateUser("chat-day-recent@test.local");
         WorkoutSessionEntity template = train.createWorkoutSession(user, null, "Pull nap", "gym", 0, "planned");
         WorkoutSessionEntity gym = train.createWorkoutSession(user, null, "Pull nap", "gym", 0, "completed");
         gym.setTemplateSessionId(template.getId());
         gym.setDate(DAY.minusDays(1));
         gym.setStartedAt(at(DAY.minusDays(1), 17, 0));
         gym.setFinishedAt(at(DAY.minusDays(1), 18, 2));
+        gym.setActiveSeconds(62 * 60);
         train.save(gym);
         train.createSportSession(user, DAY.minusDays(2));
         sleepLogs.createSleepLog(user, DAY.minusDays(2), "23:00", "06:30", new BigDecimal("7.5"));
@@ -94,81 +117,128 @@ class BoopDayContextIT extends AbstractIntegrationTest {
             List.of(new MealPopulator.Line("Csirke rizzsel", "650", "45", "70", "12", (short) 1)));
         checkIns.createCheckIn(user, DAY.minusDays(1), "21:00", c -> c.setEnergy(6));
 
-        DayBlock day = context.assemble(user, DAY, NOON);
-        String recent = context.renderRecent(user, day);
+        assertThat(render(user)).contains("Edzés: Pull nap", "62 perc", "Mozgás: röplabda", "7,5 óra", "Súly: 82,4 kg",
+            "Vacsora: dinner, 650 kcal, fehérje 45 g", "energia 6/10");
+    }
 
-        assertThat(recent).contains("[Elmúlt napok — Boop látja]")
-            .contains("tegnap (nov. 11.): Pull nap 62 perc")
-            .contains("tegnapelőtt (nov. 10.): röplabda 18:15, 90 perc")
-            .contains("nov. 9. (hétfő): nem volt")
-            .contains("alvás tegnapelőtt (nov. 10.) éjjel 7ó 30p")
-            .contains("súly 82,4 kg, tegnap (nov. 11.)")
-            .contains("étkezés tegnap (nov. 11.): 1 étkezés, 650 kcal, fehérje 45 g")
-            .contains("kitöltés tegnap (nov. 11.) 21:00 — energia 6/10");
-        assertThat((context.render(day) + recent).length() / 3).isLessThan(1500);
+    /** What the shared week does not reach any more is still told once, with its day; older than two weeks is not. */
+    @Test
+    void theLastValueIsTold_whenTheWeekHasNone() {
+        UUID user = databasePopulator.populateUser("chat-day-last@test.local");
+        sleepLogs.createSleepLog(user, DAY.minusDays(10), "23:00", "06:30", new BigDecimal("7.5"));
+        meals.createMealWithItems(user, DAY.minusDays(9), "dinner",
+            List.of(new MealPopulator.Line("Csirke rizzsel", "650", "45", "70", "12", (short) 1)));
+        checkIns.createCheckIn(user, DAY.minusDays(20), "21:00", c -> c.setEnergy(3));
+
+        assertThat(render(user)).contains("Utoljára: ", "2026-11-02: Alvás a megelőző éjjel: 7,5 óra",
+            "2026-11-03: Vacsora: dinner, 650 kcal").doesNotContain("energia 3/10");
     }
 
     @Test
-    void testRecent_shouldLeaveOutTodaysAndStaleValues_whenTodayIsLoggedAndTheWeighInIsOld() {
-        UUID user = databasePopulator.populateUser("boop-day-recent-today@test.local");
+    void theLastValueIsLeftOut_whenTheWeekHasOne() {
+        UUID user = databasePopulator.populateUser("chat-day-last-week@test.local");
         seedRichDay(user, DAY);
-        weights.createWeightLog(user, DAY.minusDays(30), new BigDecimal("85.0"));
+        weights.createWeightLog(user, DAY.minusDays(2), new BigDecimal("82.4"));
+        weights.createWeightLog(user, DAY.minusDays(10), new BigDecimal("85.0"));
 
-        String recent = context.renderRecent(user, context.assemble(user, DAY, NOON));
-
-        assertThat(recent).contains("tegnap (nov. 11.): nem volt")
-            .contains("Utolsó beírt értékek (ahol ma még nincs): nincs az elmúlt 14 napból")
-            .doesNotContain("85");
+        assertThat(render(user)).doesNotContain("Utoljára: ").doesNotContain("Súly: 85 kg");
     }
 
     @Test
-    void blockUnderTokenBudget() {
-        UUID user = databasePopulator.populateUser("boop-day-budget@test.local");
+    void theBlockCarriesTheComparisonsAndTheFacts() {
+        UUID user = databasePopulator.populateUser("chat-day-rich@test.local");
         seedRichDay(user, DAY);
 
-        String block = context.render(context.assemble(user, DAY, NOON));
+        String block = render(user);
 
-        // Rough chars/4 estimate (the project has no tokenizer); Hungarian runs denser, so the test
-        // holds the stricter chars/3 bound under the spec's 1 200-token target.
-        assertThat(block.length() / 3).isLessThan(1200);
-        assertThat(block).contains("[Ma — Boop látja] 2026-11-12")
-            .contains("6ó 10p").contains("7ó 40p")
-            .contains("HRV 38 ms (szokott 50)")
-            .contains("4 210")
-            .contains("pulzus 78, HRV 36 (szokott 50)")
-            .contains("Ügyfélprezentáció")
-            .contains("Röpi 19:00, 90 perc")
-            .contains("Holnap:")
-            .contains("Lefekvési cél: 23:15")
-            .contains("Súlycél")
-            .doesNotContain("Negyedik cél"); // goals are capped at 3 lines — the budget is structural
+        assertThat(block).startsWith("\n\n[Ma — Boop látja] 2026-11-12 (csütörtök), most 12:00.")
+            .contains("6ó 10p", "előző éjjel 7ó 40p", "HRV 38 ms (szokott 50)", "nyugalmi pulzus 55 (szokott 55)")
+            .contains("4 210 lépés", "pulzus 78, HRV 36 (szokott 50)")
+            .contains("Napi fókusz: Ügyfélprezentáció", "Napi fókusz: Negyedik cél")
+            .contains("Edzés ma: Röpi 19:00, 90 perc. Holnap: Röpimeccs 18:00, 90 perc")
+            .contains("Zabkása boop", "Étkezés eddig: 1 étkezés, 520 kcal")
+            .contains("Lefekvési cél: 23:15", "testsúlycél: ");
+        // the whole block, seven days and the longer-lived states with it, stays under 4 000 tokens (chars/3, no tokenizer)
+        assertThat(block.length() / 3).isLessThan(4000);
+    }
+
+    /** Every kind of fact and every longer-lived state reaches the chat, whatever is added to the app later. */
+    @Test
+    void theBlockIsTheSharedContextPlusWhatIsWorkedOut() {
+        UUID user = databasePopulator.populateUser("chat-day-shared@test.local");
+        seedRichDay(user, DAY);
+
+        assertThat(render(user)).contains(lifeContext.assemble(user, AiFeature.CHAT.profile().orElseThrow(), DAY).text());
+    }
+
+    // mezo-r36n9.477 (owner 2026-12-14: „pótold”): the longer-lived states ride with every turn
+    @Test
+    void theLongerLivedStatesAreInTheBlock() {
+        UUID user = databasePopulator.populateUser("chat-day-standing@test.local");
+        LocalDate today = ownerToday.today();
+        profiles.create(user);
+        weights.createWeightLog(user, today.minusDays(2), new BigDecimal("82.4"));
+        recoveries.open(user, PlannedSkipEntity.Reason.INJURY, today.minusDays(1), RecoveryPeriodEntity.Estimate.WEEK);
+        var medication = medications.createMedication(user);
+        doses.createDose(user, medication.getId(), today.minusDays(3), new BigDecimal("6"));
+
+        assertThat(chatDay.render(chatDay.read(user, today), OpenAreas.ALL)).contains("Ami most érvényes:", "82,4 kg",
+            "kímélő mód: most is tart: sérülés, 2. nap", "Teszt gyógyszer, 6 mg, a ciklus 4. napja (Stabil)");
+    }
+
+    /** Atlas 4.2: what the conversation did not open is named as left out, never quoted. */
+    @Test
+    void theSensitivityGateHoldsForHisOwnWords() {
+        UUID user = databasePopulator.populateUser("chat-day-gate@test.local");
+        journal.createEntry(user, DAY, "Összevesztem a párommal, nagyon rosszul esett.", "quickinput");
+        journal.createEntry(user, DAY, "Jó volt a reggeli séta.", "quickinput");
+        Day day = chatDay.read(user, DAY, NOON);
+
+        assertThat(chatDay.render(day, OpenAreas.NONE)).contains("Jó volt a reggeli séta.", SensitivityGate.CLOSED_PART)
+            .doesNotContain("Összevesztem");
+        assertThat(chatDay.render(day, OpenAreas.ALL)).contains("Összevesztem a párommal");
+    }
+
+    /** The words show nothing, the label his memory carries does. */
+    @Test
+    void aStoredLabelClosesHisWordsToo() {
+        UUID user = databasePopulator.populateUser("chat-day-label@test.local");
+        var entry = journal.createEntry(user, DAY, "Megint nem hívott vissza.", "quickinput");
+        var item = memoryItems.item(user, "journal_entry", entry.getId(), "emlék", DAY);
+        jdbc.update("update memory_item set sensitivity = 'relationship' where id = ?", item.getId());
+        Day day = chatDay.read(user, DAY, NOON);
+
+        assertThat(chatDay.render(day, OpenAreas.NONE)).contains(SensitivityGate.CLOSED_PART)
+            .doesNotContain("nem hívott vissza");
+        assertThat(chatDay.render(day, OpenAreas.ALL)).contains("Megint nem hívott vissza.");
     }
 
     @Test
     void calendarTitlesNeverInBlock() {
-        UUID user = databasePopulator.populateUser("boop-day-calendar@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-calendar@test.local");
         calendar.createEvent(user, DAY, SECRET_TITLE, at(DAY, 14, 0), at(DAY, 15, 0));
         calendar.createEvent(user, DAY, "Fogorvos Dr. Nagy", at(DAY, 16, 30), at(DAY, 17, 0));
         calendar.createEvent(user, DAY, "Reggeli stand-up", at(DAY, 9, 0), at(DAY, 9, 15)); // already over
 
-        DayBlock day = context.assemble(user, DAY, NOON);
-        String block = context.render(day);
-        List<DayChip> chips = context.chips(day);
+        Day day = chatDay.read(user, DAY, NOON);
+        String block = chatDay.render(day, OpenAreas.ALL);
+        List<DayChip> chips = chatDay.chips(day);
 
-        assertThat(block).contains("még 2 esemény").contains("14:00–15:00 (60 perc)").contains("16:30–17:00 (30 perc)")
-            .doesNotContain(SECRET_TITLE).doesNotContain("Fogorvos").doesNotContain("stand-up").doesNotContain("09:00");
+        assertThat(block).contains("még 2 esemény, következő 14:00", "14:00 Naptári elfoglaltság, 60 perc",
+                "16:30 Naptári elfoglaltság, 30 perc")
+            .doesNotContain(SECRET_TITLE).doesNotContain("Fogorvos").doesNotContain("stand-up");
         assertThat(chips).allSatisfy(chip -> assertThat(chip.label() + chip.value() + chip.sub())
             .doesNotContain("Titkos").doesNotContain("Fogorvos"));
     }
 
     @Test
     void chipsMatchBlock() {
-        UUID user = databasePopulator.populateUser("boop-day-chips@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-chips@test.local");
         seedRichDay(user, DAY);
 
-        DayBlock day = context.assemble(user, DAY, NOON);
-        String block = context.render(day);
-        List<DayChip> chips = context.chips(day);
+        Day day = chatDay.read(user, DAY, NOON);
+        String block = chatDay.render(day, OpenAreas.ALL);
+        List<DayChip> chips = chatDay.chips(day);
 
         assertThat(chips).extracting(DayChip::key)
             .containsExactly("sleep", "hrv", "session", "checkins", "fuel", "goal", "calendar");
@@ -194,43 +264,43 @@ class BoopDayContextIT extends AbstractIntegrationTest {
 
     @Test
     void lowHrvAsksWhyTired() {
-        UUID user = databasePopulator.populateUser("boop-day-hrv@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-hrv@test.local");
         seedHrv(user, DAY, 50, 38);
 
-        List<String> questions = context.questions(context.assemble(user, DAY, NOON));
+        List<String> questions = chatDay.questions(chatDay.read(user, DAY, NOON));
 
         assertThat(questions).containsExactly("Miért vagyok fáradtabb, mint tegnap?");
     }
 
     @Test
     void lowHrvNeedsFivePercentBelowUsual() {
-        UUID exactly = databasePopulator.populateUser("boop-day-hrv-5@test.local");
+        UUID exactly = databasePopulator.populateUser("chat-day-hrv-5@test.local");
         seedHrv(exactly, DAY, 40, 38); // exactly 5 % below → counts
-        UUID within = databasePopulator.populateUser("boop-day-hrv-2@test.local");
+        UUID within = databasePopulator.populateUser("chat-day-hrv-2@test.local");
         seedHrv(within, DAY, 40, 39); // 2.5 % below → day-to-day noise
 
-        assertThat(context.questions(context.assemble(exactly, DAY, NOON)))
+        assertThat(chatDay.questions(chatDay.read(exactly, DAY, NOON)))
             .containsExactly("Miért vagyok fáradtabb, mint tegnap?");
-        assertThat(context.questions(context.assemble(within, DAY, NOON))).containsExactly("Hogy alakul a napom?");
+        assertThat(chatDay.questions(chatDay.read(within, DAY, NOON))).containsExactly("Hogy alakul a napom?");
     }
 
     @Test
     void aSkiDayIsCalledByItsName() {
-        UUID user = databasePopulator.populateUser("boop-day-ski@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-ski@test.local");
         var event = train.createSportEvent(user, DAY, "19:30", 90);
         event.setSport("skiing");
         event.setKind("training");
 
-        assertThat(context.render(context.assemble(user, DAY, NOON))).contains("Edzés ma: Síelés 19:30, 90 perc");
+        assertThat(chatDay.render(chatDay.read(user, DAY, NOON), OpenAreas.ALL)).contains("Edzés ma: Síelés 19:30, 90 perc");
     }
 
     /** mezo-r36n9.585: a planned run is a session of the day like any other. */
     @Test
     void runOnlyDayIsNoRestDay() {
-        UUID user = databasePopulator.populateUser("boop-day-run@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-run@test.local");
         running.createBlockAnchored(user, DAY, 4, 1, 1, dow(DAY), "18:00");
 
-        String block = context.render(context.assemble(user, DAY, NOON));
+        String block = chatDay.render(chatDay.read(user, DAY, NOON), OpenAreas.ALL);
 
         assertThat(block).contains("Edzés ma: Futás (Sprint-intervallum) 18:00").doesNotContain("Edzés ma: pihenőnap");
     }
@@ -238,42 +308,41 @@ class BoopDayContextIT extends AbstractIntegrationTest {
     /** A block that is over, or has not begun, plans nothing: its weekday alone is no run today. */
     @Test
     void aBlockOutsideItsWeeksPlansNoRun() {
-        UUID ended = databasePopulator.populateUser("boop-day-run-ended@test.local");
+        UUID ended = databasePopulator.populateUser("chat-day-run-ended@test.local");
         running.createBlockAnchored(ended, DAY.minusWeeks(4), 4, 4, 4, dow(DAY), "18:00");
-        UUID later = databasePopulator.populateUser("boop-day-run-later@test.local");
+        UUID later = databasePopulator.populateUser("chat-day-run-later@test.local");
         running.createBlockAnchored(later, DAY.plusWeeks(1), 4, 1, 1, dow(DAY), "18:00");
 
-        assertThat(context.render(context.assemble(ended, DAY, NOON))).doesNotContain("Edzés ma: Futás");
-        assertThat(context.render(context.assemble(later, DAY, NOON))).doesNotContain("Edzés ma: Futás");
+        assertThat(chatDay.render(chatDay.read(ended, DAY, NOON), OpenAreas.ALL)).doesNotContain("Edzés ma: Futás");
+        assertThat(chatDay.render(chatDay.read(later, DAY, NOON), OpenAreas.ALL)).doesNotContain("Edzés ma: Futás");
     }
 
     @Test
     void yesterdaysRunIsListed() {
-        UUID user = databasePopulator.populateUser("boop-day-ran@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-ran@test.local");
         var block = running.createBlock(user, "Futóblokk", "archived");
         running.createRunLog(user, block.getId(), 1, "tue-sprint", DAY.minusDays(1), 6, 8, null, null, 30);
 
-        assertThat(context.renderRecent(user, context.assemble(user, DAY, NOON)))
-            .contains("tegnap (nov. 11.): futás, 30 perc, intenzitás 8/10");
+        assertThat(render(user)).contains("Futás: 30 perc, 6 kör, intenzitás 8/10");
     }
 
     @Test
     void datedSportEventsCountAsSessions() {
-        UUID user = databasePopulator.populateUser("boop-day-events@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-events@test.local");
         train.createSportEvent(user, DAY, "19:30", 90);              // a match today (populator: kind=match)
         train.createSportEvent(user, DAY.plusDays(1), "18:00", 120); // a match tomorrow
 
-        DayBlock day = context.assemble(user, DAY, NOON);
+        Day day = chatDay.read(user, DAY, NOON);
 
-        assertThat(context.render(day)).contains("Edzés ma: Röpimeccs 19:30, 90 perc")
+        assertThat(chatDay.render(day, OpenAreas.ALL)).contains("Edzés ma: Röpimeccs 19:30, 90 perc")
             .contains("Holnap: Röpimeccs 18:00, 120 perc");
-        assertThat(context.questions(day)).containsExactly("Mennyit egyek a röpimeccs előtt?",
+        assertThat(chatDay.questions(day)).containsExactly("Mennyit egyek a röpimeccs előtt?",
             "Mire figyeljek ma az edzésen?", "Mikor és mit egyek, hogy holnap jól menjen?");
     }
 
     @Test
     void movedSessionTimeWins() {
-        UUID user = databasePopulator.populateUser("boop-day-moved@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-moved@test.local");
         var meso = train.createActiveMeso(user);
         var csut = train.createWorkoutSession(user, meso.getId(), "Csü", "Legs 1", dow(DAY), "active");
         train.createExercise(user, csut.getId(), "Guggolás", 0);
@@ -282,43 +351,46 @@ class BoopDayContextIT extends AbstractIntegrationTest {
         // 17:30: the planned 17:00 is gone, the moved 18:30 is still ahead
         Instant halfPastFive = DAY.atTime(17, 30).atZone(ZONE).toInstant();
 
-        DayBlock day = context.assemble(user, DAY, halfPastFive);
+        Day day = chatDay.read(user, DAY, halfPastFive);
 
-        assertThat(context.render(day)).contains("Edzés (Csü) 18:30").doesNotContain("17:00");
-        assertThat(context.chips(day)).filteredOn(c -> c.key().equals("session")).singleElement()
+        // the usual hour may stand among the standing facts; what is told of today is the moved one only
+        assertThat(chatDay.render(day, OpenAreas.ALL).lines().filter(line -> !line.contains("szokásos edzésidők")))
+            .anySatisfy(line -> assertThat(line).startsWith("Edzés ma: Edzés (Csü) 18:30"))
+            .noneSatisfy(line -> assertThat(line).contains("17:00"));
+        assertThat(chatDay.chips(day)).filteredOn(c -> c.key().equals("session")).singleElement()
             .satisfies(c -> assertThat(c.value()).isEqualTo("18:30"));
-        assertThat(context.questions(day)).contains("Mennyit egyek az edzés előtt?", "Mire figyeljek ma az edzésen?");
+        assertThat(chatDay.questions(day)).contains("Mennyit egyek az edzés előtt?", "Mire figyeljek ma az edzésen?");
     }
 
     @Test
     void sessionTodayAsksFoodAndFocus() {
-        UUID user = databasePopulator.populateUser("boop-day-session@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-session@test.local");
         train.createScheduleSlot(user, dow(DAY), "19:00", 90, "training");
 
-        List<String> questions = context.questions(context.assemble(user, DAY, NOON));
+        List<String> questions = chatDay.questions(chatDay.read(user, DAY, NOON));
 
         assertThat(questions).containsExactly("Mennyit egyek a röpi előtt?", "Mire figyeljek ma az edzésen?");
     }
 
     @Test
     void maxThreeQuestions() {
-        UUID user = databasePopulator.populateUser("boop-day-max@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-max@test.local");
         seedHrv(user, DAY, 50, 38);
         train.createScheduleSlot(user, dow(DAY), "19:00", 90, "training");
         train.createScheduleSlot(user, dow(DAY.plusDays(1)), "18:00", 90, "match");
 
-        List<String> questions = context.questions(context.assemble(user, DAY, NOON));
+        List<String> questions = chatDay.questions(chatDay.read(user, DAY, NOON));
 
         assertThat(questions).hasSize(3).containsExactly("Miért vagyok fáradtabb, mint tegnap?",
             "Mennyit egyek a röpi előtt?", "Mire figyeljek ma az edzésen?");
 
-        UUID quiet = databasePopulator.populateUser("boop-day-quiet@test.local");
-        assertThat(context.questions(context.assemble(quiet, DAY, NOON))).containsExactly("Hogy alakul a napom?");
+        UUID quiet = databasePopulator.populateUser("chat-day-quiet@test.local");
+        assertThat(chatDay.questions(chatDay.read(quiet, DAY, NOON))).containsExactly("Hogy alakul a napom?");
     }
 
     @Test
     void dayToolsReadWearableAndCalendarWithoutTitles() {
-        UUID user = databasePopulator.populateUser("boop-day-tools@test.local");
+        UUID user = databasePopulator.populateUser("chat-day-tools@test.local");
         LocalDate today = ownerToday.today();
         seedHrv(user, today, 50, 41);
         calendar.createEvent(user, today, SECRET_TITLE, at(today, 23, 0), at(today, 23, 45));
@@ -335,6 +407,10 @@ class BoopDayContextIT extends AbstractIntegrationTest {
     }
 
     // ------------------------------------------------------------------ fixtures
+
+    private String render(UUID user) {
+        return chatDay.render(chatDay.read(user, DAY, NOON), OpenAreas.ALL);
+    }
 
     private void seedRichDay(UUID user, LocalDate day) {
         sleepLogs.createSleepLog(user, day, "23:40", "05:50", new BigDecimal("6.17"));
@@ -362,7 +438,7 @@ class BoopDayContextIT extends AbstractIntegrationTest {
         intentions.focus(user, day, "Ügyfélprezentáció");
         intentions.focus(user, day, "Korán lefeküdni");
         intentions.focus(user, day, "Sétálni ebéd után");
-        intentions.focus(user, day, "Negyedik cél"); // past the intention cap: never rendered
+        intentions.focus(user, day, "Negyedik cél");
         train.createScheduleSlot(user, dow(day), "19:00", 90, "training");
         train.createScheduleSlot(user, dow(day.plusDays(1)), "18:00", 90, "match");
         meals.createMealWithItems(user, day, "breakfast",
@@ -393,12 +469,12 @@ class BoopDayContextIT extends AbstractIntegrationTest {
     /** mezo-r36n9.581: a finished workout is told as done, never „nincs beírva” beside it. */
     @Test
     void testRender_shouldTellTodaysFinishedWorkoutAsDone() {
-        UUID owner = databasePopulator.populateUser("boop-day-done@test.local");
+        UUID owner = databasePopulator.populateUser("chat-day-done@test.local");
         var meso = train.createMesocycle(owner, "Blokk", "active");
         var template = train.createWorkoutSession(owner, meso.getId(), "Pull nap", "upper", 0, "planned");
         train.createWorkoutInstance(owner, template, DAY, "completed");
 
-        assertThat(context.render(context.assemble(owner, DAY, NOON)))
-            .contains("Elvégzett edzés, sport és mozgás ma: Pull nap");
+        assertThat(chatDay.render(chatDay.read(owner, DAY, NOON), OpenAreas.ALL))
+            .contains("Edzés: Pull nap").doesNotContain("nincs beírva");
     }
 }

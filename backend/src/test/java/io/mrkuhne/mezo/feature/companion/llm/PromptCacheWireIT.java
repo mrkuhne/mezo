@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import com.github.tomakehurst.wiremock.verification.LoggedRequest;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import org.junit.jupiter.api.AfterAll;
@@ -63,7 +63,7 @@ class PromptCacheWireIT extends AbstractIntegrationTest {
 
     @Test
     void testSmartCall_shouldLeaveTheProcessWithTheBreakpoint_andWithoutTheInternalHeader() {
-        llmCallContextHolder.runWith(new LlmCallContext("companion_hypothesis", "propose", null, null),
+        llmCallContextHolder.runWith(CallLabels.label("companion_hypothesis", "propose", null, null),
             () -> openAiCompanionLlm.completeSmart("STABLE PROMPT", "weekly context"));
 
         LoggedRequest sent = OPENAI.getAllServeEvents().getFirst().getRequest();

@@ -36,7 +36,7 @@ class EventPublishingLlmCallRecorderTest {
             .callKind(CallKind.CHAT)
             .requestedModel("gemini-2.5-flash").servedModel("gemini-2.5-flash")
             .status(CallStatus.SUCCESS).latencyMs(42)
-            .context(LlmCallContext.UNKNOWN)
+            .context(LlmCallContext.UNBOUND)
             .build();
     }
 }

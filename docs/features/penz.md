@@ -2,7 +2,7 @@
 title: Pénz — money foundation, portfolio, news digest and weekly review (Boop Pénz L4–L7)
 type: feature-domain
 status: done
-updated: 2026-11-21
+updated: 2026-12-31
 tags: [backend, boop, penz, data-layer, auth]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/penz
@@ -19,6 +19,10 @@ related: [boop-ios, _platform-api-backend, _platform-auth-security, companion, d
 ---
 
 # Pénz — money foundation, portfolio, news digest and weekly review (Boop Pénz L4–L7) — Feature Documentation
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** The money calls are named by
+> `AiFeature`. Money stays private: its tables are marked so in the registry and never reach the common source.
+> Details: [`lifelog.md`](lifelog.md).
 
 > Backend feature, no screen yet; its future client is **Boop**'s Pénz area (L5). Backend ✅ done (2026-11-19,
 > `mezo-r36n9.102`, slice **L4 · adatalap**) · iOS: none until L5 (`mezo-r36n9.103`) · web: none (retired, #52).

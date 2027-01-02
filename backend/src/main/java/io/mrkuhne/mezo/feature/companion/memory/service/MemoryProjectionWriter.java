@@ -8,6 +8,8 @@ import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryVectorEntity;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryItemRepository;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryVectorRepository;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.math.BigDecimal;
@@ -132,8 +134,8 @@ public class MemoryProjectionWriter {
         vector.setDimensions((short) EmbeddingPort.DIMENSIONS);
         float[] resolvedEmbedding = embedding == null
                 ? llmCallContextHolder.runWith(
-                        new io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext(
-                                io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext.FEATURE_EMBED_MEMORY, "document_chunk", command.sourceKind(), command.sourceId()),
+                        LlmCallContext.of(
+                                AiFeature.MEMORY_EMBEDDING, "document_chunk", command.sourceKind(), command.sourceId()),
                         () -> embeddingPort.getObject().embedDocuments(List.of(command.content()))).getFirst()
                 : embedding;
         vector.setEmbedding(resolvedEmbedding);

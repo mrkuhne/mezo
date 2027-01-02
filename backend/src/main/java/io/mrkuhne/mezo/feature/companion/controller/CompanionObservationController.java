@@ -4,10 +4,12 @@ import io.mrkuhne.mezo.api.controller.CompanionObservationApi;
 import io.mrkuhne.mezo.api.dto.KnowledgeObservationResponse;
 import io.mrkuhne.mezo.api.dto.ObservationEvidenceItem;
 import io.mrkuhne.mezo.api.dto.ObservationResponse;
+import io.mrkuhne.mezo.api.dto.PatternObservationResponse;
 import io.mrkuhne.mezo.api.dto.PatternReplyRequest;
 import io.mrkuhne.mezo.api.dto.PatternReplyResponse;
 import io.mrkuhne.mezo.feature.companion.reflection.service.KnowledgeObservationService;
 import io.mrkuhne.mezo.feature.companion.reflection.service.ObservationFeedService;
+import io.mrkuhne.mezo.feature.companion.reflection.service.PatternObservationService;
 import io.mrkuhne.mezo.feature.companion.reflection.service.ReflectionReplyService;
 import io.mrkuhne.mezo.feature.companion.service.ForgetService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -37,6 +39,7 @@ public class CompanionObservationController implements CompanionObservationApi {
     private final ReflectionReplyService reflectionReplyService;
     private final KnowledgeObservationService knowledgeObservationService;
     private final ForgetService forgetService;
+    private final PatternObservationService patternObservationService;
     private final CurrentUserId currentUserId;
 
     @Override
@@ -66,5 +69,11 @@ public class CompanionObservationController implements CompanionObservationApi {
     @Override
     public List<ObservationEvidenceItem> getFactEvidence(UUID factId) {
         return knowledgeObservationService.factEvidence(currentUserId.get(), factId);
+    }
+
+    /** mezo-r36n9.599: the days behind one pattern, computed on read. */
+    @Override
+    public PatternObservationResponse getPatternObservation(UUID patternId) {
+        return patternObservationService.observation(currentUserId.get(), patternId);
     }
 }

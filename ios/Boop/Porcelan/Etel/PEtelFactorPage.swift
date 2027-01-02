@@ -86,7 +86,7 @@ struct PEtelFactorPage: View {
             PCCalmCard(factor.isLimit ? (isShownDay ? "Ami ma lehúzta" : "Ami aznap lehúzta")
                                        : (isShownDay ? "Ami ma adta" : "Ami aznap adta"), icon: "fork.knife", hue: .food) {
                 ForEach(Array(meals.enumerated()), id: \.element.id) { i, m in
-                    if i > 0 { PCRule(inset: 66) }
+                    if i > 0 { PCRule(inset: 56) }
                     Button { onMeal(m.id) } label: {
                         PCShelfRow(symbol: m.icon, hue: .food, title: m.name, line: "\(KVModel.time(m.hour)) · \(m.kcal) kcal", opens: true)
                             .accessibilityElement(children: .ignore)

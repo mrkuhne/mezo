@@ -2,6 +2,8 @@ package io.mrkuhne.mezo.feature.companion.eval;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.api.dto.MealAiDraftItem;
 import io.mrkuhne.mezo.api.dto.MealAiDraftResponse;
 import io.mrkuhne.mezo.api.dto.MessageResponse;
@@ -493,7 +495,7 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
         new ModelCompareItem(ARM.id(), ARM.model(), feature, itemId, personaId, input, out.output(), out.error(),
             latencyMs, usage.costUsd(), usage.calls(), usage.cachedTokens(), check,
             "chat_deep".equals(feature) ? null : usage.modelInput(),
-            "chat_deep".equals(feature) ? snapshot.render(user, today) : null, out.lookups()).appendTo(dir, feature);
+            "chat_deep".equals(feature) ? snapshot.render(AiFeature.CHAT, user, today, OpenAreas.ALL) : null, out.lookups()).appendTo(dir, feature);
         written++;
     }
 

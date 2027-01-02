@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.mrkuhne.mezo.feature.character.service.CharacterCouncilBudget;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
@@ -26,7 +26,7 @@ class CharacterCouncilBudgetIT extends AbstractIntegrationTest {
     @Autowired private PlatformTransactionManager transactions;
 
     private void call(UUID owner, boolean reply) {
-        budget.run(owner, reply, () -> calls.runWith(new LlmCallContext("character", "quota-test", null, null), () -> "ok"));
+        budget.run(owner, reply, () -> calls.runWith(CallLabels.label("character", "quota-test", null, null), () -> "ok"));
     }
 
     @Test
@@ -51,8 +51,8 @@ class CharacterCouncilBudgetIT extends AbstractIntegrationTest {
     void testBudget_shouldRejectCycleEvenWhenCallerSwallowsSmartRefusal() {
         var owner = users.populateUser("quota-smart@test.local");
         assertThatThrownBy(() -> budget.run(owner, true, () -> {
-            calls.runWith(new LlmCallContext("character", "smart-one", null, null), true, () -> "ok");
-            try { calls.runWith(new LlmCallContext("character", "smart-two", null, null), true, () -> "not-called"); }
+            calls.runWith(CallLabels.label("character", "smart-one", null, null), true, () -> "ok");
+            try { calls.runWith(CallLabels.label("character", "smart-two", null, null), true, () -> "not-called"); }
             catch (RuntimeException ignored) { /* real pipelines isolate an individual expert */ }
             return "must not report success";
         })).isInstanceOf(RuntimeException.class);

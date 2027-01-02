@@ -67,7 +67,11 @@ struct PAlvasPage: View {
         #endif
     }
 
-    private func ask() { openDestination(.chat) }
+    private func ask() {
+        RitmusRouter.shared.chatDraft = PAlvasText.question(brief.day.sleep.map { Night($0, date: brief.date) },
+                                                            targetMin: brief.regeneracio?.sleepTargetMin)
+        openDestination(.chat)
+    }
 
     // MARK: - The top: three small cards beside the waking scene (the Súly page's shape)
 
@@ -196,7 +200,7 @@ struct PAlvasPage: View {
                                 line: ctx.reminder.isOn ? (ctx.reminder.time.map { reminderPillTitle($0) } ?? "Bekapcsolva") : "Kikapcsolva",
                                 symbol: ctx.reminder.isOn ? "bell.fill" : "bell.slash.fill",
                                 isOn: Binding(get: { ctx.reminder.isOn }, set: { if $0 != ctx.reminder.isOn { ctx.toggleReminder() } }))
-                        .padding(.horizontal, 18).padding(.vertical, 6)
+                        .padding(.vertical, 6)
                 }
             }
         }
@@ -207,12 +211,12 @@ struct PAlvasPage: View {
         case "sleep-night":
             if let s = brief.day.sleep, !roomShowsHypnogram(s) {
                 Text("Az alvásszakaszaidat erről az éjszakáról nem látom.").font(PText.small).foregroundStyle(PC.ink2)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 66).padding(.trailing, 18).padding(.bottom, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 56).padding(.trailing, 18).padding(.bottom, 12)
             }
         case "bedtime", "wind-down":
             if !brief.tonightTip.isEmpty {
                 Text(brief.tonightTip).font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 66).padding(.trailing, 18).padding(.bottom, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 56).padding(.trailing, 18).padding(.bottom, 12)
             }
         default:
             EmptyView()

@@ -7,7 +7,7 @@ import io.mrkuhne.mezo.feature.character.service.CharacterCouncilBudget;
 import io.mrkuhne.mezo.feature.character.service.CharacterCouncilEvidenceTools;
 import io.mrkuhne.mezo.feature.character.service.ClaimProposal;
 import io.mrkuhne.mezo.feature.character.service.KonziliumCrossTalkRound;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallQuota;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -49,8 +49,8 @@ class KonziliumCrossTalkBudgetIT extends AbstractIntegrationTest {
 
         assertThatCode(() -> budget.run(owner, false, () -> {
             // observe + propose already spent, as in the nightly/daily cycle
-            calls.runWith(new LlmCallContext("character", "observe", null, null), () -> "[]");
-            calls.runWith(new LlmCallContext("character", "propose", null, null), () -> "[]");
+            calls.runWith(CallLabels.label("character", "observe", null, null), () -> "[]");
+            calls.runWith(CallLabels.label("character", "propose", null, null), () -> "[]");
             CharacterCouncilEvidenceTools.Session session = evidenceTools.open(owner);
 
             crossTalkRound.runForPeriod(owner, "Megfigyelési időszak: teszt", List.of(

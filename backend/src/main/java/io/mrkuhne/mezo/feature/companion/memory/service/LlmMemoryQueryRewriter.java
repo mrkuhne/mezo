@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -23,11 +24,10 @@ public class LlmMemoryQueryRewriter implements MemoryQueryRewriter {
             + "keresőkérdéssé a megadott rövid beszélgetési előzmény alapján. "
             + "Csak a keresőkérdést add vissza, magyarázat, címke és idézőjel nélkül.";
 
-    private static final String FEATURE_COMPANION_RECALL = LlmCallContext.FEATURE_COMPANION_RECALL;
     private static final String OPERATION = "query_rewrite";
 
     private static final LlmCallContext CALL_CONTEXT =
-            new LlmCallContext(FEATURE_COMPANION_RECALL, OPERATION, null, null);
+            LlmCallContext.of(AiFeature.RECALL, OPERATION);
 
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -56,7 +56,7 @@ public class LlmMemoryQueryRewriter implements MemoryQueryRewriter {
     private LlmCallContext callContext() {
         LlmCallContext ambient = llmCallContextHolder.get();
         return ambient.isAdminReplay()
-                ? new LlmCallContext(ambient.feature(), OPERATION, null, null)
+                ? LlmCallContext.of(AiFeature.ADMIN_REPLAY, OPERATION)
                 : CALL_CONTEXT;
     }
 }

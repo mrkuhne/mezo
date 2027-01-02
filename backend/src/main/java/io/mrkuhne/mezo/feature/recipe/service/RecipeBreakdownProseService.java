@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.recipe.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -219,7 +220,7 @@ public class RecipeBreakdownProseService {
         }
         try {
             String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("recipe_breakdown", "prose", "recipe", recipeId),
+                LlmCallContext.of(AiFeature.RECIPE_NOTES, "prose", "recipe", recipeId),
                 () -> port.complete(prompt.system(), prompt.user()));
             ExtractedProse prose = parse(objectMapper, answer);
             if (prose == null) {

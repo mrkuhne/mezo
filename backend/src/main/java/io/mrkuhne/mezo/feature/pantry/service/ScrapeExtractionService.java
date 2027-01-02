@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.pantry.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -80,7 +81,7 @@ public class ScrapeExtractionService {
     public ExtractedDraft extract(String pageText) {
         ScrapeLlm port = requireAvailable();
         String answer = llmCallContextHolder.runWith(
-            new LlmCallContext("pantry_scrape", "extract", null, null),
+            LlmCallContext.of(AiFeature.PANTRY_IMPORT),
             () -> port.complete(SYSTEM_PROMPT, pageText));
         try {
             String json = answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);

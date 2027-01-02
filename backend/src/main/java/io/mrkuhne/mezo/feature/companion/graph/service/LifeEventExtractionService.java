@@ -9,12 +9,15 @@ import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphEdgeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphProposedEdge;
+import io.mrkuhne.mezo.feature.companion.graph.entity.LifeEventCard;
 import io.mrkuhne.mezo.feature.companion.graph.repository.GraphNodeRepository;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
+import io.mrkuhne.mezo.feature.companion.service.FactCardWording;
 import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
 import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.ritual.repository.RitualDayRepository;
@@ -90,7 +93,7 @@ public class LifeEventExtractionService {
      *  audit row in {@link #memoryBlock} — the S8/S9 idiom. Reuses the EXISTING
      *  {@code companion_graph} slug already passed at the call site below. */
     private static final LlmCallContext CONTEXT =
-        new LlmCallContext("companion_graph", "extract_life_events", "day", null);
+        LlmCallContext.of(AiFeature.LIFE_EVENTS, "extract_life_events", "day", null);
 
     /** Same bound as the W2.2 structurer: the model sees a small multiple of top-K existing
      *  nodes, newest first, so prompt size stays flat as the graph grows. */
@@ -106,8 +109,13 @@ public class LifeEventExtractionService {
         A hétköznapi rutin (edzés, étkezés, alvás) NEM életesemény.
 
         Válasz KIZÁRÓLAG JSON tömb, magyarázat nélkül:
-        [{"title": "rövid magyar cím", "summary": "1-2 mondat", "edges": [{"index": 0, "kind": "TRIGGERS", "confidence": 0.0}]}]
+        [{"title": "rövid magyar cím", "sentence": "egy mondat", "summary": "1-2 mondat", "edges": [{"index": 0, "kind": "TRIGGERS", "confidence": 0.0}]}]
 
+        - A title néhány szavas címke, máshol ezzel hivatkozunk az eseményre.
+        - A sentence ugyanez az esemény, kérdésként felolvasható állításként. A sentence """ + FactCardWording.STATEMENT_RULES + """
+
+        - A summary egy-két tegező mondat arról, amiből ez kiderül. Csak a NAPLÓ és az ESTI REFLEXIÓ az ő szavai:
+          „azt írtad” csak ezekre állhat, a NAPI ÖSSZEFOGLALÓ alapján ne mondd, hogy ő írta.
         - Legfeljebb 3 eseményt javasolj; ha a nap nem hozott ilyet, a válasz üres tömb: []
         - kind ∈ TRIGGERS | PRECEDED_BY (az eseménytől a listás csomópont felé)
         - PRECEDED_BY = a forrás-csomópontot megelőzte a cél-csomópont (a cél volt előbb)
@@ -163,6 +171,8 @@ public class LifeEventExtractionService {
                 () -> companionLlm.complete(promptPersona.render(userId, SYSTEM_PROMPT), buildUserMessage(userId, day, narrative, existing)));
             suggestions = parse(raw).stream()
                 .filter(s -> s != null && s.title() != null && !s.title().isBlank())
+                // mezo-r36n9.606: without a sentence he can answer the card would ask a bare label
+                .filter(s -> FactCardWording.answerable(s.sentence()))
                 .limit(topK)
                 .toList();
         } catch (Exception e) {
@@ -252,10 +262,10 @@ public class LifeEventExtractionService {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.EXTRACTION, query, day, false,
-                CONTEXT.feature(), "extract_life_events", null);
+                CONTEXT, null);
     }
 
-    /** {@code {proposedEdges: [...]}} — the spec's LIFE_EVENT meta envelope. Suggestions with an
+    /** {@code {proposedEdges: [...], cardSentence}} — the spec's LIFE_EVENT meta envelope. Suggestions with an
      *  out-of-range index, a kind outside TRIGGERS/PRECEDED_BY, or a confidence outside
      *  {@code [edgeConfidenceFloor, 1.0]} are DROPPED, never clamped: an out-of-range confidence
      *  must not survive to the confirm path, where {@code weight = confidence x 0.5} would
@@ -278,7 +288,10 @@ public class LifeEventExtractionService {
             item.put("confidence", edge.confidence());
             proposed.add(item);
         }
-        return Map.of(GraphProposedEdge.META_KEY, proposed);
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put(GraphProposedEdge.META_KEY, proposed);
+        meta.put(LifeEventCard.META_KEY, suggestion.sentence().strip());
+        return meta;
     }
 
     private List<LifeEventSuggestion> parse(String raw) throws Exception {

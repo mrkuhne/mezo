@@ -200,9 +200,12 @@ class BoopBriefServiceIT extends AbstractIntegrationTest {
             .findFirst().orElseThrow().getLabel()).isEqualTo("Nyugalmi pulzus");
     }
 
-    /** New words only when the answers turn the other way, so „fáradtan ébredtél" never stands beside a plus. */
+    /**
+     * New words at once only when the answers turn the other way, so „fáradtan ébredtél" never stands beside a plus. A
+     * small edit is a logged change like any other: its words come behind, ten minutes later (BoopBriefFactsIT).
+     */
     @Test
-    void anEditedCheckinMovesTheNumberAndNewWordsComeOnlyWhenItTurns() {
+    void anEditedCheckinMovesTheNumberAndNewWordsComeAtOnceOnlyWhenItTurns() {
         UUID user = databasePopulator.populateUser("regen-checkin@test.local");
         sleepLogs.createSleepLog(user, DAY, new BigDecimal("7.20"), 8);
         var row = checkIns.createCheckIn(user, DAY, "06:30", c -> c.setRested(4));
@@ -212,7 +215,7 @@ class BoopBriefServiceIT extends AbstractIntegrationTest {
 
         row.setRested(3);
         checkInRows.saveAndFlush(row);
-        BoopBrief lower = service.get(user, DAY, NOW.plusSeconds(600));
+        BoopBrief lower = service.get(user, DAY, NOW.plusSeconds(300));
         assertThat(points(lower, "checkin")).isEqualTo(-6);
         assertThat(fakeLlm.boopBriefCallCount()).isEqualTo(calls);
 

@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
 import io.mrkuhne.mezo.feature.companion.config.ModelTier;
 import io.mrkuhne.mezo.feature.companion.llm.LlmModelRouter;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmBudgetLevel;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -45,8 +47,8 @@ import org.springframework.test.context.TestPropertySource;
 })
 class LlmBudgetCapIT extends AbstractIntegrationTest {
 
-    private static final LlmCallContext CHAT = new LlmCallContext("companion_chat", "turn", null, null);
-    private static final LlmCallContext MEMOIR = new LlmCallContext("proactive_memoir", "generate", null, null);
+    private static final LlmCallContext CHAT = CallLabels.label("companion_chat", "turn", null, null);
+    private static final LlmCallContext MEMOIR = CallLabels.label("proactive_memoir", "generate", null, null);
 
     @Autowired private LlmBudgetService llmBudgetService;
     @Autowired private LlmCallContextHolder llmCallContextHolder;
@@ -131,7 +133,7 @@ class LlmBudgetCapIT extends AbstractIntegrationTest {
         spend(user, "5.00");
 
         LlmActorContext.runAs(user, () -> assertThat(llmCallContextHolder.runWith(
-            new LlmCallContext(LlmCallContext.FEATURE_ADMIN_REPLAY, "replay", null, null),
+            CallLabels.label(AiFeature.ADMIN_REPLAY.feature(), "replay", null, null),
             () -> "replayed")).isEqualTo("replayed"));
     }
 

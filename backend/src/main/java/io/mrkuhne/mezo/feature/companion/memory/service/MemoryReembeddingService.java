@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryVectorEntity;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryItemRepository;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryVectorRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -56,7 +57,7 @@ public class MemoryReembeddingService {
         List<float[]> embeddings;
         try {
             embeddings = llmCallContextHolder.runWith(
-                    new LlmCallContext(LlmCallContext.FEATURE_EMBED_MEMORY, "reembedding_batch", "memory_item", null),
+                    LlmCallContext.of(AiFeature.MEMORY_EMBEDDING, "reembedding_batch", "memory_item", null),
                     () -> embeddingPort.embedDocuments(items.stream()
                             .map(MemoryItemEntity::getContent)
                             .toList()));

@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.train.service.MesoPlanFiller;
@@ -54,7 +55,7 @@ public class MesoPlanLlmAdapter implements MesoPlanLlm {
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
-                new LlmCallContext("train_meso_plan", "generate", null, null),
+                LlmCallContext.of(AiFeature.TRAINING_PLAN),
                 () -> companionLlm.completeSmart(SYSTEM_PROMPT, user));
         } catch (Exception e) {
             log.warn("Meso plan LLM call failed — deterministic fill stays", e);

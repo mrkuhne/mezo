@@ -22,6 +22,8 @@ import io.mrkuhne.mezo.feature.companion.eval.AreaCases;
 import io.mrkuhne.mezo.feature.companion.eval.EvalCase;
 import io.mrkuhne.mezo.feature.companion.service.DayReviewService;
 import io.mrkuhne.mezo.feature.dayclose.service.DayCloseService;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.feature.meal.entity.MealEntity;
 import io.mrkuhne.mezo.feature.meal.entity.MealItemEntity;
 import io.mrkuhne.mezo.feature.meal.repository.MealRepository;
@@ -96,6 +98,7 @@ public class DayCases implements AreaCases {
     private final BoopDayAssembler assembler;
     private final BoopVerdictWriter verdictWriter;
     private final BoopCapacityPort capacityPort;
+    private final LifeContext lifeContext;
     private final BoopScores scores;
     private final MealPopulator meals;
     private final CheckInPopulator checkIns;
@@ -110,7 +113,8 @@ public class DayCases implements AreaCases {
                     MealService mealService, MealAiDraftService mealDraft, MealRepository mealRepository,
                     CheckInRepository checkInRepository, CheckInSnapshotRepository snapshotRepository,
                     SleepLogRepository sleepRepository, BoopDayAssembler assembler, BoopVerdictWriter verdictWriter,
-                    BoopCapacityPort capacityPort, BoopProperties boopProperties, MealPopulator meals,
+                    BoopCapacityPort capacityPort, LifeContext lifeContext, BoopProperties boopProperties,
+                    MealPopulator meals,
                     CheckInPopulator checkIns, SleepLogPopulator sleepLogs, DailyMetricPopulator dailyMetrics,
                     FuelSettingsPopulator fuelSettings, CalendarEventPopulator calendarEvents,
                     RecoveryPeriodPopulator recoveryPeriods, PlatformTransactionManager transactionManager) {
@@ -126,6 +130,7 @@ public class DayCases implements AreaCases {
         this.assembler = assembler;
         this.verdictWriter = verdictWriter;
         this.capacityPort = capacityPort;
+        this.lifeContext = lifeContext;
         this.scores = new BoopScores(boopProperties);
         this.meals = meals;
         this.checkIns = checkIns;
@@ -317,7 +322,8 @@ public class DayCases implements AreaCases {
         if (capacity != null) {
             rules = rules.withCapacityReason(capacity.reasonFacts());
         }
-        return verdictWriter.ask(day, live, now, rules, capacity).orTimeout(3, TimeUnit.MINUTES).join();
+        String logged = lifeContext.assemble(user, AiFeature.BRIEF.profile().orElseThrow(), date).text();
+        return verdictWriter.ask(day, live, now, rules, capacity, logged).orTimeout(3, TimeUnit.MINUTES).join();
     }
 
     private static Object draft(MealAiDraftResponse response) {

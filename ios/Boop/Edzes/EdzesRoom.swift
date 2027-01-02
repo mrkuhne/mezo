@@ -467,6 +467,7 @@ struct EdzesRoom: View {
             today: card, mezo: fulMezo,
             loads: EdzesFulBuild.loads(sportStore?.schedule.weeksLoad?.weeks ?? [], weekStart: week?.weekStart),
             muscles: fulRecovery.map { EdzesFulBuild.muscles(recovery: $0) } ?? EdzesFulBuild.muscles(sportStore?.bodyWeek.body),
+            musclesFromRecovery: fulRecovery != nil,
             sport: fulSport, ageText: nil)
     }
 

@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.api.dto.Hypnogram;
 import io.mrkuhne.mezo.api.dto.IngestResult;
 import io.mrkuhne.mezo.api.dto.SleepNightIn;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepLogSavedEvent;
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepNightCorrectedEvent;
 import io.mrkuhne.mezo.feature.wearable.service.WearableSleepService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
@@ -109,6 +110,81 @@ class WearableSleepServiceIT extends AbstractIntegrationTest {
         events.clear();
         service.ingest(user, nightsEndingOn(TODAY, 2), TODAY);
         assertThat(events.stream(SleepLogSavedEvent.class)).isEmpty();
+    }
+
+    /** A ring's app writes a night twice for a while, so its first version can be hours off (mezo-r36n9.595). */
+    @Test
+    void aCorrectedNightOfTodayIsAnnounced() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+        service.ingest(user, List.of(night(TODAY, 80)), TODAY);
+
+        service.ingest(user, List.of(night(TODAY, 80).durationH(new BigDecimal("6.10"))), TODAY);
+
+        assertThat(events.stream(SleepNightCorrectedEvent.class)).singleElement()
+            .isEqualTo(new SleepNightCorrectedEvent(user, TODAY));
+    }
+
+    @Test
+    void aFewMinutesOfDifferenceOrAnEarlierNightIsNoCorrection() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+        service.ingest(user, nightsEndingOn(TODAY, 2), TODAY);
+
+        service.ingest(user, List.of(night(TODAY.minusDays(1), 80).durationH(new BigDecimal("4.00")),
+            night(TODAY, 80).durationH(new BigDecimal("6.70"))), TODAY);
+
+        assertThat(events.stream(SleepNightCorrectedEvent.class)).isEmpty();
+    }
+
+    /** Nobody sleeps longer than the time between lying down and getting up. */
+    @Test
+    void aNightLongerThanItsOwnTimeInBedIsCutToIt() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+
+        service.ingest(user, List.of(night(TODAY, 160).durationH(new BigDecimal("11.40"))), TODAY);
+
+        // 23:40 to 06:50 is 430 minutes, 22 of them awake
+        assertThat(jdbc.queryForMap("select duration_h, light_min, rem_min, deep_min, awake_min from sleep_log "
+            + "where created_by = ?", user)).satisfies(row -> {
+                assertThat((BigDecimal) row.get("duration_h")).isEqualByComparingTo("6.80");
+                assertThat(row.get("light_min")).isNull();
+                assertThat(row.get("rem_min")).isNull();
+                assertThat(row.get("deep_min")).isNull();
+                assertThat(row.get("awake_min")).isEqualTo(22);
+            });
+    }
+
+    /** The clocks going back make a real night an hour longer than its two clock times say. */
+    @Test
+    void aNightOfTheAutumnClockChangeStaysAsItIs() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+
+        LocalDate clocksBack = LocalDate.of(2026, 10, 25);
+        service.ingest(user, List.of(night(clocksBack, 80).durationH(new BigDecimal("8.00"))), clocksBack);
+
+        assertThat(jdbc.queryForObject("select duration_h from sleep_log where created_by = ?", BigDecimal.class, user))
+            .isEqualByComparingTo("8.00");
+    }
+
+    /** On every other night that extra hour is a mistake like any other. */
+    @Test
+    void anHourTooMuchIsCutOnAnOrdinaryNight() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+        LocalDate ordinary = LocalDate.of(2026, 10, 24);
+
+        service.ingest(user, List.of(night(ordinary, 80).durationH(new BigDecimal("8.00"))), ordinary);
+
+        assertThat(jdbc.queryForObject("select duration_h from sleep_log where created_by = ?", BigDecimal.class, user))
+            .isEqualByComparingTo("6.80");
+    }
+
+    /** „24:00" is a clock time the contract lets through; it must not refuse the whole batch. */
+    @Test
+    void anUnreadableClockTimeLeavesTheNightAsItIs() {
+        UUID user = databasePopulator.populateUser("a@test.local");
+
+        service.ingest(user, List.of(night(TODAY, 80).bedtime("24:00")), TODAY);
+
+        assertThat(live(user)).hasSize(1);
     }
 
     @Test

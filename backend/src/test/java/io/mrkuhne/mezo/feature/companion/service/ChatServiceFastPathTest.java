@@ -70,7 +70,7 @@ class ChatServiceFastPathTest {
         mock(ChatMemoryBlocks.class),
         mock(ObjectProvider.class),
         new ObjectMapper(),
-        mock(BoopDayContext.class),
+        mock(ChatDay.class),
         mock(OwnerToday.class),
         mock(ObjectProvider.class),
         new FastPathClassifier((system, user) -> "SIMPLE", new FastPathProperties(true, java.time.Duration.ofSeconds(3)), new LlmCallContextHolder()),

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties.Llm.Tier;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
 import io.mrkuhne.mezo.feature.companion.config.ModelTier;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmBudgetGate;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmBudgetLevel;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
@@ -33,7 +34,7 @@ class LlmModelRouterTest {
     void testModelFor_shouldUseTheFeatureOverride_whenTheAmbientFeatureMatches() {
         LlmModelRouter router = router(tier(Map.of("companion_weekly_review", "terra"), Map.of()));
 
-        String model = contextHolder.runWith(new LlmCallContext("companion_weekly_review", null, null, null),
+        String model = contextHolder.runWith(CallLabels.label("companion_weekly_review", null, null, null),
             () -> router.modelFor(LlmProvider.OPENAI, ModelTier.CHEAP, CallKind.CHAT));
 
         assertThat(model).isEqualTo("terra");
@@ -44,7 +45,7 @@ class LlmModelRouterTest {
         LlmModelRouter router = router(tier(Map.of("companion_weekly_review", "terra"), Map.of()));
 
         assertThat(router.modelFor(LlmProvider.OPENAI, ModelTier.CHEAP, CallKind.CHAT)).isEqualTo("luna");
-        assertThat(contextHolder.runWith(new LlmCallContext("fuel_meal_ai", null, null, null),
+        assertThat(contextHolder.runWith(CallLabels.label("fuel_meal_ai", null, null, null),
             () -> router.modelFor(LlmProvider.OPENAI, ModelTier.CHEAP, CallKind.CHAT))).isEqualTo("luna");
     }
 
@@ -55,7 +56,7 @@ class LlmModelRouterTest {
         // to a text-only model.
         LlmModelRouter router = router(tier(Map.of("companion_chat", "terra"), Map.of(CallKind.VISION, "luna-vision")));
 
-        String model = contextHolder.runWith(new LlmCallContext("companion_chat", null, null, null),
+        String model = contextHolder.runWith(CallLabels.label("companion_chat", null, null, null),
             () -> router.modelFor(LlmProvider.OPENAI, ModelTier.CHEAP, CallKind.VISION));
 
         assertThat(model).isEqualTo("luna-vision");
@@ -65,7 +66,7 @@ class LlmModelRouterTest {
     void testModelFor_shouldNeverCrossProviders_soAGeminiCallCannotAskForAGptModel() {
         LlmModelRouter router = router(tier(Map.of("companion_chat", "terra"), Map.of()));
 
-        String model = contextHolder.runWith(new LlmCallContext("companion_chat", null, null, null),
+        String model = contextHolder.runWith(CallLabels.label("companion_chat", null, null, null),
             () -> router.modelFor(LlmProvider.GEMINI, ModelTier.CHEAP, CallKind.CHAT));
 
         assertThat(model).isEqualTo("flash");
@@ -75,7 +76,7 @@ class LlmModelRouterTest {
     void testModelFor_shouldIgnoreABlankOverride_becauseConfigMayNeverFailACall() {
         LlmModelRouter router = router(tier(Map.of("companion_chat", "  "), Map.of()));
 
-        String model = contextHolder.runWith(new LlmCallContext("companion_chat", null, null, null),
+        String model = contextHolder.runWith(CallLabels.label("companion_chat", null, null, null),
             () -> router.modelFor(LlmProvider.OPENAI, ModelTier.CHEAP, CallKind.CHAT));
 
         assertThat(model).isEqualTo("luna");
@@ -142,12 +143,12 @@ class LlmModelRouterTest {
         assertThat(styleFor(router, "blank_one", null)).isEmpty();
         assertThat(router.featureStyleFor(LlmProvider.CLAUDE)).isEmpty();
         // the map belongs to one provider: the same feature asked of another one carries nothing
-        assertThat(contextHolder.runWith(new LlmCallContext("day_review", null, null, null),
+        assertThat(contextHolder.runWith(CallLabels.label("day_review", null, null, null),
             () -> router.featureStyleFor(LlmProvider.OPENAI))).isEmpty();
     }
 
     private String styleFor(LlmModelRouter router, String feature, String operation) {
-        return contextHolder.runWith(new LlmCallContext(feature, operation, null, null),
+        return contextHolder.runWith(CallLabels.label(feature, operation, null, null),
             () -> router.featureStyleFor(LlmProvider.CLAUDE));
     }
 
@@ -166,7 +167,7 @@ class LlmModelRouterTest {
         assertThat(checkerFor(router, contextHolder, "day_review", "narrate")).isEqualTo("checker");
         assertThat(checkerFor(router, contextHolder, "day_review", null)).isEqualTo("opus");
         assertThat(checkerFor(router, contextHolder, "meal_coach", "verdict")).isNull();
-        assertThat(contextHolder.runWith(new LlmCallContext("day_review", "narrate", null, null),
+        assertThat(contextHolder.runWith(CallLabels.label("day_review", "narrate", null, null),
             () -> router.secondLookModelFor(LlmProvider.OPENAI))).isNull();
 
         LlmCallContextHolder tight = holderAt(LlmBudgetLevel.DEGRADED);
@@ -175,17 +176,17 @@ class LlmModelRouterTest {
     }
 
     private static String checkerFor(LlmModelRouter router, LlmCallContextHolder holder, String feature, String op) {
-        return holder.runWith(new LlmCallContext(feature, op, null, null),
+        return holder.runWith(CallLabels.label(feature, op, null, null),
             () -> router.secondLookModelFor(LlmProvider.CLAUDE));
     }
 
     private String effortFor(LlmModelRouter router, String feature, String operation) {
-        return contextHolder.runWith(new LlmCallContext(feature, operation, null, null),
+        return contextHolder.runWith(CallLabels.label(feature, operation, null, null),
             () -> router.reasoningEffortFor(LlmProvider.OPENAI, ModelTier.CHEAP));
     }
 
     private String effortFor(LlmModelRouter router, String feature) {
-        return contextHolder.runWith(new LlmCallContext(feature, null, null, null),
+        return contextHolder.runWith(CallLabels.label(feature, null, null, null),
             () -> router.reasoningEffortFor(LlmProvider.OPENAI, ModelTier.CHEAP));
     }
 
@@ -226,7 +227,7 @@ class LlmModelRouterTest {
         LlmCallContextHolder degraded = holderAt(LlmBudgetLevel.DEGRADED);
         LlmModelRouter router = new LlmModelRouter(gemini(), tier(Map.of(), Map.of()), degraded);
 
-        String model = degraded.runWith(new LlmCallContext("companion_weekly_review", null, null, null),
+        String model = degraded.runWith(CallLabels.label("companion_weekly_review", null, null, null),
             () -> router.modelFor(LlmProvider.OPENAI, ModelTier.SMART, CallKind.SMART));
 
         assertThat(model).isEqualTo("luna");
@@ -243,7 +244,7 @@ class LlmModelRouterTest {
         LlmCallContextHolder degraded = holderAt(LlmBudgetLevel.DEGRADED);
         LlmModelRouter router = new LlmModelRouter(gemini(),
             tier(Map.of("companion_chat", "terra"), Map.of(CallKind.VISION, "luna-vision")), degraded);
-        LlmCallContext chat = new LlmCallContext("companion_chat", null, null, null);
+        LlmCallContext chat = CallLabels.label("companion_chat", null, null, null);
 
         assertThat(degraded.runWith(chat,
             () -> router.modelFor(LlmProvider.OPENAI, ModelTier.CHEAP, CallKind.CHAT))).isEqualTo("luna");
@@ -258,7 +259,7 @@ class LlmModelRouterTest {
         LlmModelRouter router = new LlmModelRouter(gemini(),
             tier("luna-mini", Map.of(), Map.of()), degraded);
 
-        assertThat(degraded.runWith(new LlmCallContext("companion_chat", null, null, null),
+        assertThat(degraded.runWith(CallLabels.label("companion_chat", null, null, null),
             () -> router.modelFor(LlmProvider.OPENAI, ModelTier.SMART, CallKind.SMART))).isEqualTo("luna-mini");
     }
 
@@ -269,7 +270,7 @@ class LlmModelRouterTest {
         LlmModelRouter router = new LlmModelRouter(gemini(),
             tier("luna-mini", Map.of(), Map.of()), ok);
 
-        assertThat(ok.runWith(new LlmCallContext("companion_chat", null, null, null),
+        assertThat(ok.runWith(CallLabels.label("companion_chat", null, null, null),
             () -> router.modelFor(LlmProvider.OPENAI, ModelTier.SMART, CallKind.SMART))).isEqualTo("terra");
     }
 

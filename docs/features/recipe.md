@@ -2,7 +2,7 @@
 title: Recipes (Receptek)
 type: feature-domain
 status: done
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [fuel, recipe, frontend, data-layer, backend, llm, allergens, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/recipe
@@ -11,6 +11,9 @@ related: [fuel, pantry, boop-ios, _platform-data-layer, companion]
 ---
 
 # Recipes (Receptek) — Feature Documentation
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** The recipe calls are named
+> by `AiFeature`. No behaviour changed. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-28 — Prose v4 (`mezo-r36n9.573`).** `PROSE_VERSION` = 4, so cached prose is re-narrated on the next open. A contributor's share reaches the model in words as well as percent („szinte az egész"), `RecipeProseHints` adds a `LAKTATÓSSÁG` line from the energy-density score (how to use it is told to Claude only, in `claude.feature-styles`), macro directions come from the shared `nutrition/service/MacroDirection`, and the answer is read through `ModelJson`.
 

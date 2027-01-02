@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.config.CharacterProperties;
@@ -832,7 +833,7 @@ public class KonziliumVerdictRound {
         String renderedUser = promptPersona.render(owner, userMessage);
         try {
             return llmCallContextHolder.runWith(
-                    new LlmCallContext("character", operation, "character_conference", null),
+                    LlmCallContext.of(AiFeature.COUNCIL, operation, "character_conference", null),
                     () -> companionLlm.complete(renderedSystem, renderedUser, evidence.callbacks(), evidence.context()));
         } catch (Exception failure) {
             log.warn("{} evidence call failed for owner {}", operation, owner, failure);
@@ -845,7 +846,7 @@ public class KonziliumVerdictRound {
         String renderedUser = promptPersona.render(owner, userMessage);
         try {
             return llmCallContextHolder.runWith(
-                    new LlmCallContext("character", operation, "character_conference", null), true,
+                    LlmCallContext.of(AiFeature.COUNCIL, operation, "character_conference", null), true,
                     () -> companionLlm.completeSmart(renderedSystem, renderedUser));
         } catch (Exception e) {
             log.warn("{} call failed for owner {}", operation, owner, e);

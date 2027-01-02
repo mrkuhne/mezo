@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
@@ -129,7 +130,7 @@ public class FollowUpSuggester {
         String userMessage = "Kérdés: " + question + "\n\nVálasz: " + withoutClosingQuestion(answer);
         boolean claude = properties.llm().claudeAnswers();
         try {
-            return parse(callContext.runWith(new LlmCallContext("companion_chat", "follow_ups", "conversation",
+            return parse(callContext.runWith(LlmCallContext.of(AiFeature.CHAT_FOLLOW_UPS, "follow_ups", "conversation",
                     conversationId), () -> companionLlm.complete(claude ? CLAUDE_PROMPT : PROMPT, userMessage)),
                     question, answer, claude ? CLAUDE_MAX : MAX, claude ? CLAUDE_MAX_CHARS : MAX_CHARS);
         } catch (RuntimeException e) {

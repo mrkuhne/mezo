@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.auth.service.UserLanguage;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 import io.mrkuhne.mezo.feature.llmlog.service.LlmCallRecord;
@@ -117,7 +117,7 @@ class SpringAiCompanionLlmLanguageTest {
 
     @Test
     void testComplete_shouldAddNothing_whenSlugIsExempt() {
-        english(() -> contextHolder.runWith(new LlmCallContext("companion_recall", "query_rewrite", null, null),
+        english(() -> contextHolder.runWith(CallLabels.label("companion_recall", "query_rewrite", null, null),
             () -> adapter().complete(SYS, List.of(), "kérdés", List.of(), Map.of())));
 
         assertThat(systemTexts()).containsExactly(SYS);

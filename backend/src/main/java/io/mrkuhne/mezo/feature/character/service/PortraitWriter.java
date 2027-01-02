@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import jakarta.persistence.LockModeType;
 
 import jakarta.persistence.EntityManager;
@@ -104,7 +105,7 @@ public class PortraitWriter {
             boolean smart = io.mrkuhne.mezo.feature.llmlog.context.LlmCallQuota.canRun(true, 0);
             try {
                 raw = llmCallContextHolder.runWith(
-                        new LlmCallContext("character", "portrait", "dimension", dimensionId), smart,
+                        LlmCallContext.of(AiFeature.CHARACTER_PORTRAIT, "portrait", "dimension", dimensionId), smart,
                         () -> smart ? companionLlm.completeSmart(systemPrompt, userMessage)
                                 : companionLlm.complete(systemPrompt, userMessage));
             } catch (Exception e) {

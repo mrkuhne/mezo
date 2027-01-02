@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.FactCardWording;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
@@ -112,9 +114,12 @@ public class WeeklyReviewGenerator {
             + "gyógyszer-adagolást érintő javaslat tilos. Minden adatot tartalmazó naphoz írj 1-2 mondatos "
             + "megjegyzést. A candidateFacts a hét TANULSÁGAI: tartós, a felhasználóra ({{NÉV}}) vonatkozó megállapítás, "
             + "amit a napokon átnyúló összefüggésből olvasol ki. Jelöltet KIZÁRÓLAG a fent megadott napi "
-            + "adatokból vagy minta-eseményekből következtethetsz — külső tudásból, feltételezésből vagy "
-            + "egyetlen napból nem —, és az evidence mezőben nevezd meg, MIRE épül (mely napok, hány nap, "
-            + "melyik minta). Ha nincs ilyen összefüggés, a candidateFacts üres tömb; kitalált jelölt tilos. "
+            + "adatokból következtethetsz — külső tudásból, feltételezésből vagy egyetlen napból nem. "
+            + "A MINTA-ESEMÉNYEK és az ÚJ TÉNYEK tartalmát ne mondd vissza jelöltként: azokra {{NÉV}} már külön "
+            + "válaszolt vagy válaszol. A text " + FactCardWording.STATEMENT_RULES + " Az evidence egy rövid, "
+            + "tegező mondat arról, mit láttál és mely napokon (például: „Kedden és csütörtökön is éjfél után "
+            + "feküdtél le.”), belső elnevezés, mintanév és jel nélkül. "
+            + "Ha nincs ilyen összefüggés, a candidateFacts üres tömb; kitalált jelölt tilos. "
             + "Az ÉLETCÉLOK blokk nyilait a motor számolta ki: MAGYARÁZD őket a hét adataival, "
             + "de sose számold újra és sose mondj velük ellentétes irányt. "
             + "Az owner a csapat azon tagja, akihez a tény tartozik: szunya = alvás, mocor = mozgás/edzés, "
@@ -170,7 +175,7 @@ public class WeeklyReviewGenerator {
      *  along with the surface itself — see {@code MemoirGenerator#CONTEXT}'s javadoc and
      *  {@code MemoirGeneratorMemoryIT} for the end-to-end proof of the sibling surface. */
     private static final LlmCallContext CONTEXT =
-            new LlmCallContext("proactive_weekly_review", "generate", null, null);
+            LlmCallContext.of(AiFeature.WEEKLY_REVIEW);
 
     /** Hero-line cap, in characters (mezo-lhqw7). */
     private static final int HERO_LINE_MAX = 160;
@@ -408,7 +413,7 @@ public class WeeklyReviewGenerator {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.WEEKLY_MEMOIR, query, asOf, true,
-                CONTEXT.feature(), operation, entityId, gate.proactive()); // Atlas 4.2: not his own diary page
+                CONTEXT, entityId, gate.proactive()); // Atlas 4.2: not his own diary page
     }
 
     /** {@link MemoryContextBlock.Rendered#refs()} mapped to this class' three-component {@link

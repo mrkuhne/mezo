@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -33,7 +34,7 @@ public class CompanionHelloRunner implements CommandLineRunner {
     public void run(String... args) {
         log.info("companion-smoke: streaming hello through {}…", companionLlm.getClass().getSimpleName());
         llmCallContextHolder
-            .runWith(new LlmCallContext("companion_smoke", "hello", null, null),
+            .runWith(LlmCallContext.of(AiFeature.SMOKE),
                 () -> companionLlm.stream(
                     "Te vagy a mezo companion. Valaszolj magyarul, egyetlen rovid mondatban.",
                     "Koszonj a felhasznalonak!"))

@@ -9,6 +9,7 @@ import com.google.genai.types.EmbedContentMetadata;
 import com.google.genai.types.EmbedContentResponse;
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
@@ -78,7 +79,7 @@ class GeminiEmbeddingAdapterRecordingTest {
         assertThat(record.responseText()).isNull();
         assertThat(record.errorCode()).isNull();
         assertThat(record.errorClass()).isNull();
-        assertThat(record.context()).isEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(record.context()).isEqualTo(LlmCallContext.UNBOUND);
 
         // what actually went ON THE WIRE — the configured model, not a hardcoded one, and the same
         // string the row reports
@@ -183,11 +184,11 @@ class GeminiEmbeddingAdapterRecordingTest {
         GeminiEmbeddingAdapter adapter = adapter(texts -> response(7, vector(1f, 0f)));
         UUID turnId = UUID.randomUUID();
 
-        contextHolder.runWith(new LlmCallContext("companion_recall", "query", "chat_turn", turnId),
+        contextHolder.runWith(CallLabels.label("companion_recall", "query", "chat_turn", turnId),
             () -> adapter.embedQuery("mit ettem tegnap"));
 
         assertThat(recorder.single().context())
-            .isEqualTo(new LlmCallContext("companion_recall", "query", "chat_turn", turnId));
+            .isEqualTo(CallLabels.label("companion_recall", "query", "chat_turn", turnId));
     }
 
     /**
@@ -202,7 +203,7 @@ class GeminiEmbeddingAdapterRecordingTest {
             .build();
 
         LlmCallRecord record = adapter.successRecord(
-            CallKind.EMBED_DOC, 3, response, 17L, LlmCallContext.UNKNOWN);
+            CallKind.EMBED_DOC, 3, response, 17L, LlmCallContext.UNBOUND);
 
         assertThat(record.callKind()).isEqualTo(CallKind.EMBED_DOC);
         assertThat(record.status()).isEqualTo(CallStatus.SUCCESS);

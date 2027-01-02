@@ -38,7 +38,7 @@ class BoopPromptsTest {
     }
 
     @Test
-    void promptContainsTodaysFoci() {
+    void whatHeLoggedIsNotToldTwice() {
         BoopDay base = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of());
         BoopDay d = new BoopDay(base.date(), base.sleep(), base.sleepTargetMin(), base.bedtimeTarget(),
             base.nightsKnown(), base.deepSleepWeek(), base.restingHrWeek(), base.baselineRestingHr(),
@@ -48,23 +48,24 @@ class BoopPromptsTest {
             new BoopDay.Intention("Lassan", List.of("Séta ebéd után", "Víz")), base.observations(),
             base.calendar(), base.weight(), base.recovery());
 
+        d = d.withSeasonRules("[Rutin] Őszi évad · 3. hét / 12").withMovements(new BoopDay.Movements(
+            List.of("séta 09:10, 33 perc"), List.of("síelés 12:25, 70 perc")));
+
         String prompt = prompts.context(d, SCORES, LocalTime.of(8, 0), null);
 
-        assertThat(prompt).contains("[Mai fókusz] Séta ebéd után; Víz");
+        assertThat(prompt).as("the common source tells these").doesNotContain("Séta ebéd után", "Lassan", "Őszi évad",
+            "33 perc", "síelés", "[Étkezések]", "[Edzés]", "[Kímélő mód]");
     }
 
-    /** Boop B6 Évad S2 (mezo-r36n9.16): the season's rules ride along as an [Rutin] block, absent without a season. */
     @Test
-    void seasonRulesReachTheBriefOnlyWithASeason() {
-        BoopDay base = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of());
-        BoopDay d = base.withSeasonRules("[Rutin] Őszi évad · 3. hét / 12\n[Rutin] Étel-szabály: csak kevéssé feldolgozott"
-            + " ételek (NOVA ≤ 2)");
+    void theMealsStillAheadAreTold() {
+        BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of(), List.of(
+            new BoopDay.Meal(LocalTime.of(7, 30), "Zabkása", "breakfast", 450, 25, true),
+            new BoopDay.Meal(LocalTime.of(12, 30), "Ebéd", "lunch", 700, 45, false)));
 
         String prompt = prompts.context(d, SCORES, LocalTime.of(8, 0), null);
 
-        assertThat(prompt).contains("[Rutin] Őszi évad · 3. hét / 12\n[Rutin] Étel-szabály: csak kevéssé feldolgozott"
-            + " ételek (NOVA ≤ 2)\n");
-        assertThat(prompts.context(base, SCORES, LocalTime.of(8, 0), null)).doesNotContain("[Rutin]");
+        assertThat(prompt).contains("[Hátralévő étkezések] 12:30 Ebéd\n").doesNotContain("Zabkása");
     }
 
     @Test
@@ -128,16 +129,13 @@ class BoopPromptsTest {
             .contains("[Összkép a mérésekből] átlagos: se nem fáradt, se nem kiemelkedő\n");
     }
 
-    /** mezo-r36n9.581: today's and yesterday's logged movements reach the brief and move its key; a still day keeps it. */
+    /** mezo-r36n9.581: today's and yesterday's logged movements move the brief's key; a still day keeps it. */
     @Test
-    void loggedMovementsReachTheBriefAndItsKey() {
+    void loggedMovementsMoveTheKey() {
         BoopDay still = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of());
         BoopDay moved = still.withMovements(new BoopDay.Movements(List.of("séta 09:10, 33 perc"),
             List.of("síelés 12:25, 70 perc")));
 
-        assertThat(prompts.context(moved, SCORES, LocalTime.of(18, 0), null))
-            .contains("[Elvégzett mozgás ma] séta 09:10, 33 perc").contains("[Elvégzett mozgás tegnap] síelés 12:25, 70 perc");
-        assertThat(prompts.context(still, SCORES, LocalTime.of(18, 0), null)).doesNotContain("[Elvégzett");
         assertThat(BoopBriefService.inputHash(moved, LocalTime.of(18, 0), null))
             .isNotEqualTo(BoopBriefService.inputHash(still, LocalTime.of(18, 0), null));
     }

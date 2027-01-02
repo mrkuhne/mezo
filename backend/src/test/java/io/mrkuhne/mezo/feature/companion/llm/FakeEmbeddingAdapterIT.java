@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import org.junit.jupiter.api.Test;
@@ -21,6 +23,7 @@ import java.util.List;
 class FakeEmbeddingAdapterIT extends AbstractIntegrationTest {
 
     @Autowired private EmbeddingPort embeddingPort;
+    @Autowired private LlmCallContextHolder callContext;
 
     @Test
     void testWiring_shouldPickFakeAdapter_whenFakeProfileActive() {
@@ -29,8 +32,8 @@ class FakeEmbeddingAdapterIT extends AbstractIntegrationTest {
 
     @Test
     void testEmbedQuery_shouldReturnSameUnitVector_whenSameText() {
-        float[] first = embeddingPort.embedQuery("kemény leg-day, rossz alvás");
-        float[] second = embeddingPort.embedQuery("kemény leg-day, rossz alvás");
+        float[] first = embedQuery("kemény leg-day, rossz alvás");
+        float[] second = embedQuery("kemény leg-day, rossz alvás");
 
         assertThat(first).hasSize(EmbeddingPort.DIMENSIONS).containsExactly(second, within(0f));
         assertThat(norm(first)).isCloseTo(1.0, within(1e-5));
@@ -38,7 +41,7 @@ class FakeEmbeddingAdapterIT extends AbstractIntegrationTest {
 
     @Test
     void testEmbedDocuments_shouldReturnDistinctVectors_whenDistinctTexts() {
-        List<float[]> vectors = embeddingPort.embedDocuments(List.of("futás reggel", "esti úszás"));
+        List<float[]> vectors = embedDocuments(List.of("futás reggel", "esti úszás"));
 
         assertThat(vectors).hasSize(2);
         assertThat(dot(vectors.get(0), vectors.get(1))).isLessThan(0.5);
@@ -46,7 +49,7 @@ class FakeEmbeddingAdapterIT extends AbstractIntegrationTest {
 
     @Test
     void testEmbedQuery_shouldUseScriptedDims_whenSentinelPresent() {
-        float[] vector = embeddingPort.embedQuery("bármi [fake-embed:0.6 0.8] szöveg");
+        float[] vector = embedQuery("bármi [fake-embed:0.6 0.8] szöveg");
 
         assertThat(vector[0]).isCloseTo(0.6f, within(1e-6f));
         assertThat(vector[1]).isCloseTo(0.8f, within(1e-6f));
@@ -55,7 +58,7 @@ class FakeEmbeddingAdapterIT extends AbstractIntegrationTest {
 
     @Test
     void testEmbedDocuments_shouldReturnEmpty_whenNoTexts() {
-        assertThat(embeddingPort.embedDocuments(List.of())).isEmpty();
+        assertThat(embedDocuments(List.of())).isEmpty();
     }
 
     /**
@@ -65,20 +68,28 @@ class FakeEmbeddingAdapterIT extends AbstractIntegrationTest {
      */
     @Test
     void testEmbedQuery_shouldThrowSystemError_whenFailEmbedSentinelPresent() {
-        assertThatThrownBy(() -> embeddingPort.embedQuery(FakeEmbeddingAdapter.FAIL_EMBED + " szia"))
+        assertThatThrownBy(() -> embedQuery(FakeEmbeddingAdapter.FAIL_EMBED + " szia"))
                 .isInstanceOf(SystemRuntimeErrorException.class);
         assertThatThrownBy(() ->
-                embeddingPort.embedDocuments(List.of(FakeEmbeddingAdapter.FAIL_EMBED + " szia")))
+                embedDocuments(List.of(FakeEmbeddingAdapter.FAIL_EMBED + " szia")))
                 .isInstanceOf(SystemRuntimeErrorException.class);
     }
 
     /** The ANN sentinel must EMBED fine — the failure is meant to land at the DB, on dimensions. */
     @Test
     void testEmbedQuery_shouldReturnShortVector_whenFailAnnSentinelPresent() {
-        float[] vector = embeddingPort.embedQuery(FakeEmbeddingAdapter.FAIL_ANN + " szia");
+        float[] vector = embedQuery(FakeEmbeddingAdapter.FAIL_ANN + " szia");
 
         assertThat(vector).hasSize(3);
         assertThat(norm(vector)).isCloseTo(1.0, within(1e-6));
+    }
+
+    private float[] embedQuery(String text) {
+        return callContext.runWith(CallLabels.direct(), () -> embeddingPort.embedQuery(text));
+    }
+
+    private List<float[]> embedDocuments(List<String> texts) {
+        return callContext.runWith(CallLabels.direct(), () -> embeddingPort.embedDocuments(texts));
     }
 
     private static double norm(float[] vector) {

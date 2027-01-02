@@ -177,7 +177,7 @@ struct PEsteClosedDay: View {
         let rows = PEsteText.closedRows(for: close)
         VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.element.label) { k, r in
-                if k > 0 { PCRule(inset: 66) }
+                if k > 0 { PCRule(inset: 56) }
                 PNaploRow(symbol: r.symbol, hue: .recovery, title: r.label, value: r.value, valueColor: r.value == "–" ? PC.ink3 : PC.ink)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(r.label): \(r.value == "–" ? "nincs adat" : r.value)")

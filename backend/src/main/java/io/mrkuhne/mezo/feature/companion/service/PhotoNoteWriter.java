@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.InlineImage;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -94,7 +95,7 @@ public class PhotoNoteWriter {
             if (images.isEmpty()) {
                 return null;
             }
-            String raw = callContext.runWith(new LlmCallContext("companion_chat", "photo_note", "conversation",
+            String raw = callContext.runWith(LlmCallContext.of(AiFeature.CHAT_ATTACHMENT, "photo_note", "conversation",
                     conversationId), () -> companionLlm.complete(PROMPT, "A kérdés: " + question, images));
             return clean(raw);
         } catch (RuntimeException e) {

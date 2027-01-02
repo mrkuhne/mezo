@@ -163,10 +163,10 @@ struct PKeretemPage: View {
             }
             if !background && !a.unlimited {
                 PCBar(fraction: a.total > 0 ? Double(a.left) / Double(a.total) : 0, hue: .action, height: 7)
-                    .padding(.leading, 50)
+                    .padding(.leading, 40)
             }
             if background && !a.unlimited {
-                extra(a, o).padding(.leading, 50)
+                extra(a, o).padding(.leading, 40)
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)

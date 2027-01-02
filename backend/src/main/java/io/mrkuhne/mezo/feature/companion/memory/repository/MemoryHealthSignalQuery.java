@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.repository;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -28,7 +29,7 @@ import org.springframework.stereotype.Repository;
 public class MemoryHealthSignalQuery {
 
     /** The feature the canary's own embedding is logged under; never counted as real traffic. */
-    public static final String CANARY_FEATURE = "memory_health";
+    public static final String CANARY_FEATURE = AiFeature.MEMORY_HEALTH.feature();
 
     private static final String EMBED_CALLS = """
         select count(*) filter (where status = 'ERROR') as failures,

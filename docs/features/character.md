@@ -2,7 +2,7 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-28
+updated: 2026-12-31
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
@@ -14,6 +14,9 @@ key_files:
   - backend/src/main/resources/db/changelog/1.1.0/script/202609262200_mezo-a9bo7.11_character_maturity_week.sql
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Every character call is
+> named by an `AiFeature` constant (same stored labels). No behaviour changed. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-28 — Atlas 5.3 in the council (`mezo-r36n9.485.26`, `.28`).** With `trust-fence` on, a record page the council reads is fenced as data and stays one JSON object (`MemoryFence.wrapJson`), so `CharacterCouncilEvidenceTools.successfulToolNames` still counts it. `CharacterReplyService.flat` and `MemorySourceRepairQuery.flat` normalise whitespace the same way, so the nightly repair does not rewrite an unchanged reply.
 

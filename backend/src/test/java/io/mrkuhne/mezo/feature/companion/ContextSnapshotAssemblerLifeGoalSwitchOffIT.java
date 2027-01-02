@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
@@ -15,10 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * mezo-iizd.10: LIFEGOAL_SWITCH off ⇒ the {@code LifeGoalCompanionAdapter} bean (and therefore the
- * {@code LifeGoalSource} port {@code LifeGoalSnapshotBlock} reads via {@code ObjectProvider}) is
- * simply absent from the context — the companion must never fail because the lifegoal slice is
- * disabled independently of {@code COMPANION_SWITCH}, so it degrades to the honest "nincs adat"
- * line instead. Own IT class — the {@link TestPropertySource} override forks the Spring context.
+ * standing reader of the life goals) is simply absent from the context — the companion must never
+ * fail because the lifegoal slice is disabled independently of {@code COMPANION_SWITCH}. Own IT class — the {@link TestPropertySource} override forks the Spring context.
  */
 @Transactional
 @ActiveProfiles("companion-fake")
@@ -29,12 +28,12 @@ class ContextSnapshotAssemblerLifeGoalSwitchOffIT extends AbstractIntegrationTes
     @Autowired private UserPopulator userPopulator;
 
     @Test
-    void testRender_shouldShowCelokNincsAdat_whenLifegoalFeatureSwitchIsOff() {
+    void testRender_shouldLeaveOutTheLifeGoals_whenLifegoalFeatureSwitchIsOff() {
         UUID owner = userPopulator.createUser().getId();
         LocalDate today = LocalDate.now();
 
-        String snapshot = assembler.render(owner, today);
+        String snapshot = assembler.render(AiFeature.MESSAGE, owner, today);
 
-        assertThat(snapshot).contains("[Célok] nincs adat");
+        assertThat(snapshot).contains("[Edzés] ").doesNotContain("életcélok", "Nem elérhető");
     }
 }

@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.train.service.TechniqueLlm;
@@ -63,7 +64,7 @@ public class TechniqueLlmAdapter implements TechniqueLlm {
         try {
             String user = objectMapper.writeValueAsString(request);
             raw = llmCallContextHolder.runWith(
-                new LlmCallContext("train_technique", "refine", null, null),
+                LlmCallContext.of(AiFeature.TRAINING_TECHNIQUE),
                 () -> companionLlm.completeSmart(SYSTEM_PROMPT, user));
         } catch (Exception e) {
             log.warn("Technique refine LLM call failed — the planner's week stays: {}", e.toString());

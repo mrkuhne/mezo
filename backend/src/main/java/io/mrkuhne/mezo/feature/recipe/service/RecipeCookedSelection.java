@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.recipe.service;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.pantry.service.PantryMatcher;
@@ -76,7 +77,7 @@ public class RecipeCookedSelection {
      */
     public Map<Integer, Pick> select(RecipeCookedLlm port, List<Open> open) {
         String answer = llmCallContextHolder.runWith(
-            new LlmCallContext("recipe_cooked", "match", null, null),
+            LlmCallContext.of(AiFeature.RECIPE_COOKED, "match"),
             () -> port.complete(SYSTEM_PROMPT, userMessage(open)));
         return validate(objectMapper, answer, open);
     }

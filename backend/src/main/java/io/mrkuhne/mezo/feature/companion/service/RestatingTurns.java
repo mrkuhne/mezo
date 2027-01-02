@@ -9,6 +9,9 @@ import io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery;
 import io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery.Turn;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.people.entity.PersonFactEntity;
 import io.mrkuhne.mezo.feature.people.repository.MentionRepository;
 import io.mrkuhne.mezo.feature.people.repository.PersonFactRepository;
@@ -78,6 +81,7 @@ public class RestatingTurns {
     private final OwnerToday ownerToday;
     private final MemoryPlatformProperties platform;
     private final AtlasMemoryProperties atlas;
+    private final LlmCallContextHolder llmCallContextHolder;
 
     /**
      * The user messages whose turn restates a forgotten text of {@code vetoIds}, and the days whose summary quotes one of
@@ -218,7 +222,9 @@ public class RestatingTurns {
         Map<String, float[]> out = new HashMap<>();
         for (int from = 0; from < texts.size(); from += FactNeighbourLookup.EMBED_CHUNK) {
             List<String> batch = texts.subList(from, Math.min(from + FactNeighbourLookup.EMBED_CHUNK, texts.size()));
-            List<float[]> vectors = embeddingPort.embedDocuments(batch);
+            List<float[]> vectors = llmCallContextHolder.runWith(
+                    LlmCallContext.of(AiFeature.MEMORY_EMBEDDING, "forget_check"),
+                    () -> embeddingPort.embedDocuments(batch));
             for (int i = 0; i < batch.size(); i++) {
                 out.put(batch.get(i), vectors.get(i));
             }

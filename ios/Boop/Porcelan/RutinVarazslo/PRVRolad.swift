@@ -32,7 +32,7 @@ struct PRVChapterMarks: View {
         LazyVGrid(columns: columns, spacing: 12) {
             ForEach(parts, id: \.self) { c in
                 VStack(spacing: 6) {
-                    PCGlyphSeat(c.symbol, hue: c.hue, size: 48)
+                    PCGlyphSeat(c.symbol, hue: c.hue, size: 48, centered: true)
                     Text(c == .cel ? "Cél" : c.name).font(PCFont.label).foregroundStyle(PC.ink2).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
@@ -72,7 +72,7 @@ struct PRVRolad: View {
             VStack(spacing: 0) {
                 let rows = rows
                 ForEach(Array(rows.enumerated()), id: \.element.id) { i, r in
-                    if i > 0 { PCRule(inset: 66) }
+                    if i > 0 { PCRule(inset: 56) }
                     Button { editor = r.editor } label: {
                         PCShelfRow(symbol: r.symbol, hue: .recovery, title: r.id, opens: r.editor != nil) {
                             Text(r.value ?? (r.editor == nil ? "nincs mérés" : r.id == "Testzsír" ? "nincs megadva" : "Add meg"))

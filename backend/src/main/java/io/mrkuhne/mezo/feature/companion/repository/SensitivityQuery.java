@@ -43,6 +43,15 @@ public class SensitivityQuery {
             + " and source_kind = :kind and source_id = :id and sensitivity is not null"
             + " order by array_position(array['special','relationship','health','none'], sensitivity::text) limit 1";
 
+    /** Every source row's strictest label; a mention has no memory of its own, so it takes the entry's it was read from. */
+    private static final String SOURCE_LABELS = "select id, (array_agg(sensitivity order by"
+            + " array_position(array['special','relationship','health','none'], sensitivity::text)))[1] as sensitivity"
+            + " from (select source_id as id, sensitivity from memory_item where created_by = :user"
+            + " and source_id in (:ids) and sensitivity is not null"
+            + " union all select m.id, i.sensitivity from mention m join memory_item i on i.created_by = m.created_by"
+            + " and i.source_kind = m.source_ref_kind and i.source_id = m.source_ref_id"
+            + " where m.created_by = :user and m.id in (:ids) and i.sensitivity is not null) labelled group by id";
+
     private final NamedParameterJdbcTemplate jdbc;
 
     /** The owner's own messages of the conversation, newest first. */
@@ -64,6 +73,21 @@ public class SensitivityQuery {
         return underSavepoint(template -> template.queryForList(SOURCE_LABEL,
                 new MapSqlParameterSource("user", user).addValue("kind", sourceKind).addValue("id", sourceId),
                 String.class).stream().findFirst().orElse(null));
+    }
+
+    /** The same for many source rows at once; a row nobody labelled yet is not in the answer. */
+    public Map<UUID, String> sourceLabels(UUID user, Collection<UUID> sourceIds) {
+        if (sourceIds.isEmpty()) {
+            return Map.of();
+        }
+        return underSavepoint(template -> {
+            Map<UUID, String> found = new HashMap<>();
+            template.query(SOURCE_LABELS, new MapSqlParameterSource("user", user).addValue("ids", sourceIds),
+                    row -> {
+                        found.put(row.getObject("id", UUID.class), row.getString("sensitivity"));
+                    });
+            return found;
+        });
     }
 
     private Map<UUID, Label> labels(String sql, UUID user, Collection<UUID> ids) {

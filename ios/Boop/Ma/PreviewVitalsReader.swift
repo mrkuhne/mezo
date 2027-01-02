@@ -22,7 +22,7 @@ struct PreviewVitalsReader: HealthReader {
     func sleepChanges(anchor: Data?, from: Date) async throws -> HealthChange<SleepSample> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
     func workoutChanges(anchor: Data?, from: Date) async throws -> HealthChange<WorkoutSample> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
     func sampleChanges(_ metric: HealthMetric, anchor: Data?, from: Date) async throws -> HealthChange<HealthSampleValue> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
-    func heartRateBuckets(from: Date, to: Date) async throws -> [HeartRateBucket] { [] }
+    func heartRateBuckets(from: Date, to: Date) async throws -> [HeartRateBucket] { PAlvasPreview.pulse(from: from, to: to) }
     /// A ring's nights: `-previewVitals ring` (all month) or `ringnew` (five nights since he wears it).
     func heartRate(during intervals: [DateInterval]) async throws -> HeartRateStats? {
         guard let wake = intervals.last?.end, let mode = UserDefaults.standard.string(forKey: "previewVitals"), mode.hasPrefix("ring") else { return nil }

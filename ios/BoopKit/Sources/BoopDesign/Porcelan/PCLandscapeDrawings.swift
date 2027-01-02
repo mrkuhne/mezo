@@ -23,7 +23,7 @@ extension PCLandscapeDrawing {
               color: 0x443A6C, mist: 0.05, mirrored: 1.29, rim: 0xFFBEA0, rimAt: 0.47),
         Ridge(y: 220, waves: [Wave(height: 24, turns: 3.7, from: 2.9), Wave(height: 8, turns: 9.1, from: 0.3), Wave(height: 3, turns: 23, from: 1.8)],
               color: 0x2C4672, mist: 0.03, mirrored: 1,
-              pines: [(0.555, 11), (0.58, 15), (0.603, 12), (0.7, 12), (0.72, 16), (0.965, 15), (0.985, 19)], pine: 0x22385F, house: 0.64, smoke: true),
+              pines: [(0.618, 11), (0.642, 15), (0.664, 12), (0.7, 12), (0.72, 16), (0.965, 15), (0.985, 19)], pine: 0x22385F, house: 0.58, smoke: true),
         Ridge(y: 274, waves: [Wave(height: 20, turns: 4.4, from: 4.6), Wave(height: 7, turns: 12.7, from: 1.2)],
               color: 0x1C4C62, mist: 0.03, mirrored: 1, rim: 0xB4E6DC,
               pines: [(0.55, 19), (0.578, 26), (0.603, 20), (0.69, 24), (0.715, 29), (0.95, 28), (0.98, 34)], pine: 0x143A4C),
@@ -90,8 +90,8 @@ extension PCLandscapeDrawing {
     static let night = PCLandscapeDrawing(
         height: 640,
         sky: [(0, 0x121A26), (90, 0x191D40), (180, 0x28275B), (270, 0x3B3473), (330, 0x3A346E), (640, 0x171E38)],
-        light: Light(x: 0.09, y: 236, radius: 150, color: 0xCEACFF, strength: 0.34),
-        moon: (0.09, 236, 15),
+        light: Light(x: 0.82, y: 238, radius: 150, color: 0xCEACFF, strength: 0.34),
+        moon: (0.82, 238, 15),
         stars: 46, starsTo: 290, starsClear: true,
         shooting: (0.84, 196),
         milkyWay: true,
@@ -104,7 +104,7 @@ extension PCLandscapeDrawing {
               color: 0x2B2953, mist: 0.08),
         Ridge(y: 404, waves: [Wave(height: 16, turns: 4.1, from: 4.4), Wave(height: 6, turns: 11.9, from: 1)],
               color: 0x1F2343, mist: 0.07,
-              pines: [(0.012, 11), (0.03, 15), (0.052, 22), (0.08, 17), (0.105, 12), (0.865, 12), (0.89, 16), (0.915, 24), (0.945, 19), (0.97, 13)], pine: 0x191D39, house: 0.14),
+              pines: [(0.012, 11), (0.03, 15), (0.052, 22), (0.08, 17), (0.105, 12), (0.865, 12), (0.89, 16), (0.915, 24), (0.945, 19), (0.97, 13)], pine: 0x191D39, house: 0.5),
         Ridge(y: 458, waves: [Wave(height: 13, turns: 3, from: 1.3), Wave(height: 4, turns: 10.7, from: 3)],
               color: 0x171E38, mist: 0.04),
     ]

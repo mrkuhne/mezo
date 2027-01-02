@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.memory.service;
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.dto.QueryEmbedding;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -49,15 +50,14 @@ import org.springframework.stereotype.Service;
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class MemoryQueryEmbedder {
 
-    private static final String FEATURE_COMPANION_RECALL = LlmCallContext.FEATURE_COMPANION_RECALL;
     private static final String OPERATION = "recall_embed";
     /** mezo-r36n9.485.49: nobody waits for these, so the health check's "slow question" must not count them. */
     private static final String BACKGROUND_OPERATION = "recall_embed_background";
 
     private static final LlmCallContext CALL_CONTEXT =
-            new LlmCallContext(FEATURE_COMPANION_RECALL, OPERATION, null, null);
+            LlmCallContext.of(AiFeature.RECALL, OPERATION);
     private static final LlmCallContext BACKGROUND_CALL_CONTEXT =
-            new LlmCallContext(FEATURE_COMPANION_RECALL, BACKGROUND_OPERATION, null, null);
+            LlmCallContext.of(AiFeature.RECALL, BACKGROUND_OPERATION);
 
     private final EmbeddingPort embeddingPort;
     private final MemoryPlatformProperties properties;
@@ -164,7 +164,7 @@ public class MemoryQueryEmbedder {
     private LlmCallContext callContext(LlmCallContext own) {
         LlmCallContext ambient = llmCallContextHolder.get();
         return ambient.isAdminReplay()
-                ? new LlmCallContext(ambient.feature(), OPERATION, null, null)
+                ? LlmCallContext.of(AiFeature.ADMIN_REPLAY, OPERATION)
                 : own;
     }
 }

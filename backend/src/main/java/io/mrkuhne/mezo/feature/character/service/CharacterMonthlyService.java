@@ -15,6 +15,7 @@ import io.mrkuhne.mezo.feature.character.repository.CharacterConferenceRepositor
 import io.mrkuhne.mezo.feature.character.repository.CharacterDimensionRepository;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.Duration;
@@ -78,7 +79,6 @@ public class CharacterMonthlyService {
     private static final String CHAPTER = "CHAPTER";
     private static final String ACTIVE = "ACTIVE";
     private static final String CHAPTER_RETIRED = "CHAPTER_RETIRED";
-    private static final String AUDIT_OP = "monthly";
     /** CHAPTER dimensions have no owning expert (Karakter spec §4) — their claims fold into
      *  Drill's evidence block, since the fegyelem/discipline persona is the closest thing this
      *  catalog has to a "no owner" catch-all for the monthly deep read. */
@@ -88,7 +88,7 @@ public class CharacterMonthlyService {
      *  #memoryBlock} uses (via {@link LlmCallContext#feature()}) — the EXISTING {@code character}
      *  slug this surface's own top-level LLM calls already carry (via {@link
      *  KonziliumProposalRound}/{@link KonziliumVerdictRound}), never a newly invented one. */
-    private static final LlmCallContext CONTEXT = new LlmCallContext("character", AUDIT_OP, null, null);
+    private static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.COUNCIL_MONTHLY);
 
     /** First N chars of the query text handed to memory retrieval — the {@code MemoirGenerator}
      *  precedent ({@code firstChars}). */
@@ -194,7 +194,7 @@ public class CharacterMonthlyService {
         // proposal round's own "Meglévő aktív állítások" trailer would otherwise re-render the
         // SAME claims a second time in one user message for any CORE-owning expert.
         KonziliumProposalRound.Result proposalResult = proposalRound.runOnEvidence(
-                owner, periodLabel, MONTHLY_MARKER, AUDIT_OP, evidenceWithMemory, false, MONTHLY_EVIDENCE_PHRASE);
+                owner, periodLabel, MONTHLY_MARKER, CONTEXT, evidenceWithMemory, false, MONTHLY_EVIDENCE_PHRASE);
         // weekStart=null here (not monthStart): KonziliumVerdictRound only uses it to render a
         // "Hét: …" period label for the szkeptikus/integrátor prompts — a real week range would be
         // misleading for a whole-dossier monthly pass, so this rides the SAME null-weekStart path
@@ -255,7 +255,7 @@ public class CharacterMonthlyService {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.CHARACTER_EVIDENCE, query, asOf, true,
-                CONTEXT.feature(), AUDIT_OP, null);
+                CONTEXT, null);
     }
 
     /** First {@code maxChars} characters of {@code text} — the memory-query truncation every

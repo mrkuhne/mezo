@@ -9,6 +9,9 @@ import io.mrkuhne.mezo.feature.boop.port.BoopCapacityPort;
 import io.mrkuhne.mezo.feature.boop.repository.BoopBriefRepository;
 import io.mrkuhne.mezo.feature.boop.service.BoopScores.Scores;
 import io.mrkuhne.mezo.feature.boop.service.BoopVerdictWriter.Verdicts;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
@@ -23,9 +26,12 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -74,6 +80,8 @@ public class BoopBriefService {
     private static final LocalTime LUNCH_TO = LocalTime.of(15, 0);
     private static final LocalTime NOON = LocalTime.NOON;
     private static final LocalTime EVENING = LocalTime.of(18, 0);
+    /** Words younger than this are not rewritten yet: logging three things in a row costs one call. */
+    private static final Duration REWRITE_AFTER = Duration.ofMinutes(10);
     /** A rule-only row older than this is regenerated on the next open (its model call failed). */
     static final Duration RULE_RETRY = Duration.ofMinutes(10);
 
@@ -87,10 +95,15 @@ public class BoopBriefService {
     private final BoopProperties props;
     private final BoopScores scores;
     private final ZoneId zone;
+    private final LifeContext lifeContext;
+    private final SensitivityGate gate;
+    /** When the rewrite of a day's words last started: one at a time, and a failed one waits like a young text. */
+    private final Map<String, Instant> rewrites = new ConcurrentHashMap<>();
 
     public BoopBriefService(BoopDayAssembler assembler, BoopVerdictWriter verdictWriter, BoopBriefMapper mapper,
                             BoopCapacityPort capacityPort, BoopBriefRepository briefs, BoopBriefStore store, ObjectMapper objectMapper,
-                            BoopProperties props, WearableProperties wearableProperties) {
+                            BoopProperties props, WearableProperties wearableProperties,
+                            LifeContext lifeContext, SensitivityGate gate) {
         this.assembler = assembler;
         this.verdictWriter = verdictWriter;
         this.mapper = mapper;
@@ -101,6 +114,8 @@ public class BoopBriefService {
         this.props = props;
         this.scores = new BoopScores(props);
         this.zone = ZoneId.of(wearableProperties.zone());
+        this.lifeContext = lifeContext;
+        this.gate = gate;
     }
 
     public BoopBrief get(UUID owner, LocalDate date) {
@@ -114,17 +129,20 @@ public class BoopBriefService {
         BoopCapacityPort.View capacity = capacity(owner, date);
         LocalTime localNow = localNow(date, now);
         Scores live = scores.compute(day, localNow);
-        String hash = inputHash(day, localNow, capacity, live);
+        BriefKey key = key(owner, day, localNow, capacity, live);
         Optional<BoopBriefEntity> existing = briefs.findByCreatedByAndDate(owner, date);
-        if (existing.isPresent() && hash.equals(existing.get().getInputHash())) {
+        if (existing.isPresent() && key.sameShown(BriefKey.stored(existing.get().getInputHash()))) {
             BoopBriefEntity row = existing.get();
             // A rule-only row is still waiting for its late model words; past RULE_RETRY its call failed
             // and this open asks the model again.
             if (row.isAiWords() || row.getGeneratedAt().isAfter(now.minus(RULE_RETRY))) {
+                if (row.isAiWords() && !key.sameFacts(BriefKey.stored(row.getInputHash()))) {
+                    rewriteBehind(owner, day, capacity, key, row, now);
+                }
                 return fresh(read(row), day, localNow, live);
             }
         }
-        return generateAndStore(owner, day, capacity, hash, now, false);
+        return generateAndStore(owner, day, capacity, key.toString(), now, false);
     }
 
     /**
@@ -155,7 +173,7 @@ public class BoopBriefService {
         BoopCapacityPort.View capacity = capacity(owner, date);
         LocalTime localNow = localNow(date, now);
         return generateAndStore(owner, day, capacity,
-            inputHash(day, localNow, capacity, scores.compute(day, localNow)), now, true);
+            key(owner, day, localNow, capacity, scores.compute(day, localNow)).toString(), now, true);
     }
 
     /**
@@ -174,23 +192,11 @@ public class BoopBriefService {
     private BoopBrief generateAndStore(UUID owner, BoopDay day, BoopCapacityPort.View capacity, String hash,
                                        Instant now, boolean manual) {
         LocalTime localNow = localNow(day.date(), now);
-        Optional<BoopBrief> closed = closedDay(owner, day.date(), localNow);
-        Scores live = scores.compute(day, localNow);
-        Scores s = closed.map(c -> keepScore(c, day, live)).orElse(live);
-        LocalTime sessionTime = day.session() == null ? null : day.session().time();
-        double[] timing = EnergyCurveModel.hourly(s.forma(), sessionTime, lunch(day));
-        double[] hourly = capacity == null ? timing
-            : EnergyCurveModel.hourly(s.forma(), sessionTime, lunch(day), capacity.hourly19());
-        Verdicts rules = verdictWriter.rules(day, s, localNow);
-        if (capacity != null) {
-            rules = rules.withCapacityReason(capacity.reasonFacts());
-        }
-        CompletableFuture<Verdicts> words = verdictWriter.ask(day, s, localNow, rules, capacity);
-        Verdicts v = verdictWriter.await(words, rules);
-        boolean aiWords = v != rules;
+        Words asked = ask(owner, day, capacity, localNow);
+        Verdicts v = verdictWriter.await(asked.late(), asked.rules());
+        boolean aiWords = v != asked.rules();
         Instant generatedAt = now.truncatedTo(ChronoUnit.MICROS);
-        BoopBrief brief = keepBreakdown(closed, mapper.toBrief(day, s, v, hourly, timing, capacity, props.stepsGoal(),
-            generatedAt));
+        BoopBrief brief = asked.brief(v, generatedAt);
         String payload = objectMapper.writeValueAsString(brief);
         BoopBrief answer = brief;
         try {
@@ -206,13 +212,84 @@ public class BoopBriefService {
                 // A manual regeneration still has to be counted (and capped) on the winner's row.
                 store.upsert(owner, day.date(), hash, payload, generatedAt, aiWords, true, props.regenPerDay());
             } else {
-                answer = fresh(read(winner.get()), day, localNow, s);
+                answer = fresh(read(winner.get()), day, localNow, scores.compute(day, localNow));
             }
         }
         if (!aiWords) {
-            keepLateWords(owner, day, s, closed, hourly, timing, capacity, hash, generatedAt, words);
+            keepLateWords(owner, day.date(), asked, hash, generatedAt);
         }
         return answer;
+    }
+
+    /**
+     * Something was logged that the page itself does not show: he reads the words he has, and the new ones replace them
+     * when the model is done. Not sooner than {@link #REWRITE_AFTER} after the last words, so logging in a row is one
+     * call; not at all if the row got newer words meanwhile.
+     */
+    private void rewriteBehind(UUID owner, BoopDay day, BoopCapacityPort.View capacity, BriefKey key,
+                               BoopBriefEntity row, Instant now) {
+        Instant due = now.minus(REWRITE_AFTER);
+        if (row.getGeneratedAt().isAfter(due)) {
+            return;
+        }
+        boolean[] mine = new boolean[1];
+        rewrites.compute(owner + "|" + day.date(), (k, started) -> {
+            mine[0] = started == null || !started.isAfter(due);
+            return mine[0] ? now : started;
+        });
+        if (!mine[0]) {
+            return;
+        }
+        String replaced = row.getInputHash();
+        Instant generatedAt = now.truncatedTo(ChronoUnit.MICROS);
+        Words asked = ask(owner, day, capacity, localNow(day.date(), now));
+        asked.late().thenAccept(words -> {
+            if (words == null) {
+                return; // the old words stay; a later open asks again
+            }
+            try {
+                store.rewrite(owner, day.date(), replaced, key.toString(),
+                    objectMapper.writeValueAsString(asked.brief(words, generatedAt)), generatedAt);
+            } catch (RuntimeException e) {
+                log.warn("Boop brief rewrite not stored: {}", e.getMessage());
+            }
+        });
+    }
+
+    /**
+     * What the words were written from: the page itself (its change is answered at once) and everything logged (its
+     * change is rewritten behind). A past day's words follow its page only: a brief is about the day it was read on.
+     */
+    private BriefKey key(UUID owner, BoopDay day, LocalTime localNow, BoopCapacityPort.View capacity, Scores live) {
+        String shown = inputHash(day, localNow, capacity, live);
+        return END_OF_DAY.equals(localNow) ? BriefKey.ofPage(shown)
+            : BriefKey.of(shown, lifeContext.fingerprint(owner, AiFeature.BRIEF.profile().orElseThrow(), day.date()));
+    }
+
+    /** One question to the model: the rule words to show meanwhile, its answer on the way, and the brief made of either. */
+    private record Words(Verdicts rules, CompletableFuture<Verdicts> late,
+                         BiFunction<Verdicts, Instant, BoopBrief> maker) {
+
+        BoopBrief brief(Verdicts words, Instant generatedAt) {
+            return maker.apply(words, generatedAt);
+        }
+    }
+
+    private Words ask(UUID owner, BoopDay day, BoopCapacityPort.View capacity, LocalTime localNow) {
+        Optional<BoopBrief> closed = closedDay(owner, day.date(), localNow);
+        Scores live = scores.compute(day, localNow);
+        Scores s = closed.map(c -> keepScore(c, day, live)).orElse(live);
+        LocalTime sessionTime = day.session() == null ? null : day.session().time();
+        double[] timing = EnergyCurveModel.hourly(s.forma(), sessionTime, lunch(day));
+        double[] hourly = capacity == null ? timing
+            : EnergyCurveModel.hourly(s.forma(), sessionTime, lunch(day), capacity.hourly19());
+        Verdicts plain = verdictWriter.rules(day, s, localNow);
+        Verdicts rules = capacity == null ? plain : plain.withCapacityReason(capacity.reasonFacts());
+        // nobody asked for these words: the parts of his own words that only a question opens stay out (Atlas 4.2)
+        String logged = lifeContext.assemble(owner, AiFeature.BRIEF.profile().orElseThrow(), day.date(), facts ->
+            gate.shown(owner, SensitivityGate.measurements(gate.proactive()), SensitivityGate.CLOSED_PART, facts)).text();
+        return new Words(rules, verdictWriter.ask(day, s, localNow, rules, capacity, logged),
+            (v, at) -> keepBreakdown(closed, mapper.toBrief(day, s, v, hourly, timing, capacity, props.stepsGoal(), at)));
     }
 
     /**
@@ -245,18 +322,14 @@ public class BoopBriefService {
 
     /** The model answered after the wait: its words go onto the day's row if the inputs are still the
      *  ones it was asked about and the row has no model words yet (mezo-r36n9.24). Runs on the pool. */
-    private void keepLateWords(UUID owner, BoopDay day, Scores s, Optional<BoopBrief> closed, double[] hourly,
-                               double[] timing,
-                               BoopCapacityPort.View capacity, String hash, Instant generatedAt,
-                               CompletableFuture<Verdicts> words) {
-        words.thenAccept(late -> {
+    private void keepLateWords(UUID owner, LocalDate date, Words asked, String key, Instant generatedAt) {
+        asked.late().thenAccept(late -> {
             if (late == null) {
                 return;
             }
             try {
-                BoopBrief brief = keepBreakdown(closed, mapper.toBrief(day, s, late, hourly, timing, capacity,
-                    props.stepsGoal(), generatedAt));
-                store.fillWords(owner, day.date(), hash, objectMapper.writeValueAsString(brief), generatedAt);
+                store.fillWords(owner, date, key, objectMapper.writeValueAsString(asked.brief(late, generatedAt)),
+                    generatedAt);
             } catch (RuntimeException e) {
                 log.warn("Boop brief late words not stored: {}", e.getMessage());
             }

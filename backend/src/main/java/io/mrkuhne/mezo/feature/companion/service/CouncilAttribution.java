@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.feature.companion.CharacterPromptSource;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.entity.RecalledMemoriesEnvelope;
 import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -127,8 +128,7 @@ public class CouncilAttribution {
                         .append(claims.get(i).text()).append('\n');
             }
             message.append("\nKérdés: ").append(question).append("\n\nVálasz: ").append(answer);
-            String raw = callContext.runWith(new LlmCallContext("companion_chat", "council_attribution",
-                    "conversation", conversationId), () -> companionLlm.complete(PROMPT, message.toString()));
+            String raw = callContext.runWith(LlmCallContext.of(AiFeature.CHAT_ATTRIBUTION, "council_attribution", "conversation", conversationId), () -> companionLlm.complete(PROMPT, message.toString()));
             List<RecalledMemoriesEnvelope.Item> out = new ArrayList<>();
             for (int index : parse(raw, claims.size())) {
                 CharacterPromptSource.Claim claim = claims.get(index - 1);

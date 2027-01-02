@@ -54,7 +54,7 @@ class WeeklyLessonServiceIT extends AbstractIntegrationTest {
         UUID user = userPopulator.createUser("wl-ok@test.local").getId();
 
         assertThat(service.propose(user, WEEK_START,
-                List.of(lesson("Edzés után korábban fekszel.", "train", "3 edzésnap")))).isEqualTo(1);
+                List.of(lesson("Edzés után korábban fekszem.", "train", "3 edzésnap")))).isEqualTo(1);
 
         assertThat(learnedFactRepository.findByCreatedByAndDeletedFalse(user)).singleElement()
                 .satisfies(c -> {
@@ -71,7 +71,7 @@ class WeeklyLessonServiceIT extends AbstractIntegrationTest {
         UUID user = userPopulator.createUser("wl-owner-given@test.local").getId();
 
         assertThat(service.propose(user, WEEK_START,
-                List.of(lesson("Hétvégén később fekszel.", "health", null, "szunya")))).isEqualTo(1);
+                List.of(lesson("Hétvégén később fekszem.", "health", null, "szunya")))).isEqualTo(1);
 
         assertThat(learnedFactRepository.findByCreatedByAndDeletedFalse(user)).singleElement()
                 .satisfies(c -> assertThat(c.getOwner()).isEqualTo("szunya"));
@@ -82,7 +82,7 @@ class WeeklyLessonServiceIT extends AbstractIntegrationTest {
         UUID user = userPopulator.createUser("wl-owner-absent@test.local").getId();
 
         assertThat(service.propose(user, WEEK_START,
-                List.of(lesson("Edzés után korábban fekszel.", "train", null)))).isEqualTo(1);
+                List.of(lesson("Edzés után korábban fekszem.", "train", null)))).isEqualTo(1);
 
         assertThat(learnedFactRepository.findByCreatedByAndDeletedFalse(user)).singleElement()
                 .satisfies(c -> assertThat(c.getOwner()).isEqualTo("mocor"));
@@ -103,13 +103,31 @@ class WeeklyLessonServiceIT extends AbstractIntegrationTest {
         assertThat(learnedFactRepository.findByCreatedByAndDeletedFalse(user)).isEmpty();
     }
 
+    /** mezo-r36n9.606: he answers the card with yes or no, so machine wording never reaches it. */
+    @Test
+    void aTextHeCannotAnswerIsNotProposed_andInternalEvidenceIsNulled() {
+        UUID user = userPopulator.createUser("wl-wording@test.local").getId();
+
+        int written = service.propose(user, WEEK_START, List.of(
+                lesson("A héten három napon rögzítettél étkezést.", "fuel", "3 nap"),
+                lesson("Alvás ↔ energia.", "health", "5 nap"),
+                lesson("Edzésnapokon korábban fekszem le.", "train", "A hét minta-eseménye: Alvás ↔ Edzés")));
+
+        assertThat(written).isEqualTo(1);
+        assertThat(learnedFactRepository.findByCreatedByAndDeletedFalse(user)).singleElement()
+                .satisfies(c -> {
+                    assertThat(c.getCandidateText()).isEqualTo("Edzésnapokon korábban fekszem le.");
+                    assertThat(c.getEvidence()).isNull();
+                });
+    }
+
     @Test
     void anOverLongEvidenceLineIsNulledRatherThanTruncated() {
         UUID user = userPopulator.createUser("wl-evidence@test.local").getId();
 
         service.propose(user, WEEK_START, java.util.Arrays.asList(
-                lesson("Hétvégén tovább alszol.", "health", "e".repeat(301)),
-                lesson("Hétfőn kevesebbet eszel.", "fuel", "   ")));
+                lesson("Hétvégén tovább alszom.", "health", "e".repeat(301)),
+                lesson("Hétfőn kevesebbet eszem.", "fuel", "   ")));
 
         // the candidate still stands — only its unknown provenance stays unknown
         assertThat(learnedFactRepository.findByCreatedByAndDeletedFalse(user))
@@ -120,19 +138,19 @@ class WeeklyLessonServiceIT extends AbstractIntegrationTest {
     @Test
     void dedupesAgainstConfirmedFactsOpenCandidatesAndTheBatch() {
         UUID user = userPopulator.createUser("wl-dedupe@test.local").getId();
-        knowledgeFactPopulator.fact(user, "Reggel jobban edzel.", "train", 1);
-        learnedFactPopulator.candidate(user, "Kávé után nyugtalan vagy.", "health", null);
+        knowledgeFactPopulator.fact(user, "Reggel jobban edzem.", "train", 1);
+        learnedFactPopulator.candidate(user, "Kávé után nyugtalan vagyok.", "health", null);
 
         int written = service.propose(user, WEEK_START, List.of(
-                lesson("  reggel JOBBAN   edzel. ", "train", null),
-                lesson("Kávé után nyugtalan vagy.", "health", null),
-                lesson("Vasárnap keveset alszol.", "health", null),
-                lesson("vasárnap KEVESET alszol.", "health", null)));
+                lesson("  reggel JOBBAN   edzem. ", "train", null),
+                lesson("Kávé után nyugtalan vagyok.", "health", null),
+                lesson("Vasárnap keveset alszom.", "health", null),
+                lesson("vasárnap KEVESET alszom.", "health", null)));
 
         assertThat(written).isEqualTo(1);
         assertThat(learnedFactRepository.findByCreatedByAndWeekStartAndDeletedFalseOrderByCreatedAtDesc(
                 user, WEEK_START)).singleElement()
-                .satisfies(c -> assertThat(c.getCandidateText()).isEqualTo("Vasárnap keveset alszol."));
+                .satisfies(c -> assertThat(c.getCandidateText()).isEqualTo("Vasárnap keveset alszom."));
     }
 
     /** {@code mezo.companion.extraction.max-candidates-per-turn} = 3, reused as the weekly cap. */

@@ -7,6 +7,8 @@ import SwiftUI
 /// The page whose landscape it is.
 public enum PCLandscapeScene: Sendable, Equatable {
     case dusk, peaks, lake, night
+    /// The other tabs: Étel, Napló, Edzés, Test.
+    case fields, valley, canyon, aurora
 
     var drawing: PCLandscapeDrawing {
         switch self {
@@ -14,6 +16,10 @@ public enum PCLandscapeScene: Sendable, Equatable {
         case .peaks: .peaks
         case .lake: .lake
         case .night: .night
+        case .fields: .fields
+        case .valley: .valley
+        case .canyon: .canyon
+        case .aurora: .aurora
         }
     }
 }
@@ -54,12 +60,19 @@ public extension View {
     func pcLandscape(_ scene: PCLandscapeScene?) -> some View { modifier(PCLandscapeBack(scene: scene)) }
 }
 
+public extension EnvironmentValues {
+    /// The lead stands in a drawn landscape: a scene card (and whatever else leads there) then draws no pane of its own.
+    /// False with „Reduce Transparency" on, where the landscape stays away and the card is a card again.
+    @Entry var pcOnLandscape: Bool = false
+}
+
 private struct PCLandscapeBack: ViewModifier {
     let scene: PCLandscapeScene?
     @Environment(\.accessibilityReduceTransparency) private var solid
     @Environment(\.dynamicTypeSize) private var typeSize
     func body(content: Content) -> some View {
-        content.background(alignment: .top) {
+        content.environment(\.pcOnLandscape, scene != nil && !solid)
+        .background(alignment: .top) {
             if let scene, !solid {
                 PCLandscape(scene, houses: !typeSize.isAccessibilitySize).equatable()
                     .padding(.horizontal, -PC.margin)
@@ -87,12 +100,23 @@ struct PCLandscapeDrawing: Sendable {
         var sharp = false
         /// The evening light on the slopes of a sharp ridge.
         var slope: UInt32? = nil
+        /// Snow on what stands above `snowTo`.
+        var snow: UInt32? = nil
+        var snowTo: Double = 0
         /// The light along the edge, and where it is strongest (nil = towards the right side).
         var rim: UInt32? = nil
         var rimAt: Double? = nil
         /// Place and height.
         var pines: [(x: Double, h: Double)] = []
         var pine: UInt32 = 0
+        /// Flat-topped mountains behind the line, and the light on them.
+        var tables: [Table] = []
+        var face: UInt32 = 0
+        /// The rows of a field.
+        var furrows: UInt32? = nil
+        /// Round trees: place and height.
+        var trees: [(x: Double, h: Double)] = []
+        var crown: UInt32 = 0
         var house: Double? = nil
         var smoke = false
 
@@ -126,6 +150,8 @@ struct PCLandscapeDrawing: Sendable {
     var shooting: (x: Double, y: Double)? = nil
     var milkyWay = false
     var haze: UInt32 = 0xBEC8D6
+    /// Northern lights.
+    var curtains: [Curtain] = []
     /// From the farthest to the nearest.
     let ridges: [Ridge]
     var water: Water? = nil
@@ -172,6 +198,7 @@ extension PCLandscapeDrawing {
         ctx.fill(whole, with: Self.glow(PC.hex(light.color), [(0, light.strength), (0.4, light.strength * 0.44), (1, 0)],
                                         at: CGPoint(x: light.x * w, y: light.y), radius: light.radius))
         paintStars(&ctx, w)
+        for c in curtains { paintCurtain(&ctx, c, w) }
         for c in clouds {
             let shape = Path(ellipseIn: CGRect(x: c.x * w - c.width, y: c.y - c.height, width: 2 * c.width, height: 2 * c.height))
             ctx.drawLayer { layer in
@@ -242,11 +269,13 @@ extension PCLandscapeDrawing {
         hill.addLine(to: CGPoint(x: w, y: height))
         hill.addLine(to: CGPoint(x: 0, y: height))
         hill.closeSubpath()
+        for table in ridge.tables { paintTable(&ctx, table, ridge, w) }
         ctx.fill(hill, with: .color(PC.hex(ridge.color)))
         let mist = PC.hex(haze)
         let veil = Gradient(stops: [.init(color: mist.opacity(0), location: 0), .init(color: mist.opacity(ridge.mist * 0.5), location: 0.21),
                                     .init(color: mist.opacity(ridge.mist), location: 0.6), .init(color: mist.opacity(0), location: 1)])
         ctx.fill(hill, with: .linearGradient(veil, startPoint: CGPoint(x: 0, y: ridge.y - 34), endPoint: CGPoint(x: 0, y: ridge.y + 130)))
+        if let furrows = ridge.furrows { paintFurrows(&ctx, ridge, hill, w, furrows) }
         let across = CGPoint(x: w, y: 0)
         if let slope = ridge.slope {
             paintSlopes(&ctx, ridge, PC.hex(slope), hill, w)
@@ -255,10 +284,12 @@ extension PCLandscapeDrawing {
                                         .init(color: c.opacity(0.1), location: 1)])
             ctx.stroke(edge, with: .linearGradient(line, startPoint: .zero, endPoint: across), lineWidth: 0.9)
         }
+        if let snow = ridge.snow { paintSnow(&ctx, hill, w, line: ridge.snowTo, snow) }
         if let rim = ridge.rim {
             ctx.stroke(edge, with: .linearGradient(Self.rimLight(PC.hex(rim), at: ridge.rimAt), startPoint: .zero, endPoint: across), lineWidth: 1)
         }
         if houses, let house = ridge.house { paintHouse(&ctx, ridge, x: house * w, foot: ridge.top(house) + 4) }
+        for t in ridge.trees { paintTree(&ctx, x: t.x * w, foot: ridge.top(t.x) + 3, h: t.h, ridge.crown, w) }
         for p in ridge.pines { paintPine(&ctx, x: p.x * w, foot: ridge.top(p.x) + 3, h: p.h, PC.hex(ridge.pine)) }
     }
 

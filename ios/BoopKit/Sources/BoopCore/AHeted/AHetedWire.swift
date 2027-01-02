@@ -112,23 +112,27 @@ public struct AHetedLifeEvent: Codable, Equatable, Sendable, Identifiable {
     public let id: String
     public let kind: String
     public let title: String
+    /// The event as one sentence he can answer; the title stays the short label (mezo-r36n9.606).
+    public let cardSentence: String?
     public let summary: String?
     public let occurredOn: String?
     public let createdAt: Date?
-    public init(id: String, kind: String = "LIFE_EVENT", title: String, summary: String? = nil, occurredOn: String? = nil,
-                createdAt: Date? = nil) {
-        self.id = id; self.kind = kind; self.title = title; self.summary = summary; self.occurredOn = occurredOn
+    public init(id: String, kind: String = "LIFE_EVENT", title: String, cardSentence: String? = nil, summary: String? = nil,
+                occurredOn: String? = nil, createdAt: Date? = nil) {
+        self.id = id; self.kind = kind; self.title = title; self.cardSentence = cardSentence; self.summary = summary; self.occurredOn = occurredOn
         self.createdAt = createdAt
     }
-    enum Keys: String, CodingKey { case id, kind, title, summary, occurredOn, createdAt }
+    enum Keys: String, CodingKey { case id, kind, title, cardSentence, summary, occurredOn, createdAt }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         id = try c.required(.id); kind = c.str(.kind) ?? ""; title = c.str(.title) ?? ""
+        cardSentence = c.str(.cardSentence).flatMap { $0.isEmpty ? nil : $0 }
         summary = c.str(.summary); occurredOn = c.str(.occurredOn); createdAt = c.date(.createdAt)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: Keys.self)
         try c.encode(id, forKey: .id); try c.encode(kind, forKey: .kind); try c.encode(title, forKey: .title)
+        try c.encodeIfPresent(cardSentence, forKey: .cardSentence)
         try c.encodeIfPresent(summary, forKey: .summary); try c.encodeIfPresent(occurredOn, forKey: .occurredOn)
         try c.encodeIfPresent(TudasDate.format(createdAt), forKey: .createdAt)
     }
@@ -172,5 +176,76 @@ struct AHetedMeWeekWire: Decodable {
         guard let fact = dims.first(where: { $0.id == "training" })?.facts?.first(where: { $0.label == "edzés" }),
               let first = fact.value?.split(separator: "/").first else { return 0 }
         return Int(first.trimmingCharacters(in: .whitespaces)) ?? 0
+    }
+}
+
+// MARK: The evidence behind one pattern
+
+/// `PatternObservationResponse`, read leniently: a broken day or example is left out, never the whole page. The cache
+/// keeps this shape.
+struct AHetedObservationWire: Codable, Equatable, Sendable {
+    struct Line: Codable, Equatable, Sendable { let icon: String?; let text: String }
+    struct Example: Codable, Equatable, Sendable { let date: String; let lines: [Line] }
+
+    let basis: String
+    let need: Int
+    let paired: Int
+    let strong: Bool
+    let effectWord: String?
+    let causeLabel: String?
+    let otherLabel: String?
+    let days: [AHetedObsDay]
+    let examples: [Example]
+    let since: String?
+    let trend: [Double?]
+    let reasoning: String?
+    let alternative: String?
+    let method: [String]
+    let missing: String?
+
+    enum CodingKeys: String, CodingKey {
+        case basis, need, paired, strong, effectWord, causeLabel, otherLabel, days, examples, since, trend, reasoning, alternative,
+             method, missing
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func text(_ k: CodingKeys) -> String? { c.str(k).flatMap { $0.isEmpty ? nil : $0 } }
+        basis = try c.required(.basis); need = c.int(.need) ?? 0; paired = c.int(.paired) ?? 0
+        strong = ((try? c.decodeIfPresent(Bool.self, forKey: .strong)) ?? nil) ?? false
+        effectWord = text(.effectWord); causeLabel = text(.causeLabel); otherLabel = text(.otherLabel)
+        days = (try? c.decode(LenientList<AHetedObsDay>.self, forKey: .days))?.items ?? []
+        examples = (try? c.decode(LenientList<Example>.self, forKey: .examples))?.items ?? []
+        since = text(.since); trend = (try? c.decode([Double?].self, forKey: .trend)) ?? []
+        reasoning = text(.reasoning); alternative = text(.alternative)
+        method = c.strings(.method); missing = text(.missing)
+    }
+
+    var model: AHetedObservation {
+        AHetedObservation(
+            basis: basis == "days" ? .days : .notes, need: need, paired: paired, strong: strong, effectWord: effectWord ?? "",
+            causeLabel: causeLabel ?? "", otherLabel: otherLabel ?? "", days: days,
+            examples: examples.map { e in
+                AHetedObsExample(date: e.date, lines: e.lines.map { .init(symbol: aHetedObsSymbol($0.icon), text: $0.text) })
+            },
+            since: since, trend: trend, reasoning: reasoning, alternative: alternative, method: method, missing: missing)
+    }
+}
+
+/// The picture beside an example line; a kind this version does not know gets a plain mark.
+func aHetedObsSymbol(_ icon: String?) -> String {
+    switch icon {
+    case "sleep": "bed.double.fill"
+    case "training": "dumbbell.fill"
+    case "food": "fork.knife"
+    case "mind": "brain"
+    case "body": "heart.fill"
+    case "weight": "scalemass.fill"
+    case "water": "drop.fill"
+    case "steps": "figure.walk"
+    case "habit": "checklist"
+    case "text": "book.fill"
+    case "calendar": "calendar"
+    default: "sparkle"
     }
 }

@@ -10,6 +10,7 @@ import io.mrkuhne.mezo.feature.companion.service.FactRelation;
 import io.mrkuhne.mezo.feature.companion.service.MemoryAction;
 import io.mrkuhne.mezo.feature.companion.service.MemoryDecisionEngine;
 import io.mrkuhne.mezo.feature.companion.service.MemoryDecisionEngine.Neighbour;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -233,7 +234,7 @@ class AtlasThresholdsTest {
             public float[] embedQuery(String text) {
                 return vector(text);
             }
-        });
+        }, new LlmCallContextHolder());
         List<Outcome> out = new ArrayList<>();
         for (Topic topic : topics) {
             if (!topic.split().equals(split)) {

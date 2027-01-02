@@ -25,6 +25,7 @@ import io.mrkuhne.mezo.feature.companion.service.PersonExtractionService;
 import io.mrkuhne.mezo.feature.companion.service.TurnGear;
 import io.mrkuhne.mezo.feature.companion.service.TurnGearAnalyzer;
 import io.mrkuhne.mezo.feature.companion.service.TurnPlanner;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import java.nio.charset.StandardCharsets;
@@ -37,6 +38,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -56,6 +58,25 @@ import reactor.core.publisher.Flux;
 @Profile("companion-fake")
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class FakeCompanionLlm implements CompanionLlm {
+
+    /** Null when a test builds the fake by hand: such a fake does not look at the caller's label. */
+    private final LlmCallContextHolder llmCallContextHolder;
+
+    @Autowired
+    public FakeCompanionLlm(LlmCallContextHolder llmCallContextHolder) {
+        this.llmCallContextHolder = llmCallContextHolder;
+    }
+
+    public FakeCompanionLlm() {
+        this(null);
+    }
+
+    /** The real adapters report a call nobody named; so does this one, which is how the suite notices. */
+    private void named(String what) {
+        if (llmCallContextHolder != null) {
+            llmCallContextHolder.forCall(what);
+        }
+    }
 
     public static final String PREFIX = "FAKE-LLM";
 
@@ -711,6 +732,8 @@ public class FakeCompanionLlm implements CompanionLlm {
     /** Mirror of BoopPrompts.MARKER (feature/boop) — LITERAL, cycle rule (boop is a leaf feature;
      *  nothing imports it back). Drift is caught by BoopVerdictWriterIT's canned-answer assertions. */
     public static final String BOOP_BRIEF_MARKER_MIRROR = "BOOP_BRIEF_V1";
+    /** Mirror of NightReviewWriter.MARKER (feature/boop, mezo-r36n9.595) — LITERAL, cycle rule. */
+    public static final String BOOP_NIGHT_MARKER_MIRROR = "BOOP_NIGHT_V1";
     /** Mirror of EventScoringService.MARKER (feature/capacity, B7 K1) — LITERAL, cycle rule. */
     public static final String CAPACITY_SCORE_MARKER_MIRROR = "CAPACITY_EVENT_SCORE_V1";
     /** Capacity event scoring: planted in an event title → the answer comes after {@link #CAPACITY_SLOW_MS}
@@ -868,6 +891,26 @@ public class FakeCompanionLlm implements CompanionLlm {
     public int penzProposalCallCount() { return penzProposalCalls.get(); }
     public void scriptPenzProposal(String rawAnswer) { penzProposalScript.set(rawAnswer); }
     public String lastPenzProposalUserMessage() { return lastPenzProposalUserMessage; }
+
+    /** Default night evaluation: valid, no digit in it, so it passes the number guard of any night. */
+    public static final String BOOP_NIGHT_CANNED_ANSWER = """
+            {"headline":"Rövid, de nyugodt éjszaka volt",
+             "paragraphs":["Kevesebbet aludtál, mint amennyire szükséged van, és ez már nem az első ilyen éjszaka a héten.",
+                           "Az éjszaka első felében jött a mély alvás java, utána keveset ébredtél, és a pulzusod nyugodt volt.",
+                           "Lehet, hogy a késői lefekvés rövidítette meg az éjszakát. Délután hamarabb elfáradhatsz a szokásosnál."],
+             "tonight":"Ma este tedd le hamarabb a telefont, és feküdj le időben.",
+             "before":"Későn, a szokásosnál később kerültél ágyba, ez közrejátszhatott abban, hogy rövid lett az éjszaka."}""";
+
+    private final java.util.concurrent.ConcurrentLinkedDeque<String> boopNightScript =
+        new java.util.concurrent.ConcurrentLinkedDeque<>();
+    private final java.util.concurrent.atomic.AtomicInteger boopNightCalls = new java.util.concurrent.atomic.AtomicInteger();
+    /** The next answers, one each; an empty script answers {@link #BOOP_NIGHT_CANNED_ANSWER}. */
+    public void scriptBoopNight(String... answers) {
+        boopNightScript.clear();
+        boopNightScript.addAll(List.of(answers));
+        boopNightCalls.set(0);
+    }
+    public int boopNightCallCount() { return boopNightCalls.get(); }
 
     /** Default Boop brief answer — valid, complete, Hungarian, Boop voice. */
     public static final String BOOP_CANNED_ANSWER = """
@@ -1214,6 +1257,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public String complete(String systemPrompt, List<Turn> history, String userMessage,
                            List<ToolCallback> tools, Map<String, Object> toolContext) {
+        named("A model call");
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         recordDocument(userMessage); // mezo-r36n9.314
         for (String kind : List.of("sleep", "weight")) {
@@ -1584,6 +1628,11 @@ public class FakeCompanionLlm implements CompanionLlm {
                             + "\"targetReps\":8,\"risk\":\"low\",\"why\":\"FAKE-INDOK\",\"glory\":\"FAKE-DICS\","
                             + "\"refIndexes\":[0],\"patternIndex\":0}]}";
         }
+        if (systemPrompt.startsWith(BOOP_NIGHT_MARKER_MIRROR)) {
+            boopNightCalls.incrementAndGet();
+            String scripted = boopNightScript.poll();
+            return scripted == null ? BOOP_NIGHT_CANNED_ANSWER : scripted;
+        }
         if (systemPrompt.startsWith(BOOP_BRIEF_MARKER_MIRROR)) {
             boopBriefCalls.incrementAndGet();
             java.util.concurrent.CyclicBarrier barrier = boopBriefBarrier;
@@ -1863,6 +1912,7 @@ public class FakeCompanionLlm implements CompanionLlm {
 
     @Override
     public String complete(String systemPrompt, String userMessage, byte[] imageBytes, String mimeType) {
+        named("A model call");
         Matcher meal = MEAL_SENTINEL.matcher(userMessage == null ? "" : userMessage);
         if (meal.find()) {
             return meal.group(1);
@@ -1880,6 +1930,7 @@ public class FakeCompanionLlm implements CompanionLlm {
 
     @Override
     public String complete(String systemPrompt, String userMessage, List<InlineImage> images) {
+        named("A model call");
         if (systemPrompt.startsWith(PHOTO_NOTE_MARKER_MIRROR)) { // mezo-r36n9.313
             return "Például: egy tál zabkása áfonyával és egy bögre kávé.";
         }
@@ -1914,6 +1965,7 @@ public class FakeCompanionLlm implements CompanionLlm {
      */
     @Override
     public String complete(String systemPrompt, String userMessage, InlineAudio audio) {
+        named("A model call");
         Matcher m = TRANSCRIPT_SENTINEL.matcher(new String(audio.bytes(), StandardCharsets.UTF_8));
         return m.find() ? m.group(1) : complete(systemPrompt, userMessage);
     }
@@ -2160,6 +2212,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public Flux<String> stream(String systemPrompt, List<Turn> history, String userMessage,
                                List<ToolCallback> tools, Map<String, Object> toolContext) {
+        named("A model call");
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         recordDocument(userMessage); // mezo-r36n9.314
         if (userMessage.contains(FAIL_STREAM)) {
@@ -2199,6 +2252,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public String completeSmart(String systemPrompt, String turnContext, List<Turn> history,
                                 String userMessage) {
+        named("A model call");
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         recordDocument(userMessage); // mezo-r36n9.314
         // mezo-renhu: the hypothesis critique/revision moved its shared weekly context into
@@ -2290,6 +2344,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public Flux<String> streamSmart(String systemPrompt, String turnContext, List<Turn> history,
                                     String userMessage) {
+        named("A model call");
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         recordDocument(userMessage); // mezo-r36n9.314
         if (userMessage.contains(FAIL_STREAM)) {

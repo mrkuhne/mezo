@@ -10,4 +10,12 @@ enum ReviewSwitch {
         false
         #endif
     }
+    /// `-previewStale YES`: Étel shows its day as the last saved one, with the „Nincs net" note.
+    static var stale: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "previewStale")
+        #else
+        false
+        #endif
+    }
 }

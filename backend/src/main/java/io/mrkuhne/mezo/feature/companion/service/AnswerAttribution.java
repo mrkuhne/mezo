@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.RecalledMemoriesEnvelope;
 import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -145,7 +146,7 @@ public class AnswerAttribution {
             settle(settled, messageId, RecalledMemoriesEnvelope.ATTRIBUTION_DONE, Set.of(), List.of());
             return;
         }
-        String raw = callContext.runWith(new LlmCallContext("companion_chat", "answer_attribution", "conversation",
+        String raw = callContext.runWith(LlmCallContext.of(AiFeature.CHAT_ATTRIBUTION, "answer_attribution", "conversation",
                 conversationId), () -> companionLlm.complete(PROMPT, message(memories, facts, question, answer)));
         Handles handles = parse(raw, memories.size(), facts.size());
         Set<String> usedKeys = new LinkedHashSet<>();

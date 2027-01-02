@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import io.mrkuhne.mezo.feature.lifelog.port.FactChangeListener;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -50,6 +51,10 @@ class LearningPauseRegistryTest {
 
     /** Fully qualified class name to classification. */
     static final Map<String, Entry> REGISTRY = Map.ofEntries(
+            // writes a text again, skips a period the owner paused as a whole; nothing is learned from a rewrite
+            Map.entry("io.mrkuhne.mezo.feature.lifelog.service.FreshnessJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.lifelog.service.FreshnessGate", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.lifelog.service.FactChangeJob", neutral()), // says which day changed, keeps no content
             // ---- online learners, gated in B1
             Map.entry("io.mrkuhne.mezo.feature.companion.service.FactExtractionListener", Entry.learns("LearningPauseChatIT")),
             Map.entry("io.mrkuhne.mezo.feature.companion.service.PersonFactExtractionListener", Entry.learns("LearningPauseChatIT")),
@@ -87,6 +92,7 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.CalendarTodoWatcher", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.CompanionMessageEventListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.NightArrivedListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.boop.service.NightReviewListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.EventScoringRunner", neutral()),
             // credit: grants and pays credits from counts of what was logged; never turns content into knowledge
             Map.entry("io.mrkuhne.mezo.feature.credit.service.MonthlyGrantJob", neutral()),
@@ -173,6 +179,8 @@ class LearningPauseRegistryTest {
         Set<String> found = new TreeSet<>(annotated(Scheduled.class));
         found.addAll(annotated(TransactionalEventListener.class));
         found.addAll(annotated(EventListener.class));
+        APP.stream().filter(c -> !c.isInterface() && c.isAssignableTo(FactChangeListener.class)).map(JavaClass::getName)
+                .forEach(found::add);
         return found;
     }
 

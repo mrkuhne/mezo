@@ -41,19 +41,19 @@ struct PEdzesView: View {
     private var sex: String? { testadatok?.profile?.sex }
 
     var body: some View {
-        PCPage(tab: .edzes, lean: .warm) {
+        PCPage(tab: .edzes, lean: .warm, shelfAfter: 14) {
             PCHeader(isToday: shownIsToday, day: pcDate(selectedYmd), onCalendar: actions.calendar, onSettings: openAccount, onToday: backToToday) {
                 // Edzés keeps its own control: „Mi van a termemben" (the gym's equipment sheet)
                 PCRoundButton("slider.horizontal.3", label: "Mi van a termemben", size: 40, weight: .regular, action: actions.openSettings)
             }
         } content: {
-            deck
+            deck.pcLandscape(.canyon)
             PEdzesBlock(mezo: model.mezo, hasPrimary: model.today.primary != .none, onOpen: actions.openMezo,
                         onBuild: actions.buildOrStart)
             PEdzesFree(actions: actions)
             PEdzesHeted(loads: model.loads)
             PEdzesWeekPlan(days: model.week, open: $weekListOpen, onPick: actions.pickDay, onSport: actions.openSport)
-            PEdzesMuscles(muscles: model.muscles, sex: sex)
+            PEdzesMuscles(muscles: model.muscles, fromRecovery: model.musclesFromRecovery, sex: sex)
         }
         .task(id: chrome?.day) { pull() }
         .onChange(of: selectedYmd) { _, new in push(new) }
@@ -131,14 +131,18 @@ private struct PEdzesDayPlate<Extra: View, Acts: View>: View {
     let scene: String
     let object: String
     let fallback: String
+    /// The whole plate opens a page: without a pane to press, a chevron says so.
+    var opens = false
     @ViewBuilder var extra: Extra
     @ViewBuilder var acts: Acts
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.pcOnLandscape) private var bare
 
     var body: some View {
         PCSceneCard(hue: .load, scene: scene, object: object, fallback: fallback, height: 188, zoom: 1.18) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(title).font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                Text(opens && bare ? "\(title)\u{00A0}\(Text(Image(systemName: "chevron.right")).font(.system(.footnote, design: .rounded).weight(.semibold)))" : "\(title)")
+                    .font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 3).minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(titleSpoken)
@@ -274,7 +278,7 @@ private struct PEdzesSportCard: View {
     var body: some View {
         PEdzesDayPlate(title: row.name,
                        titleSpoken: "Sport: \(row.name), \(row.when), \(row.done ? "megvolt" : "még nem volt meg")\(row.detail.map { ", \($0)" } ?? "")",
-                       scene: object.scene, object: object.name, fallback: object.symbol) {
+                       scene: object.scene, object: object.name, fallback: object.symbol, opens: true) {
             EmptyView()
         } acts: {
             if row.done {
@@ -293,6 +297,7 @@ private struct PEdzesSportCard: View {
 
 /// Today's workout is on its way: quiet bones in the hero's shape, never a made-up number.
 private struct PEdzesHeroSkeleton: View {
+    @Environment(\.pcOnLandscape) private var bare
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             PCBone(width: 200, height: 28)
@@ -300,8 +305,10 @@ private struct PEdzesHeroSkeleton: View {
             PCBone(width: 56, height: 56, radius: 28)
         }
         .padding(PC.tilePadding + 2)
+        .padding(.top, bare ? 13 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .pcCard(padding: PC.tilePadding + 2) { PCRaised() }
+        .frame(minHeight: bare ? 201 : nil)
+        .pcCard(padding: PC.tilePadding + 2) { if bare { Color.clear } else { PCRaised() } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Töltöm a mai edzésedet")
     }

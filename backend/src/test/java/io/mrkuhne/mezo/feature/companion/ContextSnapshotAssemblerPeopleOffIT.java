@@ -2,6 +2,8 @@ package io.mrkuhne.mezo.feature.companion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.PersonPopulator;
@@ -39,7 +41,7 @@ class ContextSnapshotAssemblerPeopleOffIT extends AbstractIntegrationTest {
         // suppresses the block here.
         personPopulator.createPerson(owner, "Anna");
 
-        String snapshot = assembler.render(owner, today);
+        String snapshot = assembler.render(AiFeature.CHAT, owner, today, OpenAreas.ALL);
 
         assertThat(snapshot).doesNotContain("[Emberek]");
         int gyakorlat = snapshot.indexOf("[Napi gyakorlat]");

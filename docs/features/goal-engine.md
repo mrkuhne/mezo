@@ -2,7 +2,7 @@
 title: Goal Engine (G5–G6)
 type: feature-domain
 status: done
-updated: 2026-12-27
+updated: 2026-12-31
 tags: [goal, engine, season, backend, tdee, projection, guards, adaptive]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/goal
@@ -12,6 +12,10 @@ related: [season, me, fuel, lifegoal, _platform-api-backend, _platform-data-laye
 ---
 
 # Goal Engine (G5–G6) — Feature Documentation
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** The goal and the intake mark
+> have one reader each for the common source. The weight trend can be asked for any day
+> (`WeightTrendService.computeTrend(user, asOf)`). Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** `WeeklyScheduledActivityService` prices a planned walk at 0 kcal and does not count its weekday as a training day, so a walk never raises the weekly base or the day target. See [`train.md`](train.md) top entry.
 

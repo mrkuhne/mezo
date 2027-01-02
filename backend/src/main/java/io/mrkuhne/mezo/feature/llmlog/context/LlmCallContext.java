@@ -1,98 +1,134 @@
 package io.mrkuhne.mezo.feature.llmlog.context;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.ai.DerivedOperation;
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 
 /**
  * WHY a call happened — the grouping axes of every cost report (mezo-2zyu). The LLM adapter knows
  * the model and the token counts but nothing about the caller; this is the ambient breadcrumb the
  * call site leaves behind (see {@link LlmCallContextHolder}).
  *
- * @param feature    call-site slug, the primary grouping axis (e.g. {@code companion_chat})
- * @param operation  finer-grained operation inside the feature (optional)
- * @param entityKind domain object the call was about (e.g. {@code meal}) — free-form, no FK
- * @param entityId   that object's id, when there is one
+ * <p>It can only be made from an {@link AiFeature} (mezo-r36n9.585), so a call that is not on that list — and
+ * therefore has not said what it sees of the owner's life and how it stays true — does not compile.
  */
-public record LlmCallContext(String feature, String operation, String entityKind, UUID entityId) {
+public final class LlmCallContext {
 
-    /** The honest fallback when a call site left no breadcrumb — never a null feature (NOT NULL column). */
-    public static final LlmCallContext UNKNOWN = new LlmCallContext("unknown", null, null, null);
+    /** What {@link LlmCallContextHolder} reports when a call site named nothing: stored as {@code unbound}. */
+    public static final LlmCallContext UNBOUND = new LlmCallContext("unbound", null, null, null);
 
-    /**
-     * The admin explorer's dry-run replay (mezo-4qyt). Lives HERE, in llmlog, on purpose: both
-     * {@code feature/admin} (which binds it) and {@code feature/companion} (whose rewrite and
-     * rerank helpers check for it) need the same string, and llmlog is the slice both already
-     * depend on — putting it in {@code feature/admin} would create a {@code companion → admin}
-     * edge and break {@code feature_slices_are_cycle_free}.
-     */
-    public static final String FEATURE_ADMIN_REPLAY = "admin_replay";
+    private final String feature;
+    private final String operation;
+    private final String entityKind;
+    private final UUID entityId;
 
-    /**
-     * Memory recall's internal helper calls: the query embedding, the query rewriter and the
-     * reranker. Shared for the same reason as {@link #FEATURE_ADMIN_REPLAY}: the call sites tag
-     * with it and the output-language directive exempts it, so one renamed copy would silently
-     * drop the exemption (mezo-n4wf5.11).
-     */
-    public static final String FEATURE_COMPANION_RECALL = "companion_recall";
+    LlmCallContext(String feature, String operation, String entityKind, UUID entityId) {
+        this.feature = feature;
+        this.operation = operation;
+        this.entityKind = entityKind;
+        this.entityId = entityId;
+    }
 
-    /** Document embedding for the memory store — vectors, never read by a person. */
-    public static final String FEATURE_EMBED_MEMORY = "embed_memory";
+    /** For a feature with one operation, or none. */
+    public static LlmCallContext of(AiFeature feature) {
+        if (feature.operations().size() > 1) {
+            throw refused(feature, null);
+        }
+        return new LlmCallContext(feature.feature(), feature.operations().stream().findFirst().orElse(null), null,
+            null);
+    }
 
-    /**
-     * Boop Pénz's bank-SMS parse (mezo-r36n9.102). Lives here because it is payload-free (see
-     * {@link #keepsPayload}): the prompt carries the raw SMS — one-time codes and balances among the texts the
-     * model then ignores — and Pénz promises an ignored SMS text is never kept.
-     */
-    public static final String FEATURE_PENZ_SMS = "penz_sms";
+    public static LlmCallContext of(AiFeature feature, String operation) {
+        return of(feature, operation, null, null);
+    }
 
     /**
-     * Boop Pénz's daily news digest narration (mezo-r36n9.104). Payload-free too: the prompt carries public news,
-     * but also his holdings' names and the forint effect on his own positions — money data the audit log need not
-     * keep.
+     * @param operation  which of the feature's own operations
+     * @param entityKind domain object the call was about (e.g. {@code meal}) — free-form, no FK
+     * @param entityId   that object's id, when there is one
      */
-    public static final String FEATURE_PENZ_DIGEST = "penz_digest";
+    public static LlmCallContext of(AiFeature feature, String operation, String entityKind, UUID entityId) {
+        if (!feature.operations().contains(operation)) {
+            throw refused(feature, operation);
+        }
+        return new LlmCallContext(feature.feature(), operation, entityKind, entityId);
+    }
 
-    /**
-     * Boop Pénz's investment proposal narration (mezo-r36n9.105). Payload-free: the prompt carries the amount he
-     * wants to invest, his fixed costs and what his emergency sleeve holds.
-     */
-    public static final String FEATURE_PENZ_PROPOSAL = "penz_proposal";
+    /** The same call, about this object. */
+    public LlmCallContext about(String aboutKind, UUID aboutId) {
+        return new LlmCallContext(feature, operation, aboutKind, aboutId);
+    }
 
-    /**
-     * Boop Pénz's weekly long-horizon review narration (mezo-r36n9.120). Payload-free like the digest: the prompt
-     * carries his holdings' names, per-sleeve story counts and the long sleeve's coverage months.
-     */
-    public static final String FEATURE_PENZ_WEEKLY = "penz_weekly";
+    /** A helper call made for this one: the same feature, the operation marked. */
+    public LlmCallContext derived(DerivedOperation helper) {
+        return derived(helper, entityKind, entityId);
+    }
 
-    /**
-     * Boop Levél's per-mail classify-and-extract call (mezo-r36n9.38). Payload-free: the prompt carries a redacted
-     * but still private mail body, which the audit log must never keep.
-     */
-    public static final String FEATURE_MAIL_CLASSIFY = "mail_classify";
+    public LlmCallContext derived(DerivedOperation helper, String helperEntityKind, UUID helperEntityId) {
+        return new LlmCallContext(feature, helper.of(operation), helperEntityKind, helperEntityId);
+    }
 
-    /**
-     * Boop Levél's batched deal relevance score (mezo-r36n9.38). Payload-free: the prompt carries mail-derived deal
-     * lines plus his goal sentence and his own feedback examples.
-     */
-    public static final String FEATURE_MAIL_SCORE = "mail_score";
+    /** Call-site slug, the primary grouping axis (e.g. {@code companion_chat}). */
+    public String feature() {
+        return feature;
+    }
 
-    /** Boop Levél's phishing / injection screen of a shown item (mezo-r36n9.38). Payload-free: carries a mail body. */
-    public static final String FEATURE_MAIL_SCREEN = "mail_screen";
+    /** Finer-grained operation inside the feature (optional). */
+    public String operation() {
+        return operation;
+    }
+
+    public String entityKind() {
+        return entityKind;
+    }
+
+    public UUID entityId() {
+        return entityId;
+    }
+
+    /** False when nobody said what the call is for. */
+    public boolean bound() {
+        return !UNBOUND.feature.equals(feature);
+    }
 
     /**
      * False for a call whose prompt and answer must never be persisted in the audit log — the row keeps cost,
-     * tokens and the true payload size, and is stamped scrubbed at write time. {@link #FEATURE_PENZ_SMS},
-     * {@link #FEATURE_PENZ_DIGEST}, {@link #FEATURE_PENZ_PROPOSAL}, {@link #FEATURE_PENZ_WEEKLY} and the three mail
-     * slugs ({@link #FEATURE_MAIL_CLASSIFY}, {@link #FEATURE_MAIL_SCORE}, {@link #FEATURE_MAIL_SCREEN}).
+     * tokens and the true payload size, and is stamped scrubbed at write time: the money and the mail features.
      */
     public boolean keepsPayload() {
-        return !FEATURE_PENZ_SMS.equals(feature) && !FEATURE_PENZ_DIGEST.equals(feature)
-            && !FEATURE_PENZ_PROPOSAL.equals(feature) && !FEATURE_PENZ_WEEKLY.equals(feature)
-            && !FEATURE_MAIL_CLASSIFY.equals(feature) && !FEATURE_MAIL_SCORE.equals(feature)
-            && !FEATURE_MAIL_SCREEN.equals(feature);
+        return AiFeature.keepsPayload(feature);
     }
 
     /** True when this context is the admin explorer's dry-run replay. */
     public boolean isAdminReplay() {
-        return FEATURE_ADMIN_REPLAY.equals(feature);
+        return AiFeature.ADMIN_REPLAY.feature().equals(feature);
+    }
+
+    private static SystemRuntimeErrorException refused(AiFeature feature, String operation) {
+        return new SystemRuntimeErrorException(SystemMessage.error("LIFELOG_AI_OPERATION_UNKNOWN")
+            .params(List.of(feature.name(), String.valueOf(operation))).build(),
+            HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof LlmCallContext that && Objects.equals(feature, that.feature)
+            && Objects.equals(operation, that.operation) && Objects.equals(entityKind, that.entityKind)
+            && Objects.equals(entityId, that.entityId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(feature, operation, entityKind, entityId);
+    }
+
+    @Override
+    public String toString() {
+        return feature + "/" + operation + (entityKind == null ? "" : " (" + entityKind + " " + entityId + ")");
     }
 }

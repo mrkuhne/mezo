@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
@@ -101,7 +102,7 @@ public class ChallengeGenerator {
     /** mezo-eq85.9: this generator's own LLM-call feature/operation, shared with the
      *  memory-retrieval audit row in {@link #memoryBlock} — the Task-8 single-constant guard.
      *  {@code proactive_challenge} sits on {@code mezo.llm-log.budget.throttled-features}. */
-    private static final LlmCallContext CONTEXT = new LlmCallContext("proactive_challenge", "generate", null, null);
+    private static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.CHALLENGE);
 
     record ExerciseCandidate(ExerciseEntity exercise, int maxWeightPr, int loggedSetCount) {
     }
@@ -215,7 +216,7 @@ public class ChallengeGenerator {
         List<ChallengeRefsEnvelope.Ref> refCandidates = new ArrayList<>();
         // mezo-ned9: the caller's owner-local workout day — the SAME date the challenge is stamped
         // with, so the snapshot describes exactly that session (see this method's javadoc).
-        StringBuilder payload = new StringBuilder(contextSnapshotAssembler.render(userId, date));
+        StringBuilder payload = new StringBuilder(contextSnapshotAssembler.render(AiFeature.CHALLENGE, userId, date));
         payload.append(knowledgeFactService.renderPromptBlock(userId));
         // Memória mindenhol S9 (mezo-eq85.9): the CONFIRMED-pattern candidates' own titles ARE the
         // memory query — same shape as PredictionGenerator's/ExperimentProposalGenerator's.
@@ -260,7 +261,7 @@ public class ChallengeGenerator {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.PREDICTION_EVIDENCE, query, asOf, false,
-                CONTEXT.feature(), operation, entityId);
+                CONTEXT, entityId);
     }
 
     /** Exercise identity across rows: catalog id, else exact name (ExerciseRecordService idiom). */

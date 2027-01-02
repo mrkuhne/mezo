@@ -110,7 +110,7 @@ extension RestEndSheet {
             PCTray {
                 VStack(spacing: 0) {
                     pChoice(.vibrate, "bell.fill", "Rezgés és rövid hang", "Alapból ez. Némított telefonon csak rezeg.")
-                    PCRule(inset: 66)
+                    PCRule(inset: 56)
                     pChoice(.alarm, "clock.fill", "Ébresztő", "Mint egy időzítő: egész képernyő, némításon is szól. Zsebben is észreveszed.")
                 }
             }
@@ -158,7 +158,7 @@ extension OtherDaySheet {
             PCTray {
                 VStack(spacing: 0) {
                     ForEach(Array(choices.enumerated()), id: \.element.id) { i, c in
-                        if i > 0 { PCRule(inset: 66) }
+                        if i > 0 { PCRule(inset: 56) }
                         Button { onPick(c.id) } label: { pRow(c) }
                             .buttonStyle(PCPress())
                             .frameProbe("other.\(c.title)")

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
@@ -145,7 +146,7 @@ public class FeedGenerationService {
                     companionProperties.turn().answerer().outcomeMaxCharsTotal())
                     + "\n[Eszközökből kapott források]\n" + mapper.writeValueAsString(audit.toRefsEnvelope())
                     + (finalOnly || audit.budgetExhausted() ? "\n[Feed: csak végső válasz] Több olvasás nem engedélyezett; a meglévő bizonyítékból válaszolj." : "");
-            String raw = calls.runWith(new LlmCallContext("proactive_feed", kind, null, null),
+            String raw = calls.runWith(LlmCallContext.of(AiFeature.MESSAGE, kind),
                     () -> llm.completeSmart(system, "", List.of(), current));
             var json = ModelJson.readTree(mapper, stripJsonFence(raw));
             if (!json.has("steps")) return new Reply(json, degraded, ToolOutcomeDigest.render(outcomes.reversed(),
@@ -217,7 +218,7 @@ public class FeedGenerationService {
             var audit = new ToolCallAudit(properties.maxToolCalls(), properties.maxRefs());
             var toolContext = new HashMap<String, Object>(tools.toolContext(userId, audit));
             toolContext.put(FeedContextTools.AS_OF_DATE, date);
-            toolContext.put(FeedContextTools.OPERATION, kind);
+            toolContext.put(FeedContextTools.CALLER, LlmCallContext.of(AiFeature.MESSAGE, kind));
             toolContext.put(ToolContexts.STARTED_BY_ATLAS, true);
             String readable = gate.startedByAtlas(assembled.text());
             String prompt = "Üzenettípus: " + kind + "; " + FeedDays.header(date) + clock(kind, asOf) + "\n" + readable

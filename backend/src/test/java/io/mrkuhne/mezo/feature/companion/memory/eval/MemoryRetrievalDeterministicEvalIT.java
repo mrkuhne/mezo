@@ -14,6 +14,8 @@ import io.mrkuhne.mezo.feature.companion.memory.eval.MemoryEvalMetrics.EvalMetri
 import io.mrkuhne.mezo.feature.companion.memory.eval.MemoryEvalMetrics.EvalOutcome;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryItemRepository;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextService;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
@@ -62,6 +64,7 @@ class MemoryRetrievalDeterministicEvalIT extends AbstractIntegrationTest {
     @Autowired private MemoryItemRepository itemRepository;
     @Autowired private MemoryContextService memoryContextService;
     @Autowired private EmbeddingPort embeddingPort;
+    @Autowired private LlmCallContextHolder callContext;
     @Autowired private JdbcTemplate jdbcTemplate;
 
     @Test
@@ -223,7 +226,7 @@ class MemoryRetrievalDeterministicEvalIT extends AbstractIntegrationTest {
 
     private float[] sourceVector(EvalSource source) {
         if (source.scenarioId().contains(":follow_up:") && source.key().endsWith(":01")) {
-            return embeddingPort.embedQuery(FAKE_REWRITE);
+            return callContext.runWith(CallLabels.direct(), () -> embeddingPort.embedQuery(FAKE_REWRITE));
         }
         return axisVector(source.vectorAxis());
     }

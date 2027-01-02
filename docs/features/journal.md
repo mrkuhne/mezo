@@ -2,7 +2,7 @@
 title: Journal — Free-Prose Notes + Narrative Memory Embedding
 type: feature-domain
 status: done
-updated: 2026-12-28
+updated: 2026-12-31
 tags: [me, companion, backend, frontend, data-layer, phase-5]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/journal
@@ -13,6 +13,11 @@ related: [dayclose, day-markers, boop-ios, me, companion, ritual, _platform-data
 ---
 
 # Journal — Free-Prose Notes + Narrative Memory Embedding
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Journal entries, gratitude
+> and reviewed decisions have one reader each for the common source; journal and gratitude are `INTIMATE` there: the
+> planning helpers do not get them. Details: [`lifelog.md`](lifelog.md).
+> Since 2027-01-01 a decision he looked back on is told as an old one of its own day, with the day of the look back.
 
 > **2026-12-23 — reviewed after Atlas 4.2 (`mezo-r36n9.485.13`, no journal change).** Entries projected into `memory_item` can get a sensitivity and a topic label there; the entry itself is not touched.
 
@@ -423,7 +428,7 @@ Migration [`202608201200_mezo-b3pp.4_create_decision_entry.sql`](../../backend/s
 - **`decision_entry`** — `id uuid pk (gen_random_uuid())`, `created_by uuid fk→app_user`, `is_deleted`,
   `created_at timestamptz`, `decided_on date not null` (defaults to today server-side when omitted),
   `decision_text text not null`, `context_snapshot jsonb not null` (`DecisionContextEnvelope`, a
-  server-rendered `ContextSnapshotAssembler.render` output frozen **at create time** — **never
+  server-rendered `ContextSnapshotAssembler.render` output (CHAT's profile, `OpenAreas.ALL`) frozen **at create time** — **never
   client-supplied, never returned over the wire in either direction**; a client-supplied value is
   silently ignored, pinned by `DecisionApiIT`), `review_due date not null` (defaults to
   `decided_on + mezo.companion.journal.decision-review-days`, 30), `reviewed_at timestamptz`
@@ -514,7 +519,7 @@ through `SystemRuntimeErrorException` + `SystemMessage`
 
 **`DecisionEntryResponse` never carries `contextSnapshot` — on neither `POST` nor `GET`, in either
 direction.** `context_snapshot` is rendered and stored **entirely server-side**
-(`ContextSnapshotAssembler.render`, called from `DecisionService.create`); the contract has no field
+(`ContextSnapshotAssembler.render` with CHAT's profile and `OpenAreas.ALL`, through `DecisionContextPort`, called from `DecisionService.create`); the contract has no field
 for it at all, so there is nothing for a client to send or read. **There is no delete AND no update
 endpoint for decisions this slice** — a decision, once made, stays in the record with its original
 text/day even if its review never happens; only journal notes have both. **The review endpoint is deliberately re-runnable, no
@@ -639,7 +644,7 @@ mock seed (`decisionMock.ts`) covers all three states — ripening, due, reviewe
   consumer-owned-port idiom [ADR 0012](../decisions/0012-consumer-owned-llm-ports.md) established:
   `feature/journal/service/DecisionContextPort` (one method, `render(userId, today)`) is owned here;
   `feature/companion/service/DecisionContextAssemblerAdapter` implements it by delegating straight to
-  `ContextSnapshotAssembler#render`, gated `COMPANION_SWITCH` alone. `DecisionService` consumes it
+  `ContextSnapshotAssembler#render` (`AiFeature.CHAT`, `OpenAreas.ALL`), gated `COMPANION_SWITCH` alone. `DecisionService` consumes it
   through `ObjectProvider<DecisionContextPort>` — companion off ⇒ no adapter bean ⇒ empty
   `snapshotText`, the exact honest-degraded behavior from before the fix (IDENT-3, pinned by
   `DecisionApiCompanionOffIT`), unchanged by the inversion. The cross-feature edge this creates

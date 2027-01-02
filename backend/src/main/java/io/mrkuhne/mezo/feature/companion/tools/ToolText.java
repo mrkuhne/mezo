@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
+import io.mrkuhne.mezo.feature.goal.service.GoalWords;
 import io.mrkuhne.mezo.techcore.text.TextFold;
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -81,8 +82,8 @@ public final class ToolText {
      * weight while strength and muscle go UP. Rendered as a bare "súlytartás" it reads as "do
      * nothing", the opposite of the prescription.
      *
-     * <p>Lives HERE, not privately in one renderer, because two of them need it — the context
-     * snapshot's {@code [Cél]} block and {@code GoalTools}' goal line — and a second copy is
+     * <p>Lives HERE, not privately in one renderer, because two of them need it — the shared
+     * context's goal line and {@code GoalTools}' — and a second copy is
      * exactly how the wording would drift apart. (Deliberately NOT the wording of
      * {@code goal.service.GoalSuggestionTriggerService#huTrajectory}, whose bare "tartás" for
      * {@code maintain} is precisely the reading these blocks must not produce; that one serves a
@@ -92,16 +93,7 @@ public final class ToolText {
      * must degrade to an untranslated label, never take a whole snapshot down.
      */
     public static String huTrajectory(String trajectory) {
-        if (trajectory == null) {
-            return NO_DATA;
-        }
-        return switch (trajectory) {
-            case "cut" -> "fogyás";
-            case "bulk" -> "tömegelés";
-            case "maintain" -> "súlytartás (recomp: testsúly tartása mellett erő- és "
-                    + "izomgyarapodás, hízás nélkül)";
-            default -> trajectory;
-        };
+        return trajectory == null ? NO_DATA : GoalWords.trajectory(trajectory);
     }
 
     /**

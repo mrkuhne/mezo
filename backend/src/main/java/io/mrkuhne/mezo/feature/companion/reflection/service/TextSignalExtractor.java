@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -74,7 +75,7 @@ public class TextSignalExtractor {
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_reflection", "signal_" + sourceKind, sourceKind, sourceId),
+                    LlmCallContext.of(AiFeature.TEXT_SIGNAL, "signal_" + sourceKind, sourceKind, sourceId),
                     () -> companionLlm.complete(PROMPT, text));
         } catch (RuntimeException e) {
             log.warn("Signal extraction call failed for {} {}", sourceKind, sourceId, e);

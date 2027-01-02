@@ -3,6 +3,8 @@ package io.mrkuhne.mezo.feature.companion.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
@@ -33,6 +35,7 @@ class TurnPipelineIT extends AbstractIntegrationTest {
     @Autowired private io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry toolRegistry;
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private SleepLogPopulator sleepLogPopulator;
+    @Autowired private LlmCallContextHolder callContext;
 
     @Test
     void testPipeline_shouldExecuteScriptedPlanOverRealTools_whenDataExists() {
@@ -43,9 +46,7 @@ class TurnPipelineIT extends AbstractIntegrationTest {
             [fake-plan:{"needsData":true,"steps":[\
             {"tool":"get_recovery","args":{"scope":"sleep","days":3},"why":"alvás"},\
             {"tool":"get_pantry","args":{},"why":"kamra"}]}]""";
-        ValidatedPlan plan = turnPlanner
-            .plan(List.of(), "Hogy aludtam, és mi van a kamrában? " + scripted, LocalDate.now())
-            .orElseThrow();
+        ValidatedPlan plan = plan("Hogy aludtam, és mi van a kamrában? " + scripted);
 
         assertThat(plan.steps()).hasSize(2);
         assertThat(plan.rejections()).isEmpty();
@@ -74,9 +75,7 @@ class TurnPipelineIT extends AbstractIntegrationTest {
             [fake-plan:{"needsData":true,"steps":[\
             {"tool":"log_meal","args":{},"why":"nem létezik"},\
             {"tool":"get_pantry","args":{},"why":"kamra"}]}]""";
-        ValidatedPlan plan = turnPlanner
-            .plan(List.of(), "kamra? " + scripted, LocalDate.now())
-            .orElseThrow();
+        ValidatedPlan plan = plan("kamra? " + scripted);
 
         assertThat(plan.steps()).singleElement()
             .extracting(TurnPlan.PlanStep::tool).isEqualTo("get_pantry");
@@ -85,5 +84,10 @@ class TurnPipelineIT extends AbstractIntegrationTest {
         List<ToolCallAudit.ToolOutcome> outcomes =
             planExecutor.execute(plan, userId, toolRegistry.newTurnAudit());
         assertThat(outcomes).hasSize(1);
+    }
+
+    private ValidatedPlan plan(String message) {
+        return callContext.runWith(CallLabels.direct(), () -> turnPlanner.plan(List.of(), message, LocalDate.now()))
+            .orElseThrow();
     }
 }

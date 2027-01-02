@@ -81,7 +81,7 @@ struct PEtelFactorShelf: View {
             VStack(alignment: .leading, spacing: 14) {
                 PCCalmCard(title, icon: icon, hue: .food) {
                     ForEach(Array(factors.enumerated()), id: \.element.id) { i, f in
-                        if i > 0 { PCRule(inset: 66) }
+                        if i > 0 { PCRule(inset: 56) }
                         Button { onFactor(f) } label: { PEtelFactorRow(factor: f) }
                             .buttonStyle(PCPress())
                     }
@@ -130,7 +130,7 @@ struct PEtelQualityPage: View {
                     VStack(alignment: .leading, spacing: 14) {
                         PCCalmCard("Itt maradt még pont", icon: "target", hue: .food) {
                             ForEach(Array(left.enumerated()), id: \.element.factor.id) { i, l in
-                                if i > 0 { PCRule(inset: 66) }
+                                if i > 0 { PCRule(inset: 56) }
                                 Button { onFactor(l.factor) } label: {
                                     PCShelfRow(symbol: l.factor.icon, hue: .food, title: l.factor.name, opens: true) {
                                         HStack(spacing: 8) {

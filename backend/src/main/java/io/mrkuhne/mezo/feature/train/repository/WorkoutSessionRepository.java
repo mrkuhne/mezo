@@ -62,7 +62,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSessionEn
      * done-state. Done = EXPLICITLY FINISHED (spec 2026-07-15): a started-but-unclosed
      * instance (any number of logged sets) is NOT done; the lazy auto-close settles stale ones.
      * Origin-agnostic (both meso and custom/saját instances count) — this is the REAL-LOAD
-     * signal (habit "training_done_today", the companion [Edzés] context block, the proactive
+     * signal (habit "training_done_today", the gym facts the AI reads, the proactive
      * volume-trend window); the plan-adherence variant that excludes custom is
      * {@link #findMesoDoneInstanceDates} (mezo-ws2x).
      */

@@ -2,7 +2,7 @@
 title: Day close — the Boop evening close record
 type: feature-domain
 status: done
-updated: 2026-12-27
+updated: 2026-12-31
 tags: [backend, ios, boop, dayclose, biometrics, data-layer]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/dayclose
@@ -13,6 +13,10 @@ key_files:
   - ios/Boop/Ritmus/EsteFlow.swift
 related: [boop-ios, ritual, intention, journal, companion, today]
 ---
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `DayCloseFactReader` offers
+> the evening answers to the common source; the two one-line calls are named by `AiFeature`. Details:
+> [`lifelog.md`](lifelog.md).
 
 > **2026-12-27 — reviewed after the Zárás of the Porcelán rebuild (`mezo-r36n9.421.76`, no change).** `EsteFlow` lost `stepsDone`, the step ticks only the old evening screen drew; what is sent and when is untouched.
 
@@ -88,7 +92,7 @@ Tables (migration `202611121120_mezo-r36n9.13_day_close.sql`): **`day_close`** (
 - **intention** — `IntentionService.reflect` gets the outcome; the goal text of a web-closed day is its first focus; [`intention.md`](intention.md).
 - **check-in** (biometrics) — `CheckInService.mergeEvening` and `listForDay`; dayclose → biometrics is cycle-safe (dayclose is the leaf).
 - **journal** — `findByClientRef` / `findText`; [`journal.md`](journal.md).
-- **companion** — `DayCloseLlmAdapter` implements the dayclose-owned `DayCloseLlm` port; `BoopDayContext` reads the close for the chat's "Ma" block; [`companion.md`](companion.md).
+- **companion** — `DayCloseLlmAdapter` implements the dayclose-owned `DayCloseLlm` port; the chat reads the close as a fact of the day (`DayCloseFactReader`, [`lifelog.md`](lifelog.md)); [`companion.md`](companion.md).
 - **boop-ios** — the only client; the outbox sync order and Újra rows are in [`boop-ios.md`](boop-ios.md) §3.
 
 ## 6. How to use it (consume)
@@ -101,7 +105,7 @@ Contract first (`api/feature/dayclose/dayclose.yml`, `scripts/gen` regenerates D
 
 ## 8. Testing
 
-`DayCloseServiceIT` (upsert idempotency and race, window, dual-write, journal link, web fallback, line cache and invalidation, event), `DayCloseApiIT` (HTTP contract, validation, 503 without a model; `checkInLineIsCachedAndRejectsAnEmptySlot` is flaky, `mezo-r36n9.30`), `CheckInBoopIT` (the 20:00 merge), `BoopDayContextIT`. Run with `-Dmezo.test.use-testcontainers=true`, e.g. `./mvnw test -Dtest='DayClose*IT,CheckInBoopIT' -Dmezo.test.use-testcontainers=true`. iOS side: `RitmusClientTests`, `RitmusSyncTests`, `EsteFlowTests`.
+`DayCloseServiceIT` (upsert idempotency and race, window, dual-write, journal link, web fallback, line cache and invalidation, event), `DayCloseApiIT` (HTTP contract, validation, 503 without a model; `checkInLineIsCachedAndRejectsAnEmptySlot` is flaky, `mezo-r36n9.30`), `CheckInBoopIT` (the 20:00 merge), `ChatDayIT`, `ChatDayParityIT`. Run with `-Dmezo.test.use-testcontainers=true`, e.g. `./mvnw test -Dtest='DayClose*IT,CheckInBoopIT' -Dmezo.test.use-testcontainers=true`. iOS side: `RitmusClientTests`, `RitmusSyncTests`, `EsteFlowTests`.
 
 ## 9. Decisions, gotchas & deferred
 

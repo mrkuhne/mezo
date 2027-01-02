@@ -3,7 +3,8 @@ import Foundation
 import BoopCore
 
 /// Review launches for „A heted” (`-previewAHeted card|page|reward|empty|offline|naplo`, `-hetedAnswered N`,
-/// `-hetedHetiDone YES`, `-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti`). Invented content —
+/// `-hetedHetiDone YES`, `-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti`,
+/// `-hetedCard f1|m1|f2|e1|f4` = the „Jól tudom?” card in front). Invented content —
 /// never his own data.
 @MainActor enum AHetedPreview {
     static func store(flagsURL: URL?) -> AHetedStore {
@@ -21,7 +22,9 @@ import BoopCore
 
     static func week(_ monday: String) -> AHetedWeek {
         var w = baseWeek(monday)
-        let extra = (4...8).map { i in
+        // p4 is read from his entries, p5 is out of reach, p6 keeps loading (`AHetedObservationPreview`)
+        let extra = [AHetedAsk(id: "p4", kind: .pattern, eyebrow: "Hangulat · étel", title: "Feszült napokon többet nassolsz este",
+                               detail: "Két olyan estén is nassoltál, amikor nehéz napot írtál.")] + (5...8).map { i in
             AHetedAsk(id: "p\(i)", kind: .pattern, eyebrow: "Alvás", title: "Példa minta \(i): a hétvégi alvás és a hétfői energia",
                       detail: "Kitalált példa a további várakozó mintákhoz.")
         }
@@ -53,22 +56,22 @@ import BoopCore
             ],
             patterns: [
                 AHetedAsk(id: "p1", kind: .pattern, eyebrow: "Alvás · edzés", title: "Edzésnapok után jobban alszol",
-                          detail: "Az edzéses napok éjszakáján átlagosan fél órával többet alszol, mint a pihenőnapokon, és ez a különbség az utolsó három hétben még nőtt is: a hétvégi edzések után a legnagyobb.", hits: 6, misses: 2,
-                          evidence: ["observation-topic:hyp-0aa1", "exercise:12345678-aaaa-bbbb-cccc-1234567890ab",
-                                     "Az utolsó három hét edzésnapjain hosszabb volt az alvásod."]),
+                          detail: "Az edzéses napok éjszakáján átlagosan fél órával többet alszol, mint a pihenőnapokon, és ez a különbség az utolsó három hétben még nőtt is: a hétvégi edzések után a legnagyobb."),
                 AHetedAsk(id: "p2", kind: .pattern, eyebrow: "Étel · energia", title: "A késői vacsora rontja a reggeli energiát",
-                          detail: "Ha 21 óra után eszel, másnap reggel alacsonyabbra jelölöd az energiád.", hits: 4, misses: 1),
-                AHetedAsk(id: "p3", kind: .pattern, eyebrow: "Étel · hétfő", title: "Hétfőn ritkábban jut idő ebédre",
-                          detail: "Az utolsó hat hétfőből négyen hiányzik az ebéd a naplóból.", hits: 4, misses: 2),
+                          detail: "Ha 21 óra után eszel, másnap reggel alacsonyabbra jelölöd az energiád."),
+                AHetedAsk(id: "p3", kind: .pattern, eyebrow: "Mozgás · étel", title: "Sok lépés után többet eszel este",
+                          detail: "Amikor sokat sétálsz, gyakrabban nagyobb a vacsorád."),
             ],
             candidates: [
-                AHetedAsk(id: "f1", kind: .fact, eyebrow: "A heti átnézésből", title: "A hét második felében a kalóriabevitel következetesen a napi cél alá került, és ezzel együtt a fehérje is alacsonyabb szintre esett a hét közepéhez képest.",
-                          detail: "Péntektől vasárnapig három egymást követő napon a kalória a cél alatt maradt; a fehérje is kevesebb volt, mint a hét elején (például)."),
-                AHetedAsk(id: "e1", kind: .lifeEvent, eyebrow: "Életesemény", title: "Novemberben új munkahelyen kezdtél.",
-                          detail: "Ha igaz, ehhez mérem a hétköznapjaid változását."),
-                AHetedAsk(id: "f2", kind: .fact, eyebrow: "Beszélgetésből", title: "A kávét délután 2 után kerülöd, mert rontja az alvásod."),
-                AHetedAsk(id: "f3", kind: .fact, eyebrow: "A heti átnézésből", title: "Hétvégén később kelsz, de ugyanannyit alszol."),
-                AHetedAsk(id: "f4", kind: .fact, eyebrow: "Beszélgetésből", title: "A futás helyett most a kerékpárt szereted."),
+                AHetedAsk(id: "f1", kind: .fact, eyebrow: "A heti átnézésből", title: "Hosszú munkanap után később fekszem le.",
+                          detail: "Kedden és csütörtökön is este hétig dolgoztál, és mindkétszer éjfél után feküdtél le."),
+                AHetedAsk(id: "m1", kind: .fact, eyebrow: "Összevonnám", title: "Este nyolc után már nem iszom kávét, mert nehezebben alszom el tőle.",
+                          mergeSources: ["Este nyolc után nem iszom kávét.", "A késői kávétól nehezebben alszom el."]),
+                AHetedAsk(id: "f2", kind: .fact, eyebrow: "Beszélgetésből", title: "Laktózérzékeny vagyok.",
+                          detail: "Ezt írtad: „a tejtől mindig megfájdul a hasam, úgyhogy inkább zabitalt veszek”"),
+                AHetedAsk(id: "e1", kind: .lifeEvent, eyebrow: "Életesemény", title: "Új munkahelyen kezdtem.",
+                          detail: "Hétfőn azt írtad, hogy túl vagy az első napodon az új irodában."),
+                AHetedAsk(id: "f4", kind: .fact, eyebrow: "Beszélgetésből", title: "A futás helyett most a kerékpárt szeretem."),
             ],
             kept: [
                 AHetedPattern(id: "k1", title: "Rövid éjszaka után nehezebb az edzés", status: "confirmed", hits: 9),

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.szakertok;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import tools.jackson.databind.ObjectMapper;
@@ -74,7 +75,7 @@ public class SzakertokProposer {
             Pattern.compile("(?iu)(?<!\\p{L})tegnap(?!\\p{L}).*\\?$");
     private static final int MAX_OPINIONS = 30;
 
-    private static final LlmCallContext CONTEXT = new LlmCallContext("character", "szakertok-experiment", "expert", null);
+    private static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.EXPERT_EXPERIMENT, "szakertok-experiment", "expert", null);
 
     private static final String PROMPT = EXPERIMENT_MARKER + "\n"
             + "Te vagy a profilozó csapat egyik szakértőjének a hangja. Javasolj {{NÉV}} számára EGY 14 napos "
@@ -89,7 +90,7 @@ public class SzakertokProposer {
             + "\"expectedDirection\": \"up|down\"}";
 
     private static final LlmCallContext PREDICTION_CONTEXT =
-            new LlmCallContext("character", "szakertok-prediction", "expert", null);
+            LlmCallContext.of(AiFeature.EXPERT_PREDICTION, "szakertok-prediction", "expert", null);
 
     private static final String PREDICTION_PROMPT = PREDICTION_MARKER + "\n"
             + "Te vagy a profilozó csapat egyik szakértőjének a hangja. Fogalmazz meg {{NÉV}} számára EGY rövid, "

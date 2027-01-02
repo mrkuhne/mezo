@@ -211,7 +211,7 @@ public class FatigueEvidenceCollector {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.PREDICTION_EVIDENCE, query, asOf, true,
-                DiagnosisGenerator.CONTEXT.feature(), DiagnosisGenerator.CONTEXT.operation(), null);
+                DiagnosisGenerator.CONTEXT, null);
     }
 
     /**

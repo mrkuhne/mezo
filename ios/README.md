@@ -55,6 +55,7 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-previewWidgets home\|states\|live\|lock` | the Atlas · Porcelán widgets and workout card at their real sizes with invented content (`PWidgetGallery`, row 31, mezo-r36n9.421.77): the two Home Screen widgets, every state, the live card in each phase, the Lock Screen line and the island. Add `-pcSex M\|F` |
 | `-previewLaunch splash\|offline` | the launch moment and the „Nem érem el a szervert" page in Porcelán (`PSplash`, `POffline`, Zárás Z3, `mezo-r36n9.421.76`); no sign-in needed |
 | `-holdLoading YES` | keeps Ma, Kaja and Testadatok in their loading look (the skeletons, mezo-r36n9.405); combine with `-preview shell` |
+| `-previewStale YES` | Étel shows its day as the last saved one, with the „Nincs net” note in the scene (mezo-r36n9.610) |
 | `-previewEmpty YES` | Nap shows the empty states instead of the brief |
 | `-previewVitals none\|calibrating\|off\|ring\|ringnew` | what Health hands over on Test and the score pages (default: all in range); `ring` = a month of a ring's nights without a resting pulse („Éjszakai pulzus”), `ringnew` = five such nights (`mezo-r36n9.529`). With `-ptab test` |
 | `-previewHome nap\|napok\|chat\|evad\|alvas\|etel\|edzes\|energia\|suly\|forma\|penz\|level` | opens the home already moved on: the Nap room (`nap`, alias `nap-oldal`; `napok` = its Napok tab), Boop's chat, the Évad room, or an area room. No flag = the ring (the home has no bottom bar since 2026-11-28; `-previewTab` and `-previewSwitch` are removed) |

@@ -50,8 +50,7 @@ struct PMaAtlasCard: View {
                         .frame(maxHeight: .infinity, alignment: .center)
                         if !big {
                             PCFigureView(part.scene, object: part.object, fallback: part.fallback, hue: .recovery, height: 184, zoom: 1.2)
-                                // the pictures are drawn for the left side: here he turns towards the words
-                                .scaleEffect(x: -1)
+                                // never mirrored: every picture already looks left, towards the words (owner, 2026-12-31)
                                 .frame(width: 128)
                                 // the figure melts into the hill instead of ending on a line
                                 .mask(LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: .clear, location: 1)],

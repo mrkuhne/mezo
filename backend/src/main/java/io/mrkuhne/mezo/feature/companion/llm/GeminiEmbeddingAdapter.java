@@ -80,7 +80,7 @@ public class GeminiEmbeddingAdapter implements EmbeddingPort {
             .build();
 
         long startedAt = System.nanoTime();
-        LlmCallContext context = llmCallContextHolder.get();
+        LlmCallContext context = llmCallContextHolder.forCall("An embedding");
         try {
             EmbedContentResponse response = callEmbedContent(embedModel(), texts, config);
             // Validation is INSIDE the timed block on purpose: a malformed response is a failed call

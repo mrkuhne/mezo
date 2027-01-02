@@ -17,6 +17,8 @@ import io.mrkuhne.mezo.feature.companion.repository.MemoryEmbeddingRepository;
 import io.mrkuhne.mezo.feature.journal.entity.DecisionEntryEntity;
 import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
 import io.mrkuhne.mezo.feature.journal.entity.GratitudeEntryEntity;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
@@ -53,6 +55,7 @@ class MemoryEmbeddingWriterIT extends AbstractIntegrationTest {
     @Autowired private PeriodSummaryPopulator periodSummaryPopulator;
     @Autowired private io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator embeddingPopulator;
     @Autowired private EmbeddingPort embeddingPort;
+    @Autowired private LlmCallContextHolder callContext;
 
     @Test
     void testWriteSummary_shouldReembedFirstChunk_whenLegacyPrefixUsedDifferentBoundary() {
@@ -66,7 +69,7 @@ class MemoryEmbeddingWriterIT extends AbstractIntegrationTest {
         var item = memoryItemRepository.findByCreatedByAndSourceKindAndSourceId(owner, "daily_summary", summary.getId()).orElseThrow();
         assertThat(item.getContent()).isEqualTo(first);
         var vector = memoryVectorRepository.findByCreatedByAndMemoryItemIdOrderByEmbeddingVersion(owner, item.getId()).getFirst();
-        assertThat(vector.getEmbedding()).containsExactly(embeddingPort.embedDocuments(List.of(first)).getFirst());
+        assertThat(vector.getEmbedding()).containsExactly(embedded(first));
     }
 
     /** mezo-lb2yb: the legacy store keeps vectors of whatever model wrote them (Gemini until the
@@ -85,7 +88,7 @@ class MemoryEmbeddingWriterIT extends AbstractIntegrationTest {
         var item = memoryItemRepository.findByCreatedByAndSourceKindAndSourceId(owner, "daily_summary", summary.getId()).orElseThrow();
         var vector = memoryVectorRepository.findByCreatedByAndMemoryItemIdOrderByEmbeddingVersion(owner, item.getId()).getFirst();
         assertThat(vector.getEmbedding()).isNotEqualTo(oldModelVector)
-                .containsExactly(embeddingPort.embedDocuments(List.of(narrative)).getFirst());
+                .containsExactly(embedded(narrative));
     }
 
     @Test
@@ -433,5 +436,9 @@ class MemoryEmbeddingWriterIT extends AbstractIntegrationTest {
         assertThat(item.getState()).isEqualTo(MemoryItemEntity.STATE_SUPPRESSED);
         assertThat(memoryVectorRepository.findByCreatedByAndMemoryItemIdOrderByEmbeddingVersion(owner, item.getId()))
                 .isEmpty();
+    }
+
+    private float[] embedded(String text) {
+        return callContext.runWith(CallLabels.direct(), () -> embeddingPort.embedDocuments(List.of(text)).getFirst());
     }
 }

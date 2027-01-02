@@ -39,7 +39,7 @@ struct PNaploPage: View {
     @State private var catchUpCover: NaploFourCover?
 
     var body: some View {
-        PCPage(tab: .naplo, lean: .pale) {
+        PCPage(tab: .naplo, lean: .pale, shelfAfter: 14) {
             PCHeader(isToday: selected == nil, day: selected.flatMap(pcDate), onCalendar: { if env != nil { calendarOpen = true } },
                      onSettings: openAccount, onToday: { pickDay(nil) })
         } content: {
@@ -191,6 +191,7 @@ struct PNaploPage: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Töltöm a naplódat")
+            .pcLandscape(.valley)
             if let aHeted { PNaploHetedDoor(store: aHeted, onOpen: onHeted) }
         }
     }
@@ -209,22 +210,26 @@ struct PNaploPage: View {
             previous: NaploDayAverages.previousDays(d).map { env.ledger.ledger(for: $0).checkIns })
 
         // hero: the four moments on the plinth
-        PNaploHero(
-            moments: moments, calendar: env.calendar, checkIns: ledger.checkIns,
-            detail: { c in
-                PNaploCheckInDetail(heading: "\(CheckinDone.slotName(c.slot).uppercased()) · \(CheckinFlow.clock(c.capturedAt, env.calendar))",
-                                    pending: env.showsPending(c, date: d), answers: CheckinDone.answers(c), note: c.note,
-                                    snapshot: CheckinDone.figures(c))
-            },
-            onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
-            onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
-            onNew: isToday ? { openPick(.cover(.checkin)) } : nil)
+        // both stand in the page's landscape, without a card (owner, 2026-12-31)
+        VStack(spacing: PC.gap) {
+            PNaploHero(
+                moments: moments, calendar: env.calendar, checkIns: ledger.checkIns,
+                detail: { c in
+                    PNaploCheckInDetail(heading: "\(CheckinDone.slotName(c.slot).uppercased()) · \(CheckinFlow.clock(c.capturedAt, env.calendar))",
+                                        pending: env.showsPending(c, date: d), answers: CheckinDone.answers(c), note: c.note,
+                                        snapshot: CheckinDone.figures(c))
+                },
+                onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
+                onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
+                onNew: isToday ? { openPick(.cover(.checkin)) } : nil)
 
-        // writing comes right after the check-ins (owner, 2026-12-17)
-        PNaploJournalWell(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
-                              saving: saving, problem: journalProblem,
-                              onSave: { Task { await saveJournal(env) } }, onLonger: { journalOpen = true },
-                              isToday: isToday)
+            // writing comes right after the check-ins (owner, 2026-12-17)
+            PNaploJournalWell(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
+                                  saving: saving, problem: journalProblem,
+                                  onSave: { Task { await saveJournal(env) } }, onLonger: { journalOpen = true },
+                                  isToday: isToday)
+        }
+        .pcLandscape(.valley)
 
         // a closed past day's evening (row 11 `mezo-r36n9.421.11`, owner 2026-12-19)
         if !isToday, let close = ledger.close { PNaploEveningSummary(close: close, day: ledger) }
@@ -263,19 +268,19 @@ struct PNaploPage: View {
                     Button("Két deci víz hozzáadása") { PCHaptics.play(.tap); Task { markNote = await etel.addWater(200) } }
                 }
             }
-            PCRule(inset: 66)
+            PCRule(inset: 56)
             markRow(env, .caffeine, day: d, count: counts[.caffeine], canWrite: canWrite)
-            PCRule(inset: 66)
+            PCRule(inset: 56)
             markRow(env, .alcohol, day: d, count: counts[.alcohol], canWrite: canWrite)
             if isToday {
-                PCRule(inset: 66)
+                PCRule(inset: 56)
                 Button { openPick(.quick(.supplements)) } label: {
                     PNaploRow(symbol: "pills.fill", hue: .recovery, title: "Kiegészítők", value: nil, opens: true)
                 }
                 .buttonStyle(PCPress())
                 .accessibilityLabel("Kiegészítők. Megnyitja a mai adagokat.")
             }
-            PCRule(inset: 66)
+            PCRule(inset: 56)
             Button { openPick(.quick(.sport)) } label: {
                 PNaploRow(symbol: "figure.run", hue: .recovery, title: "Sport", value: sports.isEmpty ? nil : sports, opens: true)
             }
@@ -318,36 +323,39 @@ struct PNaploPage: View {
         let loading = brief == nil
 
         // no Edzés line: the owner took the whole training block off the Napló (2026-12-19, `mezo-r36n9.421.11`)
-        PNaploWellList {
-            PNaploRow(symbol: "figure.walk", hue: .load, title: "Lépés",
-                      value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat")) {
-                if let steps = n.steps {
-                    PCDial(value: Double(steps), max: Double(max(n.stepsGoal, 1)), hue: .load, size: 40, valueText: "",
-                           accessibilityName: "Lépés")
-                        .environment(\.pcGroove, PC.grooveInWell)
+        VStack(alignment: .leading, spacing: 10) {   // the line belongs to the rows above it, not to the page
+            PNaploWellList {
+                PNaploRow(symbol: "figure.walk", hue: .load, title: "Lépés",
+                          value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat")) {
+                    if let steps = n.steps {
+                        PCDial(value: Double(steps), max: Double(max(n.stepsGoal, 1)), hue: .load, size: 40, valueText: "",
+                               accessibilityName: "Lépés")
+                            .environment(\.pcGroove, PC.grooveInWell)
+                    }
                 }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? "Lépés: nincs adat")
-            PCRule(inset: 66)
-            PNaploRow(symbol: "heart.fill", hue: .recovery, title: "Kardió", value: n.kardio.map { "\($0) perc" } ?? "0 perc",
-                      valueColor: n.kardio == nil ? PC.ink3 : PC.ink2)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Kardió: \(n.kardio ?? 0) perc")
-            PCRule(inset: 66)
-            stressRow(n.stress)
-            PCRule(inset: 66)
-            PNaploRow(symbol: "fork.knife", hue: .food, title: "Kaja-pontszám",
-                      value: n.kaja.map { "\($0) / 100" }
-                        ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),
-                      valueColor: n.kaja == nil ? PC.ink3 : PC.ink2) {
-                if let score = n.kaja {
-                    PCDial(value: Double(score), max: 100, hue: .food, size: 40, valueText: "", accessibilityName: "Kaja-pontszám")
-                        .environment(\.pcGroove, PC.grooveInWell)
+                .accessibilityLabel(n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? "Lépés: nincs adat")
+                PCRule(inset: 56)
+                PNaploRow(symbol: "heart.fill", hue: .recovery, title: "Kardió", value: n.kardio.map { "\($0) perc" } ?? "0 perc",
+                          valueColor: n.kardio == nil ? PC.ink3 : PC.ink2)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Kardió: \(n.kardio ?? 0) perc")
+                PCRule(inset: 56)
+                stressRow(n.stress)
+                PCRule(inset: 56)
+                PNaploRow(symbol: "fork.knife", hue: .food, title: "Kaja-pontszám",
+                          value: n.kaja.map { "\($0) / 100" }
+                            ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),
+                          valueColor: n.kaja == nil ? PC.ink3 : PC.ink2) {
+                    if let score = n.kaja {
+                        PCDial(value: Double(score), max: 100, hue: .food, size: 40, valueText: "", accessibilityName: "Kaja-pontszám")
+                            .environment(\.pcGroove, PC.grooveInWell)
+                    }
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(n.kaja.map { "Kaja-pontszám: \($0) a százból" } ?? "Kaja-pontszám: nincs még")
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(n.kaja.map { "Kaja-pontszám: \($0) a százból" } ?? "Kaja-pontszám: nincs még")
+            PCAbout(PAbout.collected).padding(.horizontal, 4)
         }
     }
 

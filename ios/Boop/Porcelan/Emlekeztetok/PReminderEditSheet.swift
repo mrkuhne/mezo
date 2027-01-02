@@ -162,7 +162,7 @@ struct PReminderEditSheet: View {
     private var strength: some View {
         PCTray {
             strengthRow(.alarm, "Ébresztő", "Egész képernyőn szól, némítva és alvó módban is. Leállíthatod, vagy rámondhatod, hogy kész.")
-            PCRule(inset: 66)
+            PCRule(inset: 56)
             strengthRow(.notification, "Értesítés", "Felugró üzenet hanggal. Rámondhatod, hogy kész, vagy kérhetsz még 10 percet.")
         }
         .accessibilityElement(children: .contain)

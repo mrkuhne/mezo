@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.penz.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import java.util.Optional;
 
@@ -12,7 +13,7 @@ import java.util.Optional;
  */
 public interface PenzProposalLlm {
 
-    String LLM_FEATURE = LlmCallContext.FEATURE_PENZ_PROPOSAL;
+    String LLM_FEATURE = AiFeature.MONEY_PROPOSAL.feature();
     String LLM_OPERATION = "narrate";
 
     Optional<String> narrate(String systemPrompt, String userMessage);

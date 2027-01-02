@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
 import io.mrkuhne.mezo.feature.companion.config.ModelTier;
 import io.mrkuhne.mezo.feature.llmlog.config.LlmLogProperties;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -59,7 +59,7 @@ class LlmModelBackgroundRoutingIT extends AbstractIntegrationTest {
     }
 
     private String smartModelFor(String feature) {
-        return llmCallContextHolder.runWith(new LlmCallContext(feature, null, null, null),
+        return llmCallContextHolder.runWith(CallLabels.label(feature, null, null, null),
             () -> llmModelRouter.modelFor(LlmProvider.OPENAI, ModelTier.SMART, CallKind.SMART));
     }
 }

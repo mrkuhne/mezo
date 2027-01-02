@@ -1,0 +1,162 @@
+---
+title: Life log (the one source every AI feature reads)
+type: feature-domain
+status: in-progress
+updated: 2027-01-01
+tags: [lifelog, ai, context, companion, backend, architecture, freshness]
+key_files:
+  - backend/src/main/java/io/mrkuhne/mezo/feature/lifelog
+  - backend/src/main/java/io/mrkuhne/mezo/feature/lifelog/ai/AiFeature.java
+  - backend/src/main/java/io/mrkuhne/mezo/feature/lifelog/service/LifeContext.java
+  - backend/src/main/resources/db/changelog/1.1.0/script/202612301400_mezo-r36n9.585_fact_change.sql
+  - backend/src/main/resources/db/changelog/1.1.0/script/202612301410_mezo-r36n9.585_fact_change_triggers.sql
+  - backend/src/test/java/io/mrkuhne/mezo/feature/lifelog/TableRegistryTest.java
+related: [companion, proactive, boop-ios, capacity, character, insights, _platform-api-backend, _platform-data-layer]
+---
+
+# Life log — the one source every AI feature reads
+
+> **2026-12-31 — the base is in (slice 2 of `mezo-r36n9.585`).** Every kind of logged fact and every longer-lived state
+> has one reader, one assembler turns them into a prompt text, the database notes which day changed, and every AI call
+> has a name with a freshness rule.
+>
+> **Slice 3:** the chat, Ma's words, the messages, the advice, predictions, challenges, experiments and the decision
+> snapshot read from it. The engine that writes a stored text again is in, without a text registered with it yet.
+> The other AI features still collect their own data. What has not moved yet is a list two tests hold (`PromptCaptureIT`, the frozen ArchUnit rule): it can only
+> get shorter.
+
+## 1. Summary
+
+Before this slice each of the ~80 AI calls gathered the owner's day by itself: a skiing logged at noon reached the page
+but not the evening text, because the evening text had its own list of sources. `feature/lifelog` inverts that. A domain
+**offers** its facts once (`FactReader`, `StandingReader`); an AI feature **states what it leaves out and why**
+(`ContextProfile`); everything else reaches it by itself. Design:
+[`2026-12-29-atlas-egy-forras-design.md`](../superpowers/specs/2026-12-29-atlas-egy-forras-design.md).
+
+## 2. User-facing behavior
+
+None of its own, no route and no screen. What the owner sees is the effect in the features that use it: a text knows
+everything he logged, and follows a late log.
+
+## 3. Architecture & data flow
+
+```
+domain tables ──trigger──► fact_change ──► FactChangeDispatcher ──► FactChangeListener (engines, texts)
+      │
+FactReader / StandingReader (in the owning domain)
+      ▼
+LifeContext.assemble(user, ContextProfile, day) ──► RenderedContext(text, fingerprint, included, omitted) ──► prompt
+```
+
+- **The slice imports no other feature.** Domains implement its ports, AI features call it; ArchUnit's cycle rule holds
+  the direction.
+- **`LifeFact`** is one logged thing: type, own id, day, time, status (done / planned / skipped), a headline and a detail
+  written once by its domain, the numbers (`Measure`), his own words (`note`). **`StandingFact`** is what holds for longer
+  than a day (goal, targets, season, block, creed, weight trend, recovery…).
+- **`ContextProfile`** says the days and the detail (`HEADLINE` / `FULL`) and may only *exclude* a type, with a reason.
+  Everything not excluded is included, also a type that does not exist yet.
+- **`FactFingerprint`** is a hash of the facts a profile watches, not of the clock or of the wording. A null fingerprint
+  means a source failed: never a reason to rewrite. Call `assemble` / `fingerprint` **outside a transaction**, or one
+  failing reader marks the caller's transaction for rollback.
+- **`fact_change`** is filled by statement-level triggers, so imports, repairs and direct SQL count too. Append-only; the
+  dispatcher takes the unprocessed rows, `FactChangeJob` compacts rows older than 30 days to the newest per day and type.
+  Columns an AI text is written into (`meal.breakdown`, `meal.score`…) are ignored by name.
+- **`AiFeature`** names every model call (feature + operation) with its profile and one `FreshnessPolicy`: `Live`,
+  `Rewrite(days, trigger)`, `Snapshot`, `Recomputed`, `OnDemand` or `Extraction`. `LlmCallContext` can only be built from
+  a constant. A text with its own rewriting listener is `Rewrite(…, OWN_JOB)`, such as the sleep page's `NIGHT_REVIEW`.
+
+## 4. Data model & API
+
+`ai_output_state(created_by, ai_feature, period_start, fingerprint, form, written_at, changed_at, tried_on, tries, failures)`: one
+row per stored text, the signature of the facts it was written from and how often a rewrite was tried today. `mezo.lifelog.freshness.{debounce,rewrites-per-day}` (10 minutes, 20).
+
+`fact_change(id, created_by, fact_type, day_from, day_to, changed_at, changed_in, processed_at)`: `fact_type` is a
+`FactType` or `standing.<StandingType>`; `day_to` null with a `day_from` = still open; no day at all = a standing change.
+One row per (transaction, owner, type, days). `fact_change_attach(table, type, days, ignored)` creates the three triggers
+of a table and notes the existing days as already processed. `owner_day(timestamptz)` holds the zone; a test compares it
+with `mezo.wearable.zone`. No HTTP API yet (`GET /api/lifelog/versions` comes with slice 5).
+
+## 5. Integrations
+
+- **Who reads it:** the chat (`ChatDay`, `WeekContextRenderer`, `get_days`), the words of Ma (`BoopVerdictWriter`)
+  and, through `ContextSnapshotAssembler` ([`companion.md`](companion.md)), the messages, advice, weekly suggestion
+  (standing states only), predictions, challenges, experiments and the decision snapshot.
+- **Readers live in their domain:** [`fuel`](fuel.md) (meal, water, supplement, targets, protocol),
+  [`goal-engine`](goal-engine.md) (goal, intake mark, weight and its trend), [`me`](me.md) (sleep, check-in, profile,
+  medication, mentions), [`train`](train.md) (gym, sport, run, one-off event, skip, recovery, blocks),
+  [`boop-ios`](boop-ios.md) (watch workouts, daily metrics, calendar, planned sessions), [`journal`](journal.md),
+  [`intention`](intention.md), [`habit`](habit.md), [`ritual`](ritual.md), [`dayclose`](dayclose.md),
+  [`day-markers`](day-markers.md), [`needs`](needs.md), [`capacity`](capacity.md), [`season`](season.md),
+  [`lifegoal`](lifegoal.md), [`proactive`](proactive.md) (experiment days).
+- **Labels:** [`companion.md`](companion.md) (`LlmCallContextHolder`, `llm_log_history`).
+
+## 6. How to use it (consume)
+
+```java
+RenderedContext ctx = lifeContext.assemble(user, AiFeature.WEEKLY_REVIEW.profile().orElseThrow(), day);
+String prompt = RULES + ctx.text();          // ctx.omitted() lists what was cut or could not be read
+```
+
+Name the call: `callContext.runWith(LlmCallContext.of(AiFeature.X, "operation"), () -> llm.complete(…))`. The stored label
+strings are the keys of cost history and of the model settings; never rename one.
+
+## 7. How to extend it
+
+- **A new thing he can log:** a `FactType` constant that names its tables, a `FactReader` in the owning domain, a
+  `fact_change_attach` call in a new changeset and an example in `FactSamples`. Each missing step fails a test that says
+  which one.
+- **A longer-lived state:** the same with `StandingType` / `StandingReader`.
+- **A new AI feature:** an `AiFeature` constant with a policy and, if it writes about him, a profile and a scenario in
+  `PromptCaptureIT`. Leave a type out only with `exclude(type, "reason")`. Keep a type but not the owner's own words with
+  `withoutWords(type, "reason")`: the chat tells that a person was mentioned, the sentence itself is in the conversation,
+  its recall or the people block.
+- **A new table that is not a fact:** one line in `TableRegistryTest`, with its kind and reason.
+
+## 8. Testing
+
+`TableRegistryTest` (every table has a kind) · `FactChangeSignalIT` (each fact table × insert, update, delete signals its
+day) · `AiFeatureRegistryTest` (labels, settings keys, profiles) · `AbstractIntegrationTest.everyAiCallWasNamed` ·
+`SkiTest` (a sample of every fact and state reaches every personal feature) · `PromptCaptureIT` (the prompt really holds
+the whole context) · `ArchitectureTest.ai_features_read_facts_from_the_common_source` (frozen debt) · `FactReadersIT`,
+`StandingReadersIT` (wording and numbers of each reader) · `FreshnessGateIT` (when a text is written again, and when not) · `LifeContextTest` / `LifeContextIT`. A test that calls the
+model directly binds `CallLabels.direct()`.
+
+## 9. Decisions, gotchas & deferred
+
+- **Facts are read at query time**, there is no copy: volumes are small and a copy would be a second truth.
+- **A finding is never evidence** and never makes a text stale; only facts enter the fingerprint.
+- `INTIMATE` types (journal, gratitude, needs, decisions, notes) are left out of the planning helpers only.
+- `wearable_workout`, `daily_metric` and `calendar_event` have no soft-delete filter on the entity: keep `DeletedFalse`
+  in their queries.
+- **A reader reads its own repositories**, never a service that itself asks `LifeContext`: `LifeContext` holds every reader,
+  so that is a bean cycle and the server does not start (the planned workout reads the moved times from
+  `WorkoutTimeOverrideRepository`, not from `SessionTimeService`).
+- **A prompt may still hold worked-out lines** (score, target against eaten, the usual value, Ütközés): comparisons, not
+  facts. A fact goes through the context only, or it would stand there twice.
+- **What Atlas writes unasked** (the words of Ma, a message, the first words of an anchored conversation) leaves people
+  out of its profile and passes the facts through `SensitivityGate.shown(…, gate.proactive(), …)`; the fingerprint is
+  still taken over everything the feature watches, so the closed words can make a text stale without being told.
+- **The context is read before a transaction opens** where something of his is saved in it (a chat turn, a decision): a
+  failed query ends the transaction it runs in, and the save with it. `FailedReadKeepsTheWriteIT` pins it. The opening
+  turn and „Mélyebben” still read inside theirs: nothing he typed is lost there and both can be repeated.
+- **A sick day has no food target** (`TargetsStandingReader`, `ChatDay`), on the road it is only for orientation.
+- **Moved so far:** the readers listed in §5. `PromptCaptureIT` checks CHAT, CHAT_OPENING, BRIEF, MESSAGE, PREDICTION,
+  CHALLENGE and EXPERIMENT; ADVICE is checked by `FeedContextAssemblerIT` and `AdviceAreasTest`. The rest is counted by
+  `PromptCaptureIT.STILL_TO_MOVE`, which can only get shorter.
+- **The rewrite gate (`FreshnessGate`):** a change of a fact wakes it, ten minutes after the last one; it compares fingerprints
+  and lets the feature write its own text. Two weeks back, at most 20 rewrites a day for one person, three failures and
+  the text stays as it is for that day, the same credit right as the first writing. A text that changed facts under it while it was
+  being written is not stored.
+- **A text notes itself in `AiOutputStates`,** never through `FreshnessGate`: the gate holds every `RewritableText`, so that would
+  be a bean cycle.
+- **Deferred to the later slices:** registering the closed-day and weekly texts with the gate, the findings shelf, the series built from `Measure`, the
+  phone's day signal, and deleting the old collectors.
+
+## 10. Key files
+
+- `feature/lifelog/ai/AiFeature.java` — every AI call, its profile and freshness rule
+- `feature/lifelog/service/{LifeContext,ContextRenderer,FactFingerprint,FactChangeDispatcher,FactChangeJob}.java`
+- `feature/lifelog/service/{FreshnessGate,FreshnessJob,AiOutputStates}.java`, `feature/lifelog/port/RewritableText.java`
+- `feature/lifelog/{fact,context,port}` — the vocabulary and the ports
+- `db/changelog/1.1.0/script/202612301400…fact_change.sql`, `202612301410…fact_change_triggers.sql`
+- `src/test/java/…/feature/lifelog`, `src/test/resources/lifelog/ai-labels.txt`

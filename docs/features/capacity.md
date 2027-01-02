@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -15,6 +15,14 @@ key_files:
   - ios/Boop/Nap/DayCapacity.swift
 related: [boop-ios, companion, _platform-language, train]
 ---
+
+> **2026-12-31 — reviewed after `mezo-r36n9.595` (no capacity change).** The `boop` package and `boop.yml` gained `GET /api/boop/night` (the sleep page, [`boop-ios.md`](boop-ios.md)); a night longer than its own bed-to-wake span is cut when it is stored. The wording of the night's evaluation is not capacity's either.
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `DayAdjustmentFactReader`
+> and `CapacityStandingReader` offer the day's adjustment and carrying capacity to the common source; the scoring
+> calls are named by `AiFeature`. The calendar events capacity scores are read for the texts by `CalendarEventFactReader`.
+> No capacity behaviour changed, and the night's evaluation beside the brief does not read capacity. Details:
+> [`lifelog.md`](lifelog.md).
 
 > **2026-12-28 — reviewed after `mezo-r36n9.581` (no capacity change).** The `boop` package's morning brief is told the logged movements ([`boop-ios.md`](boop-ios.md)).
 
@@ -120,8 +128,8 @@ GET /api/boop/brief → BoopBriefService → BoopCapacityPort.read → BoopCapac
 - **A done move never hides another block's session (`mezo-kpe9s`).** A done move's template belongs to the block it was decided in. The stored `mesocycle.start_date` does not say when a block really started (it can start early, late or again). So the takeover is **saved on the move when a block starts**: `settleForPlanChange(owner, newBlock = true)` → `handOverDays` looks at each `done` move and writes the running block's id for each of its two days that is today or later (`MoveDayOwners`: optional `fromDayBlockId` / `toDayBlockId`, each with a `…BlockTrains` flag, in `day_adjustment.payload`; no schema change). The keys are removed when the move's own block runs again. `LedgerReadAdapter` gives a day back to the plan only when **that saved block** has its own (non-empty) session on it; the other day keeps the move. From today on this is read live (`BlockPlan.trainsOn`), and the saved flag is refreshed in the same transaction as every write that can change which days a block trains: a gym-week change (`GymWeekChanged`), replacing a day's exercises or discarding a block (`BlockDaysChanged` → `refreshForBlockDays`, which settles nothing). Every `expireStale` sweep refreshes it too. Once the day has passed only the saved flag counts and it is never rewritten, so neither a later block nor a later edit changes a passed day. The move's block is found even when its template is soft-deleted (a discarded block, a replaced template): `WorkoutSessionRepository.findMesocycleIdIncludingDeleted`, owner-scoped. Both days can be affected: Fri→Wed trained on Wednesday, then a block from Thursday with a Friday session; or Mon→Thu, then a block from Wednesday with a Thursday session (`expireStale` settles the move done because Monday has passed). If the session was already trained on its new day and the new block also trains that day (a block started by hand the same day), the trained one still counts there, but the day's planned session is the new block's (`EffectiveSession.newerBlockTrains` / `movedInPlanned()`). That day's windows use its own gym slot, or the old weekday's when it has none. As on any day, one trained session completes one slot. Unchanged: moves within one block (a re-arranged gym week included), a new block's rest day, and templates that belong to no block. The keys are not part of `AdjustmentPayload`, so the API never returns them. An error in judging one move is logged and that move is skipped. A database error can still fail the whole transaction, as with the rest of the settle step. Done moves settled before this version get their keys at the next block start, for days still ahead.
 - **Train.** `WorkoutService.findPlannedTemplateForDate(owner, date)` and `getToday` use `effectiveTemplate`: a moved-in session resolves on its new day, a moved-away day is empty (so quest, readiness, proactive, companion and the brief follow too). `getToday` applies today's `LIGHTEN_SESSION` (`round(sets × factor)`, ≥ 1, after the legacy `workout_day_adjustment` delta) and `SHORTEN_SESSION` (`durationEst`). No exercise is dropped. `WorkoutWindowQueryService` (`windowsFor`, `movementBetween`) re-dates the gym slots: a moved-away day has no gym window and no pending gym (unless a workout was logged there anyway), a moved-in day takes the plan day's slot times. `SHIFT_SESSION_TIME` moves the earliest start and `SHORTEN_SESSION` the window length and pending minutes.
 - **Effective planned session / days.** `train/service/EffectivePlanService` is the one helper for the read-only prose and flag readers. `plannedSession(owner, date)` returns the template, the label (the actual weekday when moved in), the plan day's slot time, the ledger time (it wins over a one-day override), shortened minutes and sets with lighten. `plannedGymDates` (and its pure static twin) gives the slot weekdays with the moves applied. Users:
-  - `BoopDayAssembler` and `BoopDayContext` (the chat AI's "Ma" sessions).
-  - `ContextSnapshotAssembler.dayLine`.
+  - `BoopDayAssembler`, `ChatDay` (the chat's "Ma" sessions) and `PlannedSessionFactReader` (the plan every AI feature reads).
+  - `WorkedOutState` (the `[Edzés]` line).
   - `MissedWorkoutsRule`, `MomentumAtRiskRule` and `HydrationShortfallProbe`: a moved-away day is not planned, a moved-in day is.
 
   `PlannedSkipService` gives a moved-in day the virtual kímélő RECOVERY skip, and a moved-away day none. `startWorkout` stamps today's weekday label on an instance of a session moved onto today. `getToday` applies today's lighten/shorten only when the resolved template is today's effective one.

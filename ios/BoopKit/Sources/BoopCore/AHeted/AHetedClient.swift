@@ -25,6 +25,11 @@ public struct AHetedClient: Sendable {
         try await raw.get("/api/companion/pattern", operationID: "listPatterns", as: LenientList<AHetedPattern>.self).items
     }
 
+    /// Everything behind one pattern („Mire alapozom”), counted day by day on the server.
+    func observation(pattern id: String) async throws(PlanFetchError) -> AHetedObservationWire {
+        try await raw.get("/api/companion/pattern/\(id)/observation", operationID: "getPatternObservation")
+    }
+
     private struct PatternDecision: Encodable { let decision: String }
 
     public func decide(pattern id: String, _ d: AHetedPatternDecision) async throws(PlanFetchError) {

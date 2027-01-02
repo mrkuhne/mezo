@@ -178,7 +178,9 @@ public class CompanionController implements CompanionApi {
 
     @Override
     public MessageResponse sendMessage(UUID conversationId, SendMessageRequest request) {
-        return chatService.sendMessage(currentUserId.get(), conversationId, request);
+        UUID owner = currentUserId.get();
+        // the day is read before the turn's transaction opens: a source that cannot be read must not lose his question
+        return chatService.sendMessage(owner, conversationId, request, chatService.turnDay(owner, conversationId, request));
     }
 
     @Override

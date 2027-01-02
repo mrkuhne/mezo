@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.LifeGoalProposePort;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -87,7 +88,7 @@ public class LifeGoalProposeLlmAdapter implements LifeGoalProposePort {
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
-                new LlmCallContext("lifegoal_propose", "propose", null, null),
+                LlmCallContext.of(AiFeature.LIFE_GOAL_SUGGESTION),
                 () -> companionLlm.completeSmart(prompt, context));
         } catch (Exception e) {
             log.warn("Life-goal proposal LLM call failed for user {}", userId, e);

@@ -68,6 +68,13 @@ public class BoopBriefStore {
         return briefs.fillWords(owner, date, inputHash, payload, generatedAt) == 1;
     }
 
+    /** New words for the same page, only onto the row they were asked for; false = it has newer ones. */
+    @Transactional
+    public boolean rewrite(UUID owner, LocalDate date, String replaced, String inputHash, String payload,
+                           Instant generatedAt) {
+        return briefs.rewrite(owner, date, replaced, inputHash, payload, generatedAt) == 1;
+    }
+
     static SystemRuntimeErrorException limitReached() {
         return new SystemRuntimeErrorException(SystemMessage.error(REGEN_LIMIT_CODE).build(), HttpStatus.CONFLICT);
     }

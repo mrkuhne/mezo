@@ -78,7 +78,7 @@ class DecisionApiIT extends ApiIntegrationTest {
             .findByCreatedByAndDeletedFalseOrderByDecidedOnDescCreatedAtDesc(owner);
         assertThat(stored).hasSize(1);
         assertThat(stored.getFirst().getContextSnapshot().snapshotText()).doesNotContain("HAZUGSÁG");
-        assertThat(stored.getFirst().getContextSnapshot().snapshotText()).contains("[Profil]");
+        assertThat(stored.getFirst().getContextSnapshot().snapshotText()).contains("[Edzés]", "Ami most érvényes:");
         assertThat(stored.getFirst().getContextSnapshot().capturedAt()).isAfter(java.time.Instant.parse("2026-01-01T00:00:00Z"));
     }
 

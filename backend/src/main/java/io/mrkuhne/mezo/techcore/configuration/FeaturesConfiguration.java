@@ -67,6 +67,14 @@ public class FeaturesConfiguration {
     public static final String CHARACTER_OBSERVATION_JOB_SWITCH =
             "mezo.techcore.cron.character-observation-job.enabled";
 
+    /** Tells the app what was logged, edited or deleted (mezo-r36n9.585). Off => the changes are still noted in
+     *  {@code fact_change}, but nobody hears about them until it is on again. */
+    public static final String FACT_CHANGE_JOB_SWITCH = "mezo.techcore.cron.fact-change-job.enabled";
+
+    /** Writes the stored AI texts again whose facts changed (mezo-r36n9.585). Off => the bean does not exist and every
+     *  text stays as it was first written; the changes are still marked, so nothing is lost while it is off. */
+    public static final String FRESHNESS_JOB_SWITCH = "mezo.techcore.cron.freshness-job.enabled";
+
     /** "Most ne tanulj" (mezo-rrjxe): the sweep that ends timed learning pauses and sends the 3-day reminder
      *  (schedule: mezo.techcore.cron.learning-pause-expiry-job.cron). Off => the bean does not exist; reads
      *  stay correct either way because every gate computes the interval end itself. */

@@ -5,7 +5,6 @@ import io.mrkuhne.mezo.feature.biometrics.weight.repository.WeightLogRepository;
 import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightTrendService;
 import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepLogEntity;
 import io.mrkuhne.mezo.feature.biometrics.sleep.repository.SleepLogRepository;
-import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.feature.goal.repository.GoalRepository;
 import io.mrkuhne.mezo.feature.proactive.config.ContextualFeedProperties;
@@ -34,7 +33,6 @@ public class FeedEvidenceAssembler {
     private final SleepLogRepository sleeps;
     private final WeightTrendService trends;
     private final GoalRepository goals;
-    private final ContextSnapshotAssembler snapshot;
     private final ContextualFeedProperties properties;
 
     public String render(UUID userId, LocalDate date, String kind) {
@@ -195,8 +193,6 @@ public class FeedEvidenceAssembler {
         long nights = rows.stream().map(r -> r.getDate()).distinct().count();
         text.append("hiányzó éjszakák: ").append(properties.sleepDays() - nights)
                 .append("; hiányzó napló nem jelent alvás nélkül töltött éjszakát.\n");
-        snapshot.render(userId, date).lines().filter(line -> line.startsWith("[Cél]") || line.startsWith("[Edzés]"))
-                .forEach(line -> text.append(line).append('\n'));
         return text.toString();
     }
 }

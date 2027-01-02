@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.InlineImage;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -97,7 +98,7 @@ public class FileNoteWriter {
             }
             String head = "A fájl neve: " + io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument.safe(file.getName());
             String text = file.getExtractedText();
-            String raw = callContext.runWith(new LlmCallContext("companion_chat", "file_note", "conversation",
+            String raw = callContext.runWith(LlmCallContext.of(AiFeature.CHAT_ATTACHMENT, "file_note", "conversation",
                     conversationId), () -> file.getPdf() == null
                     ? companionLlm.complete(PROMPT, head + "\n<<<\n" + io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument.safe(
                             text == null ? "" : text.substring(0, Math.min(TEXT_HEAD, text.length()))) + "\n>>>", List.of())

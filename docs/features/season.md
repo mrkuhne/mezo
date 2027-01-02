@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-12-27
+updated: 2026-12-31
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -14,6 +14,9 @@ key_files:
   - ios/BoopKit/Sources/BoopCore/Evad
 related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 ---
+
+> **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `SeasonStandingReader`
+> offers the running season and its goals to the common source. Details: [`lifelog.md`](lifelog.md).
 
 > **2026-12-28 — Skiing („Síelés”) is a sport kind (`mezo-r36n9.571`).** The slot contract (`season.yml`) accepts `skiing`; it fulfils and counts like any other sport. `SeasonFormat` and `SeasonContextRenderer` write „síelés”. See [`train.md`](train.md) top entry.
 >
@@ -411,7 +414,7 @@ number lines are **left out** (never guessed) and the overview says only the wee
 
 | Consumer | Where | What |
 |---|---|---|
-| Chat snapshot | `ContextSnapshotAssembler` — **both** variants, right after the goal block | `render` |
+| Common source | `SeasonStandingReader` — the standing „évad" lines every prompt reads ([`lifelog.md`](lifelog.md)) | `render` |
 | Morning brief | `BoopDayAssembler` → `BoopDay.seasonRules` → `BoopPrompts` (after *[Lefekvési cél]*) | `render` |
 | Meal coach | `MealCoachContextReader.PersonContext.seasonRules` → `MealCoachPrompt` („AZ ÉVAD SZABÁLYAI …" block; absent without a season, never a „nincs adat" line) | `render` |
 | `get_season` tool | companion `SeasonTools` — `scope=overview` (default) → `overview`, `scope=rules` → `render`; „Évad: nincs aktív évad" without one | both |

@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.boop.repository.BoopBriefRepository;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
@@ -62,6 +64,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -100,8 +103,8 @@ public class CompanionMessageGenerator {
             + "külön üzenet szól majd, amint {{NÉV}} rögzítette őket; (2) fókusz: a mai terv "
             + "(edzés, kalóriakeret, gyógyszer) és a hét trendje; (3) zárd 2-3 konkrét, apró "
             + "fókuszponttal; (4) számot vagy adatot kitalálni tilos; (5) gyógyszer adagolására "
-            + "vonatkozó változtatást SOHA ne javasolj — az orvosi döntés; (6) a [Célok] blokk "
-            + "életcéljaira támogatóan utalhatsz, de a ha–akkor tervek emlékeztetőit külön "
+            + "vonatkozó változtatást SOHA ne javasolj — az orvosi döntés; (6) az életcéljaira "
+            + "támogatóan utalhatsz, de a ha–akkor tervek emlékeztetőit külön "
             + "értesítés viszi — azok szövegét NE ismételd."
             + PromptPersona.VOICE_HU
             + " Válaszolj KIZÁRÓLAG szigorú JSON-nal, markdown nélkül, pontosan ebben a formában: "
@@ -175,17 +178,20 @@ public class CompanionMessageGenerator {
      * are built FROM the rows that rendered, so they cannot exist without their source. This map
      * gives the hardcoded lists the SAME property instead of a second mechanism.
      *
+     * <p>Every probe starts a line: his own words are folded into the line of their fact, so nothing he writes can
+     * start one (mezo-r36n9.585).
+     *
      * <p>Keyed by ref kind, so a candidate kind shared across lists ({@code Goal}, {@code
      * FuelDay}) has ONE probe. A kind with no entry here is treated as absent — a new hardcoded
      * candidate must declare where its data renders before it can ever be cited.
      */
     static final Map<String, String> SNAPSHOT_PROBES = Map.of(
-            "Goal", "[Cél] ",
-            "Workout", "[Edzés] mezociklus: ",
-            "FuelDay", "[Mai üzemanyag] ",
-            "Medication", "[Gyógyszer] ",
-            "Sleep", "[Regeneráció] alvás",
-            "WeightTrend", "; súlytrend: ");
+            "Goal", "\n- " + StandingType.GOAL.label() + ": ",
+            "Workout", "\n- " + StandingType.MESOCYCLE.label() + ": ",
+            "FuelDay", "\n[Mai üzemanyag] ",
+            "Medication", "\n- " + StandingType.MEDICATION.label() + ": ",
+            "Sleep", "\n- Alvás a megelőző éjjel",
+            "WeightTrend", "\n- " + StandingType.WEIGHT_TREND.label() + ": ");
 
     /** Prompt prefix the fake LLM dispatches on — the retired heartbeat generator's original
      *  marker/sentinel ({@code [fake-heartbeat:…]} in {@code FakeCompanionLlm}), reused verbatim
@@ -206,7 +212,7 @@ public class CompanionMessageGenerator {
             + "Szabályok: "
             + "- Konkrét számot CSAK akkor idézhetsz, ha az a megadott pillanatképből vagy egy "
             + "tool-válaszból származik; kitalálni tilos. "
-            + "- A pillanatkép \"Ma (terv)\" sora TERV, nem tény: edzést, sportot vagy futást CSAK "
+            + "- A pillanatkép „Terv:” kezdetű bejegyzései TERVEK, nem tények: edzést, sportot vagy futást CSAK "
             + "akkor írhatsz megtörténtnek, ha a \"Ma eddig naplózva\" sor vagy egy tool-válasz "
             + "igazolja. Ha nincs igazolva, a nap hátralévő feladataként beszélj róla. "
             + "- Ha a pillanatkép egy adatpontot nem ad meg pontosan (pl. mai edzésterv, "
@@ -349,7 +355,9 @@ public class CompanionMessageGenerator {
                     .append(digest.sentence());
             candidates.add(new CompanionMessageEnvelope.Ref("Pattern", digest.title()));
         }
-        String morningQuery = firstChars(snapshot, 400) + "\nma: " + planLine(snapshot);
+        String lastDay = past.stream().map(p -> gate.startedByAtlas(userId, p)).filter(n -> !n.isBlank())
+                .findFirst().orElse("");
+        String morningQuery = whatTheMorningIsAbout(snapshot) + "\n" + firstChars(lastDay, 300);
         MemoryContextBlock.Rendered mem =
                 memoryBlock(userId, date, morningQuery, CompanionMessageEntity.KIND_MORNING, null);
         payload.append(mem.block());
@@ -362,7 +370,7 @@ public class CompanionMessageGenerator {
         }
 
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_feed", "morning", null, null),
+                LlmCallContext.of(AiFeature.MESSAGE, "morning"),
                 () -> companionLlm.complete(promptPersona.render(userId, MORNING_PROMPT),
                         gate.startedByAtlas(payload.toString())));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_MORNING);
@@ -390,6 +398,23 @@ public class CompanionMessageGenerator {
         CompanionMessageEntity saved = companionMessageRepository.saveAndFlush(message);
         apropo.ifPresent(a -> proactiveMemoryBlock.recordUse(userId, date, CompanionMessageEntity.KIND_MORNING, a));
         return saved;
+    }
+
+    /**
+     * Writes the day's morning message again in place of the one there (mezo-r36n9.595); null, with the old one kept,
+     * when no new one could be made. The old one is gone before the call, so the model is not told it already said this.
+     */
+    @Transactional
+    public CompanionMessageEntity regenerateMorning(UUID userId, LocalDate date) {
+        companionMessageRepository
+            .findByCreatedByAndMessageDateAndKind(userId, date, CompanionMessageEntity.KIND_MORNING)
+            .ifPresent(companionMessageRepository::delete);
+        companionMessageRepository.flush();
+        CompanionMessageEntity made = generateMorning(userId, date);
+        if (made == null) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        }
+        return made;
     }
 
     /**
@@ -466,7 +491,7 @@ public class CompanionMessageGenerator {
         if (contextualFeed.getIfAvailable() != null) {
             return generateContextual(userId, date, "sleep", "");
         }
-        String snapshot = contextSnapshotAssembler.render(userId, date);
+        String snapshot = contextSnapshotAssembler.render(AiFeature.MESSAGE, userId, date);
         List<CompanionMessageEnvelope.Ref> candidates =
                 new ArrayList<>(presentCandidates(SLEEP_CANDIDATES, snapshot));
         StringBuilder payload = new StringBuilder();
@@ -488,7 +513,7 @@ public class CompanionMessageGenerator {
         appendCandidates(payload, candidates);
 
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_feed", "sleep", null, null),
+                LlmCallContext.of(AiFeature.MESSAGE, "sleep"),
                 () -> companionLlm.complete(promptPersona.render(userId, SLEEP_PROMPT),
                         gate.startedByAtlas(payload.toString())));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_SLEEP);
@@ -530,7 +555,7 @@ public class CompanionMessageGenerator {
         if (contextualFeed.getIfAvailable() != null) {
             return generateContextual(userId, date, "weight", "");
         }
-        String snapshot = contextSnapshotAssembler.render(userId, date);
+        String snapshot = contextSnapshotAssembler.render(AiFeature.MESSAGE, userId, date);
         List<CompanionMessageEnvelope.Ref> candidates =
                 new ArrayList<>(presentCandidates(WEIGHT_CANDIDATES, snapshot));
         StringBuilder payload = new StringBuilder();
@@ -559,7 +584,7 @@ public class CompanionMessageGenerator {
         appendCandidates(payload, candidates);
 
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_feed", "weight", null, null),
+                LlmCallContext.of(AiFeature.MESSAGE, "weight"),
                 () -> companionLlm.complete(promptPersona.render(userId, WEIGHT_PROMPT),
                         gate.startedByAtlas(payload.toString())));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_WEIGHT);
@@ -622,7 +647,7 @@ public class CompanionMessageGenerator {
         String eyebrow = evening ? "Napzárás" : "Napközi jegyzet";
         MemoryContextBlock.Rendered mem = memoryBlock(
                 userId, date, firstChars(latest.getNarrative(), 300), kind, null);
-        String payload = contextSnapshotAssembler.render(userId, date)
+        String payload = contextSnapshotAssembler.render(AiFeature.MESSAGE, userId, date)
                 + knowledgeFactService.renderPromptBlock(userId)
                 + "\n\nUTOLSÓ NAPI ÖSSZEFOGLALÓ:\n- " + FeedDays.head(latest.getSummaryDate(), date)
                 + gate.startedByAtlas(userId, latest)
@@ -635,7 +660,7 @@ public class CompanionMessageGenerator {
 
         ToolCallAudit audit = toolRegistry.newTurnAudit();
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_feed", kind, null, null),
+                LlmCallContext.of(AiFeature.MESSAGE, kind),
                 () -> companionLlm.complete(promptPersona.render(userId, WINDOW_PROMPT), gate.startedByAtlas(payload),
                         toolRegistry.callbacks(audit), startedByAtlas(toolRegistry.toolContext(userId, audit))));
         if (answer == null || answer.isBlank()) {
@@ -856,7 +881,7 @@ public class CompanionMessageGenerator {
         appendCandidates(payload, candidates);
 
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_feed", "people", null, null),
+                LlmCallContext.of(AiFeature.MESSAGE, "people"),
                 () -> companionLlm.complete(promptPersona.render(userId, PEOPLE_PROMPT), payload.toString()));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_PEOPLE);
         if (parsed == null || parsed.eyebrow() == null || parsed.eyebrow().isBlank()
@@ -930,7 +955,7 @@ public class CompanionMessageGenerator {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.MORNING_BRIEFING, query, date, false,
-                "proactive_feed", operation, entityId);
+                LlmCallContext.of(AiFeature.MESSAGE, operation), entityId);
     }
 
     /** {@link MemoryContextBlock.Rendered#refs()} mapped to this class' two-component {@link
@@ -966,16 +991,12 @@ public class CompanionMessageGenerator {
         return note == null || note.isBlank() ? "" : " " + firstChars(note, 200);
     }
 
-    /** The "Ma (terv): …" line out of a rendered {@link ContextSnapshotAssembler} snapshot, or ""
-     *  when the marker is not present — used so the morning memory query still carries today's
-     *  training plan even when it falls outside the snapshot's first 400 characters. */
-    private static String planLine(String snapshot) {
-        int start = snapshot.indexOf("Ma (terv):");
-        if (start < 0) {
-            return "";
-        }
-        int end = snapshot.indexOf(';', start);
-        return end < 0 ? snapshot.substring(start) : snapshot.substring(start, end);
+    /** The question to the memory, before the last day: his aim, his training block and the plans, today's first. */
+    private static String whatTheMorningIsAbout(String snapshot) {
+        return firstChars(snapshot.lines()
+                .filter(line -> line.startsWith("- " + StandingType.GOAL.label() + ": ")
+                        || line.startsWith("- " + StandingType.MESOCYCLE.label() + ": ") || line.contains("Terv: "))
+                .collect(Collectors.joining("\n")), 400);
     }
 
     /** Numbered HIVATKOZÁS-JELÖLTEK block, identical shape to {@link #generateMorning}'s. */
@@ -1053,8 +1074,8 @@ public class CompanionMessageGenerator {
      * snapshot and this check cannot drift apart on the literal.
      *
      * <p>The leading {@code ':'}/whitespace strip is what lets a probe stop before its block's own
-     * separator ({@code [Regeneráció] alvás} is followed by either {@code ": nincs adat"} or
-     * {@code " (2026-09-08): 7 h"}).
+     * separator ({@code Alvás a megelőző éjjel} is followed by {@code ": 7 óra"}, or by nothing for a night without
+     * a length).
      */
     private static boolean rendered(String snapshot, String probe) {
         if (probe == null) {

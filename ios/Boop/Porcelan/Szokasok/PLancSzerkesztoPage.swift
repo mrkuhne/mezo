@@ -87,7 +87,7 @@ struct PLancSzerkesztoPage: View {
                     Text(c.emptyLine).font(PCFont.body).foregroundStyle(PC.ink2).frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     ForEach(Array(c.habits.enumerated()), id: \.element.key) { i, h in
-                        if i > 0 { PCRule(inset: 66) }
+                        if i > 0 { PCRule(inset: 56) }
                         row(h, i, c)
                     }
                 }
@@ -121,11 +121,11 @@ struct PLancSzerkesztoPage: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
                 ViewThatFits(in: .horizontal) {
-                    tools(h, i, c, spacing: 6).padding(.leading, 44)
+                    tools(h, i, c, spacing: 6).padding(.leading, 34)
                     tools(h, i, c, spacing: 2)               // the narrowest phone: the five start at the tray's edge
                 }
             }
-            if tapped == h.key { failure.padding(.leading, 50) }
+            if tapped == h.key { failure.padding(.leading, 40) }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
     }
@@ -153,7 +153,7 @@ struct PLancSzerkesztoPage: View {
         VStack(alignment: .leading, spacing: 14) {
             PCCalmCard("Most pihen", icon: "moon.fill", hue: .sleep) {
                 ForEach(Array(c.resting.enumerated()), id: \.element.key) { i, h in
-                    if i > 0 { PCRule(inset: 66) }
+                    if i > 0 { PCRule(inset: 56) }
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 12) {
                             PCGlyphSeat(h.pcSymbol(c.hue), hue: PSz.hue(c.hue), size: 38).opacity(0.6)
@@ -164,9 +164,9 @@ struct PLancSzerkesztoPage: View {
                             PCSecondaryButton("Visszakapcsolom") { send(h) { await store.wake(h, in: c) } }
                                 .accessibilityLabel("Visszakapcsolom: \(h.title)")
                                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)      // one word: it cannot break
-                                .padding(.leading, size.isAccessibilitySize ? 0 : 50)
+                                .padding(.leading, size.isAccessibilitySize ? 0 : 40)
                         }
-                        if tapped == h.key { failure.padding(.leading, 50) }
+                        if tapped == h.key { failure.padding(.leading, 40) }
                     }
                     .padding(.horizontal, 16).padding(.vertical, 10)
                 }

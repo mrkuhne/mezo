@@ -39,21 +39,14 @@ struct PEdzesBlock: View {
         PCTile(padding: PCCalm.padding) {
             VStack(alignment: .leading, spacing: 18) {
                 PCCardHead(fallback: "calendar.badge.plus", hue: PEdzes.gym, name: "Építsd fel a Rutinod",
-                           status: "Most nincs futó blokkod", end: .none)
+                           status: "Most nincs futó blokkod", about: PAbout.rutin, end: .none)
                 if hasPrimary {
                     PCQuietButton(title: "Rutin építése", action: onBuild)
-                        .accessibilityHint(hint)
                 } else {
                     PCPrimaryButton("Rutin építése", symbol: "plus", action: onBuild)
-                        .accessibilityHint(hint)
                 }
             }
         }
-    }
-
-    /// Today's sentence under the build card, kept for VoiceOver (the text diet cut it from the screen).
-    private var hint: String {
-        "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
     }
 }
 
@@ -105,37 +98,18 @@ private struct PEdzesWeekBars: View {
 
 // MARK: - Free cards (Egyedi edzés, Egyedi sport)
 
-/// Two equal doors, an object and a word each; the plus says they add something outside the plan.
+/// Two equal doors to something outside the plan: a small picture with the name beside it, one short line on what it is for
+/// under them (owner, 2026-12-31).
 struct PEdzesFree: View {
     let actions: EdzesFulActions
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(spacing: PC.gap))
-        layout {
-            door("Egyedi edzés", "pc-obj-edzes", "dumbbell.fill", PEdzes.gym, hint: "Egy saját edzésed, a blokkon kívül.", actions.customWorkout)
-            door("Egyedi sport", "pc-obj-futas", "figure.run", PEdzes.sport, hint: "Futás, röplabda, bármi, amit mozogtál.", actions.customSport)
-        }
-    }
-
-    private func door(_ title: String, _ object: String, _ fallback: String, _ hue: PCHue, hint: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            PCTile(padding: 18) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        PCObject(object, fallback: fallback, hue: hue, size: 26, plinth: false)
-                        Spacer(minLength: 0)
-                        PCQuietChevron("plus")
-                    }
-                    Text(title).font(PCCalm.says).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
-                }
-            }
-        }
-        .buttonStyle(PCPress())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityHint(hint)
-        .accessibilityAddTraits(.isButton)
+        PMealDoorRow(doors: [
+            PMealDoor(symbol: "dumbbell.fill", title: "Egyedi edzés", line: PAbout.customWorkout, icon: "pc-obj-edzes", hue: PEdzes.gym,
+                      action: actions.customWorkout),
+            PMealDoor(symbol: "figure.run", title: "Egyedi sport", line: PAbout.customSport, icon: "pc-obj-futas", hue: PEdzes.sport,
+                      action: actions.customSport),
+        ])
     }
 }
 
@@ -152,7 +126,7 @@ struct PEdzesHeted: View {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 18) {
-                    PCCardHead(fallback: "bolt.fill", hue: PEdzes.gym, name: "A heted terhelése", end: .none)
+                    PCCardHead(fallback: "bolt.fill", hue: PEdzes.gym, name: "A heted terhelése", about: PAbout.weekLoad, end: .none)
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isHeader)
                     layout { ForEach(loads) { dial($0) } }
@@ -283,6 +257,8 @@ struct PEdzesWeekPlan: View {
 /// "M" — for everyone else the same rows read as name, percentage and the two-colour bar.
 struct PEdzesMuscles: View {
     let muscles: [EdzesFulMuscle]
+    /// The rows say how rested each muscle is, not only this week's load.
+    let fromRecovery: Bool
     let sex: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -290,7 +266,8 @@ struct PEdzesMuscles: View {
         PCTile(padding: PCCalm.padding) {
             VStack(alignment: .leading, spacing: 18) {
                 PCCardHead(fallback: "figure.arms.open", hue: PEdzes.gym, name: "Izmok terhelése",
-                           status: muscles.isEmpty ? "Ezen a héten még nincs terhelés" : nil, end: .none)
+                           status: muscles.isEmpty ? "Ezen a héten még nincs terhelés" : nil, 
+                           about: PAbout.musclesCard(fromRecovery: fromRecovery, hasRows: !muscles.isEmpty), end: .none)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                 if !muscles.isEmpty {

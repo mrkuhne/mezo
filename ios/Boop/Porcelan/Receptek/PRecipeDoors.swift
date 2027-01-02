@@ -9,17 +9,13 @@ struct PRecipeDoor: View {
 
     var body: some View {
         Button(action: door.action) {
-            PCTile(padding: 14) {
-                HStack(spacing: 12) {
-                    PCGlyphSeat(door.symbol, hue: .food, size: 40)
-                    Text(door.title).font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 8)
-                    PCQuietChevron()
-                }
+            PCTile(padding: PCCalm.padding) {
+                PCCardHead(fallback: door.symbol, hue: .food, name: door.title, about: door.line)
             }
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore).accessibilityLabel(door.label ?? door.title).accessibilityAddTraits(.isButton)
+        .accessibilityHint(door.line ?? "")
     }
 }
 

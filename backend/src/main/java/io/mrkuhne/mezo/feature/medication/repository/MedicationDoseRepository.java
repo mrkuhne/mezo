@@ -14,6 +14,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 public interface MedicationDoseRepository extends JpaRepository<MedicationDoseEntity, UUID> {
 
+    /** The doses of a day range, for the common fact source (mezo-r36n9.585). */
+    List<MedicationDoseEntity>
+        findByCreatedByAndAdministeredDateBetweenAndDeletedFalseOrderByAdministeredDateAscAdministeredAtAsc(
+            UUID createdBy, LocalDate from, LocalDate to);
+
     List<MedicationDoseEntity>
         findTop10ByCreatedByAndMedicationIdAndDeletedFalseOrderByAdministeredAtDesc(
             UUID createdBy, UUID medicationId);

@@ -227,6 +227,9 @@ public struct PCCarousel<Item: Identifiable, Page: View>: View {
     @ViewBuilder var page: (Item) -> Page
     @State private var current: Item.ID?
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// In a drawn landscape the pages have no pane, so the next one cannot show its edge (only a cut word would stand
+    /// there): one page is one screen wide and the dots say there is more.
+    @Environment(\.pcOnLandscape) private var bare
 
     public init(items: [Item], pageWidthFraction: CGFloat = 0.86, @ViewBuilder page: @escaping (Item) -> Page) {
         self.items = items; self.pageWidthFraction = pageWidthFraction; self.page = page
@@ -238,15 +241,15 @@ public struct PCCarousel<Item: Identifiable, Page: View>: View {
         } else {
             VStack(spacing: 12) {
                 ScrollView(.horizontal) {
-                    LazyHStack(spacing: PC.gap) {
+                    LazyHStack(spacing: bare ? 0 : PC.gap) {
                         ForEach(items) { item in
-                            page(item).containerRelativeFrame(.horizontal) { w, _ in w * pageWidthFraction }
+                            page(item).containerRelativeFrame(.horizontal) { w, _ in w * (bare ? 1 : pageWidthFraction) }
                         }
                     }
                     .scrollTargetLayout()
                     .padding(.vertical, 14)   // room for the tiles' shadows
                 }
-                .contentMargins(.horizontal, PC.margin, for: .scrollContent)
+                .contentMargins(.horizontal, bare ? 0 : PC.margin, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
                 .scrollPosition(id: $current.hapticPage())
                 .scrollIndicators(.hidden)
@@ -255,7 +258,16 @@ public struct PCCarousel<Item: Identifiable, Page: View>: View {
                 .padding(.vertical, -14)
                 .pcNarrow()   // a card in a swipe row keeps its width: the next one has to show
                 if items.count > 1 {
-                    PCDots(count: items.count, index: items.firstIndex { $0.id == current } ?? 0)
+                    let at = items.firstIndex { $0.id == current } ?? 0
+                    PCDots(count: items.count, index: at)
+                        // with no edge of the next page in sight, VoiceOver turns the pages here, as on the system's dots
+                        .accessibilityElement()
+                        .accessibilityLabel("Lapok").accessibilityValue("\(at + 1). lap, összesen \(items.count)")
+                        .accessibilityAdjustableAction { turn in
+                            let next = turn == .increment ? at + 1 : at - 1
+                            if items.indices.contains(next) { withAnimation(PCMotion.component) { current = items[next].id } }
+                        }
+                        .accessibilityHidden(!bare)
                 }
             }
             .onAppear { if current == nil { current = items.first?.id } }   // so the very first swipe is felt too
@@ -293,7 +305,7 @@ public struct PCObject: View {
                 if PCObject.exists(name) {
                     Image(name, bundle: .main).resizable().scaledToFit()
                 } else {
-                    PCGlyphSeat(fallback, hue: hue, size: size * 0.62)
+                    PCGlyphSeat(fallback, hue: hue, size: size * 0.62, centered: true)
                 }
             }
             // stand on the plinth: wide objects sit at the bottom of their square, not floating in its middle

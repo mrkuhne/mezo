@@ -122,12 +122,12 @@ public record AtlasMemoryProperties(
             @DefaultValue("8") int recallFullItems,
             @DefaultValue("220") int recallShortChars,
             @DefaultValue("10500") int recallChars,
-            @DefaultValue("28000") int personalChars,
-            @DefaultValue("48000") int personalCharsWide,
+            @DefaultValue("36000") int personalChars,
+            @DefaultValue("56000") int personalCharsWide,
             @DefaultValue("120000") int totalChars,
             @DefaultValue("10") int keepMessages) {
         public static final ContextLimits DEFAULTS =
-                new ContextLimits(20, 8, 220, 10_500, 28_000, 48_000, 120_000, 10);
+                new ContextLimits(20, 8, 220, 10_500, 36_000, 56_000, 120_000, 10);
     }
 
     /** 3.3 bounds: how many days back a change counts as recent for the picture, and how many such lines it may carry. */

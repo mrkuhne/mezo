@@ -12,7 +12,7 @@ import io.mrkuhne.mezo.feature.character.service.edition.TeamCharacter;
 import io.mrkuhne.mezo.feature.character.service.edition.VoicedGuest;
 import io.mrkuhne.mezo.feature.character.service.edition.VoicedText;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
@@ -68,7 +68,7 @@ class EditionVoiceWriterIT extends AbstractIntegrationTest {
     /** Spends the whole cycle allowance (cycle-calls=3), the way a konzílium round would. */
     private void burnTheCycle() {
         for (int i = 0; i < 3; i++) {
-            calls.runWith(new LlmCallContext("character", "council-stand-in", null, null), () -> "ok");
+            calls.runWith(CallLabels.label("character", "council-stand-in", null, null), () -> "ok");
         }
     }
 

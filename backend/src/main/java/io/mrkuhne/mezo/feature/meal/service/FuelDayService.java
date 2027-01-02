@@ -40,6 +40,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -374,8 +375,13 @@ public class FuelDayService {
     /** Kihagyás S3: true on a kímélő-mód day whose kcal target is not judged (GUIDANCE / ESTIMATE). */
     @Transactional(readOnly = true)
     public boolean isUnjudgedDay(UUID userId, LocalDate date) {
-        RecoveryFuelMode mode = modeOf(recoveryPeriods.fuelDays(userId, date, date).get(date));
-        return mode != null && mode.unjudged();
+        return recoveryMode(userId, date).filter(RecoveryFuelMode::unjudged).isPresent();
+    }
+
+    /** Kihagyás S3: how Fuel behaves on a kímélő-mód day; empty on any other. */
+    @Transactional(readOnly = true)
+    public Optional<RecoveryFuelMode> recoveryMode(UUID userId, LocalDate date) {
+        return Optional.ofNullable(modeOf(recoveryPeriods.fuelDays(userId, date, date).get(date)));
     }
 
     /**

@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.appnotification.repository.AppNotificationRepository;
 import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
@@ -179,7 +180,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
         checkInPopulator.createCheckIn(owner, DAY, "08:00", 8, 7, null);
 
         String narrative = dailySummaryService.generate(owner, DAY).getNarrative();
-        String snapshot = contextSnapshotAssembler.render(owner, DAY);
+        String snapshot = contextSnapshotAssembler.render(AiFeature.MESSAGE, owner, DAY);
 
         String shared = "energia 8/" + ToolText.RATING_MAX + ", stressz 7/" + ToolText.RATING_MAX;
         assertThat(narrative).contains(shared);

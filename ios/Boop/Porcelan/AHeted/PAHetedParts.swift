@@ -49,7 +49,6 @@ struct PAHetedDeck<Item: Identifiable, Page: View>: View {
     @Binding var current: Item.ID?
     @ViewBuilder let page: (Item) -> Page
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var tallest: CGFloat = 0
 
     var body: some View {
         if typeSize.isAccessibilitySize {
@@ -59,16 +58,13 @@ struct PAHetedDeck<Item: Identifiable, Page: View>: View {
                 ScrollView(.horizontal) {
                     HStack(alignment: .top, spacing: PC.gap) {
                         ForEach(items) { item in
-                            page(item).frame(height: tallest > 0 ? tallest : nil)
-                                .background(alignment: .top) {
-                                    page(item).fixedSize(horizontal: false, vertical: true).hidden()
-                                        .background(GeometryReader { g in Color.clear.preference(key: PAHetedTallest.self, value: g.size.height) })
-                                        .accessibilityHidden(true).allowsHitTesting(false)
-                                }
+                            page(item)
                                 .containerRelativeFrame(.horizontal) { w, _ in (w - 2 * PC.margin) * 0.9 }
+                                .frame(maxHeight: .infinity, alignment: .top)
                                 .id(item.id)
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)   // the row is as tall as its longest card, and the cards fill it
                     .scrollTargetLayout()
                     .padding(.vertical, 14)   // room for the tiles' shadows
                 }
@@ -79,19 +75,14 @@ struct PAHetedDeck<Item: Identifiable, Page: View>: View {
                 .scrollClipDisabled()
                 .padding(.horizontal, -PC.margin)
                 .padding(.vertical, -14)
+                .pcNarrow()   // a card in a swipe row keeps its width, as in `PCCarousel`
                 if items.count > 1 {
                     PCDots(count: items.count, index: items.firstIndex { $0.id == current } ?? 0)
                 }
             }
             .onAppear { if current == nil { current = items.first?.id } }
-            .onPreferenceChange(PAHetedTallest.self) { h in if abs(h - tallest) > 0.5 { tallest = h } }
         }
     }
-}
-
-private struct PAHetedTallest: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// The answer, sunk into the card: a pressed-in well with its mark, the words, and the round undo while it may still
@@ -99,11 +90,14 @@ private struct PAHetedTallest: PreferenceKey {
 struct PAHetedStamp: View {
     let verdict: AHetedVerdict
     let kind: AHetedAsk.Kind
+    var merge = false
     var canUndo = true
     let undo: () -> Void
 
-    static func words(_ verdict: AHetedVerdict, _ kind: AHetedAsk.Kind) -> (text: String, symbol: String, good: Bool?) {
+    static func words(_ verdict: AHetedVerdict, _ kind: AHetedAsk.Kind, merge: Bool = false) -> (text: String, symbol: String, good: Bool?) {
         switch verdict {
+        case .yes where merge: ("Összevontam", "checkmark", true)
+        case .no where merge: ("Külön hagyom őket", "xmark", false)
         case .yes: (kind == .pattern ? "Igaz — beépítem" : "Megjegyeztem", "checkmark", true)
         case .watch: ("Figyeljük tovább", "eye", nil)
         case .no: (kind == .pattern ? "Nem rólad szól" : "Elfelejtettem", "xmark", false)
@@ -112,7 +106,7 @@ struct PAHetedStamp: View {
     }
 
     var body: some View {
-        let w = Self.words(verdict, kind)
+        let w = Self.words(verdict, kind, merge: merge)
         let mark: Color = w.good == true ? PC.better : (w.good == false ? PC.worse : PC.load)
         PCWell(padding: 0) {
             HStack(spacing: 12) {
@@ -130,15 +124,38 @@ struct PAHetedStamp: View {
     }
 }
 
-/// A small ring: how often the pattern held (the old belief ring in the kind's hue).
-struct PAHetedBelief: View {
-    let hits: Int, misses: Int
-    let hue: PCHue
+/// A card's own words. At the largest text a long word is wider than the card: it breaks at a syllable of ours
+/// (`aHetedSoftHyphens`), and VoiceOver gets the plain sentence.
+struct PAHetedText: View {
+    let text: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+    init(_ text: String) { self.text = text }
+
     var body: some View {
-        PCDial(value: Double(hits), max: Double(max(1, hits + misses)), hue: hue, size: 48, valueText: "\(hits)/\(hits + misses)",
-               parts: hits + misses, accessibilityName: "Ennyiszer volt igaz")
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(hits + misses) alkalomból \(hits)-szer igaz")
+        if typeSize.isAccessibilitySize {
+            Text(aHetedSoftHyphens(text)).accessibilityLabel(text)
+        } else {
+            Text(text)
+        }
+    }
+}
+
+/// Under a merge proposal: the facts its one sentence would replace, each on its own line (mezo-r36n9.606).
+struct PAHetedMergeSources: View {
+    let texts: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(aHetedMergeLine(texts.count)).font(PCFont.body).foregroundStyle(PC.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(Array(texts.enumerated()), id: \.offset) { _, t in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Circle().fill(PCHue.recovery.text).frame(width: 6, height: 6).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
+                        .accessibilityHidden(true)
+                    PAHetedText(t).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
+                }
+            }
+        }
     }
 }
 

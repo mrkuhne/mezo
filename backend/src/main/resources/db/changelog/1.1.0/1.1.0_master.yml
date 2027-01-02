@@ -1201,6 +1201,74 @@ databaseChangeLog:
               alter table daily_summary drop column rewrite_failures, drop column rewrite_failed_on;
               alter table period_summary drop column rewrite_failures, drop column rewrite_failed_on;
   - changeSet:
+      id: "1.1.0:202612301300_mezo-r36n9.595_boop_night_review"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612301300_mezo-r36n9.595_boop_night_review.sql
+      rollback:
+        - sql:
+            sql: drop table boop_night_review;
+  - changeSet:
+      id: "1.1.0:202612301400_mezo-r36n9.585_fact_change"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            splitStatements: false
+            path: script/202612301400_mezo-r36n9.585_fact_change.sql
+      rollback:
+        - sql:
+            splitStatements: false
+            sql: |
+              drop function fact_change_attach(regclass, text, text, text);
+              drop function fact_change_note() cascade;
+              drop function owner_day(timestamptz);
+              drop table fact_change;
+  - changeSet:
+      id: "1.1.0:202612301410_mezo-r36n9.585_fact_change_triggers"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            splitStatements: false
+            path: script/202612301410_mezo-r36n9.585_fact_change_triggers.sql
+      rollback:
+        - sql:
+            splitStatements: false
+            sql: |
+              do $do$
+              declare t record;
+              begin
+                for t in select tgname, tgrelid::regclass as source from pg_trigger
+                          where tgname like 'trg\_fact\_change\_%' and not tgisinternal loop
+                  execute format('drop trigger %I on %s', t.tgname, t.source);
+                end loop;
+                delete from fact_change;
+              end
+              $do$;
+  - changeSet:
+      id: "1.1.0:202701010200_mezo-r36n9.585_fact_change_index_naming"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202701010200_mezo-r36n9.585_fact_change_index_naming.sql
+      rollback:
+        - sql:
+            sql: alter index uq_fact_change_once rename to ux_fact_change_once;
+  - changeSet:
+      id: "1.1.0:202701010030_mezo-r36n9.585_ai_output_state"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202701010030_mezo-r36n9.585_ai_output_state.sql
+      rollback:
+        - sql:
+            sql: drop table ai_output_state;
+  - changeSet:
       id: "1.1.0:202612312200_mezo-r36n9.593_ab_weeks"
       author: daniel.kuhne
       changes:

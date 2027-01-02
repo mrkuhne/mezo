@@ -94,9 +94,7 @@ class CompanionMessageGeneratorMemoryIT extends AbstractIntegrationTest {
     void testGenerateMorning_shouldStillPersist_whenMemoryEmbeddingFails() {
         UUID user = databasePopulator.populateUser("morning-memory-fail-embed@test.local");
         dailySummaryPopulator.summary(user, DAY.minusDays(1), "Tegnap pihenőnap volt.");
-        // The morning memory query is `firstChars(renderWithoutBiometrics(...), 400) + planLine` —
-        // the [Cél] block sits right after [Profil] near the very start of the snapshot, so a
-        // marker in the goal title reliably lands inside that 400-char window.
+        // the morning's question to the memory starts with the lines of his aim, so a marker in the goal's title is in it
         GoalEntity goal = goalPopulator.createGoal(user, "cut", "active");
         goal.setTitle(FakeEmbeddingAdapter.FAIL_EMBED);
         goalRepository.saveAndFlush(goal);

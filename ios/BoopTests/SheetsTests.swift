@@ -52,23 +52,6 @@ struct SheetsTests {
         #expect(axisTimes(start: "bad", minutes: 432, count: 4).isEmpty)
     }
 
-    @Test func legendUsesTheStageMinutesInOrder() {
-        let rows = sleepLegend(deep: 90, rem: 90, light: 150, awake: 30, hypnogram: [])
-        #expect(rows.map(\.label) == ["Ébren", "REM", "Könnyű", "Mély"])
-        #expect(rows.map(\.stage) == [0, 1, 2, 3])
-        #expect(rows.first?.time == "30p")
-        #expect(rows.last?.time == "1ó 30p")
-        #expect(abs(rows.map(\.share).reduce(0, +) - 1) < 0.001)
-    }
-
-    @Test func legendFallsBackToTheHypnogramAndDropsMissingStages() {
-        let rows = sleepLegend(deep: nil, rem: nil, light: nil, awake: nil,
-                               hypnogram: [(stage: 2, minutes: 60), (stage: 3, minutes: 20), (stage: 2, minutes: 20)])
-        #expect(rows.map(\.label) == ["Könnyű", "Mély"])
-        #expect(rows.first?.time == "1ó 20p")
-        #expect(sleepLegend(deep: nil, rem: nil, light: nil, awake: nil, hypnogram: []).isEmpty)
-    }
-
     // MARK: Day: the energy magnifier
 
     private let hourly = [0.35, 0.5, 0.68, 0.82, 0.9, 0.86, 0.74, 0.6, 0.52, 0.44, 0.5, 0.62, 0.7, 0.66, 0.55, 0.45, 0.36, 0.28, 0.2]

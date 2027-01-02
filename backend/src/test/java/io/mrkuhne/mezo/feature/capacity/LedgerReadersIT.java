@@ -23,7 +23,7 @@ import io.mrkuhne.mezo.feature.capacity.repository.DayAdjustmentRepository;
 import io.mrkuhne.mezo.feature.companion.flags.config.FlagProperties;
 import io.mrkuhne.mezo.feature.companion.flags.service.FlagOutcome;
 import io.mrkuhne.mezo.feature.companion.flags.service.rule.MissedWorkoutsRule;
-import io.mrkuhne.mezo.feature.companion.service.BoopDayContext;
+import io.mrkuhne.mezo.feature.companion.service.ChatDay;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
 import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
 import io.mrkuhne.mezo.feature.companion.tools.TrainTools;
@@ -108,7 +108,7 @@ class LedgerReadersIT extends AbstractIntegrationTest {
     @Autowired private GoalPopulator goals;
     @Autowired private GoalRepository goalRepository;
     @Autowired private TdeeBootstrapService tdeeBootstrap;
-    @Autowired private BoopDayContext chatContext;
+    @Autowired private ChatDay chatDay;
     @Autowired private TrainTools trainTools;
     @Autowired private MissedWorkoutsRule missedWorkouts;
     @Autowired private FlagProperties flagProperties;
@@ -402,8 +402,8 @@ class LedgerReadersIT extends AbstractIntegrationTest {
         active(new ShortenSession(wednesday, 40));
         Instant before = monday.minusDays(1).atStartOfDay(ZoneId.of("Europe/Budapest")).toInstant();
 
-        assertThat(chatContext.assemble(owner, monday, before).today()).noneMatch(x -> "Edzés".equals(x.label()));
-        assertThat(chatContext.assemble(owner, wednesday, before).today())
+        assertThat(chatDay.read(owner, monday, before).today()).noneMatch(x -> "Edzés".equals(x.label()));
+        assertThat(chatDay.read(owner, wednesday, before).today())
             .filteredOn(x -> "Edzés".equals(x.label())).singleElement().satisfies(x -> {
                 assertThat(x.time()).isEqualTo(LocalTime.of(9, 30));
                 assertThat(x.minutes()).isEqualTo(40);

@@ -242,7 +242,10 @@ public class ModelComparePersonas {
         // yesterday's note: the character observation needs a signal (JournalNoteDetector) to have anything to say
         journal.createEntry(owner, today.minusDays(1), p.journal().getFirst().text(), "quickinput");
         for (DecisionSeed d : p.decisions()) {
-            journal.createReviewedDecision(owner, dayOf(today, d.day()), d.text(), d.rating(), d.outcome());
+            // he looked back on it a week later: a review stamped "now" would be today's news in every case
+            LocalDate decided = dayOf(today, d.day());
+            journal.createReviewedDecision(owner, decided, d.text(), d.rating(), d.outcome(),
+                decided.plusDays(7).atTime(9, 0).atZone(BUDAPEST).toInstant());
         }
         // the profile reads habit/preference nodes: the fuel facts double as two of them
         p.facts().stream().filter(f -> "fuel".equals(f.category())).limit(2)

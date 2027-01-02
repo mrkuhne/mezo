@@ -590,6 +590,16 @@ mezo:
       # mezo.character.team-chat.expiry-cron); off = the TeamChatExpiryJob bean does not exist
       team-chat-expiry-job:
         enabled: true
+      # What was logged, edited or deleted, told to every listener (mezo-r36n9.585)
+      fact-change-job:
+        enabled: true
+        delay: PT5S
+        compact-cron: "0 50 3 * * *"
+      # Stored AI texts follow a late log (mezo-r36n9.585; limits: mezo.lifelog.freshness); off = the FreshnessJob bean
+      # does not exist
+      freshness-job:
+        enabled: true
+        delay: PT1M
       # "Most ne tanulj" (mezo-rrjxe): stamps expired learning pauses, sends "Újra figyelek" and the 3-day
       # reminder of an open-ended pause; off = the LearningPauseExpiryJob bean does not exist
       learning-pause-expiry-job:
@@ -747,6 +757,11 @@ mezo:
   # Boop morning brief (mezo-r36n9.7) — binds BoopProperties. steps-goal = a full "mozgás" score;
   # regen-per-day = manual regenerations of one day's brief (the 4th is a 409
   # BOOP_REGENERATE_LIMIT_REACHED).
+  lifelog:
+    # A stored text (day review, weekly review, memoir) is written again when a fact behind it changed (mezo-r36n9.585)
+    freshness:
+      debounce: 10m          # after the last change: three logs in a row are one rewrite
+      rewrites-per-day: 20   # the rest is written the next day, the newest first
   boop:
     steps-goal: 9000
     regen-per-day: 3
@@ -884,7 +899,7 @@ mezo:
       tier-fuse-enabled: ${MEZO_LLM_BUDGET_TIER_FUSE_ENABLED:false}
       # Suspended from the throttle step up: the expensive generators nobody is sitting and waiting
       # for. Each is an idempotent catch-up inside UserFanOut's per-user try/catch, so a refusal just
-      # skips one run. Slugs must match the first argument of a real `new LlmCallContext(...)` — a
+      # skips one run. Slugs must match the feature label of a constant in `AiFeature` (AiFeatureRegistryTest checks it) — a
       # slug that matches nothing is a silent no-op, the worst failure mode this list has.
       throttled-features:
         - proactive_memoir
@@ -1498,8 +1513,8 @@ mezo:
             A múlt hétről szóló számokat és állításokat A LEZÁRT HÉT soraiból és az összesítésből vedd. Mielőtt
             dátumokat sorolsz fel, nézd meg mindegyik sorát, és csak azt írd róla, ami ott áll; napszakot vagy szokást
             (reggel, este, nassolás) csak akkor, ha a sor vagy a felhasználó saját mondata tartalmazza. Amit ő régebben
-            mondott magáról, azt így vezesd be: „ahogy mondtad”, az ő szavával. Két nap még nem minta. A [Profil] heti
-            súlyüteme az összes eddigi mérés átlaga, nem a lezárt hété. Ami nincs beírva, az nincs beírva: ne írd,
+            mondott magáról, azt így vezesd be: „ahogy mondtad”, az ő szavával. Két nap még nem minta. A „súlytrend” heti
+            üteme az összes eddigi mérés átlaga, nem a lezárt hété. Ami nincs beírva, az nincs beírva: ne írd,
             hogy nem történt meg. Rossz alvás vagy gyenge hét okát csak akkor nevezd meg, ha a hét egyik sora
             kimondja. Ha a héten betegséget vagy fájdalmat írt, az első javaslat ahhoz igazodjon. Adj pontosan két vagy három javaslatot, a
             hétre.
@@ -1641,24 +1656,11 @@ mezo:
       # Auto-title = first user message truncated to this many characters (DB column caps at 120)
       title-max-chars: 80
     snapshot:
-      # How many days back the context-snapshot train digest looks (including today)
+      # How many days back the "last N days" training line counts (including today)
       digest-days: 7
-      # The latest check-in note is included verbatim, truncated to this many characters
-      checkin-note-max-chars: 200
-      # The workout closing note is included verbatim, truncated to this many characters
-      # (mezo-d20.13). Never summarized — truncation is honestly lossy, rewriting fabricates.
-      workout-note-max-chars: 180
-      # mezo-x6oa: how many active people the [Emberek] chat-snapshot block lists (newest mention
-      # first; name · relationship · this week's count · mood direction). 0 = the block is omitted
-      # entirely — note that ChatService.SYSTEM_PROMPT's "[Mit szabad állítani]" grounding
-      # paragraph still refers to [Emberek] unconditionally in that case, i.e. the prompt then
-      # names a block that is not actually rendered (deliberate: the prompt is not made
-      # conditional on this value).
+      # mezo-x6oa: how many active people the [Emberek] block of the chat lists (newest mention first; name ·
+      # relationship · this week's count · mood direction). 0 = the block is left out; the system prompt still names it.
       people-max-persons: 12
-      # mezo-iizd.10: how many active life goals the [Célok] snapshot block lists (chat AND the
-      # morning variant — user decision: the morning reminder is a wanted, supportive nudge).
-      # 0 = the block is omitted entirely.
-      lifegoal-max-goals: 3
     tools:
       # V0.5 tool calling — per-turn call budget + result-window clamps (spec §5 discipline)
       max-calls-per-turn: 15
@@ -1889,8 +1891,8 @@ mezo:
         recall-full-items: ${MEZO_ATLAS_CONTEXT_RECALL_FULL_ITEMS:8}
         recall-short-chars: ${MEZO_ATLAS_CONTEXT_RECALL_SHORT_CHARS:220}
         recall-chars: ${MEZO_ATLAS_CONTEXT_RECALL_CHARS:10500}
-        personal-chars: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS:28000}
-        personal-chars-wide: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS_WIDE:48000}
+        personal-chars: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS:36000}
+        personal-chars-wide: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS_WIDE:56000}
         total-chars: ${MEZO_ATLAS_CONTEXT_TOTAL_CHARS:120000}
         keep-messages: ${MEZO_ATLAS_CONTEXT_KEEP_MESSAGES:10}
       # 4.2 (mezo-r36n9.485.13): the question's own words, read in code (HU + EN). An explicit period („múlt héten”)

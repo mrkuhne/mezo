@@ -10,6 +10,7 @@ import io.mrkuhne.mezo.feature.capacity.port.CapacityCalendarPort.CalendarEventV
 import io.mrkuhne.mezo.feature.capacity.repository.CalendarEventScoreRepository;
 import io.mrkuhne.mezo.feature.capacity.repository.CapacityEventFeedbackRepository;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
@@ -270,7 +271,7 @@ public class EventScoringService {
         CompletableFuture<String> call = null;
         try {
             call = CompletableFuture.supplyAsync(() -> LlmActorContext.runAsCaptured(actor,
-                () -> llmCallContextHolder.runWith(new LlmCallContext(LLM_FEATURE, "score", null, null),
+                () -> llmCallContextHolder.runWith(LlmCallContext.of(AiFeature.EVENT_SCORE),
                     () -> llm.complete(SYSTEM_PROMPT, userMessage))), executor);
             String raw = call.get(LLM_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
             return parse(raw, events);

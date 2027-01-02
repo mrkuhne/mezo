@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.capacity.service;
 import io.mrkuhne.mezo.feature.capacity.service.Effects.DayEffect;
 import io.mrkuhne.mezo.feature.capacity.service.Effects.RestEffect;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
@@ -111,7 +112,7 @@ public class ProposalWordingWriter {
         CompletableFuture<String> call = null;
         try {
             call = CompletableFuture.supplyAsync(() -> LlmActorContext.runAsCaptured(actor,
-                () -> llmCallContextHolder.runWith(new LlmCallContext(LLM_FEATURE, "words", null, null),
+                () -> llmCallContextHolder.runWith(LlmCallContext.of(AiFeature.PROPOSAL_WORDS),
                     () -> llm.complete(SYSTEM_PROMPT, userMessage))), executor);
             return accept(call.get(LLM_TIMEOUT_SECONDS, TimeUnit.SECONDS), template, facts(template));
         } catch (TimeoutException ex) {

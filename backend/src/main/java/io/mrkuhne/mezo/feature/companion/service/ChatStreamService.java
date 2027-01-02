@@ -13,6 +13,7 @@ import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.entity.ToolCallsEnvelope;
 import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -101,7 +102,9 @@ public class ChatStreamService {
         // mezo-r36n9.453: the fast-path verdict is a provider call — resolved before prepareTurn's transaction opens
         // mezo-r36n9.458: the tier gate (a 402 here is a normal HTTP error, before the stream starts)
         ChatCreditGate.Gated gated = chatService.gateTurn(userId, request, chatService.modeFor(request), false);
-        ChatService.PreparedTurn turn = chatService.prepareTurn(userId, conversationId, request, gated.mode());
+        // mezo-r36n9.585: the day is read before prepareTurn's transaction opens
+        ChatService.PreparedTurn turn = chatService.prepareTurn(userId, conversationId, request, gated.mode(),
+                chatService.turnDay(userId, conversationId, request));
         // V0.5: per-turn audit — tool calls executed during the stream land in the done row
         ToolCallAudit audit = toolRegistry.newTurnAudit();
 
@@ -120,7 +123,7 @@ public class ChatStreamService {
         // so the context must be BOUND on whatever thread actually makes that call. Task 3 moved
         // that call inside the deferred lap (below), so the context is re-bound there too.
         LlmCallContext streamContext =
-                new LlmCallContext("companion_chat", "stream", "conversation", conversationId);
+                LlmCallContext.of(AiFeature.CHAT, "stream", "conversation", conversationId);
         // mezo-rj214.7 S9.6 Task 3: captured on the REQUEST thread, where SecurityContextHolder
         // still carries the JWT principal. The deferred lap below runs on a boundedElastic worker,
         // which propagates neither the security context nor this ThreadLocal — without re-binding
@@ -194,7 +197,7 @@ public class ChatStreamService {
                                 case STREAM_ANSWER -> {
                                     toolSink.tryEmitNext(phaseEvent(TurnPhase.ANSWERING));
                                     yield llmCallContextHolder.runWith(
-                                            new LlmCallContext("companion_chat", "answer", "conversation",
+                                            LlmCallContext.of(AiFeature.CHAT, "answer", "conversation",
                                                     turn.conversationId()),
                                             () -> turnAnswerer.answerStream(turn.systemPrompt(), pipe.volatileHalf(),
                                                     turn.history(), turn.userContent()));

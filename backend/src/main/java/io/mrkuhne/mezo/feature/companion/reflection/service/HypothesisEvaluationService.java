@@ -164,8 +164,7 @@ public class HypothesisEvaluationService {
         Double r = outcome.result() == null ? null : outcome.result().r();
         Double p = outcome.result() == null ? null : outcome.result().p();
         boolean live = outcome.verdict() == PatternGate.Verdict.LIVE;
-        boolean strong = r != null && Math.abs(r) >= properties.lifecycle().strongR()
-                && p <= properties.lifecycle().strongP();
+        boolean strong = HypothesisLifecycle.strong(r, p, properties.lifecycle());
         boolean hit = live && strong && plan.directionMatches(r);
         if (live) {
             // only a LIVE night is evidence either way — "we could not tell" is not a miss

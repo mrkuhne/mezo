@@ -2,7 +2,7 @@ package io.mrkuhne.mezo.feature.companion.llm;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.penz.entity.PenzDigestItemJson;
 import io.mrkuhne.mezo.feature.penz.service.PenzDigestLlm;
 import io.mrkuhne.mezo.feature.penz.service.news.DigestAssembler;
@@ -76,7 +76,7 @@ class PenzDigestFakeLlmTest {
 
     @Test
     void testAuditContext_shouldBePayloadFree() {
-        assertThat(new LlmCallContext(PenzDigestLlm.LLM_FEATURE, PenzDigestLlm.LLM_OPERATION, null, null)
+        assertThat(CallLabels.label(PenzDigestLlm.LLM_FEATURE, PenzDigestLlm.LLM_OPERATION, null, null)
             .keepsPayload()).isFalse();
         assertThat(PenzDigestLlm.LLM_FEATURE).isEqualTo("penz_digest");
     }

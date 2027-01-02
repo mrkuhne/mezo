@@ -47,7 +47,7 @@ class BoopVerdictWriterTimeoutTest {
         Scores s = new BoopScores(props).compute(d, LocalTime.of(8, 0));
 
         long started = System.nanoTime();
-        Verdicts v = writer.write(d, s, LocalTime.of(8, 0));
+        Verdicts v = writer.write(d, s, LocalTime.of(8, 0), "");
         long tookMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
         release.countDown();
 
@@ -74,7 +74,7 @@ class BoopVerdictWriterTimeoutTest {
         Scores s = new Scores(70, 70, 40, 60, 70, 56, "okay");
         Verdicts rules = writer.rules(d, s, LocalTime.of(8, 0));
 
-        Verdicts v = writer.write(d, s, LocalTime.of(8, 0));
+        Verdicts v = writer.write(d, s, LocalTime.of(8, 0), "");
 
         assertThat(v.forma()).isEqualTo(rules.forma());
         assertThat(v.mozgas()).isEqualTo(rules.mozgas());

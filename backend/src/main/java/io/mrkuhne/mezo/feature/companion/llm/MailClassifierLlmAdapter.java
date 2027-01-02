@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.mail.service.MailClassifierLlm;
@@ -29,28 +30,28 @@ public class MailClassifierLlmAdapter implements MailClassifierLlm {
 
     @Override
     public Optional<String> classify(String systemPrompt, String userMessage) {
-        return call(FEATURE_CLASSIFY, "classify", systemPrompt, userMessage);
+        return call(AiFeature.MAIL_CLASSIFY, systemPrompt, userMessage);
     }
 
     @Override
     public Optional<String> score(String systemPrompt, String userMessage) {
-        return call(FEATURE_SCORE, "score", systemPrompt, userMessage);
+        return call(AiFeature.MAIL_SCORE, systemPrompt, userMessage);
     }
 
     @Override
     public Optional<String> screen(String systemPrompt, String userMessage) {
-        return call(FEATURE_SCREEN, "screen", systemPrompt, userMessage);
+        return call(AiFeature.MAIL_SCREEN, systemPrompt, userMessage);
     }
 
-    private Optional<String> call(String feature, String operation, String systemPrompt, String userMessage) {
+    private Optional<String> call(AiFeature feature, String systemPrompt, String userMessage) {
         try {
             String raw = llmCallContextHolder.runWith(
-                new LlmCallContext(feature, operation, null, null),
+                LlmCallContext.of(feature),
                 () -> companionLlm.complete(systemPrompt, userMessage));
             return raw == null || raw.isBlank() ? Optional.empty() : Optional.of(raw);
         } catch (RuntimeException e) {
             // never the prompt or the answer: provider errors can carry the request (a mail body)
-            log.warn("Mail {} call failed: {}", operation, e.getClass().getSimpleName());
+            log.warn("Mail {} call failed: {}", feature, e.getClass().getSimpleName());
             return Optional.empty();
         }
     }

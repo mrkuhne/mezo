@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.proactive.service;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
@@ -81,7 +82,7 @@ public class WeeklySuggestionGenerator {
      *  its two siblings, {@code proactive_weekly} is NOT on
      *  {@code mezo.llm-log.budget.throttled-features}; the shared constant is still worth it
      *  purely so "what did the weekly suggestion cost" can be answered by grouping on feature. */
-    private static final LlmCallContext CONTEXT = new LlmCallContext("proactive_weekly", "generate", null, null);
+    private static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.WEEKLY_SUGGESTION);
 
     /** Generates (or returns the existing) suggestion for one ISO-Monday week; null = honest absence. */
     @Transactional
@@ -152,13 +153,13 @@ public class WeeklySuggestionGenerator {
         // Budapest snapshot day put the snapshot OUTSIDE the selected week across Sunday->Monday.
         LocalDate ownerToday = LocalDate.now(MedicationCycleService.MEDICATION_ZONE);
         // no today blocks: today's empty diary and plan read as the week's pattern (mezo-r36n9.573)
-        return contextSnapshotAssembler.renderStanding(userId, ownerToday)
+        return "\n\nAMI MOST ÉRVÉNYES:\n" + contextSnapshotAssembler.standing(userId, ownerToday)
                 + facts
                 + mem.block()
                 + "\n\nA LEZÁRT HÉT: " + from + " (" + FeedDays.weekday(from) + ") – " + to + " ("
                 + FeedDays.weekday(to) + "), időrendben:\n" + narratives
                 + "\n\n" + closedWeekTotals.render(userId, from, to)
-                + "A [Cél] és az [Edzés] sorában álló hétszám a most kezdődő hété, nem a lezárté.\n"
+                + "A „testsúlycél” és az „edzésblokk” sorában álló hétszám a most kezdődő hété, nem a lezárté.\n"
                 + (patterns.isBlank() ? "" : "\n\nMINTÁK:\n" + patterns);
     }
 
@@ -174,7 +175,7 @@ public class WeeklySuggestionGenerator {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.WEEKLY_MEMOIR, query, asOf, true,
-                CONTEXT.feature(), operation, entityId, gate.proactive()); // Atlas 4.2: not his own diary page
+                CONTEXT, entityId, gate.proactive()); // Atlas 4.2: not his own diary page
     }
 
     /** First {@code maxChars} characters of {@code text}, or the whole (possibly blank) string
