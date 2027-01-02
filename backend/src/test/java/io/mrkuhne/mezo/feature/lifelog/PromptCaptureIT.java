@@ -71,14 +71,17 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Transactional
 @ActiveProfiles("companion-fake")
-@Import({FactSamples.class, FindingSamples.class, RecordingCompanionLlm.class})
+@Import({FactSamples.class, FindingSamples.class, RecordingCompanionLlm.class, PlanningScenarios.class})
 class PromptCaptureIT extends AbstractIntegrationTest {
 
     /** Features whose prompt is the shared context; {@link #scenarios} proves each. */
     private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT, AiFeature.CHAT_OPENING,
         AiFeature.BRIEF, AiFeature.MESSAGE, AiFeature.PREDICTION, AiFeature.CHALLENGE, AiFeature.EXPERIMENT,
         AiFeature.DAY_CLOSE_LINE, AiFeature.CHECK_IN_LINE, AiFeature.DAY_REVIEW, AiFeature.MEMOIR,
-        AiFeature.WEEKLY_REVIEW, AiFeature.WEEKLY_SUGGESTION, AiFeature.DAILY_SUMMARY);
+        AiFeature.WEEKLY_REVIEW, AiFeature.WEEKLY_SUGGESTION, AiFeature.DAILY_SUMMARY, AiFeature.RECIPE_WORKSHOP,
+        AiFeature.RECIPE_CARD, AiFeature.SUPPLEMENT_PLACEMENT, AiFeature.MEAL_PLAN_CHECK, AiFeature.TRAINING_PLAN,
+        AiFeature.TRAINING_TECHNIQUE, AiFeature.TRAINING_REVIEW, AiFeature.HABIT_SUGGESTION,
+        AiFeature.LIFE_GOAL_SUGGESTION);
 
     /**
      * Two kinds of exception. An advice reads only the kinds its own suggestion is about, so there is no one text to look
@@ -100,7 +103,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             .filter(f -> !CHECKED_ELSEWHERE.containsKey(f)).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 30;
+    private static final int STILL_TO_MOVE_AT_MOST = 21;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
@@ -109,6 +112,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     @Autowired private FactSamples samples;
     @Autowired private FindingSamples findings;
     @Autowired private FindingShelf shelf;
+    @Autowired private PlanningScenarios planning;
     @Autowired private EntityManager em;
     @Autowired private ChatService chat;
     @Autowired private ConversationService conversations;
@@ -166,6 +170,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         scenarios.put(AiFeature.WEEKLY_REVIEW, o -> reviews.generate(o, yesterday.minusDays(6)));
         scenarios.put(AiFeature.WEEKLY_SUGGESTION, o -> suggestions.generate(o, today));
         scenarios.put(AiFeature.DAILY_SUMMARY, o -> dailySummaries.generate(o, yesterday.minusDays(1)));
+        scenarios.putAll(planning.all());
     }
 
     private void confirmedPattern(UUID owner) {

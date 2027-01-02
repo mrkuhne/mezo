@@ -352,6 +352,7 @@ public enum AiFeature {
         return ContextProfile.of(name).window(Window.lastDays(days), Detail.HEADLINE)
             .window(Window.TODAY, Detail.FULL).window(Window.nextDays(7), Detail.HEADLINE)
             .withoutIntimate("a plan needs what he did, not what he wrote in his diary")
+            .exclude(FactType.MENTION, "whom he met does not change a plan")
             .withoutSaid("a plan builds on what was found, not on how it was told");
     }
 }

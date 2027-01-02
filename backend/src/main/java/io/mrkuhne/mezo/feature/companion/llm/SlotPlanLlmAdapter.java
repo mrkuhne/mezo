@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.fuel.service.SlotPlanLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -23,9 +24,11 @@ import org.springframework.stereotype.Component;
 public class SlotPlanLlmAdapter implements SlotPlanLlm {
 
     private final CompanionLlm companionLlm;
+    private final HelperContext context;
 
     @Override
     public String complete(UUID user, String systemPrompt, String userMessage) {
-        return companionLlm.complete(systemPrompt, userMessage);
+        return companionLlm.complete(systemPrompt,
+            context.before(AiFeature.MEAL_PLAN_CHECK, user, userMessage));
     }
 }

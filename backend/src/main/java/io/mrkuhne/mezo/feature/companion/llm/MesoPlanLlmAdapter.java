@@ -47,14 +47,15 @@ public class MesoPlanLlmAdapter implements MesoPlanLlm {
             """;
 
     private final CompanionLlm companionLlm;
+    private final HelperContext context;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
 
     @Override
     public Optional<Suggestion> propose(UUID user, Request request) {
-        String task = buildUserPayload(request);
         String raw;
         try {
+            String task = context.before(AiFeature.TRAINING_PLAN, user, buildUserPayload(request));
             raw = llmCallContextHolder.runWith(
                 LlmCallContext.of(AiFeature.TRAINING_PLAN),
                 () -> companionLlm.completeSmart(SYSTEM_PROMPT, task));

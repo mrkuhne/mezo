@@ -171,6 +171,21 @@ class AiFeatureRegistryTest {
         assertThat(LlmCallContext.of(AiFeature.MEMOIR).keepsPayload()).isTrue();
     }
 
+    /** A training plan, a recipe or the place of a supplement has nothing to do with whom he met. */
+    @Test
+    void aPlanningHelperIsNotToldAboutPeople() {
+        List<AiFeature> planners = List.of(AiFeature.TRAINING_PLAN, AiFeature.TRAINING_TECHNIQUE,
+            AiFeature.TRAINING_REVIEW, AiFeature.HABIT_SUGGESTION, AiFeature.LIFE_GOAL_SUGGESTION,
+            AiFeature.RECIPE_WORKSHOP, AiFeature.RECIPE_CARD, AiFeature.SUPPLEMENT_PLACEMENT,
+            AiFeature.MEAL_PLAN_CHECK);
+
+        assertThat(planners).allSatisfy(planner -> {
+            ContextProfile profile = planner.profile().orElseThrow();
+            assertThat(profile.shows(FactType.MENTION)).as(planner + " is told whom he met").isFalse();
+            assertThat(profile.showsPeople()).as(planner + " is told a finding about somebody").isFalse();
+        });
+    }
+
     private static Stream<String> labels() {
         return Arrays.stream(AiFeature.values())
             .flatMap(f -> f.operations().stream().map(operation -> f.feature() + "/" + operation));

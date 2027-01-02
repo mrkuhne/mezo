@@ -90,6 +90,9 @@ public class MesoReviewGenerator {
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectProvider<MesoReviewGate> reviewGate;
     private final PromptPersona promptPersona;
+    private final ContextSnapshotAssembler snapshots;
+    private final SensitivityGate gate;
+    private final OwnerToday ownerToday;
 
     /**
      * Assembles + persists the run's lifestyle context, then (switch permitting) generates and
@@ -128,7 +131,7 @@ public class MesoReviewGenerator {
             }
             String answer = llmCallContextHolder.runWith(
                 LlmCallContext.of(AiFeature.TRAINING_REVIEW, "generate", LLM_ENTITY_KIND, mesocycleId),
-                () -> companionLlm.completeSmart(promptPersona.render(userId, SYSTEM_PROMPT), payload(run, windowEnd, stored)));
+                () -> companionLlm.completeSmart(promptPersona.render(userId, SYSTEM_PROMPT), lived(userId, windowEnd) + payload(run, windowEnd, stored)));
             if (answer == null || answer.isBlank()) {
                 // An unusable answer is a degrade, not an app error (the MemoirGenerator precedent):
                 // no exception to raise, just the same 'failed' the FE renders as a retry affordance.
@@ -185,6 +188,17 @@ public class MesoReviewGenerator {
      * PURE-CODE payload: the run, the owner's close-time note and the two frozen blocks as labelled Hungarian lines
      * ({@link MesoReviewFacts}; mezo-r36n9.573: raw JSON field names were misread and leaked into the review).
      */
+    /**
+     * How he lived in the last weeks of the block, from the common source: an illness, a hard month, what Atlas
+     * concluded. The block's own numbers come after it and decide wherever the two differ.
+     */
+    private String lived(UUID userId, LocalDate windowEnd) {
+        LocalDate today = ownerToday.today();
+        LocalDate day = windowEnd.isAfter(today) ? today : windowEnd;
+        return snapshots.facts(AiFeature.TRAINING_REVIEW, userId, day, gate.proactive()).text().strip()
+            + "\n\nA fenti kép háttér a futam utolsó heteiből. A futamról szóló számokat kizárólag innen lentről vedd:\n\n";
+    }
+
     private String payload(MesocycleEntity run, LocalDate windowEnd, MesocycleReportEntity row) {
         String selfEval = row.getSelfEval() == null || row.getSelfEval().isBlank()
             ? "nincs" : row.getSelfEval();

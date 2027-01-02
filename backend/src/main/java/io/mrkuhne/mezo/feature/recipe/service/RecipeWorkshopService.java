@@ -33,7 +33,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
@@ -105,13 +104,15 @@ public class RecipeWorkshopService {
         return port;
     }
 
-    // Read-write since S4: a catalog name-match creates the user's shelf row (ensureItem); a
-    // read-only tx would silently skip that flush.
-    @Transactional
+    /**
+     * One step of the conversation. The save is opened only after the answer is here (mezo-r36n9.585): the helper reads
+     * the common source first, and a source that fails must not take the save with it; no database connection waits for
+     * the model either. It saves since S4: a catalog name-match creates the user's shelf row ({@code ensureItem}).
+     */
     public WorkshopTurnResponse turn(UUID userId, WorkshopTurnRequest req) {
         RecipeWorkshopLlm port = requireAvailable();
 
-        String systemPrompt = buildSystemPrompt(userId, req.getGoal()) + forbidden(userId);
+        String systemPrompt = reading().execute(tx -> buildSystemPrompt(userId, req.getGoal()) + forbidden(userId));
         String userMessage = buildUserMessage(req);
 
         String answer = llmCallContextHolder.runWith(
@@ -119,11 +120,13 @@ public class RecipeWorkshopService {
                 () -> port.complete(AiFeature.RECIPE_WORKSHOP, userId, systemPrompt, userMessage));
 
         LlmAnswer parsed = parse(answer);
-        PantryNameIndex nameIndex = PantryNameIndex.of(
-            pantryCatalogRepository.findByDeletedFalseAndStatusOrderByNameAsc(PantryCatalogEntity.STATUS_VERIFIED));
-        WorkshopDraft draft = validator.sanitize(parsed.draft(),
+        WorkshopDraft draft = new TransactionTemplate(transactionManager).execute(tx -> {
+            PantryNameIndex nameIndex = PantryNameIndex.of(pantryCatalogRepository
+                .findByDeletedFalseAndStatusOrderByNameAsc(PantryCatalogEntity.STATUS_VERIFIED));
+            return validator.sanitize(parsed.draft(),
                 id -> pantryItemRepository.findByIdAndCreatedByAndDeletedFalse(id, userId),
                 (name, unit) -> nameIndex.match(name, unit).map(c -> pantryCatalogService.ensureItem(userId, c.getId())));
+        });
 
         WorkshopTurnResponse res = new WorkshopTurnResponse();
         res.setReply(parsed.reply() == null || parsed.reply().isBlank()
@@ -139,8 +142,7 @@ public class RecipeWorkshopService {
      */
     public WorkshopDraft preview(UUID userId, String message, WorkshopDraft previous) {
         RecipeWorkshopLlm port = requireAvailable();
-        TransactionTemplate read = new TransactionTemplate(transactionManager);
-        read.setReadOnly(true);
+        TransactionTemplate read = reading();
         String systemPrompt = read.execute(tx -> buildSystemPrompt(userId, null) + forbidden(userId));
         WorkshopTurnRequest req = new WorkshopTurnRequest();
         req.setMessage(message);
@@ -166,6 +168,12 @@ public class RecipeWorkshopService {
                     return unsaved;
                 }));
         });
+    }
+
+    private TransactionTemplate reading() {
+        TransactionTemplate read = new TransactionTemplate(transactionManager);
+        read.setReadOnly(true);
+        return read;
     }
 
     /** What he does not eat, so the first draft already leaves it out (the card checks it again). */

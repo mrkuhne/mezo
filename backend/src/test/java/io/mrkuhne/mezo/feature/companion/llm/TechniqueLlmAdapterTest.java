@@ -22,7 +22,9 @@ class TechniqueLlmAdapterTest {
 
     private final ObjectMapper mapper = JsonMapper.builder().build();
     private final CompanionLlm llm = mock(CompanionLlm.class);
-    private final TechniqueLlmAdapter adapter = new TechniqueLlmAdapter(llm, new LlmCallContextHolder(), mapper);
+    /** What he lived is checked by PromptCaptureIT; here the question stands alone. */
+    private final HelperContext context = mock(HelperContext.class, call -> call.getArgument(2));
+    private final TechniqueLlmAdapter adapter = new TechniqueLlmAdapter(llm, context, new LlmCallContextHolder(), mapper);
 
     private static final UUID OWNER = UUID.randomUUID();
     private static final UUID ROW = UUID.fromString("00000000-0000-0000-0000-000000000001");

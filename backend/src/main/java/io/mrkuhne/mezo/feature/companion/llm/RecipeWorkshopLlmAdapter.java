@@ -19,9 +19,10 @@ import org.springframework.stereotype.Component;
 public class RecipeWorkshopLlmAdapter implements RecipeWorkshopLlm {
 
     private final CompanionLlm companionLlm;
+    private final HelperContext context;
 
     @Override
     public String complete(AiFeature feature, UUID user, String systemPrompt, String userMessage) {
-        return companionLlm.complete(systemPrompt, userMessage);
+        return companionLlm.complete(systemPrompt, context.before(feature, user, userMessage));
     }
 }

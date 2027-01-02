@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.fuel.service.StackPlacementLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -23,9 +24,11 @@ import org.springframework.stereotype.Component;
 public class StackPlacementLlmAdapter implements StackPlacementLlm {
 
     private final CompanionLlm companionLlm;
+    private final HelperContext context;
 
     @Override
     public String complete(UUID user, String systemPrompt, String userMessage) {
-        return companionLlm.complete(systemPrompt, userMessage);
+        return companionLlm.complete(systemPrompt,
+            context.before(AiFeature.SUPPLEMENT_PLACEMENT, user, userMessage));
     }
 }

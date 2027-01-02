@@ -56,6 +56,7 @@ public class TechniqueLlmAdapter implements TechniqueLlm {
             """;
 
     private final CompanionLlm companionLlm;
+    private final HelperContext context;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
 
@@ -63,7 +64,7 @@ public class TechniqueLlmAdapter implements TechniqueLlm {
     public Optional<Suggestion> refine(UUID user, Request request) {
         String raw;
         try {
-            String task = objectMapper.writeValueAsString(request);
+            String task = context.before(AiFeature.TRAINING_TECHNIQUE, user, objectMapper.writeValueAsString(request));
             raw = llmCallContextHolder.runWith(
                 LlmCallContext.of(AiFeature.TRAINING_TECHNIQUE),
                 () -> companionLlm.completeSmart(SYSTEM_PROMPT, task));
