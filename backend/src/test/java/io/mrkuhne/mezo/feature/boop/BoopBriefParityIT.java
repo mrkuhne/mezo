@@ -89,13 +89,13 @@ class BoopBriefParityIT extends AbstractIntegrationTest {
             .contains("1. nap");
     }
 
-    /** The titles of his meetings are private and would land in the call log: the model gets the time only. */
+    /** Decision #69: the titles of his calendar may reach the model; as a quotation, since somebody else may have written them. */
     @Test
-    void anEventsTitleStaysAtHome() {
+    void anEventIsToldWithItsTitleAsAQuotation() {
         UUID user = samples.owner();
         samples.facts(DAY).get(FactType.CALENDAR_EVENT).accept(user);
 
-        assertThat(prompt(user)).doesNotContain("Megbeszélés");
+        assertThat(prompt(user)).contains("„Megbeszélés”");
     }
 
     /** Atlas never brings up a person first. */
