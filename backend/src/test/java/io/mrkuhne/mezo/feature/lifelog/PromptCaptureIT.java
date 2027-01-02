@@ -46,7 +46,6 @@ import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -54,6 +53,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
@@ -68,8 +68,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Guard G5 of the common source (mezo-r36n9.585, spec §6): what the model was really given. {@code SkiTest} shows that
  * the shared context holds everything; this shows that a feature sends it, whole, instead of a selection of its own.
  *
- * <p>Every personal feature is either checked by a scenario or stands on {@link #STILL_TO_MOVE}. The list can only get
- * shorter: a listed feature that passes fails the test, and a new feature starts with a scenario.
+ * <p>Every personal feature is checked by a scenario, checked elsewhere, or excused by name with a reason.
  */
 @Transactional
 @ActiveProfiles("companion-fake")
@@ -78,17 +77,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Import({FactSamples.class, FindingSamples.class, RecordingCompanionLlm.class, PlanningScenarios.class,
     WriterScenarios.class, NightScenario.class})
 class PromptCaptureIT extends AbstractIntegrationTest {
-
-    /** Features whose prompt is the shared context; {@link #scenarios} proves each. */
-    private static final Set<AiFeature> MOVED = EnumSet.of(AiFeature.CHAT, AiFeature.CHAT_OPENING,
-        AiFeature.BRIEF, AiFeature.MESSAGE, AiFeature.PREDICTION, AiFeature.CHALLENGE, AiFeature.EXPERIMENT,
-        AiFeature.DAY_CLOSE_LINE, AiFeature.CHECK_IN_LINE, AiFeature.DAY_REVIEW, AiFeature.MEMOIR,
-        AiFeature.WEEKLY_REVIEW, AiFeature.WEEKLY_SUGGESTION, AiFeature.DAILY_SUMMARY, AiFeature.RECIPE_WORKSHOP,
-        AiFeature.RECIPE_CARD, AiFeature.SUPPLEMENT_PLACEMENT, AiFeature.MEAL_PLAN_CHECK, AiFeature.TRAINING_PLAN,
-        AiFeature.TRAINING_TECHNIQUE, AiFeature.TRAINING_REVIEW, AiFeature.HABIT_SUGGESTION,
-        AiFeature.LIFE_GOAL_SUGGESTION, AiFeature.NIGHT_REVIEW, AiFeature.DIAGNOSIS, AiFeature.EXPERT_EXPERIMENT,
-        AiFeature.EXPERT_PREDICTION, AiFeature.CHARACTER_REPLY, AiFeature.TEAM_CHAT, AiFeature.TEAM_CHAT_REPLY,
-        AiFeature.CHAT_PLAN, AiFeature.CHAT_RETRY, AiFeature.OBSERVATION);
 
     /**
      * Two kinds of exception. An advice reads only the kinds its own suggestion is about, so there is no one text to look
@@ -104,17 +92,19 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         AiFeature.PEOPLE, "OwnWordsReachTheFindersIT: his own words of the day",
         AiFeature.LIFE_EVENTS, "OwnWordsReachTheFindersIT: his own words of the day");
 
+    /** Personal, and still not given the days as he lived them: each by name, and why. */
+    private static final Map<AiFeature, String> WITHOUT_THE_DAYS = Map.of(
+        AiFeature.MEAL_VERDICT, "about the foods of one meal; what he logs later does not change it (owner, 2026-12-14)",
+        AiFeature.QUARTERLY, "a season in the summaries of its months, which were written from the days",
+        AiFeature.COUNCIL, "weighs the observations of the experts, who each had the day in view",
+        AiFeature.COUNCIL_MONTHLY, "weighs a month of observations and the summaries of its days",
+        AiFeature.COUNCIL_BOOTSTRAP, "his whole history in the summaries of its days",
+        AiFeature.REFLECTION, "labels one sentence he wrote",
+        AiFeature.PROFILE, "how he decides and answers Atlas, not what he did on a day");
+
     /** What a text about one hour leaves out: the water of a day is one sum, it has no hour. */
     private static final Map<AiFeature, Predicate<LifeFact>> NOT_OF_AN_HOUR =
         Map.of(AiFeature.CHECK_IN_LINE, fact -> fact.type() == FactType.WATER);
-
-    /** Features that still collect the owner's day themselves (Tasks 14–21 of the plan empty it). */
-    private static final Set<AiFeature> STILL_TO_MOVE = EnumSet.copyOf(
-        Arrays.stream(AiFeature.values()).filter(AiFeature::personal).filter(f -> !MOVED.contains(f))
-            .filter(f -> !CHECKED_ELSEWHERE.containsKey(f)).toList());
-
-    /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 7;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
@@ -222,12 +212,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             List<Call> calls = callsOf(feature);
             assertThat(calls).as("the scenario makes " + feature + " write; recorded: " + recorder.calls().stream()
                 .map(c -> c.label().toString()).toList()).isNotEmpty();
-            boolean whole = calls.stream().allMatch(c -> c.prompt().contains(expected.text()));
-            if (STILL_TO_MOVE.contains(feature)) {
-                assertThat(whole).as(feature + " already sends the shared context: take it off STILL_TO_MOVE").isFalse();
-            } else {
-                assertThat(calls).allSatisfy(c -> assertThat(c.prompt()).contains(expected.text()));
-            }
+            assertThat(calls).allSatisfy(c -> assertThat(c.prompt()).contains(expected.text()));
         })).toList();
     }
 
@@ -263,16 +248,14 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         })).toList();
     }
 
+    /** A new feature starts with a scenario here, or with a reason next to its name. */
     @Test
-    void aFeatureIsCheckedOrOnTheListAndTheListOnlyGetsShorter() {
-        Set<AiFeature> unchecked = EnumSet.copyOf(
-            Arrays.stream(AiFeature.values()).filter(AiFeature::personal).toList());
-        unchecked.removeAll(STILL_TO_MOVE);
-        unchecked.removeAll(scenarios.keySet());
-        unchecked.removeAll(CHECKED_ELSEWHERE.keySet());
+    void everyPersonalFeatureIsCheckedOrExcusedByName() {
+        List<AiFeature> accounted = Stream.of(scenarios.keySet(), CHECKED_ELSEWHERE.keySet(), WITHOUT_THE_DAYS.keySet())
+            .flatMap(Set::stream).toList();
 
-        assertThat(unchecked).as("features without a scenario").isEmpty();
-        assertThat(STILL_TO_MOVE).hasSizeLessThanOrEqualTo(STILL_TO_MOVE_AT_MOST);
+        assertThat(accounted).doesNotHaveDuplicates().containsExactlyInAnyOrderElementsOf(
+            Arrays.stream(AiFeature.values()).filter(AiFeature::personal).toList());
     }
 
     @Test
