@@ -29,12 +29,19 @@ Xcode 27 is installed but `xcode-select` may point at the Command Line Tools, so
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 ```
 
+The only simulators are the ten shared ones, named „… (Atlas N)” (owner, 2027-01-02). Borrow one and use its id; the same
+issue always gets the same device back (`.claude/skills/atlas/SKILL.md` §Your own simulator):
+
 ```bash
-cd ios/BoopKit && xcodebuild test -scheme BoopKit-Package -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' -skipPackagePluginValidation -derivedDataPath ../build/kit
+SIM=$(node scripts/sim-pool.mjs claim <issue-id> "<session title>")
 ```
 
 ```bash
-cd ios && xcodebuild test -project Boop.xcodeproj -scheme Boop -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' -skipPackagePluginValidation -derivedDataPath build/app
+cd ios/BoopKit && xcodebuild test -scheme BoopKit-Package -destination "id=$SIM" -skipPackagePluginValidation -derivedDataPath ../build/kit
+```
+
+```bash
+cd ios && xcodebuild test -project Boop.xcodeproj -scheme Boop -destination "id=$SIM" -skipPackagePluginValidation -derivedDataPath build/app
 ```
 
 ### Simulator review flags (DEBUG builds only)
