@@ -1,5 +1,6 @@
 import Testing
 import UIKit
+import BoopCore
 import BoopDesign
 @testable import Boop
 
@@ -35,9 +36,17 @@ struct PCPictureTests {
         }
     }
 
+    /// Atlas speaks on the Ma card in every part of the day, so each part's picture glows. The midday one (the coffee)
+    /// had no glow still, and from 12:30 to the evening message that is the picture on the phone („telefonon még mindig
+    /// nem látom a ragyogsát csak a pislogást”, mezo-r36n9.645).
+    @Test(arguments: DayMessage.Part.allCases)
+    func everyPartOfTheDayGlowsOnMa(part: DayMessage.Part) {
+        #expect(UIImage(named: "pc-fig-\(part.scene)-ragyog") != nil, "\(part.scene)")
+    }
+
     /// The glow has to be seen on a cream chest: a whitish halo was invisible („a ragyogást egyáltalán nem látom”,
     /// mezo-r36n9.630), so most of what a glow still shows is in the ring's own colours.
-    @Test(arguments: ["pc-fig-reggel", "pc-fig-piheno", "pc-fig-siker", "pc-ind-beszel", "pc-ind-emlek"])
+    @Test(arguments: ["pc-fig-reggel", "pc-fig-kave", "pc-fig-piheno", "pc-fig-siker", "pc-ind-beszel", "pc-ind-emlek"])
     func aGlowStillIsColoured(name: String) throws {
         let cg = try #require(UIImage(named: "\(name)-ragyog")?.cgImage)
         let w = cg.width, h = cg.height

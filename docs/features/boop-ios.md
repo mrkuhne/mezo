@@ -18,6 +18,12 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2027-01-02 — The midday picture on Ma glows too (`mezo-r36n9.645`).** Owner: „telefonon még mindig nem látom a ragyogsát
+> csak a pislogást”. The Ma card shows the picture of the day's latest message (`DayMessage.Part.scene`: `reggel`, `kave`,
+> `este`), and `pc-fig-kave` had no glow still, so between the midday and the evening message nothing glowed on the phone;
+> the simulator preview stood on the evening picture. `pc-fig-kave-ragyog` is made from the base picture
+> (`atlas_glow.py --from-base`, no drawing); `PCPictureTests.everyPartOfTheDayGlowsOnMa` pins all three parts.
+
 > **2027-01-02 — The chest ring's glow is a quarter dimmer, quicker and shorter (`mezo-r36n9.641`).** Owner after seeing the
 > stronger glow on the phone: „egy kicsit túl erős … 25%-al vegyük vissza. és túl sokáig marad úgy és lassan jön fel”. `PCGlow`
 > (in `PCScene.swift`) holds the settled numbers: peak opacity 0.75 (was 1), rise 0.4 s ease-out (was 1.1 s), the fade starts
