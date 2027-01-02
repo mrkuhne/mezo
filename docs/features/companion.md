@@ -55,7 +55,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > `MEZO_PEOPLE_WAY_BACK`, off in production, decision #TBD).** `person_fact` records why, when and by what message or day a fact was
 > switched off (`retired_how`: replaced · retracted · undone; always, whatever the switch says). With the switch on the turn
 > memory carries `letGo`, `PersonResponse` carries `letGoFacts`, and
-> `POST /api/people/{personId}/facts/{factId}/restore` („Megint igaz”) makes one current again. Rules:
+> `POST /api/people/{personId}/facts/{factId}/restore` („Megint igaz”) makes one current again; unset, the fields are
+> left out of the JSON (`LetGoWireConfiguration`). Rules:
 > [`MEMORY_LIFECYCLE_SPEC.md`](../atlas-memory/MEMORY_LIFECYCLE_SPEC.md) §A fact about a person that was let go.
 
 > **2027-01-02 — contradicting facts are settled (`mezo-r36n9.485.25`, switch `mezo.companion.atlas.settle-conflicts`
