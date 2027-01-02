@@ -78,6 +78,13 @@ median `KICSI`, `> 1.3 ×` median `NAGY`, else `KOZEPES`.
   minutes adds only to physical; an event crossing midnight counts only its hours on `day`; `AxisBand.of(6.5, 4.0)` is
   `NAGY`, `of(2.0, 4.0)` is `KICSI`. Run it, see it fail.
 - [ ] Implement with the same clipping `DemandCalculator` already uses for the demand sum. Run, pass, commit.
+- [ ] **A workout counted once (owner, 2027-01-02: „redundáns lenne kétszer felvenni őket”).** The app's planned and
+  logged gym and sport sessions already enter the demand through `CapacityTrainPort.sessions`; nothing is typed into
+  the calendar for them. New rule in `CapacityDayService`: a busy calendar event that overlaps a train session of the
+  same day by ≥ 50 % of the shorter of the two is the same thing: the session stays, the event's units are dropped and
+  the list shows one row (the session, with the event's title when the session has no label). Test first
+  (`CapacityDayDuplicateWorkoutIT`): a 75-minute planned session 18:00 and a calendar event „Edzés” 18:00–19:15 give one
+  item and the session's physical units only; an event 17:00–17:20 next to it stays its own item.
 
 ### Task 2: The wire
 
