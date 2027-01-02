@@ -66,6 +66,11 @@ public record ContextProfile(String name, Map<Window, Detail> windows, Map<Enum<
         return leavingOut(type -> true, reason);
     }
 
+    /** The texts he has read are in, what Atlas concluded is not. */
+    public ContextProfile withoutFound(String reason) {
+        return leavingOut(type -> !type.said(), reason);
+    }
+
     /** What Atlas concluded is in, the texts he has read are not. */
     public ContextProfile withoutSaid(String reason) {
         return leavingOut(FindingType::said, reason);

@@ -141,15 +141,15 @@ class AiFeatureRegistryTest {
                 .as(feature.name() + " would be rewritten each time the watch corrects an old day").isFalse());
     }
 
-    /** Measured on the same twenty mornings (mezo-r36n9.585): with the open guesses in front of it, it reasoned from them. */
+    /**
+     * Measured in two rounds on the same sixty messages (mezo-r36n9.585): with other conclusions in front of it a
+     * message held its facts less well and was not more useful. What he has read today still keeps it from repeating.
+     */
     @Test
-    void aMessageIsNotToldWhatIsOnlyAGuessYet() {
+    void aDailyMessageKnowsWhatHeHasReadAndNoConclusions() {
         ContextProfile message = AiFeature.MESSAGE.profile().orElseThrow();
-        assertThat(message.shows(FindingType.HYPOTHESIS)).isFalse();
-        assertThat(message.shows(FindingType.PREDICTION)).isFalse();
-        assertThat(message.shows(FindingType.OBSERVATION)).isTrue();
-        assertThat(message.shows(FindingType.SIGNAL)).isTrue();
-        assertThat(message.shows(FindingType.MESSAGE)).isTrue();
+        assertThat(FindingType.values()).allSatisfy(type ->
+            assertThat(message.shows(type)).as(type.name()).isEqualTo(type.said()));
     }
 
     @Test

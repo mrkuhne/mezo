@@ -100,9 +100,9 @@ The rules, each held by a test (`FindingShelfTest`, `FindingShelfIT`, `Architect
   (`aboutSomebody()`), so only profiles that may talk about people show it (`ObservationFindingReader`).
 - A profile leaves a kind out with a reason (`exclude(FindingType, …)`, `withoutFindings`, `withoutSaid`): the chat gets
   patterns and claims as facts of its own, a planner needs no list of what he has read.
-- **A message is not told what is only a guess yet** (`AiFeature.MESSAGE` leaves out HYPOTHESIS and PREDICTION): measured
-  on the 20 held mornings, an open guess in the shelf became the message's reason („ezen múlik a jóslatod”), and the
-  judged truthfulness fell from 3.50 to 2.40. What is observed, signalled or already said still reaches it.
+- **The three daily messages get no conclusions, only what he has read** (`AiFeature.MESSAGE`, `withoutFound`): measured in
+  two rounds on the same 60 held messages, the judged truthfulness was 3.07 with the conclusions and 3.30–3.40 without,
+  and the messages were not more useful. A pattern he confirmed reaches them as a confirmed fact of the memory.
 
 ## 4. Data model & API
 
