@@ -285,7 +285,8 @@ uses): **`fireImmediate(userId, source, day)`** evaluates every active goal's pl
 `CHECK_IN` day fires every source in `LifeGoalTriggerRules.CHECKIN_TRIGGERS` (`checkin_energy_lte`, and since
 Check-in 2.0 `checkin_motivation_lte` + `checkin_mood_lte`), a changed `SPORT` day fires `sport_session_logged`, for
 today and the three closed days the delayed branch also judges. The dispatcher calls it after the write has landed and
-off the request, so a notification can never slow or fail the check-in/sport-session response. **`fireDelayed(userId, goal, today)`** evaluates plans with `delayHours > 0` PLUS EVERY
+off the request, so a notification can never slow or fail the check-in/sport-session response. A change is told
+once, so each source is fired on its own: one that fails is logged and the others still run. **`fireDelayed(userId, goal, today)`** evaluates plans with `delayHours > 0` PLUS EVERY
 `ritual_missed` plan regardless of its `delayHours` (absence can only be judged after the day
 closes — there is no "ritual missed" event), against **the same three closed days
 `evaluateDays` rewrites** (yesterday, −2, −3, newest first) — called from
