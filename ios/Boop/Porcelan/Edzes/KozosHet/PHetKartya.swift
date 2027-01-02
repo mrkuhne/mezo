@@ -45,6 +45,7 @@ struct PHetKartya: View {
                 .buttonStyle(PCPress())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("A heti terv, \(valueSpoken)")
+                .accessibilityValue(open ? "" : days.map(\.spoken).joined(separator: ". "))
                 .accessibilityHint(open ? "Összecsukja a hetet" : "Megnyitja a hetet, naponként")
                 .accessibilityAddTraits([.isButton, .isHeader])
                 if open {

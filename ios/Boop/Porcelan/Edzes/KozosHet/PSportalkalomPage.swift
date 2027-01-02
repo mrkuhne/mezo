@@ -28,9 +28,10 @@ struct PSportalkalomPage: View {
         PMcPage(title: item.name, onBack: actions.back) {
             if item.state == .done {
                 PCRoundButton("pencil", label: "Módosítás", size: 40, weight: .regular, action: actions.edit)
+                    .disabled(offline).opacity(offline ? 0.45 : 1)
             }
         } content: {
-            if offline { PSportOffline(text: "Nincs net. Rögzíteni így is tudsz, elteszem és később elküldöm.") }
+            if offline { PSportOffline(text: offlineText) }
             hero
             switch item.state {
             case .recorded: watch
@@ -47,18 +48,36 @@ struct PSportalkalomPage: View {
         }
     }
 
+    private var offlineText: String {
+        switch item.state {
+        case .planned where item.date > today: "Nincs net. Kihagyni akkor tudod, ha van kapcsolat."
+        case .planned, .missed, .recorded: "Nincs net. Rögzíteni így is tudsz, elteszem és később elküldöm."
+        case .done: "Nincs net. Módosítani akkor tudod, ha van kapcsolat."
+        case .skipped: "Nincs net, a legutóbb látott állapotot mutatom."
+        }
+    }
+
     // MARK: The session
+
+    /// Nothing to do with it from here: no empty foot under the picture.
+    private var footShown: Bool {
+        switch item.state {
+        case .done: false
+        case .skipped: item.canUnskip
+        case .planned, .missed, .recorded: true
+        }
+    }
 
     private var hero: some View {
         let o = PSportText.object(kind)
         return PCSceneCard(hue: .load, scene: TrainScene.sport(kind, label: item.name), object: o.name, fallback: o.symbol, height: 210, zoom: 1.12,
-                           footShown: item.state != .done) {
+                           footShown: footShown) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(hetDayLine(item.date, today: today)).font(PCCalm.says).foregroundStyle(PC.ink2)
                 if let t = item.time {
                     Text(hetClock(t)).font(PCFont.number(40, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                 }
-                let facts = [item.state == .done || item.state == .recorded ? nil : item.minutes.map { "\($0) perc" },
+                let facts = [item.state == .done || item.state == .recorded ? nil : item.minutes.map(hetSpan),
                              item.match ? "meccs" : nil, item.place].compactMap { $0 }
                 if !facts.isEmpty {
                     Text(facts.joined(separator: " · ")).font(PCFont.body).foregroundStyle(PC.ink2)
@@ -83,8 +102,8 @@ struct PSportalkalomPage: View {
                         PCSecondaryButton(item.date == today ? "Ma kihagyom" : "Kihagyom", action: actions.skip).disabled(offline).opacity(offline ? 0.45 : 1)
                     }
                 case .recorded: PCPrimaryButton("Kiegészítem", symbol: "pencil", action: actions.log)
-                case .skipped: PCSecondaryButton("Mégis megyek", symbol: "arrow.uturn.backward", action: actions.unskip).disabled(offline).opacity(offline ? 0.45 : 1)
-                case .done: EmptyView()
+                case .skipped where item.canUnskip: PCSecondaryButton(item.date < today ? "Visszavonom a kihagyást" : "Mégis megyek", symbol: "arrow.uturn.backward", action: actions.unskip).disabled(offline).opacity(offline ? 0.45 : 1)
+                case .done, .skipped: EmptyView()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -95,19 +114,19 @@ struct PSportalkalomPage: View {
 
     private var watch: some View {
         PCCalmCard("Az órád mérte", icon: "applewatch", hue: PEdzes.sport) {
-            rows([item.minutes.map { ("Hossz", "\($0) perc") },
-                  range.map { ("Időpont", $0) },
+            rows([item.minutes.map { ("Hossz", hetSpan($0)) },
+                  end.map { ("Vége", $0) },
                   item.pulse.map { ("Átlagpulzus", "\($0) ütés/perc") },
-                  item.kcal.map { ("Elégetve", "\($0) kcal") }])
+                  item.kcal.map { ("Elégetve", "\(item.kcalIsEstimate ? "kb. " : "")\($0) kcal") }])
         }
     }
 
     private var logged: some View {
         PCCalmCard("Így ment", icon: "checkmark.circle.fill", hue: PEdzes.sport, status: item.fromWatch ? "részben az órádról" : nil, quiet: true) {
-            rows([item.minutes.map { ("Hossz", "\($0) perc") },
+            rows([item.minutes.map { ("Hossz", hetSpan($0)) },
                   item.rpe.map { ("Mennyire volt nehéz", "\($0) / 10") },
                   item.load.map { ("Terhelés", "\($0) pont") },
-                  item.kcal.map { ("Elégetve", "\($0) kcal") },
+                  item.kcal.map { ("Elégetve", "\(item.kcalIsEstimate ? "kb. " : "")\($0) kcal") },
                   item.sets.map { ("Játszma", "\($0)") },
                   item.shoulder.map { ("A vállad utána", "\($0) / 10") }])
             if let n = item.note, !n.isEmpty {
@@ -123,15 +142,17 @@ struct PSportalkalomPage: View {
         PCTile(padding: PCCalm.padding) {
             VStack(alignment: .leading, spacing: 6) {
                 if let r = item.skipReason { Text(r).font(PCFont.bodyStrong).foregroundStyle(PC.ink) }
-                Text("Nem számít bele a heti alkalmaidba, így nem is hiányzik belőlük." + (item.skipFree ? " A heti egy szabad kihagyásod ez lett." : "")).font(PCFont.body).foregroundStyle(PC.ink2)
+                Text(item.skipSerious ? "Ez nem számít kihagyásnak."
+                     : "Nem számít bele a heti alkalmaidba, így nem is hiányzik belőlük." + (item.skipFree ? " A heti egy szabad kihagyásod ez lett." : "")).font(PCFont.body).foregroundStyle(PC.ink2)
             }
             .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private var range: String? {
+    /// The start stands in the hero: only the end is new here.
+    private var end: String? {
         guard let t = item.time, let m = item.minutes else { return nil }
-        return "\(hetClock(t))–\(hetClock(sportShiftTime(t, by: m)))"
+        return hetClock(sportEndTime(t, after: m))
     }
 
     private func rows(_ r: [(String, String)?]) -> some View {
@@ -140,6 +161,19 @@ struct PSportalkalomPage: View {
             if i > 0 { PCRule(inset: PCCalm.rowInset) }
             HetSor(name: v.0, value: v.1)
         }
+    }
+}
+
+/// The session he opened is no longer in his week: he took it out of Heti rend from here, or another device did.
+struct PSportalkalomGone: View {
+    let back: () -> Void
+    var body: some View {
+        PMcPage(title: "Sport", onBack: back) { EmptyView() } content: {
+            PCTile(padding: PCCalm.padding) {
+                Text("Ez az alkalom már nincs a rendedben.").font(PCFont.body).foregroundStyle(PC.ink2)
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } foot: { EmptyView() }
     }
 }
 

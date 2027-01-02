@@ -80,8 +80,11 @@ struct PSportlapSheet: View {
     @State private var openDay: String?
     @State private var busy = false
     @State private var problem: String?
+    /// The delete's own failure: its retry is the delete button, never „Mentés".
+    @State private var deleteProblem: String?
     @State private var confirm = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(plan: SportPlan, isNew: Bool, slots: [SportSlot], gym: [SportPlanGym], save: @escaping (SportPlan) async throws -> Void,
          delete: @escaping (SportPlan) async throws -> Void) {
@@ -94,7 +97,7 @@ struct PSportlapSheet: View {
     private var clash: SportPlanClash? { sportPlanClash(plan, others: slots, gym: gym) }
 
     var body: some View {
-        PCSheetPage(isNew ? "Új sport" : plan.kind.name, scene: TrainScene.sport(plan.kind, label: plan.sport), onClose: { dismiss() }) {
+        PCSheetPage(isNew ? "Új sport" : plan.kind.name, scene: TrainScene.sport(plan.kind, label: plan.sport), onClose: { if !busy { dismiss() } }) {
             if isNew { kinds }
             PHetDaysPicker(chosen: plan.chosen) { d in
                 plan.toggle(d, falling: terms)
@@ -112,22 +115,21 @@ struct PSportlapSheet: View {
                 PSportMatchPicker(match: common(\.match))
                 PSportField(title: "Hol?", prompt: "például: Sportcsarnok", text: common(\.place))
             }
-            if plan.days.count > 1 {
+            if plan.days.count > 1, !plan.twiceADay {
                 PCSwitchRow("Naponként más", hint: "Minden napnak saját időpontja és helye lehet", isOn: Binding(
                     get: { plan.perDay },
                     set: { on in
-                        withAnimation(PCMotion.component) {
+                        withAnimation(reduceMotion ? nil : PCMotion.component) {
                             if on { plan.perDay = true; openDay = plan.days.first?.key } else { plan.level(); terms = plan.common }
                         }
                     }))
                 .background { PCRaised() }
             }
-            if !plan.days.isEmpty, isNew || plan.days != saved.days || clash != nil { PSportEffect(text: effect, clash: clash.map(clashLine)) }
+            if !plan.days.isEmpty, isNew || plan.days != saved.days || clash != nil { PSportEffect(text: effect, clash: clash.map(hetClashLine)) }
             if !isNew {
-                PCSecondaryButton("\(plan.kind.name) törlése", symbol: "trash", destructive: true) { confirm = true }
-                    .disabled(busy).frame(maxWidth: .infinity)
+                PSportTorles(title: "\(saved.kind == .other ? "Sport" : saved.kind.name) törlése", problem: deleteProblem, busy: busy) { confirm = true }
                     .confirmationDialog("Törlöd a heti rendedből?", isPresented: $confirm, titleVisibility: .visible) {
-                        PCSystemButton("Törlés", role: .destructive) { Task { await run { try await delete(plan) } } }
+                        PCSystemButton("Törlés", role: .destructive) { Task { await run(deleting: true) { try await delete(saved) } } }
                         PCSystemButton("Mégse", role: .cancel) {}
                     } message: {
                         Text("Minden napja kikerül. Amit eddig rögzítettél, megmarad.")
@@ -139,6 +141,9 @@ struct PSportlapSheet: View {
                 Task { await run { try await save(plan) } }
             }
         }
+        .disabled(busy)
+        .onChange(of: plan) { problem = nil; deleteProblem = nil }
+        .interactiveDismissDisabled(busy)
         .environment(\.pcSkin, .edzes)
     }
 
@@ -163,7 +168,7 @@ struct PSportlapSheet: View {
     }
 
     private func length(_ minutes: Binding<Int>) -> some View {
-        PCStepper(label: "Hossz", value: "\(minutes.wrappedValue) perc",
+        PCStepper(label: "Hossz", value: hetSpan(minutes.wrappedValue),
                   onDown: { minutes.wrappedValue = max(15, minutes.wrappedValue - 15) },
                   onUp: { minutes.wrappedValue = min(360, minutes.wrappedValue + 15) })
     }
@@ -174,7 +179,7 @@ struct PSportlapSheet: View {
         let open = openDay == v.key
         let line = "\(sportTerms(v))\(v.match ? " · meccs" : "")\(v.place.isEmpty ? "" : " · \(v.place)")"
         return VStack(spacing: PC.gap) {
-            Button { withAnimation(PCMotion.component) { openDay = open ? nil : v.key } } label: {
+            Button { withAnimation(reduceMotion ? nil : PCMotion.component) { openDay = open ? nil : v.key } } label: {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(sportDayNames[v.dayOfWeek]).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
@@ -209,8 +214,10 @@ struct PSportlapSheet: View {
     // MARK: Words
 
     private var effect: String {
-        var t = plan.chosen.count == 1 ? "Mostantól heti egy \(plan.kind.inSentence), \(sportDayOn[plan.days[0].dayOfWeek].lowercased())."
-                                   : "Mostantól heti \(plan.days.count) \(plan.kind.inSentence)."
+        let n = plan.days.count
+        var t = n == 1 ? "Mostantól heti egy \(plan.kind.inSentence), \(sportDayOn[min(6, max(0, plan.days[0].dayOfWeek))].lowercased())."
+            : !isNew && n == saved.days.count && plan.chosen == saved.chosen ? "Mostantól minden héten így számolok vele."
+            : "Mostantól heti \(n) \(plan.kind.inSentence)."
         if let r = sportPlanRest(plan, gym: gym) {
             if r.minutes > 0, r.minutes < 180 {
                 t += " \(sportDayOn[r.day]) csak \(hetLength(r.minutes)) jut pihenésre a kondi mellett."
@@ -221,63 +228,107 @@ struct PSportlapSheet: View {
         return t
     }
 
-    private func clashLine(_ c: SportPlanClash) -> String {
-        switch c {
-        case .sameStart(let d, let t, let k): "\(sportDayOn[d]) \(hetClock(t))-kor már \(k.inSentence) kezdődik. Tedd át pár perccel, hogy külön tudjam kezelni a kettőt."
-        case .overlap(let d, let w): "\(sportDayOn[d]) egymásra csúszik ezzel: \(w). Így is elmentheted."
+    private func run(deleting: Bool = false, _ op: () async throws -> Void) async {
+        guard !busy else { return }
+        busy = true; problem = nil; deleteProblem = nil
+        defer { busy = false }
+        do { try await op() } catch {
+            if deleting { deleteProblem = hetDeleteProblem(error) } else { problem = sportSaveProblem(error) }
         }
     }
+}
 
-    private func run(_ op: () async throws -> Void) async {
-        busy = true
-        defer { busy = false }
-        do { try await op(); problem = nil } catch { problem = sportSaveProblem(error) }
+/// The delete button with its own failure under it: pressing it again is the retry.
+private struct PSportTorles: View {
+    let title: String
+    let problem: String?
+    let busy: Bool
+    let action: () -> Void
+    var body: some View {
+        VStack(spacing: 8) {
+            PCSecondaryButton(title, symbol: "trash", destructive: true, action: action).disabled(busy).frame(maxWidth: .infinity)
+            if let problem {
+                Text(problem).font(PCFont.body).foregroundStyle(PC.worseText).frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+            }
+        }
     }
+}
+
+func hetDeleteProblem(_ error: Error) -> String {
+    (error as? PlanFetchError) == .offline ? "Nincs net, ezért nem tudtam törölni. Próbáld újra, ha van kapcsolat."
+                                           : "Most nem sikerült törölni. Próbáld újra."
 }
 
 /// The gym's weekly start: one time for all its days, or a time for each.
 struct PKondiIdoSheet: View {
+    let slots: [SportSlot]
     let save: ([HetKondiNap]) async throws -> Void
     @State private var days: [HetKondiNap]
     @State private var perDay: Bool
     @State private var busy = false
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// As it was opened, and whether a day had no time yet: then what stands here is a proposal.
+    private let saved: [HetKondiNap]
+    private var proposed: Bool { saved.contains { $0.time == nil } }
 
-    init(days: [HetKondiNap], save: @escaping ([HetKondiNap]) async throws -> Void) {
-        self.save = save
-        _days = State(initialValue: days.sorted { $0.dayOfWeek < $1.dayOfWeek })
-        _perDay = State(initialValue: Set(days.map(\.time)).count > 1)
+    init(days: [HetKondiNap], slots: [SportSlot], save: @escaping ([HetKondiNap]) async throws -> Void) {
+        self.slots = slots; self.save = save
+        let d = days.sorted { $0.dayOfWeek < $1.dayOfWeek }
+        saved = d
+        let guess = d.compactMap(\.time).first ?? "07:00"
+        _days = State(initialValue: d.map { var x = $0; x.time = x.time ?? guess; return x })
+        _perDay = State(initialValue: Set(d.compactMap(\.time)).count > 1)
     }
 
+    private func time(_ i: Int) -> Binding<String> {
+        Binding(get: { days.indices.contains(i) ? days[i].time ?? "07:00" : "07:00" }, set: { if days.indices.contains(i) { days[i].time = $0 } })
+    }
+    private func all(_ t: String) { days = days.map { var d = $0; d.time = t; return d } }
+    private var clash: SportPlanClash? { sportGymClash(days.compactMap(\.plan), slots: slots) }
+
     var body: some View {
-        PCSheetPage("Mikor kondizol?", scene: TrainScene.anyWorkout, onClose: { dismiss() }) {
+        PCSheetPage("Mikor kondizol?", scene: TrainScene.anyWorkout, onClose: { if !busy { dismiss() } }) {
             if perDay {
-                VStack(spacing: PC.gap) { ForEach($days) { $d in PHetTimeRow(label: sportDayNames[d.dayOfWeek], time: $d.time) } }
+                VStack(spacing: PC.gap) { ForEach(Array(days.enumerated()), id: \.element.id) { i, d in PHetTimeRow(label: sportDayNames[min(6, max(0, d.dayOfWeek))], time: time(i)) } }
             } else {
-                PHetTimeRow(label: "Kezdés", time: Binding(get: { days.first?.time ?? "07:00" }, set: { t in days = days.map { var d = $0; d.time = t; return d } }))
+                PHetTimeRow(label: "Kezdés", time: Binding(get: { days.first?.time ?? "07:00" }, set: all))
+            }
+            if proposed {
+                Text("Ez csak javaslat, állítsd át a sajátodra.").font(PCFont.body).foregroundStyle(PC.ink2).padding(.horizontal, 4)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if days.count > 1 {
                 PCSwitchRow("Naponként más", isOn: Binding(get: { perDay }, set: { on in
-                    withAnimation(PCMotion.component) {
+                    withAnimation(reduceMotion ? nil : PCMotion.component) {
                         perDay = on
-                        if !on { let t = days.first?.time ?? "07:00"; days = days.map { var d = $0; d.time = t; return d } }
+                        if !on { all(days.first?.time ?? "07:00") }
                     }
                 }))
                 .background { PCRaised() }
             }
+            if let clash {
+                Text(hetClashLine(clash)).font(PCFont.body).foregroundStyle(PC.worseText).padding(.horizontal, 4)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text("A napokat a mezociklusod adja.").font(PCFont.body).foregroundStyle(PC.ink2).padding(.horizontal, 4)
                 .fixedSize(horizontal: false, vertical: true)
         } foot: {
-            PCSheetFoot(problem != nil ? "Újra próbálom" : "Mentés", busy: busy, problem: problem) {
-                Task {
-                    busy = true
-                    defer { busy = false }
-                    do { try await save(days); problem = nil } catch { problem = sportSaveProblem(error) }
-                }
-            }
+            PCSheetFoot(problem != nil ? "Újra próbálom" : "Mentés", busy: busy, disabled: days.isEmpty, problem: problem) { Task { await run() } }
         }
+        .disabled(busy)
+        .onChange(of: days) { problem = nil }
+        .interactiveDismissDisabled(busy)
         .environment(\.pcSkin, .edzes)
+    }
+
+    private func run() async {
+        guard !busy else { return }
+        busy = true; problem = nil
+        defer { busy = false }
+        do { try await save(days) } catch { problem = sportSaveProblem(error) }
     }
 }
 
@@ -285,23 +336,26 @@ struct PKondiIdoSheet: View {
 struct PEsemenySheet: View {
     let isNew: Bool
     let today: String
+    let slots: [SportSlot]
+    let gym: [SportPlanGym]
     let save: (SportEvent) async throws -> Void
     let delete: (SportEvent) async throws -> Void
     @State private var event: SportEvent
     @State private var busy = false
     @State private var problem: String?
+    @State private var deleteProblem: String?
     @State private var calendar = false
     @State private var confirm = false
     @Environment(\.dismiss) private var dismiss
 
-    init(event: SportEvent, isNew: Bool, today: String, save: @escaping (SportEvent) async throws -> Void,
+    init(event: SportEvent, isNew: Bool, today: String, slots: [SportSlot], gym: [SportPlanGym], save: @escaping (SportEvent) async throws -> Void,
          delete: @escaping (SportEvent) async throws -> Void) {
-        self.isNew = isNew; self.today = today; self.save = save; self.delete = delete
+        self.isNew = isNew; self.today = today; self.slots = slots; self.gym = gym; self.save = save; self.delete = delete
         _event = State(initialValue: event)
     }
 
     var body: some View {
-        PCSheetPage(isNew ? "Új esemény" : "Esemény", scene: TrainScene.sport(event.sportKind, label: event.sport), onClose: { dismiss() }) {
+        PCSheetPage(isNew ? "Új esemény" : "Esemény", scene: TrainScene.sport(event.sportKind, label: event.sport), onClose: { if !busy { dismiss() } }) {
             PSportKindPicker(selected: event.sportKind) { event.sport = $0.rawValue }
             dayRow
             PHetTimeRow(label: "Kezdés", time: $event.time)
@@ -309,19 +363,27 @@ struct PEsemenySheet: View {
                       onDown: { event.durationMin = max(15, event.durationMin - 15) }, onUp: { event.durationMin = min(720, event.durationMin + 15) })
             PSportMatchPicker(match: Binding(get: { event.isMatch }, set: { event.kind = $0 ? "match" : "training" }))
             PSportField(title: "Hol?", prompt: "például: Budaörs", text: Binding(get: { event.location ?? "" }, set: { event.location = $0 }))
+            if let clash {
+                Text(hetClashLine(clash)).font(PCFont.body).foregroundStyle(PC.worseText).padding(.horizontal, 4)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if !isNew {
-                PCSecondaryButton("Esemény törlése", symbol: "trash", destructive: true) { confirm = true }
-                    .disabled(busy).frame(maxWidth: .infinity)
+                PSportTorles(title: "Esemény törlése", problem: deleteProblem, busy: busy) { confirm = true }
                     .confirmationDialog("Törlöd ezt az eseményt?", isPresented: $confirm, titleVisibility: .visible) {
-                        PCSystemButton("Törlés", role: .destructive) { Task { await run { try await delete(event) } } }
+                        PCSystemButton("Törlés", role: .destructive) { Task { await run(deleting: true) { try await delete(event) } } }
                         PCSystemButton("Mégse", role: .cancel) {}
                     }
             }
         } foot: {
-            PCSheetFoot(problem != nil ? "Újra próbálom" : "Mentés", busy: busy, problem: problem) { Task { await run { try await save(event) } } }
+            PCSheetFoot(problem != nil ? "Újra próbálom" : "Mentés", busy: busy, disabled: clash?.blocks == true, problem: problem) { Task { await run { try await save(event) } } }
         }
+        .disabled(busy)
+        .onChange(of: event) { problem = nil; deleteProblem = nil }
+        .interactiveDismissDisabled(busy)
         .environment(\.pcSkin, .edzes)
     }
+
+    private var clash: SportPlanClash? { sportEventClash(event, slots: slots, gym: gym) }
 
     private var dayRow: some View {
         PCQuietButton(title: "Melyik napon?", value: hetMonthDay(event.date), symbol: "calendar") { calendar = true }
@@ -338,9 +400,12 @@ struct PEsemenySheet: View {
             }
     }
 
-    private func run(_ op: () async throws -> Void) async {
-        busy = true
+    private func run(deleting: Bool = false, _ op: () async throws -> Void) async {
+        guard !busy else { return }
+        busy = true; problem = nil; deleteProblem = nil
         defer { busy = false }
-        do { try await op(); problem = nil } catch { problem = sportSaveProblem(error) }
+        do { try await op() } catch {
+            if deleting { deleteProblem = hetDeleteProblem(error) } else { problem = sportSaveProblem(error) }
+        }
     }
 }

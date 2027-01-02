@@ -235,6 +235,7 @@ public func sportLoadSummary(_ load: SportLoad) -> String {
 /// „3 alkalomnál nincs megterhelés, ezek kimaradnak." when the chart leaves sessions out; nil otherwise.
 public func sportLoadUnknownNote(_ load: SportLoad) -> String? {
     let n = load.weeks.reduce(0) { $0 + $1.sportUnknown + $1.gymUnknown }
+    if n == 1 { return "1 alkalomnál nincs megadva a megterhelés, az kimarad a sávokból." }
     return n == 0 ? nil : "\(n) alkalomnál nincs megadva a megterhelés, ezek kimaradnak a sávokból."
 }
 

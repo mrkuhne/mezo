@@ -24,6 +24,8 @@ struct HetAlkalom: Equatable, Identifiable {
     var rpe: Int?
     var load: Int?
     var kcal: Int?
+    /// Worked out, not measured: it is said so.
+    var kcalIsEstimate = false
     var pulse: Int?
     var sets: Int?
     var shoulder: Int?
@@ -33,6 +35,10 @@ struct HetAlkalom: Equatable, Identifiable {
     var skipReason: String?
     /// This week's one free pass went on it.
     var skipFree = false
+    /// Illness or injury: not a skip at all.
+    var skipSerious = false
+    /// He can take it back: his own skip, not Atlas's rearrangement (that one has no id to undo).
+    var canUnskip = false
     /// Atlas's one sentence about this session, with its „miért?".
     var atlas: String?
 
@@ -49,7 +55,7 @@ struct HetAlkalom: Equatable, Identifiable {
 
     /// „18:00 · 120 perc"
     var when: String {
-        [time.map(hetClock), minutes.map { "\($0) perc" }].compactMap { $0 }.joined(separator: " · ")
+        [time.map(hetClock), minutes.map(hetSpan)].compactMap { $0 }.joined(separator: " · ")
     }
 
     var stateWord: String {
@@ -61,7 +67,7 @@ struct HetAlkalom: Equatable, Identifiable {
         case .recorded: "az órád mérte, még kiegészítheted"
         }
     }
-    var spoken: String { [name, time.map { "\(hetClock($0))-kor" }, minutes.map { "\($0) perc" }, stateWord].compactMap { $0 }.joined(separator: ", ") }
+    var spoken: String { [name, time.map { "\(hetClock($0))-kor" }, minutes.map(hetSpan), stateWord].compactMap { $0 }.joined(separator: ", ") }
 }
 
 struct HetNap: Equatable, Identifiable {
@@ -73,11 +79,11 @@ struct HetNap: Equatable, Identifiable {
     var index: Int { sportLegacyWeekday(date) ?? 0 }
     var name: String { sportDayNames[index] }
 
-    /// The one mark of a layer on the closed card: done wins over planned, planned over missed.
+    /// The one mark of a layer on the closed card: a day is done when nothing of it is ahead any more.
     func mark(gym: Bool) -> HetAlkalom.State? {
         let s = items.filter { $0.gym == gym }.map(\.state)
-        if s.contains(.recorded) || s.contains(.done) { return .done }
         if s.contains(.planned) { return .planned }
+        if s.contains(.recorded) || s.contains(.done) { return .done }
         if s.contains(.missed) { return .missed }
         return s.first
     }
@@ -101,6 +107,11 @@ func hetDayLine(_ date: String, today: String) -> String {
     return date == today ? "Ma, \(d)" : "\(d.prefix(1).uppercased() + d.dropFirst()), \(hetMonthDay(date))"
 }
 
+/// „pénteki": the day as an adjective.
+func hetDayAdjective(_ date: String) -> String {
+    sportLegacyWeekday(date).map { ["hétfői", "keddi", "szerdai", "csütörtöki", "pénteki", "szombati", "vasárnapi"][$0] } ?? hetMonthDay(date)
+}
+
 func hetMonthDay(_ date: String) -> String {
     let months = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"]
     let p = date.split(separator: "-").compactMap { Int($0) }
@@ -111,9 +122,11 @@ func hetMonthDay(_ date: String) -> String {
 /// The gym's weekly start times: the days come from the mezociklus, only the time is his.
 struct HetKondiNap: Equatable, Identifiable {
     var dayOfWeek: Int
-    var time: String
+    /// nil = the mezociklus has this day, but nobody said yet when.
+    var time: String?
     var minutes: Int
     var id: Int { dayOfWeek }
+    var plan: SportPlanGym? { time.map { SportPlanGym(dayOfWeek: dayOfWeek, time: $0, durationMin: minutes) } }
 }
 
 /// The seven days of a week as small letters, the chosen ones lit in the layer's colour.
@@ -145,6 +158,14 @@ func hetDaysSpoken(_ days: Set<Int>) -> String {
 
 /// The days' short names: Wednesday and Saturday must not read the same.
 let hetDayLetters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
+
+/// „Kedden egymásra csúszik…": what stands in the way, in the sheets that set a time.
+func hetClashLine(_ c: SportPlanClash) -> String {
+    switch c {
+    case .sameStart(let d, let t, let k): "\(sportDayOn[d]) \(hetClock(t))-kor már \(k.inSentence) kezdődik. Tedd át pár perccel, hogy külön tudjam kezelni a kettőt."
+    case .overlap(let d, let w): "\(sportDayOn[d]) egymásra csúszik ezzel: \(w). Így is elmentheted."
+    }
+}
 
 /// „9 óra 50 perc", written out: these pages have the room.
 func hetLength(_ minutes: Int) -> String {

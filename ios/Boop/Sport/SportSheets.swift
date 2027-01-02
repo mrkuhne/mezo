@@ -34,6 +34,8 @@ struct SportLogSheet: View {
     /// The movement Atlas noticed and he now names (`mezo-r36n9.547`): its own start and length, both his to correct.
     var detected: DetectedMovement?
     @State var startedAt = Date()
+    /// The planned session's day when it is not today (nil = today): named on the sheet, and the log lands on it.
+    var date: String?
     /// His own pick; until then the suggested effort follows the kind.
     @State var effortPicked = false
 
@@ -46,7 +48,8 @@ struct SportLogSheet: View {
         _rpe = State(initialValue: DetectedMovement.effort(for: detected.guess))
     }
 
-    init(tonight: SportTonight?, lastRpe: Int, withWhen: Bool = false, saved: @escaping (SportSessionPayload) -> Void) {
+    init(tonight: SportTonight?, lastRpe: Int, withWhen: Bool = false, date: String? = nil, saved: @escaping (SportSessionPayload) -> Void) {
+        self.date = date
         self.tonight = tonight; self.saved = saved; editing = nil; update = nil; remove = nil
         self.withWhen = withWhen
         _kind = State(initialValue: tonight?.sportKind ?? .volleyball)
@@ -77,6 +80,7 @@ struct SportLogSheet: View {
         if editing != nil { return "Alkalom javítása" }
         if detected != nil { return "Mi volt ez?" }
         guard let h = health else { return "Mit sportoltál?" }
+        if date != nil { return kind.name }
         return "\(kind.name) · ma\(sportStartClock(h).map { " \($0)" } ?? "")"
     }
 
@@ -98,7 +102,7 @@ struct SportLogSheet: View {
         let now = BoopClock.now()
         let h = health
         var payload = SportSessionPayload(
-            sport: kind.rawValue, date: ritmus.day(of: now),
+            sport: kind.rawValue, date: date ?? ritmus.day(of: now),
             time: h.flatMap { sportStartClock($0) } ?? tonight?.time ?? clockLabel(now),
             durationMinutes: h?.minutes ?? minutes,
             setsPlayed: kind.hasSetsAndShoulder ? sets : nil, rpe: Double(rpe),
@@ -145,6 +149,8 @@ extension SportLogSheet {
 /// Sport → „Ma kihagyom" (spec §5.6): eight reasons; illness or injury does not count as a skip, and the gym follows.
 struct SportSkipSheet: View {
     let tonight: SportTonight?
+    /// The session's day when it is not today (nil = today).
+    var date: String?
     let skip: (SportSkipReason) async throws -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @State var reason: SportSkipReason = .TIRED

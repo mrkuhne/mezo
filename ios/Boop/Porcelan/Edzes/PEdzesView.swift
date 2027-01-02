@@ -24,8 +24,8 @@ struct PEdzesView: View {
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(\.openAccount) private var openAccount
     @State private var weekListOpen = PEdzesView.reviewWeekOpen
-    /// The session tapped in „A heti terv": the deck turns to its card.
-    @State private var wanted: String?
+    /// The session tapped in „A heti terv": that day's deck turns to its card.
+    @State private var wanted: (day: String, card: String)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Simulator review: `-pcWeekOpen YES` opens „A heti terv".
@@ -66,7 +66,7 @@ struct PEdzesView: View {
                     actions.pickDay(date)
                     // after the day's cards are in: the row cannot turn to a card it does not have yet
                     wanted = nil
-                    Task { wanted = item.map { $0.gym ? "training" : $0.id } }
+                    Task { wanted = item.map { (date, $0.gym ? "training" : $0.id) } }
                     withAnimation(reduceMotion ? nil : PCMotion.component) { proxy.scrollTo("nap", anchor: .top) }   // the day stands up there: a tap must be seen
                 }, onPlan: het.openPlan)
             } else {
@@ -75,7 +75,10 @@ struct PEdzesView: View {
             PEdzesMuscles(muscles: model.muscles, fromRecovery: model.musclesFromRecovery, sex: sex, onOpen: het?.openMuscles)
         }
         .task(id: chrome?.day) { pull() }
-        .onChange(of: selectedYmd) { _, new in push(new) }
+        .onChange(of: selectedYmd) { _, new in
+            push(new)
+            if wanted?.day != new { wanted = nil }
+        }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
     }
 
@@ -142,7 +145,7 @@ struct PEdzesView: View {
         } else if cards.count == 1, let only = cards.first {
             dayCard(only)
         } else if !cards.isEmpty {
-            PCCarousel(items: cards, pageWidthFraction: 0.86, shown: wanted) { dayCard($0) }
+            PCCarousel(items: cards, pageWidthFraction: 0.86, shown: wanted?.day == selectedYmd ? wanted?.card : nil) { dayCard($0) }
                 .id(selectedYmd)   // another day is another row: it starts on its own first card
         }
     }
@@ -152,7 +155,8 @@ struct PEdzesView: View {
         case .training:
             PEdzesDayCard(today: model.today, dayLine: "\(model.dayTitle) · \(model.dateLine)", ageText: model.ageText, actions: actions)
         case .session(let s):
-            PHetSportCard(item: s, isFuture: s.date > todayOfWeek, open: { het?.openSession(s) }, log: { het?.log(s) })
+            PHetSportCard(item: s, isFuture: s.date > todayOfWeek, today: model.today.kind == .sport ? model.today : nil, actions: actions,
+                          open: { het?.openSession(s) }, log: { het?.log(s) })
         case .sport(let r):
             PEdzesSportCard(row: r, today: model.today.kind == .sport ? model.today : nil, actions: actions)
         }
@@ -335,6 +339,9 @@ private struct PEdzesSportCard: View {
 private struct PHetSportCard: View {
     let item: HetAlkalom
     let isFuture: Bool
+    /// Set when the day has no training: the day's own quiet actions then live here.
+    let today: EdzesFulToday?
+    let actions: EdzesFulActions
     let open: () -> Void
     let log: () -> Void
 
@@ -343,8 +350,8 @@ private struct PHetSportCard: View {
         let object = PSportText.object(kind)
         PEdzesDayPlate(title: item.name, titleSpoken: "Sport: \(item.spoken)", scene: TrainScene.sport(kind, label: item.name),
                        object: object.name, fallback: object.symbol, opens: true) {
-            if item.state == .skipped {
-                PCStatusPill("Kihagyva", hue: .neutral)
+            if item.state == .skipped || item.state == .missed {
+                PCStatusPill(item.state == .skipped ? "Kihagyva" : "Kimaradt", hue: .neutral)
             } else if !item.when.isEmpty {
                 Text(item.when).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).accessibilityHidden(true)
             }
@@ -359,6 +366,7 @@ private struct PHetSportCard: View {
                 if !isFuture { PCRoundButton("checkmark", label: "Megvolt, rögzítem", filled: true, size: 56, action: log) }
             case .skipped: EmptyView()
             }
+            if let today { PEdzesRoundActs(today: today, actions: actions) }
         }
         .pcTap(perform: open)
         .accessibilityAction(named: "Az alkalom megnyitása", open)
