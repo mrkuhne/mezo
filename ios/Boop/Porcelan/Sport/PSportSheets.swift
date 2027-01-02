@@ -318,8 +318,8 @@ struct PSportKindPicker: View {
             }
             NKFlowRow {
                 ForEach(SportKind.chips, id: \.self) { k in
-                    // „Mi volt ez?" is answered by „Egyéb", not by „Sport"
-                    let name = !headed && k == .other ? "Egyéb" : k.name
+                    // the question is answered by „Egyéb", not by „Sport"
+                    let name = k == .other ? "Egyéb" : k.name
                     PCChip(name, selected: k == selected) { pick(k) }
                         .accessibilityLabel(name)
                 }
