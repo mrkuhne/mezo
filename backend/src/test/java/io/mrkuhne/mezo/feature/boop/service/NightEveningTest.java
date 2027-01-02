@@ -62,7 +62,7 @@ class NightEveningTest {
         assertThat(nap.notable()).isTrue();
         activities = List.of(sport("röplabda", 20, 0, 22, 10, 8.0, null));
         alcohol = 2;
-        assertThat(evening().says()).startsWith("Ha napközben már aludtál");
+        assertThat(evening().says()).startsWith("Ha lefekvés előtt már aludtál");
 
         naps = List.of(nap(13, 0, 13, 20, 20)); // a short one is told, nothing more
         assertThat(only("nap").notable()).isFalse();
@@ -76,7 +76,7 @@ class NightEveningTest {
     void testSays_shouldNotRepeatItself_afterTwoDaytimeSleeps() {
         naps = List.of(nap(11, 0, 12, 40, 95), nap(18, 0, 19, 0, 55));
         assertThat(evening().items()).extracting(Item::kind).containsExactly("nap", "nap", "bedtime");
-        assertThat(evening().says()).containsOnlyOnce("Ha napközben már aludtál");
+        assertThat(evening().says()).containsOnlyOnce("Ha lefekvés előtt már aludtál");
     }
 
     /** Hard: under 4 hours. Moderate: under 2. Light and a walk: never. */

@@ -30,6 +30,9 @@ paths:
       tags: [Sleep]
       operationId: logSleep
       summary: Log a sleep entry
+      description: >-
+        One begun at 10:00 or later that ends on the same day is a daytime sleep: it is kept apart from the nights
+        (GET does not list it, BoopNight.daytime does), and its quality, awakenings and note are not kept.
       requestBody:
         required: true
         content:

@@ -182,7 +182,7 @@ class BoopNightIT extends AbstractIntegrationTest {
             assertThat(i.getTitle()).isEqualTo("Nappali alvás");
             assertThat(i.getNotable()).isTrue();
         });
-        assertThat(night.getBefore().getSays()).contains("napközben már aludtál");
+        assertThat(night.getBefore().getSays()).contains("lefekvés előtt már aludtál");
     }
 
     /** A day on which he slept only in the afternoon has no night, so nothing is told as one. */

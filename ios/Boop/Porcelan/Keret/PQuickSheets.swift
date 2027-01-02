@@ -146,6 +146,8 @@ struct PSleepSheet: View {
     private var bedText: String { clockLabel(bed) }
     private var wakeText: String { clockLabel(wake) }
     private var hours: Double? { sleepDurationHours(bedtime: bedText, wakeup: wakeText) }
+    /// The server keeps it apart from the nights, and a night's rating has no meaning for it.
+    private var daytime: Bool { isDaytimeSleep(bedtime: bedText, wakeup: wakeText) }
 
     var body: some View {
         PCSheetPage("Alvás", scene: "ebredes", onClose: { dismiss() }) {
@@ -162,12 +164,18 @@ struct PSleepSheet: View {
                 timeTile("Lefekvés", "moon.fill", $bed)
                 timeTile("Ébredés", "sun.max.fill", $wake)
             }
-            PCStepper(label: "Milyen volt (1–10)", value: quality.map(String.init) ?? "–",
-                      onDown: { quality = quality.map { max(1, $0 - 1) } },
-                      onUp: { quality = min(10, (quality ?? 6) + 1) })
-            PWhenPicker(title: "Melyik reggel ébredtél", choice: $when)
-            if let note = whenSleepNote(when) { PCSheetNote(note) }
-            PCSheetNote("Ha az órád mérte az éjszakát, nem kell beírnod — ez a kézi út, például óra nélkül vagy egy délutáni alváshoz. Arra a reggelre kerül, amelyiket választod.")
+            if !daytime {
+                PCStepper(label: "Milyen volt (1–10)", value: quality.map(String.init) ?? "–",
+                          onDown: { quality = quality.map { max(1, $0 - 1) } },
+                          onUp: { quality = min(10, (quality ?? 6) + 1) })
+            }
+            PWhenPicker(title: daytime ? "Melyik napon aludtál" : "Melyik reggel ébredtél", choice: $when)
+            if daytime {
+                PCSheetNote("Ez nem éjszakai alvás, ezért külön jelölöm, és az éjszakáid átlagába nem számít bele.")
+            } else {
+                if let note = whenSleepNote(when) { PCSheetNote(note) }
+                PCSheetNote("Ha az órád mérte az éjszakát, nem kell beírnod — ez a kézi út, például óra nélkül vagy egy délutáni alváshoz. Arra a reggelre kerül, amelyiket választod.")
+            }
         } foot: {
             PCSheetFoot("Rögzítem", busy: busy, disabled: hours == nil, problem: problem) { Task { await save() } }
         }
@@ -191,7 +199,7 @@ struct PSleepSheet: View {
         busy = true
         defer { busy = false }
         let now = BoopClock.now()
-        let payload = SleepLogSheet.payload(bed: bedText, wake: wakeText, hours: hours, quality: quality,
+        let payload = SleepLogSheet.payload(bed: bedText, wake: wakeText, hours: hours, quality: daytime ? nil : quality,
                                             morning: ritmus.day(of: whenResolved(when, now: now, calendar: .current)))
         do {
             try await ritmus.captureSleep(payload)

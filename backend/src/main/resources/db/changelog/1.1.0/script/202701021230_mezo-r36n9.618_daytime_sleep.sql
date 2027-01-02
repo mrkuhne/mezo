@@ -1,5 +1,6 @@
 -- mezo-r36n9.618: a sleep that began and ended on the same day. Kept apart from sleep_log, whose rows are the nights:
 -- one live row per date there, read by every average and score.
+-- typed: he wrote it in himself, so a sync that replaces the days leaves it there.
 -- Rollback: drop table daytime_sleep; (the phone's next sync fills it again)
 create table daytime_sleep (
     id          uuid         not null default gen_random_uuid(),
@@ -11,6 +12,7 @@ create table daytime_sleep (
     end_time    time         not null,
     asleep_min  integer      not null,
     source_app  varchar(80),
+    typed       boolean      not null default false,
     constraint pk_daytime_sleep_id primary key (id),
     constraint fk_daytime_sleep_created_by_app_user_id foreign key (created_by) references app_user (id) on delete cascade,
     constraint ck_daytime_sleep_times check (end_time > start_time),

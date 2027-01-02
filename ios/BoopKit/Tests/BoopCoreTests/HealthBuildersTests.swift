@@ -133,6 +133,21 @@ struct HealthBuildersTests {
         #expect(buildDaytimeSleeps(night + piece, calendar: cal).isEmpty)
     }
 
+    @Test func tenOClockIsTheLine() {
+        let before = blocks(at(9, 9, 59), [(120, .core)]), after = blocks(at(9, 10, 0), [(120, .core)])
+        #expect(buildNights(before, calendar: cal).count == 1 && buildDaytimeSleeps(before, calendar: cal).isEmpty)
+        #expect(buildNights(after, calendar: cal).isEmpty && buildDaytimeSleeps(after, calendar: cal).count == 1)
+    }
+
+    /// The ring by night, the Watch by day: the better source decides only about the same sleep.
+    @Test func aDozeOfABetterSourceDoesNotPushOutTheNight() {
+        let night = src(at(8, 23, 0), [(300, .core), (90, .deep), (90, .rem)], source: "Oura", bundle: "com.ouraring.oura")
+        for doze in [(at(9, 8, 45), 45), (at(9, 9, 40), 270)] {
+            let watch = src(doze.0, [(doze.1, .core)], source: "Óra", bundle: "com.apple.health.1", device: "Apple Watch")
+            #expect(buildNights(night + watch, calendar: cal).map(\.bedtime) == ["23:00"])
+        }
+    }
+
     @Test func stagedSourceWinsOverUnstaged() {
         let staged = blocks(at(8, 23, 0), [(60, .deep), (300, .core), (60, .rem)], source: "Sleep Cycle")
         let plain = blocks(at(8, 22, 50), [(440, .asleepUnspecified)], source: "Óra")

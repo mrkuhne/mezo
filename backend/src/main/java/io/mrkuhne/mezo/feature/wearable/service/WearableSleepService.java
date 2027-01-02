@@ -75,7 +75,8 @@ public class WearableSleepService {
                                LocalDate windowFrom, LocalDate windowTo) {
         WearableBatches.requireAtMost(sent.size(), properties.maxSleepNights());
         requireValidWindow(windowFrom, windowTo, sent.stream().map(SleepNightIn::getDate).toList());
-        List<SleepNightIn> nights = sent.stream().filter(n -> daytime(n.getBedtime(), n.getWakeup()).isEmpty()).toList();
+        List<SleepNightIn> nights = sent.stream()
+            .filter(n -> DaytimeSleepService.hoursOf(n.getBedtime(), n.getWakeup()).isEmpty()).toList();
         sent.stream().filter(n -> !nights.contains(n)).forEach(n -> keepAsDaytime(createdBy, n));
         Set<String> insertedIds = new HashSet<>();
         BigDecimal before = lengthOf(createdBy, today);
@@ -92,7 +93,7 @@ public class WearableSleepService {
             }
         }
         if (windowFrom != null && windowTo != null) {
-            deleteMissingInWindow(createdBy, nights, windowFrom, windowTo);
+            deleteMissingInWindow(createdBy, sent, windowFrom, windowTo);
         }
         nights.stream().max(Comparator.comparing(SleepNightIn::getDate))
             .filter(newest -> insertedIds.contains(newest.getExternalId()))
@@ -113,8 +114,8 @@ public class WearableSleepService {
     public void replaceDaytime(UUID createdBy, LocalDate from, LocalDate to, List<DaytimeSleepIn> sleeps) {
         requireValidWindow(from, to, sleeps.stream().map(DaytimeSleepIn::getDate).toList());
         List<DaytimeSleep> sent = sleeps.stream().map(s -> new DaytimeSleep(s.getDate(), LocalTime.parse(s.getStart()),
-            LocalTime.parse(s.getEnd()), s.getAsleepMin(), s.getSourceApp())).toList();
-        if (sent.stream().anyMatch(s -> !s.start().isBefore(s.end()))
+            LocalTime.parse(s.getEnd()), s.getAsleepMin(), s.getSourceApp(), false)).toList();
+        if (sent.stream().anyMatch(s -> !DaytimeSleepService.isDaytime(s.start(), s.end()))
                 || sent.stream().map(s -> s.date().atTime(s.start())).distinct().count() < sent.size()) {
             throw invalidWindow();
         }
@@ -122,27 +123,18 @@ public class WearableSleepService {
         daytimeSleeps.replace(createdBy, from, to, sent);
     }
 
-    /** The two clock times, when they are those of a daytime sleep. */
-    private static Optional<LocalTime[]> daytime(String bedtime, String wakeup) {
-        try {
-            LocalTime bed = LocalTime.parse(bedtime);
-            LocalTime wake = LocalTime.parse(wakeup);
-            return DaytimeSleepService.isDaytime(bed, wake) ? Optional.of(new LocalTime[] {bed, wake}) : Optional.empty();
-        } catch (DateTimeParseException | NullPointerException e) {
-            return Optional.empty(); // without two clock times there is nothing to tell it by: a night as before
-        }
-    }
-
     private void keepAsDaytime(UUID createdBy, SleepNightIn n) {
-        LocalTime[] hours = daytime(n.getBedtime(), n.getWakeup()).orElseThrow();
+        DaytimeSleepService.Hours hours = DaytimeSleepService.hoursOf(n.getBedtime(), n.getWakeup()).orElseThrow();
         retireDaytimeNights(createdBy, n.getDate(), n.getDate());
         int minutes = n.getDurationH().multiply(BigDecimal.valueOf(60)).setScale(0, RoundingMode.HALF_UP).intValue();
-        daytimeSleeps.add(createdBy, new DaytimeSleep(n.getDate(), hours[0], hours[1], Math.max(1, minutes), n.getSourceApp()));
+        daytimeSleeps.add(createdBy, new DaytimeSleep(n.getDate(), hours.start(), hours.end(),
+            Math.max(1, minutes), n.getSourceApp(), false));
     }
 
+    /** A rating goes with it: it was said of the afternoon, and a row left with these hours would still be a night. */
     private void retireDaytimeNights(UUID createdBy, LocalDate from, LocalDate to) {
-        healthNights(createdBy, from, to).stream().filter(row -> daytime(row.getBedtime(), row.getWakeup()).isPresent())
-            .forEach(this::retire);
+        healthNights(createdBy, from, to).stream()
+            .filter(row -> DaytimeSleepService.hoursOf(row.getBedtime(), row.getWakeup()).isPresent()).forEach(this::remove);
         repository.flush();
     }
 
@@ -241,11 +233,15 @@ public class WearableSleepService {
             SleepNightMerge.demoteToManual(row);
             repository.saveAndFlush(row);
         } else {
-            // Free the id so a later re-send of this night is a fresh insert, not a "stays deleted" skip.
-            row.setExternalId(null);
-            repository.saveAndFlush(row);
-            repository.delete(row);
+            remove(row);
         }
+    }
+
+    private void remove(SleepLogEntity row) {
+        // Free the id so a later re-send of this night is a fresh insert, not a "stays deleted" skip.
+        row.setExternalId(null);
+        repository.saveAndFlush(row);
+        repository.delete(row);
     }
 
     private static void requireValidWindow(LocalDate from, LocalDate to, List<LocalDate> days) {

@@ -444,6 +444,7 @@ struct HealthSyncTests {
     /// The one he deleted from Health goes from the server too: the window is sent even with nothing in it.
     @Test func anEmptyWindowIsSentToo() async {
         markSynced("2026-11-08"); setAnchor("sleep")
+        health.nights = night(9)
         health.freshSleep = night(9)
         okEverything()
         await sync().syncAll()
@@ -464,6 +465,42 @@ struct HealthSyncTests {
         await sync().syncAll()
         #expect(health.froms.count == 1)
         #expect(bodies("replaceDaytimeSleeps").count == 1)
+    }
+
+    /// No access to the sleep, or Health has not filled yet: that is no news about the days.
+    @Test func anEmptyReadWipesNothing() async {
+        okEverything()
+        await sync().syncAll()
+        #expect(bodies("replaceDaytimeSleeps").isEmpty)
+        #expect(!store.bool(forKey: daytimeKey))
+    }
+
+    /// The first run that knows of them may meet a deletion: the nights still go as a window, or the deleted one stays.
+    @Test func aDeletionOnTheFirstRunStillClearsTheWindow() async {
+        markSynced("2026-11-08"); setAnchor("sleep")
+        store.removeObject(forKey: daytimeKey)
+        health.nights = nap(1) + night(9)
+        health.deletedSleep = [UUID()]
+        okEverything()
+        await sync().syncAll()
+        #expect(bodies("ingestSleepNights").first?.contains("windowFrom") == true)
+        #expect(bodies("replaceDaytimeSleeps").first?.contains(#""date":"2026-11-01""#) == true)
+        #expect(store.bool(forKey: daytimeKey))
+    }
+
+    /// An older server must not stop the steps, the workouts and the pulse: it is asked again the next time.
+    @Test func aServerWithoutThemHoldsNothingUp() async {
+        markSynced("2026-11-08"); setAnchor("sleep")
+        health.nights = night(9)
+        health.freshSleep = night(9)
+        let s = HealthSync(client: makeClient(tokens: MemoryTokenStore("t"), transport: stub), health: health,
+                           calendar: calendarReader, store: store, userId: user, now: { [now] in now }, cal: cal)
+        stub.on("replaceDaytimeSleeps", .status(404))
+        okEverything()
+        await s.syncAll()
+        #expect(s.phase != .failed(.server))
+        #expect(store.data(forKey: anchorKey("sleep")) != Data("old-sleep".utf8))
+        #expect(!store.bool(forKey: daytimeKey))
     }
 
     @Test func daytimeFailureKeepsTheAnchorAndRunsAgain() async {

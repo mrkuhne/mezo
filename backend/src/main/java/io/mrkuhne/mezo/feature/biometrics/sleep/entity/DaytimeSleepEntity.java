@@ -48,4 +48,8 @@ public class DaytimeSleepEntity extends OwnedEntity {
 
     @Column(name = "source_app", length = 80)
     private String sourceApp;
+
+    /** He wrote it in himself: the phone does not know of it. */
+    @Column(nullable = false)
+    private boolean typed;
 }

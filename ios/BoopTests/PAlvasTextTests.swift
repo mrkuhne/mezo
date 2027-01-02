@@ -52,6 +52,14 @@ struct PAlvasTextTests {
         #expect(PAlvasText.napDay("2026-11-08", today: "2026-11-10") == "November 8., vasárnap")
         #expect(PAlvasText.napTimes(.init(date: "2026-11-10", start: "13:10", end: "14:05", totalMin: 50)) == "13:10 és 14:05 között")
         #expect(PAlvasText.symbol(.init(kind: "nap", time: "13:10", title: "Nappali alvás", text: "")) == "sun.max.fill")
+        #expect(PAlvasText.symbol(.init(kind: "nap", time: "21:30", title: "Esti alvás", text: "")) == "moon.zzz.fill")
+    }
+
+    @Test func anEveningSleepIsNotCalledADaytimeOne() {
+        func nap(_ start: String) -> DaytimeSleep { .init(date: "2026-11-10", start: start, end: "23:40", totalMin: 40) }
+        #expect(PAlvasText.napsHead([nap("17:59")]).title == "Alvás napközben")
+        #expect(PAlvasText.napsHead([nap("18:00")]).title == "Alvás este")
+        #expect(PAlvasText.napsHead([nap("21:30"), nap("13:10")]).title == "Alvás napközben és este")
     }
 
     @Test func theQuestionCarriesTheNight() {

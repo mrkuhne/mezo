@@ -12,7 +12,8 @@ struct PAlvasNappalCard: View {
     var body: some View {
         let (rows, count) = PAlvasText.naps(sleeps, today: today)
         if !rows.isEmpty {
-            PCCalmCard("Alvás napközben", icon: "sun.max.fill", hue: .sleep, status: "Az éjszakáid átlagába nem számít bele.",
+            let head = PAlvasText.napsHead(rows)
+            PCCalmCard(head.title, icon: head.icon, hue: .sleep, status: "Az éjszakáid átlagába nem számít bele.",
                        quiet: true, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(rows) { s in

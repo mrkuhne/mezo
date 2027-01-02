@@ -16,7 +16,8 @@ import BoopAPI
 ///   (`sourceApp`) and the average heart rate over its asleep intervals (`sleepingHr`).
 /// - *Daytime sleeps* (mezo-r36n9.618): built from the same read as the nights and sent for the same days, all of them
 ///   at once, so one that is gone from Health goes from the server too. The first run that knows of them reads the
-///   60 days again: an older app sent some as nights.
+///   60 days again: an older app sent some as nights. An empty read says nothing (no access, or Health has not filled
+///   yet) and is not sent; a server that does not know them yet is asked again on the next run.
 /// - *Workouts* and the *discrete samples* (HRV, breathing, SpO2, wrist temperature, VO2max, HR recovery,
 ///   walking HR, body mass/fat/lean, mindful, State of Mind, breathing disturbances): anchored reads, the
 ///   first one (no anchor) from 60 days back. Added → ingest; deleted uuids → `deleteHealthRecords`.
@@ -194,8 +195,10 @@ public final class HealthSync {
             let firstDay = dayString(nightFrom, cal)
             let slept = try await health.sleepSamples(from: nightFrom.addingTimeInterval(-18 * 3600), to: end)
             let drafts = buildNightDrafts(slept, calendar: cal).filter { $0.night.date >= firstDay }
-            daytime = .init(from: firstDay, to: dayString(end, cal),
-                            sleeps: buildDaytimeSleeps(slept, calendar: cal).filter { $0.date >= firstDay })
+            if !slept.isEmpty || !sleepChange.deletedIds.isEmpty {
+                daytime = .init(from: firstDay, to: dayString(end, cal),
+                                sleeps: buildDaytimeSleeps(slept, calendar: cal).filter { $0.date >= firstDay })
+            }
             for d in drafts {
                 var night = d.night
                 if !d.asleep.isEmpty, let avg = try await health.heartRate(during: d.asleep)?.avg {
@@ -253,8 +256,13 @@ public final class HealthSync {
             step()
         }
         if let daytime {
-            try check(try await client.replaceDaytimeSleeps(body: .json(daytime)))
-            store.set(true, forKey: daytimeKey)
+            let answer = try await client.replaceDaytimeSleeps(body: .json(daytime))
+            if case .undocumented(statusCode: 404, _) = answer {
+                store.removeObject(forKey: daytimeKey)
+            } else {
+                try check(answer)
+                store.set(true, forKey: daytimeKey)
+            }
             step()
         }
         saveAnchor(sleepChange.anchor, "sleep")

@@ -119,6 +119,13 @@ enum PAlvasText {
         return (Array(recent.prefix(show)), recent.count)
     }
 
+    /// From 18:00 it is an evening sleep, as the server calls it too („Esti alvás" among the hours before the night).
+    static func napsHead(_ rows: [DaytimeSleep]) -> (title: String, icon: String) {
+        let evenings = rows.filter { $0.start >= "18:00" }.count
+        return evenings == 0 ? ("Alvás napközben", "sun.max.fill")
+            : evenings == rows.count ? ("Alvás este", "moon.zzz.fill") : ("Alvás napközben és este", "sun.max.fill")
+    }
+
     /// „Ma", „Tegnap", „December 30., szerda".
     static func napDay(_ date: String, today: String) -> String {
         guard let d = parsed(date), let t = parsed(today) else { return date }
@@ -139,7 +146,7 @@ enum PAlvasText {
     static func symbol(_ i: NightBefore.Item) -> String {
         switch i.kind {
         case "bedtime": "bed.double.fill"
-        case "nap": "sun.max.fill"
+        case "nap": i.title == "Esti alvás" ? "moon.zzz.fill" : "sun.max.fill"
         case "dusk": "sunset.fill"
         case "training": i.title == "Röplabda" ? "volleyball.fill" : i.title == "Edzés" ? "dumbbell.fill" : "figure.run"
         case "load": "bolt.fill"

@@ -13,9 +13,11 @@ public struct NightDraft: Sendable {
 /// - Samples of each source are split into sessions where asleep samples are > 90 min apart.
 /// - A session that began at 10:00 or later and ended on the same day is a daytime sleep, not a night
 ///   (owner, 2027-01-02, mezo-r36n9.618): `buildDaytimeSleeps` keeps those apart.
-/// - Several sessions on the same wake day (several apps writing the same night): the best source wins —
-///   Apple Watch (Apple's own bundle on a Watch) → ring apps (Oura, Ultrahuman, RingConn) → Sleep Cycle →
-///   any other app; between equals the one with the most staged minutes (deep + REM + core), then the longest.
+/// - Several apps writing the same sleep: the best source wins — Apple Watch (Apple's own bundle on a Watch) → ring
+///   apps (Oura, Ultrahuman, RingConn) → Sleep Cycle → any other app; between equals the one with the most staged
+///   minutes (deep + REM + core), then the longest.
+/// - Several sleeps that ended on the same day: the longest is the night, whichever app saw it. A doze the Watch saw at
+///   nine does not push out the night of the ring.
 /// - `externalId` is per night (`hk-night-<wake day>`) so a re-sync or a source change never
 ///   duplicates a night on the server; `sourceApp` names the winning source.
 public func buildNightDrafts(_ samples: [SleepSample], calendar: Calendar) -> [NightDraft] {
@@ -31,25 +33,27 @@ public func buildNightDrafts(_ samples: [SleepSample], calendar: Calendar) -> [N
 public func buildDaytimeSleeps(_ samples: [SleepSample], calendar: Calendar) -> [Components.Schemas.DaytimeSleepIn] {
     let all = sessions(bySource: samples)
     let nights = nights(among: all, calendar).values
-    var kept: [SleepSession] = []
-    for s in all.filter({ $0.isDaytime(calendar) && $0.asleep >= shortestDaytimeSleepMin })
-        .sorted(by: { $0.beats($1) || (!$1.beats($0) && $0.bed < $1.bed) })
-    where !nights.contains(where: s.overlaps) && !kept.contains(where: s.overlaps) { kept.append(s) }
-    return kept.sorted { $0.bed < $1.bed }.map { s in
+    let daytime = all.filter { s in
+        s.isDaytime(calendar) && s.asleep >= shortestDaytimeSleepMin && !nights.contains(where: s.overlaps)
+    }
+    return eachOnce(daytime).sorted { $0.bed < $1.bed }.map { s in
         .init(date: dayString(s.bed, calendar), start: hhmm(s.bed, calendar), end: hhmm(s.wake, calendar),
               asleepMin: s.asleep, sourceApp: s.app)
     }
 }
 
-/// The best session of every wake day.
+/// The night of every wake day.
 private func nights(among all: [SleepSession], _ calendar: Calendar) -> [String: SleepSession] {
-    var best: [String: SleepSession] = [:]
-    for session in all where !session.isDaytime(calendar) {
-        let day = dayString(session.wake, calendar)
-        if let current = best[day], !session.beats(current) { continue }
-        best[day] = session
-    }
-    return best
+    Dictionary(grouping: all.filter { !$0.isDaytime(calendar) }, by: { dayString($0.wake, calendar) })
+        .compactMapValues { eachOnce($0).max { $0.asleep < $1.asleep } }
+}
+
+/// Of the sessions that overlap (the same sleep, seen by several apps) only the best one.
+private func eachOnce(_ sessions: [SleepSession]) -> [SleepSession] {
+    var kept: [SleepSession] = []
+    for s in sessions.sorted(by: { $0.beats($1) || (!$1.beats($0) && $0.bed < $1.bed) })
+    where !kept.contains(where: s.overlaps) { kept.append(s) }
+    return kept
 }
 
 /// The nights without the sleeping heart rate (see `buildNightDrafts`).

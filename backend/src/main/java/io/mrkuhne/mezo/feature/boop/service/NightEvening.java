@@ -191,7 +191,7 @@ final class NightEvening {
                 capital(accusative(length(n.asleepMin()))) + " aludtál, és " + hhmm(n.end()) + "-kor ébredtél, "
                     + by(length(before)) + " lefekvés előtt.",
                 n.asleepMin() >= LONG_NAP_MIN || n.asleepMin() >= NAP_MIN && before < NAP_CLOSE_MIN),
-                "Ha napközben már aludtál, este kevésbé vagy álmos, ezért nehezebb lehet elaludni, és rövidebb lehet az éjszaka.");
+                "Ha lefekvés előtt már aludtál, kevésbé vagy álmos, ezért nehezebb lehet elaludni, és rövidebb lehet az éjszaka.");
         }
     }
 
