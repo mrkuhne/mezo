@@ -95,7 +95,8 @@ enum ChatPreview {
                 open?.hasPrefix("chatLearn") == true ? TurnMemory(learned: [.init(id: "l1", text: "Anna: kedden úszik", personId: "p1")],
                                                  proposed: [.init(id: "c1", text: "A megbeszélésekkel teli napokon gyengébb az esti edzésed."),
                                                             .init(id: "c2", text: "Kedden és csütörtökön edzel este.",
-                                                                  relationLine: "Ezt váltja: Hétfőn és szerdán edzel este.", canKeepBoth: true)])
+                                                                  relationLine: "Ezt váltja: Hétfőn és szerdán edzel este.", canKeepBoth: true)],
+                                                 letGo: [.init(id: "g1", text: "Anna: hétfőn úszik", personId: "p1")])
                     : TurnMemory()
             },
             decideCandidate: { _, _ in if open == "chatLearnFail" { throw PlanFetchError.server }; return nil },
@@ -104,6 +105,7 @@ enum ChatPreview {
             .withQuestions(["Hogyan aludtam a héten?", "Mennyire lesz nehéz a mai napom?", "Mit egyek edzés előtt?"])
             .withPreviewPhotos()
             .withPreviewCards()
+            .withPreviewRestore(fails: open == "chatLearnFail")
     }
 
     /// The answer arriving word by word; `chatBroken` stops halfway.
@@ -153,6 +155,14 @@ extension ChatAPI {
                               snippet: "Lehet, hogy a cipőm miatt fáj a lábam futás után?", kind: .meaning),
             ])
         }
+        return api
+    }
+}
+
+private extension ChatAPI {
+    func withPreviewRestore(fails: Bool) -> ChatAPI {
+        var api = self
+        api.restoreLetGo = { _ in if fails { throw PlanFetchError.server } }
         return api
     }
 }

@@ -56,4 +56,38 @@ public class PersonFactEntity extends OwnedEntity {
     @Column(nullable = false) private boolean active = true;
     @Column(name = "include_in_prompt", nullable = false) private boolean includeInPrompt = true;
     @Column(name = "seen_at") private Instant seenAt;
+
+    /** mezo-r36n9.485.52: why it is off. Null with {@code active = false}: switched off before this was recorded. */
+    public static final String RETIRED_REPLACED = "replaced";
+    public static final String RETIRED_RETRACTED = "retracted";
+    /** He took it back, or forgot the message it came from: never offered again. */
+    public static final String RETIRED_UNDONE = "undone";
+    @Column(name = "retired_at") private Instant retiredAt;
+    @Column(name = "retired_how") private String retiredHow;
+    /** The chat message or the day that switched it off. */
+    @Column(name = "retired_by_ref") private String retiredByRef;
+    @Column(name = "replaced_by_id", columnDefinition = "uuid") private UUID replacedById;
+    /** He brought it back: the nightly renewal by kind leaves it alone. */
+    @Column(name = "kept_at") private Instant keptAt;
+
+    public void retire(String how, String byRef) {
+        active = false;
+        retiredHow = how;
+        retiredAt = Instant.now();
+        retiredByRef = byRef;
+        replacedById = null;
+    }
+
+    public void reinstate() {
+        active = true;
+        retiredHow = null;
+        retiredAt = null;
+        retiredByRef = null;
+        replacedById = null;
+    }
+
+    /** Let go by Atlas, not by him: this can come back. */
+    public boolean isLetGo() {
+        return !active && (RETIRED_REPLACED.equals(retiredHow) || RETIRED_RETRACTED.equals(retiredHow));
+    }
 }

@@ -41,6 +41,12 @@ public struct TudasClient: Sendable {
         try decodeFact(try await raw.sendRaw(.post, "/api/companion/fact/\(id)/reopen", operationID: "reopenFact"))
     }
 
+    /// „Megint igaz” on a fact Atlas let go about a person (mezo-r36n9.485.52).
+    public func restorePersonFact(personID: String, factID: String) async throws(PlanFetchError) -> PersonFact {
+        try await raw.send(.post, "/api/people/\(personID)/facts/\(factID)/restore", operationID: "restorePersonFact",
+                           body: Optional<String>.none)
+    }
+
     public func evidence(factID: String) async throws(PlanFetchError) -> [FactEvidenceItem] {
         try await raw.get("/api/companion/fact/\(factID)/evidence", operationID: "getFactEvidence",
                           as: LenientList<FactEvidenceItem>.self).items

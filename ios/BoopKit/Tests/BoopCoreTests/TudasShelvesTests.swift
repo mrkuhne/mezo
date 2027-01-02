@@ -208,6 +208,27 @@ struct TudasChangeHistoryTests {
         #expect(!f.ended && f.endedLine == nil)
     }
 
+    /// mezo-r36n9.485.52: one shelf for both, by the day it ended; the person is named, the cache keeps it.
+    @Test func letGoPersonFactsJoinTheEndedShelf() throws {
+        let noon = ISO8601DateFormatter().date(from: "2026-11-15T12:00:00Z")!
+        let anna = PersonSummary(id: "p1", name: "Anna", facts: [PersonFact(id: "n1", personId: "p1", text: "Kedden úszik.")],
+                                 letGoFacts: [PersonFact(id: "g1", personId: "p1", text: "Hétfőn úszik.", active: false, retiredAt: noon,
+                                                         retiredHow: "replaced", replacedByText: "Kedden úszik."),
+                                              PersonFact(id: "g2", personId: "p1", text: "Költözik.", active: false, retiredAt: noon,
+                                                         retiredHow: "retracted")])
+        let kept = try JSONDecoder().decode(PersonSummary.self, from: JSONEncoder().encode(anna))
+        #expect(kept == anna)
+        let p = TudasShelves.build(facts: [Self.fact("e1", ended: true, validTo: "2026-10-31", how: "closed"),
+                                           Self.fact("e2", ended: true, validTo: "2026-11-28", how: "expired")],
+                                   people: [kept], portrait: nil, usage: [], now: noon)
+        let refs = p.endedRefs.map(\.fact)
+        #expect(refs.map(\.id) == ["e2", "g1", "g2", "e1"])
+        #expect(refs[1].endedLine == "nov. 15-ig · újabb váltotta" && refs[2].endedLine == "nov. 15-ig · szerinted nem igaz")
+        #expect(refs[1].personName == "Anna" && refs[1].personID == "p1" && refs[1].canReopen && refs[1].replacedByText == "Kedden úszik.")
+        #expect(refs[0].personName == nil)
+        #expect(p.people.first?.facts.map(\.id) == ["n1"])
+    }
+
     @Test func endedFactsLeaveEveryShelfAndSitOnTheEndedShelfNewestFirst() {
         let usage = [FactUsage(factId: "e1", total: 9, places: ["chat": 9], lastUsedAt: nil, recent: [])]
         let p = TudasShelvesTests.build(

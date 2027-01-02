@@ -131,7 +131,8 @@ public class ForgetService {
             return java.util.Set.of();
         }
         forgetNotifications(userId, List.of(origin.getId()), MemoryForgetVetoEntity.factTextVetoKey(origin.getFactText()));
-        if (origin.isActive()) {
+        // one Atlas had let go already is closed too, or it could be brought back (mezo-r36n9.485.52)
+        if (!io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.RETIRED_UNDONE.equals(origin.getRetiredHow())) {
             people.undo(userId, origin.getPersonId(), origin.getId());
         }
         return blockOriginTurn(userId, origin);

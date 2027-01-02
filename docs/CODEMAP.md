@@ -613,7 +613,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 434 IT + 227 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 435 IT + 227 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AnchoredConversationIT`, `AnswerAttributionIT`,
     `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`, `AtlasEndedFactLegacyIT`, `AtlasFactBookkeepingIT`,
     `AtlasMemoryGuardsIT`, `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`,
@@ -713,24 +713,25 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `PeopleRecallStreamIT`, `PeopleRecallSwitchOffIT`, `PeriodSummaryPersistenceIT`, `PeriodSummaryServiceIT`,
     `PersistentPainRuleIT`, `PersonExtractionMemoryDisabledIT`, `PersonExtractionMemoryIT`,
     `PersonExtractionServiceIT`, `PersonFactExtractionServiceIT`, `PersonFactLinkedContextIT`,
-    `PersonFactStructuredOffIT`, `PersonGraphEdgeAdapterIT`, `PersonalBaselineContextIT`, `PersonalContextAssemblerIT`,
-    `PersonalContextConversationIT`, `PersonalRecordIT`, `PersonalRecordLimitsIT`, `PoorRestednessRuleIT`,
-    `PostTurnActorIT`, `ProfileAssemblerIT`, `ProfileAssemblerJobIT`, `ProfileAssemblerJobSwitchOffIT`,
-    `ProfileAssemblerMemoryDisabledIT`, `ProfileAssemblerMemoryIT`, `ProfileAssemblerWindowHeaderIT`,
-    `ProfilePromptAssemblerFailureIT`, `ProfilePromptAssemblerIT`, `ProfilePropertiesIT`, `ProfileSourceFindersIT`,
-    `PromptCacheWireIT`, `ProtocolLapseRuleSwitchOffIT`, `ProvenanceRetentionJobIT`, `QuarterlyPropertiesIT`,
-    `QuarterlyReviewJobIT`, `QuarterlyReviewJobProfileSwitchOffIT`, `QuarterlyReviewJobSwitchOffIT`,
-    `QuarterlyReviewMemoryDisabledIT`, `QuarterlyReviewMemoryIT`, `QuarterlyReviewPayloadIT`,
-    `QuarterlyReviewServiceIT`, `QuickNoticeBudgetOffIT`, `QuickNoticePushOffIT`, `QuickNoticeServiceIT`,
-    `RecallScopeIT`, `ReflectionDigestServiceIT`, `ReflectionJobIT`, `ReflectionJobStepIsolationIT`,
-    `ReflectionJobSwitchOffIT`, `ReflectionJobTierIT`, `ReflectionMemoryGatewayIT`, `ReflectionReplyServiceIT`,
-    `RememberFailedBlockIT`, `SeasonToolsRenderIT`, `SensitivityGateFactsIT`, `SensitivityGateOffIT`,
-    `SensitivityGateSurfacesIT`, `SettleConflictsApiIT`, `SettleConflictsIT`, `SettleConflictsOffIT`,
-    `SingleStoreForgetIT`, `SingleStoreMemoryWriterIT`, `SleepLogDetailRenderIT`, `StreamActorAttributionIT`,
-    `TextSignalCatchUpIT`, `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`, `TextSignalNameNormalizationIT`,
-    `TextSignalSeriesIT`, `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`, `TrainingNoteMentionSweepIT`,
-    `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`, `TurnPipelineIT`,
-    `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`, `UserModelTurnIT`, `WeekContextRendererIT`
+    `PersonFactStructuredOffIT`, `PersonFactWayBackIT`, `PersonGraphEdgeAdapterIT`, `PersonalBaselineContextIT`,
+    `PersonalContextAssemblerIT`, `PersonalContextConversationIT`, `PersonalRecordIT`, `PersonalRecordLimitsIT`,
+    `PoorRestednessRuleIT`, `PostTurnActorIT`, `ProfileAssemblerIT`, `ProfileAssemblerJobIT`,
+    `ProfileAssemblerJobSwitchOffIT`, `ProfileAssemblerMemoryDisabledIT`, `ProfileAssemblerMemoryIT`,
+    `ProfileAssemblerWindowHeaderIT`, `ProfilePromptAssemblerFailureIT`, `ProfilePromptAssemblerIT`,
+    `ProfilePropertiesIT`, `ProfileSourceFindersIT`, `PromptCacheWireIT`, `ProtocolLapseRuleSwitchOffIT`,
+    `ProvenanceRetentionJobIT`, `QuarterlyPropertiesIT`, `QuarterlyReviewJobIT`,
+    `QuarterlyReviewJobProfileSwitchOffIT`, `QuarterlyReviewJobSwitchOffIT`, `QuarterlyReviewMemoryDisabledIT`,
+    `QuarterlyReviewMemoryIT`, `QuarterlyReviewPayloadIT`, `QuarterlyReviewServiceIT`, `QuickNoticeBudgetOffIT`,
+    `QuickNoticePushOffIT`, `QuickNoticeServiceIT`, `RecallScopeIT`, `ReflectionDigestServiceIT`, `ReflectionJobIT`,
+    `ReflectionJobStepIsolationIT`, `ReflectionJobSwitchOffIT`, `ReflectionJobTierIT`, `ReflectionMemoryGatewayIT`,
+    `ReflectionReplyServiceIT`, `RememberFailedBlockIT`, `SeasonToolsRenderIT`, `SensitivityGateFactsIT`,
+    `SensitivityGateOffIT`, `SensitivityGateSurfacesIT`, `SettleConflictsApiIT`, `SettleConflictsIT`,
+    `SettleConflictsOffIT`, `SingleStoreForgetIT`, `SingleStoreMemoryWriterIT`, `SleepLogDetailRenderIT`,
+    `StreamActorAttributionIT`, `TextSignalCatchUpIT`, `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`,
+    `TextSignalNameNormalizationIT`, `TextSignalSeriesIT`, `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`,
+    `TrainingNoteMentionSweepIT`, `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`,
+    `TurnPipelineIT`, `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`, `UserModelTurnIT`,
+    `WeekContextRendererIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `AppNotificationPopulator`,
     `BiometricProfilePopulator`, `CalendarEventPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`,
     `CompanionMessagePopulator`, `CompanionPreferencesPopulator`, `DailyMetricPopulator`, `DailySummaryPopulator`,
@@ -1374,16 +1375,18 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `PersonNeedles`, `PersonSavedEvent`, `ReflectionMentionListener`
   - **controllers→contract:** `PeopleController`→`PeopleApi`
   - **mappers:** `PeopleMapper`
+  - **config:** `LetGoWireConfiguration`, `PeopleProperties`
   - **other:** `MentionSeedData`, `PeopleMezoNoteSource`, `PeopleSeedData`, `PersonGraphEdgeSource`
-- **Contract** `api/feature/people/people.yml` — 11 operations
+- **Contract** `api/feature/people/people.yml` — 12 operations
   - **endpoints:** GET /api/people · POST /api/people · PUT /api/people/{personId} · DELETE /api/people/{personId} ·
     POST /api/people/{personId}/mentions · DELETE /api/people/{personId}/mentions/{mentionId} · GET /api/people/facts ·
     DELETE /api/people/{personId}/facts/{factId} · PATCH /api/people/{personId}/facts/{factId} ·
-    POST /api/people/{personId}/facts/seen · POST /api/people/{personId}/decision
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/people` — 10 IT + 1 unit
+    POST /api/people/{personId}/facts/{factId}/restore · POST /api/people/{personId}/facts/seen ·
+    POST /api/people/{personId}/decision
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/people` — 11 IT + 1 unit
   - **ITs:** `MentionDetectionListenerIT`, `MentionDetectionServiceIT`, `MentionDetectionSwitchOffIT`,
     `MentionSignalProjectionIT`, `PeopleChatContextIT`, `PeopleContractIT`, `PeopleMezoNoteIT`, `PeopleServiceIT`,
-    `PersonFactControllerIT`, `PersonFactServiceIT`
+    `PersonFactControllerIT`, `PersonFactServiceIT`, `PersonFactWayBackOffIT`
   - **populators:** `CompanionMessagePopulator`, `DatabasePopulator`, `MentionPopulator`, `PersonPopulator`,
     `UserPopulator`
 

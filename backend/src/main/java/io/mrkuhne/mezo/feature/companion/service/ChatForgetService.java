@@ -174,6 +174,10 @@ public class ChatForgetService {
         if (mentions != null) {
             mentions.forgetBySourceRefs(userId, ChatMentionListener.SOURCE_REF_KIND, userMessageIds);
         }
+        PersonFactService facts = personFactService.getIfAvailable();
+        if (facts != null) {
+            facts.closeLetGoFrom(userId, userMessageIds); // mezo-r36n9.485.52: no way back to what a forgotten message said
+        }
     }
 
     private List<ChatMemoryItem> forgetItems(UUID userId, List<ChatMemoryItem> items, Forgotten batch) {

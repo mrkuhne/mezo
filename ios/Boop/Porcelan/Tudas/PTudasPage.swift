@@ -71,6 +71,7 @@ struct PTudasScreen: View {
 // MARK: - The page
 
 private struct PTudasShelfPage: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TudasStore.self) private var store: TudasStore?
     @Environment(LearningPauseStore.self) private var pause: LearningPauseStore?
     let onClose: () -> Void
@@ -212,7 +213,7 @@ private struct PTudasShelfPage: View {
         if !page.endedRefs.isEmpty {
             group(TudasShelves.endedName, line: "\(page.endedRefs.count) dolog") {
                 PCCarousel(items: page.endedRefs, pageWidthFraction: 0.78) { ref in
-                    factCard(ref, page: page, badge: "Korábban", resting: true, foot: ref.fact.endedLine ?? "")
+                    factCard(ref, page: page, badge: ref.fact.personName ?? "Korábban", resting: true, foot: ref.fact.endedLine ?? "")
                 }
             }
         }
@@ -262,7 +263,9 @@ private struct PTudasShelfPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 0)
                 if !foot.isEmpty && (!resting || badge != nil) {
-                    Text(foot).font(PCFont.label).foregroundStyle(PC.ink3).lineLimit(1)
+                    // a one-line foot would lose the „why” at the largest text
+                    Text(foot).font(PCFont.label).foregroundStyle(PC.ink3).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(PC.tilePadding)

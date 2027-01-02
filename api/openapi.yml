@@ -11094,6 +11094,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  '/api/people/{personId}/facts/{factId}/restore':
+    post:
+      tags:
+        - People
+      operationId: restorePersonFact
+      summary: >-
+        Bring back a person fact Atlas let go (an active one is returned as it
+        is)
+      parameters:
+        - name: personId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: factId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'The fact, active again'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonFactResponse'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: 'Fact missing or foreign, or the way-back switch is off'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            He took it back himself, nobody recorded why it is off, or an active
+            fact already says the same
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   '/api/people/{personId}/facts/seen':
     post:
       tags:
@@ -35128,6 +35176,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MemoryItemResponse'
+        letGo:
+          type: array
+          nullable: true
+          description: >-
+            mezo-r36n9.485.52 - person facts this message made Atlas let go;
+            each can be brought back. Absent when there is none or the way-back
+            switch is off.
+          items:
+            $ref: '#/components/schemas/TurnPersonFactResponse'
         learningPaused:
           type: boolean
           default: false
@@ -37040,6 +37097,25 @@ components:
         createdAt:
           type: string
           format: date-time
+        retiredAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            mezo-r36n9.485.52 - when a let-go fact was switched off; only on
+            letGoFacts.
+        retiredHow:
+          type: string
+          nullable: true
+          description: >-
+            mezo-r36n9.485.52 - why: replaced (something newer stands in its
+            place) or retracted (he said it is no longer so).
+        replacedByText:
+          type: string
+          nullable: true
+          description: >-
+            mezo-r36n9.485.52 - the active sentence that stands in its place
+            now, while it does.
     PersonResponse:
       type: object
       required:
@@ -37117,6 +37193,15 @@ components:
         facts:
           type: array
           description: 'S3 — a személy AKTÍV normalizált tényei, legfrissebb elöl.'
+          items:
+            $ref: '#/components/schemas/PersonFactResponse'
+        letGoFacts:
+          type: array
+          nullable: true
+          description: >-
+            mezo-r36n9.485.52 - what Atlas let go about the person and can bring
+            back, newest first. Absent when there is none or the way-back switch
+            is off.
           items:
             $ref: '#/components/schemas/PersonFactResponse'
         ties:

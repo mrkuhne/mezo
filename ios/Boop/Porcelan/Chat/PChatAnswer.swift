@@ -21,6 +21,7 @@ struct PChatAnswer: View {
     let onHide: (ChatMemory, Bool) -> Void
     let onDecide: (TurnMemory.Item, TurnMemory.Decision) -> Void
     let onUndo: (TurnMemory.Item) -> Void
+    let onRestore: (TurnMemory.Item) -> Void
     let onRetry: () -> Void
     var onDeepen: (() -> Void)? = nil
     var deepening = false
@@ -53,7 +54,7 @@ struct PChatAnswer: View {
                         .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
                 }
                 if let learned, !learned.isEmpty {
-                    PChatTurnMemory(memory: learned, problem: learnedProblem, onDecide: onDecide, onUndo: onUndo)
+                    PChatTurnMemory(memory: learned, problem: learnedProblem, onDecide: onDecide, onUndo: onUndo, onRestore: onRestore)
                 }
             }
         }
@@ -259,7 +260,7 @@ struct PChatRichText: View {
 
 // MARK: - What one question taught Atlas
 
-/// „Megjegyezném" (*Igen* / *Ne*), „Megjegyeztem" (*Visszavonom*), „Elfelejtettem": Atlas's own small notes, each in
+/// „Megjegyezném" (*Igen* / *Ne*), „Megjegyeztem" (*Visszavonom*), „Már nem érvényes" (*Megint igaz*), „Elfelejtettem": Atlas's own small notes, each in
 /// a well with the Atlas mark (read, with its one or two actions raised). Mirrors `TurnMemoryChips`.
 struct PChatTurnMemory: View {
     let memory: TurnMemory
@@ -268,11 +269,18 @@ struct PChatTurnMemory: View {
     var problem: TurnMemoryProblem? = nil
     let onDecide: (TurnMemory.Item, TurnMemory.Decision) -> Void
     let onUndo: (TurnMemory.Item) -> Void
+    let onRestore: (TurnMemory.Item) -> Void
+
+    /// An answer said in words under the note's sentence, where an icon alone could be read the other way round.
+    private struct WordAnswer { let title: String, hint: String, run: () -> Void }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(memory.proposed) { item in
-                note("Megjegyezném", item.text, note: item.note, both: item.canKeepBoth ? { onDecide(item, .keepBoth) } : nil) {
+                // mezo-r36n9.485.25: the third answer, when only he knows whether the two sentences exclude each other
+                note("Megjegyezném", item.text, note: item.note, word: item.canKeepBoth
+                     ? .init(title: "Mindkettő igaz", hint: "Megjegyzem, és a régit is megtartom") { onDecide(item, .keepBoth) } : nil,
+                     stacks: item.canKeepBoth) {
                     PCRoundButton("xmark", label: "Ne", size: 40) { onDecide(item, .reject) }
                     PCRoundButton("checkmark", label: "Igen, jegyezd meg", filled: true, size: 40) { onDecide(item, .accept) }
                 }
@@ -283,6 +291,13 @@ struct PChatTurnMemory: View {
                         PCRoundButton("arrow.uturn.backward", label: "Visszavonom", size: 40) { onUndo(item) }
                     }
                 }
+            }
+            ForEach(memory.letGo) { item in
+                note("Már nem érvényes", item.text,
+                     word: .init(title: "Megint igaz", hint: "Visszahozom, és újra számítok rá") { onRestore(item) }) { EmptyView() }
+            }
+            ForEach(memory.restored) { item in
+                note("Megint igaz", item.text) { EmptyView() }
             }
             ForEach(memory.forgotten) { item in
                 note("Elfelejtettem", item.text) { EmptyView() }
@@ -297,10 +312,10 @@ struct PChatTurnMemory: View {
         }
     }
 
-    private func note<Actions: View>(_ title: String, _ text: String, note: String? = nil, both: (() -> Void)? = nil,
+    private func note<Actions: View>(_ title: String, _ text: String, note: String? = nil, word: WordAnswer? = nil, stacks: Bool = false,
                                      @ViewBuilder actions: () -> Actions) -> some View {
         // three answers beside the words leave them no room at the largest text, so there the answers go under them
-        let under = both != nil && typeSize.isAccessibilitySize
+        let under = stacks && typeSize.isAccessibilitySize
         let row = under ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         return row {
             PCAtlasMark(size: 22)
@@ -312,15 +327,14 @@ struct PChatTurnMemory: View {
                     if let note { Text(note).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
                 }
                 .accessibilityElement(children: .combine)
-                // mezo-r36n9.485.25: the third answer, when only he knows whether the two sentences exclude each other
-                if let both {
-                    Button(action: both) {
-                        Text("Mindkettő igaz").font(PCFont.label.weight(.semibold)).foregroundStyle(PC.actionText)
+                if let word {
+                    Button(action: word.run) {
+                        Text(word.title).font(PCFont.label.weight(.semibold)).foregroundStyle(PC.actionText)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .padding(.bottom, -8)   // the word is small, its touch target reaches into the note's own margin
-                    .buttonStyle(PCPress()).accessibilityHint("Megjegyzem, és a régit is megtartom")
+                    .buttonStyle(PCPress()).accessibilityHint(word.hint)
                 }
             }
             if !under { Spacer(minLength: 4) }

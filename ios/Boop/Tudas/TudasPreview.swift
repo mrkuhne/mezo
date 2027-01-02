@@ -10,7 +10,7 @@ import BoopDesign
 
 enum TudasPreview {
     static let ops: Set<String> = ["getLearningPause", "startLearningPause", "endLearningPause", "listFacts", "getPeopleBootstrap", "getKnowledgePortrait", "getFactUsage", "getFactEvidence",
-                                   "updateFact", "confirmFact", "reopenFact", "forgetFact", "forgetFactVersion", "updatePersonFact", "undoPersonFact"]
+                                   "updateFact", "confirmFact", "reopenFact", "forgetFact", "forgetFactVersion", "updatePersonFact", "undoPersonFact", "restorePersonFact"]
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var facts: [[String: Any]] = seedFacts()
@@ -45,7 +45,8 @@ enum TudasPreview {
             case "listFacts": return json(state == "empty" ? [] : facts)
             case "getPeopleBootstrap":
                 return json(["persons": state == "empty" ? [] : people.map { p in
-                    var p = p; p["facts"] = personFacts[p["id"] as! String] ?? []; return p }, "mentions": []])
+                    var p = p; let mine = personFacts[p["id"] as! String] ?? []
+                    p["facts"] = mine.filter { $0["active"] as? Bool == true }; p["letGoFacts"] = mine.filter { $0["active"] as? Bool == false }; return p }, "mentions": []])
             case "getKnowledgePortrait":
                 return json(state == "empty" ? ["text": NSNull(), "groups": []] : ["text": portrait, "groups": groups,
                                                                                "generatedAt": "2026-12-10T06:00:00Z"])
@@ -69,6 +70,11 @@ enum TudasPreview {
             case "forgetFact", "forgetFactVersion":
                 facts.removeAll { $0["id"] as? String == parts.last }
                 return (HTTPResponse(status: .noContent), nil)
+            case "restorePersonFact":
+                let pid = parts.count >= 3 ? parts[2] : ""
+                guard let i = personFacts[pid]?.firstIndex(where: { $0["id"] as? String == parts.dropLast().last }) else { return (HTTPResponse(status: .notFound), nil) }
+                personFacts[pid]?[i]["active"] = true
+                return json(personFacts[pid]![i])
             case "updatePersonFact", "undoPersonFact":
                 let pid = parts.count >= 3 ? parts[2] : "", fid = parts.last ?? ""
                 guard let i = personFacts[pid]?.firstIndex(where: { $0["id"] as? String == fid }) else { return (HTTPResponse(status: .notFound), nil) }
@@ -189,9 +195,13 @@ enum TudasPreview {
         func pf(_ id: String, _ p: String, _ t: String) -> [String: Any] {
             ["id": id, "personId": p, "factText": t, "active": true, "includeInPrompt": true, "createdAt": day(30)]
         }
-        return ["p1": [pf("a1", "p1", "Vegetáriánus."), pf("a2", "p1", "Szombatonként együtt főztök."),
+        /// What Atlas let go about them (mezo-r36n9.485.52).
+        func letGo(_ id: String, _ p: String, _ t: String, age: Int, how: String, now: String? = nil) -> [String: Any] {
+            var f = pf(id, p, t); f["active"] = false; f["retiredAt"] = day(age); f["retiredHow"] = how; f["replacedByText"] = now ?? NSNull(); return f
+        }
+        return ["p1": [letGo("g1", "p1", "Hétfőnként úszik.", age: 2, how: "replaced", now: "Keddenként úszik."), pf("a4", "p1", "Keddenként úszik."), pf("a1", "p1", "Vegetáriánus."), pf("a2", "p1", "Szombatonként együtt főztök."),
                        pf("a3", "p1", "Tavasszal félmaratont fut.")],
-                "p2": [pf("b1", "p2", "Vele jársz kirándulni."), pf("b2", "p2", "Ő ajánlotta a konditermet.")],
+                "p2": [letGo("g2", "p2", "Új állást keres.", age: 9, how: "retracted"), pf("b1", "p2", "Vele jársz kirándulni."), pf("b2", "p2", "Ő ajánlotta a konditermet.")],
                 "p3": [pf("e1", "p3", "Vasárnap hívod.")]]
     }
 }
