@@ -18,6 +18,13 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2027-01-02 — One shared week of gym and sport, part 1 (`mezo-r36n9.640`, plan
+> [`2027-01-02-atlas-edzes-kozos-het.md`](../superpowers/plans/2027-01-02-atlas-edzes-kozos-het.md)).** The Rutin's sport step shows one
+> card per sport and its sheet (`PHetiRendCard`, `PSportlapSheet`) instead of how-often and how-long steppers; every slot keeps its
+> own hour, length, kind and place (`BoopCore/Rutin/RutinSports.swift`), and a new Rutin starts from the sports he has. The day
+> card's check logs the day it shows (`SportLogDay`), a coming day has none, and a queued log of another day shows on that day at
+> once. `SportScheduleStore.updateEvent` changes a one-off event. The rest of the shared week is still preview only.
+
 > **2027-01-02 — Ma's message begins on the card and opens in place (`mezo-r36n9.648`, decision #369).** Owner: „a subtitle rész is
 > nagyon rövid alatta, 1 mondat. lehetne hosszabb, fadelve és koppintásra expandel”. `PMaAtlasCard` shows the start of the text with a
 > fading end; details in *Porcelán Ma: the layout*, **Lead**. App only.

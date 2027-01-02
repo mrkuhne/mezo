@@ -23,6 +23,12 @@ related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 > done again (`source` „rerun”) follows its template as that is today, one week or two (`mezo-r36n9.623`). Rules:
 > [`train.md`](train.md) §4 *A–B weeks*.
 
+> **2027-01-02 — a sport slot keeps its kind, place and effort (`mezo-r36n9.640`).** `SeasonSportSlot` gains the optional
+> `kind` (`training` · `match`), `location` and `intensityLabel`; approving a Rutin writes them to `sport_schedule_slot`, so
+> opening and saving a Rutin no longer turns a match into a training or loses its place. A slot that names no kind (an older
+> phone) keeps what the running slot of the same sport, day and time has. On the phone the sport step edits the very slots
+> of the week (`RutinDraft.sportWeek`, draft version 4), and a new Rutin starts from the sports he already has.
+
 > **2027-01-02 — reviewed after the phone's day signal (`mezo-r36n9.585`, slice 5).** The season page (`BoopCore/Evad`) reads itself again when a day under it changed (`DayChanges`, [`boop-ios.md`](boop-ios.md) §3); no rule of the season changed.
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `SeasonStandingReader`
