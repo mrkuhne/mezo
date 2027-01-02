@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import Testing
 @testable import BoopCore
 @testable import Boop
@@ -9,8 +9,8 @@ struct MezociklusokPorcelanTests {
     private let phases = ["Alap", "Építés", "Építés", "Csúcs", "Pihenőhét"]
 
     private func card(_ kind: MezoCard.Kind, week: Int = 2, weeks: Int = 5, days: [MezoDayPeek] = [], start: String? = nil,
-                      pausedWeek: Int? = nil, phases: [String]? = nil) -> MezoCard {
-        MezoCard(id: "c", kind: kind, title: "Minta", dateText: "", split: nil, weeks: weeks, currentWeek: week,
+                      pausedWeek: Int? = nil, phases: [String]? = nil, title: String = "Minta") -> MezoCard {
+        MezoCard(id: "c", kind: kind, title: title, dateText: "", split: nil, weeks: weeks, currentWeek: week,
                  loads: [0.5, 0.7, 0.7, 1, 0.3], phases: phases ?? self.phases, heat: [:], runCount: 0, hasReport: false,
                  adherence: nil, templateId: nil, blockId: nil, days: days, startDate: start, pausedWeek: pausedWeek)
     }
@@ -72,6 +72,14 @@ struct MezociklusokPorcelanTests {
         #expect(PMcWords.waits(card(.planned), .monday("2027-01-11"), running: card(.paused))
                 == "Jan. 11-én, hétfőn indulna, de amíg a „Minta” szünetel, nem indul el magától.")
         #expect(PMcWords.waits(card(.planned), .monday("2027-01-11"), running: card(.running)) == "Jan. 11-én, hétfőn indul magától.")
+    }
+
+    /// The line stays on the page while the block scrolls under it: at the largest text it may take a third of an iPhone SE.
+    @Test func theWaitingLineLeavesRoomForTheBlockAtTheLargestText() {
+        let line = PMcWords.waits(card(.planned), .monday("2027-01-11"), running: card(.paused, title: "Egész test és kar")) ?? ""
+        let note = PMcFootNote(text: line).frame(width: 335).environment(\.dynamicTypeSize, .accessibility5)
+        let height = UIHostingController(rootView: note).sizeThatFits(in: CGSize(width: 335, height: 2000)).height
+        #expect(height > 44 && height < 667 / 3, "\(height)")
     }
 
     @Test func aPlanOfTwoWeeksSaysBothCounts() {

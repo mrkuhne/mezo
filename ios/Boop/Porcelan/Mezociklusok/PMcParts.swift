@@ -140,7 +140,8 @@ struct PMcNote: View {
     }
 }
 
-/// The same sentence over the foot's buttons: on its own card, because the page scrolls under it.
+/// The same sentence over the foot's buttons: on its own card, because the page scrolls under it. It never scrolls away,
+/// so like `PCStepFoot` its text stops growing where it would leave no room for the block on a small phone.
 struct PMcFootNote: View {
     let text: String
     var problem = false
@@ -148,6 +149,7 @@ struct PMcFootNote: View {
         PMcNote(text: text, problem: problem)
             .padding(.horizontal, 14).padding(.vertical, 12)
             .pcCard(padding: 14) { PCRaised() }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 
