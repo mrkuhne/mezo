@@ -269,6 +269,30 @@ struct NightChartTests {
         }
     }
 
+    /// The curve is a five-minute average; its two ends are readings, also when both fell in the same five minutes.
+    @Test func theRangeIsWhatWasMeasured() throws {
+        let from = Date(timeIntervalSince1970: 1_800_000_000), to = from.addingTimeInterval(20 * 300)
+        func buckets(_ low: Int, _ high: Int) -> [HeartRateBucket] {
+            (0..<20).map { i in
+                let s = from.addingTimeInterval(Double(i) * 300)
+                return HeartRateBucket(start: s, end: s.addingTimeInterval(300), avg: 50, min: i == low ? 43 : 49, max: i == high ? 71 : 51)
+            }
+        }
+        for (low, high) in [(4, 12), (7, 7), (0, 19), (19, 0)] {
+            let p = try #require(NightPulse(buckets(low, high), from: from, to: to))
+            #expect(p.lowest?.bpm == 43 && p.highest?.bpm == 71 && p.average == 50)
+            #expect(p.points.count == 22)
+            #expect(p.points.map(\.at) == p.points.map(\.at).sorted() && p.points.allSatisfy { (0...1).contains($0.at) })
+        }
+        // one reading in every five minutes (a ring): the curve as it is
+        let ring = (0..<20).map { i in
+            let s = from.addingTimeInterval(Double(i) * 300)
+            return HeartRateBucket(start: s, end: s.addingTimeInterval(300), avg: 50 + Double(i % 3), min: 50 + Double(i % 3), max: 50 + Double(i % 3))
+        }
+        #expect(NightPulse(ring, from: from, to: to)?.points.count == 20)
+        #expect(NightPulse(Array(buckets(1, 2).prefix(11)), from: from, to: to) == nil)
+    }
+
     @Test func theEndsOfTheNightsPulseAreItsOwnPoints() throws {
         let p = try pulse(46.4, 60.7)
         #expect(p.lowest == .init(at: 15.0 / 24, bpm: 46.4))

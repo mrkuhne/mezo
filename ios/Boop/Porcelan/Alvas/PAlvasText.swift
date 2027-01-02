@@ -26,7 +26,7 @@ enum PAlvasText {
     /// A device's average off the curve (it measured another stretch) is left out.
     static func pulse(_ p: NightPulse, average: Int?) -> String {
         let low = Int((p.lowest?.bpm ?? 0).rounded()), high = Int((p.highest?.bpm ?? 0).rounded()), mean = average ?? p.average
-        guard low < high else { return "Percenként végig \(low)\u{a0}ütés volt." }
+        guard low < high else { return "Végig percenként \(low)\u{a0}ütés volt." }
         return "Percenként \(low) és \(high)\u{a0}ütés között mozgott" + ((low...high).contains(mean) ? ", átlagosan \(mean)\u{a0}volt." : ".")
     }
 

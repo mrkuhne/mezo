@@ -119,7 +119,7 @@ struct PAlvasTextTests {
         #expect(PAlvasText.pulse(p, average: 52) == "Percenként 46 és 61\u{a0}ütés között mozgott, átlagosan 52\u{a0}volt.")
         #expect(PAlvasText.pulse(p, average: nil) == "Percenként 46 és 61\u{a0}ütés között mozgott, átlagosan 54\u{a0}volt.")
         #expect(PAlvasText.pulse(p, average: 44) == "Percenként 46 és 61\u{a0}ütés között mozgott.")
-        #expect(PAlvasText.pulse(try pulse(50, 50.2), average: 50) == "Percenként végig 50\u{a0}ütés volt.")
+        #expect(PAlvasText.pulse(try pulse(50, 50.2), average: 50) == "Végig percenként 50\u{a0}ütés volt.")
     }
 
     @Test func theEveningSaysWhyTheDarknessIsMissing() {

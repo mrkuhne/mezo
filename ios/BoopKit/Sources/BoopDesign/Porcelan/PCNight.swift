@@ -103,7 +103,8 @@ public struct PCNightPulse: View {
             ctx.stroke(line, with: .color(PC.ink2), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
 
             func end(_ p: (at: Double, bpm: Double), over: Bool) {
-                let c = at(p), dot = CGRect(x: c.x - 4, y: c.y - 4, width: 8, height: 8)
+                // a whole dot at the very edge of the night too
+                let c = CGPoint(x: min(max(at(p).x, 6), s.width - 6), y: at(p).y), dot = CGRect(x: c.x - 4, y: c.y - 4, width: 8, height: 8)
                 ctx.fill(Path(ellipseIn: dot.insetBy(dx: -2, dy: -2)), with: .color(PC.tileLow))
                 ctx.fill(Path(ellipseIn: dot), with: .color(PC.ink))
                 let text = ctx.resolve(Text("\(Int(p.bpm.rounded()))").font(PCFont.number(13, .semibold, relativeTo: .footnote)).foregroundStyle(PC.ink))

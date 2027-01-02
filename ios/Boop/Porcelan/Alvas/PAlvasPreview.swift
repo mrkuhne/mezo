@@ -5,7 +5,7 @@ import BoopCore
 /// Invented nights for the sleep page's stills (`mezo-r36n9.595`). `-previewNight empty|partial|writing|failed`: no
 /// night this morning; three nights, last night written by hand; the long evaluation still on its way; no answer.
 /// `-previewNight nap`: no night this morning, only a long sleep of the day. `-previewNight long`: 10 hours 48 minutes,
-/// the widest the length on top gets.
+/// the widest the length on top gets. `-previewNight early`: to bed at 23:10, where an hour falls next to the bed time.
 /// Without the switch: a full month with two missing nights and one written by hand.
 enum PAlvasPreview {
     static var mode: String? { UserDefaults.standard.string(forKey: "previewNight") }
@@ -69,7 +69,7 @@ enum PAlvasPreview {
         let night = back == 0 ? lastNight + (mode == "long" ? [(2, 277)] : []) : wave(back)
         let sum = Dictionary(grouping: night, by: \.0).mapValues { $0.map(\.1).reduce(0, +) }
         let span = night.map(\.1).reduce(0, +), awake = sum[0] ?? 0
-        let bed = back == 0 ? 35 : (23 * 60 + 20 + Int(38 * sin(Double(back) * 1.7)) + (back % 7 < 2 ? 45 : 0)) % 1440
+        let bed = back == 0 ? (mode == "early" ? 23 * 60 + 10 : 35) : (23 * 60 + 20 + Int(38 * sin(Double(back) * 1.7)) + (back % 7 < 2 ? 45 : 0)) % 1440
         let wake = (bed + span) % 1440
         func clock(_ m: Int) -> String { String(format: "%02d:%02d", m / 60, m % 60) }
         let hr = 51 + Int((2.6 * sin(Double(back) * 0.9)).rounded())
@@ -90,7 +90,7 @@ enum PAlvasPreview {
         return (0..<n).map { i in
             let t = Double(i) / Double(n), s = from.addingTimeInterval(Double(i) * 300)
             let bpm = 58 - 10 * sin(.pi * min(t * 1.25, 1)) + 2.2 * sin(Double(i) * 0.8) + 1.4 * sin(Double(i) * 0.31)
-            return HeartRateBucket(start: s, end: s.addingTimeInterval(300), avg: bpm, min: bpm - 3, max: bpm + 5)
+            return HeartRateBucket(start: s, end: s.addingTimeInterval(300), avg: bpm, min: bpm - 1, max: bpm + 2)
         }
     }
 

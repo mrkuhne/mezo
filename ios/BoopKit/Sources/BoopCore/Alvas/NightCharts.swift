@@ -101,7 +101,7 @@ public struct NightPulse: Sendable, Equatable {
         public init(at: Double, bpm: Double) { self.at = at; self.bpm = bpm }
     }
     public let points: [Point]
-    public var average: Int { Int((points.map(\.bpm).reduce(0, +) / Double(max(points.count, 1))).rounded()) }
+    public let average: Int
     public var lowest: Point? { points.min { $0.bpm < $1.bpm } }
     public var highest: Point? { points.max { $0.bpm < $1.bpm } }
 
@@ -125,16 +125,25 @@ public struct NightPulse: Sendable, Equatable {
     public init?(_ points: [Point]) {
         guard points.count >= 12 else { return nil }
         self.points = points
+        average = Int((points.map(\.bpm).reduce(0, +) / Double(points.count)).rounded())
     }
 
-    /// The night's Health buckets on its own axis.
+    /// The night's Health buckets on its own axis: their averages, and the one lowest and one highest reading of the night
+    /// as points of their own, so the curve's two ends are what was measured.
     public init?(_ buckets: [HeartRateBucket], from: Date, to: Date) {
         let length = to.timeIntervalSince(from)
         guard length > 0 else { return nil }
-        self.init(buckets.sorted { $0.start < $1.start }.compactMap { b in
-            let at = (b.start.timeIntervalSince(from) + b.end.timeIntervalSince(b.start) / 2) / length
-            return (0...1).contains(at) ? Point(at: at, bpm: b.avg) : nil
-        })
+        func at(_ b: HeartRateBucket, _ part: Double) -> Double {
+            (b.start.timeIntervalSince(from) + b.end.timeIntervalSince(b.start) * part) / length
+        }
+        let inside = buckets.filter { (0...1).contains(at($0, 0.5)) }.sorted { $0.start < $1.start }
+        guard let curve = NightPulse(inside.map { Point(at: at($0, 0.5), bpm: $0.avg) }),
+              let least = inside.min(by: { $0.min < $1.min }), let most = inside.max(by: { $0.max < $1.max }) else { return nil }
+        var all = curve.points
+        if least.min < curve.lowest?.bpm ?? 0 { all.append(Point(at: max(at(least, 0.25), 0), bpm: least.min)) }
+        if most.max > curve.highest?.bpm ?? 0 { all.append(Point(at: min(at(most, 0.75), 1), bpm: most.max)) }
+        points = all.sorted { $0.at < $1.at }
+        average = curve.average
     }
 }
 

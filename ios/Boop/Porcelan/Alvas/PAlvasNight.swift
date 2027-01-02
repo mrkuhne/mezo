@@ -59,7 +59,7 @@ struct PAlvasNightView: View {
     let pulse: NightPulse?
     /// The page says how long he slept in its own lead; the sheet says it here.
     var saysLength = true
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var ticks: [NightAxis.Tick] {
         guard let b = night.bedtime, let span = night.spanMin else { return [] }
@@ -86,7 +86,7 @@ struct PAlvasNightView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if steps {
                 PCHypnogram(segments: night.hypnogram.map { (stage: $0.stage, minutes: Double($0.minutes)) }, marks: marks)
-                    .frame(height: 150).padding(.trailing, aside)
+                    .frame(height: 150).padding(.trailing, aside).animation(slide, value: aside)
             }
             if let pulse {
                 pulseHead(pulse).padding(.top, steps ? 20 : 0).padding(.bottom, 8)
@@ -94,9 +94,12 @@ struct PAlvasNightView: View {
                 PCNightPulse(points: pulse.points.map { (at: $0.at, bpm: $0.bpm) }, low: scale.low, high: scale.high, ticks: scale.ticks, marks: marks)
                     .frame(height: 124).pChartTextCap()
             }
-            if let b = night.bedtime, let w = night.wakeup { axis(b, w).padding(.top, 10).padding(.trailing, aside) }
+            if let b = night.bedtime, let w = night.wakeup { axis(b, w).padding(.top, 10).padding(.trailing, aside).animation(slide, value: aside) }
         }
     }
+
+    /// The pulse may come after the steps: they make room for its scale without a jump.
+    private var slide: Animation? { reduceMotion ? nil : .smooth(duration: 0.35) }
 
     private func pulseHead(_ p: NightPulse) -> some View {
         let says = PAlvasText.pulse(p, average: night.sleepingHr)
@@ -113,7 +116,8 @@ struct PAlvasNightView: View {
     private func axis(_ bed: String, _ wake: String) -> some View {
         ZStack {
             GeometryReader { geo in
-                ForEach(ticks, id: \.at) { t in
+                // an hour that would run into the two pills keeps its line and loses its label
+                ForEach(ticks.filter { geo.size.width * min($0.at, 1 - $0.at) >= 80 }, id: \.at) { t in
                     Text(t.label).font(PCFont.number(13, .regular, relativeTo: .footnote)).foregroundStyle(PC.ink3).fixedSize()
                         .position(x: geo.size.width * t.at, y: geo.size.height / 2)
                 }
