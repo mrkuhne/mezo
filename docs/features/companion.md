@@ -45,7 +45,7 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > **2026-12-31 — reviewed after `mezo-r36n9.595` (no companion change).** Only the test double `FakeCompanionLlm` learned to answer the sleep evaluation; the evaluation itself is `BoopNightService` ([`boop-ios.md`](boop-ios.md)).
 
 > **2027-01-02 — contradicting facts are settled (`mezo-r36n9.485.25`, switch `mezo.companion.atlas.settle-conflicts`
-> / `MEZO_ATLAS_SETTLE_CONFLICTS`, off in production, decision #TBD).** With the switch on: a REQUEST_CONFIRMATION proposal
+> / `MEZO_ATLAS_SETTLE_CONFLICTS`, off in production until the phone has the new app, decision #358).** With the switch on: a REQUEST_CONFIRMATION proposal
 > with a current target says „Ezt váltja: …” and accepting or refining it supersedes that fact (`CandidateReplacement.replaced`,
 > the one rule for the line and the act); `canKeepBoth` offers the decision `keep_both` („Mindkettő igaz”); an ended fact
 > carries `canReopen`, and `POST /api/companion/fact/{factId}/reopen` makes it current again. Rules:

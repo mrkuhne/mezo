@@ -12,7 +12,7 @@
 | Next slice | **5.2c + close-out** (`.485.41`): only after `single-store` has been on for 14 days and 30 real recalls with zero fallbacks and zero legacy writes (`select max(created_at) from memory_embedding`). The switch-on was 2026-12-27, so the 14 days end on 2027-01-10 at the earliest. First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues, and `gh run list --workflow memory-watch.yml --event schedule --limit 3` (the outside watcher must have scheduled runs by then) |
 | Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (approved 2026-12-25; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | Nothing now. Later, with fresh numbers and a backup: dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
-| Switches in production | 21 Atlas switches (`mezo.companion.atlas.*`): **all 21 on**; `forget-complete` since 2026-12-31 („Kapcsold be”, decision #351), `bounded-word-search` since 2026-12-30 („Kapcsold be”, decision #342), `single-store` since 2026-12-27 („Kapcsold be”, decision #330); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
+| Switches in production | 22 Atlas switches (`mezo.companion.atlas.*`): **21 on**, `settle-conflicts` (`.485.25`) off until the phone has the new app; `forget-complete` since 2026-12-31 („Kapcsold be”, decision #351), `bounded-word-search` since 2026-12-30 („Kapcsold be”, decision #342), `single-store` since 2026-12-27 („Kapcsold be”, decision #330); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -1309,3 +1309,21 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Not retroactive:** the sweep for restating turns runs on forgets made from now on. Summaries still owed from an earlier
   forget are rewritten by the nightly job.
 - **Proof still to come:** the first real forget after the switch.
+
+### 2027-01-02 · contradicting facts are settled, off · (mezo-r36n9.485.25, decision #358)
+
+- **What changed:** switch `mezo.companion.atlas.settle-conflicts` (`MEZO_ATLAS_SETTLE_CONFLICTS`, off). „Igen” on a proposal
+  that contradicts a known fact ends the old fact; „Mindkettő igaz” keeps both and never offers the pair for merging;
+  „Megint igaz” (`POST /api/companion/fact/{id}/reopen`) makes an ended fact current again. Rules: `MEMORY_LIFECYCLE_SPEC.md`.
+- **Schema:** none. **Production, read-only, 2027-01-02:** no proposal with a named fact has ever occurred and no fact is
+  ended, so the first real case is still to come.
+- **Review (fresh context):** nothing Critical, 6 Important, 5 minor. Fixed: a second proposal for a fact replaced since (now
+  the successor is replaced), a temporary sentence ending a lasting fact, a forget leaving the turn that replaced the fact,
+  an open twin after a reopen, the second quick reopen without a message, broken words at the largest text. Minor fixed:
+  the message on a muted fact, two missing tests.
+- **Known limits:** „Megint igaz” has no undo; a weekly merge of three facts can still offer a pair he kept apart; no test
+  covers the recall and graph copies after a reopen; at the largest text the chat's suggestions cover the notes until scrolled.
+- **Tests:** the companion package in four parallel copies: 4 430 tests, 9 not green at first. 7 needed folders the copies did
+  not have (green in the worktree), 2 were main's missing vectors (`.585`, green after the rebase). Eval row
+  `settle-conflicts` equals `phase-4`. iOS: kit 2 696, app 1 494, all green.
+- **Eltérések a tervtől:** outside the phase plan; nothing against the slice's own plan beyond the review's fixes.
