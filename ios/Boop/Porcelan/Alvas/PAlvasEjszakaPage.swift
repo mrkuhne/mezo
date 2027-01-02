@@ -152,25 +152,41 @@ struct PAlvasEjszakaPage: View {
                            tonight: brief?.day.bedtimeTarget.map { "Feküdj le \($0)-kor." })
     }
 
+    /// The words are being written and still asked for. After the last asking, or when it fails, what there is stays.
+    private var beingWritten: Bool { page != nil && nights?.beingWritten == true }
+
     @ViewBuilder private var evaluation: some View {
         if let night, let review {
+            // Words that would only be read and then taken away are not shown: the short rule words while Atlas's own
+            // are written, and the brief's sentence while the first answer is on its way. The sign stands there.
+            let unwritten = (beingWritten && !review.aiWords) || (page == nil && nights?.firstAnswerComing == true)
             PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 18) {
-                    evaluationHead(review)
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(Array(review.paragraphs.enumerated()), id: \.offset) { _, p in
-                            Text(p).font(.body).foregroundStyle(PC.ink).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
+                    if unwritten {
+                        if score != nil { evaluationHead(nil) }
+                        PCWriting("Atlas írja az értékelésedet", hue: .sleep)
+                    } else {
+                        evaluationHead(review.headline)
+                        // above the words, where reading starts: he learns they will change before they do
+                        if beingWritten { PCWriting("Új adat érkezett, Atlas újraírja", shape: .line, hue: .sleep) }
+                        VStack(alignment: .leading, spacing: 12) {
+                            ForEach(Array(review.paragraphs.enumerated()), id: \.offset) { _, p in
+                                Text(p).font(.body).foregroundStyle(PC.ink).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
+                            }
                         }
-                        if nights?.waiting == true { writing }
+                        if let tonight = review.tonight, !tonight.isEmpty { tonightPart(tonight) }
                     }
-                    if let tonight = review.tonight, !tonight.isEmpty { tonightPart(tonight) }
                     talk(night)
                 }
+            }
+            .onChange(of: unwritten) { was, now in
+                if was, !now { AccessibilityNotification.Announcement("Elkészült az értékelésed.").post() }
             }
         }
     }
 
-    private func evaluationHead(_ r: NightReview) -> some View {
+    /// `headline` nil: the score alone, while the words are written.
+    private func evaluationHead(_ headline: String?) -> some View {
         let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
         return line {
             if let score {
@@ -180,24 +196,20 @@ struct PAlvasEjszakaPage: View {
                 PCAtlasMark(size: 40).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 3) {
-                if score != nil { Text("Alváspontszámod").font(PCCalm.state).foregroundStyle(PCHue.sleep.text) }
-                Text(r.headline).font(PCFont.group).foregroundStyle(PC.ink)
+                if score != nil {
+                    // alone it is the head's one line: a long word that shrinks before it would break in two
+                    Text("Alváspontszámod").font(headline == nil ? PCFont.group : PCCalm.state)
+                        .foregroundStyle(headline == nil ? PC.ink : PCHue.sleep.text)
+                        .lineLimit(headline == nil ? 1 : nil).minimumScaleFactor(headline == nil ? 0.5 : 1)
+                }
+                if let headline { Text(headline).font(PCFont.group).foregroundStyle(PC.ink) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel((score.map { "Alváspontszámod \($0) a százból. " } ?? "") + r.headline)
+        .accessibilityLabel((score.map { "Alváspontszámod \($0) a százból. " } ?? "") + (headline ?? ""))
         .accessibilityAddTraits(.isHeader)
-    }
-
-    /// The longer words are on their way: what stands above is the short version.
-    private var writing: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PCBone(height: 13); PCBone(height: 13); PCBone(width: 170, height: 13)
-        }
-        .padding(.top, 4)
-        .accessibilityElement(children: .ignore).accessibilityLabel("Írom a részletes értékelést")
     }
 
     private func tonightPart(_ text: String) -> some View {

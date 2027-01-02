@@ -1927,7 +1927,11 @@ corrected night, a moved bedtime, a row from before the column, or stored rule w
 rewrite that gives nothing usable does not replace kept words: they stay and the model is asked again after
 `RULE_RETRY`. `NightReviewListener` is also a `FactChangeListener` ([`lifelog.md`](lifelog.md) §3): a daytime sleep, meal,
 water, workout, daily metric, day marker, check-in or day adjustment of yesterday or today starts the same delayed write,
-so the page seldom has to start it (a late pulse has no fact kind and still waits for the page).
+so the page seldom has to start it (a late pulse has no fact kind and still waits for the page). On the phone
+`NightReview.aiWords` tells the two apart: rule words that are still being replaced, and the brief's sentence while the
+first answer is on its way, are not shown, `PCWriting` stands in their place (`PAlvasEjszakaPage.evaluation`,
+`NightStore.beingWritten` / `firstAnswerComing`); kept words show with a one-line `PCWriting` above them; when the asking
+ends or fails, what there is stays. VoiceOver is told when the words arrive. Stills: `-previewNight writing|rewriting`.
 
 What happened before the night (`mezo-r36n9.595`): `NightEveningReader` collects the evening (sport, gym and wearable
 workouts, meals, water, day markers, the check-in's tension, the day's load, heart-rate buckets) and `NightEvening`, pure

@@ -498,28 +498,34 @@ public struct PCAtlasMark: View {
     static let bands = PCWoven.areas
     public init(size: CGFloat = 32) { self.size = size }
     public var body: some View {
-        Canvas { ctx, canvas in
-            let s = canvas.width, c = CGPoint(x: s / 2, y: s / 2), w = s * 0.24, r = (s - w) / 2
-            var ring = Path(ellipseIn: CGRect(x: 0, y: 0, width: s, height: s))
-            ring.addEllipse(in: CGRect(x: w, y: w, width: s - 2 * w, height: s - 2 * w))
-            ctx.clip(to: ring, style: FillStyle(eoFill: true))
-            // from the last to the first; then the front half of the last again, so the overlap runs all the way round
-            for (i, from) in [(4, 0.0), (3, 0.0), (2, 0.0), (1, 0.0), (0, 0.0), (4, 0.5)] {
-                let start = Double(i) * 72 - 90, end = (start + 72) * .pi / 180
-                let head = Path(ellipseIn: CGRect(x: c.x + cos(end) * r - w / 2, y: c.y + sin(end) * r - w / 2, width: w, height: w))
-                var arc = Path()
-                arc.addArc(center: c, radius: r, startAngle: .degrees(start + 72 * from), endAngle: .degrees(start + 72), clockwise: false)
-                ctx.drawLayer { layer in
-                    layer.addFilter(.shadow(color: PC.shade(0.24), radius: s * 0.03))
-                    layer.fill(head, with: .color(Self.bands[i]))
-                }
-                ctx.stroke(arc, with: .color(Self.bands[i]), style: StrokeStyle(lineWidth: w, lineCap: .butt))
-                ctx.fill(head, with: .color(Self.bands[i]))
+        Canvas { ctx, canvas in Self.draw(&ctx, side: canvas.width) }
+            .frame(width: size, height: size)
+            .shadow(color: PC.shade(0.12), radius: size * 0.06, x: 0, y: size * 0.04)
+            .accessibilityHidden(true)
+    }
+
+    /// The mark between two places of its turn, counted in bands from the top (0 ... 5): the whole mark is `0 ... 5`,
+    /// `0 ... 2.5` is the first two bands and half of the third. `PCWriting` draws it growing and leaving.
+    static func draw(_ ctx: inout GraphicsContext, side s: CGFloat, from tail: Double = 0, to lead: Double = 5) {
+        let c = CGPoint(x: s / 2, y: s / 2), w = s * 0.24, r = (s - w) / 2
+        var ring = Path(ellipseIn: CGRect(x: 0, y: 0, width: s, height: s))
+        ring.addEllipse(in: CGRect(x: w, y: w, width: s - 2 * w, height: s - 2 * w))
+        ctx.clip(to: ring, style: FillStyle(eoFill: true))
+        // from the last to the first; then the front half of the last again, so the overlap runs all the way round
+        for (i, half) in [(4, 0.0), (3, 0.0), (2, 0.0), (1, 0.0), (0, 0.0), (4, 0.5)] {
+            let from = max(half, tail - Double(i)), to = min(1, lead - Double(i))
+            guard to > from else { continue }
+            let start = Double(i) * 72 - 90, end = (start + 72 * to) * .pi / 180
+            let head = Path(ellipseIn: CGRect(x: c.x + cos(end) * r - w / 2, y: c.y + sin(end) * r - w / 2, width: w, height: w))
+            var arc = Path()
+            arc.addArc(center: c, radius: r, startAngle: .degrees(start + 72 * from), endAngle: .degrees(start + 72 * to), clockwise: false)
+            ctx.drawLayer { layer in
+                layer.addFilter(.shadow(color: PC.shade(0.24), radius: s * 0.03))
+                layer.fill(head, with: .color(bands[i]))
             }
+            ctx.stroke(arc, with: .color(bands[i]), style: StrokeStyle(lineWidth: w, lineCap: .butt))
+            ctx.fill(head, with: .color(bands[i]))
         }
-        .frame(width: size, height: size)
-        .shadow(color: PC.shade(0.12), radius: size * 0.06, x: 0, y: size * 0.04)
-        .accessibilityHidden(true)
     }
 }
 

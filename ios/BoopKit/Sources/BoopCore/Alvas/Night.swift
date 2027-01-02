@@ -70,8 +70,10 @@ public struct NightReview: Sendable, Equatable {
     public let paragraphs: [String]
     /// The one thing to do this evening.
     public let tonight: String?
-    public init(headline: String, paragraphs: [String], tonight: String? = nil) {
-        self.headline = headline; self.paragraphs = paragraphs; self.tonight = tonight
+    /// False for the short rule words that stand in until the model's own are written.
+    public let aiWords: Bool
+    public init(headline: String, paragraphs: [String], tonight: String? = nil, aiWords: Bool = true) {
+        self.headline = headline; self.paragraphs = paragraphs; self.tonight = tonight; self.aiWords = aiWords
     }
 }
 
@@ -85,7 +87,8 @@ public struct NightPage: Sendable, Equatable {
     public let review: NightReview?
     /// What happened before he went to bed; nil when the night has no bedtime.
     public let before: NightBefore?
-    /// The long evaluation is being written; `review` holds the short rule words meanwhile.
+    /// The evaluation is being written. `review` holds the short rule words meanwhile, or the model's earlier words
+    /// when only the evening or tonight's bedtime changed since (`review.aiWords`).
     public let writing: Bool
 
     public init(date: String, nights: [Night], daytime: [DaytimeSleep] = [], review: NightReview? = nil, before: NightBefore? = nil,
@@ -108,7 +111,8 @@ extension NightPage {
                   },
                   daytime: (p.daytime ?? []).map { DaytimeSleep(date: $0.date, start: $0.start, end: $0.end, totalMin: $0.totalMin) },
                   review: p.review.map { r in
-                      NightReview(headline: unparted(r.value1.headline), paragraphs: r.value1.paragraphs.map(unparted), tonight: r.value1.tonight.map(unparted))
+                      NightReview(headline: unparted(r.value1.headline), paragraphs: r.value1.paragraphs.map(unparted), tonight: r.value1.tonight.map(unparted),
+                                  aiWords: r.value1.aiWords)
                   },
                   before: p.before.map { b in
                       NightBefore(says: unparted(b.value1.says), items: b.value1.items.map {

@@ -9,12 +9,12 @@ private func nightRow(_ date: String, bed: String? = "23:05", wake: String? = "0
     return #"{"date":"\#(date)",\#(clock)\#(parts)"totalMin":\#(total),"hypnogram":[\#(steps)]}"#
 }
 
-private func nightJSON(date: String = "2026-11-10", state: String = "ready", headline: String = "Nyugodt éjszaka") -> String {
+private func nightJSON(date: String = "2026-11-10", state: String = "ready", headline: String = "Nyugodt éjszaka", ai: Bool = true) -> String {
     #"""
     {"date":"\#(date)","daytime":[{"date":"2026-11-09","start":"13:10","end":"14:05","totalMin":50}],
      "nights":[\#(nightRow("2026-11-08", bed: nil, wake: nil, total: 420, stages: false)),\#(nightRow(date))],
      "reviewState":"\#(state)",
-     "review":{"headline":"\#(headline)","paragraphs":["Első.","Második."],"tonight":"Ma este 22:30-kor feküdj le.","aiWords":true},
+     "review":{"headline":"\#(headline)","paragraphs":["Első.","Második."],"tonight":"Ma este 22:30-kor feküdj le.","aiWords":\#(ai)},
      "before":{"says":"Későn értél haza.","items":[{"kind":"load","title":"Napi terhelés","text":"Könnyű napod volt.","notable":false},
        {"kind":"bedtime","time":"23:05","title":"Lefekvés","text":"Később a szokásosnál.","notable":true}],"notSeen":"Nem írtál be étkezést."}}
     """#
@@ -55,6 +55,36 @@ struct NightStoreTests {
         let c = count
         return NightStore(client: makeClient(tokens: MemoryTokenStore("t"), transport: stub), reader: reader, cache: cache,
                           calendar: budapest, pause: { _ in }, onUnauthorized: { c.signedOut += 1 })
+    }
+
+    /// `mezo-r36n9.634`: the page tells the short rule words from Atlas's own, kept while newer ones are made.
+    @Test func tellsTheRuleWordsFromTheWrittenOnes() async throws {
+        stub.on("getBoopNight", .json(200, nightJSON(state: "ready", ai: false)))
+        let rule = store()
+        await rule.load(day: "2026-11-10")
+        #expect(rule.page?.review?.aiWords == false)
+
+        stub.on("getBoopNight", .json(200, nightJSON(state: "ready")))
+        let written = store()
+        await written.load(day: "2026-11-10")
+        #expect(written.page?.review?.aiWords == true)
+    }
+
+    /// Offline nothing is being written that he could wait for: the saved words show, not the sign.
+    @Test func aFailedAskingIsNotTakenForWriting() async throws {
+        #expect(NightStore.beingWritten(writing: true, asking: true, failed: false))
+        #expect(!NightStore.beingWritten(writing: true, asking: true, failed: true))
+        #expect(!NightStore.beingWritten(writing: true, asking: false, failed: false))   // the asking ran out
+        #expect(!NightStore.beingWritten(writing: false, asking: true, failed: false))
+
+        let cache = ServerCache(directory: FileManager.default.temporaryDirectory.appendingPathComponent("night-\(UUID().uuidString)"))
+        for _ in 0...NightStore.waits.count { stub.on("getBoopNight", .json(200, nightJSON(state: "writing", ai: false))) }
+        await store(cache: cache).load(day: "2026-11-10")
+        for _ in 0...NightStore.waits.count { stub.on("getBoopNight", .fail(URLError(.notConnectedToInternet))) }
+        let offline = store(cache: cache)
+        await offline.load(day: "2026-11-10")
+        #expect(offline.page?.writing == true && offline.failed)
+        #expect(!offline.beingWritten && !offline.firstAnswerComing)
     }
 
     @Test func readsTheNightsTheReviewAndThePulse() async throws {

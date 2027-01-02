@@ -2,7 +2,8 @@
 import Foundation
 import BoopCore
 
-/// Invented nights for the sleep page's stills (`mezo-r36n9.595`). `-previewNight empty|partial|writing|failed`: no
+/// Invented nights for the sleep page's stills (`mezo-r36n9.595`). `-previewNight rewriting`: the written words stay
+/// while newer ones are made (`mezo-r36n9.634`). `-previewNight empty|partial|writing|failed`: no
 /// night this morning; three nights, last night written by hand; the long evaluation still on its way; no answer.
 /// `-previewNight nap`: no night this morning, only a long sleep of the day. `-previewNight long`: 10 hours 48 minutes,
 /// the widest the length on top gets. `-previewNight early`: to bed at 23:10, where an hour falls next to the bed time.
@@ -24,7 +25,7 @@ enum PAlvasPreview {
             if mode == "empty" || mode == "nap", back == 0 { return nil }
             return row(day(date, back: back), back: back, byHand: mode == "partial" ? back == 0 : back == 5)
         }
-        return #"{"date":"\#(date)","nights":[\#(nights.joined(separator: ","))],"reviewState":"\#(mode == "writing" ? "writing" : "ready")","review":\#(review),"before":\#(before),"daytime":[\#(naps(date))]}"#
+        return #"{"date":"\#(date)","nights":[\#(nights.joined(separator: ","))],"reviewState":"\#(mode == "writing" || mode == "rewriting" ? "writing" : "ready")","review":\#(review),"before":\#(before),"daytime":[\#(naps(date))]}"#
     }
 
     private static func naps(_ date: String) -> String {
