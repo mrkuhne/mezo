@@ -14,6 +14,11 @@ key_files:
 related: [boop-ios, ritual, intention, journal, companion, today]
 ---
 
+> **2027-01-02 — the evening sentence's wait has the shared sign (`mezo-r36n9.634`).** While the closed day's sentence
+> has not come, `EsteFlow.writingLine` is true and `PEsteFace` shows `PCWriting` („Atlas írja a mondatát a napodról”)
+> in place of the waiting sentence; the check-in's payoff (`PCheckinDone`) shows it while `CheckinFlow.line` is
+> `.waiting`, where nothing stood before. No server change. Details: [`boop-ios.md`](boop-ios.md).
+>
 > **2027-01-02 — reviewed after the phone's day signal (`mezo-r36n9.585`, slice 5).** `RitmusClient` also reads the versions of the days (`GET /api/lifelog/versions`); what the evening flow sends is untouched.
 
 > **2027-01-01 — both sentences read the whole day (`mezo-r36n9.585`).** The evening line and the one after a check-in get every logged fact of the day, and follow a later log at the next read. Tests: `DayCloseLineIT`.
