@@ -8,7 +8,12 @@ import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
+import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity;
+import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.populator.JournalPopulator;
+import io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator;
+import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +39,9 @@ class FactEvidenceIT extends AbstractIntegrationTest {
     @Autowired private LifeContext lifeContext;
     @Autowired private ObservationContextService evidence;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private JournalPopulator journal;
+    @Autowired private RecoveryPeriodPopulator recoveries;
+    @Autowired private TrainPopulator train;
 
     @ParameterizedTest
     @EnumSource(value = AiFeature.class, names = {"HYPOTHESIS", "RECHECK"})
@@ -93,15 +101,54 @@ class FactEvidenceIT extends AbstractIntegrationTest {
         }
     }
 
-    /** A plan says what he meant to do; its row is the weekly slot, not something of the day. */
+    /** A weekly slot says what he meant to do, a life sign is the app's own sum of the other logs. */
     @ParameterizedTest
-    @EnumSource(value = AiFeature.class, names = {"HYPOTHESIS", "RECHECK"})
-    void aPlannedSessionIsNotEvidence(AiFeature feature) {
+    @EnumSource(value = FactType.class, names = {"PLANNED_SESSION", "NEEDS"})
+    void whatIsNoRecordOfADayIsNotEvidence(FactType type) {
         LocalDate today = LocalDate.now(FactSamples.ZONE);
         UUID user = samples.owner();
-        samples.facts(today).get(FactType.PLANNED_SESSION).accept(user);
+        samples.facts(today).get(type).accept(user);
 
-        assertThat(evidence.collect(feature, user, today).references()).isEmpty();
+        for (AiFeature feature : List.of(AiFeature.HYPOTHESIS, AiFeature.RECHECK)) {
+            assertThat(evidence.collect(feature, user, today).references()).as(feature.name()).isEmpty();
+        }
+    }
+
+    @Test
+    void aDecisionIsCitedWithWhatCameOfIt() {
+        LocalDate today = LocalDate.now(FactSamples.ZONE);
+        UUID user = samples.owner();
+        journal.createReviewedDecision(user, today.minusDays(14), "Korábban fekszem", 4, "jobban aludtam",
+            today.atTime(0, 1).atZone(FactSamples.ZONE).toInstant());
+
+        assertThat(evidence.collect(AiFeature.HYPOTHESIS, user, today).evidence().values()).singleElement().asString()
+            .startsWith("Döntés · " + today + " · ").contains("jobban aludtam")
+            .contains(today.minusDays(14).toString()).contains("Döntés: Korábban fekszem");
+    }
+
+    @Test
+    void aPeriodIsCitedWithItsLastAndItsFirstDay() {
+        LocalDate today = LocalDate.now(FactSamples.ZONE);
+        UUID user = samples.owner();
+        recoveries.open(user, PlannedSkipEntity.Reason.ILLNESS, today.minusDays(4),
+            RecoveryPeriodEntity.Estimate.FEW_DAYS);
+
+        assertThat(evidence.collect(AiFeature.HYPOTHESIS, user, today).evidence().values()).singleElement().asString()
+            .startsWith("Kímélő mód · " + today + " · ").contains("5. nap")
+            .contains(today.minusDays(4).toString()).contains("1. nap");
+    }
+
+    /** Under two names one record would count as two, and an old card would get „new” evidence by ageing. */
+    @Test
+    void oneRecordHasOneNameHoweverManyThereAre() {
+        LocalDate today = LocalDate.now(FactSamples.ZONE);
+        UUID user = samples.owner();
+        for (int i = 0; i < 25; i++) {
+            train.createSportSession(user, today.minusDays(i), "skiing", null, null, "6.0");
+        }
+
+        assertThat(evidence.collect(AiFeature.HYPOTHESIS, user, today).references()).isNotEmpty()
+            .allMatch(ref -> ref.startsWith("sport_session:"));
     }
 
     private static UUID id(String reference) {

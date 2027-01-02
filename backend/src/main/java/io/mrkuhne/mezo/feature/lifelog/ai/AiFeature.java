@@ -370,7 +370,8 @@ public enum AiFeature {
     /** What may be cited one by one: as far back as the record catalogue reads, and only what happened. */
     private static ContextProfile evidence(String name, int days) {
         return learner(name, days)
-            .exclude(FactType.PLANNED_SESSION, "a weekly slot proves nothing, its row is not of a day");
+            .exclude(FactType.PLANNED_SESSION, "a weekly slot proves nothing, its row is not of a day")
+            .exclude(FactType.NEEDS, "a life sign is the app's own sum of the other facts, not another one");
     }
 
     private static ContextProfile planner(String name, int days) {

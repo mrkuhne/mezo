@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.ObservationResponse;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventPayloadEnvelope;
+import io.mrkuhne.mezo.feature.companion.entity.PatternEvidenceEnvelope;
 import io.mrkuhne.mezo.feature.companion.repository.PatternEventRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -14,12 +15,14 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -242,7 +245,7 @@ public class ObservationFeedService {
 
     /** Grounded lists: canonical refs re-read losslessly; the stored label that may follow a ref
      *  (event snapshots interleave pairs) is consumed as fallback-only. Topic markers are dropped. */
-    private List<ObservationEvidenceItem> evidenceItems(UUID userId, List<String> refs) {
+    private List<ObservationEvidenceItem> evidenceItems(UUID userId, List<String> refs, Map<String, String> labels) {
         if (refs == null) return List.of();
         var out = new ArrayList<ObservationEvidenceItem>();
         for (int i = 0; i < refs.size(); i++) {
@@ -257,6 +260,7 @@ public class ObservationFeedService {
             ObservationEvidenceItem item = fetched.map(rec -> record(ref, rec)).orElse(null);
             if (item != null) out.add(item);
             else if (label != null) out.add(tag(label));
+            else if (observationContextService.cited(userId, ref, labels.get(ref)).isPresent()) out.add(tag(labels.get(ref)));
         }
         return out;
     }
@@ -303,7 +307,7 @@ public class ObservationFeedService {
                 .occurredAt(toOffset(event.getOccurredAt()))
                 .text(ObservationLead.strip(split[0]))
                 .question(split[1])
-                .evidence("grounded".equals(payload.channel()) ? evidenceItems(userId, payload.evidenceRefs())
+                .evidence("grounded".equals(payload.channel()) ? evidenceItems(userId, payload.evidenceRefs(), Map.of())
                         : legacyItems(userId, payload.evidenceRefs()))
                 .repliedChoice(choiceAfter(replies, event.getOccurredAt()))
                 .build();
@@ -312,13 +316,14 @@ public class ObservationFeedService {
     /** S6 (mezo-d6ivw.6): a row's own evidence exactly as the row cards render it — capped at
      *  {@link #ROW_EVIDENCE_LIMIT} records (slice lesson 3). Shared with the Tudástár hub. */
     public List<ObservationEvidenceItem> rowEvidence(UUID userId, PatternEntity row) {
-        return capToNewestRecords(evidenceItems(userId,
-                row.getEvidence() == null ? null : row.getEvidence().items()));
+        PatternEvidenceEnvelope evidence = row.getEvidence();
+        return evidence == null ? List.of()
+                : capToNewestRecords(evidenceItems(userId, evidence.items(), evidence.labels()), evidence.labels().values());
     }
 
     /** S6: canonical refs (e.g. {@code ai_message:<uuid>}) resolved losslessly, capped at 5. */
     public List<ObservationEvidenceItem> refEvidence(UUID userId, List<String> refs) {
-        return capToNewestRecords(evidenceItems(userId, refs));
+        return capToNewestRecords(evidenceItems(userId, refs, Map.of()), List.of());
     }
 
     /** A {@code watching}/{@code confirmed} card renders the ROW's state; its id is the row's. */
@@ -337,18 +342,20 @@ public class ObservationFeedService {
                 .build();
     }
 
-    /** Keeps only the newest {@link #ROW_EVIDENCE_LIMIT} {@code record} items (dropping the
-     *  oldest first, preserving relative order), leaving any {@code tag} items untouched. Row
-     *  cards open by default, so an unbounded, ever-growing evidence list would render every
-     *  accumulated record every time the card is shown. */
-    private static List<ObservationEvidenceItem> capToNewestRecords(List<ObservationEvidenceItem> items) {
-        long recordCount = items.stream().filter(i -> "record".equals(i.getType())).count();
+    /** Keeps only the newest {@link #ROW_EVIDENCE_LIMIT} {@code record} items and cited facts
+     *  (dropping the oldest first, preserving relative order), leaving any other {@code tag} item
+     *  untouched. Row cards open by default, so an unbounded, ever-growing evidence list would render
+     *  every accumulated record every time the card is shown. */
+    private static List<ObservationEvidenceItem> capToNewestRecords(
+            List<ObservationEvidenceItem> items, Collection<String> facts) {
+        Predicate<ObservationEvidenceItem> record = i -> "record".equals(i.getType()) || facts.contains(i.getText());
+        long recordCount = items.stream().filter(record).count();
         if (recordCount <= ROW_EVIDENCE_LIMIT) return items;
         long toDrop = recordCount - ROW_EVIDENCE_LIMIT;
         var out = new ArrayList<ObservationEvidenceItem>();
         long dropped = 0;
         for (var item : items) {
-            if ("record".equals(item.getType()) && dropped < toDrop) { dropped++; continue; }
+            if (record.test(item) && dropped < toDrop) { dropped++; continue; }
             out.add(item);
         }
         return out;

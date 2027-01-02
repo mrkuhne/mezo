@@ -51,7 +51,6 @@ public class PatternObservationService {
                 .filter(p -> !p.isForgotten())
                 .orElseThrow(() -> new SystemRuntimeErrorException(
                         SystemMessage.error("COMPANION_PATTERN_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
-        List<String> references = row.getEvidence() == null ? List.of() : row.getEvidence().items();
         var response = PatternObservationResponse.builder()
                 .since(row.getCreatedAt().atZone(ZoneId.systemDefault()).toLocalDate())
                 // The stored critique is the judge's own working note, full of field names: not for him.
@@ -59,7 +58,7 @@ public class PatternObservationService {
         TestPlanEnvelope plan = row.getTestPlan();
         if (plan == null) {
             return response.basis("notes").need(0).paired(0).strong(false).days(List.of()).trend(List.of()).method(List.of())
-                    .examples(notes.of(userId, references)).build();
+                    .examples(notes.of(userId, row.getEvidence())).build();
         }
 
         LocalDate to = LocalDate.now().minusDays(1);
@@ -85,7 +84,7 @@ public class PatternObservationService {
                 .days(days.days().stream().map(d -> PatternObservationDay.builder()
                         .date(d.date()).cause(d.cause()).effect(d.effect()).build()).toList())
                 // before the first whole day, the entries the pattern came from are all there is to show
-                .examples(days.paired().isEmpty() ? notes.of(userId, references) : examples)
+                .examples(days.paired().isEmpty() ? notes.of(userId, row.getEvidence()) : examples)
                 .trend(days.trend(plan.minN()))
                 .method(method(plan, days, cause, effect))
                 .missing(missing(plan, days, cause, effect))
