@@ -240,6 +240,12 @@ spec:
             # "false"; hidden turns stay hidden, lifted refusals stay lifted. Needs MEZO_ATLAS_FORGET_V2.
             - name: MEZO_ATLAS_FORGET_COMPLETE
               value: "true"
+            # Atlas settled contradictions (mezo-r36n9.485.25, decision #358, the owner's OK of 2027-01-02): "Igen" on a
+            # proposal that contradicts a known fact ends the old one, "Mindkettő igaz" keeps both, "Megint igaz" makes an
+            # ended fact current again. Rollback: "false"; facts already replaced or reopened stay so. Needs
+            # MEZO_ATLAS_DECISION_ENGINE.
+            - name: MEZO_ATLAS_SETTLE_CONFLICTS
+              value: "true"
             # Atlas 5.1 (mezo-r36n9.485.16, decision in docs/atlas-memory/MEMORY_IMPLEMENTATION_PROGRESS.md): the hourly
             # memory health check. It only watches: nothing in Atlas's answers changes and nothing is written into the
             # memory. The token is what .github/workflows/memory-watch.yml sends; optional, so a missing secret closes
