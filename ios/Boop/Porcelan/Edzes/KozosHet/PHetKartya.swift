@@ -14,7 +14,6 @@ struct HetKozos {
     var openPlan: () -> Void = {}
     var openLoad: () -> Void = {}
     var openMuscles: () -> Void = {}
-    var openHistory: () -> Void = {}
 }
 
 struct PHetKartya: View {

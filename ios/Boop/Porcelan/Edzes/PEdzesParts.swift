@@ -102,21 +102,14 @@ private struct PEdzesWeekBars: View {
 /// under them (owner, 2026-12-31).
 struct PEdzesFree: View {
     let actions: EdzesFulActions
-    var onHistory: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: PC.gap) {
         PMealDoorRow(doors: [
             PMealDoor(symbol: "dumbbell.fill", title: "Egyedi edzés", line: PAbout.customWorkout, icon: "pc-obj-edzes", hue: PEdzes.gym,
                       action: actions.customWorkout),
             PMealDoor(symbol: "figure.run", title: "Egyedi sport", line: PAbout.customSport, icon: "pc-obj-futas", hue: PEdzes.sport,
                       action: actions.customSport),
         ])
-        if let onHistory {
-            PCQuietButton(title: "Előzmények", symbol: "clock.arrow.circlepath", chevron: true, action: onHistory)
-                .accessibilityHint("Minden edzésed és sportod, hetenként")
-        }
-        }
     }
 }
 

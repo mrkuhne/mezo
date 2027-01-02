@@ -59,7 +59,7 @@ struct PEdzesView: View {
             deck.pcLandscape(.canyon).id("nap")
             PEdzesBlock(mezo: model.mezo, hasPrimary: model.today.primary != .none, onOpen: actions.openMezo,
                         onBuild: actions.buildOrStart)
-            PEdzesFree(actions: actions, onHistory: het?.openHistory)
+            PEdzesFree(actions: actions)
             PEdzesHeted(loads: model.loads, onOpen: het?.openLoad)
             if let het, let days = het.days {
                 PHetKartya(days: days, open: $weekListOpen, onPick: { date, item in

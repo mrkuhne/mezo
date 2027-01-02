@@ -74,7 +74,7 @@ does: a day row opens the day, the foot button opens the routine.
 | 4 | Mezociklus block · Rutin invitation | E | unchanged | Marad. |
 | 5 | A heted terhelése | E | The two dials stay. The card gets a chevron and opens **Terhelés** (5.4) | A két kör marad, koppintásra jön a hat hét. |
 | 6 | Izmok terhelése | E | As in `.620`. The head gets a chevron and opens **Izmok és pihenés** (5.5) | Marad, koppintásra jön a testtérkép és a vállad. |
-| 7 | Egyedi edzés · Egyedi sport | E | unchanged; a third row **„Előzmények”** (új) opens 5.6 | A két sor alatt egy harmadik: minden korábbi edzésed és sportod. |
+| 7 | Egyedi edzés · Egyedi sport | E | unchanged. The history (5.6) has **no** button here (owner at OK 2: „jó lesz, de az előzmények gomb nem kell”); „Korábbi alkalmak” at the bottom of Terhelés (5.4) opens it | Marad, ahogy van. |
 
 Loading, offline and error stay the tab's own; while the sport week is missing, the gym part stands without a made-up zero.
 

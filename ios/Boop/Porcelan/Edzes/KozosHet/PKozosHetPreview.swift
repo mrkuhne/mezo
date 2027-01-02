@@ -70,7 +70,7 @@ struct PKozosHetPreviewRoot: View {
             if s.week.contains(where: { $0.date == d }) { s.selected = d }
         }), het: HetKozos(days: s.week, openSession: { path.append(.alkalom($0.id)) }, log: { sheet = .log($0) },
                           openPlan: { path.append(.rend) }, openLoad: { path.append(.terheles) },
-                          openMuscles: { path.append(.izmok) }, openHistory: { path.append(.elozmenyek) }))
+                          openMuscles: { path.append(.izmok) }))
     }
 
     private func back() { if !path.isEmpty { path.removeLast() } }
@@ -110,7 +110,8 @@ struct PKozosHetPreviewRoot: View {
             PTerhelesPage(load: state == "tolt" || state == "hiba" ? nil : state == "ures" ? SportLoad(weeks: []) : s.load,
                           totals: SportWeekTotals(gymMinutes: 210, sportMinutes: 270, movementMinutes: 480, gymSessions: 3, sportSessions: 2),
                           sentence: "Ezen a héten a sport adja a terhelésed nagyobb felét. A hétvége pihenő, addig ez rendben van.",
-                          why: { toast = "Itt nyílik a magyarázat" }, offline: state == "offline", failed: state == "hiba", back: back)
+                          why: { toast = "Itt nyílik a magyarázat" }, offline: state == "offline", failed: state == "hiba",
+                          history: { path.append(.elozmenyek) }, back: back)
         case .izmok:
             let none = state == "tolt" || state == "hiba"
             PIzmokPage(bodyWeek: none ? nil : SportPreview.body(), shoulder: none ? nil : s.shoulder, gaps: none ? nil : SportPreview.gaps(),

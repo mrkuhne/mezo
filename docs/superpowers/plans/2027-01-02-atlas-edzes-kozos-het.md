@@ -15,6 +15,9 @@ gains one endpoint, one read flag and three optional draft fields; no migration.
 **Spec:** `docs/superpowers/specs/2027-01-02-atlas-edzes-kozos-het-design.md` · **Issue:** `mezo-r36n9.640` ·
 **Spike, kept:** branch `spike/atlas-edzes-kozos-het`
 
+**OK 2:** 2027-01-02, „jó lesz, de az előzmények gomb nem kell”: no history button on the Edzés tab; its one door is
+„Korábbi alkalmak” at the bottom of Terhelés.
+
 ## Amire most adsz engedélyt
 
 - Merge to main and push, step by step; a server deploy after Tasks 1–3 (they work with the app he has today).

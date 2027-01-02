@@ -16,6 +16,8 @@ struct PTerhelesPage: View {
     var why: (() -> Void)?
     var offline = false
     var failed = false
+    /// The list of earlier sessions; its only door (owner, OK 2: no button for it on the Edzés tab).
+    let history: () -> Void
     let back: () -> Void
     var retry: () -> Void = {}
 
@@ -32,14 +34,21 @@ struct PTerhelesPage: View {
                     chart(load)
                     week(load)
                     if let sentence { HetUzenet(text: sentence, why: why) }
+                    earlier
                 }
             } else if failed || offline {
                 PSportProblem(title: "A terhelésedet most nem érem el", text: hetNoData(offline), retry: retry)
+                earlier
             } else {
                 PCBone(height: 300, radius: PC.tileRadius).pcWide()
                 PCBone(height: 170, radius: PC.tileRadius).pcWide()
             }
         } foot: { EmptyView() }
+    }
+
+    private var earlier: some View {
+        PCQuietButton(title: "Korábbi alkalmak", symbol: "clock.arrow.circlepath", chevron: true, action: history)
+            .accessibilityHint("Minden edzésed és sportod, hetenként")
     }
 
     private func chart(_ load: SportLoad) -> some View {
@@ -170,7 +179,7 @@ struct PElozmenyekPage: View {
     @State private var olderProblem: String?
 
     var body: some View {
-        PMcPage(title: "Előzmények", onBack: back) { EmptyView() } content: {
+        PMcPage(title: "Korábbi alkalmak", onBack: back) { EmptyView() } content: {
             if offline, weeks != nil { PSportOffline(text: "Nincs net, a legutóbb látott listát mutatom.") }
             if let weeks {
                 if weeks.allSatisfy(\.items.isEmpty) && waiting.isEmpty && !hasOlder {
