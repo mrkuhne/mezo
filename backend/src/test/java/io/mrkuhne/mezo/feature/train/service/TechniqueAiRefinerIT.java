@@ -220,9 +220,11 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
         exercise(friday, "Cable Fly", 1, "cable-fly");
         WorkoutSessionEntity other = place(train.createWorkoutSession(owner, c.meso().getId(), "Hét", "gym", 7, "active"),
             "B", UUID.randomUUID());
-        ExerciseEntity onlyB = exercise(other, "Machine Chest Press", 0, "machine-chest-press");
+        ExerciseEntity onlyB = train.createExercise(owner, other.getId(), "Cable Curl", 0, "biceps-long", "isolation",
+            catalogRepository.findBySlug("cable-curl").orElseThrow().getId());   // no chest in B: its last time was in A
         WorkoutSessionEntity twoWeeksAgo = train.createWorkoutInstance(owner, monday, c.meso().getStartDate(), "completed");
         train.createLoggedSet(owner, c.cableFly().getId(), twoWeeksAgo.getId(), 0, "17.5", 11, 2);
+        train.createFeedback(owner, twoWeeksAgo.getId(), c.cableFly().getId(), 3, 2, 2);
         MesoWeekProposalEntity built = build(c);
         when(llm.refine(any())).thenReturn(Optional.of(new TechniqueLlm.Suggestion(List.of(
             new TechniqueLlm.Change(c.cableFly().getId(), "none", "Most egyszerű szettekkel jobb.")), List.of())));
@@ -236,6 +238,8 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
                 .containsExactly(c.pecDeck().getId(), c.cableFly().getId()).doesNotContain(onlyB.getId());
             assertThat(d.rows().get(1).lastWeek()).contains("17.5×11");   // A was not done last week: its own last time
         });
+        assertThat(req.getValue().signals()).filteredOn(g -> "chest".equals(g.group())).singleElement()
+            .satisfies(g -> assertThat(g.jointPain()).as("the pain of its own last time, two weeks ago").isTrue());
         // the straight set the technique would have replaced stays on both of the week's days
         MesoWeekProposalEntity p = proposalRepository.findById(built.getId()).orElseThrow();
         WeekProposalLineJson dropped = techniqueLines(built).stream()

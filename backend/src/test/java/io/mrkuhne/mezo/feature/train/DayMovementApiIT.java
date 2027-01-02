@@ -179,6 +179,31 @@ class DayMovementApiIT extends ApiIntegrationTest {
         assertThat(b.getComparison().getMinutesDelta()).isZero();
     }
 
+    /** In a block that alternates two weeks the same workout stands on several days (mezo-r36n9.593). */
+    @Test
+    void testGetDayMovement_shouldCompareWithTheWorkoutsLastTime_whenItStandsOnSeveralDays() {
+        RegisteredUser u = registerUser("movement-ab");
+        MesocycleEntity meso = train.createMesocycle(u.id(), "Váltott", "active");
+        UUID workout = UUID.randomUUID();
+        WorkoutSessionEntity weekA = lettered(u.id(), meso, "Hét", 0, "A", workout);
+        WorkoutSessionEntity weekB = lettered(u.id(), meso, "Sze", 9, "B", workout);
+        gym(u.id(), weekA, DAY.minusDays(14), 10, 10, 10, 10);
+        gym(u.id(), weekB, DAY.minusDays(5), 10, 10);       // 2000 kg
+        gym(u.id(), weekA, DAY, 10, 10, 10);                // 3000 kg
+
+        MovementBlock b = read(u.headers(), DAY).getBlocks().getFirst();
+
+        assertThat(b.getComparison().getDate()).isEqualTo(DAY.minusDays(5));
+        assertThat(b.getComparison().getVolumePct()).isEqualTo(50);
+    }
+
+    private WorkoutSessionEntity lettered(UUID owner, MesocycleEntity meso, String label, int index, String letter, UUID key) {
+        WorkoutSessionEntity day = train.createWorkoutSession(owner, meso.getId(), label, "Egész test", index, "planned");
+        day.setWeekVariant(letter);
+        day.setWorkoutKey(key);
+        return sessions.saveAndFlush(day);
+    }
+
     @Test
     void testGetDayMovement_shouldReturnEmptyBlocks_whenRestDay() {
         RegisteredUser u = registerUser("movement-rest");

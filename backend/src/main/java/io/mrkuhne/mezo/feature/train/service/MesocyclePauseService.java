@@ -10,9 +10,13 @@ import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.techcore.persistence.OwnershipGuard;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
@@ -90,7 +94,8 @@ public class MesocyclePauseService {
 
     /**
      * A planned run after the paused run (by its start BEFORE the shift — a long pause leaves it in the past) that
-     * starts before the resumed run's new end moves to start at that end, keeping its length.
+     * starts before the resumed run's new end moves to start at that end, keeping its length; one that alternates two
+     * weeks moves to the Monday on or after it, its only starting day (mezo-r36n9.593).
      */
     private void pushPlannedRuns(UUID owner, MesocycleEntity run, LocalDate oldStart) {
         LocalDate next = run.getEndDate();
@@ -99,12 +104,17 @@ public class MesocyclePauseService {
                 .filter(p -> p.getStartDate() != null && p.getStartDate().isAfter(oldStart))
                 .sorted(Comparator.comparing(MesocycleEntity::getStartDate)).toList()) {
             if (!p.getStartDate().isBefore(next)) break;
-            long shift = java.time.temporal.ChronoUnit.DAYS.between(p.getStartDate(), next);
+            LocalDate start = alternates(owner, p) ? next.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY)) : next;
+            long shift = ChronoUnit.DAYS.between(p.getStartDate(), start);
             p.setStartDate(p.getStartDate().plusDays(shift));
             if (p.getEndDate() != null) p.setEndDate(p.getEndDate().plusDays(shift));
             mesocycles.save(p);
             next = p.getEndDate() == null ? next : p.getEndDate();
         }
+    }
+
+    private boolean alternates(UUID owner, MesocycleEntity run) {
+        return WeekVariant.alternates(sessions.findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(owner, List.of(run.getId())));
     }
 
     private MesocycleEntity locked(UUID owner, UUID id) {

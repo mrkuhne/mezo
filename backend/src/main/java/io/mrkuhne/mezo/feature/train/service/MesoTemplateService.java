@@ -96,6 +96,7 @@ public class MesoTemplateService {
     public MesoTemplateResponse update(UUID createdBy, UUID id, MesoTemplateUpsertRequest req) {
         MesoTemplateEntity template = ownedTemplateOrThrow(createdBy, id);
         List<String> storedSportGroups = template.getSportGroups();
+        AbTemplate.keepsItsWeeks(template.getDays(), mapper.toDaysJson(req.getDays() != null ? req.getDays() : List.of()));
         applyUpsert(template, req);
         if (req.getSportGroups() == null) { // absent keeps (an older client must not wipe it); [] clears
             template.setSportGroups(storedSportGroups);

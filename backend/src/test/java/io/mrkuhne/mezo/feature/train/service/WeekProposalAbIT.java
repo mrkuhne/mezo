@@ -186,6 +186,52 @@ class WeekProposalAbIT extends AbstractIntegrationTest {
         assertThat(reasons(run, 4, "chest")).containsExactly("too_much");
     }
 
+    // ── a muscle of one of the two weeks: its last time was two weeks ago ────────────────────────
+
+    @Test
+    void aMuscleOfOneWeekIsHeldByThePainOfItsOwnLastTime() {
+        MesocycleEntity run = run(5, "chest", "grow", "back", "grow");
+        Workout press = new Workout(run, "A1 A4", "Fekvenyomás", "chest", 4);
+        Workout row = new Workout(run, "B1 B4", "Evezés", "back", 4);
+        WorkoutSessionEntity last = press.done(run, 3).get(1);
+        row.done(run, 4);
+        train.createFeedback(owner, last.getId(), press.rows.get(1).get(0).getId(), 3, 2, 2);
+
+        workoutService.getToday(owner, null);
+
+        assertThat(press.sets(0)).containsExactly(4, 4);
+        assertThat(reasons(run, 5, "chest")).containsExactly("joint_pain");
+    }
+
+    @Test
+    void aMuscleOfBothWeeksListensToLastWeekOnly() {
+        MesocycleEntity run = run(5, "chest", "grow");
+        Workout press = new Workout(run, "A1 B4", "Fekvenyomás", "chest", 3);
+        WorkoutSessionEntity before = press.done(run, 3).get(0);
+        press.done(run, 4);
+        train.createFeedback(owner, before.getId(), press.rows.get(0).get(0).getId(), 3, 2, 2);
+
+        workoutService.getToday(owner, null);
+
+        assertThat(press.sets(0)).containsExactly(4, 4);
+    }
+
+    @Test
+    void aMuscleOfOneWeekThatWasTooMuchAtTheTopLosesASetTheNextTimeItComes() {
+        MesocycleEntity run = run(5, "chest", "grow", "back", "grow");
+        Workout press = new Workout(run, "A1 A4", "Fekvenyomás", "chest", 4, "Tárogatás", "chest", 3);
+        Workout row = new Workout(run, "B1 B4", "Evezés", "back", 4);
+        WorkoutSessionEntity last = press.done(run, 3).get(1);
+        row.done(run, 4);
+        train.createFeedback(owner, last.getId(), press.rows.get(1).get(0).getId(), 3, 1, 3);
+
+        workoutService.getToday(owner, null);
+
+        assertThat(press.sets(0)).containsExactly(3, 3);
+        assertThat(press.sets(1)).containsExactly(3, 3);
+        assertThat(reasons(run, 5, "chest")).containsExactly("too_much");
+    }
+
     // ── the light week ───────────────────────────────────────────────────────────────────────────
 
     @Test

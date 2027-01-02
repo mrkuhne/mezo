@@ -244,7 +244,7 @@ public class TechniqueAiRefiner {
             }
         }
         Set<String> stalled = muscleProgress.stalledGroups(createdBy, run, week - 1);
-        Map<String, WeeklySignalReader.GroupSignals> signals = signalReader.read(createdBy, run, week);
+        Map<String, WeeklySignalReader.GroupSignals> signals = signalReader.read(createdBy, run, week, plan.oneWeekOnly());
         Set<String> groups = new java.util.TreeSet<>(signals.keySet());
         groups.addAll(stalled);
         List<TechniqueLlm.GroupSignal> groupSignals = groups.stream().map(g -> {

@@ -76,6 +76,7 @@ public class DayMovementService {
     private static final int SAME_TYPE_LOOKBACK_DAYS = 180;
 
     private final WorkoutSessionRepository workoutSessions;
+    private final LinkedRows linkedRows;
     private final SportSessionRepository sportSessions;
     private final ExerciseSetRepository sets;
     private final ExerciseRepository exercises;
@@ -247,11 +248,18 @@ public class DayMovementService {
             }).toList();
     }
 
+    /** Every day the done workout stands on: more than its own in a block that alternates two weeks (mezo-r36n9.593). */
+    private List<UUID> daysOfWorkout(UUID user, WorkoutSessionEntity g) {
+        return workoutSessions.findById(g.getTemplateSessionId())
+            .map(day -> linkedRows.days(user, day).stream().map(WorkoutSessionEntity::getId).toList())
+            .orElse(List.of(g.getTemplateSessionId()));
+    }
+
     private MovementComparison comparison(UUID user, WorkoutSessionEntity g, List<ExerciseSetEntity> working,
                                           Map<UUID, BigDecimal> legTonnage) {
         Optional<WorkoutSessionEntity> prev = workoutSessions
-            .findFirstByCreatedByAndTemplateSessionIdAndStatusAndDateBeforeOrderByDateDescCreatedAtDesc(
-                user, g.getTemplateSessionId(), "completed", g.getDate());
+            .findFirstByCreatedByAndTemplateSessionIdInAndStatusAndDateBeforeOrderByDateDescCreatedAtDesc(
+                user, daysOfWorkout(user, g), "completed", g.getDate());
         if (prev.isEmpty() && g.getType() != null) {
             prev = workoutSessions
                 .findFirstByCreatedByAndTypeAndStatusAndDateBetweenAndTemplateSessionIdIsNotNullOrderByDateDescCreatedAtDesc(

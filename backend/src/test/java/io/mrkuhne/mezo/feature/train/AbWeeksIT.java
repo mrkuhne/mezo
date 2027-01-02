@@ -107,6 +107,20 @@ class AbWeeksIT extends ApiIntegrationTest {
         refused(AbBlock.template(7, parted), "TRAIN_WEEK_VARIANT_INVALID");
     }
 
+    /** An app from before the two weeks reads a template's fourteen days and would save them back without their weeks. */
+    @Test
+    void anOlderAppCannotFlattenTheTwoWeeks() {
+        MesoTemplateResponse t = save(AbBlock.template(7));
+        List<MesoDayInput> flat = AbBlock.days();
+        flat.forEach(d -> d.weekVariant(null).workoutKey(null));
+
+        assertHasRequestError(putForBody(TEMPLATES + "/" + t.getId(), AbBlock.template(7, flat), auth,
+            HttpStatus.BAD_REQUEST, String.class), "TRAIN_WEEK_VARIANT_INVALID");
+
+        assertThat(putForBody(TEMPLATES + "/" + t.getId(), AbBlock.template(7, flat.subList(0, 7)), auth, HttpStatus.OK,
+            MesoTemplateResponse.class).getDays()).as("switched off: one week's days").hasSize(7);
+    }
+
     @Test
     void onlyFullRoundsFit() {
         refused(AbBlock.template(8), "TRAIN_MESO_ROUNDS_INVALID");

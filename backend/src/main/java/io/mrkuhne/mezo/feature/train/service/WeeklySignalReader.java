@@ -47,7 +47,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class WeeklySignalReader {
 
     /** {@code logged} counting working sets; the four flags are the decider's inputs. */
-    public record GroupSignals(int logged, boolean grind, boolean tooMuch, boolean jointPain, boolean sorenessHigh) {}
+    public record GroupSignals(int logged, boolean grind, boolean tooMuch, boolean jointPain, boolean sorenessHigh) {
+
+        /** These sets, and every flag either of the two weeks raised. */
+        private GroupSignals or(GroupSignals other) {
+            return new GroupSignals(logged, grind || other.grind, tooMuch || other.tooMuch, jointPain || other.jointPain,
+                sorenessHigh || other.sorenessHigh);
+        }
+    }
 
     private final WorkoutSessionRepository workoutSessionRepository;
     private final ExerciseSetRepository exerciseSetRepository;
@@ -56,6 +63,26 @@ public class WeeklySignalReader {
     private final DayCheckInPort dayCheckInPort;
     private final ExerciseStyler exerciseStyler;
     private final VolumeProperties props;
+
+    /**
+     * {@link #read(UUID, MesocycleEntity, int)} for a block that alternates two weeks (mezo-r36n9.593): a group of
+     * {@code oneWeekOnly} is trained in every second week, so what its last time said was said two weeks ago. Last
+     * week's flags stay beside it: a swap of the day may have trained the group then too. Without such a group, as is.
+     */
+    @Transactional(readOnly = true)
+    public Map<String, GroupSignals> read(UUID createdBy, MesocycleEntity meso, int week, Set<String> oneWeekOnly) {
+        Map<String, GroupSignals> lastWeek = read(createdBy, meso, week);
+        if (oneWeekOnly.isEmpty()) {
+            return lastWeek;
+        }
+        Map<String, GroupSignals> signals = new HashMap<>(lastWeek);
+        read(createdBy, meso, week - 1).forEach((group, before) -> {
+            if (oneWeekOnly.contains(group)) {
+                signals.merge(group, new GroupSignals(0, false, false, false, false).or(before), GroupSignals::or);
+            }
+        });
+        return signals;
+    }
 
     /** The week BEFORE {@code week} (1-based, {@link MesoWeeks}); empty for week 1. */
     @Transactional(readOnly = true)

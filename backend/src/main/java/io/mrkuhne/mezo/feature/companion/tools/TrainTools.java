@@ -30,6 +30,8 @@ import io.mrkuhne.mezo.feature.train.service.PlannedSkipService;
 import io.mrkuhne.mezo.feature.train.service.SportSlotSkipService;
 import io.mrkuhne.mezo.feature.train.service.TrainService;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
+import io.mrkuhne.mezo.feature.train.service.MesoWeeks;
+import io.mrkuhne.mezo.feature.train.service.WeekVariant;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ToolContext;
@@ -452,9 +454,19 @@ public class TrainTools {
         if (active == null) {
             return "Mezociklus terv: " + ToolText.NO_DATA;
         }
+        boolean alternates = active.getDays().stream().anyMatch(d -> d.getWeekVariant() != null);
+        boolean paused = active.getStatus() == MesocycleResponse.StatusEnum.PAUSED;
+        // The stored week moves only when he opens a workout; the two weeks change every Monday (mezo-r36n9.593).
+        int week = alternates && !paused && active.getStartDate() != null
+                ? MesoWeeks.clampWeek(active.getStartDate(), active.getWeeks()) : active.getCurrentWeek();
         StringBuilder b = new StringBuilder("Mezociklus terv: ").append(active.getTitle())
-                .append(" — ").append(active.getCurrentWeek()).append('/').append(active.getWeeks()).append(". hét");
-        if (active.getStatus() == MesocycleResponse.StatusEnum.PAUSED) {
+                .append(" — ").append(week).append('/').append(active.getWeeks()).append(". hét");
+        if (alternates) {
+            b.append(", váltott hetek: ").append(paused ? "A és B felváltva"
+                    : week >= active.getWeeks() ? "most a könnyű hét megy, az " + WeekVariant.A + " hét napjaival"
+                    : "most " + (WeekVariant.B.equals(WeekVariant.ofWeek(week)) ? "a B" : "az A") + " hét megy");
+        }
+        if (paused) {
             // paused by him (mezo-r36n9.288.28): never suggest starting a new block — that would close this one
             b.append(" — SZÜNETEL ").append(active.getPausedOn()).append(" óta (a ")
                 .append(active.getPausedWeek()).append(". hétnél állt meg; folytatni a Mezociklus oldalon lehet)");
@@ -467,7 +479,8 @@ public class TrainTools {
                     .map(MesocycleResponse.PhaseCurveEnum::getValue).collect(Collectors.joining(", ")));
         }
         for (MesoDay day : active.getDays()) {
-            b.append('\n').append(day.getDay()).append(": ").append(day.getType());
+            b.append('\n').append(day.getWeekVariant() == null ? "" : day.getWeekVariant() + " hét, ")
+                    .append(day.getDay()).append(": ").append(day.getType());
             if (!day.getExercises().isEmpty()) {
                 b.append(" — ").append(day.getExercises().stream()
                         .map(e -> ToolText.exerciseLine(e.getName(), e.getWorkingSets(), e.getRepMin(), e.getRepMax()))

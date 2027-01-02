@@ -208,7 +208,7 @@ public class WeekProposalService {
         plan.stream().filter(r -> r.group() != null)
             .forEach(r -> byGroup.computeIfAbsent(r.group(), k -> new ArrayList<>()).add(r));
 
-        Map<String, GroupSignals> signals = signalReader.read(createdBy, meso, calWeek);
+        Map<String, GroupSignals> signals = signalReader.read(createdBy, meso, calWeek, weekPlan.oneWeekOnly());
         // Styled runs only (empty otherwise): groups whose every exercise held for the stall window — audited, and
         // given one offer when the run opts in to the planner (T3).
         Set<String> stalledGroups = muscleProgress.stalledGroups(createdBy, meso, calWeek - 1);

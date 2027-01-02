@@ -61,6 +61,17 @@ final class AbTemplate {
             .map(d -> d.workoutKey() == null && !d.exercises().isEmpty() ? d.withWorkoutKey(UUID.randomUUID()) : d).toList();
     }
 
+    /**
+     * A stored plan of two weeks never loses them by accident: an app that does not know the weeks sends its fourteen
+     * days back without them, a weekday twice. Switching the weeks off sends one week's days, and that is fine.
+     */
+    static void keepsItsWeeks(List<MesoDayJson> stored, List<MesoDayJson> incoming) {
+        if (alternates(stored) && !alternates(incoming)
+            && incoming.stream().map(MesoDayJson::day).distinct().count() < incoming.size()) {
+            throw refused(INVALID);
+        }
+    }
+
     /** Days of one key hold exactly the first one's exercises, each row under its own id. */
     static List<MesoDayJson> linked(List<MesoDayJson> days) {
         Map<UUID, List<GymExerciseJson>> first = new HashMap<>();

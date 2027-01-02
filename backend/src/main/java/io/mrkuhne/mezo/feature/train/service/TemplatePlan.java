@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -85,7 +86,18 @@ class TemplatePlan {
      * on its first day of that week. {@code all} holds those of the other week only too (times zero, on their own first
      * day). A one-week block: {@link #rows} in both.
      */
-    record WeekPlan(boolean alternates, List<Row> all, List<Row> rows) {}
+    record WeekPlan(boolean alternates, List<Row> all, List<Row> rows) {
+
+        /** The groups only the asked one of the two weeks trains: their last time was two weeks ago. */
+        Set<String> oneWeekOnly() {
+            Set<String> groups = new HashSet<>();
+            if (alternates) {
+                rows.stream().map(Row::group).filter(Objects::nonNull).forEach(groups::add);
+                all.stream().filter(r -> r.times() == 0 || r.otherTimes() > 0).map(Row::group).forEach(groups::remove);
+            }
+            return groups;
+        }
+    }
 
     WeekPlan week(UUID createdBy, MesocycleEntity run, int week) {
         List<WorkoutSessionEntity> days = templateDays(createdBy, run.getId());
