@@ -11,8 +11,23 @@ import BoopDesign
 /// The invented partner of the spike.
 enum PSFix {
     static let name = "Panni"
-    static let nextRange = "január 7–11."
-    static let nextRangeWide = "január 6–12."
+    /// The invented cycle follows the real day: the last start was 19 days ago, the next is a week away.
+    static var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian); c.locale = Locale(identifier: "hu_HU"); c.firstWeekday = 2; return c
+    }
+    static func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: .now))! }
+    static let next = 7...11, nextWide = 6...12
+    private static func words(_ d: Date, _ format: String) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU"); f.dateFormat = format; return f.string(from: d)
+    }
+    static func range(_ r: ClosedRange<Int>) -> String {
+        let a = day(r.lowerBound), b = day(r.upperBound)
+        return calendar.isDate(a, equalTo: b, toGranularity: .month)
+            ? "\(words(a, "MMMM d"))–\(words(b, "d"))." : "\(words(a, "MMMM d.")) – \(words(b, "MMMM d."))"
+    }
+    static var nextRange: String { range(next) }
+    static var nextRangeWide: String { range(nextWide) }
+    static var starts: [String] { [-19, -47, -75, -104].map { words(day($0), "MMMM d.") } }
 }
 
 enum PSStage: Int, CaseIterable, Identifiable {

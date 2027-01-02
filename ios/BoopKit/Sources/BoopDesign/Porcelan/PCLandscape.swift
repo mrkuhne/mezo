@@ -6,7 +6,7 @@ import SwiftUI
 
 /// The page whose landscape it is.
 public enum PCLandscapeScene: Sendable, Equatable {
-    case dusk, peaks, lake, night
+    case dusk, peaks, lake, night, rose
 
     var drawing: PCLandscapeDrawing {
         switch self {
@@ -14,6 +14,7 @@ public enum PCLandscapeScene: Sendable, Equatable {
         case .peaks: .peaks
         case .lake: .lake
         case .night: .night
+        case .rose: .rose
         }
     }
 }

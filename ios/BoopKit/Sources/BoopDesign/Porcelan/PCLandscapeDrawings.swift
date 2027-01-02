@@ -32,6 +32,33 @@ extension PCLandscapeDrawing {
               pines: [(0.6, 24), (0.63, 33), (0.658, 27), (0.965, 30), (0.99, 38)], pine: 0x0D2F39),
     ]
 
+    /// Párom: the same evening in pink, the sun to the left of the couple, two birds flying together.
+    static let rose = PCLandscapeDrawing(
+        height: 640,
+        sky: [(0, 0x17142A), (80, 0x2E2350), (112, 0x53306A), (140, 0x7C3A72), (166, 0xA64E78), (190, 0xD47C86), (240, 0x6E4470), (540, 0x1B2A3C)],
+        light: Light(x: 0.3, y: 192, radius: 130, color: 0xFFA8C0, strength: 0.5),
+        sun: Light(x: 0.29, y: 196, radius: 18, color: 0xFFD8DE, strength: 0.92),
+        stars: 18, starsTo: 110,
+        clouds: [Cloud(x: 0.56, y: 114, width: 74, height: 4, strength: 0.2),
+                 Cloud(x: 0.94, y: 136, width: 56, height: 4, strength: 0.16),
+                 Cloud(x: 0.12, y: 124, width: 46, height: 3.5, strength: 0.14)], cloud: 0xFFB6CC,
+        birds: [(0.5, 140, 5), (0.535, 133, 4.5)],
+        haze: 0xF2B0CC,
+        ridges: roseHills)
+    private static let roseHills: [Ridge] = [
+        Ridge(y: 170, waves: [Wave(height: 20, turns: 5.2, from: 0.6), Wave(height: 9, turns: 11.3, from: 2.1), Wave(height: 3, turns: 27, from: 0.4)],
+              color: 0x5C3A7A, mist: 0.05, mirrored: 1.29, rim: 0xFFC0D4, rimAt: 0.29),
+        Ridge(y: 220, waves: [Wave(height: 24, turns: 3.7, from: 2.9), Wave(height: 8, turns: 9.1, from: 0.3), Wave(height: 3, turns: 23, from: 1.8)],
+              color: 0x4A3070, mist: 0.03, mirrored: 1,
+              pines: [(0.455, 11), (0.48, 15), (0.503, 12), (0.6, 12), (0.62, 16), (0.965, 15), (0.985, 19)], pine: 0x3A2660, house: 0.54, smoke: true),
+        Ridge(y: 274, waves: [Wave(height: 20, turns: 4.4, from: 4.6), Wave(height: 7, turns: 12.7, from: 1.2)],
+              color: 0x363062, mist: 0.03, mirrored: 1, rim: 0xF0B4D8,
+              pines: [(0.05, 19), (0.078, 26), (0.103, 20), (0.45, 24), (0.475, 29)], pine: 0x2A2650),
+        Ridge(y: 336, waves: [Wave(height: 16, turns: 3.1, from: 1.1), Wave(height: 5, turns: 10.3, from: 3.3)],
+              color: 0x243052, mist: 0.03, mirrored: 1, rim: 0xD8A8D0,
+              pines: [(0.02, 24), (0.05, 33), (0.078, 27)], pine: 0x1B2642),
+    ]
+
     /// Terhelés: sharp ridges against a coral evening.
     static let peaks = PCLandscapeDrawing(
         height: 640,

@@ -29,7 +29,7 @@ struct ParomSpikePage: View {
     }
 
     var body: some View {
-        PCPage(tab: .ma, lean: nil) {
+        PCPage(tab: .ma, lean: nil, shelfAfter: 14) {   // the sky is behind the header, as on Ma
             PSHead(title: "Párom", onBack: onBack) {
                 PCRoundButton("info", label: "Hogyan becsülök?", size: 40) { sheet = .info }
                 PCRoundButton("gearshape", label: "Beállítások", size: 40) { sheet = .settings }
@@ -41,10 +41,11 @@ struct ParomSpikePage: View {
                 PCAtlasNote(title: "Most nem érem el \(PSFix.name) adatait", text: "Próbáld újra egy kicsit később.",
                             door: "Újra", onOpen: {})
             default:
+                PSHero(state: state)
                 if state == .offline { offlineLine }
                 PSIdeaCard(tip: tip, answer: $answer) { another.toggle(); answer = nil }
-                if state != .rendszertelen { PSCycleCard(state: state) { sheet = .when } }
-                doors
+                if state != .rendszertelen { PSCycleBoard(state: state) { sheet = .when } }
+                PSBoardTiles(state: state, go: go)
             }
         }
         .sheet(item: $sheet) { s in
@@ -99,28 +100,6 @@ struct ParomSpikePage: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Betöltés")
     }
-
-    /// What is behind a door: names only (owner, 2026-12-22: „elég a cím").
-    private var doors: some View {
-        PCTray {
-            Button { go(.worked(empty: false)) } label: {
-                PCShelfRow(symbol: "star.circle.fill", hue: .blush, title: "Ami eddig bejött", opens: true)
-            }
-            .buttonStyle(PCPress())
-            PCRule()
-            Button { go(.known) } label: {
-                PCShelfRow(symbol: "brain", hue: .blush, title: "Amit Atlas tud \(PSFix.name)ról", opens: true)
-            }
-            .buttonStyle(PCPress())
-            if state != .rendszertelen && state != .nincs {
-                PCRule()
-                Button { go(.startDays) } label: {
-                    PCShelfRow(symbol: "clock.circle.fill", hue: .blush, title: "Korábbi kezdőnapok", opens: true)
-                }
-                .buttonStyle(PCPress())
-            }
-        }
-    }
 }
 
 // MARK: - The lead: today's idea
@@ -136,7 +115,7 @@ private struct PSIdeaCard: View {
         PCTile(padding: PCCalm.padding, tint: .blush, lead: true) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
-                    PCSymbol(tip.kind.symbol, size: 18).accessibilityHidden(true)
+                    PCSymbol(tip.kind.symbol, size: 30).accessibilityHidden(true)
                     Text("Mai ötlet").font(PCCalm.state).foregroundStyle(PCHue.blush.text)
                 }
                 .accessibilityElement(children: .ignore)
@@ -188,59 +167,252 @@ private struct PSIdeaCard: View {
 
 // MARK: - The cycle
 
-/// The cycle as one card: the stage in words in the head, the ring with today on it, the next period as a range, and
-/// the one thing he can enter.
-private struct PSCycleCard: View {
+/// **The hero**, as on Ma: the drawn evening in pink behind the header, the couple on the hill, and where she is now.
+private struct PSHero: View {
     let state: PSState
-    let onStart: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var known: Bool { state == .full || state == .keves || state == .offline }
-    private var status: String {
+    private var headline: String {
         switch state {
-        case .nincs: "Még nem tudom, hol tart"
-        case .nemtudom: "Most nem tudom, hol tart"
-        default: "Valószínűleg \(PSStage.before.words.prefix(1).lowercased() + PSStage.before.words.dropFirst())"
+        case .nincs: "Még nem tudom, hol tart \(PSFix.name)"
+        case .nemtudom: "Most nem tudom, hol tart \(PSFix.name)"
+        case .rendszertelen: "Naponta egy ötlet \(PSFix.name)nak"
+        default: PSStage.before.words
         }
     }
-    private var sentence: String {
+    private var second: String {
         switch state {
-        case .nincs: "Írd be, mikor jött meg neki legutóbb, és megbecsülöm, hol tart."
+        case .nincs: "Írd be, mikor jött meg neki legutóbb, és megbecsülöm."
         case .nemtudom: "Ha megjött neki, írd be, és újra megbecsülöm."
-        case .keves: "A következő menstruáció várhatóan \(PSFix.nextRangeWide) között."
-        default: "A következő menstruáció várhatóan \(PSFix.nextRange) között."
+        case .rendszertelen: "Szakasz és becslés nélkül, mert a ciklusa nem rendszeres."
+        default: "Becslés, néhány nap eltérés lehet."
         }
     }
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
+        HStack(alignment: .bottom, spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    PCSymbol("heart.circle.fill", size: 26).accessibilityHidden(true)
+                    Text(state == .rendszertelen ? PSFix.name : "\(PSFix.name) ciklusa").font(PCCalm.state).foregroundStyle(PCHue.blush.text)
+                }
+                Text(headline).font(PCFont.display(28, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(second).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, PC.tilePadding).padding(.trailing, big ? PC.tilePadding : 0)
+            .padding(.bottom, 18)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+            if !big {
+                Image("pc-fig-udvozles-p", bundle: .main).resizable().scaledToFit()
+                    .frame(width: 150, height: 176, alignment: .bottom)
+                    // the two melt into the hill instead of ending on a line
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                                         startPoint: .top, endPoint: .bottom))
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.top, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pcLandscape(.rose)
+    }
+}
+
+/// **The cycle's board**: the ring says where she is in the round, the three weeks say when the next period is due,
+/// and the one thing he can enter sits under them.
+private struct PSCycleBoard: View {
+    let state: PSState
+    let onStart: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var known: Bool { state == .full || state == .keves || state == .offline }
+    private var days: ClosedRange<Int> { state == .keves ? PSFix.nextWide : PSFix.next }
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
         let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 18))
         PCTile(padding: PCCalm.padding) {
-            VStack(alignment: .leading, spacing: 16) {
-                PCCardHead(fallback: "calendar.circle.fill", hue: .blush, name: "\(PSFix.name) ciklusa", status: status,
-                           quiet: !known, end: .none)
-                    .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
-                row {
-                    if known {
+            VStack(alignment: .leading, spacing: 18) {
+                if known {
+                    row {
                         PSCycleRing(current: .before, today: 19.5 / 28)
-                            .frame(width: big ? 184 : 124, height: big ? 184 : 124)
+                            .frame(width: big ? 176 : 124, height: big ? 176 : 124)
                             .accessibilityHidden(true)
-                    }
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(sentence).font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                        if state == .keves {
-                            PCWaitLine([PCWaitCount(have: 1, need: 3, unit: "kezdőnap")],
-                                       sentence: "A harmadik után \(PSFix.name) saját ciklushosszával számolok.", hue: .blush)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("A következő menstruáció várhatóan").font(PCFont.body).foregroundStyle(PC.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(PSFix.range(days)).font(PCFont.display(26, .semibold, relativeTo: .title)).foregroundStyle(PCHue.blush.text)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    PSThreeWeeks(days: days).accessibilityHidden(true)
+                    if state == .keves {
+                        PCWaitLine([PCWaitCount(have: 1, need: 3, unit: "kezdőnap")],
+                                   sentence: "A harmadik után \(PSFix.name) saját ciklushosszával számolok.", hue: .blush)
+                    }
+                    PCQuietButton(title: "Ma jött meg neki", symbol: "plus", action: onStart)
+                        .accessibilityHint("Megnyitja a kezdőnap beírását, korábbi napot is választhatsz")
+                } else {
+                    HStack(alignment: .center, spacing: 14) {
+                        PCSymbol("calendar.circle.fill", size: 44).accessibilityHidden(true)
+                        Text(state == .nemtudom ? "A becsült időszak elmúlt, és nincs új kezdőnap."
+                             : "Egy kezdőnapból már látod itt, mikor várható a következő.").font(PCCalm.says).foregroundStyle(PC.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    PCPrimaryButton("Beírom, mikor jött meg", symbol: "plus", action: onStart)
                 }
-                PCQuietButton(title: known ? "Ma jött meg neki" : "Beírom, mikor jött meg", symbol: "plus", action: onStart)
-                    .accessibilityHint("Megnyitja a kezdőnap beírását, korábbi napot is választhatsz")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+/// Three weeks from this Monday: today is ringed, the days the next period is expected on are one pink band with the
+/// drop at its start. A chart, so its numbers stop growing where the cells end.
+private struct PSThreeWeeks: View {
+    let days: ClosedRange<Int>
+    private static let names = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
+
+    var body: some View {
+        let cal = PSFix.calendar
+        let lead = (cal.component(.weekday, from: PSFix.day(0)) + 5) % 7   // Monday = 0
+        VStack(spacing: 6) {
+            HStack(spacing: 0) {
+                ForEach(Self.names, id: \.self) { n in
+                    Text(n).font(.system(size: 11, weight: .semibold, design: .rounded)).foregroundStyle(PC.ink3).frame(maxWidth: .infinity)
+                }
+            }
+            ForEach(0..<3, id: \.self) { week in
+                HStack(spacing: 0) {
+                    ForEach(0..<7, id: \.self) { col in cell(week * 7 + col - lead, col: col) }
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+
+    private func cell(_ offset: Int, col: Int) -> some View {
+        let inBand = days.contains(offset)
+        let first = inBand && (offset == days.lowerBound || col == 0), last = inBand && (offset == days.upperBound || col == 6)
+        let number = PSFix.calendar.component(.day, from: PSFix.day(offset))
+        return Text("\(number)").font(.system(size: 15, weight: offset == 0 || inBand ? .bold : .medium, design: .rounded))
+            .foregroundStyle(offset < 0 ? PC.ink3 : PC.ink)
+            .frame(maxWidth: .infinity).frame(height: 34)
+            .background {
+                if inBand {
+                    UnevenRoundedRectangle(topLeadingRadius: first ? 17 : 0, bottomLeadingRadius: first ? 17 : 0,
+                                           bottomTrailingRadius: last ? 17 : 0, topTrailingRadius: last ? 17 : 0, style: .continuous)
+                        .fill(PCHue.blush.strong.opacity(0.42))
+                }
+                if offset == 0 { Circle().stroke(PC.ink, lineWidth: 1.6).frame(width: 32, height: 32) }
+            }
+            .overlay(alignment: .topLeading) {
+                if offset == days.lowerBound { PCSymbol("drop.circle.fill", size: 16).offset(x: -3, y: -8) }
+            }
+    }
+}
+
+/// **What he has taught it so far**, as three tiles with a small picture each; every tile opens its own page.
+private struct PSBoardTiles: View {
+    let state: PSState
+    let go: (PSRoute) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var hasStarts: Bool { state != .rendszertelen && state != .nincs }
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let row = big ? AnyLayout(VStackLayout(spacing: PC.groupGap)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        VStack(spacing: big ? PC.groupGap : 12) {
+            row {
+                tile("Ami bejött", value: "7 ötlet", spoken: "Ami eddig bejött, 7 ötlet") { go(.worked(empty: false)) } picture: {
+                    ViewThatFits(in: .horizontal) { kinds(32); kinds(24); kinds(18) }
+                }
+                if hasStarts {
+                    tile("Kezdőnapok", value: state == .keves ? "1 beírva" : "4 beírva",
+                         spoken: "Korábbi kezdőnapok, \(state == .keves ? 1 : 4) beírva") { go(.startDays) } picture: {
+                        ViewThatFits(in: .horizontal) { drops(26); drops(20); drops(15) }
+                    }
+                }
+            }
+            Button { go(.known) } label: {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 10) {
+                        PCSymbol("brain", size: 30).accessibilityHidden(true)
+                        Text("Amit Atlas tud \(PSFix.name)ról").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(PC.ink3)
+                    }
+                    ForEach(["Szereti a thai levest.", "Kedden későn ér haza."], id: \.self) { fact in
+                        Text(fact).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 12).padding(.vertical, 8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(PCHue.blush.strong.opacity(0.14)))
+                    }
+                }
+                .padding(PCCalm.padding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background { PCRaised(radius: PC.tileRadius) }
+            }
+            .buttonStyle(PCPress())
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Amit Atlas tud \(PSFix.name)ról, 3 dolog")
+            .accessibilityAddTraits(.isButton)
+        }
+    }
+
+    /// The kinds of idea that worked, as their clay icons.
+    private func kinds(_ size: CGFloat) -> some View {
+        HStack(spacing: -4) {
+            ForEach(["fork.knife.circle.fill", "heart.circle.fill", "cup.and.saucer", "bubble.left.circle.fill"], id: \.self) {
+                PCSymbol($0, size: size)
+            }
+        }
+        .fixedSize()
+    }
+
+    /// The start days as drops on a line; the ones not entered yet are faint.
+    private func drops(_ size: CGFloat) -> some View {
+        HStack(spacing: size * 0.22) {
+            ForEach(0..<4, id: \.self) { i in
+                PCSymbol("drop.circle.fill", size: size).opacity(state == .keves && i > 0 ? 0.22 : 1)
+                if i < 3 { Capsule().fill(PCHue.blush.strong.opacity(0.4)).frame(width: size * 0.3, height: 3) }
+            }
+        }
+        .fixedSize()
+    }
+
+    private func tile<Picture: View>(_ title: String, value: String, spoken: String, action: @escaping () -> Void,
+                                     @ViewBuilder picture: () -> Picture) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 4) {
+                    Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(PC.ink3)
+                }
+                // the picture never decides how wide the tile is
+                Color.clear.frame(height: 38).overlay(alignment: .leading) { picture() }
+                Text(value).font(PCFont.display(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { PCRaised(radius: PC.tileRadius) }
+        }
+        .buttonStyle(PCPress())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -263,6 +435,7 @@ struct PSCycleRing: View {
             let line = max(10, side * 0.16)
             let mid = side / 2 - line / 2
             ZStack {
+                Circle().fill(PCHue.blush.strong.opacity(0.22)).blur(radius: side * 0.16).padding(line * 0.4)
                 PCWovenRing(bands: bands, shown: 1, line: line)
                 // the four stages stand apart
                 ForEach(PSStage.allCases, id: \.self) { s in
@@ -430,7 +603,7 @@ struct PSWorkedPage: View {
 struct PSStartDaysPage: View {
     let onBack: () -> Void
     @State private var editing: String?
-    private let days = ["december 12.", "november 14.", "október 17.", "szeptember 18."]
+    private let days = PSFix.starts
     var body: some View {
         PCPage(tab: .ma, lean: nil) {
             PSHead(title: "Korábbi kezdőnapok", onBack: onBack) {
