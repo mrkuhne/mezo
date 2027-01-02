@@ -105,6 +105,7 @@ enum ChatPreview {
             .withQuestions(["Hogyan aludtam a héten?", "Mennyire lesz nehéz a mai napom?", "Mit egyek edzés előtt?"])
             .withPreviewPhotos()
             .withPreviewCards()
+            .withPreviewRestore(fails: open == "chatLearnFail")
     }
 
     /// The answer arriving word by word; `chatBroken` stops halfway.
@@ -158,3 +159,11 @@ extension ChatAPI {
     }
 }
 #endif
+
+private extension ChatAPI {
+    func withPreviewRestore(fails: Bool) -> ChatAPI {
+        var api = self
+        api.restoreLetGo = { _ in if fails { throw PlanFetchError.server } }
+        return api
+    }
+}
