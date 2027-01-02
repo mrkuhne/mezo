@@ -1,7 +1,7 @@
 ---
 title: Life log (the one source every AI feature reads)
 type: feature-domain
-status: in-progress
+status: done
 updated: 2027-01-02
 tags: [lifelog, ai, context, companion, backend, architecture, freshness]
 key_files:
@@ -30,8 +30,9 @@ related: [companion, proactive, boop-ios, capacity, character, insights, _platfo
 > lists of events, and the experts look again at a finished day whose signals changed. Every number series is added up from
 > the facts, and what one feature found or wrote reaches the others through one shelf (§3 „The findings shelf”).
 >
-> The other AI features still collect their own data. What has not moved yet is a list two tests hold (`PromptCaptureIT`, the frozen ArchUnit rule): it can only
-> get shorter.
+> **Slice 7 (2027-01-02):** the planning helpers, the night's text, the cause finder, the experts, the team chat and the
+> seekers of hypotheses, people and life events. Nothing is left to move: a feature that is not given his days, and a class
+> that still reads rows itself, stands by name with its reason in `PromptCaptureIT` and `FactBypassReasonsTest`.
 
 ## 1. Summary
 
