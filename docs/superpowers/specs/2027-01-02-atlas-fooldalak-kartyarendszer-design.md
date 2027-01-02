@@ -1,7 +1,14 @@
 # Atlas: one card system on Ma, Étel, Napló and Edzés — design
 
 Date: 2027-01-02 · Epic: `mezo-r36n9` · Issue: `mezo-r36n9.620` · Decision: #TBD ·
-Size: **large** (two OKs: this spec; the look together with the plan) · Status: **written, waits for OK 1**
+Size: **large** (two OKs: this spec; the look together with the plan) · Status: **OK 1 given on 2027-01-02; the spike and the plan are next (OK 2 and 3 together)**
+
+**Decided at OK 1 (owner, 2027-01-02, verbatim, his answer to „Melyik fotószabállyal készüljön a próba a négy
+oldalról?”):** „Mindig egy fotós kártya — Jóváhagyod a listát; minden oldalon naponta áll egy fotós kártya”. So the
+content list of §6 is approved, and the photo rule is **variant P2** of §5.6: every tab always carries one photo card,
+the invitation when there is one, otherwise the tab's standing door. Wherever this document says "under variant P2" or
+"if he picks variant P2", that is now what is built; variant P1 is kept only as the record of what was not chosen.
+Question 1 of §14.2 is answered; canon change 2 of §8.2 has his word.
 
 Recon: `docs/superpowers/research/fooldalak-kartyarendszer/recon-2027-01-02.json` (verified inventory of every element
 of the four tabs, the kit map, the history of decisions, prior art). Nothing in this document was built or run: every
