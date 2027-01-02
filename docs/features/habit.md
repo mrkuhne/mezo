@@ -2,7 +2,7 @@
 title: Habit — Morning & Evening Routine Engine
 type: feature-domain
 status: done
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [today, nap, me, growth, fuel, train, backend, frontend, data-layer, progression]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/habit
@@ -12,6 +12,10 @@ related: [today, growth, me, fuel, train, intention, _platform-data-layer, _plat
 ---
 
 # Habit — Morning & Evening Routine Engine
+
+> **2027-01-02 — the suggestion knows the last two weeks (`mezo-r36n9.585`, slice 7, [`lifelog.md`](lifelog.md)).** „AI javaslat” gets
+> what he did in the last 14 days and the coming week as background, besides his chains; its own read of the goal is gone (the
+> picture holds it).
 
 > **2027-01-01 — a habit that settles by itself rewrites no text (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** `HabitFactReader` marks a missed or
 > derived row as `settled`: told in the texts, but not in the fingerprint. A tick of his (`source = MANUAL`) is.

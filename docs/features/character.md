@@ -15,6 +15,18 @@ key_files:
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
 
+> **2027-01-02 — the experts know the day behind their signals (`mezo-r36n9.585`, slice 7, [`lifelog.md`](lifelog.md)).**
+> - **Observation** (`CharacterObservationService`): every expert gets the last two days as background before the numbered
+>   signals (`AiFeature.OBSERVATION`, at most 8 000 characters, no people). It may explain a signal (illness, a trip, another
+>   sport); an observation is still written from a numbered signal only. The pass reads in one short transaction, asks the
+>   models outside any, and saves in a second one.
+> - **Experiments and predictions** (`SzakertokProposer.lived`): the last two weeks in headlines, with the claims listed.
+> - **Replies** (`CharacterReplyEvaluation.lived`): the conversation picture; its sensitive areas open by his own text and the
+>   sentence he answers.
+> - **Team chat** (`TeamChatVoiceWriter`, `TeamChatReplyVoiceWriter`): the picture stands last and only so that a line does
+>   not contradict it; the lines do not speak of it (`mezo-r36n9.573`).
+> - **The council turns are not given the days:** they weigh observations that were made with the day in view.
+
 > **2027-01-02 — The experts count what was eaten (`mezo-r36n9.585`, slice 6).** `CharacterSignalReads.meals` adds up the logged amount (`MealMapper.contribution`), as every page does, instead of the label's portion. `ClaimFindingReader` and `ObservationFindingReader` offer the active claims and the fresh observations to the findings shelf ([`lifelog.md`](lifelog.md) §3); the character engine itself is not told the findings of others.
 >
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Every character call is

@@ -14,6 +14,18 @@ key_files:
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
 
+> **2027-01-02 — the seekers and the helpers read the common record (`mezo-r36n9.585`, slice 7, [`lifelog.md`](lifelog.md)).**
+> - **Hypotheses and the recheck** (`ObservationContextService`): every kind of fact of the last 28 days is evidence, each
+>   with its own id (`<fact type>:<source id>`), not a hand-kept list of tables. The character cap is unchanged. Findings never
+>   are evidence. The recheck looks back 28 days (was 31).
+> - **People and life events** (`OwnWords`): both read all he wrote that day, whatever he wrote it on (journal, notes of a
+>   workout, a meal, a check-in…), and nothing else.
+> - **Helpers** (`HelperContext.before`): the picture of the last days, one rule for its use, then the task. Used by the
+>   training plan, techniques, habit, life goal, supplement placement, meal plan check and recipe workshop adapters. Their ports
+>   carry the owner's id. Intimate kinds, people and what he has already read are left out.
+> - **Block review** (`MesoReviewGenerator`): the last four weeks of the block besides its report; the sessions of other sports
+>   are counted from `FactSeries`.
+
 > **2027-01-02 — the coach knows a block with two alternating weeks (`mezo-r36n9.593`).** `TrainTools` scope=meso names the
 > week he is in from the calendar („most a B hét megy”, the light week too; a paused block says „A és B felváltva”) and
 > puts the week's letter before each day. A block with one kind of week reads as before. Rules:

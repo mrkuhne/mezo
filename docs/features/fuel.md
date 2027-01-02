@@ -15,6 +15,11 @@ key_files:
 related: [_platform-data-layer, _platform-design-system, train, today, _platform-notifications, goal-engine, me, character, season]
 ---
 
+> **2027-01-02 — supplement placement and the meal plan check know the week (`mezo-r36n9.585`, slice 7, [`lifelog.md`](lifelog.md)).** Both
+> get the last seven days, today and the coming week as background (`HelperContext`); the placement rules and the plan's
+> own numbers stay stronger. `PlacementEngine.place(user, item)` and `SlotPlanEvaluationService.evaluate(user, …)` take the
+> owner's id. `ProtocolService.addItem` / `patchItem` ask the model before the saving transaction opens.
+
 > **2027-01-02 — one amount for the seekers too (`mezo-r36n9.585`, slice 6).** The pattern series of sugar, salt, fibre and the NOVA-4 share, and the experts' meal numbers, now follow the eaten amount (`MealMapper.contribution`); before, they added up the label's portion. What the meal pages show did not change.
 >
 > **2027-01-01 — closed texts follow a late meal (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** An edited, added or deleted meal has the day's words, the

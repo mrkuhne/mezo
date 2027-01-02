@@ -2,7 +2,7 @@
 title: Life goals
 type: feature-domain
 status: in-progress
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [me, growth, companion, backend, data-layer, frontend]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/lifegoal
@@ -11,6 +11,10 @@ key_files:
   - api/feature/lifegoal/lifegoal.yml
 related: [goal-engine, growth, companion, me, today, train, ../research/entities/exist-io.md, ../research/concepts/goal-type-taxonomies.md, ../research/concepts/perma-and-wellbeing-taxonomies.md, ../research/concepts/goal-conflict.md, ../research/concepts/goal-pursuit-evidence.md]
 ---
+
+> **2027-01-02 — the goal proposal knows the last two weeks (`mezo-r36n9.585`, slice 7, [`lifelog.md`](lifelog.md)).**
+> `LifeGoalProposeLlmAdapter` starts with the last 14 days and the coming week as background, before the title, the why and
+> the signal catalogue.
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `LifeGoalStandingReader`
 > offers the active life goals and their weakest pillar to the common source. Details: [`lifelog.md`](lifelog.md).
