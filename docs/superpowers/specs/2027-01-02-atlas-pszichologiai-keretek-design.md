@@ -28,7 +28,7 @@ Everything in §3–§6 that is not in this list is the session's proposal, to b
 
 ## 3. The five packages
 
-Order of building: 1 → 2 → 3 → 4 → 5. Each package is one piece of work: its own bd issue under
+Order of building: two lanes, 1 → 2 → 4 and 3 → 5 (§10). Each package is one piece of work: its own bd issue under
 `mezo-r36n9.635`, its own branch, its own look (where something visible changes) and plan, one owner OK.
 
 ### Package 1 — Atlas hangja (frameworks 4, 6, part of 5)
@@ -297,4 +297,11 @@ parity, gates, docs, shipped) and these:
 1. OK 1 on this spec → merge the spec and the research to main (documents only).
 2. Package 1: issue, recon of the prompt call sites, short look of its six visible pieces together with its plan
    → owner OK → build to the end.
-3. Packages 2 → 5 the same way, one at a time; the next starts when the previous is merged.
+3. The other packages the same way, **in two lanes** (owner, 2027-01-02: „Két sávban”, decision #368; he asked
+   „amúgy nem lehet párhuzamosítani az öt csomagot?”):
+   - lane A: package 1 (`mezo-r36n9.635.1`) → package 2 → package 4;
+   - lane B: package 3 (`mezo-r36n9.635.2`, started beside package 1) → package 5.
+   Inside a lane the next package starts when the previous is merged. Package 5 also waits for package 2 to be
+   merged: both change the same pages and the comeback uses its tier. Four of the five packages change Ma,
+   A heted, the Rutin page and the evening close, so no more than two run at once. Two switches of package 3
+   (Atlas's personality, counters and celebrations) are wired to packages 1, 2 and 5 as those land.
