@@ -111,3 +111,4 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - **Az emberek külön kártyát és oldalt kapnak** (2027-01-02, `mezo-r36n9.612`: „az emberek az legyen egy külön kártya, ne az amit tudok rólad része”).
 - **Az egymás alatti kártyák egy méretűek, soronként egy** (2027-01-02, `mezo-r36n9.612`: „legyenek … a kártyák egy sorosak és akkor mindegyik egy méretű kártya lesz, most a két soros nem jó mert eltérő méretűek”): eltérő magasságú kártyák két oszlopban nem jók.
 - **Ami alkalmakból áll, azt szaggatott csík mutatja** (2027-01-02, `mezo-r36n9.612`: „a 12 alkalmasnál pl 12 csík van és az színes amennyi már megvan”): alkalmanként egy csík, nem egy folytonos sáv.
+- **Az új mindig felül áll** (2027-01-02, `mezo-r36n9.612`: „rendezzük úgy, hogy az újak legyenek mindig felül”): ahol kártyák sorakoznak és van köztük „Új” jelű, az kerül előre, minden szűrőben.

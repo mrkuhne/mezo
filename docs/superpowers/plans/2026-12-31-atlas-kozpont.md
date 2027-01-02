@@ -155,7 +155,8 @@ Its stills are the reference for layout; where a task below says otherwise, this
   van és az színes amennyi már megvan.” So: one column, every card as tall as the tallest shown (`PAtlasEqualRows`;
   natural heights at the accessibility sizes), and the bar is **a mark for every occasion** (`PAtlasMarks`: 12 occasions
   are 12 marks, the ones that held are lit). A number keeps its unit (non-breaking space). Only the people page stays
-  in two columns (`PAtlasMosaic`): its tiles are short and alike. *For the build:* decide the marks above about 30
+  in two columns (`PAtlasMosaic`): its tiles are short and alike. **What is new always stands on top** („rendezzük úgy, hogy az újak legyenek mindig felül”): in every chip and
+  area, on an area page in both groups; under them the usual order. *For the build:* decide the marks above about 30
   occasions (the real data decides; a mark must stay visible), and check how tall the longest real fact makes the rest.
   - **„Amit észrevettem”** (`PEszrevettemPage`): chips „Erre építek” · „Új” (what the card's red count counts) · „Még figyelem” ·
     „Nem rólad szól”; a tile shows the pattern and how often it held (a mark for every occasion, and under them „9 / 12 alkalom”) and opens „Mire alapozom”. With „Mind” the
@@ -473,7 +474,7 @@ the fact deck is presented so that it covers the bottom bar (as the review cover
 
 - [ ] **Step 1: Failing tests**: `theReviewStripIsAbsentWithAnEmptyQueue` · `thePauseLineBelongsToTheLead`
   (paused → the portrait part's VoiceOver text holds „Szünetel a tanulás”) · `theShelfDoorIsHiddenWithoutAShelf` ·
-  `theTwoCardCountsAddUpToTheLeadNumber` · `aCardWithNothingFoldsToARow` · `aCardsNewCountIsWhatItsPageMarksNew` · `theSplitBarsTwoSharesAddUpToTheCardsNumber` · `anObservationHasOneMarkPerOccasion` · `growthStepsCountUndatedFactsFromTheStart` · `anAreaPageListsAsManyItemsAsItsBadge` (facts + built + watched) ·
+  `theTwoCardCountsAddUpToTheLeadNumber` · `aCardWithNothingFoldsToARow` · `aCardsNewCountIsWhatItsPageMarksNew` · `theSplitBarsTwoSharesAddUpToTheCardsNumber` · `anObservationHasOneMarkPerOccasion` · `whatIsNewStandsOnTopInEveryChipAndArea` · `growthStepsCountUndatedFactsFromTheStart` · `anAreaPageListsAsManyItemsAsItsBadge` (facts + built + watched) ·
   `nothingKnownNeedsNoFactNoPersonAndNoObservation` · `aPendingForgetCommitsWhenThePageLeavesTheFront`
   (a `TudasStore` with a fake client: `forget` → `isFront` false → the client saw the delete).
 - [ ] **Step 2: fail** · [ ] **Step 3: build** · [ ] **Step 4: app tests pass**
