@@ -131,10 +131,12 @@ class AtlasStructuredExtractionIT extends AbstractIntegrationTest {
     void testAccept_shouldStartAReplacementTheDayItWasSaid_andEndTheOldFactTheDayBefore() {
         UUID user = users.populateUser("atlas-21-replace@test.local");
         KnowledgeFactEntity old = knowledgeFacts.fact(user, "Szereti a marhapörköltet", "fuel", 1);
+        LocalDate today = ownerToday.today();
         String said = "Januártól vegetáriánus leszek, a marhapörköltet is elhagyom.";
+        // The stated start must lie ahead of the day the test runs, or there is nothing to bring forward.
         LearnedFactEntity candidate = extract(user, said,
                 item("Vegetáriánus", "fuel", "falat", "self", "asserted", "januártól vegetáriánus leszek",
-                        "durable", "2027-01-01", null, "none").replace("}", ",\"replaces\":\"F1\"}"))
+                        "durable", today.plusMonths(1).toString(), null, "none").replace("}", ",\"replaces\":\"F1\"}"))
                 .getFirst();
         assertThat(candidate.getReplacesFactId()).isEqualTo(old.getId());
         FactDecisionRequest accept = new FactDecisionRequest();
@@ -142,7 +144,6 @@ class AtlasStructuredExtractionIT extends AbstractIntegrationTest {
 
         UUID factId = candidates.decide(user, candidate.getId(), accept).getPromotedFactId();
 
-        LocalDate today = ownerToday.today();
         assertThat(factRepository.findById(factId).orElseThrow().getValidFrom()).isEqualTo(today);
         KnowledgeFactEntity replaced = factRepository.findById(old.getId()).orElseThrow();
         assertThat(replaced.getSupersededBy()).isEqualTo(factId);
