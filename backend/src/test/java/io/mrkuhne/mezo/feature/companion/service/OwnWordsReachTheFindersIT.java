@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -91,6 +93,24 @@ class OwnWordsReachTheFindersIT extends AbstractIntegrationTest {
         samples.facts(today).get(FactType.WATER).accept(user);
 
         assertThat(Stream.of(Finder.values()).map(f -> asked(f, user, today))).containsOnly("");
+    }
+
+    /**
+     * The model writes back what it is shown. Asked for a statement „that reads as a question”, it wrote questions and
+     * the second person, which the card refuses: 8 of 17 real events were lost (quality round ad1).
+     */
+    @Test
+    void theSampleOfALifeEventIsASentenceTheCardAccepts() {
+        LocalDate today = LocalDate.now(FactSamples.ZONE);
+        UUID user = samples.owner();
+        samples.facts(today).get(FactType.JOURNAL).accept(user);
+
+        String prompt = asked(Finder.LIFE_EVENTS, user, today);
+
+        Matcher sample = Pattern.compile("\"sentence\": \"([^\"]+)\"").matcher(prompt);
+        assertThat(sample.find()).isTrue();
+        assertThat(FactCardWording.answerable(sample.group(1))).as(sample.group(1)).isTrue();
+        assertThat(prompt).doesNotContain("kérdésként");
     }
 
     private String asked(Finder finder, UUID user, LocalDate day) {

@@ -107,10 +107,12 @@ public class LifeEventExtractionService {
         A hétköznapi rutin (edzés, étkezés, alvás) NEM életesemény.
 
         Válasz KIZÁRÓLAG JSON tömb, magyarázat nélkül:
-        [{"title": "rövid magyar cím", "sentence": "egy mondat", "summary": "1-2 mondat", "edges": [{"index": 0, "kind": "TRIGGERS", "confidence": 0.0}]}]
+        [{"title": "rövid magyar cím", "sentence": "Ma kezdtem az új munkahelyemen.", "summary": "1-2 mondat", "edges": [{"index": 0, "kind": "TRIGGERS", "confidence": 0.0}]}]
 
         - A title néhány szavas címke, máshol ezzel hivatkozunk az eseményre.
-        - A sentence ugyanez az esemény, kérdésként felolvasható állításként. A sentence """ + FactCardWording.STATEMENT_RULES + """
+        - A sentence ugyanez az esemény úgy, ahogy ő mondaná el magáról: „Megvettük a házat.”, „Influenzával ágynak estem.”
+          Sosem kérdés, és sosem tegező (nem „estél”, nem „megvetted?”). Ez legyen:
+          """ + FactCardWording.STATEMENT_RULES + """
 
         - A summary egy-két tegező mondat arról, amiből ez kiderül. A NAPI ÖSSZEFOGLALÓ nem az ő szava:
           „azt írtad” csak a többi sorra állhat, az összefoglaló alapján ne mondd, hogy ő írta.
