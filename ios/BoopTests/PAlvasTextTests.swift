@@ -36,6 +36,24 @@ struct PAlvasTextTests {
         #expect(PAlvasText.stageRows(noRem).map(\.label) == ["Könnyű", "Mély"])
     }
 
+    // mezo-r36n9.618
+    @Test func theSleepsOfTheDayAreTheFortnightsNewestFirst() {
+        func nap(_ date: String, _ start: String) -> DaytimeSleep { .init(date: date, start: start, end: "18:00", totalMin: 40) }
+        let all = [nap("2026-10-27", "13:00"), nap("2026-10-28", "13:00"), nap("2026-11-02", "13:00"), nap("2026-11-10", "11:00"), nap("2026-11-10", "16:00")]
+        let (rows, count) = PAlvasText.naps(all, today: "2026-11-10")
+        #expect(rows.map(\.id) == ["2026-11-10|16:00", "2026-11-10|11:00", "2026-11-02|13:00"])
+        #expect(count == 4)
+        #expect(PAlvasText.naps([], today: "2026-11-10").rows.isEmpty)
+    }
+
+    @Test func aSleepOfTheDayTellsWhenItWas() {
+        #expect(PAlvasText.napDay("2026-11-10", today: "2026-11-10") == "Ma")
+        #expect(PAlvasText.napDay("2026-11-09", today: "2026-11-10") == "Tegnap")
+        #expect(PAlvasText.napDay("2026-11-08", today: "2026-11-10") == "November 8., vasárnap")
+        #expect(PAlvasText.napTimes(.init(date: "2026-11-10", start: "13:10", end: "14:05", totalMin: 50)) == "13:10 és 14:05 között")
+        #expect(PAlvasText.symbol(.init(kind: "nap", time: "13:10", title: "Nappali alvás", text: "")) == "sun.max.fill")
+    }
+
     @Test func theQuestionCarriesTheNight() {
         #expect(PAlvasText.question(night, targetMin: 480)
             == "Beszéljük meg a mai alvásomat! 6 óra 11 percet aludtam, 00:35-kor feküdtem le és 07:10-kor keltem. Miért lett ilyen rövid, és mit tegyek ma este?")

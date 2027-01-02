@@ -75,13 +75,62 @@ struct HealthBuildersTests {
     }
 
     @Test func hypnogramLettersFollowStages() {
-        let n = buildNights(blocks(at(8, 23, 0), [(30, .core), (10, .deep)]), calendar: cal)
+        let n = buildNights(blocks(at(9, 0, 0), [(30, .core), (10, .deep)]), calendar: cal)
         #expect(n[0].hypnogram?.bucketMin == 5)
         #expect(n[0].hypnogram?.stages == "LLLLLLDD")
     }
 
     @Test func afternoonNapIsNotANight() {
         #expect(buildNights(blocks(at(9, 15, 0), [(40, .core)]), calendar: cal).isEmpty)
+    }
+
+    // MARK: - mezo-r36n9.618: a sleep of the day is not a night
+
+    /// Went to bed at 11 in the morning after a night out: it used to become the night of its day, and broke the averages.
+    @Test func aLongSleepBegunInTheMorningIsADaytimeSleep() {
+        let samples = blocks(at(9, 11, 5), [(100, .core), (40, .deep), (10, .awake), (90, .rem)], source: "Oura")
+        #expect(buildNights(samples, calendar: cal).isEmpty)
+        #expect(buildDaytimeSleeps(samples, calendar: cal)
+            == [.init(date: "2026-11-09", start: "11:05", end: "15:05", asleepMin: 230, sourceApp: "Oura")])
+    }
+
+    @Test func anEarlyEveningSleepIsNotTheNextNight() {
+        let evening = blocks(at(8, 19, 10), [(50, .core)], source: "Oura"), night = blocks(at(9, 0, 30), [(400, .core)], source: "Oura")
+        #expect(buildNights(evening + night, calendar: cal).map(\.date) == ["2026-11-09"])
+        #expect(buildDaytimeSleeps(evening + night, calendar: cal).map(\.start) == ["19:10"])
+    }
+
+    /// Begun before ten it is the end of a long evening, however late he got up.
+    @Test func aNightThatEndsInTheAfternoonStaysANight() {
+        for start in [at(9, 3, 0), at(9, 9, 40)] {
+            let samples = blocks(start, [(300, .core), (60, .deep), (60, .rem)])
+            #expect(buildNights(samples, calendar: cal).map(\.date) == ["2026-11-09"])
+            #expect(buildDaytimeSleeps(samples, calendar: cal).isEmpty)
+        }
+    }
+
+    @Test func daytimeSleepsOfOneDayStandApartInOrder() {
+        let later = blocks(at(9, 17, 0), [(30, .core)], source: "Oura"), first = blocks(at(9, 12, 0), [(45, .core)], source: "Oura")
+        #expect(buildDaytimeSleeps(later + first, calendar: cal).map(\.asleepMin) == [45, 30])
+    }
+
+    @Test func aFewMinutesOfDozingAreNoSleep() {
+        #expect(buildDaytimeSleeps(blocks(at(9, 13, 0), [(14, .core)]), calendar: cal).isEmpty)
+        #expect(buildDaytimeSleeps(blocks(at(9, 13, 0), [(15, .core)]), calendar: cal).count == 1)
+    }
+
+    /// The ring and the phone both wrote it: the ring's version counts, once.
+    @Test func aDaytimeSleepOfTwoAppsCountsOnce() {
+        let ring = src(at(9, 13, 0), [(60, .core), (20, .deep)], source: "Oura", bundle: "com.ouraring.oura")
+        let phone = src(at(9, 12, 50), [(100, .asleepUnspecified)], source: "iPhone", bundle: "com.apple.health.1")
+        #expect(buildDaytimeSleeps(phone + ring, calendar: cal).map(\.sourceApp) == ["Oura"])
+    }
+
+    /// Another app split the night and wrote its last hours apart: they are in the night already.
+    @Test func aPieceOfTheNightIsNotADaytimeSleep() {
+        let night = blocks(at(9, 4, 0), [(300, .core), (60, .deep), (60, .rem)], source: "Oura")
+        let piece = blocks(at(9, 10, 5), [(40, .asleepUnspecified)], source: "Óra")
+        #expect(buildDaytimeSleeps(night + piece, calendar: cal).isEmpty)
     }
 
     @Test func stagedSourceWinsOverUnstaged() {

@@ -11,28 +11,45 @@ public struct NightDraft: Sendable {
 /// Apple Health sleep samples → one night per wake day (Boop S2 mezo-r36n9.2, B1 mezo-r36n9.11).
 ///
 /// - Samples of each source are split into sessions where asleep samples are > 90 min apart.
-/// - A session that ends between 14:00 and 18:00 local is a nap and is dropped.
+/// - A session that began at 10:00 or later and ended on the same day is a daytime sleep, not a night
+///   (owner, 2027-01-02, mezo-r36n9.618): `buildDaytimeSleeps` keeps those apart.
 /// - Several sessions on the same wake day (several apps writing the same night): the best source wins —
 ///   Apple Watch (Apple's own bundle on a Watch) → ring apps (Oura, Ultrahuman, RingConn) → Sleep Cycle →
 ///   any other app; between equals the one with the most staged minutes (deep + REM + core), then the longest.
 /// - `externalId` is per night (`hk-night-<wake day>`) so a re-sync or a source change never
 ///   duplicates a night on the server; `sourceApp` names the winning source.
 public func buildNightDrafts(_ samples: [SleepSample], calendar: Calendar) -> [NightDraft] {
-    let bySource = Dictionary(grouping: samples, by: \.source)
-    var best: [String: SleepSession] = [:]
-    for (_, list) in bySource {
-        for session in sessions(of: list) {
-            let hour = calendar.component(.hour, from: session.wake)
-            if (14..<18).contains(hour) { continue }
-            let day = dayString(session.wake, calendar)
-            if let current = best[day], !session.beats(current) { continue }
-            best[day] = session
-        }
-    }
+    let best = nights(among: sessions(bySource: samples), calendar)
     return best.keys.sorted().map { day in
         let s = best[day]!
         return NightDraft(night: s.night(day: day, calendar: calendar), asleep: s.asleepIntervals)
     }
+}
+
+/// The sleeps that are no night, oldest first. Two apps writing the same one count once, by the nights' own order of
+/// sources; a few minutes of dozing and a piece of a night another app split are left out.
+public func buildDaytimeSleeps(_ samples: [SleepSample], calendar: Calendar) -> [Components.Schemas.DaytimeSleepIn] {
+    let all = sessions(bySource: samples)
+    let nights = nights(among: all, calendar).values
+    var kept: [SleepSession] = []
+    for s in all.filter({ $0.isDaytime(calendar) && $0.asleep >= shortestDaytimeSleepMin })
+        .sorted(by: { $0.beats($1) || (!$1.beats($0) && $0.bed < $1.bed) })
+    where !nights.contains(where: s.overlaps) && !kept.contains(where: s.overlaps) { kept.append(s) }
+    return kept.sorted { $0.bed < $1.bed }.map { s in
+        .init(date: dayString(s.bed, calendar), start: hhmm(s.bed, calendar), end: hhmm(s.wake, calendar),
+              asleepMin: s.asleep, sourceApp: s.app)
+    }
+}
+
+/// The best session of every wake day.
+private func nights(among all: [SleepSession], _ calendar: Calendar) -> [String: SleepSession] {
+    var best: [String: SleepSession] = [:]
+    for session in all where !session.isDaytime(calendar) {
+        let day = dayString(session.wake, calendar)
+        if let current = best[day], !session.beats(current) { continue }
+        best[day] = session
+    }
+    return best
 }
 
 /// The nights without the sleeping heart rate (see `buildNightDrafts`).
@@ -49,6 +66,7 @@ func sourceRank(_ s: SleepSample) -> Int {
     return 3
 }
 
+private let shortestDaytimeSleepMin = 15
 private let asleepStages: Set<SleepSample.Stage> = [.core, .deep, .rem, .asleepUnspecified]
 
 private struct SleepSession {
@@ -95,6 +113,13 @@ private struct SleepSession {
         return staged != other.staged ? staged > other.staged : asleep > other.asleep
     }
 
+    /// The server's `DaytimeSleepService` has the same rule. A sleep begun before 10:00 is the end of a night.
+    func isDaytime(_ calendar: Calendar) -> Bool {
+        calendar.component(.hour, from: bed) >= 10 && calendar.isDate(bed, inSameDayAs: wake)
+    }
+    func overlaps(_ other: SleepSession) -> Bool { bed < other.wake && other.bed < wake }
+    var app: String? { samples.first.map { String($0.source.prefix(80)) } }
+
     /// The asleep stretches inside [bed, wake], overlaps merged (the sleeping-HR query covers these).
     var asleepIntervals: [DateInterval] {
         let parts = samples.filter { asleepStages.contains($0.stage) }.map(clipped)
@@ -125,7 +150,7 @@ private struct SleepSession {
             durationH: (Double(asleep) / 60 * 100).rounded() / 100,
             inBedMin: inBedMin, awakeMin: minutes([.awake]),
             lightMin: minutes([.core, .asleepUnspecified]), remMin: minutes([.rem]), deepMin: minutes([.deep]),
-            hypnogram: hypnogram(), sourceApp: samples.first.map { String($0.source.prefix(80)) })
+            hypnogram: hypnogram(), sourceApp: app)
     }
 
     /// One letter per bucket from bedtime: the stage covering most of the bucket (D deep, R REM,
@@ -154,6 +179,10 @@ private struct SleepSession {
     private func letter(_ s: SleepSample.Stage) -> Character? {
         switch s { case .deep: "D"; case .rem: "R"; case .core, .asleepUnspecified: "L"; case .awake: "A"; case .inBed: nil }
     }
+}
+
+private func sessions(bySource samples: [SleepSample]) -> [SleepSession] {
+    Dictionary(grouping: samples, by: \.source).values.flatMap(sessions(of:))
 }
 
 private func sessions(of list: [SleepSample]) -> [SleepSession] {

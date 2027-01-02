@@ -15,6 +15,7 @@ filter:
     - listWeightLogs
     - getWeightTrend
     - ingestSleepNights
+    - replaceDaytimeSleeps
     - ingestDailyMetrics
     - ingestWorkouts
     - ingestHealthSamples

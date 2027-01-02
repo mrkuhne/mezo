@@ -109,6 +109,25 @@ enum PAlvasText {
         return s.replacingOccurrences(of: "\u{a0}", with: " ") + (short ? " Miért lett ilyen rövid, és mit tegyek ma este?" : " Mi segített, és mire figyeljek ma este?")
     }
 
+    // MARK: - Sleeps of the day
+
+    /// The last ones of the fortnight that ends on `today`, the newest first, and how many there were in all.
+    static func naps(_ all: [DaytimeSleep], today: String, show: Int = 3) -> (rows: [DaytimeSleep], count: Int) {
+        guard let end = parsed(today), let first = calendar.date(byAdding: .day, value: -13, to: end) else { return ([], 0) }
+        let from = dayKeys.string(from: first)
+        let recent = all.filter { $0.date >= from && $0.date <= today }.sorted { ($0.date, $0.start) > ($1.date, $1.start) }
+        return (Array(recent.prefix(show)), recent.count)
+    }
+
+    /// „Ma", „Tegnap", „December 30., szerda".
+    static func napDay(_ date: String, today: String) -> String {
+        guard let d = parsed(date), let t = parsed(today) else { return date }
+        return switch calendar.dateComponents([.day], from: d, to: t).day { case 0: "Ma"; case 1: "Tegnap"; default: day(date) }
+    }
+
+    /// „13:10 és 14:05 között".
+    static func napTimes(_ s: DaytimeSleep) -> String { "\(s.start) és \(s.end) között" }
+
     // MARK: - The hours before the night
 
     static func beforeStatus(_ b: NightBefore) -> String {
@@ -120,6 +139,7 @@ enum PAlvasText {
     static func symbol(_ i: NightBefore.Item) -> String {
         switch i.kind {
         case "bedtime": "bed.double.fill"
+        case "nap": "sun.max.fill"
         case "dusk": "sunset.fill"
         case "training": i.title == "Röplabda" ? "volleyball.fill" : i.title == "Edzés" ? "dumbbell.fill" : "figure.run"
         case "load": "bolt.fill"

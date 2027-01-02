@@ -70,6 +70,7 @@ struct HealthSyncTests {
 
     func sync() -> HealthSync {
         let n = now
+        for _ in 0..<2 { stub.on("replaceDaytimeSleeps", .status(204)) }   // every run that reads the nights sends it
         return HealthSync(client: makeClient(tokens: MemoryTokenStore("t"), transport: stub), health: health,
                           calendar: calendarReader, store: store, userId: user, now: { n }, cal: cal)
     }
@@ -91,7 +92,9 @@ struct HealthSyncTests {
         store.set(day, forKey: "boop.health.syncedThrough.\(user)")
         store.set(Data(#"{"nights":[],"days":[],"workouts":[]}"#.utf8), forKey: "boop.health.syncedIds.\(user)")
         store.set(true, forKey: "boop.health.v2.\(user)")
+        store.set(true, forKey: daytimeKey)
     }
+    var daytimeKey: String { "boop.health.daytimeSleeps.\(user)" }
     func anchorKey(_ kind: String) -> String { "boop.health.anchor.\(user).\(kind)" }
     func setAnchor(_ kind: String) { store.set(Data("old-\(kind)".utf8), forKey: anchorKey(kind)) }
     let ok = #"{"inserted":1,"updated":0}"#
@@ -99,8 +102,12 @@ struct HealthSyncTests {
         for _ in 0..<5 {
             stub.on("ingestSleepNights", .json(200, ok)); stub.on("ingestDailyMetrics", .json(200, ok)); stub.on("ingestWorkouts", .json(200, ok))
             stub.on("ingestHealthSamples", .json(200, ok)); stub.on("deleteHealthRecords", .json(200, #"{"deleted":1}"#))
-            stub.on("replaceCalendarDays", .status(204))
+            stub.on("replaceCalendarDays", .status(204)); stub.on("replaceDaytimeSleeps", .status(204))
         }
+    }
+    func nap(_ day: Int) -> [SleepSample] {
+        let start = cal.date(from: DateComponents(year: 2026, month: 11, day: day, hour: 13, minute: 10))!
+        return [SleepSample(start: start, end: start.addingTimeInterval(50 * 60), stage: .core, source: "Oura")]
     }
     func bodies(_ op: String) -> [String] { stub.sent.filter { $0.op == op }.compactMap(\.body).map { $0.filter { !$0.isWhitespace } } }
     func hrv(_ value: Double, _ id: UUID = UUID()) -> HealthSampleValue {
@@ -419,6 +426,60 @@ struct HealthSyncTests {
         let body = bodies("ingestSleepNights").first ?? ""
         #expect(body.contains("hk-night-2026-11-09"))
         #expect(!body.contains("windowFrom"))
+    }
+
+    // MARK: - mezo-r36n9.618: daytime sleeps
+
+    @Test func daytimeSleepsGoApartFromTheNights() async {
+        health.nights = night(8) + nap(8) + night(9)
+        okEverything()
+        await sync().syncAll()
+        #expect(bodies("replaceDaytimeSleeps").count == 1)
+        let body = bodies("replaceDaytimeSleeps").first ?? ""
+        #expect(body.contains(#""from":"2026-09-10""#) && body.contains(#""to":"2026-11-09""#))
+        #expect(body.contains(#""start":"13:10""#) && body.contains(#""asleepMin":50"#))
+        #expect(bodies("ingestSleepNights").allSatisfy { !$0.contains("13:10") })
+    }
+
+    /// The one he deleted from Health goes from the server too: the window is sent even with nothing in it.
+    @Test func anEmptyWindowIsSentToo() async {
+        markSynced("2026-11-08"); setAnchor("sleep")
+        health.freshSleep = night(9)
+        okEverything()
+        await sync().syncAll()
+        let body = bodies("replaceDaytimeSleeps").first ?? ""
+        #expect(body.contains(#""sleeps":[]"#) && body.contains(#""to":"2026-11-09""#))
+    }
+
+    /// An older app sent some of them as nights: the first run that knows better goes over the sixty days once.
+    @Test func thePastIsPutRightOnce() async {
+        markSynced("2026-11-08"); setAnchor("sleep")
+        store.removeObject(forKey: daytimeKey)
+        health.nights = nap(1) + night(9)
+        okEverything(); okEverything()
+        await sync().syncAll()
+        #expect(health.froms.first == cal.date(byAdding: .day, value: -60, to: cal.startOfDay(for: now))!.addingTimeInterval(-18 * 3600))
+        #expect(bodies("replaceDaytimeSleeps").count == 1)
+        #expect(bodies("replaceDaytimeSleeps").first?.contains(#""date":"2026-11-01""#) == true)
+        await sync().syncAll()
+        #expect(health.froms.count == 1)
+        #expect(bodies("replaceDaytimeSleeps").count == 1)
+    }
+
+    @Test func daytimeFailureKeepsTheAnchorAndRunsAgain() async {
+        markSynced("2026-11-08"); setAnchor("sleep")
+        store.removeObject(forKey: daytimeKey)
+        health.nights = night(9)
+        stub.on("ingestSleepNights", .json(200, ok))
+        stub.on("replaceDaytimeSleeps", .status(500))
+        let s = sync()
+        await s.syncAll()
+        #expect(s.phase == .failed(.server))
+        #expect(store.data(forKey: anchorKey("sleep")) == Data("old-sleep".utf8))
+        #expect(!store.bool(forKey: daytimeKey))
+        okEverything()
+        await sync().syncAll()
+        #expect(store.bool(forKey: daytimeKey))
     }
 
     @Test func addedOldSleepReachesBackToIt() async {

@@ -50,6 +50,20 @@ public struct Night: Sendable, Equatable, Identifiable {
     }
 }
 
+/// A sleep of the day, apart from the nights and from everything counted of them (`mezo-r36n9.618`).
+public struct DaytimeSleep: Sendable, Equatable, Identifiable {
+    /// `yyyy-MM-dd`; it began and ended on this day.
+    public let date: String
+    /// `HH:mm`.
+    public let start: String, end: String
+    /// Minutes asleep.
+    public let totalMin: Int
+    public var id: String { "\(date)|\(start)" }
+    public init(date: String, start: String, end: String, totalMin: Int) {
+        self.date = date; self.start = start; self.end = end; self.totalMin = totalMin
+    }
+}
+
 /// Atlas's written evaluation of the night.
 public struct NightReview: Sendable, Equatable {
     public let headline: String
@@ -66,14 +80,17 @@ public struct NightPage: Sendable, Equatable {
     public let date: String
     /// Oldest first; a day without a night is left out.
     public let nights: [Night]
+    /// Oldest first.
+    public let daytime: [DaytimeSleep]
     public let review: NightReview?
     /// What happened before he went to bed; nil when the night has no bedtime.
     public let before: NightBefore?
     /// The long evaluation is being written; `review` holds the short rule words meanwhile.
     public let writing: Bool
 
-    public init(date: String, nights: [Night], review: NightReview? = nil, before: NightBefore? = nil, writing: Bool = false) {
-        self.date = date; self.nights = nights; self.review = review; self.before = before; self.writing = writing
+    public init(date: String, nights: [Night], daytime: [DaytimeSleep] = [], review: NightReview? = nil, before: NightBefore? = nil,
+                writing: Bool = false) {
+        self.date = date; self.nights = nights; self.daytime = daytime; self.review = review; self.before = before; self.writing = writing
     }
 
     /// The night he woke from on the page's day.
@@ -89,6 +106,7 @@ extension NightPage {
                             sleepingHr: n.sleepingHr,
                             hypnogram: n.hypnogram.map { Brief.Segment(stage: $0.stage, minutes: $0.minutes) })
                   },
+                  daytime: (p.daytime ?? []).map { DaytimeSleep(date: $0.date, start: $0.start, end: $0.end, totalMin: $0.totalMin) },
                   review: p.review.map { r in
                       NightReview(headline: unparted(r.value1.headline), paragraphs: r.value1.paragraphs.map(unparted), tonight: r.value1.tonight.map(unparted))
                   },
