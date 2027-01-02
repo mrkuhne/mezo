@@ -175,3 +175,34 @@ Owner's idea: two small motions made from still pictures. Two edits of the finis
 both right first time and pixel-aligned with the base. `scripts/motion-cut.py` (since replaced by `scripts/atlas-cut.py`) gave them the base picture's matte and
 keeps only the changed part: `cut/r8/pc-fig-reggel-robot-s-pislog.png`, `-ragyog.png` (the base `pc-fig-reggel-robot-s`
 was re-cut from the same matte). Round p1: 49 pictures, 1.50 of 1.50 USD; ledger total 13.443 USD.
+
+## Round a1 — the whole set: Atlas in all 102 scenes, with his two motions (2027-01-02, `mezo-r36n9.611`)
+
+Owner's OK: „Mehet, 9 dollár — Pislogás mindenhol, ragyogás ahol Atlas hozzád szól; főág és telefon is”. **Spent: 7.83 USD
+of 9.00** (240 pictures; ledger total 21.273 USD). The man and woman pictures of rounds 7–8 left the app; their raw and
+cut files stay here as history.
+
+| What | How many | Made with | Cost |
+|---|---|---|---|
+| Scenes, cut-out (`pc-fig-<key>`) | 95 (5 kept from round p1, 90 new) | `atlas-set.py scenes`, flux-3.1 edit at 1K from the identity picture | 0.03 each |
+| Scenes, full-screen (`pc-ind-<scene>`, 1320×2351 JPEG) | 7 (`hajnal` kept from p1, 6 new) | the same at 2K, 9:16 | 0.06 each |
+| Redone scenes | 26 | a `#<version>` on the key; the newest version is the accepted one | 0.03 each |
+| Whole-body identity picture | 1 (`pc-fig-atlas-lap-w-a1`) | from the set's own `suly`; whole-body scenes drawn from the frontal one came out lanky | 0.03 |
+| Blink stills (`…-pislog`) | 94 (87 cut-outs, 7 full-screen) | `atlas-set.py motion <tag> pislog`, an edit of the accepted picture | as the scene |
+| Glow stills (`…-ragyog`) | 22 (15 cut-outs, 7 full-screen; `ind-hajnal` twice) | `atlas-set.py motion <tag> ragyog` | as the scene |
+
+- **The accepted picture of each key** is in `manifest/atlas-set.json`; the raws are stored as WebP (quality 90).
+- **Tone** (`scripts/tone.py`): pictures drawn from the chubby identity picture came out with a pinkish cast and
+  redder eyes, so every picture's top corners are balanced to one grey and a red eye hue is turned back to amber.
+- **Cut** (`scripts/atlas-cut.py <lift binary> <work dir> <key>…`, lift binary = `swiftc -O scripts/lift.swift`): tone →
+  Vision lift of the whole frame → `clean.py … 840` → the catalog entry. No copy is written under `cut/`.
+- **Motion stills are cut down to what moves.** A redrawn picture differs a little everywhere, so only the eyes' place
+  in the visor (blink) or the ring and its halo (glow) is kept, on a transparent canvas of the base's size. On a
+  cut-out the eyes are found from what went dark between the two pictures; on a full-screen scene in the base alone,
+  and the ring by its four colour families. Look at every still over its base before shipping it.
+- **No blink** for the eight scenes whose eyes are already closed in joy (`siker`, `ci-mood-3`, `ci-stress-1`,
+  `ci-hunger-1`, `ci-pain-1`, `ci-digestion-3`, `ci-connection-3`, `ci-day-3`).
+- **Three paid results arrived late**: a network error stopped batch 13 while it waited; `fal.mjs collect <batch>`
+  fetched the three finished requests the ledger named. Nothing was paid twice.
+- **Accepted small flaws**: a faint dark blob on the visor (`joslat`, `ci-hunger-3`), a light band on the visor's top
+  (`far`), a soft reflection on the visor (`viz`), numbers on the tiles of `ind-beszel`.

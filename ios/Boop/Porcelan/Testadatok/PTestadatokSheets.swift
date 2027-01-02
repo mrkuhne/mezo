@@ -48,7 +48,8 @@ struct PTDEditSheet: View {
                           onPick: { draft.male = $0 }) { male in
                 // the plain system signs: the two clay busts are the same picture, and the man and the woman are gone
                 Image(systemName: male ? "figure.stand" : "figure.stand.dress").font(.system(size: 44, weight: .light))
-                    .foregroundStyle(PC.ink2).accessibilityHidden(true)
+                    .foregroundStyle(PC.ink2).frame(width: 84)   // room beside the sign for the tile's tick
+                    .accessibilityHidden(true)
             }
         case .birth:
             PCWell(padding: 10) {

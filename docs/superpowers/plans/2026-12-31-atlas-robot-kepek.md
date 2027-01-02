@@ -1,8 +1,8 @@
 # Atlas, the small robot — the whole picture set (plan, `mezo-r36n9.611`)
 
-Status: **waits for the owner's look + plan OK** (updated 2027-01-02 after the research, the second proof and the motion
-trial: helper role, face without a mouth, two small motions, new budget). Branch `spike/atlas-alak-proba` holds the proof round;
-the build happens on a fresh `feat/atlas-robot` cut from main (the proof pictures and the `-pcCast` switch stay behind).
+Status: **built** on `feat/atlas-robot` (owner's OK 2027-01-02: „Mehet, 9 dollár — Pislogás mindenhol, ragyogás ahol Atlas
+hozzád szól; főág és telefon is”). What differed from this plan: `08-atlas-robot-jelenetek.md` §11a and the picture
+manifest's round a1.
 
 ## What changes for the owner
 

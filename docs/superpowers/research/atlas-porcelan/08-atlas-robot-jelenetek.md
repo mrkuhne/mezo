@@ -1,7 +1,8 @@
 # ATLAS · Porcelán, 9. kör: Atlas, a kis robot — jelenetlista
 
-Állapot: **átírva a segítő szerepre** (2027-01-02, `mezo-r36n9.611`, ág `spike/atlas-alak-proba`); a teljes készlethez a
-gazda igenje kell a kinézetre és a tervre. Próbaképek: `screens/p1/`. Az első változat (2026-12-31) a git történetben.
+Állapot: **kész, a teljes készlet az appban van** (2027-01-02, `mezo-r36n9.611`; a gazda igenje: „Mehet, 9 dollár —
+Pislogás mindenhol, ragyogás ahol Atlas hozzád szól; főág és telefon is”). Ami a gyártás közben eltért a listától: 11a. rész.
+Próbaképek: `screens/p1/`. Az első változat (2026-12-31) a git történetben.
 
 A tulajdonos a próbakör után: „a porcelán nem tetszik őszintén ... nagyon személytelen. kezdek abba az irányba menni,
 hogy inkább az Atlas robotka kéne, a kis duci - tetszik a logo rajta és inkább akkor úgy megcsinálni a rajzokat hogy
@@ -216,6 +217,22 @@ A két apró mozgás pótképei (3 cent darabja, a próbán mindkettő elsőre j
 | Pislogás mindenhol, ragyogás csak ahol Atlas hozzád szól (kb. 20 jelenet) | kb. 120 | kb. 4 dollár |
 
 A próbakör 1,50 dolláros kerete elfogyott (1,50 / 1,50); a teljes készlethez új keret kell.
+
+## 11a. Ami a gyártás közben eltért a listától (2027-01-02)
+
+A lista a terv volt, ez lett belőle. A szabály (Atlas segít, nem ő csinálja) mindenhol megmaradt.
+
+- **Napi bejelentkezés:** Atlas a válaszra felel, nem eljátssza. Kevés energiánál takarót hoz, erős testnél ökölpacsit
+  ad, fáradt fejnél lámpást tart, tiszta fejnél villanykörtét, nagy éhségnél letakart tálat hoz, kipihentnél tiszteleg,
+  jó nap végén pacsit ad.
+- **Ébredés:** ébresztőórát tart (függöny helyett). **Mell:** a pad végénél áll, a keze készen, hogy segítsen.
+  **Terem:** két kézisúlyt nyújt. **Profil:** a kezét a mellkasára teszi. **Alvás:** éjjeli lámpát tart, ébren van.
+  **Súly:** a füzetbe ír. **Bicikli:** a sisakot nyújtja. **Rekord:** az érmet a szalagjánál fogva tartja.
+- **Pislogás:** nyolc képen nincs, mert ott Atlas szeme örömében eleve csukva van (ünneplés, és a bejelentkezés hét
+  jó válasza). **Ragyogás:** 22 képen, a listában megnevezett helyeken.
+- **Egész alakos képek:** külön, ducibb mintaképről készültek, mert a szemből rajzoltakról nyurga lett.
+- **A „Férfi vagy nő?” kérdés** két egyszerű választás lett, kép nélkül; a Testadatok „Nem” lapján két egyszerű jel.
+- **Pénz:** 7,83 dollár a jóváhagyott 9-ből.
 
 ## 12. A sorrend
 
