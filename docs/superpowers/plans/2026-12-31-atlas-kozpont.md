@@ -79,6 +79,50 @@ session id), never by touching its branch; meanwhile the next slice that does no
 **Step 0 of every slice:** re-read the anchors this plan names (`grep -n` the type or function name): line numbers
 below are as of `e41a77aaa5` plus the then-unmerged branches, and the files have moved since.
 
+## What the look spike decided (2026-12-31)
+
+The throwaway spike (`spike/atlas-kozpont`, never merged) was reviewed by a separate agent and shown to the owner.
+Its stills are the reference for layout; where a task below says otherwise, this section wins.
+
+- **Landscapes.** The fifth tab keeps `.pcLandscape(.aurora)`: behind the Atlas root's lead and behind the shelf's
+  lead („Amit észrevettem”). The facts page and „Amit elengedtem” have none. Ma · Egészség gets a scene of its own,
+  `PCLandscapeScene.meadow` (first light over a meadow, round trees on the far line beside the title; the drawing
+  is in the spike's `PCLandscapeTabs.swift`, copy it as it is). Napló keeps `.valley`.
+- **Headers.** The Atlas root: wordmark · bell · gear; no calendar (nothing on it changes with the day); the
+  credit counter stays on Ma and Napló only, as today. Pages pushed under Atlas (facts, shelf, topic, let-go, one
+  observation): the back button alone (a centred wordmark would sit on the aurora's snowy peak). Ma · Egészség:
+  back · wordmark · „i”.
+- **„Atlas concluded this by itself” is said in words**, never with a mark that needs a legend: the coloured line
+  „Erről még nem kérdeztelek” under the observation's sentence, on cards and on topic rows; VoiceOver reads the
+  sentence, then that line.
+- **The Atlas root's two cards share one skeleton** (`PCCardHead`: clay icon, name, short coloured state):
+  „Igaz még?” („n dolgot csak egyszer hallottam”) and „A heted” („n gyors kérdés vár”). No large Atlas mark above
+  „Így ismerlek”. The two door tiles carry their names only and stack at accessibility text sizes.
+- **The shelf's lead** is „Ezeket láttam meg rajtad. Ami nem stimmel, javítsd ki.” The observation page is the
+  weekly page's (`PAHetedObservationPage`) with a `shelf:` parameter, not a second page.
+- **An observation card** holds the sentence about him, what Atlas saw in words („10 hétfői edzésből 8 után
+  láttam.”) and, where it applies, the not-asked line. No ring: it repeated the numbers of the line under it without
+  a label. On a mixed row („Ezeket figyelem”, „Nem rólad szól”, „Amit elengedtem”) the card starts with its topic's
+  icon; on a topic's own page it does not. A row of a topic card on the shelf opens that topic's page with the
+  tapped observation first.
+- **Napló · Tested is two rows in the journal's own row style** (`PNaploRow` in one `PCTray`, between the journal
+  and „Amit rögzítesz”), not the two large cards: „Súly” (line: „Még X kg a célig”, or the weekly pace when there is
+  no goal, or „Még nincs mérésed”; value „84,1 kg”; a round „+” that opens the quick weigh-in, as on the Víz row;
+  the row opens the Súly page) and „Testadatok és célok” (line „A napi alapod”, value „2183 kcal”; without data the
+  line „Add meg a testadataidat és a célod”; the row opens the Testadatok page, where the guided set-up starts).
+  The one-time nudge stays under the tray. The curves, the weekly pace and the goal stay one tap away on their
+  pages. The page is about two screens long, so „Amit a nap hozott” stays in front.
+- **„Ma este”** (Alvás) is one card: Atlas's advice · „Esti levezetés HH:MM-kor” · „Lefekvés HH:MM-kor” (or „Korai
+  lefekvés HH:MM-kor. Ma pihenj többet.”) · tonight's tip · the „Lefekvés emlékeztető” switch row, whose switch goes
+  under its name at accessibility text sizes. The times are the target and the target minus thirty minutes.
+- **Swipe-back** was tried by hand on the spike from the shelf, topic, observation, facts and Egészség pages and
+  works (every pushed page goes through `vkPage()`). The real build repeats it by tapping through: a page pushed at
+  launch by a debug flag does not pop by swipe, which is a property of the flag, not of the page.
+- **The spec follows.** §5.3 (the ring on a card), §5.4 (the landscape) and §5.6 (Tested as two cards) of the spec
+  are brought in line with this section in the first commit after the OK, with the owner's words in the decisions log.
+- **Small fixes that ride along:** on Ma's Egészség card the second deviation is not capitalised mid-sentence
+  („Nyugalmi pulzus magasabb, alvás rövidebb a szokásosnál”).
+
 ## Review Focus
 
 1. **A changed answer that cannot be sent** (offline, server error): the observation returns to its old group, one
@@ -276,7 +320,7 @@ a shelf change is no weekly answer. Cached list first, fresh behind it (`ServerC
 
 **Files:**
 - Create: `ios/Boop/Porcelan/Atlas/PEszrevettemPage.swift` (the shelf: lead, topic cards, the two free rows, the door)
-- Create: `ios/Boop/Porcelan/Atlas/PEszrevettemParts.swift` (the observation card, the topic card, the „nem kérdeztelek” mark)
+- Create: `ios/Boop/Porcelan/Atlas/PEszrevettemParts.swift` (the observation card, the topic card, the „Erről még nem kérdeztelek” line)
 - Create: `ios/Boop/Porcelan/Atlas/PEszrevettemListPage.swift` (one topic's observations, and „Amit elengedtem”)
 - Create: `ios/Boop/AHeted/EszrevettemPreview.swift` (fixtures; launch argument `-previewEszrevettem full|empty|one`)
 - Modify: `ios/Boop/Shell/VilagosShell.swift` (`ShellPage` :6-12): add `case eszrevettem`,
@@ -402,9 +446,7 @@ loads `VitalsStore` on appear and on scene active, and presents the Health-conne
 **Content:** spec §5.4: header back · wordmark · „i”; lead = the dial „n / m”, the one-sentence verdict and what is
 off as whole sentences (learning: „Hét nap után látom, mi nálad a szokásos.” with n / 7; no Health: the headline and
 „Kapcsold össze”); „Szív és légzés”; „Erőnlét és hőmérséklet”; the „i” sheet: two or three plain sentences on what the
-Egészségfigyelő compares to. **Landscape:** `.pcLandscape(.aurora)` behind the lead, the one `.610` gave the Test
-page's lead (owner-approved 2026-12-31; `PCLandscapeTabs.swift`, `\.pcOnLandscape` makes the lead draw no pane): it
-moves here with the readings. Hue lavender, as on Test.
+Egészségfigyelő compares to. **Landscape:** `.pcLandscape(.meadow)` behind the lead, a new scene of its own (see the spike section; `\.pcOnLandscape` makes the lead draw no pane). The Test tab's `.aurora` stays with the fifth tab. The dial is teal when every value is in range and coral when one is off, as on Test.
 
 - [ ] **Step 1: Failing tests**: `theDoorIsDrawnOnAPastDay` · `theDoorIsDrawnWithoutABrief` ·
   `offValuesAreSaidAsSentences` (a state with resting pulse high → the lead's text and VoiceOver label hold a whole
@@ -491,9 +533,9 @@ computed there from the morning brief and the reminder settings. Sign-out cancel
 ### Task 12: Napló with the body
 
 **Files:**
-- Create: `ios/Boop/Porcelan/Naplo/PNaploTested.swift`: the Tested group = the Súly card and the „Testadatok és
-  célok” card with its wizard button and the one-time nudge, cut out of `PTestPage.weightGroup` (:176),
-  `testadatokGroup` (:229), `nudge` (:280) unchanged; every button quiet
+- Create: `ios/Boop/Porcelan/Naplo/PNaploTested.swift`: the Tested group = one `PCTray` with two `PNaploRow`s
+  (see the spike section and the spike's `PNaploBody.rowsTray`), fed by what `PTestPage.weightGroup` (:176) and
+  `testadatokGroup` (:229) compute today, and the one-time nudge (`nudge` :280) under it; no prominent button
 - Modify: `ios/Boop/Porcelan/Naplo/PNaploPage.swift` (`PNaploPage` :10; section order ~:196-345): order per spec
   §5.6: lead (four moments) · journal and the day's lines · on a past day the evening close · „A napod átlaga” ·
   **Tested** · what he records · what the day brought. The „A heted” door goes (`onHeted` removed).
@@ -508,7 +550,7 @@ computed there from the morning brief and the reminder settings. Sign-out cancel
 - Test: `ios/BoopTests/NaploTestedTests.swift`
 
 - [ ] **Step 1: Failing tests**: `napHasOnePrimaryButton` (with Tested shown, the only prominent button is the
-  check-in's) · `theNudgeKeepsItsConditions` (`TDNudge.shouldShow` cases drive the card on Napló as on Test) ·
+  check-in's) · `theBodyRowSaysWhatItsNumberIs` (the row's line is „A napi alapod” beside „… kcal”) · `theWeightRowSpeaksItsGoalAndItsAction` (VoiceOver: weight, distance to the goal, a „Mérés rögzítése” action) · `theNudgeKeepsItsConditions` (`TDNudge.shouldShow` cases drive the card on Napló as on Test) ·
   `aWeighInMarksTheCalendarDay` · `aPastDayShowsThatDaysWeight` · `theHetedDoorIsGone`.
 - [ ] **Step 2: fail** · [ ] **Step 3: build** · [ ] **Step 4: app tests pass**
 - [ ] **Step 5: Simulator walk**: today full, no weigh-in and no body data, a past day, loading; the weight page,
