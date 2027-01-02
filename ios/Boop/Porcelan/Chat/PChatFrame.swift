@@ -35,9 +35,10 @@ struct PChatTopBar: View {
                                 .offset(y: 16)
                         }
                     }
+                PAIMark()
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(thinking ? "\(title), Atlas gondolkodik" : "\(title), \(ChatStore2Title.todayLong)")
+            .accessibilityLabel((thinking ? "\(title), Atlas gondolkodik" : "\(title), \(ChatStore2Title.todayLong)") + ", mesterséges intelligencia")
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
             PCRoundButton("square.and.pencil", label: "Új beszélgetés", action: onNew)

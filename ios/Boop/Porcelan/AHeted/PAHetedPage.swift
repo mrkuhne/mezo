@@ -386,6 +386,10 @@ struct PAHetedPage: View {
                     if !it.isPattern {
                         PAHetedText(it.eyebrow).font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
                             .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
+                    } else if v != .yes {
+                        // SPIKE (mezo-r36n9.635.1): a pattern is a possible connection until he confirms it
+                        PAHetedText("Lehetséges összefüggés").font(PCFont.label).foregroundStyle(it.pcHue.text).textCase(.uppercase).tracking(0.6)
+                            .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
                 }

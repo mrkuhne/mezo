@@ -323,6 +323,7 @@ struct PSzkEyebrow: View {
             PSzkFace(expert: expert, size: 32)
             Text(text).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2)
                 .fixedSize(horizontal: false, vertical: true)
+            PAIMark()
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
@@ -387,7 +388,7 @@ struct PSzkInfoSheet: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         PCSheetPage("Kik a szakértők?", closeLabel: "Kész", onClose: { dismiss() }) {
-            Text("Hét szakértő figyeli a napjaidat, mindegyik a maga területét. Atlas velük gondolkodik: amit jósolnak, azt utána meg is mérjük, és kéthetes kísérleteket javasolnak.")
+            Text("Hét nézőpont, nem hét ember: Atlas, egy mesterséges intelligencia hét szemszögből nézi a napjaidat, mindegyik a maga területét. Amit jósolnak, azt utána meg is mérjük, és kéthetes kísérleteket javasolnak.")
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             PCWell(padding: 0) {
                 VStack(alignment: .leading, spacing: 0) {

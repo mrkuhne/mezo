@@ -338,7 +338,8 @@ struct BoopTabView: View {
     }
 
     static func greeting(_ now: Date) -> String {
-        switch Calendar.current.component(.hour, from: now) {
+        if HangjaSpike.returning { return "Jó újra látni!" }
+        return switch Calendar.current.component(.hour, from: now) {
         case 4..<10: "Jó reggelt!"
         case 10..<18: "Szia!"
         default: "Jó estét!"

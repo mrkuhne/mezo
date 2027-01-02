@@ -1524,7 +1524,9 @@ struct PreviewTransport: ClientTransport {
             ? #"{"key":"forma","score":42,"display":"42","caption":"kímélő","headline":"Ma csak pihenj","sentence":"A pulzusod még öt ütéssel magasabb. Edzés helyett ma víz, alvás és egy rövid séta, ha jólesik."}"#
             : evening
             ? #"{"key":"forma","score":78,"display":"78","caption":"jó formában","headline":"Szép nap volt","sentence":"Megvolt az edzés és 9 200 lépés. Egy esti check-in és 22:30-kor ágy, hogy holnap is így ébredj."}"#
-            : #"{"key":"forma","score":74,"display":"74","caption":"jó formában","headline":"Elég jó reggel","sentence":"Az alvásod és a pulzusod rendben, az edzésnapot bírni fogod."}"#
+            : HangjaSpike.returning
+            ? #"{"key":"forma","score":74,"display":"74","caption":"jó formában","headline":"Jó újra látni","sentence":"Az éjszakád és a pulzusod rendben van. Ma edzésnap lenne: megtartod, vagy könnyebbre vegyük?"}"#
+            : #"{"key":"forma","score":74,"display":"74","caption":"jó formában","headline":"Elég jó reggel","sentence":"Az utolsó 14 éjszakádhoz mértem a mait: az alvásod és a pulzusod rendben, az edzésnapot bírni fogod."}"#
         let forma = Self.previewRegenForma ?? (learning
             ? #"{"key":"forma","score":null,"display":"–","headline":"Ma még nincs elég adatom","sentence":"Nem látom a tegnapi éjszakádat, és pulzus sem jött ma az órádról. Ha beírod az alvásod, azonnal kiszámolom."}"#
             : formaKnown)

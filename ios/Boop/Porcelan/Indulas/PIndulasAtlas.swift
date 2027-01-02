@@ -14,6 +14,8 @@ struct PIAtlasPage: View {
                 PCAtlasMark(size: 88).padding(.top, 6)
                 Text("Szia, Atlas vagyok.").font(PCFont.display(31, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                     .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+                Text("Mesterséges intelligencia vagyok, nem ember.").font(PCFont.body).foregroundStyle(PC.ink2)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)
             VStack(alignment: .leading, spacing: 18) {

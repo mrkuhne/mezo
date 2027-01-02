@@ -13,7 +13,7 @@ extension ChatPreferences.Personality {
         switch self {
         case .default: "Kedves, de egyenes"; case .supportive: "Biztat, a jót is észreveszi"
         case .factual: "Röviden, kertelés nélkül"; case .data: "Számokkal és összefüggésekkel"
-        case .strict: "Számon kér, nem enged el"
+        case .strict: "Egyenesen rákérdez arra, amit vállaltál"
         }
     }
 }

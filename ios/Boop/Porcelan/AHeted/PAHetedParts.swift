@@ -92,6 +92,8 @@ struct PAHetedStamp: View {
     let kind: AHetedAsk.Kind
     var merge = false
     var canUndo = true
+    /// SPIKE (mezo-r36n9.635.1): a running trial's own words in place of „Figyeljük tovább".
+    var watchText: String?
     let undo: () -> Void
 
     static func words(_ verdict: AHetedVerdict, _ kind: AHetedAsk.Kind, merge: Bool = false) -> (text: String, symbol: String, good: Bool?) {
@@ -114,7 +116,7 @@ struct PAHetedStamp: View {
                 PCSymbol(w.symbol).font(.subheadline.weight(.heavy)).foregroundStyle(PC.onAction)
                     .frame(width: 30, height: 30).background(Circle().fill(mark))
                     .accessibilityHidden(true)
-                Text(w.text).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                Text(verdict == .watch ? (watchText ?? w.text) : w.text).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 if canUndo {
                     PCRoundButton("arrow.uturn.backward", label: "Visszavonom", size: 40, action: undo)

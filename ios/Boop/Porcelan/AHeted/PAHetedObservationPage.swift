@@ -25,6 +25,10 @@ struct PAHetedObservationPage: View {
     @State private var phase: Phase = .loading
     @State private var door: Door?
     @State private var attempt = 0
+    // SPIKE (mezo-r36n9.635.1): the trial built on „Figyeljük"
+    @State private var trialOpen = false
+    @State private var trialWeeks: Int? = HangjaSpike.trial == "running" ? 2 : nil
+    private var trialDone: Bool { HangjaSpike.trial == "result" }
 
     /// Read live from the store: the week can close and the connection can drop while the page is open.
     private var canAnswer: Bool { isReviewed && !offline && !store.isDone }
@@ -50,6 +54,12 @@ struct PAHetedObservationPage: View {
         .onAppear { chrome?.folded = false }
         .onDisappear { chrome?.folded = false }
         .sheet(item: $door) { d in doorSheet(d).pcSheetStyle() }
+        .sheet(isPresented: $trialOpen) {
+            PAHetedTrialSheet(ask: ask, step: HangjaSpike.step(ask.id), onStart: { w in trialWeeks = w; trialOpen = false; onAnswer(.watch) },
+                              onClose: { trialOpen = false })
+                .pcSheetStyle()
+        }
+        .task { if HangjaSpike.trial == "sheet" { try? await Task.sleep(for: .milliseconds(600)); trialOpen = true } }
         .task(id: attempt) { await load() }
         // back in the app, or the connection is back: read again behind what is on screen
         .onChange(of: scenePhase) { _, p in if p == .active { attempt += 1 } }
@@ -65,9 +75,19 @@ struct PAHetedObservationPage: View {
             }
             .frame(height: 48)
         } content: {
-            Text(ask.title).font(PCFont.display(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 6) {
+                if store.verdicts[ask.id] != .yes {
+                    Text("Lehetséges összefüggés").font(PCFont.label).foregroundStyle(hue.text).textCase(.uppercase).tracking(0.6)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(ask.title).font(PCFont.display(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            if trialDone, phase != .loading {
+                PCAtlasNote(title: "A próba véget ért", text: HangjaSpike.result(ask.id))
+            }
             switch phase {
             case .loading: loading
             case .failed: failed
@@ -388,7 +408,7 @@ struct PAHetedObservationPage: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 14) {
-                if store.verdicts[ask.id] == nil { PCAtlasNote(title: "Ha igaznak jelölöd", text: Self.ifTrue) }
+                if store.verdicts[ask.id] == nil, trialWeeks == nil { PCAtlasNote(title: "Ha igaznak jelölöd", text: Self.ifTrue) }
                 if !pinned { answers }
             }
         }
@@ -398,6 +418,8 @@ struct PAHetedObservationPage: View {
     @ViewBuilder private var answers: some View {
         if let v = store.verdicts[ask.id] {
             PAHetedStamp(verdict: v, kind: ask.kind, canUndo: store.pending.contains(ask.id), undo: onUndo)
+        } else if let w = trialWeeks {
+            PAHetedStamp(verdict: .watch, kind: ask.kind, canUndo: true, watchText: "Próba \(HangjaSpike.endDay(weeks: w))-ig") { trialWeeks = nil }
         } else {
             PAHetedChoices { ForEach(Self.choices, id: \.0) { c in choice(c) } }
         }
@@ -414,7 +436,7 @@ struct PAHetedObservationPage: View {
     }
 
     private func choice(_ c: (String, AHetedVerdict)) -> some View {
-        PAHetedChoicePill(title: c.0, primary: c.1 == .yes) { onAnswer(c.1) }
+        PAHetedChoicePill(title: c.0, primary: c.1 == .yes) { if c.1 == .watch { trialOpen = true } else { onAnswer(c.1) } }
     }
 }
 
