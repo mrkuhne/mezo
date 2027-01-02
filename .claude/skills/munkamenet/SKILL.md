@@ -178,7 +178,7 @@ Replaces `superpowers:finishing-a-development-branch` (no options menu, no PR, n
 
 1. Gates green → merge per CLAUDE.md §Git Workflow (rebase main → `--no-ff` merge → push → delete the branch);
    deploy/install if the change needs it. Intermediate steps stop here: save the state and start the next step.
-2. `bd close <id>`; remaining work becomes bd issues (Boop: under the epic).
+2. Give back the borrowed simulators (`node scripts/sim-pool.mjs release <id>`; `atlas` skill). `bd close <id>`; remaining work becomes bd issues (Boop: under the epic).
 3. `node scripts/check-beads-backup.mjs --fix` → commit; `git pull --rebase && bd dolt push && git push`.
 4. Hungarian report (what the owner can now do, what was and was not checked, „Eltérések a tervtől”) + záró blokk,
    and `PushNotification` if it is available.
