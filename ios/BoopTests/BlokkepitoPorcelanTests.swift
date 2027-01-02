@@ -22,6 +22,17 @@ import BoopCore
         #expect(PBlokkText.reserve(2).value == "2")
     }
 
+    /// The week is named by when it comes; when no more of its letter is left, nothing is promised.
+    @Test func theNumbersSayWhichWeekTheyStandFor() {
+        #expect(PBlokkText.baseWeek(nil) == "az első héten")
+        #expect(PBlokkText.baseWeek(nil, letter: .b, turn: .first) == "az első B\u{00A0}héten")
+        #expect(PBlokkText.baseWeek(nil, letter: .b, turn: .now) == "ezen a héten")
+        #expect(PBlokkText.baseWeek(nil, letter: .a, turn: .next) == "a következő A\u{00A0}héten")
+        #expect(PBlokkText.baseWeek(nil, letter: .a, turn: .over) == "az\u{00A0}A\u{00A0}héten")
+        #expect(PBlokkText.baseWeek(nil, letter: .b, turn: .over) == "a\u{00A0}B\u{00A0}héten")
+        #expect(PBlokkText.movesTo("2027-01-11") == "Jan. 11-én, hétfőn indul, mert a váltott hetek hétfőn kezdődnek.")
+    }
+
     /// Seven columns with two words spanning them grew wider than the card on the large phone.
     @Test func theWeeksFillTheirWidthAndNeverMore() {
         let column = PBlokkColumns.column(346, count: 7, spacing: 6)

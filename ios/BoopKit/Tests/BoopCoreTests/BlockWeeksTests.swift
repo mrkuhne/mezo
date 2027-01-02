@@ -235,4 +235,54 @@ struct BlockWeeksTests {
         d = AbFixtures.edit({ $0.startNew(on: 3) }, on: d)
         #expect(d.days[1].title == "Új edzés" && d.days[3].title == "Új edzés 2")
     }
+
+    // MARK: the small faults of the first release (mezo-r36n9.623)
+
+    @Test func theLightWeekIsNobodysTurnAndAPastLetterDoesNotComeAgain() {
+        // started 2026-11-16: 7 weeks, A B A B A B and the light one
+        let second = AbFixtures.draft(today: "2026-11-25"), sixth = AbFixtures.draft(today: "2026-12-23"), light = AbFixtures.draft(today: "2026-12-30")
+        #expect(AbFixtures.oneWeek().turn(of: .b) == .first)
+        #expect(second.turn(of: .b) == .now && second.turn(of: .a) == .next)
+        #expect(sixth.turn(of: .b) == .now && sixth.turn(of: .a) == .over, "only the light week is left, and it is not an A")
+        #expect(light.turn(of: .a) == .over && light.turn(of: .b) == .over)
+    }
+
+    @Test func takingAnExerciseBackLeavesEveryDayItsOwnRow() throws {
+        let start = AbFixtures.draft()
+        var row: DraftExercise?
+        var d = AbFixtures.edit({ row = $0.remove(day: 4, at: 0) }, on: start)
+        #expect(d.days[0].exercises.count == 1 && d.days[7].exercises.count == 1)
+        let back = try #require(row)
+        d = AbFixtures.edit({ $0.insert(day: 4, back, at: 0) }, on: d)
+        #expect([0, 4, 7].allSatisfy { d.days[$0].exercises.map(\.id) == start.days[$0].exercises.map(\.id) })
+        #expect(d.changes(since: start).isEmpty)
+    }
+
+    @Test func aWorkoutPutBackOnItsDayFindsItsOwnRows() {
+        let start = AbFixtures.draft()
+        var d = AbFixtures.edit({ $0.rest(on: 4) }, on: start)
+        d = AbFixtures.edit({ $0.put(AbFixtures.key("A edzés"), on: 4) }, on: d)
+        #expect(d.days[4].exercises.map(\.id) == start.days[4].exercises.map(\.id))
+        #expect(d.changes(since: start).isEmpty)
+    }
+
+    /// The other days' rows point at the workout's first day; when that one leaves, they are still the same rows.
+    @Test func separatingTheFirstDaySendsOnlyThatDay() {
+        let base = AbFixtures.draft()
+        let d = AbFixtures.edit({ $0.detach(0) }, on: base)
+        #expect(d.daySaves(since: base).saves.map(\.day) == [0])
+        // a settings save in between re-reads the block: his edits move onto the fresh one
+        let onFresh = d.carryEdits(onto: base, original: base)
+        #expect(onFresh.changes(since: base).days.isEmpty && onFresh.daySaves(since: base).saves.map(\.day) == [0])
+    }
+
+    /// „Új edzés" that he never filled is a rest day, wherever it is sent or left.
+    @Test func anEmptyNewWorkoutGoesOutAsARestDay() throws {
+        let d = AbFixtures.edit({ $0.startNew(on: 1) }, on: AbFixtures.draft())
+        let sent = d.planRequest().days[1]
+        #expect(sent.type == BlockDraft.restTitle && sent.workoutKey == nil && sent.weekVariant == "A" && sent.exercises.isEmpty)
+        var off = d
+        off.turnOffWeeks()
+        #expect(off.days[1].title == BlockDraft.restTitle)
+    }
 }

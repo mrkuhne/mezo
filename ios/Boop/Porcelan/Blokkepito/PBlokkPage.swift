@@ -104,7 +104,7 @@ struct PBlokkPage: View {
                         head
                         PBlokkTabs(mode: $mode.animation(reduceMotion ? nil : .smooth(duration: 0.25)))
                         if mode == .izmok, let week = model.shownWeek {
-                            PBlokkWeekSwitch(current: model.currentWeek, week: Binding(get: { week }, set: { model.shownWeek = $0 }))
+                            PBlokkWeekSwitch(current: model.currentLetter, week: Binding(get: { week }, set: { model.shownWeek = $0 }))
                         }
                     }
                     content
@@ -135,7 +135,7 @@ struct PBlokkPage: View {
                     VStack(alignment: .leading, spacing: 18) {
                         // the wizard has no tab bar over its step, so the switch stands on top of the step itself
                         if wizard != nil, let week = model.shownWeek {
-                            PBlokkWeekSwitch(current: model.currentWeek, week: Binding(get: { week }, set: { model.shownWeek = $0 }))
+                            PBlokkWeekSwitch(current: model.currentLetter, week: Binding(get: { week }, set: { model.shownWeek = $0 }))
                         }
                         PBlokkIzmok(model: model, ui: ui, budget: budget, figure: wizard == nil) { muscle = PBlokkMuscle(id: $0) }
                     }

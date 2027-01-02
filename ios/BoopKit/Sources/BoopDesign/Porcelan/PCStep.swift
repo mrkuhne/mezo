@@ -116,7 +116,9 @@ public struct PCStepPage<Content: View, Foot: View>: View {
     }
 }
 
-/// **The foot of a step**: the problem line, the one primary action, and at most one quiet way round it.
+/// **The foot of a step**: the problem line, the one primary action, and at most one quiet way round it. It stays on the
+/// page while the step scrolls, so its text stops growing at the second accessibility size: above that a longer problem
+/// pushed the step itself off a small phone, and the action's own words were cut (mezo-r36n9.624).
 public struct PCStepFoot: View {
     let title: String
     var busy: Bool
@@ -170,6 +172,7 @@ public struct PCStepFoot: View {
                 .disabled(busy)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 

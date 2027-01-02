@@ -45,6 +45,12 @@ final class NaploCatchUpModel {
         return dayLabels[(weekday + 5) % 7]
     }
 
+    /// The block's template day of a date: with two alternating weeks the one of that date's own week.
+    static func templateDay(in plan: BlockPlan, on date: String, calendar: Calendar) -> BlockDay? {
+        guard let label = weekdayLabel(of: date, calendar: calendar), let noon = noon(date, calendar: calendar) else { return nil }
+        return plan.on(noon).thisWeek.first { $0.day == label }
+    }
+
     static func noon(_ day: String, calendar: Calendar) -> Date? {
         let p = day.split(separator: "-").compactMap { Int($0) }
         guard p.count == 3 else { return nil }
@@ -65,8 +71,8 @@ final class NaploCatchUpModel {
         loading = true
         let today = env.today
         template = nil; completed = false
-        if date != today, let train, let label = Self.weekdayLabel(of: date, calendar: env.calendar) {
-            if let plan = try? await train.blockPlan(), let day = plan.days.first(where: { $0.day == label }), let id = day.id {
+        if date != today, let train {
+            if let plan = try? await train.blockPlan(), let day = Self.templateDay(in: plan, on: date, calendar: env.calendar), let id = day.id {
                 let title = (try? await train.todayWorkout(templateSessionId: id))?.title ?? day.type
                 template = (id, title.isEmpty ? "edzés" : title)
             }

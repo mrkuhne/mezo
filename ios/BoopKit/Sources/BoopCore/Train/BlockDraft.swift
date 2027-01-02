@@ -320,7 +320,11 @@ public struct BlockDraft: Equatable, Sendable {
     public var phaseCurve: [String]
     /// The one-week curve he had before he turned the alternating weeks on; turning them off brings it back.
     var curveBefore: [String]? = nil
+    /// When the block starts or started (yyyy-MM-dd…); nil for a template.
+    public let startDate: String?
     public var days: [DraftDay]
+    /// The id each day gave a row (day id → `rowKey` → row id): a row taken off and put back is the same row again.
+    var rowIds: [String: [String: String]] = [:]
     /// Coarse muscle → tier; absent = Építés.
     public var tiers: [String: MuscleTier]
     public var sportGroups: [String]
@@ -341,6 +345,7 @@ public struct BlockDraft: Equatable, Sendable {
         weeks = block.weeks
         currentWeek = block.currentWeek
         startedWeek = Self.startedWeek(of: block, today: today)
+        startDate = block.startDate
         phaseCurve = block.phaseCurve
         tiers = (block.musclePriorities ?? [:]).reduce(into: [:]) { $0[$1.key] = MuscleTier(wire: $1.value) }
         sportGroups = block.sportGroups ?? []
@@ -601,9 +606,9 @@ public struct BlockDraft: Equatable, Sendable {
     /// `whole`: the server has no row of this day to carry anything over from (a workout put on another day, a new
     /// week), so every field goes out.
     public func dayInput(_ day: DraftDay, forSave: Bool, whole: Bool = false) -> WireDayInput {
-        WireDayInput(day: day.weekday, type: day.title, muscle: day.wire.muscle ?? "", muscleAccent: day.wire.muscleAccent ?? false,
+        WireDayInput(day: day.weekday, type: savedTitle(day), muscle: day.wire.muscle ?? "", muscleAccent: day.wire.muscleAccent ?? false,
                      note: day.wire.note, exercises: day.exercises.map { exerciseInput($0, forSave: forSave, whole: whole) },
-                     weekVariant: day.week?.rawValue, workoutKey: day.week == nil ? nil : day.workoutKey)
+                     weekVariant: day.week?.rawValue, workoutKey: day.week == nil || day.exercises.isEmpty ? nil : day.workoutKey)
     }
 
     func exerciseInput(_ e: DraftExercise, forSave: Bool, whole: Bool = false) -> WireExerciseInput {
@@ -682,7 +687,8 @@ public struct BlockDraft: Equatable, Sendable {
         c.moved = same.filter { days[$0].workoutKey != original.days[$0].workoutKey }
         for i in same where !c.moved.contains(i) {
             let day = days[i], before = original.days[i].exercises
-            if day.exercises.map(\.rowKey) != before.map(\.rowKey)
+            // by the day's own ids: `rowKey` moves when a workout's first day leaves it
+            if day.exercises.map(\.id) != before.map(\.id)
                 || zip(day.exercises, before).contains(where: { !$0.sameEdits(as: $1) }) { c.days.append(i) }
         }
         c.tiers = prioritiesWire != original.prioritiesWire

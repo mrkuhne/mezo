@@ -50,7 +50,7 @@ struct PBlokkIzmok: View {
             }
             .animation(reduceMotion ? nil : .smooth, value: model.outside.count)
         } foot: {
-            if let budget { PBlokkBudget(data: budget, path: model.shownPath, baseWeek: PBlokkText.baseWeek(model.shownPath, letter: model.shownWeek, current: model.currentWeek), flatWeek: model.shownWeek.map { "\($0.the)\u{00A0}héten" } ?? "egy héten") } else {
+            if let budget { PBlokkBudget(data: budget, path: model.shownPath, baseWeek: PBlokkText.baseWeek(model), flatWeek: model.shownWeek.map { "\($0.the)\u{00A0}héten" } ?? "egy héten") } else {
                 Text("Állítsd be a Mezociklus résznél, meddig tarthat egy edzés, és megmutatom, mennyi fér bele egy hétbe.")
                     .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             }
@@ -338,7 +338,7 @@ struct PBlokkMuscleSheet: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(m.weeklySets)").font(PCFont.number(44, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                         .contentTransition(.numericText())
-                    Text("sorozat \(PBlokkText.baseWeek(model.shownPath, letter: model.shownWeek, current: model.currentWeek))").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text("sorozat \(PBlokkText.baseWeek(model))").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
                 VStack(alignment: .leading, spacing: 8) {

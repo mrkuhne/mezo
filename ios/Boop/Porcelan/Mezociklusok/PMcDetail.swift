@@ -73,9 +73,7 @@ extension MezoDetailPage {
     }
 
     private var pSentence: String {
-        let training = PMc.training(card), days = training.count
-        let per = days == 0 ? 0 : Int((Double(training.reduce(0) { $0 + $1.exerciseCount }) / Double(days)).rounded())
-        let size = days == 0 ? "\(card.weeks)\u{00A0}hét." : "\(card.weeks)\u{00A0}hét\(card.weekDays.isEmpty ? "" : ", váltott hetekkel"), hetente \(days)\u{00A0}edzés" + (per > 0 ? ", alkalmanként \(per)\u{00A0}gyakorlat." : ".")
+        let size = PMcWords.size(card)
         switch card.kind {
         case .running: return "\(PMcWords.theWeek(card.currentWeek).capitalizedFirst) hétben jársz. \(size)"
         case .paused: return "Szünetel \(PMcWords.theWeek(card.pausedWeek ?? card.currentWeek)) hétnél. \(size)"

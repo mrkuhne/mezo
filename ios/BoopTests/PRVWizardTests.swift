@@ -1,7 +1,8 @@
 import Testing
-import Foundation
+import SwiftUI
 @testable import Boop
 import BoopCore
+import BoopDesign
 
 /// Átépítés 28 (mezo-r36n9.421.44): the Porcelán Rutin wizard's chapters and words, and its moves.
 @MainActor
@@ -405,5 +406,14 @@ struct PRVWizardTests {
     @Test func thePantryOfAReviewLaunchIsNotEmpty() async throws {
         let model = RTModel(draft: RutinDraft(), client: nil, body: nil, weights: nil, store: nil)
         #expect(try await model.pantryNames().count == 8)
+    }
+
+    /// At the largest text the problem line pushed the step's own head off the small phone (mezo-r36n9.624): the foot may
+    /// take two fifths of an iPhone SE at most.
+    @Test func theFootLeavesRoomForTheStepAtTheLargestText() {
+        let foot = PCStepFoot("Programot választok", problem: RTWizardFlow.programmeOutdated) {}
+            .frame(width: 335).environment(\.dynamicTypeSize, .accessibility5)
+        let height = UIHostingController(rootView: foot).sizeThatFits(in: CGSize(width: 335, height: 2000)).height
+        #expect(height > 54 && height < 667 * 2 / 5, "\(height)")
     }
 }

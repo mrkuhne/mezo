@@ -67,6 +67,22 @@ struct MezociklusokPorcelanTests {
         #expect(PMcWords.waits(card(.template), .monday("2027-01-11")) == nil)
     }
 
+    /// A paused block holds a waiting one back (the server starts it only when nothing is running or paused): no promise.
+    @Test func aBlockWaitingBehindAPausedOneDoesNotPromiseToStart() {
+        #expect(PMcWords.waits(card(.planned), .monday("2027-01-11"), running: card(.paused))
+                == "Jan. 11-én, hétfőn indulna, de amíg a „Minta” szünetel, nem indul el magától.")
+        #expect(PMcWords.waits(card(.planned), .monday("2027-01-11"), running: card(.running)) == "Jan. 11-én, hétfőn indul magától.")
+    }
+
+    @Test func aPlanOfTwoWeeksSaysBothCounts() {
+        #expect(PMcWords.size(card(.template, days: [day("Hét", 5), day("Kedd", 6), day("Sze", 0)])) == "5\u{00A0}hét, hetente 2\u{00A0}edzés, alkalmanként 6\u{00A0}gyakorlat.")
+        var two = card(.template, weeks: 7, days: [day("Hét", 5), day("Kedd", 5)])
+        two.weekDays = [.a: two.days, .b: [day("Hét", 7), day("Kedd", 7)]]
+        #expect(PMcWords.size(two) == "7\u{00A0}hét, váltott hetekkel, hetente 2\u{00A0}edzés, alkalmanként 6\u{00A0}gyakorlat.", "both weeks' days count")
+        two.weekDays[.b] = [day("Hét", 8), day("Kedd", 0)]
+        #expect(PMcWords.size(two) == "7\u{00A0}hét, váltott hetekkel, az\u{00A0}A\u{00A0}héten 2, a\u{00A0}B\u{00A0}héten 1\u{00A0}edzés, alkalmanként 6\u{00A0}gyakorlat.")
+    }
+
     @Test func changesReadAsWholeValues() {
         #expect(PMcChange(.sets(from: 2, to: 3)).to == "3 sorozat")
         #expect(PMcChange(.weight(from: 62.5, to: 65)).from == "62,5 kg")
