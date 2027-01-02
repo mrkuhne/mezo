@@ -20,6 +20,9 @@ Status: **waiting for OK 1**
 1. All ten frameworks get built in („mindegyikre”).
 2. The way: one short programme plan, then package by package („Rövid terv, csomagonként”). Each package is
    planned, shown and shipped on its own.
+3. Four more recommendations of the research go in („igen, tedd be mind a négyet”): the horoscope filter, the
+   „lehetséges összefüggés” label with a one- or two-week trial, and showing the real work (package 1); the
+   preparation step for habits (package 4).
 
 Everything in §3–§6 that is not in this list is the session's proposal, to be corrected at OK 1.
 
@@ -58,7 +61,21 @@ What changes:
 - **Numbers in free chat:** the guard that drops invented numbers, used today by some generators, also covers
   chat answers that quote the user's data.
 
-Visible: the returning greeting, the „AI” mark, the onboarding sentence, the reworded tone option. The rest is text.
+- **Horoscope filter on observations** (owner, §2.3): an observation reaches him only if it would not be true
+  of almost anyone. It must name the concrete days and values, compare with his own earlier average, and say how
+  many observations it rests on; one that cannot is dropped before it is shown. A test feeds the filter generic
+  sentences („jobban alszol, ha kevesebbet stresszelsz”) and expects them dropped.
+- **„Lehetséges összefüggés” and a trial** (owner, §2.3): a pattern found overnight carries this label until it
+  is confirmed, and its page offers a one- or two-week trial of one concrete step. It builds on the „Figyeljük”
+  answer A heted already has: the trial has an end date, and on that date Atlas says in one sentence whether the
+  pattern held, with the numbers. Claims that rest on sleep stages are always worded as uncertain. The hidden
+  experiments area of Évad is not brought back.
+- **The real work is shown** (owner, §2.3): an AI text that analyses his data says in one clause what was
+  compared („az utolsó 21 éjszakádat vetettem össze az edzésterheléssel”). The clause is built from what the
+  server actually computed; no staged waiting, no invented step.
+
+Visible: the returning greeting, the „AI” mark, the onboarding sentence, the reworded tone option, the
+„lehetséges összefüggés” label with its trial, the „what was compared” clause. The rest is text.
 
 ### Package 2 — Megbocsátó számlálók és visszatérés (framework 2)
 
@@ -137,6 +154,10 @@ master switch, and asks for permission in several places.
   The hidden weekly review of Évad is not brought back.
 - **The end of a Rutin leads on:** a closing step offers to continue with the same or adjusted targets.
 - **If–then on a habit chain step** is already covered by the wizard's anchor; no new field.
+- **Preparation step for a habit** (owner, §2.3): the habit wizard gets one optional field, what to set up
+  beforehand („este bepakolt táska”). It shows as a small line in the evening before the habit is due: in the
+  evening chain when he has one, otherwise in the evening close beside tomorrow's plan. It is never counted or
+  judged.
 
 ### Package 5 — Jutalmak és ünneplés (framework 7)
 
@@ -160,6 +181,9 @@ Marks: *kiemelt* (the one lead) · *elöl* · *ajtó mögött* · *elhagynám*. 
 | 1 | Returning greeting | elöl | Replaces the clock greeting on Ma after two or more days away. |
 | 1 | „AI” mark | elöl | Small, standing, on the chat header and expert texts. |
 | 1 | Over-agreement result | elhagynám | A developer measure; not shown in the app. |
+| 1 | „Lehetséges összefüggés” label | elöl | On the observation card and page, until confirmed. |
+| 1 | Trial of one step | ajtó mögött | A button on the observation's page; the result comes as one sentence. |
+| 1 | „What was compared” clause | elöl | One clause inside the AI text, no separate element. |
 | 2 | „18 a 21-ből” | kiemelt | The chain card's and the A heted header's one figure. |
 | 2 | Run and best run | ajtó mögött | On the chain's detail page. |
 | 2 | Reserve day mark | elöl | A small mark on the Rutin week row and the chain's week strip; no text. |
@@ -171,6 +195,7 @@ Marks: *kiemelt* (the one lead) · *elöl* · *ajtó mögött* · *elhagynám*. 
 | 4 | Tomorrow's plan | elöl | The last, skippable step of the evening close. |
 | 4 | Rotating question | elöl | One question per evening in the close. |
 | 4 | Rutin start plan | elöl | A short conversation step in creating a Rutin. |
+| 4 | Preparation step | ajtó mögött | An optional field in the habit wizard; a small line the evening before. |
 | 4 | Weekly goal card | kiemelt | The lead card of Monday's A heted. |
 | 5 | Rutin closing summary | kiemelt | Its own page at the end of a Rutin. |
 | 5 | Sport records | elöl | On the sport's closing view. |
@@ -182,6 +207,8 @@ Not in this programme:
 
 - server-sent notifications (paid Apple account), a Watch app (none exists; Watch data comes through Apple Health);
 - a life-goal screen on the phone (the server side exists; its own work);
+- a lighter food log for when logging tires (its own later work, `mezo-r36n9.644`), the „mennyire megy már
+  magától” question, a talkativeness setting, a persona-stability check across model changes;
 - hiding calories, weight and sleep score, and changing the green/red colour rule of `docs/IZLES.md`: the
   research recommends both for vulnerable users; the owner's taste rule stands until he decides otherwise.
 
@@ -251,13 +278,16 @@ with evidence. Each package's list covers the standing items of `CLAUDE.md` (UX 
 parity, gates, docs, shipped) and these:
 
 - **P1:** one rule set is read by every AI text generator (a test lists them); no prompt says „Boop” or „mezo”;
-  the bait-question run has a recorded baseline; the returning greeting and the „AI” mark are on the phone.
+  the bait-question run has a recorded baseline; the returning greeting and the „AI” mark are on the phone;
+  the horoscope filter drops the generic test sentences; a trial started on an observation reports on its end
+  date; a data-analysing text names what was compared.
 - **P2:** none of the five named counters resets to zero in front; a reserve day is shown in each of the four areas; the comeback sentence appears once;
   gym skip, meal skip and recovery mode start are each reachable in two taps.
 - **P3:** on a test day at most two Atlas-started notifications fire; none in quiet hours, Focus, workout or
   recovery mode; the four switches work; the lock screen shows neutral text by default.
 - **P4:** a plan made in the evening is quoted next morning and asked about next evening; the rotating question
-  can be skipped; Monday's goal card changes sessions, sleep target or chain items, and never calories.
+  can be skipped; Monday's goal card changes sessions, sleep target or chain items, and never calories; a
+  preparation step set in the wizard shows the evening before.
 - **P5:** the three tiers are used as listed; the Rutin summary opens at the end of a Rutin; sport records show.
 - **After four weeks of use** (a query, no new screen): meaningful days per week, returns after a missed day, and
   whether the Rutin goal moved, compared with the four weeks before.
@@ -265,6 +295,6 @@ parity, gates, docs, shipped) and these:
 ## 10. Order of work
 
 1. OK 1 on this spec → merge the spec and the research to main (documents only).
-2. Package 1: issue, recon of the prompt call sites, short look of its four visible pieces together with its plan
+2. Package 1: issue, recon of the prompt call sites, short look of its six visible pieces together with its plan
    → owner OK → build to the end.
 3. Packages 2 → 5 the same way, one at a time; the next starts when the previous is merged.
