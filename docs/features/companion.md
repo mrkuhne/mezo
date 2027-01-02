@@ -53,6 +53,13 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > operations of the memory embedding (the latter is `RestatingTurns` and `ForgetVetoVectors`).
 > Details: [`lifelog.md`](lifelog.md).
 
+> **2027-01-02 — the pattern finder's title states what was seen (`mezo-r36n9.585`, no schema or API change).** The model's own note
+> for `companion_hypothesis/propose` (`feature-styles` in `application.yml`) still asked for a question or a conditional title, while
+> `CARD_WORDING_RULES` (2026-12-31) forbids a question: every measured title began with „Ha …” and stated a link. The note now asks
+> for a statement of what was seen together on the named days, a cause only as „lehet, hogy” at the end of the mechanism, the order
+> within a day only from two written times, and no link when the two averages differ by less than a point, the last days show the
+> opposite or something else changed at the same time.
+
 > **2026-12-31 — a hypothesis card reads as a sentence about the user (`mezo-r36n9`, decision #346; no schema, API or app change).** The weekly „Igaz ez rád?” card of A heted shows a row's `title` over its `mechanism`; the `observation` and `question` only reach the daily card. Left unspecified, the model wrote a topic label over a general „Ha…, akkor…” theory, and proposed notes about how the system measures.
 > - **New rows:** `HypothesisPipelineService.CARD_WORDING_RULES` is part of the proposal and the revision prompt (and of the rewording one): `title` is one statement about the user that „Igaz” / „Nem rólam szól” can answer, `mechanism` is what was seen and why, and the hypothesis is about the user's life, not about measuring or logging. The revision prompt is now rendered through `PromptPersona` too.
 > - **The critique answers `aboutPerson`.** An explicit `false` drops the proposal on both paths (`judgeAndPersist`, `vetted`); unanswered never drops.
