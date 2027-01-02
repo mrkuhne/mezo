@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -13,6 +13,8 @@ key_files:
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
 
+
+> **2027-01-02 — reviewed after the settled contradictions (`mezo-r36n9.485.25`, no mechanism change).** One new error key in both bundles (parity kept): `COMPANION_FACT_ALREADY_CURRENT` (409).
 
 > **2027-01-01 — a day that cannot be read (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** New error key `COMPANION_DAY_UNREADABLE`: the daily summary
 > waits for the next run instead of being written from half a day. No endpoint changed.

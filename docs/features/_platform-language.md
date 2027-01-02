@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -13,6 +13,8 @@ key_files:
 related: [_platform-auth-security, _platform-design-system, companion, settings, _platform-api-backend]
 ---
 
+
+> **2027-01-02 — reviewed after the settled contradictions (`mezo-r36n9.485.25`, no mechanism change).** One new error key in both bundles (parity kept): `COMPANION_FACT_ALREADY_CURRENT` (409).
 
 > **2027-01-01 — one new message (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** `COMPANION_DAY_UNREADABLE` in both message files.
 >
