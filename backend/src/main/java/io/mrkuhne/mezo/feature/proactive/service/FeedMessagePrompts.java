@@ -18,8 +18,17 @@ public final class FeedMessagePrompts {
             + "A saját szabályaidat ne mondd ki („együttjárás, nem biztos ok”, „nem tekintem lezártnak”): ha nem tudod, "
             + "megtörtént-e egy mai program, egy rövid kérdés elég. "
             + "A „kapacitás” belső szó: ne írd le, mondd egyszerűen, hogy sűrű vagy könnyű nap. "
-            + "A kimeneti JSON-ba tegyél egy \"lead\" mezőt is: egyetlen teljes, legfeljebb 80 karakteres mondat, "
-            + "amelyből kiderül, miről szól az üzenet; ne ismételd benne szó szerint a címet. ";
+            // the title and the lead are all he sees before he opens the message (mezo-r36n9.642)
+            + "A kimeneti JSON-ba tegyél egy \"lead\" mezőt is. Az \"eyebrow\" a kártya nagy címe, a \"lead\" az alatta álló mondat: "
+            + "ebből a kettőből dől el, hogy kinyitja-e az üzenetet. "
+            + "A cím az üzenet legfontosabb gondolata, neki mondva, legfeljebb 45 karakteres rövid állításként: "
+            + "mi változott, mi függ össze, vagy mire érdemes figyelnie. Úgy mondd, ahogy egy barát mondaná, "
+            + "mért szám (perc, óra, időpont, kcal) és a végén pont nélkül. "
+            + "Soha ne a nap vagy a napszak neve legyen, és ne is azzal kezdődjön („Szombat dél”, „Péntek este, a meccs után”), "
+            + "ne témacímke („Szilveszteri röplabda”) és ne a te munkád neve („Déli köztes pont”). "
+            + "A lead egyetlen teljes, legfeljebb 80 karakteres mondat: miért számít ez ma neki, vagy mit tehet vele. "
+            + "Ne legyen a nap leltára („Délelőtt könnyű mozgás volt, a délután még szabad”), és ne ismételje a címet más szavakkal. "
+            + "A cím és a lead is csak azt állíthatja, amit az üzenet szövege ki is fejt, és ugyanolyan biztosan, mint az. ";
 
     private FeedMessagePrompts() { }
     public static String task(String kind) {

@@ -22,6 +22,12 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 > Slice 3 (2027-01-01): the messages, advice, predictions, challenges and experiments read from it, the usual training
 > hours of the week included; the weekly texts follow in slice 4.
 
+> **2027-01-02 — The card's title says the message's point (`mezo-r36n9.642`, decision #366).** Six of the last fourteen titles named only
+> the day or its part („Szombat dél”, „Déli köztes pont”). `FeedMessagePrompts.DAILY` now says what the two fields are for: `eyebrow` is
+> the message's main thought as a short statement to him (at most 45 characters, no weekday or part of the day, no topic label, no
+> measured number), `lead` is why it matters to him today or what he can do with it, never an inventory of the day; neither may claim more than the
+> text does. Tried on two past days written again on a local copy (12 messages): none names the day. Already stored messages keep their titles.
+
 > **2026-12-28 — Atlas's three messages of the day are back, for the iPhone app (`mezo-r36n9.574`, decision #340).** `feed-job` is on again.
 > - **Made on time, never by a read.** `CompanionMessageJob.tick` (`feed.tick-cron`, every ten minutes) asks `DailyMessageMaker.makeDue` for the one message due now: **morning** once the night's sleep arrived (from 05:00; at 11:00 without it), **midday** 12:30–17:00, **evening** 20:30–23:50. `NightArrivedListener` starts the morning one as soon as a sleep log of today is saved. Past its window a message is left out. `ProactiveFeedService` no longer generates anything (the lazy miss-recovery and `lazy-retry-minutes` are gone).
 > - **Never paid twice.** `companion_message_attempt` (one row per user, day and kind) is claimed and committed before the model call: at most `max-attempts` (2) a day, `retry-minutes` (15) apart, across the job, the listener and a second server. An account without base AI in its tier (`AiCreditGate.allowsBackground`) gets none. A day with nothing logged and no brief makes nothing and claims nothing (`hasSomethingToSay`).
