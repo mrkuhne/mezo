@@ -65,21 +65,35 @@ private func pcHourMarks(_ marks: [Double], _ ctx: GraphicsContext, _ s: CGSize)
     }
 }
 
-/// The night's pulse as a line on the same axis as the steps above it, its lowest point marked with its number.
-/// `points`: where in the night (0…1) and beats per minute.
+/// The night's pulse as a line on the same axis as the steps above it. Round numbers stand on its scale at the right, and
+/// its lowest and highest points carry their own (owner, 2027-01-02).
+/// `points`: where in the night (0…1) and beats per minute; `ticks`: the scale's numbers, all within `low…high`.
 public struct PCNightPulse: View {
+    /// The room the scale's numbers take at the right: what shares this chart's axis keeps the same room free.
+    public static let scaleWidth: CGFloat = 32
+
     let points: [(at: Double, bpm: Double)]
+    let low, high: Double
+    let ticks: [Int]
     var marks: [Double]
-    public init(points: [(at: Double, bpm: Double)], marks: [Double] = []) { self.points = points; self.marks = marks }
+    public init(points: [(at: Double, bpm: Double)], low: Double, high: Double, ticks: [Int], marks: [Double] = []) {
+        self.points = points; self.low = low; self.high = high; self.ticks = ticks; self.marks = marks
+    }
 
     public var body: some View {
-        Canvas { ctx, s in
-            guard points.count > 1, let lo = points.map(\.bpm).min(), let hi = points.map(\.bpm).max() else { return }
+        Canvas { ctx, all in
+            guard points.count > 1, high > low else { return }
+            let s = CGSize(width: all.width - Self.scaleWidth, height: all.height)
             pcHourMarks(marks, ctx, s)
-            // the number stands under the lowest point; a flat night is not blown up to a mountain
-            let foot: CGFloat = 20, span = max(hi - lo, 12)
-            func at(_ p: (at: Double, bpm: Double)) -> CGPoint {
-                CGPoint(x: s.width * p.at, y: 4 + (s.height - foot - 4) * (1 - (p.bpm - lo) / span))
+            // the two ends' numbers stand over and under the line
+            let head: CGFloat = 20, foot: CGFloat = 20
+            func y(_ bpm: Double) -> CGFloat { head + (s.height - head - foot) * (1 - (bpm - low) / (high - low)) }
+            func at(_ p: (at: Double, bpm: Double)) -> CGPoint { CGPoint(x: s.width * p.at, y: y(p.bpm)) }
+            for t in ticks {
+                var l = Path(); l.move(to: CGPoint(x: 0, y: y(Double(t)))); l.addLine(to: CGPoint(x: s.width, y: y(Double(t))))
+                ctx.stroke(l, with: .color(PC.hairline), lineWidth: 1)
+                ctx.draw(Text("\(t)").font(PCFont.number(13, .regular, relativeTo: .footnote)).foregroundStyle(PC.ink3),
+                         at: CGPoint(x: all.width, y: y(Double(t))), anchor: .trailing)
             }
             var line = Path()
             for (i, p) in points.enumerated() {
@@ -87,13 +101,18 @@ public struct PCNightPulse: View {
                 if i == 0 || p.at - points[i - 1].at > 0.075 { line.move(to: at(p)) } else { line.addLine(to: at(p)) }
             }
             ctx.stroke(line, with: .color(PC.ink2), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-            guard let low = points.min(by: { $0.bpm < $1.bpm }) else { return }
-            let c = at(low), dot = CGRect(x: c.x - 4, y: c.y - 4, width: 8, height: 8)
-            ctx.fill(Path(ellipseIn: dot.insetBy(dx: -2, dy: -2)), with: .color(PC.tileLow))
-            ctx.fill(Path(ellipseIn: dot), with: .color(PC.ink))
-            let text = ctx.resolve(Text("\(Int(low.bpm.rounded()))").font(PCFont.number(13, .semibold, relativeTo: .footnote)).foregroundStyle(PC.ink))
-            let half = text.measure(in: s).width / 2
-            ctx.draw(text, at: CGPoint(x: min(max(c.x, half), s.width - half), y: c.y + 7), anchor: .top)
+
+            func end(_ p: (at: Double, bpm: Double), over: Bool) {
+                let c = at(p), dot = CGRect(x: c.x - 4, y: c.y - 4, width: 8, height: 8)
+                ctx.fill(Path(ellipseIn: dot.insetBy(dx: -2, dy: -2)), with: .color(PC.tileLow))
+                ctx.fill(Path(ellipseIn: dot), with: .color(PC.ink))
+                let text = ctx.resolve(Text("\(Int(p.bpm.rounded()))").font(PCFont.number(13, .semibold, relativeTo: .footnote)).foregroundStyle(PC.ink))
+                let half = text.measure(in: s).width / 2
+                ctx.draw(text, at: CGPoint(x: min(max(c.x, half), s.width - half), y: c.y + (over ? -6 : 6)), anchor: over ? .bottom : .top)
+            }
+            guard let least = points.min(by: { $0.bpm < $1.bpm }), let most = points.max(by: { $0.bpm < $1.bpm }) else { return }
+            end(least, over: false)
+            if Int(most.bpm.rounded()) != Int(least.bpm.rounded()) { end(most, over: true) }
         }
         .accessibilityHidden(true)
     }

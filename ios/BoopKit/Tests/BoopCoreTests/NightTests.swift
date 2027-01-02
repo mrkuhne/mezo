@@ -246,4 +246,32 @@ struct NightChartTests {
         #expect(NightPulse((0..<11).map { .init(at: Double($0) / 11, bpm: 50) }) == nil)
         #expect(NightPulse((0..<12).map { .init(at: Double($0) / 12, bpm: 50) })?.average == 50)
     }
+
+    private func pulse(_ low: Double, _ high: Double) throws -> NightPulse {
+        try #require(NightPulse((0..<24).map { .init(at: Double($0) / 24, bpm: $0 == 3 ? high : $0 == 15 ? low : (low + high) / 2) }))
+    }
+
+    /// mezo-r36n9.628: the pulse chart carries numbers; a few round ones, whatever the night's range.
+    @Test func thePulseStandsOnAScaleOfRoundNumbers() throws {
+        #expect(try pulse(46, 61).scale.ticks == [50, 55, 60])
+        #expect(try pulse(48, 73).scale.ticks == [50, 60, 70])
+        #expect(try pulse(44, 101).scale.ticks == [60, 80, 100])
+        #expect(try pulse(46, 61).scale.low == 46)
+        #expect(try pulse(46, 61).scale.high == 61)
+        // a flat night is not blown up to a mountain: it runs in the middle of its own scale
+        let flat = try pulse(50, 52).scale
+        #expect(flat.low == 45 && flat.high == 57)
+        #expect(flat.ticks == [45, 50, 55])
+        for low in stride(from: 38.0, through: 70, by: 1.3) {
+            for span in stride(from: 0.0, through: 90, by: 3.7) {
+                #expect((2...4).contains(try pulse(low, low + span).scale.ticks.count), "\(low) + \(span)")
+            }
+        }
+    }
+
+    @Test func theEndsOfTheNightsPulseAreItsOwnPoints() throws {
+        let p = try pulse(46.4, 60.7)
+        #expect(p.lowest == .init(at: 15.0 / 24, bpm: 46.4))
+        #expect(p.highest == .init(at: 3.0 / 24, bpm: 60.7))
+    }
 }

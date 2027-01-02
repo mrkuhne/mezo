@@ -103,6 +103,23 @@ public struct NightPulse: Sendable, Equatable {
     public let points: [Point]
     public var average: Int { Int((points.map(\.bpm).reduce(0, +) / Double(max(points.count, 1))).rounded()) }
     public var lowest: Point? { points.min { $0.bpm < $1.bpm } }
+    public var highest: Point? { points.max { $0.bpm < $1.bpm } }
+
+    /// What the chart stands on: its lowest and highest value, and two to four round numbers between them.
+    public struct Scale: Sendable, Equatable {
+        public let low, high: Double
+        public let ticks: [Int]
+    }
+    /// From the night's lowest to its highest; a flat night gets 12 beats with the line in the middle.
+    public var scale: Scale {
+        let lo = lowest?.bpm ?? 0, hi = highest?.bpm ?? 0, spare = max(0, 12 - (hi - lo)) / 2
+        let low = lo - spare, high = hi + spare
+        func round(_ step: Int) -> [Int] {
+            let s = Double(step)
+            return Array(stride(from: Int((low / s).rounded(.up)) * step, through: Int((high / s).rounded(.down)) * step, by: step))
+        }
+        return Scale(low: low, high: high, ticks: [5, 10, 20].lazy.map(round).first { $0.count <= 4 } ?? round(40))
+    }
 
     /// Nil under an hour's worth of points: a few of them draw a curve that never was.
     public init?(_ points: [Point]) {

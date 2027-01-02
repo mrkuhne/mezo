@@ -35,6 +35,8 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - **A szomszédos kártyák ne keveredjenek össze, de ne is üssenek el egymástól** („nem zavaró, hogy nagyon eltérő kártya designok vannak?”, 2026-12-11).
 - **Amit elindíthat vagy felülírhat, azt előbb megnézheti**; a gombok alul vannak (`mezo-r36n9.177`).
 - **Vissza lehet lépni** minden többlépéses folyamatban („nem tudok visszalépni”, #226).
+- **Egy görbének számai vannak:** kerek számok a skáláján, a legkisebb és a legnagyobb értéke kiírva („nincs rajta
+  semmilyen szám így nem látom mekkora a range”, 2027-01-02, `mezo-r36n9.628`).
 - **Finom mozgás**, ahol értéket állít; a jelző azonnal kövesse az ujját (2026-12-10, #204).
 - **Minden érintés rezeg, határozottan** („mindenre tennénk haptic feedbacket és erősebbet mint ami most van”, 2026-12-30, #343): a főgomb erősebb, a siker és a hiba külön érzés; egy érintés egy rezgés, görgetés közben semmi. Az alap érintés (menüváltás, megnyitás) se legyen gyenge: az első, éles koppanás „kicsit túl gyenge” volt.
 - **Látható változást a szimulátorban mutass**, kérés nélkül (`mezo-0jznu`).
@@ -59,6 +61,8 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 
 ## Szövegek
 - Magyar, emberi, rövid. Statisztika helyett egész mondat arról, mit jelent neki (#237).
+- Egy időtartam egy sorban áll („6 óra 11 perc”), a karakter mellett is: előbb kisebb lesz, és csak akkor törik az óra és a
+  perc között, ha úgy sem fér el („nem férnek ki ezek 1 sorba?”, 2027-01-02, `mezo-r36n9.628`).
 - „Rutin” a neve, nem „Évad” (2026-12-11, `mezo-r36n9.317`); „Regeneráció”, nem „Forma” (2026-12-07).
 - A kísérő egyetlen hang, a neve Atlas; a szakértőket ő nevezi meg (#234).
 - Egy kártya, amire válaszolnia kell, egy róla szóló, megválaszolható mondattal kezd, alatta az, amit Atlas nála látott.

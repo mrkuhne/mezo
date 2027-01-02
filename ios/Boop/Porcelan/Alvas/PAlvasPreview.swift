@@ -4,7 +4,8 @@ import BoopCore
 
 /// Invented nights for the sleep page's stills (`mezo-r36n9.595`). `-previewNight empty|partial|writing|failed`: no
 /// night this morning; three nights, last night written by hand; the long evaluation still on its way; no answer.
-/// `-previewNight nap`: no night this morning, only a long sleep of the day.
+/// `-previewNight nap`: no night this morning, only a long sleep of the day. `-previewNight long`: 10 hours 48 minutes,
+/// the widest the length on top gets.
 /// Without the switch: a full month with two missing nights and one written by hand.
 enum PAlvasPreview {
     static var mode: String? { UserDefaults.standard.string(forKey: "previewNight") }
@@ -65,7 +66,7 @@ enum PAlvasPreview {
 
     private static func row(_ date: String, back: Int, byHand: Bool) -> String {
         if byHand { return #"{"date":"\#(date)","bedtime":"23:10","wakeup":"06:45","totalMin":430,"hypnogram":[]}"# }
-        let night = back == 0 ? lastNight : wave(back)
+        let night = back == 0 ? lastNight + (mode == "long" ? [(2, 277)] : []) : wave(back)
         let sum = Dictionary(grouping: night, by: \.0).mapValues { $0.map(\.1).reduce(0, +) }
         let span = night.map(\.1).reduce(0, +), awake = sum[0] ?? 0
         let bed = back == 0 ? 35 : (23 * 60 + 20 + Int(38 * sin(Double(back) * 1.7)) + (back % 7 < 2 ? 45 : 0)) % 1440

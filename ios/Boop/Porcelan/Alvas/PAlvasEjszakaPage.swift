@@ -77,7 +77,7 @@ struct PAlvasEjszakaPage: View {
                 .frame(maxWidth: .infinity)
             HStack(alignment: .bottom, spacing: 6) {
                 Group {
-                    if let night { PAlvasLength(night: night, stacked: true) } else if !waitingForNight { says(unreachable ? "Most nem érem el az éjszakádat." : "Nem látom a tegnapi éjszakádat.") }
+                    if let night { PAlvasLength(night: night, besideFigure: true) } else if !waitingForNight { says(unreachable ? "Most nem érem el az éjszakádat." : "Nem látom a tegnapi éjszakádat.") }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 PCHeadFigure("alvas", height: 190, maxWidth: 150, melts: true)
