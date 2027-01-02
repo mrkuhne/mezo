@@ -152,3 +152,10 @@ Runner: `scripts/proba.py sheets | scenes <cast> [<scene>#2]`, flux-3.1 edit at 
 **0.84 USD of the 1.50 the owner approved** („Mindkettőt mutasd — Porcelánalak és robot ugyanabban a négy jelenetben,
 kb. 1,5 dollár”); ledger 11.943 → 12.783. Raw pictures are stored as WebP in `raw/p1/`. Shown in the app with the DEBUG
 switch `-pcCast porc|robot` (`PCFigure.name`). Stills: `../screens/p1/`.
+
+### Round p1, Atlas-role step (2026-12-31)
+
+Ten more pictures in the same round: two identity pictures (`atlas-lap` chosen, `atlas-lap-b`), seven scenes of Atlas in
+his own roles (`etel`, `iras`, `reggel`, `lab`, `beszelget`, `kihagy`, and the full-screen `hajnal` at 2K) and one redo
+(`beszelget-2`: the body ended in the air). Script `scripts/atlas.py`, drawn from the identity picture alone. Round p1
+stands at 38 pictures, 1.17 of 1.50 USD; ledger total 13.113 USD. Nothing of this round is in the shipped app.
