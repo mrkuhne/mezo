@@ -25,16 +25,21 @@ The visible half of finding B1 (`mezo-r36n9.485.46`).
    No notification for the nightly renewal (it would be noise); it is on that shelf the next morning.
 
 ## Kész, ha…
-- [ ] Switch off: both responses as before, restore refused (test)
-- [ ] Replacement, retraction and nightly renewal each record why, when, by what (tests)
-- [ ] Restore: back in the prompt; twin, own take-back, unknown reason, foreign, double tap (tests)
-- [ ] A kept fact survives the nightly renewal; a named replacement still retires it (test)
-- [ ] Forgetting the source message takes the way back away (test)
-- [ ] No let-go text reaches a prompt (test)
-- [ ] Focused ITs, `ArchitectureTest`, full backend suite, BoopKit + Boop tests, codemap, lint-docs 0/0
-- [ ] Look (iPhone 17 Pro Max): default and largest text, VoiceOver, swipe-back, offline; separate review before the owner sees it
-- [ ] Docs: companion.md, boop-ios.md, MEMORY_LIFECYCLE_SPEC.md, rollout, progress log, decision
-- [ ] Merged, deployed off, app on the phone; switched on only with the owner's named OK
+- [x] Switch off: both responses as before, restore refused (test)
+- [x] Replacement, retraction and nightly renewal each record why, when, by what (tests)
+- [x] Restore: back in the prompt; twin, own take-back, unknown reason, foreign, double tap (tests)
+- [x] A kept fact survives the nightly renewal; a named replacement still retires it (test)
+- [x] Forgetting the source message takes the way back away (test)
+- [x] No let-go text reaches a prompt (test)
+- [x] Focused ITs, `ArchitectureTest`, full backend suite, BoopKit + Boop tests, codemap, lint-docs 0/0
+- [x] Look (iPhone 17 Pro Max): default and largest text, VoiceOver, swipe-back, offline; separate review before the owner sees it
+- [x] Docs: companion.md, boop-ios.md, MEMORY_LIFECYCLE_SPEC.md, rollout, progress log, decision
+- [x] Merged, deployed off, app on the phone; switched on only with the owner's named OK
+
+Evidence (2027-01-02): full backend suite 13383 tests with 1 error (an eval class lost its database connection; green when
+rerun on the merged code), 235 focused tests, BoopKit 2573 + 152 + 9, Boop 1511; v3.187.0 live, then the switch. VoiceOver:
+labels read from the accessibility tree, not listened to. Swipe-back: no pushed page was added; the card layer closes with
+its button as before, and its paging works.
 
 ## „Amire most adsz engedélyt” (asked together with the look)
 Merge to main, deploy (five new empty columns), app install on the phone, and switching it on in production. No
