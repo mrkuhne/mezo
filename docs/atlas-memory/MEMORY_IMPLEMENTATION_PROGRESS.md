@@ -1360,3 +1360,15 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   Mac; green on the merged code, 588 s); 235 focused tests, BoopKit 2573 + 152 + 9 and Boop 1511 green on the merged code.
 - **To watch:** the first real let-go person fact (`retired_at` set) and whether the chat and the shelf show it.
 - **Rollback:** `MEZO_PEOPLE_WAY_BACK` "false"; facts brought back stay.
+
+### 2027-01-02 · the memory searches of Atlas's own messages count as background · (mezo-r36n9.485.51)
+
+- **What changed:** `search_personal_memory` and `find_similar_past_days` get the background budget (2 s per retriever, was
+  200 ms) and the embed label `recall_embed_background` while Atlas writes a message of its own. A question's recall and the
+  similar-days page are unchanged. The decision is on the request (`MemoryRequest.someoneWaits()`), no longer on the policy.
+- **Eltérések a tervtől:** the issue named only the first tool; the second had the same fault. No new switch: it extends the
+  budget of `.485.49`, whose env is the rollback (`MEZO_MEMORY_BACKGROUND_RETRIEVER_TIMEOUT_MS=200`).
+- **Review (fresh context):** 0 Critical, 0 Important, 4 minor. Fixed: no test pinned the generator's marker
+  (`StartedByAtlasRecallIT`), two texts were incomplete. Accepted: a message's recall can take up to about 14 s in the worst
+  case (step limit 15 s), and its transaction lasts that much longer.
+- **Reading the signal:** `recall_embed_slow` looks back 7 days, so it is free of the old mixed rows from 2027-01-09.

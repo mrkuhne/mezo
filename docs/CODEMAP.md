@@ -1446,7 +1446,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/proactive/challenge/{id}/decision · GET /api/proactive/weekly-review/{start} ·
     POST /api/proactive/weekly-review/{start}/regenerate · GET /api/proactive/weekly-review/{start}/lessons ·
     GET /api/proactive/weekly-review/{start}/digest
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 124 IT + 17 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 125 IT + 17 unit
   - **ITs:** `AdviceApplyServiceIT`, `AdviceCardServiceIT`, `AdviceObserverPortsIT`, `AdviceProseGeneratorIT`,
     `AtlasFeedFenceIT`, `AtlasWeeklyReviewFactsIT`, `ChallengeGeneratorIT`, `ChallengeGeneratorMemoryDisabledIT`,
     `ChallengeGeneratorMemoryIT`, `ChallengeJobIT`, `ChallengeJobSwitchOffIT`, `ChallengeOutcomeIT`,
@@ -1476,11 +1476,11 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `QuestionAnswerIT`, `QuestionPropertiesIT`, `ReflectionDigestMorningIT`, `RetroLoggingProbeIT`,
     `RetroLoggingPropertiesIT`, `SensitivityGateProactiveIT`, `SetupCheckJobSwitchOffIT`, `SetupCheckPropertiesIT`,
     `SetupCheckServiceIT`, `SleepAnchorShiftAdapterIT`, `SleepDiagnosisIT`, `SportSlotSkipAdapterIT`,
-    `WebOnlyGeneratorsOffIT`, `WeeklyLessonServiceIT`, `WeeklyReviewContextSourcesIT`, `WeeklyReviewControllerIT`,
-    `WeeklyReviewGeneratorIT`, `WeeklyReviewGeneratorMemoryDisabledIT`, `WeeklyReviewGeneratorMemoryIT`,
-    `WeeklyReviewTextIT`, `WeeklySuggestionGeneratorIT`, `WeeklySuggestionGeneratorMemoryDisabledIT`,
-    `WeeklySuggestionGeneratorMemoryIT`, `WeeklySuggestionJobIT`, `WeeklySuggestionJobSwitchOffIT`,
-    `WeeklySuggestionNameIT`, `WeeklySuggestionPersistenceIT`, `WeightDiagnosisIT`
+    `StartedByAtlasRecallIT`, `WebOnlyGeneratorsOffIT`, `WeeklyLessonServiceIT`, `WeeklyReviewContextSourcesIT`,
+    `WeeklyReviewControllerIT`, `WeeklyReviewGeneratorIT`, `WeeklyReviewGeneratorMemoryDisabledIT`,
+    `WeeklyReviewGeneratorMemoryIT`, `WeeklyReviewTextIT`, `WeeklySuggestionGeneratorIT`,
+    `WeeklySuggestionGeneratorMemoryDisabledIT`, `WeeklySuggestionGeneratorMemoryIT`, `WeeklySuggestionJobIT`,
+    `WeeklySuggestionJobSwitchOffIT`, `WeeklySuggestionNameIT`, `WeeklySuggestionPersistenceIT`, `WeightDiagnosisIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `BoopBriefPopulator`, `ChallengePopulator`,
     `CheckInPopulator`, `CompanionMessagePopulator`, `CompanionPreferencesPopulator`, `DailySummaryPopulator`,
     `DatabasePopulator`, `DayReviewPopulator`, `DiagnosisPopulator`, `ExperimentPopulator`, `FeedbackPopulator`,
