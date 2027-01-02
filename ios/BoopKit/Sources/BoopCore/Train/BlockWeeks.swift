@@ -105,6 +105,7 @@ extension BlockDraft {
     /// „Külön másolat": this day keeps its exercises and stops following the others.
     public mutating func detach(_ index: Int) {
         guard days.indices.contains(index), days[index].workoutKey != nil else { return }
+        remember(index)
         let base = days[index].title.replacing(#/ másolat( \d+)?$/#, with: "")
         days[index].title = free(String(base.prefix(Self.dayNameMax - 11)) + " másolat", except: nil)
         days[index].workoutKey = Self.newKey()

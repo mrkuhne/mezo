@@ -183,6 +183,24 @@ class LinkedWorkoutIT extends AbstractIntegrationTest {
         assertThat(sessions.findById(a.days.get(1).getId()).orElseThrow().getWorkoutKey()).isNull();
     }
 
+    /** The block's label counts the workouts a week; a day taken out or put back changes it (mezo-r36n9.623). */
+    @Test
+    void theLabelCountsTheWorkoutsOfBothWeeks() {
+        MesocycleEntity run = run(1);
+        run.setSplit("Teljes test · 3×/hét");
+        mesocycleRepository.saveAndFlush(run);
+        Workout a = new Workout(run, "A1 A5 B3", ROW, "back", 3);
+        new Workout(run, "A3 B1 B5", CURL, "biceps", 3);
+        UUID key = a.days.get(0).getWorkoutKey();
+
+        save(run, a, 1, UUID.randomUUID());
+        assertThat(mesocycleRepository.findById(run.getId()).orElseThrow().getSplit())
+            .isEqualTo("Teljes test · A héten 2×, B héten 3×");
+
+        save(run, a, 1, key, input(ROW, "back", 3));
+        assertThat(mesocycleRepository.findById(run.getId()).orElseThrow().getSplit()).isEqualTo("Teljes test · 3×/hét");
+    }
+
     @Test
     void aRunningWorkoutKeepsEveryDayOfItsPlan() {
         MesocycleEntity run = run(1);

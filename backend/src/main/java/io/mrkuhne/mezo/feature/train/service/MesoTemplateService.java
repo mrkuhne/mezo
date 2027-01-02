@@ -150,8 +150,9 @@ public class MesoTemplateService {
      * {@code updateTemplate}, overwritten; the year block it fills is released so the new run takes it over; the run
      * is closed exactly like {@link TrainService#closeMesocycle} (closedAt, frozen report, AI review after commit);
      * then a new active run is stamped from the captured state. Any failure — {@code SEASON_REQUIRED} included —
-     * rolls all of it back. A block that alternates two weeks starts on a Monday: on another day the new run is
-     * planned for the next one and the old run goes on until then ({@link PlannedBlockStarter}, mezo-r36n9.623).
+     * rolls all of it back. A block that alternates two weeks starts on a Monday (mezo-r36n9.623): on another day the new
+     * run is planned for the next one and the old one goes on until then ({@link PlannedBlockStarter}); asked again, the
+     * one already waiting is the answer. A paused old one would hold it back for ever, so that closes at once.
      */
     @Transactional
     public MesocycleResponse restart(UUID createdBy, UUID mesocycleId, boolean updateTemplate) {
@@ -160,8 +161,12 @@ public class MesoTemplateService {
         MesoTemplateEntity template = templateOf(createdBy, run, updateTemplate);
         LocalDate today = LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZONE));
         LocalDate start = AbTemplate.alternates(days) ? today.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY)) : today;
-        if (start.isAfter(today)) {
-            return stampAgain(createdBy, run, template, days, start, "planned", null);
+        boolean waits = start.isAfter(today);
+        if (waits && "active".equals(run.getStatus())) {
+            return mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(createdBy, "planned").stream()
+                .filter(p -> start.equals(p.getStartDate()) && template.getId().equals(p.getTemplateId())).findFirst()
+                .map(p -> trainService.assembleResponse(createdBy, p))
+                .orElseGet(() -> stampAgain(createdBy, run, template, days, start, "planned", null));
         }
 
         // Release the year block this run fills (as supersedePlannedRuns does) so the restarted run is linked back
@@ -176,7 +181,7 @@ public class MesoTemplateService {
         }
 
         trainService.closeMesocycle(createdBy, run.getId(), null);
-        return stampAgain(createdBy, run, template, days, start, "active", yearBlockId);
+        return stampAgain(createdBy, run, template, days, start, waits ? "planned" : "active", yearBlockId);
     }
 
     /** A new run with the state of {@code run}. */

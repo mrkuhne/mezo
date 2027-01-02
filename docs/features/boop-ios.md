@@ -49,8 +49,9 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > nullarol` (the wizard from nothing to a planned block) and `detailPlanned` (one that waits behind a paused block).
 >
 > **Smaller rules of the same day (`mezo-r36n9.623`, `.624`).** The light last week is nobody's turn: no letter is marked
-> as running (`BlockBuilderModel.currentLetter`, `BlockDraft.turn(of:)`), and *Izmok* counts that week itself, because the
-> server's heaviest loading week is then 0 (`PlanBudget.init`). Switching a planned block on says the Monday it moves to
+> as running (`BlockBuilderModel.currentLetter`, `BlockDraft.turn(of:)`). Once a letter does not come again, *Izmok* counts
+> its days as they stand and names no heaviest week: the server's path always holds the whole block, the weeks that are
+> over too (`PlanBudget.init`, `turn`). After the light week no next workout is named (`BlockPlan.nextWeek`). Switching a planned block on says the Monday it moves to
 > (`movedStart`); a planned block behind a paused one says that it will not start by itself (`PMcWords.waits`). Two weeks
 > with different counts are both told on the block's page (`PMcWords.size`). A row taken off and put back keeps its id
 > (`BlockDraft.rowIds`), and a row from another day is saved whole, technique and rest included (`saveDays`). Text that

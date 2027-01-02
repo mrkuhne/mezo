@@ -7,11 +7,11 @@ import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -83,22 +83,23 @@ final class AbTemplate {
      * long as each other, both when they differ. Any other label stays as it is, a one-week plan's own count too.
      */
     static String split(String label, List<MesoDayJson> days) {
+        return split(label, alternates(days),
+            days.stream().filter(d -> !d.exercises().isEmpty()).map(MesoDayJson::weekVariant).toList());
+    }
+
+    /** {@code training}: the week of every day with exercises, null in a one-week plan. */
+    static String split(String label, boolean alternates, List<String> training) {
         if (label == null) {
             return null;
         }
         Matcher count = PER_WEEK.matcher(label);
-        boolean alternates = alternates(days);
         if (!count.find() || !alternates && !count.group().startsWith("A ")) {
             return label;
         }
-        long a = workouts(days, alternates ? WeekVariant.A : null);
-        long b = alternates ? workouts(days, WeekVariant.B) : a;
+        int a = Collections.frequency(training, alternates ? WeekVariant.A : null);
+        int b = alternates ? Collections.frequency(training, WeekVariant.B) : a;
         return label.substring(0, count.start()) + (a == b ? a + "×/hét" : "A héten " + a + "×, B héten " + b + "×")
             + label.substring(count.end());
-    }
-
-    private static long workouts(List<MesoDayJson> days, String variant) {
-        return days.stream().filter(d -> Objects.equals(d.weekVariant(), variant) && !d.exercises().isEmpty()).count();
     }
 
     /** Days of one key hold exactly the first one's exercises, each row under its own id. */

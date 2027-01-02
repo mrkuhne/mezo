@@ -920,9 +920,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         let known = Set(order.filter { landmarks[$0] != nil })
         let weeks = ["A", "B"].map { counted($0).filter { known.contains($0.key) } }
         let phases = req["phaseCurve"] as? [String] ?? []
-        // The server's path starts at the current week; only the A–B review needs that here.
-        let first = abState == "fut" ? 2 : abState == "konnyu" ? 6 : 0
-        let path: [[String: Any]] = phases.enumerated().dropFirst(first).map { w, phase in
+        // The whole block from its first week, like the server's, also when it runs.
+        let path: [[String: Any]] = phases.enumerated().map { w, phase in
             let ms = weeks[w % 2].reduce(into: [String: Int]()) { out, kv in
                 let tier = tiers[kv.key] ?? "grow"
                 // The first round is the base for A and for B; the sets grow from the third week on.

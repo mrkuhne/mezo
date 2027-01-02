@@ -266,6 +266,15 @@ struct BlockWeeksTests {
         #expect(d.changes(since: start).isEmpty)
     }
 
+    /// „Külön másolat", and then the workout itself put back: the day is what it was.
+    @Test func aCopyTakenBackIsNoChange() {
+        let start = AbFixtures.draft()
+        var d = AbFixtures.edit({ $0.detach(4) }, on: start)
+        d = AbFixtures.edit({ $0.put(AbFixtures.key("A edzés"), on: 4) }, on: d)
+        #expect(d.days[4].exercises.map(\.id) == start.days[4].exercises.map(\.id))
+        #expect(d.changes(since: start).isEmpty)
+    }
+
     /// The other days' rows point at the workout's first day; when that one leaves, they are still the same rows.
     @Test func separatingTheFirstDaySendsOnlyThatDay() {
         let base = AbFixtures.draft()

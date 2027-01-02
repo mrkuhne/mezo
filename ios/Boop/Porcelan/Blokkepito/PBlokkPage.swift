@@ -167,7 +167,7 @@ struct PBlokkPage: View {
         return PlanBudget(model.evaluation?.budget, evaluation: model.evaluation, tier: { draft.tier($0) },
                           minutes: model.minutesTarget, days: model.shownDays.filter { !draft.days[$0].exercises.isEmpty }.count,
                           emphasized: draft.tiers.values.filter { $0 == .emphasize }.count,
-                          path: model.shownPath, letter: model.shownWeek)
+                          path: model.shownPath, letter: model.shownWeek, turn: model.shownWeek.map { draft.turn(of: $0) } ?? .first)
     }
 
     // MARK: heads

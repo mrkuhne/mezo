@@ -283,7 +283,10 @@ public class TrainService {
         m.setWeeks(src.weeks());
         m.setCurrentWeek(active ? MesoWeeks.clampWeek(src.startDate(), src.weeks()) : 0);
         // split/style are optional on a template but NOT NULL on a run — an unset one becomes "".
-        m.setSplit(src.split() != null ? src.split() : "");
+        // A template saved before its label followed two weeks still carries the old count (mezo-r36n9.623).
+        String split = AbTemplate.split(src.split(), alternates, days.stream()
+            .filter(d -> d.getExercises() != null && !d.getExercises().isEmpty()).map(MesoDayInput::getWeekVariant).toList());
+        m.setSplit(split != null ? split : "");
         m.setStyle(src.style() != null ? src.style() : "");
         m.setTechniquesEnabled(src.techniquesEnabled()); // the run inherits the block flag (mezo-r36n9.80)
         m.setTrainingStyle(src.trainingStyle()); // the run inherits the template's training style (mezo-r36n9.79)
@@ -633,9 +636,23 @@ public class TrainService {
                 response = toDay(day, saved, mediaByCatalogOf(saved), block, save.stability());
             }
         }
+        if (day.getWeekVariant() != null) {
+            meso.setSplit(AbTemplate.split(meso.getSplit(), true, trainingWeeks(createdBy, mesoId)));
+        }
         volumeLedger.sync(createdBy, mesoId);
         eventPublisher.publishEvent(new BlockDaysChanged(createdBy));
         return response;
+    }
+
+    /** The week of every day of the plan that holds exercises. */
+    private List<String> trainingWeeks(UUID createdBy, UUID mesoId) {
+        List<WorkoutSessionEntity> days = workoutSessionRepository
+            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(mesoId)).stream()
+            .filter(s -> s.getTemplateSessionId() == null).toList();
+        Set<UUID> filled = exerciseRepository.findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(createdBy,
+            days.stream().map(WorkoutSessionEntity::getId).toList()).stream()
+            .map(ExerciseEntity::getWorkoutSessionId).collect(Collectors.toSet());
+        return days.stream().filter(d -> filled.contains(d.getId())).map(WorkoutSessionEntity::getWeekVariant).toList();
     }
 
     private void putWorkoutOn(WorkoutSessionEntity day, UUID workout, boolean empty) {
@@ -1003,7 +1020,7 @@ public class TrainService {
     }
 
     /** Single-aggregate variant of the list stitching — write paths return the same shape as GET. */
-    private MesocycleResponse assembleResponse(UUID createdBy, MesocycleEntity m) {
+    MesocycleResponse assembleResponse(UUID createdBy, MesocycleEntity m) {
         MesocycleResponse r = mapper.toResponse(m);
         r.setWeeklyReviewMode(effectiveReviewMode(m));
         // Lombok's @Builder on the generated DTO ignores the contract's `default: false`, so every

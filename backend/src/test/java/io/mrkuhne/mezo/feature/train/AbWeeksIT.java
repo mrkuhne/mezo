@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /** A block that alternates two weeks: how it is stored, started and lengthened (mezo-r36n9.593, spec §3, §6). */
 class AbWeeksIT extends ApiIntegrationTest {
@@ -39,6 +40,7 @@ class AbWeeksIT extends ApiIntegrationTest {
     @Autowired private OwnerProperties ownerProperties;
     @Autowired private TrainingYearPlanPopulator yearPlans;
     @Autowired private TrainingYearBlockRepository yearBlocks;
+    @Autowired private JdbcTemplate jdbc;
 
     private HttpHeaders auth;
     private UUID owner;
@@ -148,6 +150,17 @@ class AbWeeksIT extends ApiIntegrationTest {
             }
         }
         assertThat(own.values()).doesNotHaveDuplicates().hasSize(4);
+    }
+
+    /** A template saved before the label followed the weeks (mezo-r36n9.623) starts with the right count. */
+    @Test
+    void aRunSaysHowManyWorkoutsItsWeeksHold() {
+        MesoTemplateResponse template = save(AbBlock.template(7, AbBlock.fridayOffInB()));
+        jdbc.update("update meso_template set split = 'Teljes test + kar · 5×/hét' where id = ?", template.getId());
+
+        MesocycleResponse run = start(template, AbBlock.thisMonday(), HttpStatus.OK, MesocycleResponse.class);
+
+        assertThat(run.getSplit()).isEqualTo("Teljes test + kar · A héten 5×, B héten 4×");
     }
 
     @Test
