@@ -29,6 +29,16 @@ final class BoopBriefFixtures {
             new Calendar(events.size(), Collections.nCopies(BoopDay.BUSY_SLOTS, false), events), null, null);
     }
 
+    /** An empty day with this sport on it. */
+    static BoopDay withSport(List<BoopDay.Sport> sport) {
+        BoopDay d = day(null, null, List.of());
+        return new BoopDay(d.date(), d.sleep(), d.sleepTargetMin(), d.bedtimeTarget(), d.nightsKnown(), d.deepSleepWeek(),
+            d.restingHrWeek(), d.baselineRestingHr(), d.baselineDeepMin(), d.restingHr(), d.hrToday(), d.steps(),
+            d.activeKcal(), d.session(), d.yesterdayLoad(), d.meals(), d.kcalSoFar(), d.kcalTarget(), d.proteinG(),
+            d.proteinTarget(), d.carbsG(), d.fatG(), d.checkins(), d.intention(), d.observations(), d.calendar(),
+            d.weight(), d.recovery(), d.seasonRules(), sport);
+    }
+
     static Sleep night(String bedtime, String wakeup) {
         return new Sleep(null, bedtime, wakeup, 420, null, null, null, null, 7, List.of());
     }

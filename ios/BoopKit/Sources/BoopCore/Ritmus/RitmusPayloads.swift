@@ -231,6 +231,10 @@ public struct SleepLogPayload: Codable, Equatable, Sendable {
     }
 }
 
+/// Whether the two clock times are those of a daytime sleep (`mezo-r36n9.618`): begun at 10:00 or later and ended on the
+/// same day. The server keeps such a one apart from the nights by the same rule (`DaytimeSleepService`).
+public func isDaytimeSleep(bedtime: String, wakeup: String) -> Bool { bedtime >= "10:00" && bedtime < wakeup }
+
 /// Hours between two clock times, two decimals; a wake-up at or before the bedtime is read as the next day. nil when
 /// the two are the same instant or either is not `HH:mm`.
 public func sleepDurationHours(bedtime: String, wakeup: String) -> Double? {

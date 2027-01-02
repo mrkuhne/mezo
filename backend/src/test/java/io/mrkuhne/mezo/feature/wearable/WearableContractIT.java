@@ -7,6 +7,8 @@ import io.mrkuhne.mezo.api.dto.CalendarDaysRequest;
 import io.mrkuhne.mezo.api.dto.CalendarEventIn;
 import io.mrkuhne.mezo.api.dto.DailyMetricBatchRequest;
 import io.mrkuhne.mezo.api.dto.DailyMetricIn;
+import io.mrkuhne.mezo.api.dto.DaytimeSleepIn;
+import io.mrkuhne.mezo.api.dto.DaytimeSleepsRequest;
 import io.mrkuhne.mezo.api.dto.HealthDeletionRequest;
 import io.mrkuhne.mezo.api.dto.HealthDeletionResult;
 import io.mrkuhne.mezo.api.dto.HealthSampleBatchRequest;
@@ -65,6 +67,13 @@ class WearableContractIT extends ApiIntegrationTest {
                 .startAt(start).endAt(start.plusMinutes(30)).allDay(false))))), h, HttpStatus.NO_CONTENT, String.class);
         assertThat(jdbc.queryForObject("select external_id from calendar_event where title = 'X'", String.class))
             .isEqualTo("ek-1");
+        putForBody("/api/wearable/daytime-sleeps", new DaytimeSleepsRequest().from(D).to(D).sleeps(List.of(
+            new DaytimeSleepIn().date(D).start("15:20").end("17:05").asleepMin(95).sourceApp("Oura"))), h,
+            HttpStatus.NO_CONTENT, String.class);
+        assertThat(jdbc.queryForObject("select asleep_min from daytime_sleep where date = ?", Integer.class, D)).isEqualTo(95);
+        assertThat(exchangeForResponse(HttpMethod.PUT, "/api/wearable/daytime-sleeps", new DaytimeSleepsRequest().from(D).to(D)
+            .sleeps(List.of(new DaytimeSleepIn().date(D).start("25:20").end("17:05").asleepMin(95))), h).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test

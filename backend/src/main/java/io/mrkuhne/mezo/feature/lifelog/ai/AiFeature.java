@@ -290,8 +290,8 @@ public enum AiFeature {
     /** The night, the evening before it and the morning it led to. */
     private static ContextProfile night() {
         return ContextProfile.of("night_review").window(Window.lastDays(2), Detail.FULL)
-            .watchOnly(EnumSet.of(FactType.SLEEP, FactType.MEAL, FactType.INTAKE_MARK, FactType.WATER, FactType.SPORT,
-                FactType.GYM, FactType.RUN, FactType.WATCH_WORKOUT, FactType.CHECK_IN, FactType.DAY_MARKER),
+            .watchOnly(EnumSet.of(FactType.SLEEP, FactType.DAYTIME_SLEEP, FactType.MEAL, FactType.INTAKE_MARK, FactType.WATER,
+                FactType.SPORT, FactType.GYM, FactType.RUN, FactType.WATCH_WORKOUT, FactType.CHECK_IN, FactType.DAY_MARKER),
                 "the words are about the night and what could have touched it");
     }
 

@@ -445,6 +445,12 @@ components:
           type: array
           description: The logged nights of the 30 days ending on `date`, oldest first; a day without a night is left out.
           items: { $ref: '#/components/schemas/BoopNightRow' }
+        daytime:
+          type: array
+          description: >-
+            The daytime sleeps of the same 30 days, oldest first. Kept apart from the nights: no average, score or
+            evaluation counts them as one.
+          items: { $ref: '#/components/schemas/BoopDaytimeSleep' }
         reviewState:
           type: string
           description: >-
@@ -477,12 +483,20 @@ components:
         kind:
           type: string
           description: >-
-            bedtime | training | load | meal | drink | water | caffeine | alcohol | stress | pulse. An open string on
+            bedtime | nap | training | load | meal | drink | water | caffeine | alcohol | stress | pulse. An open string on
             purpose: a reader shows a kind it does not know with a neutral icon.
         time: { type: string, nullable: true, description: 'HH:mm; null for something of the whole day' }
         title: { type: string }
         text: { type: string }
         notable: { type: boolean, description: It may have played a part in how the night went }
+    BoopDaytimeSleep:
+      type: object
+      required: [date, start, end, totalMin]
+      properties:
+        date: { type: string, description: YYYY-MM-DD }
+        start: { type: string, description: 'HH:mm' }
+        end: { type: string, description: 'HH:mm' }
+        totalMin: { type: integer, description: Minutes asleep }
     BoopNightRow:
       type: object
       required: [date, totalMin, hypnogram]

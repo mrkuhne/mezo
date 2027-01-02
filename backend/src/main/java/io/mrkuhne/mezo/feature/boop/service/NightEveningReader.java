@@ -4,10 +4,12 @@ import io.mrkuhne.mezo.api.dto.CheckInResponse;
 import io.mrkuhne.mezo.api.dto.DayMarkerResponse;
 import io.mrkuhne.mezo.api.dto.MealResponse;
 import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInService;
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.DaytimeSleepService;
 import io.mrkuhne.mezo.feature.boop.config.BoopProperties;
 import io.mrkuhne.mezo.feature.boop.service.NightEvening.Activity;
 import io.mrkuhne.mezo.feature.boop.service.NightEvening.Eaten;
 import io.mrkuhne.mezo.feature.boop.service.NightEvening.Inputs;
+import io.mrkuhne.mezo.feature.boop.service.NightEvening.Nap;
 import io.mrkuhne.mezo.feature.boop.service.NightEvening.Pulse;
 import io.mrkuhne.mezo.feature.boop.service.NightEvening.Water;
 import io.mrkuhne.mezo.feature.boop.service.NightFacts.Night;
@@ -67,14 +69,15 @@ class NightEveningReader {
     private final WaterLogRepository water;
     private final DayMarkerService markers;
     private final CheckInService checkIns;
+    private final DaytimeSleepService daytimeSleeps;
     private final BoopTerheles terheles;
     private final ZoneId zone;
 
     NightEveningReader(LoggedSessionReadPort sessions, RunSessionLogRepository runs, WearableWorkoutRepository workouts,
                        WorkoutReconciler reconciler,
                        HealthSampleRepository samples, FuelDayService fuelDays, WaterLogRepository water,
-                       DayMarkerService markers, CheckInService checkIns, BoopProperties props,
-                       WearableProperties wearableProperties) {
+                       DayMarkerService markers, CheckInService checkIns, DaytimeSleepService daytimeSleeps,
+                       BoopProperties props, WearableProperties wearableProperties) {
         this.sessions = sessions;
         this.runs = runs;
         this.workouts = workouts;
@@ -84,6 +87,7 @@ class NightEveningReader {
         this.water = water;
         this.markers = markers;
         this.checkIns = checkIns;
+        this.daytimeSleeps = daytimeSleeps;
         this.terheles = new BoopTerheles(props);
         this.zone = ZoneId.of(wearableProperties.zone());
     }
@@ -95,7 +99,7 @@ class NightEveningReader {
             return Optional.empty();
         }
         LocalDate wake = night.date();
-        LocalDate eve = wake.minusDays(1);
+        LocalDate eve = bed.getHour() < 12 ? bed.toLocalDate().minusDays(1) : bed.toLocalDate();
         List<Night> before = nights.stream()
             .filter(n -> n.date().isBefore(wake) && !n.date().isBefore(wake.minusDays(USUAL_DAYS)) && bed(n) != null).toList();
         Map<String, Integer> marked = new HashMap<>();
@@ -106,25 +110,42 @@ class NightEveningReader {
             .filter(c -> c.getStress() != null && LocalTime.parse(c.getSlotTime()).getHour() >= 17)
             .max(Comparator.comparing(CheckInResponse::getSlotTime)).orElse(null);
         Moved moved = moved(owner, eve, wake);
-        return Optional.of(NightEvening.of(new Inputs(bed, usualBed(before), activities(moved),
+        return Optional.of(NightEvening.of(new Inputs(bed, usualBed(before), naps(owner, eve), activities(moved),
             terheles.yesterdayPercent(day), eaten(owner, eve, wake, bed), water(owner, eve, wake, bed), marked.get("CAFFEINE"),
             marked.get("ALCOHOL"), evening == null ? null : evening.getStress(),
             evening == null ? null : LocalTime.parse(evening.getSlotTime()), pulse(owner, bed), usualPulse(owner, before),
             untimedSession(owner, eve, moved))));
     }
 
-    /** An evening bedtime belongs to the day before the night's date, one after midnight to the date itself. */
+    private List<Nap> naps(UUID owner, LocalDate eve) {
+        return daytimeSleeps.between(owner, eve, eve).stream()
+            .map(s -> new Nap(s.title(), s.date().atTime(s.start()), s.date().atTime(s.end()), s.asleepMin())).toList();
+    }
+
+    /**
+     * He lay down before he woke: on the night's own date when the clock allows it, else the evening before. Without a
+     * wake time an evening bedtime belongs to the day before.
+     */
     static LocalDateTime bed(Night n) {
         if (n.bedtime() == null) {
             return null;
         }
-        LocalTime t;
-        try {
-            t = LocalTime.parse(n.bedtime());
-        } catch (DateTimeParseException e) {
-            return null; // an unreadable clock time is no time
+        LocalTime t = clock(n.bedtime());
+        if (t == null) {
+            return null;
         }
-        return (t.getHour() >= 12 ? n.date().minusDays(1) : n.date()).atTime(t);
+        LocalTime wake = clock(n.wakeup());
+        boolean sameDay = wake == null ? t.getHour() < 12 : t.isBefore(wake);
+        return (sameDay ? n.date() : n.date().minusDays(1)).atTime(t);
+    }
+
+    /** An unreadable clock time is no time. */
+    private static LocalTime clock(String s) {
+        try {
+            return s == null ? null : LocalTime.parse(s);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 
     private static LocalTime usualBed(List<Night> before) {

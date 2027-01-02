@@ -20,6 +20,7 @@ public enum FactType {
     MEDICATION("gyógyszeradag", "medication_dose"),
     WEIGHT("súlymérés", "weight_log"),
     SLEEP("alvás", "sleep_log"),
+    DAYTIME_SLEEP("nappali alvás", "daytime_sleep"),
     CHECK_IN("bejelentkezés", Privacy.NORMAL, Privacy.INTIMATE, "check_in", "check_in_snapshot"),
     SPORT("mozgás", "sport_session"),
     GYM("edzés", "workout_session", "exercise_set", "exercise_feedback", "exercise_discomfort"),

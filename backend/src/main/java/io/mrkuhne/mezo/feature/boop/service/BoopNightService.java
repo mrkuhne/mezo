@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.boop.service;
 
+import io.mrkuhne.mezo.api.dto.BoopDaytimeSleep;
 import io.mrkuhne.mezo.api.dto.BoopHypnogramSegment;
 import io.mrkuhne.mezo.api.dto.BoopNight;
 import io.mrkuhne.mezo.api.dto.BoopNightBefore;
@@ -8,6 +9,8 @@ import io.mrkuhne.mezo.api.dto.BoopNightReview;
 import io.mrkuhne.mezo.api.dto.BoopNightRow;
 import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepLogEntity;
 import io.mrkuhne.mezo.feature.biometrics.sleep.repository.SleepLogRepository;
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.DaytimeSleepService;
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.DaytimeSleepService.DaytimeSleep;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepAnchorPort;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepTargetPort;
 import io.mrkuhne.mezo.feature.boop.entity.BoopNightReviewEntity;
@@ -24,6 +27,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
@@ -56,6 +60,7 @@ public class BoopNightService {
     static final String NONE = "none";
 
     private final SleepLogRepository sleepLogs;
+    private final DaytimeSleepService daytimeSleeps;
     private final SleepAnchorPort sleepAnchor;
     private final SleepTargetPort sleepTarget;
     private final BoopDayAdjustmentPort adjustments;
@@ -76,13 +81,15 @@ public class BoopNightService {
 
     private record Asked(int times, String key) {}
 
-    public BoopNightService(SleepLogRepository sleepLogs, SleepAnchorPort sleepAnchor, SleepTargetPort sleepTarget,
+    public BoopNightService(SleepLogRepository sleepLogs, DaytimeSleepService daytimeSleeps,
+                            SleepAnchorPort sleepAnchor, SleepTargetPort sleepTarget,
                             BoopDayAdjustmentPort adjustments, BoopDayAssembler assembler, NightEveningReader evenings,
                             NightReviewWriter writer,
                             BoopNightReviewRepository reviews, NightReviewStore store, ObjectMapper objectMapper,
                             @Qualifier("applicationTaskExecutor") AsyncTaskExecutor executor,
                             WearableProperties wearableProperties) {
         this.sleepLogs = sleepLogs;
+        this.daytimeSleeps = daytimeSleeps;
         this.sleepAnchor = sleepAnchor;
         this.sleepTarget = sleepTarget;
         this.adjustments = adjustments;
@@ -110,6 +117,8 @@ public class BoopNightService {
         BoopNight out = new BoopNight();
         out.setDate(date.toString());
         out.setNights(nights.stream().map(BoopNightService::row).toList());
+        out.setDaytime(daytimeSleeps.between(owner, date.minusDays(NIGHTS_DAYS - 1L), date).stream()
+            .map(BoopNightService::daytime).toList());
         Night last = lastNight(nights, date);
         Optional<BoopNightReviewEntity> stored = last == null ? Optional.empty()
             : reviews.findByCreatedByAndDate(owner, date);
@@ -128,7 +137,7 @@ public class BoopNightService {
         }
         out.setReviewState(writer.available() && mayAsk(owner, date) ? WRITING : READY);
         // the rule words need nothing of the day before: that day is assembled for the model only
-        out.setReview(dto(facts(owner, date, nights, last, day, null, evening).ruleReview()));
+        out.setReview(dto(facts(owner, date, now, nights, last, day, null, evening).ruleReview()));
         out.setBefore(before(evening, null));
         prepare(owner, date, now, nights, last, day, evening);
         return out;
@@ -169,7 +178,7 @@ public class BoopNightService {
             executor.execute(() -> {
                 try {
                     LlmActorContext.runAs(owner, () -> {
-                        NightReview r = writer.write(facts(owner, date, nights, last, day,
+                        NightReview r = writer.write(facts(owner, date, now, nights, last, day,
                             assembler.assemble(owner, date.minusDays(1)), evening));
                         Asked latest = asked.get(askedOf(owner, date));
                         if (latest == null || latest.key().equals(key)) { // else the night changed meanwhile: newer words are coming
@@ -206,11 +215,12 @@ public class BoopNightService {
             .isPresent();
     }
 
-    private NightFacts facts(UUID owner, LocalDate date, List<Night> nights, Night last, BoopDay day,
+    private NightFacts facts(UUID owner, LocalDate date, Instant now, List<Night> nights, Night last, BoopDay day,
                              BoopDay yesterday, NightEvening evening) {
+        ZonedDateTime local = now.atZone(zone);
         return NightFacts.of(last, nights.stream().filter(n -> n.date().isBefore(date)).toList(),
             sleepTarget.targetMinutes(owner), bedtime(owner, date), day,
-            yesterday, evening);
+            yesterday, evening, local.toLocalDate().equals(date) ? local.toLocalTime() : null);
     }
 
     private LocalTime bedtime(UUID owner, LocalDate date) {
@@ -248,6 +258,10 @@ public class BoopNightService {
         } catch (NoSuchAlgorithmException e) {
             throw new AssertionError(e); // SHA-256 is mandatory on every JVM
         }
+    }
+
+    private static BoopDaytimeSleep daytime(DaytimeSleep s) {
+        return new BoopDaytimeSleep(s.date().toString(), s.start().toString(), s.end().toString(), s.asleepMin());
     }
 
     private static BoopNightRow row(Night n) {

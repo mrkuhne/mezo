@@ -12,6 +12,8 @@ struct QuickLogTests {
 
     @Test func napInsideOneDay() {
         #expect(sleepDurationHours(bedtime: "13:00", wakeup: "14:30") == 1.5)
+        #expect(isDaytimeSleep(bedtime: "10:00", wakeup: "11:30") && isDaytimeSleep(bedtime: "13:00", wakeup: "14:30"))
+        #expect(!isDaytimeSleep(bedtime: "09:59", wakeup: "14:30") && !isDaytimeSleep(bedtime: "23:10", wakeup: "06:45"))
     }
 
     @Test func sameTimeIsNoNight() {

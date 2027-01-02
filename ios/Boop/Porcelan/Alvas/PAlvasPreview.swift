@@ -4,13 +4,14 @@ import BoopCore
 
 /// Invented nights for the sleep page's stills (`mezo-r36n9.595`). `-previewNight empty|partial|writing|failed`: no
 /// night this morning; three nights, last night written by hand; the long evaluation still on its way; no answer.
+/// `-previewNight nap`: no night this morning, only a long sleep of the day.
 /// Without the switch: a full month with two missing nights and one written by hand.
 enum PAlvasPreview {
     static var mode: String? { UserDefaults.standard.string(forKey: "previewNight") }
 
     /// The brief's own copy of last night: the same night the page draws.
     static var briefSleep: String {
-        mode == "empty" ? "null" : #"{"bedtime":"00:35","wakeup":"07:10","totalMin":371,"deepMin":84,"remMin":87,"lightMin":200,"awakeMin":24,"sleepingHr":52,"hypnogram":[\#(steps(lastNight))]}"#
+        mode == "empty" || mode == "nap" ? "null" : #"{"bedtime":"00:35","wakeup":"07:10","totalMin":371,"deepMin":84,"remMin":87,"lightMin":200,"awakeMin":24,"sleepingHr":52,"hypnogram":[\#(steps(lastNight))]}"#
     }
 
     private static func steps(_ list: [(Int, Int)]) -> String { list.map { #"{"stage":\#($0.0),"minutes":\#($0.1)}"# }.joined(separator: ",") }
@@ -19,26 +20,37 @@ enum PAlvasPreview {
         let count = mode == "partial" ? 3 : 30
         let nights = (0..<count).reversed().compactMap { back -> String? in
             if mode == nil || mode == "writing", back == 9 || back == 20 { return nil }
-            if mode == "empty", back == 0 { return nil }
+            if mode == "empty" || mode == "nap", back == 0 { return nil }
             return row(day(date, back: back), back: back, byHand: mode == "partial" ? back == 0 : back == 5)
         }
-        return #"{"date":"\#(date)","nights":[\#(nights.joined(separator: ","))],"reviewState":"\#(mode == "writing" ? "writing" : "ready")","review":\#(review),"before":\#(before)}"#
+        return #"{"date":"\#(date)","nights":[\#(nights.joined(separator: ","))],"reviewState":"\#(mode == "writing" ? "writing" : "ready")","review":\#(review),"before":\#(before),"daytime":[\#(naps(date))]}"#
+    }
+
+    private static func naps(_ date: String) -> String {
+        func one(_ back: Int, _ start: String, _ end: String, _ minutes: Int) -> String {
+            #"{"date":"\#(day(date, back: back))","start":"\#(start)","end":"\#(end)","totalMin":\#(minutes)}"#
+        }
+        switch mode {
+        case "nap": return one(0, "11:20", "15:10", 214)
+        case nil: return [one(10, "14:05", "14:50", 40), one(8, "15:30", "16:10", 35), one(3, "16:20", "17:05", 41), one(1, "13:10", "14:05", 50)].joined(separator: ",")
+        default: return ""
+        }
     }
 
     /// `-previewNight partial`: an evening with nothing in it but the bedtime.
     private static var before: String {
         switch mode {
-        case "empty": "null"
+        case "empty", "nap": "null"
         case "partial":
             #"{"says":"Keveset tudok a lefekvés előtti óráidról, ezért nem tudom megmondani, mi hatott az alvásodra.","items":[{"kind":"bedtime","time":"23:10","title":"Lefekvés","text":"Még nem tudom, mikor szoktál lefeküdni.","notable":false}],"notSeen":"Aznapra nem írtál be étkezést, folyadékot, koffeint és alkoholt, ezért erről nem tudok mondani semmit."}"#
         default:
-            #"{"says":"A röplabda kemény volt és későn ért véget, ilyenkor a testednek órák kellenek, mire megnyugszik. Ezzel együtt járhat, hogy jó egy órával a szokásos után kerültél ágyba, és így a reggelből hiányzott az alvás. Az étkezésed nem volt túl késői.","items":[{"kind":"load","title":"Napi terhelés","text":"Keményebb napod volt.","notable":false},{"kind":"meal","time":"19:10","title":"Utolsó beírt étkezés","text":"Csirkés rizs, 640 kcal, 5 óra 25 perccel lefekvés előtt.","notable":false},{"kind":"training","time":"22:05","title":"Röplabda","text":"Kemény volt, és 2 óra 30 perccel lefekvés előtt ért véget.","notable":true},{"kind":"pulse","title":"Esti pulzus","text":"A lefekvés előtti órákban 66 körül járt, 5 ütéssel a szokásos fölött.","notable":false},{"kind":"bedtime","time":"00:35","title":"Lefekvés","text":"1 óra 20 perccel később, mint a szokásos 23:15.","notable":true}],"notSeen":"Aznapra nem írtál be koffeint és alkoholt, ezért erről nem tudok mondani semmit."}"#
+            #"{"says":"A röplabda kemény volt és későn ért véget, ilyenkor a testednek órák kellenek, mire megnyugszik. Ezzel együtt járhat, hogy jó egy órával a szokásos után kerültél ágyba, és így a reggelből hiányzott az alvás. Az étkezésed nem volt túl késői.","items":[{"kind":"load","title":"Napi terhelés","text":"Keményebb napod volt.","notable":false},{"kind":"nap","time":"13:10","title":"Nappali alvás","text":"50 percet aludtál, és 14:05-kor ébredtél, 10 óra 30 perccel lefekvés előtt.","notable":false},{"kind":"meal","time":"19:10","title":"Utolsó beírt étkezés","text":"Csirkés rizs, 640 kcal, 5 óra 25 perccel lefekvés előtt.","notable":false},{"kind":"training","time":"22:05","title":"Röplabda","text":"Kemény volt, és 2 óra 30 perccel lefekvés előtt ért véget.","notable":true},{"kind":"pulse","title":"Esti pulzus","text":"A lefekvés előtti órákban 66 körül járt, 5 ütéssel a szokásos fölött.","notable":false},{"kind":"bedtime","time":"00:35","title":"Lefekvés","text":"1 óra 20 perccel később, mint a szokásos 23:15.","notable":true}],"notSeen":"Aznapra nem írtál be koffeint és alkoholt, ezért erről nem tudok mondani semmit."}"#
         }
     }
 
     private static var review: String {
         switch mode {
-        case "empty": "null"
+        case "empty", "nap": "null"
         case "writing":
             #"{"headline":"Rövid, de mély éjszaka","paragraphs":["6 óra 11 percet aludtál, ez a célodnál rövidebb."],"tonight":null,"aiWords":false}"#
         case "partial":

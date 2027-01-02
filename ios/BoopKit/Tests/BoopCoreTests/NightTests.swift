@@ -11,7 +11,8 @@ private func nightRow(_ date: String, bed: String? = "23:05", wake: String? = "0
 
 private func nightJSON(date: String = "2026-11-10", state: String = "ready", headline: String = "Nyugodt éjszaka") -> String {
     #"""
-    {"date":"\#(date)","nights":[\#(nightRow("2026-11-08", bed: nil, wake: nil, total: 420, stages: false)),\#(nightRow(date))],
+    {"date":"\#(date)","daytime":[{"date":"2026-11-09","start":"13:10","end":"14:05","totalMin":50}],
+     "nights":[\#(nightRow("2026-11-08", bed: nil, wake: nil, total: 420, stages: false)),\#(nightRow(date))],
      "reviewState":"\#(state)",
      "review":{"headline":"\#(headline)","paragraphs":["Első.","Második."],"tonight":"Ma este 22:30-kor feküdj le.","aiWords":true},
      "before":{"says":"Későn értél haza.","items":[{"kind":"load","title":"Napi terhelés","text":"Könnyű napod volt.","notable":false},
@@ -62,6 +63,7 @@ struct NightStoreTests {
         await s.load(day: "2026-11-10")
         let page = try #require(s.page)
         #expect(page.nights.map(\.date) == ["2026-11-08", "2026-11-10"])
+        #expect(page.daytime == [DaytimeSleep(date: "2026-11-09", start: "13:10", end: "14:05", totalMin: 50)])
         #expect(page.night?.deepMin == 80)
         #expect(page.review?.paragraphs == ["Első.", "Második."])
         #expect(page.review?.tonight == "Ma este 22:30-kor feküdj le.")

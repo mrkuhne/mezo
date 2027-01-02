@@ -50,16 +50,18 @@ public class NightReviewWriter {
           1. Milyen volt ez az éjszaka az alvásigényéhez és az elmúlt napokhoz mérve.
           2. Hogyan telt: a szakaszok, az ébredések és a pulzus közül az egy-két legbeszédesebb dolog, és hogy ez mit
              jelent a pihenésére nézve. Ha a szakaszokról nincs adat, mondd ki egyszerűen, és ne találgass.
-          3. Mi lehet mögötte, és mire számítson ma (erő, figyelem, éhség, a mai edzés, ha van). Okot csak a megadott
-             tényekből mondj (például késői lefekvés, esti edzés vagy étkezés), és csak lehetőségként. Ha a tényekben
-             nincs ilyen, ne keress okot, és ezt ne is említsd.
+          3. Mi lehet mögötte, és mire számítson ma (erő, figyelem, éhség, a mai edzés, ha még hátravan). Ami ma már
+             megvolt vagy elmúlt, arról ne beszélj úgy, mintha még jönne. Okot csak a megadott tényekből mondj
+             (például késői lefekvés, esti edzés vagy étkezés), és csak lehetőségként. Ha a tényekben nincs ilyen, ne
+             keress okot, és ezt ne is említsd.
         tonight: egy vagy két mondat: az az egy dolog, amit ma este tehet, a lefekvési célja idejével, ha van.
         A „Ma este” felirat ott áll fölötte, ezért ne ezzel kezdd.
         before: 2–4 egész mondat arról, ami a lefekvés előtt történt, a [Lefekvés előtt] sor alapján. Ez egy külön
         kártyán áll, ahol az események listája az időpontokkal ott van alatta, ezért ne sorold fel őket. A „közrejátszhatott”
         jelű dolgokból a legfontosabb egyet vagy kettőt kösd össze azzal, ami az éjszakán tényleg látszik, és csak
         lehetőségként: együtt járhat, közrejátszhatott. Ha egyik mellett sincs ilyen jel, mondd ki, hogy nem látsz
-        feltűnőt. Ami nincs beírva, arról ne állíts semmit. A bekezdésekben ne ismételd meg ugyanezt a gondolatot.
+        feltűnőt. Ha nappali vagy esti alvás is szerepel a sorban, azt mindenképpen említsd meg. Ami nincs beírva, arról
+        ne állíts semmit. A bekezdésekben ne ismételd meg ugyanezt a gondolatot.
 
         Szabályok:
         - Csak olyan számot írj le, ami a tények között szerepel, ugyanabban a formában. Ne számolj, ne kerekíts.

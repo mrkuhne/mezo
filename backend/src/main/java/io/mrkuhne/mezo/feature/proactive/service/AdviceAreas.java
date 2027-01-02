@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.proactive.service;
 import static io.mrkuhne.mezo.feature.lifelog.fact.FactType.CALENDAR_EVENT;
 import static io.mrkuhne.mezo.feature.lifelog.fact.FactType.CHECK_IN;
 import static io.mrkuhne.mezo.feature.lifelog.fact.FactType.DAILY_METRIC;
+import static io.mrkuhne.mezo.feature.lifelog.fact.FactType.DAYTIME_SLEEP;
 import static io.mrkuhne.mezo.feature.lifelog.fact.FactType.DAY_CLOSE;
 import static io.mrkuhne.mezo.feature.lifelog.fact.FactType.GYM;
 import static io.mrkuhne.mezo.feature.lifelog.fact.FactType.HABIT;
@@ -42,7 +43,7 @@ final class AdviceAreas {
 
     private static final List<Area> AREAS = List.of(
         new Area(List.of("alv", "alud", "lefek", "ebred", "faradt", "pihen", "stressz", "energia", "check"),
-            EnumSet.of(SLEEP, CHECK_IN, NEEDS), EnumSet.of(StandingType.SLEEP_GOAL)),
+            EnumSet.of(SLEEP, DAYTIME_SLEEP, CHECK_IN, NEEDS), EnumSet.of(StandingType.SLEEP_GOAL)),
         new Area(List.of("feher", "kcal", "kaloria", "etkez", "etel", "viz", "hidrat", "reggeli", "ebed", "vacsora",
                 "szenhidrat"),
             EnumSet.of(MEAL, INTAKE_MARK, WATER, SUPPLEMENT, SKIP),

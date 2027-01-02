@@ -108,17 +108,18 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics`
   - **sub-features:** `checkin`, `profile`, `sleep`, `weight`
   - **entities→tables:** `BiometricProfileEntity`→`biometric_profile`, `CheckInEntity`→`check_in`,
-    `CheckInSnapshotEntity`→`check_in_snapshot`, `SleepGoalEntity`→`sleep_goal`, `SleepLogEntity`→`sleep_log`,
-    `WeightLogEntity`→`weight_log`
+    `CheckInSnapshotEntity`→`check_in_snapshot`, `DaytimeSleepEntity`→`daytime_sleep`, `SleepGoalEntity`→`sleep_goal`,
+    `SleepLogEntity`→`sleep_log`, `WeightLogEntity`→`weight_log`
   - **repositories:** `BiometricProfileRepository`, `CheckInRepository`, `CheckInSnapshotRepository`,
-    `SleepGoalRepository`, `SleepLogRepository`, `WeightLogRepository`
+    `DaytimeSleepRepository`, `SleepGoalRepository`, `SleepLogRepository`, `WeightLogRepository`
   - **services:** `AdaptiveItemChooser`, `AllNonCoreNeedSource`, `BiometricProfileService`, `CheckInBiomarkerSource`,
     `CheckInFactReader`, `CheckInItem`, `CheckInNeedSource`, `CheckInPlanService`, `CheckInSavedEvent`,
-    `CheckInService`, `CheckInText`, `GoalSleepAdequacyAdapter`, `HealthWeightService`, `SleepAnchorPort`,
-    `SleepAnchorResolver`, `SleepFactReader`, `SleepGoalService`, `SleepGoalStandingReader`, `SleepLogSavedEvent`,
-    `SleepLogService`, `SleepNightCorrectedEvent`, `SleepNightMerge`, `SleepShotDraftValidator`, `SleepShotLlm`,
-    `SleepShotService`, `SleepTargetPort`, `TrainAthleteBodyAdapter`, `TrainDayCheckInAdapter`, `WeightFactReader`,
-    `WeightLogSavedEvent`, `WeightLogService`, `WeightTrendService`, `WeightTrendStandingReader`
+    `CheckInService`, `CheckInText`, `DaytimeSleepFactReader`, `DaytimeSleepService`, `GoalSleepAdequacyAdapter`,
+    `HealthWeightService`, `SleepAnchorPort`, `SleepAnchorResolver`, `SleepFactReader`, `SleepGoalService`,
+    `SleepGoalStandingReader`, `SleepLogSavedEvent`, `SleepLogService`, `SleepNightCorrectedEvent`, `SleepNightMerge`,
+    `SleepShotDraftValidator`, `SleepShotLlm`, `SleepShotService`, `SleepTargetPort`, `TrainAthleteBodyAdapter`,
+    `TrainDayCheckInAdapter`, `WeightFactReader`, `WeightLogSavedEvent`, `WeightLogService`, `WeightTrendService`,
+    `WeightTrendStandingReader`
   - **controllers→contract:** `BiometricProfileController`→`BiometricProfileApi`, `CheckInController`→`CheckInApi`,
     `SleepGoalController`→`SleepGoalApi`, `SleepLogController`→`SleepApi`, `SleepShotController`→`SleepShotApi`,
     `WeightLogController`→`WeightApi`
@@ -137,7 +138,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **endpoints:** GET /api/biometrics/sleep · POST /api/biometrics/sleep
 - **Contract** `api/feature/weight/weight.yml` — 3 operations
   - **endpoints:** GET /api/biometrics/weight · POST /api/biometrics/weight · GET /api/biometrics/weight/trend
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/biometrics` — 22 IT + 8 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/biometrics` — 22 IT + 9 unit
   - **ITs:** `ActivityLevelMigrationIT`, `BiometricProfileContractIT`, `BiometricProfileServiceIT`,
     `BiometricsContractIT`, `CheckInBoopIT`, `CheckInPlanApiIT`, `CheckInPlanServiceIT`, `CheckInServiceIT`,
     `GoalSleepAdequacyAdapterIT`, `SleepGoalApiIT`, `SleepGoalShiftIT`, `SleepGoalSwitchOffApiIT`,
@@ -168,15 +169,16 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/boop/boop.yml` — 5 operations
   - **endpoints:** GET /api/boop/brief · POST /api/boop/brief/regenerate · GET /api/boop/night ·
     PUT /api/boop/session-time · DELETE /api/boop/session-time
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/boop` — 16 IT + 13 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/boop` — 16 IT + 14 unit
   - **ITs:** `BoopBriefCapacityIT`, `BoopBriefCapacityOffIT`, `BoopBriefConcurrencyIT`, `BoopBriefFactsIT`,
     `BoopBriefLateWordsIT`, `BoopBriefParityIT`, `BoopBriefServiceIT`, `BoopContractIT`, `BoopDayAssemblerIT`,
     `BoopNightIT`, `BoopRepositoriesIT`, `BoopSessionDoneIT`, `BoopSportLayerIT`, `BoopTerhelesIT`,
     `BoopVerdictWriterIT`, `SessionTimeIT`
   - **populators:** `BoopBriefPopulator`, `CalendarEventPopulator`, `CheckInPopulator`, `DailyMetricPopulator`,
-    `DatabasePopulator`, `HealthSamplePopulator`, `IntentionPopulator`, `MealPopulator`, `PatternPopulator`,
-    `RecoveryPeriodPopulator`, `RunningPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`, `TrainPopulator`,
-    `WaterLogPopulator`, `WearableWorkoutPopulator`, `WeightLogPopulator`, `WorkoutTimeOverridePopulator`
+    `DatabasePopulator`, `DaytimeSleepPopulator`, `HealthSamplePopulator`, `IntentionPopulator`, `MealPopulator`,
+    `PatternPopulator`, `RecoveryPeriodPopulator`, `RunningPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`,
+    `TrainPopulator`, `WaterLogPopulator`, `WearableWorkoutPopulator`, `WeightLogPopulator`,
+    `WorkoutTimeOverridePopulator`
 
 ### capacity
 
@@ -1013,13 +1015,14 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `FreshnessGateIT`, `LifeContextIT`, `LifelogApiIT`, `PromptCaptureIT`, `RewriteSideEffectsIT`, `StandingReadersIT`
   - **populators:** `BiometricProfilePopulator`, `CalendarEventPopulator`, `CheckInPopulator`, `DailyMetricPopulator`,
     `DailySummaryPopulator`, `DayAdjustmentPopulator`, `DayClosePopulator`, `DayMarkerPopulator`,
-    `ExerciseDiscomfortPopulator`, `ExperimentDayPopulator`, `ExperimentPopulator`, `GoalPopulator`, `HabitPopulator`,
-    `IntakeDayMarkPopulator`, `IntentionPopulator`, `JournalPopulator`, `LifeGoalPopulator`, `MealPopulator`,
-    `MedicationDosePopulator`, `MedicationPopulator`, `MentionPopulator`, `NeedsPopulator`, `PantryItemPopulator`,
-    `PatternPopulator`, `PausePopulator`, `PersonPopulator`, `PlannedSkipPopulator`, `ProtocolPopulator`,
-    `ReadinessChoicePopulator`, `RecoveryPeriodPopulator`, `RitualPopulator`, `RunningPopulator`, `SleepGoalPopulator`,
-    `SleepLogPopulator`, `SportSlotSkipPopulator`, `SupplementIntakePopulator`, `TrainPopulator`, `UserPopulator`,
-    `WaterLogPopulator`, `WearableWorkoutPopulator`, `WeightLogPopulator`, `WorkoutDayAdjustmentPopulator`
+    `DaytimeSleepPopulator`, `ExerciseDiscomfortPopulator`, `ExperimentDayPopulator`, `ExperimentPopulator`,
+    `GoalPopulator`, `HabitPopulator`, `IntakeDayMarkPopulator`, `IntentionPopulator`, `JournalPopulator`,
+    `LifeGoalPopulator`, `MealPopulator`, `MedicationDosePopulator`, `MedicationPopulator`, `MentionPopulator`,
+    `NeedsPopulator`, `PantryItemPopulator`, `PatternPopulator`, `PausePopulator`, `PersonPopulator`,
+    `PlannedSkipPopulator`, `ProtocolPopulator`, `ReadinessChoicePopulator`, `RecoveryPeriodPopulator`,
+    `RitualPopulator`, `RunningPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`, `SportSlotSkipPopulator`,
+    `SupplementIntakePopulator`, `TrainPopulator`, `UserPopulator`, `WaterLogPopulator`, `WearableWorkoutPopulator`,
+    `WeightLogPopulator`, `WorkoutDayAdjustmentPopulator`
 
 ### llmlog
 
@@ -1783,9 +1786,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `WearableWorkoutService`, `WorkoutOverlap`, `WorkoutReconciler`
   - **controllers→contract:** `WearableController`→`WearableApi`
   - **config:** `WearableProperties`
-- **Contract** `api/feature/wearable/wearable.yml` — 6 operations
+- **Contract** `api/feature/wearable/wearable.yml` — 7 operations
   - **endpoints:** POST /api/wearable/sleep-nights · POST /api/wearable/daily-metrics · POST /api/wearable/workouts ·
-    PUT /api/wearable/calendar-days · POST /api/wearable/samples · POST /api/wearable/deletions
+    PUT /api/wearable/calendar-days · PUT /api/wearable/daytime-sleeps · POST /api/wearable/samples ·
+    POST /api/wearable/deletions
 - **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/wearable` — 7 IT + 5 unit
   - **ITs:** `DayMovementHealthAdapterIT`, `HealthSampleServiceIT`, `HealthSchemaIT`,
     `WearableCheckInBiomarkerSourceIT`, `WearableContractIT`, `WearableServiceIT`, `WearableSleepServiceIT`
@@ -1817,16 +1821,16 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   `ChallengePopulator`, `CharacterClaimRevisionPopulator`, `CharacterCouncilPopulator`, `CharacterReplyPopulator`,
   `CheckInPopulator`, `CompanionMessagePopulator`, `CompanionPreferencesPopulator`, `CreatedAtBackdater`,
   `DailyMetricPopulator`, `DailySummaryPopulator`, `DayAdjustmentPopulator`, `DayClosePopulator`, `DayMarkerPopulator`,
-  `DayReviewPopulator`, `DiagnosisPopulator`, `ExerciseDiscomfortPopulator`, `ExperimentDayPopulator`,
-  `ExperimentPopulator`, `FeedbackPopulator`, `FlagLogPopulator`, `FuelSettingsPopulator`, `GoalPlanLinkPopulator`,
-  `GoalPopulator`, `GoalSuggestionPopulator`, `GraphPopulator`, `HabitPopulator`, `HealthSamplePopulator`,
-  `IntakeDayMarkPopulator`, `IntentionPopulator`, `JournalPopulator`, `KnowledgeFactPopulator`, `LearnedFactPopulator`,
-  `LifeGoalPopulator`, `LlmLogPopulator`, `MailPopulator`, `MealPopulator`, `MealRhythmFixtureIT`,
-  `MealSlotTemplatePopulator`, `MedicationDosePopulator`, `MedicationPopulator`, `MemoirPopulator`,
-  `MemoryEmbeddingPopulator`, `MemoryItemPopulator`, `MentionPopulator`, `MesoTemplatePopulator`, `NeedsPopulator`,
-  `PantryCatalogPopulator`, `PantryImportPopulator`, `PantryItemPopulator`, `PatternEventPopulator`,
-  `PatternPopulator`, `PausePopulator`, `PenzPopulator`, `PeriodSummaryPopulator`, `PersonPopulator`,
-  `PlannedSkipPopulator`, `PredictionPopulator`, `ProtocolPopulator`, `ProtocolPopulatorIT`,
+  `DayReviewPopulator`, `DaytimeSleepPopulator`, `DiagnosisPopulator`, `ExerciseDiscomfortPopulator`,
+  `ExperimentDayPopulator`, `ExperimentPopulator`, `FeedbackPopulator`, `FlagLogPopulator`, `FuelSettingsPopulator`,
+  `GoalPlanLinkPopulator`, `GoalPopulator`, `GoalSuggestionPopulator`, `GraphPopulator`, `HabitPopulator`,
+  `HealthSamplePopulator`, `IntakeDayMarkPopulator`, `IntentionPopulator`, `JournalPopulator`,
+  `KnowledgeFactPopulator`, `LearnedFactPopulator`, `LifeGoalPopulator`, `LlmLogPopulator`, `MailPopulator`,
+  `MealPopulator`, `MealRhythmFixtureIT`, `MealSlotTemplatePopulator`, `MedicationDosePopulator`,
+  `MedicationPopulator`, `MemoirPopulator`, `MemoryEmbeddingPopulator`, `MemoryItemPopulator`, `MentionPopulator`,
+  `MesoTemplatePopulator`, `NeedsPopulator`, `PantryCatalogPopulator`, `PantryImportPopulator`, `PantryItemPopulator`,
+  `PatternEventPopulator`, `PatternPopulator`, `PausePopulator`, `PenzPopulator`, `PeriodSummaryPopulator`,
+  `PersonPopulator`, `PlannedSkipPopulator`, `PredictionPopulator`, `ProtocolPopulator`, `ProtocolPopulatorIT`,
   `ReadinessChoicePopulator`, `RecipePopulator`, `RecoveryPeriodPopulator`, `RitualPopulator`, `RunningPopulator`,
   `SleepGoalPopulator`, `SleepLogPopulator`, `SportSlotSkipPopulator`, `SupplementIntakePopulator`,
   `TextSignalPopulator`, `TrainPopulator`, `TrainingYearPlanPopulator`, `UsageSeamIT`, `UserPopulator`,

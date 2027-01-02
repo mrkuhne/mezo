@@ -14,6 +14,10 @@ import BoopAPI
 ///   drops Health nights that are gone. A deletion that leaves the window with no night at all cannot be
 ///   sent (the contract needs ≥ 1 night) — documented limitation. Each night carries the winning app
 ///   (`sourceApp`) and the average heart rate over its asleep intervals (`sleepingHr`).
+/// - *Daytime sleeps* (mezo-r36n9.618): built from the same read as the nights and sent for the same days, all of them
+///   at once, so one that is gone from Health goes from the server too. The first run that knows of them reads the
+///   60 days again: an older app sent some as nights. An empty read says nothing (no access, or Health has not filled
+///   yet) and is not sent; a server that does not know them yet is asked again on the next run.
 /// - *Workouts* and the *discrete samples* (HRV, breathing, SpO2, wrist temperature, VO2max, HR recovery,
 ///   walking HR, body mass/fat/lean, mindful, State of Mind, breathing disturbances): anchored reads, the
 ///   first one (no anchor) from 60 days back. Added → ingest; deleted uuids → `deleteHealthRecords`.
@@ -27,7 +31,7 @@ import BoopAPI
 /// re-sends (the server is idempotent). The day mark (and the "v2 backfill done" flag that makes phones
 /// synced before B1 re-read the 60 days once for the new day fields) moves only when a whole run succeeds.
 ///
-/// **Order**: nights → days → workouts (+ deletions) → samples per metric (+ deletions) → HR buckets →
+/// **Order**: nights → daytime sleeps → days → workouts (+ deletions) → samples per metric (+ deletions) → HR buckets →
 /// calendar. Batches: nights 30 (a deletion window: one call), days 60, workouts 100, samples 500, deletions 500, calendar 14 days.
 ///
 /// **Calendar**: the first run backfills 60 past days + today + 8 days ahead (≤ 14 days per call); afterwards
@@ -98,6 +102,7 @@ public final class HealthSync {
     private var syncedAtKey: String { "boop.health.syncedAt.\(userId)" }
     private var idsKey: String { "boop.health.syncedIds.\(userId)" }
     private var v2Key: String { "boop.health.v2.\(userId)" }
+    private var daytimeKey: String { "boop.health.daytimeSleeps.\(userId)" }
     private var hrMarkKey: String { "boop.health.hrThrough.\(userId)" }
     /// Versioned: v2 (day capacity, mezo-r36n9.17) re-sends the 60-day window once, so installs that backfilled
     /// before the event got its scoring fields (attendees, notes, availability…) refresh their history.
@@ -172,7 +177,9 @@ public final class HealthSync {
         let sleepChange = try await health.sleepChanges(anchor: sleepAnchor, from: backfillStart.addingTimeInterval(-18 * 3600))
         var nightFrom: Date?
         var nightWindow: (from: String, to: String)?
-        if sleepAnchor == nil {
+        if !store.bool(forKey: daytimeKey), sleepChange.deletedIds.isEmpty {
+            nightFrom = backfillStart
+        } else if sleepAnchor == nil {
             nightFrom = regular
         } else if !sleepChange.deletedIds.isEmpty {
             nightFrom = backfillStart
@@ -181,12 +188,17 @@ public final class HealthSync {
             nightFrom = max(backfillStart, min(regular, cal.startOfDay(for: earliest)))
         }
         var nights: [Components.Schemas.SleepNightIn] = []
+        var daytime: Components.Schemas.DaytimeSleepsRequest?
         if let nightFrom {
             // Sleep is read from 18 h before the window so the night waking on its first day keeps its
             // evening part; nights waking before the window are not re-sent (they would be half-read).
             let firstDay = dayString(nightFrom, cal)
-            let drafts = buildNightDrafts(try await health.sleepSamples(from: nightFrom.addingTimeInterval(-18 * 3600), to: end),
-                                          calendar: cal).filter { $0.night.date >= firstDay }
+            let slept = try await health.sleepSamples(from: nightFrom.addingTimeInterval(-18 * 3600), to: end)
+            let drafts = buildNightDrafts(slept, calendar: cal).filter { $0.night.date >= firstDay }
+            if !slept.isEmpty || !sleepChange.deletedIds.isEmpty {
+                daytime = .init(from: firstDay, to: dayString(end, cal),
+                                sleeps: buildDaytimeSleeps(slept, calendar: cal).filter { $0.date >= firstDay })
+            }
             for d in drafts {
                 var night = d.night
                 if !d.asleep.isEmpty, let avg = try await health.heartRate(during: d.asleep)?.avg {
@@ -228,7 +240,7 @@ public final class HealthSync {
         // 2. Send, kind by kind; an anchor moves only after all of its batches were acknowledged.
         let nightBatch = nightWindow == nil ? 30 : 100
         var batches = chunks(nights, nightBatch).count + chunks(days, 60).count + chunks(workouts, 100).count
-            + chunks(workoutDeletions, 500).count + chunks(buckets, 500).count + 1
+            + chunks(workoutDeletions, 500).count + chunks(buckets, 500).count + 1 + (daytime == nil ? 0 : 1)
         for w in sampleWork { batches += chunks(w.added, 500).count + chunks(w.deleted, 500).count }
         var sent = 0
         func step() {
@@ -241,6 +253,16 @@ public final class HealthSync {
         for batch in chunks(nights, nightBatch) {
             try check(try await client.ingestSleepNights(body: .json(.init(
                 windowFrom: nightWindow?.from, windowTo: nightWindow?.to, nights: batch))))
+            step()
+        }
+        if let daytime {
+            let answer = try await client.replaceDaytimeSleeps(body: .json(daytime))
+            if case .undocumented(statusCode: 404, _) = answer {
+                store.removeObject(forKey: daytimeKey)
+            } else {
+                try check(answer)
+                store.set(true, forKey: daytimeKey)
+            }
             step()
         }
         saveAnchor(sleepChange.anchor, "sleep")
@@ -355,7 +377,7 @@ public final class HealthSync {
 
     private func check<T>(_ output: T) throws {
         let label = String(describing: output)
-        if label.hasPrefix("ok(") { return }
+        if label.hasPrefix("ok(") || label.hasPrefix("noContent") { return }
         if label.hasPrefix("unauthorized") { throw HealthSyncFailure.unauthorized }
         throw HealthSyncFailure.server
     }

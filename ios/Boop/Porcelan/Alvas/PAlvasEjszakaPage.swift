@@ -3,7 +3,8 @@ import BoopCore
 import BoopDesign
 
 /// ATLAS · Porcelán — the sleep page behind Ma's sleep score (`mezo-r36n9.595`). Last night first, as steps through its
-/// stages; then what Atlas makes of it and what happened before it; then the fortnight, the rhythm of going to bed, and the month's trends.
+/// stages; then what Atlas makes of it and what happened before it; then the sleeps of the day, apart from
+/// the nights; then the fortnight, the rhythm of going to bed, and the month's trends.
 /// Everything but the two score pages' shared frame lives here: the score itself stands beside Atlas's words.
 struct PAlvasEjszakaPage: View {
     let onBack: () -> Void
@@ -47,10 +48,13 @@ struct PAlvasEjszakaPage: View {
             if missing { nightsMissing }
             evaluation
             if let night = page?.night, let before = page?.before { PAlvasElotteCard(before: before, night: night) }
+            PAlvasNappalCard(sleeps: page?.daytime ?? [], today: day)
             history
         }
-        // read again when the night changes under the page: one written by hand here, or a sync that corrected it
-        .task(id: Reload(day: day, night: brief?.day.sleep, logged: ritmus?.days.stamp(day, only: [.sleep, .health, .texts]) ?? 0)) {
+        // read again when the night changes under the page: one written by hand here, or a sync that corrected it or
+        // brought another day's sleep (the page shows a fortnight)
+        .task(id: Reload(day: day, night: brief?.day.sleep, logged: (ritmus?.days.stamp(day, only: [.sleep, .health, .texts]) ?? 0)
+            + (ritmus?.days.stamp(anyDay: [.sleep]) ?? 0))) {
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "pScoreInfo"), !Self.stillShown { Self.stillShown = true; info = true }
             #endif

@@ -142,7 +142,7 @@ import Testing
 
     /// What the server's kinds are on the phone; a kind this app does not know yet can be anything.
     @Test func everyKindOfTheServerIsSomethingHere() {
-        let known = ["MEAL", "INTAKE_MARK", "WATER", "SUPPLEMENT", "MEDICATION", "WEIGHT", "SLEEP", "CHECK_IN", "SPORT", "GYM", "RUN",
+        let known = ["MEAL", "INTAKE_MARK", "WATER", "SUPPLEMENT", "MEDICATION", "WEIGHT", "SLEEP", "DAYTIME_SLEEP", "CHECK_IN", "SPORT", "GYM", "RUN",
                      "WATCH_WORKOUT", "DAILY_METRIC", "CALENDAR_EVENT", "SPORT_EVENT", "PLANNED_SESSION", "SKIP", "RECOVERY", "JOURNAL",
                      "GRATITUDE", "DECISION", "INTENTION", "HABIT", "RITUAL", "DAY_CLOSE", "DAY_MARKER", "NEEDS", "MENTION",
                      "EXPERIMENT_DAY", "DAY_ADJUSTMENT", "TEXT", "standing.TARGETS", "standing.PROTOCOL"]

@@ -68,6 +68,8 @@ LifeContext.assemble(user, ContextProfile, day) ──► RenderedContext(text, 
 - **`AiFeature`** names every model call (feature + operation) with its profile and one `FreshnessPolicy`: `Live`,
   `Rewrite(days, trigger)`, `Snapshot`, `Recomputed`, `OnDemand` or `Extraction`. `LlmCallContext` can only be built from
   a constant. A text with its own rewriting listener is `Rewrite(…, OWN_JOB)`, such as the sleep page's `NIGHT_REVIEW`.
+- **`SLEEP` is a night, `DAYTIME_SLEEP` is not** (`mezo-r36n9.618`): two types and two tables, so nothing that reads the
+  nights can take an afternoon sleep for one. Both reach every profile that does not exclude them.
 
 ## 4. Data model & API
 

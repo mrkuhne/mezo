@@ -21,7 +21,7 @@ public enum DayKind: String, CaseIterable, Sendable {
         case "WATER": [.water]
         case "SUPPLEMENT", "MEDICATION", "standing.PROTOCOL", "standing.MEDICATION": [.supplement]
         case "WEIGHT": [.weight]
-        case "SLEEP", "standing.SLEEP_GOAL": [.sleep]
+        case "SLEEP", "DAYTIME_SLEEP", "standing.SLEEP_GOAL": [.sleep]
         case "CHECK_IN", "NEEDS": [.checkIn]
         case "SPORT", "RUN", "WATCH_WORKOUT": [.movement]
         case "GYM": [.movement, .sets]

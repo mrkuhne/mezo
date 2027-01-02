@@ -12,6 +12,8 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 
 # Proactive layer (companion feed, weekly prose, predictions) — Feature Documentation
 
+> **2027-01-02 — A daytime sleep is a fact of its own (`mezo-r36n9.618`).** The morning message and the other texts see it as „nappali alvás” (`FactType.DAYTIME_SLEEP`), never as last night; a sleep-minded advice may also be settled by it (`AdviceAreas`).
+
 > **2026-12-31 — A corrected night rewrites the morning message (`mezo-r36n9.595`, decision #353).** The morning message is made the minute the night arrives; on 2026-12-30 that night was summed from two versions of itself, and the message kept the wrong length after the night was corrected. Now `WearableSleepService` publishes `SleepNightCorrectedEvent` when today's stored length moves by 15 minutes or more, and `NightArrivedListener` → `DailyMessageMaker.remakeMorning` writes the message again in place of the old one: only between `morning-from` and `midday-from`, one paid try more than `max-attempts`, and a failed remake leaves the old message standing. This is the one exception to „what was sent does not change”. The same service cuts a night that is longer than the time between bedtime and waking to that span and drops its stages (`possible`), so an impossible length can no longer be told.
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Every message, review and
