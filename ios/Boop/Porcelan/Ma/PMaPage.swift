@@ -4,7 +4,7 @@ import BoopDesign
 
 /// **Ma in Porcelán** (experiment mezo-r36n9.438): what do I need to know today? The same data, stores, section
 /// rule (`maSections`) and routes as `MaPage` — only the composition is new:
-/// The layout (mezo-r36n9.532): Atlas's sentence leads, with the day's next thing; the three readings back it up; then
+/// The layout (mezo-r36n9.532): Atlas's message leads, with the button that opens it; the three readings back it up; then
 /// what needs attention, the day's two doors (Egészség, the habits card), the reminders, the Rutin, the experts and
 /// the day's timeline, inline. Étel and Mozgás have their own tabs.
 /// The selected day is the shell's (`PCChromeState.day`), so all five pages look at the same day.
@@ -454,27 +454,11 @@ struct PMaPage: View {
         let marks = review.map { $0.chips.isEmpty ? $0.preview : $0.chips.map(\.label).joined(separator: " · ") }
         let sentence = marks ?? message.map { $0.lead ?? "" } ?? brief.map { maiCopy($0, .forma).sentence } ?? ""
         let isNew = pastDay == nil && message.map { dayMessages?.isNew($0) ?? false } ?? false
-        // today only: the next planned thing and the door it already has
-        let closed = ritmus?.ledger.ledger(for: localDay(.now)).close != nil
-            || (brief?.day.checkins.contains { $0.slot == .evening && $0.done } ?? false)
-        // the check-in door fills the moment of the clock, so only that moment's check-in gets the button
-        let moment = CheckInMoment.moment(at: BoopClock.now())
-        let next = pastDay != nil ? nil : brief.flatMap {
-            maNextEntry(dayTimeline($0), now: maClock(BoopClock.now()), moment: moment, dayClosed: closed)
-        }
         return PMaAtlasCard(part: review != nil ? .evening : message?.part ?? .morning, headline: head, sentence: sentence,
                             // the time belongs to the brief's own sentence; a message says its part of the day instead
                             spoken: "\(whose)\(isNew ? ", új" : ""). \((review == nil ? message : nil).map { $0.part.word + ". " } ?? "")\(head). \(sentence)\(message == nil && review == nil ? brief.map { " " + maClock($0.generatedAt) } ?? "" : "")",
                             isNew: isNew, onToday: { messageOpen = true },
-                            next: next, nextAction: next.flatMap { PMaNextAction.of($0, dayClosed: closed, moment: moment) },
-                            onNext: { action in
-                                switch action {
-                                case .train: onTab(.edzes)
-                                case .food: onEtel()
-                                case .checkin: RitmusRouter.shared.open(.checkin)
-                                case .close: RitmusRouter.shared.open(.este)
-                                }
-                            })
+                            hasMore: maHasMoreToRead(message: message, review: review, brief: brief))
     }
 
     private static func dayWord(_ d: Date) -> String {

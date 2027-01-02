@@ -199,7 +199,8 @@ class DailyMessagesIT extends AbstractIntegrationTest {
         assertThat(said).contains("REGGELI_GONDOLAT");
         for (String kind : List.of("morning", "midday", "evening")) {
             assertThat(FeedMessagePrompts.task(kind)).contains("már olvasta").contains("\"lead\"")
-                .contains("azt ne kérdezd meg újra").contains("a te észrevételeid");
+                .contains("azt ne kérdezd meg újra").contains("a te észrevételeid")
+                .contains("\"eyebrow\"").contains("Soha ne a nap vagy a napszak neve");
         }
         assertThat(FeedMessagePrompts.task("sleep")).doesNotContain("\"lead\"");
         assertThat(FeedGenerationService.SYSTEM_PROMPT).contains("Atlas vagy").doesNotContain("Mezo vagy");

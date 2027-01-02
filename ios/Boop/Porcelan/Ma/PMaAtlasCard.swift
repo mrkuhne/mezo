@@ -2,10 +2,19 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// Atlas on Ma, variant B „Atlas mondja el" (mezo-r36n9.532): the page's one tinted card is Atlas saying the day in
-// one sentence, the figure on its right (owner, 2026-12-31). The whole card opens his message, and a chip says so; the
-// review of yesterday is a step back in that sheet (owner, 2026-12-28: no logo and no „Tegnap" button on the card).
+// Atlas on Ma, variant B „Atlas mondja el" (mezo-r36n9.532): the page's lead is Atlas saying the day's point, the figure
+// on its right (owner, 2026-12-31). The whole card opens his message, and the button under it says that there is more to
+// read there (owner, 2027-01-02: „el van rejtve, hogy ha rámész, akkor van gazdagabb üzenet"; the „Következik" row that
+// stood in its place is gone). The review of yesterday is a step back in that sheet (owner, 2026-12-28: no logo and no
+// „Tegnap" button on the card).
 // It has no pane of its own: the figure and the words stand in the page's landscape (`pcLandscape(.dusk)`, owner, 2026-12-31).
+
+/// Is there more behind the card than what it already says? Only then does it offer the reading.
+func maHasMoreToRead(message: DayMessage?, review: DayReview?, brief: Brief?) -> Bool {
+    if review != nil { return true }
+    let texts = message?.body ?? brief?.brief.map(\.text) ?? []
+    return texts.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+}
 
 struct PMaAtlasCard: View {
     /// The part of the day whose message leads; the morning's scene also stands with the brief's own sentence.
@@ -18,11 +27,8 @@ struct PMaAtlasCard: View {
     /// A message he has not opened yet.
     var isNew = false
     let onToday: () -> Void
-    /// The day's next planned thing (today only); nil = nothing left, or a past day.
-    var next: TimelineEntry? = nil
-    /// What its button starts; nil = nothing to start (a bedtime after the day is closed).
-    var nextAction: PMaNextAction? = nil
-    var onNext: (PMaNextAction) -> Void = { _ in }
+    /// There is a longer text behind the card (`maHasMoreToRead`).
+    var hasMore = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceTransparency) private var solid
 
@@ -74,7 +80,7 @@ struct PMaAtlasCard: View {
             .accessibilityHint("Megnyitja Atlas üzenetét")
             .accessibilityAddTraits(.isButton)
             .accessibilitySortPriority(1)
-            if let next { nextRow(next) }
+            if hasMore { readButton }
             }
             .pcCard {
                 // the landscape is not drawn with „Reduce Transparency" on: then the card is a card again
@@ -84,31 +90,24 @@ struct PMaAtlasCard: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// Says that there is a message to read behind the card (owner, 2026-12-28); the whole card is the button.
+    /// Whose words these are, and whether he has read them (owner, 2026-12-28).
     private var messageChip: some View {
         HStack(spacing: 6) {
             PCSymbol("bubble.left.and.text.bubble.right.fill").font(.system(size: 20))
             Text(isNew ? "Új üzenet" : "Atlas üzenete").font(PCCalm.name).lineLimit(1).fixedSize()
-            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
         }
         .foregroundStyle(PCHue.recovery.text)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// What comes next today: the card's one quiet button carries the thing and its time (owner, 2026-12-27: it stays out).
-    @ViewBuilder private func nextRow(_ e: TimelineEntry) -> some View {
+    /// The visible door to the whole message: strong while it is new, quiet once read. VoiceOver has the card itself as
+    /// the one door, so this is not read a second time.
+    private var readButton: some View {
         Group {
-            if let nextAction {
-                PCQuietButton(title: "Következik: \(e.title)", value: e.time, chevron: true) { onNext(nextAction) }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Következik: \(e.title), \(e.time)")
-                    .accessibilityHint(nextAction.label)
-                    .accessibilityAddTraits(.isButton)
-            } else {
-                Text("Következik: \(e.title), \(e.time)").font(PCFont.body).foregroundStyle(PC.ink2)
-                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-            }
+            if isNew { PCPrimaryButton("Elolvasom", action: onToday) }
+            else { PCQuietButton(title: "Tovább olvasom", chevron: true, action: onToday) }
         }
+        .accessibilityHidden(true)
         .padding(.horizontal, PCCalm.padding).padding(.top, 4).padding(.bottom, PCCalm.padding)
     }
 }
