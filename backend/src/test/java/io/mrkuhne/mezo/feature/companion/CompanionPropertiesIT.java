@@ -65,6 +65,15 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
             .contains("A title állító mondat", "lehet, hogy", "két leírt időpont");
     }
 
+    /** Measured 2027-01-02: asked to name every exception, the model made up how many there were. */
+    @Test
+    void testLlmConfig_shouldLetTheFinderCountOnlyFromTheComputedLine_whenContextStarts() {
+        String note = properties.llm().claude().featureStyles().get("companion_hypothesis/propose");
+
+        assertThat(note).doesNotContain("nevezze meg az összes kivételt")
+            .contains("csak a SZÁMOLT EGYÜTTÁLLÁSOK sorából írd", "ne írd, hogy hány kivétel van");
+    }
+
     @Test
     void testLlmConfig_shouldRaiseOnlyClaudesEffortForTheThreeDayTexts_whenContextStarts() {
         for (String key : java.util.List.of("boop_brief/verdicts", "meal_coach/verdict", "day_review/narrate")) {
