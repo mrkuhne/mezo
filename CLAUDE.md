@@ -195,6 +195,11 @@ screen in the simulator:
 This is part of building the first version, not a second verification round (munkamenet §Verification still holds):
 look with the naked eye, fix what is broken, no measuring.
 
+**Leave the simulator on the large iPhone** (owner, 2027-01-02: „a végén mindig visszateszi simulatorba nekem azt, mert
+most a picivel marad ott de nekem nem az kell”). After stills or checks on the small phone or at a large text size, and
+always before showing him anything or ending a turn: attach the simulator panel to the iPhone 17 Pro Max, at the default
+text size, with the app open on it.
+
 ## Owner gates for a change he will see
 
 How many OKs depends on the size (owner, 2026-12-17, `mezo-0jznu`; the same table as in `/flow`):
