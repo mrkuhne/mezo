@@ -94,7 +94,8 @@ public class MemoryObservatoryService {
         Set<LocalDate> daysWithData = new HashSet<>();
         for (MetricKey metric : MetricKey.values()) {
             if (metric == MetricKey.WEEKEND || metric == MetricKey.COMBINED_LOAD_MIN
-                    || metric == MetricKey.DAY_CAPACITY_LOAD) { // r36n9.321: planned days fill it too
+                    || metric == MetricKey.DAY_CAPACITY_LOAD // r36n9.321: planned days fill it too
+                    || metric == MetricKey.NEEDS_LEVEL) { // r36n9.585: the app closes every day's needs by itself
                 continue;
             }
             daysWithData.addAll(PatternGate.window(

@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
@@ -40,12 +41,11 @@ import org.springframework.transaction.annotation.Transactional;
 class SkiTest extends AbstractIntegrationTest {
 
     /**
-     * Numbers the seekers of patterns cannot look at yet. It may only get shorter: a new {@link Measure} needs a series
-     * (Task 20 of the plan empties it).
+     * Numbers of their own kind nobody looks for a pattern in, with the reason. What is only planned did not happen, and
+     * an experiment day is judged by the experiment itself.
      */
-    private static final Set<Measure> WITHOUT_A_SERIES = EnumSet.of(Measure.KCAL_ESTIMATE, Measure.DURATION_MIN,
-        Measure.SETS, Measure.ROUNDS, Measure.DISTANCE_M, Measure.AVG_HR, Measure.ALCOHOL, Measure.CAFFEINE,
-        Measure.DONE, Measure.NEED_LEVEL, Measure.OUTCOME, Measure.CLOCK_HOUR, Measure.COUNT);
+    private static final Set<FactType> NOT_IN_A_SERIES = EnumSet.of(FactType.CALENDAR_EVENT, FactType.SPORT_EVENT,
+        FactType.PLANNED_SESSION, FactType.EXPERIMENT_DAY);
 
     @Autowired private LifeContext context;
     @Autowired private List<FactReader> factReaders;
@@ -121,64 +121,31 @@ class SkiTest extends AbstractIntegrationTest {
         assertThat(personal()).hasSizeGreaterThan(40).allSatisfy(f -> assertThat(f.profile()).as(f.name()).isPresent());
     }
 
+    /** The number half: what he logs as a number is there for the seekers of patterns, too. */
     @Test
     void everyMeasureHasASeries() {
         Set<Measure> without = EnumSet.allOf(Measure.class);
-        without.removeAll(SERIES.keySet());
+        Arrays.stream(MetricKey.values()).forEach(key -> without.removeAll(key.reading().measures()));
 
-        assertThat(without).as("numbers nobody can look for a pattern in").isEqualTo(WITHOUT_A_SERIES);
+        assertThat(without).as("numbers nobody can look for a pattern in").isEmpty();
+    }
+
+    @Test
+    void everyKindOfFactWithANumberArrivesInASeries() {
+        UUID owner = samples.owner();
+        samples.facts(today).values().forEach(sample -> sample.accept(owner));
+        Set<FactType> withANumber = factReaders.stream().flatMap(r -> r.read(owner, today, today).stream())
+            .filter(f -> !f.measures().isEmpty()).map(LifeFact::type).collect(Collectors.toSet());
+        Set<FactType> read = Arrays.stream(MetricKey.values()).flatMap(key -> key.reading().types().stream())
+            .collect(Collectors.toSet());
+
+        assertThat(withANumber).contains(FactType.MEAL, FactType.DAY_MARKER, FactType.SUPPLEMENT);
+        assertThat(withANumber).as("a number that no series reads").allSatisfy(type ->
+            assertThat(read.contains(type) || NOT_IN_A_SERIES.contains(type)).as(type.name()).isTrue());
+        assertThat(read).as("an exception that is no longer one").doesNotContainAnyElementsOf(NOT_IN_A_SERIES);
     }
 
     private static List<AiFeature> personal() {
         return Arrays.stream(AiFeature.values()).filter(AiFeature::personal).toList();
-    }
-
-    /** Which series holds the number today; from Task 20 on the series itself says it. */
-    private static final Map<Measure, MetricKey> SERIES = new EnumMap<>(Measure.class);
-
-    static {
-        SERIES.put(Measure.KCAL, MetricKey.DAILY_KCAL);
-        SERIES.put(Measure.PROTEIN_G, MetricKey.DAILY_PROTEIN_G);
-        SERIES.put(Measure.CARBS_G, MetricKey.DAILY_CARBS_G);
-        SERIES.put(Measure.FAT_G, MetricKey.DAILY_FAT_G);
-        SERIES.put(Measure.FIBER_G, MetricKey.DAILY_FIBER_G);
-        SERIES.put(Measure.SUGAR_G, MetricKey.DAILY_SUGAR_G);
-        SERIES.put(Measure.SALT_G, MetricKey.DAILY_SALT_G);
-        SERIES.put(Measure.NOVA_KNOWN_KCAL, MetricKey.NOVA4_KCAL_PCT);
-        SERIES.put(Measure.NOVA4_KCAL, MetricKey.NOVA4_KCAL_PCT);
-        SERIES.put(Measure.MEAL_SCORE, MetricKey.MEAL_SCORE);
-        SERIES.put(Measure.WATER_ML, MetricKey.DAILY_WATER_ML);
-        SERIES.put(Measure.DOSE, MetricKey.MEDICATION_DOSE_MG);
-        SERIES.put(Measure.WEIGHT_KG, MetricKey.WEIGHT_DELTA_KG);
-        SERIES.put(Measure.SLEEP_H, MetricKey.SLEEP_DURATION_H);
-        SERIES.put(Measure.SLEEP_QUALITY, MetricKey.SLEEP_QUALITY);
-        SERIES.put(Measure.AWAKENINGS, MetricKey.SLEEP_AWAKENINGS);
-        SERIES.put(Measure.BEDTIME_HOUR, MetricKey.BEDTIME_HOUR);
-        SERIES.put(Measure.WAKEUP_HOUR, MetricKey.WAKEUP_HOUR);
-        SERIES.put(Measure.ENERGY, MetricKey.CHECKIN_ENERGY);
-        SERIES.put(Measure.MOOD, MetricKey.CHECKIN_MOOD);
-        SERIES.put(Measure.STRESS, MetricKey.CHECKIN_STRESS);
-        SERIES.put(Measure.BODY, MetricKey.CHECKIN_BODY);
-        SERIES.put(Measure.MENTAL, MetricKey.CHECKIN_MENTAL);
-        SERIES.put(Measure.RESTED, MetricKey.CHECKIN_RESTED);
-        SERIES.put(Measure.SORENESS, MetricKey.CHECKIN_SORENESS);
-        SERIES.put(Measure.PAIN, MetricKey.CHECKIN_PAIN);
-        SERIES.put(Measure.MOTIVATION, MetricKey.CHECKIN_MOTIVATION);
-        SERIES.put(Measure.HUNGER, MetricKey.CHECKIN_HUNGER);
-        SERIES.put(Measure.CRAVING, MetricKey.CHECKIN_CRAVING);
-        SERIES.put(Measure.DIGESTION, MetricKey.CHECKIN_DIGESTION);
-        SERIES.put(Measure.CONNECTION, MetricKey.CHECKIN_CONNECTION);
-        SERIES.put(Measure.DAY_RATING, MetricKey.CHECKIN_DAY);
-        SERIES.put(Measure.RPE, MetricKey.TRAINING_RPE);
-        SERIES.put(Measure.SHOULDER_STRAIN, MetricKey.SHOULDER_STRAIN);
-        SERIES.put(Measure.VOLUME_KG, MetricKey.GYM_VOLUME_KG);
-        SERIES.put(Measure.WORKLOAD, MetricKey.GYM_WORKLOAD);
-        SERIES.put(Measure.JOINT_PAIN, MetricKey.GYM_JOINT_PAIN);
-        SERIES.put(Measure.HR_RECOVERY_S, MetricKey.RUN_HR_RECOVERY_S);
-        SERIES.put(Measure.STEPS, MetricKey.STEPS);
-        SERIES.put(Measure.RESTING_HR, MetricKey.RESTING_HR);
-        SERIES.put(Measure.ACTIVE_KCAL, MetricKey.ACTIVE_KCAL);
-        SERIES.put(Measure.EXERCISE_MIN, MetricKey.EXERCISE_MIN);
-        SERIES.put(Measure.HRV_MS, MetricKey.HRV_MS);
     }
 }

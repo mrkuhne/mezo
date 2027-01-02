@@ -113,6 +113,21 @@ record PatternObservationWords(String label, String high, String low, String ico
             case HRV_MS -> number("pulzus ingadozása", "nagyobb pulzusingadozás", "kisebb pulzusingadozás", "body", " ms");
             case DAY_CAPACITY_LOAD -> new PatternObservationWords("nap telítettsége", "telítettebb nap", "lazább nap",
                     "calendar", false, v -> plain(v * 100, 0) + "%");
+            case ALCOHOL_DRINKS -> number("alkohol", "több alkohol", "kevesebb alkohol", "food", " ital");
+            case CAFFEINE_CUPS -> number("koffein", "több koffein", "kevesebb koffein", "food", " adag");
+            case AVG_HR -> number("átlagpulzus", "magasabb átlagpulzus", "alacsonyabb átlagpulzus", "body", "");
+            case SUPPLEMENTS_TAKEN -> number("bevett kiegészítők", "több bevett kiegészítő", "kevesebb bevett kiegészítő",
+                    "food", "");
+            case MEALS_LOGGED -> number("étkezések száma", "több étkezés", "kevesebb étkezés", "food", "");
+            case NEEDS_LEVEL -> number("szükségletek szintje", "jobban fedezett szükségletek",
+                    "kevésbé fedezett szükségletek", "body", "%");
+            case GYM_SETS -> number("sorozatok a kondiban", "több sorozat", "kevesebb sorozat", "training", "");
+            case MOVEMENT_KCAL -> number("edzéssel elégetett energia", "több edzéssel elégetett energia",
+                    "kevesebb edzéssel elégetett energia", "training", " kcal");
+            case DAILY_DISTANCE_M -> number("megtett távolság", "hosszabb megtett távolság", "rövidebb megtett távolság",
+                    "steps", " m");
+            case TRAINING_ROUNDS -> number("körök száma", "több kör", "kevesebb kör", "training", "");
+            case DECISION_OUTCOME -> outOf5("döntések kimenetele", "jobban sikerült döntés", "rosszabbul sikerült döntés");
         };
     }
 
@@ -149,7 +164,8 @@ record PatternObservationWords(String label, String high, String low, String ico
             case GYM_WORKLOAD, GYM_JOINT_PAIN -> "nincs kondiedzés utáni visszajelzés";
             case TRAINING_RPE -> "nincs edzés megadott erősséggel";
             case RUN_HR_RECOVERY_S -> "nincs futás mért pulzussal";
-            case LATE_MEAL_HOUR, DAILY_KCAL, DAILY_PROTEIN_G, DAILY_CARBS_G, DAILY_FAT_G -> "nincs rögzített étkezés";
+            case LATE_MEAL_HOUR, MEALS_LOGGED, DAILY_KCAL, DAILY_PROTEIN_G, DAILY_CARBS_G, DAILY_FAT_G ->
+                    "nincs rögzített étkezés";
             case TEXT_MOOD, TEXT_ENERGY, TEXT_STRESS, TEXT_SOCIAL_CONTACT -> NO_TEXT;
             default -> null;
         }).orElseGet(() -> "nincs adat erről: " + of(key).label());

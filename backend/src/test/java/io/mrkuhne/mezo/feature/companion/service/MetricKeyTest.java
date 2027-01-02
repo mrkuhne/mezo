@@ -29,10 +29,13 @@ class MetricKeyTest {
      * is kiad, de a motor és a Motor tab nem lát.
      */
     @Test
-    void testCorrelatable_shouldExcludeExactlyTheDemotedSocialDaySeries() {
+    void testCorrelatable_shouldExcludeExactlyTheSeriesThatAskTheSameAsAnother() {
         assertThat(MetricKey.SOCIAL_MENTIONS.correlatable()).isTrue();
         assertThat(MetricKey.TEXT_SOCIAL_CONTACT.correlatable()).isFalse();
         assertThat(Arrays.stream(MetricKey.values()).filter(m -> !m.correlatable()).toList())
-                .containsExactly(MetricKey.TEXT_SOCIAL_CONTACT);
+                .containsExactlyInAnyOrder(MetricKey.TEXT_SOCIAL_CONTACT,
+                        // mezo-r36n9.585: made of numbers that are series of their own, or the same seen twice
+                        MetricKey.NEEDS_LEVEL, MetricKey.GYM_SETS, MetricKey.MOVEMENT_KCAL, MetricKey.DAILY_DISTANCE_M,
+                        MetricKey.TRAINING_ROUNDS, MetricKey.DECISION_OUTCOME);
     }
 }
