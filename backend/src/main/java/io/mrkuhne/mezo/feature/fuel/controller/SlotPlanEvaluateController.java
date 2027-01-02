@@ -14,8 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Gated {@code POST /api/fuel/slot-templates/evaluate} surface (mezo-7102) — own generated
  * {@link FuelSlotPlanApi} interface (own tag) so this controller can be
  * {@code @ConditionalOnProperty}-gated independently of the unconditional {@code FuelController}.
- * Stateless: {@link CurrentUserId} is used ONLY as the auth gate — nothing is persisted or read
- * per-user.
+ * Nothing is persisted; what the app knows of the caller goes along with the question.
  */
 @RestController
 @RequiredArgsConstructor
@@ -27,7 +26,6 @@ public class SlotPlanEvaluateController implements FuelSlotPlanApi {
 
     @Override
     public SlotPlanEvaluateResponse evaluateSlotPlan(SlotPlanEvaluateRequest slotPlanEvaluateRequest) {
-        currentUserId.get(); // auth gate only — nothing persisted
-        return slotPlanEvaluationService.evaluate(slotPlanEvaluateRequest);
+        return slotPlanEvaluationService.evaluate(currentUserId.get(), slotPlanEvaluateRequest);
     }
 }

@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.llm;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.fuel.service.SlotPlanLlm;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -24,7 +25,7 @@ public class SlotPlanLlmAdapter implements SlotPlanLlm {
     private final CompanionLlm companionLlm;
 
     @Override
-    public String complete(String systemPrompt, String userMessage) {
+    public String complete(UUID user, String systemPrompt, String userMessage) {
         return companionLlm.complete(systemPrompt, userMessage);
     }
 }

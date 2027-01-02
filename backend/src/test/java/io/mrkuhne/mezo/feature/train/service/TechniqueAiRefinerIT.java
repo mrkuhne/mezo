@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.train.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
@@ -101,7 +102,7 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
         MesoWeekProposalEntity built = build(c);
         String challengeLineId = techniqueLines(built).stream().filter(l -> Boolean.TRUE.equals(l.challenge()))
             .findFirst().orElseThrow().id();
-        when(llm.refine(any())).thenReturn(Optional.of(flyToDrop(c)));
+        when(llm.refine(any(), any())).thenReturn(Optional.of(flyToDrop(c)));
 
         refiner.refine(owner, built.getId());
 
@@ -124,7 +125,7 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
         assertThat(fly.note()).isEqualTo("A kábeles tárogatáson a klasszikus drop jobban ment.");
         // the request carried the code's frame
         ArgumentCaptor<TechniqueLlm.Request> req = ArgumentCaptor.forClass(TechniqueLlm.Request.class);
-        verify(llm).refine(req.capture());
+        verify(llm).refine(eq(owner), req.capture());
         assertThat(req.getValue().week()).isEqualTo(3);
         assertThat(req.getValue().days()).singleElement().satisfies(d -> assertThat(d.rows())
             .anySatisfy(r -> {
@@ -150,13 +151,13 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
         MesoWeekProposalEntity built = build(c);
         List<WeekProposalLineJson> before = techniqueLines(built);
 
-        when(llm.refine(any())).thenThrow(new RuntimeException("429 no credits"));
+        when(llm.refine(any(), any())).thenThrow(new RuntimeException("429 no credits"));
         refiner.refine(owner, built.getId());
-        doReturn(Optional.empty()).when(llm).refine(any());
+        doReturn(Optional.empty()).when(llm).refine(any(), any());
         refiner.refine(owner, built.getId());
         // the Pec Deck is the challenge: no technique may join it
         doReturn(Optional.of(new TechniqueLlm.Suggestion(
-            List.of(new TechniqueLlm.Change(c.pecDeck().getId(), "myo", "Nem lehet.")), List.of()))).when(llm).refine(any());
+            List.of(new TechniqueLlm.Change(c.pecDeck().getId(), "myo", "Nem lehet.")), List.of()))).when(llm).refine(any(), any());
         refiner.refine(owner, built.getId());
 
         assertThat(techniqueLines(proposalRepository.findById(built.getId()).orElseThrow())).isEqualTo(before);
@@ -171,11 +172,11 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
         decisions.decide(owner, c.meso().getId(), built.getId(), new WeekProposalDecisionRequest()
             .decisions(List.of(new WeekProposalLineDecision().lineId(challenge.id())
                 .decision(WeekProposalLineDecision.DecisionEnum.KEPT))));
-        when(llm.refine(any())).thenReturn(Optional.of(flyToDrop(c)));
+        when(llm.refine(any(), any())).thenReturn(Optional.of(flyToDrop(c)));
 
         refiner.refine(owner, built.getId());
 
-        verify(llm, never()).refine(any());
+        verify(llm, never()).refine(any(), any());
         assertThat(techniqueLines(proposalRepository.findById(built.getId()).orElseThrow()))
             .noneMatch(l -> "ai_suggested".equals(l.reasons().get(0)));
     }
@@ -183,11 +184,11 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
     @Test
     void manualWeekThroughGetTodayIsRefinedInTheBackground() {
         Chest c = chest("manual", true);
-        when(llm.refine(any())).thenReturn(Optional.of(flyToDrop(c)));
+        when(llm.refine(any(), any())).thenReturn(Optional.of(flyToDrop(c)));
 
         workoutService.getToday(owner, null);
 
-        verify(llm, timeout(10_000)).refine(any());
+        verify(llm, timeout(10_000)).refine(any(), any());
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(techniqueLines(
                 proposalRepository.findWeekly(owner, c.meso().getId(), 3).orElseThrow()))
             .anySatisfy(l -> assertThat(l.note()).isNotNull()));
@@ -205,7 +206,7 @@ class TechniqueAiRefinerIT extends AbstractIntegrationTest {
         chest("manual", false);
         workoutService.getToday(owner, null);
 
-        verify(llm, after(2_000).never()).refine(any());
+        verify(llm, after(2_000).never()).refine(any(), any());
     }
 
     @Test

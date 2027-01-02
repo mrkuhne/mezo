@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryItemEntity;
 import io.mrkuhne.mezo.techcore.message.UserMessages;
 import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -65,7 +66,8 @@ public class PlacementEngine {
     private final LlmCallContextHolder llmCallContextHolder;
     private final UserMessages messages;
 
-    public Placement place(PantryItemEntity item) {
+    /** @param user whose day the supplement is placed in: the model is told what else is in it */
+    public Placement place(UUID user, PantryItemEntity item) {
         String name = item.getCatalog().getName() == null ? "" : item.getCatalog().getName().toLowerCase();
         for (PlacementRules.Rule rule : PlacementRules.RULES) {
             if (rule.needles().stream().anyMatch(name::contains)) {
@@ -77,7 +79,7 @@ public class PlacementEngine {
             return new Placement(timingZone, "rule",
                 messages.text("FUEL_PLACEMENT_REASON_PANTRY_TIMING"), null);
         }
-        return llmPlacement(item).orElseGet(
+        return llmPlacement(user, item).orElseGet(
             () -> new Placement(FALLBACK_ZONE, "fallback", messages.text(FALLBACK_REASON_KEY), null));
     }
 
@@ -91,7 +93,7 @@ public class PlacementEngine {
             .findFirst().map(messages::text).orElse(null);
     }
 
-    private Optional<Placement> llmPlacement(PantryItemEntity item) {
+    private Optional<Placement> llmPlacement(UUID user, PantryItemEntity item) {
         StackPlacementLlm port = llm.getIfAvailable();
         if (port == null) {
             return Optional.empty(); // stack-placement-llm off, companion off, or no adapter bean
@@ -100,7 +102,7 @@ public class PlacementEngine {
             String systemPrompt = "hu".equals(messages.language()) ? SYSTEM_PROMPT : SYSTEM_PROMPT_NEUTRAL;
             String raw = llmCallContextHolder.runWith(
                 LlmCallContext.of(AiFeature.SUPPLEMENT_PLACEMENT),
-                () -> port.complete(systemPrompt, item.getCatalog().getName()));
+                () -> port.complete(user, systemPrompt, item.getCatalog().getName()));
             String json = raw.substring(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
             JsonNode node = objectMapper.readTree(json);
             String slotKey = node.path("slotKey").asString();

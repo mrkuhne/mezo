@@ -97,7 +97,7 @@ public class ProtocolService {
             reason = messages.text(REASON_MANUAL_KEY);
             restDay = null;
         } else {
-            PlacementEngine.Placement placement = placementEngine.place(pantryItem);
+            PlacementEngine.Placement placement = placementEngine.place(userId, pantryItem);
             slotKey = placement.slotKey();
             source = placement.source();
             pinned = false;
@@ -141,7 +141,7 @@ public class ProtocolService {
         }
         if (Boolean.FALSE.equals(request.getPinned())) {               // unpin → engine re-places
             PantryItemEntity pantryItem = requireOwnedSupplement(userId, item.getPantryItemId());
-            PlacementEngine.Placement placement = placementEngine.place(pantryItem);
+            PlacementEngine.Placement placement = placementEngine.place(userId, pantryItem);
             rejectDuplicateExcept(protocol.getId(), item.getPantryItemId(), placement.slotKey(), item.getId());
             item.setSlotKey(placement.slotKey());
             item.setPinned(false);
@@ -193,7 +193,7 @@ public class ProtocolService {
     }
 
     private ProtocolResponse toResponse(ProtocolEntity p) {
-        List<ProtocolItemEntity> items = backfillAndSort(p.getId());
+        List<ProtocolItemEntity> items = backfillAndSort(p.getCreatedBy(), p.getId());
         return new ProtocolResponse()
             .id(p.getId())
             .version(p.getVersion())
@@ -224,7 +224,7 @@ public class ProtocolService {
      * duplicate, so the un-placeable overflow rows are soft-deleted instead of ever being written
      * with a colliding {@code slotKey} — never re-attempted, since the delete is itself persisted.
      */
-    private List<ProtocolItemEntity> backfillAndSort(UUID protocolId) {
+    private List<ProtocolItemEntity> backfillAndSort(UUID userId, UUID protocolId) {
         List<ProtocolItemEntity> items = itemRepository.findByProtocolIdAndDeletedFalseOrderByItemOrderAsc(protocolId);
         Map<UUID, Set<String>> takenZonesByItem = new HashMap<>();
         for (ProtocolItemEntity item : items) {
@@ -245,7 +245,7 @@ public class ProtocolService {
             PlacementEngine.Placement placement = pantryItem == null
                 ? new PlacementEngine.Placement(PlacementEngine.FALLBACK_ZONE, "fallback",
                     messages.text(PlacementEngine.FALLBACK_REASON_KEY), null)
-                : placementEngine.place(pantryItem);
+                : placementEngine.place(userId, pantryItem);
             Set<String> taken = takenZonesByItem.computeIfAbsent(item.getPantryItemId(), k -> new HashSet<>());
             String slotKey = resolveFreeZone(placement.slotKey(), taken);
             if (slotKey == null) {

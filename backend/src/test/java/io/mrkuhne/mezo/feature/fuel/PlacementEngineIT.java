@@ -25,6 +25,8 @@ class PlacementEngineIT extends AbstractIntegrationTest {
     @Autowired PantryItemPopulator pantryPop;
     @Autowired io.mrkuhne.mezo.support.DatabasePopulator databasePopulator;
 
+    private static final UUID USER = UUID.randomUUID();
+
     private PantryItemEntity supplement(String name) {
         UUID owner = databasePopulator.populateUser("a@test.local");
         return pantryPop.createSupplement(owner, name);
@@ -32,7 +34,7 @@ class PlacementEngineIT extends AbstractIntegrationTest {
 
     @Test
     void testPlace_shouldPlaceByRuleTable_whenNameMatchesNeedle() {
-        PlacementEngine.Placement p = engine.place(supplement("Kreatin monohidrát"));
+        PlacementEngine.Placement p = engine.place(USER, supplement("Kreatin monohidrát"));
         assertThat(p.slotKey()).isEqualTo("wake");
         assertThat(p.source()).isEqualTo("rule");
         assertThat(p.reason()).isNotBlank();
@@ -40,7 +42,7 @@ class PlacementEngineIT extends AbstractIntegrationTest {
 
     @Test
     void testPlace_shouldMarkRestDaySkip_whenPreWorkoutStimulant() {
-        PlacementEngine.Placement p = engine.place(supplement("Origin PWO"));
+        PlacementEngine.Placement p = engine.place(USER, supplement("Origin PWO"));
         assertThat(p.slotKey()).isEqualTo("pre_workout");
         assertThat(p.restDayFallback()).isEqualTo("skip");
     }
@@ -51,7 +53,7 @@ class PlacementEngineIT extends AbstractIntegrationTest {
         // fallback; timing is explicitly null so the item does not resolve via the timing hint either.
         UUID owner = databasePopulator.populateUser("a@test.local");
         PantryItemEntity item = pantryPop.createSupplement(owner, "Rejtélyes gyógynövény X", null);
-        PlacementEngine.Placement p = engine.place(item);
+        PlacementEngine.Placement p = engine.place(USER, item);
         assertThat(p.slotKey()).isEqualTo("breakfast");
         assertThat(p.source()).isEqualTo("fallback");
     }

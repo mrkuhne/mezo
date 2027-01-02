@@ -116,7 +116,7 @@ public class RecipeWorkshopService {
 
         String answer = llmCallContextHolder.runWith(
                 LlmCallContext.of(AiFeature.RECIPE_WORKSHOP),
-                () -> port.complete(systemPrompt, userMessage));
+                () -> port.complete(AiFeature.RECIPE_WORKSHOP, userId, systemPrompt, userMessage));
 
         LlmAnswer parsed = parse(answer);
         PantryNameIndex nameIndex = PantryNameIndex.of(
@@ -148,7 +148,7 @@ public class RecipeWorkshopService {
         String userMessage = buildUserMessage(req);
         String answer = llmCallContextHolder.runWith(
                 LlmCallContext.of(AiFeature.RECIPE_CARD),
-                () -> port.complete(systemPrompt, userMessage));
+                () -> port.complete(AiFeature.RECIPE_CARD, userId, systemPrompt, userMessage));
         LlmAnswer parsed = parse(answer);
         if (parsed.draft() == null) {
             throw new SystemRuntimeErrorException(

@@ -24,6 +24,7 @@ class TechniqueLlmAdapterTest {
     private final CompanionLlm llm = mock(CompanionLlm.class);
     private final TechniqueLlmAdapter adapter = new TechniqueLlmAdapter(llm, new LlmCallContextHolder(), mapper);
 
+    private static final UUID OWNER = UUID.randomUUID();
     private static final UUID ROW = UUID.fromString("00000000-0000-0000-0000-000000000001");
 
     private static TechniqueLlm.Request request() {
@@ -40,7 +41,7 @@ class TechniqueLlmAdapterTest {
             Íme: {"changes":[{"exerciseId":"00000000-0000-0000-0000-000000000001","technique":"myo",
             "reason":"A mell ízülete fájt."}],"challenges":[]} köszi""");
 
-        Optional<TechniqueLlm.Suggestion> s = adapter.refine(request());
+        Optional<TechniqueLlm.Suggestion> s = adapter.refine(OWNER, request());
 
         assertThat(s).hasValueSatisfying(x -> {
             assertThat(x.changes()).singleElement().satisfies(c -> {
@@ -58,12 +59,12 @@ class TechniqueLlmAdapterTest {
     @Test
     void garbageOrAFailureIsEmpty() {
         when(llm.completeSmart(anyString(), anyString())).thenReturn("nem tudok segíteni");
-        assertThat(adapter.refine(request())).isEmpty();
+        assertThat(adapter.refine(OWNER, request())).isEmpty();
 
         when(llm.completeSmart(anyString(), anyString())).thenReturn("{nem json}");
-        assertThat(adapter.refine(request())).isEmpty();
+        assertThat(adapter.refine(OWNER, request())).isEmpty();
 
         when(llm.completeSmart(anyString(), anyString())).thenThrow(new RuntimeException("429 no credits"));
-        assertThat(adapter.refine(request())).isEmpty();
+        assertThat(adapter.refine(OWNER, request())).isEmpty();
     }
 }

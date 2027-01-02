@@ -26,5 +26,5 @@ public interface MesoPlanLlm {
 
     record Suggestion(String rationale, List<DayPick> days) {}
 
-    Optional<Suggestion> propose(Request request);
+    Optional<Suggestion> propose(UUID user, Request request);
 }

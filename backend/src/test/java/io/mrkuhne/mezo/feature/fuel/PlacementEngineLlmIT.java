@@ -36,7 +36,7 @@ class PlacementEngineLlmIT extends AbstractIntegrationTest {
         // FakeCompanionLlm answers its default minimal placement for the un-scripted happy path.
         PantryItemEntity item = pantryPop.createSupplement(owner, "Rejtélyes gyógynövény X", null);
 
-        PlacementEngine.Placement p = engine.place(item);
+        PlacementEngine.Placement p = engine.place(item.getCreatedBy(), item);
 
         assertThat(p.source()).isEqualTo("llm");
         assertThat(p.slotKey()).isEqualTo("evening");
@@ -52,7 +52,7 @@ class PlacementEngineLlmIT extends AbstractIntegrationTest {
         PantryItemEntity item = pantryPop.createSupplement(owner,
             "Rejtélyes gyógynövény Y [fake-stack-placement:ez nem json]", null);
 
-        PlacementEngine.Placement p = engine.place(item);
+        PlacementEngine.Placement p = engine.place(item.getCreatedBy(), item);
 
         assertThat(p.source()).isEqualTo("fallback");
         assertThat(p.slotKey()).isEqualTo("breakfast");
