@@ -477,6 +477,20 @@ már meg okosan, hogy a most meglévő AI featurekből és tudásból adjunk át
 Atlas speaks for the areas („Amit erről gondolok”, „Biztos vagyok benne”); a debate card carries its day and „Teljes
 vita”; earlier debates only go back in time. The cards here are inset like the other inner pages of the hub (rounds 5–7).
 
+**Round 9 (owner, 2027-01-02: „picit nekem gyengécske, amikor bemegyek egy szakértőhöz … valami vizuálisabb … gazdagabb
+overall picture hogy mit látnak, akár ikonokkal … most igazából listák az egész. a hero része is lehetne picit
+izgalmasabb, valami kép mint a főoldalon ami passzol a témához”):** existing art only, no new pictures.
+- *Így ismerlek:* the lead stands in the aurora landscape with the character picture beside the title and the headline
+  sentence; the picture is then told in marks: „Ami visz előre” (three raised, tinted icon tiles) and „Amire figyelek”
+  (three quiet wells), two equal tiles a row, an odd last one the whole row; the paragraph is gone. Each expert's card
+  carries the character picture of its area in its corner.
+- *An expert's page:* its area's drawn landscape and character picture in the lead (gym, sleep, eating, yoga, measuring,
+  goal, talking); its paragraph; „Mennyire ismerlek ezen a területen” as a ten-mark strip with one word (from the
+  dimension's maturity); its own „Ami visz előre” / „Amire figyelek” tiles; its opinions with the dashed strip
+  („9 / 10 alkalom”) instead of certainty words.
+- *What this asks of the server (S6):* per expert 2–4 traits (a few words, carries / watch, an icon key from a fixed
+  list the phone knows), and per claim the counts of supporting and contrary occasions it cites; the maturity is served.
+
 Empty: „A szakértőim még nem írtak rólad” + when the next review comes; an expert with nothing says so on its card
 and page; no debate → no group. Names are the areas in his words (`PSzk.area`); never „Szomnológus” in front.
 
