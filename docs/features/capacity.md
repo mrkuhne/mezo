@@ -16,6 +16,8 @@ key_files:
 related: [boop-ios, companion, _platform-language, train]
 ---
 
+> **2027-01-02 — a daytime sleep is not a night (`mezo-r36n9.618`).** Capacity reads `sleep_log`, and a sleep that begins at 10:00 or later and ends the same day is no longer in it (`daytime_sleep`, [`boop-ios.md`](boop-ios.md)). Such a sleep does not move the day's capacity, neither as a short night nor as a bonus.
+
 > **2026-12-31 — reviewed after `mezo-r36n9.595` (no capacity change).** The `boop` package and `boop.yml` gained `GET /api/boop/night` (the sleep page, [`boop-ios.md`](boop-ios.md)); a night longer than its own bed-to-wake span is cut when it is stored. The wording of the night's evaluation is not capacity's either.
 
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `DayAdjustmentFactReader`

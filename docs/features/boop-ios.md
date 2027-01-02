@@ -18,6 +18,15 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2027-01-02 — A daytime sleep is its own sleep (`mezo-r36n9.618`, decision #TBD).** A sleep that begins at 10:00 or later
+> and ends the same day is never the night. `SleepNightBuilder` splits one Health read into nights and
+> `buildDaytimeSleeps` (this replaces „a session that ends between 14:00 and 18:00 is dropped”), `HealthSync` sends the
+> second list whole for the days it read (`replaceDaytimeSleeps`) and reads the 60 days once again on the first run, so
+> what an older app stored as a night moves by itself. The card „Alvás napközben” (`PAlvasNappal.swift`) stands on
+> `PAlvasEjszakaPage` after the „Mi történt lefekvés előtt?” one: the last two weeks' three newest, and no card without one. It
+> is in no average, no chart and no evaluation of a night; the next night's card and words mention it. Stills:
+> `-preview shell -previewScore alvas` (four of them), `-previewNight nap` (a day with no night, only a daytime sleep).
+
 > **2027-01-02 — Váltott hetek: a block may alternate an A and a B week (`mezo-r36n9.593`, decision #357).** The
 > switch „Váltott hetek” is on the *Mezociklus* tab of the block builder (`PBlokkMezo`, template or a block that has not
 > started) and on the *Mezociklus* step of the Rutin wizard; once on, *Napok* and *Izmok* carry one „A hét · B hét”
@@ -1833,6 +1842,7 @@ ticks, and a log made from another route (a chat card, an edit, a delete, the He
 | Operation | Endpoint | Stores |
 |---|---|---|
 | `ingestSleepNights` | `POST /api/wearable/sleep-nights` → `IngestResult{inserted,updated}` | `sleep_log` upsert by `(created_by, external_id)`, `source = 'apple_health'`, stages + hypnogram |
+| `replaceDaytimeSleeps` | `PUT /api/wearable/daytime-sleeps` `{from, to, sleeps[]}` → 204 | `daytime_sleep` (`mezo-r36n9.618`): the sent sleeps become all there is between the two days (≤ the sleep window's limit). A Health night of those days with daytime hours is retired (kept as a manual row when he gave it a quality or a note). The same rule catches a daytime „night” an older app still sends to `sleep-nights` |
 | `ingestDailyMetrics` | `POST /api/wearable/daily-metrics` | `daily_metric` upsert by `(created_by, date)` — steps, active kcal, resting/avg/min/max HR |
 | `ingestWorkouts` | `POST /api/wearable/workouts` | `wearable_workout` upsert by `(created_by, external_id)`; date = local start day (Europe/Budapest) |
 | `replaceCalendarDays` | `PUT /api/wearable/calendar-days` → 204 | `calendar_event`: upsert by `external_id`, live rows of a sent day missing from the payload soft-deleted (B7 K1; was hard-delete + replace); carries attendee/location/recurrence/availability/notes fields |
@@ -1895,6 +1905,11 @@ workout behind it (a session logged that day without a clock time makes the puls
 hours of the bedtime is „the last meal”: with breakfast alone, the evening meal is named as not logged. What he did not
 log is named in `notSeen`, never read as „did not happen”. The rows are made on every GET; only `says` is stored, and the
 evening's facts are part of `night_key`, so an evening that arrives later gets new words.
+
+Daytime sleeps and the hour of writing (`mezo-r36n9.618`): the evening's window runs up to the real bedtime, which is on the
+day of waking when `bedtime < wakeup` (it used to be the day before for every bedtime after noon). A daytime sleep of the day
+is a row of its own (kind `nap`, „Nappali alvás”, from 18:00 „Esti alvás”). `NightFacts` knows when it is
+written: a plan whose time has passed is not told as coming. `BoopNight.daytime` carries the last 14 days' daytime sleeps.
 
 Tables (changeset `202611101300_mezo-r36n9.7_boop_brief.sql`, both soft-delete, partial unique indexes `where is_deleted = false`):
 
