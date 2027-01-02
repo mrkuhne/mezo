@@ -34,4 +34,26 @@ struct PCPictureTests {
             #expect(UIImage(named: "pc-fig-\(scene)-ragyog") != nil, "\(scene) glow")
         }
     }
+
+    /// The glow has to be seen on a cream chest: a whitish halo was invisible („a ragyogást egyáltalán nem látom”,
+    /// mezo-r36n9.630), so most of what a glow still shows is in the ring's own colours.
+    @Test(arguments: ["pc-fig-reggel", "pc-fig-piheno", "pc-fig-siker", "pc-ind-beszel", "pc-ind-emlek"])
+    func aGlowStillIsColoured(name: String) throws {
+        let cg = try #require(UIImage(named: "\(name)-ragyog")?.cgImage)
+        let w = cg.width, h = cg.height
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        let ctx = try #require(CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                         space: CGColorSpaceCreateDeviceRGB(),
+                                         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        var seen = 0, coloured = 0
+        for i in stride(from: 0, to: px.count, by: 4) where px[i + 3] > 25 {
+            let a = Double(px[i + 3]), r = Double(px[i]) / a, g = Double(px[i + 1]) / a, b = Double(px[i + 2]) / a
+            let hi = max(r, g, b), lo = min(r, g, b)
+            seen += 1
+            if hi > 0, (hi - lo) / hi > 0.3 { coloured += 1 }
+        }
+        #expect(seen > 2_000, "\(name): the glow is too small to see")
+        #expect(Double(coloured) > 0.6 * Double(seen), "\(name): \(coloured) of \(seen) visible points are coloured")
+    }
 }

@@ -146,7 +146,8 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
   plate for the bar, the bowl for the meal. On a check-in answer he reacts to it, he does not act it out.
 - **Eyes on the user**, or on the thing he holds for them. Happy scenes close the eyes into two smiling arcs.
 - **Two small motions, both from stills** (`PCFigureImage`): he blinks now and then (`<name>-pislog`, only the visor),
-  and where he speaks to the user the chest ring lights up softly every few seconds (`<name>-ragyog`, only the ring):
+  and where he speaks to the user the chest ring lights up every few seconds (`<name>-ragyog`: the lit ring and a halo in its own four colours, since a
+  whitish halo cannot be seen on the cream chest; `atlas_glow.py`, `mezo-r36n9.630`):
   the main pages, the chat, the celebrations and the full-screen openers. Both stills lie exactly over the picture, so
   nothing else moves. Still under Reduce Motion, in Low Power Mode and on the widgets. No video.
 - **One scene per screen**, in the head or on the lead card. Words left, figure right (40–45 % of the card), numbers
