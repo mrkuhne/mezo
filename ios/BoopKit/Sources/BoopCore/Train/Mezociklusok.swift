@@ -33,7 +33,7 @@ public struct MezoCard: Identifiable, Equatable, Sendable {
     public let dateText: String
     public let split: String?
     public let weeks: Int
-    public let currentWeek: Int
+    public private(set) var currentWeek: Int
     /// The weekly load shape, 0…1, from the phase curve.
     public let loads: [Double]
     /// The phase names in his words (Alap / Építés / Csúcs / Pihenőhét).
@@ -61,6 +61,15 @@ public struct MezoCard: Identifiable, Equatable, Sendable {
     public var currentLetter: BlockWeek? {
         guard !weekDays.isEmpty, kind == .running || kind == .paused else { return nil }
         return letter(of: pausedWeek ?? currentWeek)
+    }
+
+    /// The card as it stands on `today`: a running one with two alternating weeks is in the calendar's week, whatever the
+    /// server last counted (see `BlockPlan.on`).
+    func on(_ today: Date) -> MezoCard {
+        guard kind == .running, !weekDays.isEmpty, let startDate else { return self }
+        var c = self
+        c.currentWeek = BlockDraft.startedWeek(from: startDate, weeks: weeks, today: today)
+        return c.only(c.currentLetter ?? .a)
     }
 
     /// When a tap on „Indítás" can start it: two alternating weeks are calendar weeks, so they begin on a Monday.
@@ -141,6 +150,12 @@ public struct MezoGroups: Equatable, Sendable {
     public var upcoming: [MezoCard]
     public var closed: [MezoCard]
     public var templates: [MezoCard]
+
+    func on(_ today: Date) -> MezoGroups {
+        var g = self
+        g.running = running?.on(today)
+        return g
+    }
 
     public static let empty = MezoGroups(running: nil, upcoming: [], closed: [], templates: [])
     public var isEmpty: Bool { running == nil && upcoming.isEmpty && closed.isEmpty && templates.isEmpty }
@@ -247,7 +262,9 @@ public final class MezociklusokModel {
     static let reportLimit = 8
 
     public private(set) var phase: Phase = .loading
-    public private(set) var groups: MezoGroups = .empty
+    /// The running block turns to its other week with the calendar, also while the list is an older one.
+    public var groups: MezoGroups { listed.on(clock()) }
+    private var listed: MezoGroups = .empty
     /// The cached copy's age while the server cannot be reached; nil when the list is fresh.
     public private(set) var ageText: String?
     public private(set) var busy = false
@@ -302,7 +319,7 @@ public final class MezociklusokModel {
     private func apply(_ snap: Snapshot) {
         var g = mezoCards(blocks: snap.blocks, templates: snap.templates)
         for i in g.closed.indices { g.closed[i].adherence = adherence(reports[g.closed[i].blockId ?? ""]) }
-        groups = g
+        listed = g
     }
 
     private func adherence(_ r: WireReport?) -> Double? {
@@ -321,7 +338,7 @@ public final class MezociklusokModel {
             return out
         }
         reports.merge(loaded) { _, new in new }
-        for i in groups.closed.indices { groups.closed[i].adherence = adherence(reports[groups.closed[i].blockId ?? ""]) }
+        for i in listed.closed.indices { listed.closed[i].adherence = adherence(reports[listed.closed[i].blockId ?? ""]) }
     }
 
     // MARK: actions — one at a time; a tap while one runs is ignored

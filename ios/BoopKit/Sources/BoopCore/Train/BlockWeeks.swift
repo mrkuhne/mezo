@@ -207,17 +207,18 @@ extension BlockDraft {
         }
     }
 
-    /// A stays, B goes; every day is on its own again, as in a one-week block.
-    public mutating func turnOffWeeks() {
+    /// A stays, B goes; every day is on its own again, as in a one-week block. `length`: how long it is then, when the
+    /// caller knows better than the block (the Rutin); nil = `weeksAfterOff`.
+    public mutating func turnOffWeeks(to length: Int? = nil) {
         guard alternates else { return }
         days = days.filter { $0.week != .b }
         for i in days.indices {
             days[i].week = nil; days[i].workoutKey = nil
             for r in days[i].exercises.indices { days[i].exercises[r].link = nil }
         }
-        weeks = weeksAfterOff
+        weeks = length ?? weeksAfterOff
         // A saved A–B block does not know what it was before: it gets the usual climb of its length.
-        phaseCurve = curveBefore ?? ["MEV"] + Array(repeating: "MAV", count: max(0, weeks - 3)) + ["MRV", "Deload"]
+        phaseCurve = curveBefore.flatMap { $0.count == weeks ? $0 : nil } ?? ["MEV"] + Array(repeating: "MAV", count: max(0, weeks - 3)) + ["MRV", "Deload"]
         curveBefore = nil
     }
 

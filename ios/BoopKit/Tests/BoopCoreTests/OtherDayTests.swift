@@ -102,6 +102,27 @@ struct OtherDayTests {
         #expect(b.currentLetter == nil)
     }
 
+    /// The server counts the week when he opens a workout, and the phone may keep an older copy: on Monday morning the
+    /// calendar already says the next week.
+    @Test func theWeekTurnsWithTheCalendarNotWithTheLastAnswer() {
+        let monday = ISO8601DateFormatter().date(from: "2026-11-30T05:00:00Z")!
+        let b = alternating(currentWeek: 2).on(monday)
+        #expect(b.currentWeek == 3)
+        #expect(b.currentLetter == .a)
+        #expect(b.thisWeek.first?.type == "Push A")
+        #expect(b.nextWeek.first?.type == "Push B")
+        var paused = alternating(currentWeek: 2)
+        paused.status = "paused"
+        #expect(paused.on(monday) == paused, "a paused block stands in the week it stopped in")
+        #expect(alternating(currentWeek: 2).on(monday.addingTimeInterval(90 * 86_400)).currentWeek == 7, "never past its last week")
+    }
+
+    @Test func aBlockWithOneKindOfWeekKeepsTheServersCount() {
+        var b = alternating(currentWeek: 2)
+        b.days = days
+        #expect(b.on(ISO8601DateFormatter().date(from: "2026-11-30T05:00:00Z")!) == b)
+    }
+
     @Test func aBlockWithOneKindOfWeekHasItsEveryDayInEachWeek() {
         let days = days
         let b = BlockPlan(id: UUID(), title: "x", shortTitle: "x", status: "active", startDate: "2026-11-16", endDate: "2027-01-10",

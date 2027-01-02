@@ -9,6 +9,8 @@ struct PBlokkMezo: View {
     let model: BlockBuilderModel
     /// The Rutin wizard: the length comes from the Cél step, so the weeks are only shown.
     let fixedWeeks: Int?
+    /// The Rutin's length without the alternating weeks; nil = the block's own.
+    var weeksAfterOff: Int?
     var onWeeks: ((Int) -> Void)?
     /// Leaving „Két sorozat bukásig" keeps every exercise at its two sets: he is asked before.
     @State private var leavingAllout: BlockStyle?
@@ -45,7 +47,7 @@ struct PBlokkMezo: View {
                         isOn: Binding(get: { model.draft?.alternates ?? false }, set: { on in
                             if on, model.draft?.roundLengths == [model.draft?.weeks ?? 0] { turn { $0.turnOnWeeks() } }
                             else if on { askingLength = true }
-                            else if model.draft?.sameWeeks == true { turn { $0.turnOffWeeks() } }
+                            else if model.draft?.sameWeeks == true { turn { $0.turnOffWeeks(to: weeksAfterOff) } }
                             else { leavingWeeks = true }
                         }))
         }
@@ -56,7 +58,7 @@ struct PBlokkMezo: View {
             PCSystemButton("Mégsem", role: .cancel) {}
         } message: { Text(lengthText) }
         .confirmationDialog("Kikapcsolod a váltott heteket?", isPresented: $leavingWeeks, titleVisibility: .visible) {
-            PCSystemButton("Kikapcsolom", role: .destructive) { turn { $0.turnOffWeeks() } }
+            PCSystemButton("Kikapcsolom", role: .destructive) { turn { $0.turnOffWeeks(to: weeksAfterOff) } }
             PCSystemButton("Mégsem", role: .cancel) {}
         } message: { Text(leavingText) }
     }
@@ -82,7 +84,10 @@ struct PBlokkMezo: View {
 
     private var leavingText: String {
         let gone = model.draft?.onlyInB ?? []
-        let back = model.draft.map { $0.weeksAfterOff == $0.weeks ? "" : " A blokk újra \($0.weeksAfterOff) hetes lesz." } ?? ""
+        let back = model.draft.map { d in
+            let n = weeksAfterOff ?? d.weeksAfterOff
+            return n == d.weeks ? "" : " A blokk újra \(n) hetes lesz."
+        } ?? ""
         return (gone.isEmpty ? "Minden hét az A hét szerint megy tovább. Egyik edzésed sem tűnik el, csak a B hét beosztása."
             : "Minden hét az A hét szerint megy tovább. Ami csak a B héten szerepelt, eltűnik: \(gone.joined(separator: ", ")).") + back
     }

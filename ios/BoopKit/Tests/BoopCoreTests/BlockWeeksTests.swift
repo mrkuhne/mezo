@@ -82,6 +82,19 @@ struct BlockWeeksTests {
         #expect(nine.weeks == 8 && nine.phaseCurve.count == 8)
     }
 
+    /// In the Rutin's wizard the block was saved on the way: the Rutin still knows how long it was before.
+    @Test func switchingOffCanGoBackToALengthHeHadBefore() {
+        var d = AbFixtures.draft()
+        d.turnOffWeeks(to: 8)
+        #expect(d.weeks == 8)
+        #expect(d.phaseCurve == ["MEV", "MAV", "MAV", "MAV", "MAV", "MAV", "MRV", "Deload"])
+        let before = AbFixtures.oneWeek()
+        var own = before
+        own.turnOnWeeks(length: 9)
+        own.turnOffWeeks(to: 8)
+        #expect(own.phaseCurve == before.phaseCurve, "his own curve comes back when it is that long")
+    }
+
     // MARK: one workout, many days
 
     @Test func aLoadedDayKeepsItsOwnRowIds() {

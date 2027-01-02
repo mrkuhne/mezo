@@ -54,7 +54,7 @@ struct PRVJovahagy: View {
     }
 
     var body: some View {
-        PRVStep(step: .jovahagy, title: "Így néz ki a Rutinod", why: PRVLines.approveMeans(d.draft)) {
+        PRVStep(step: .jovahagy, title: "Így néz ki a Rutinod", why: PRVLines.approveMeans(d.draft, today: d.clock())) {
             PRVRutinLead()
             VStack(spacing: 0) {
                 let rows = rows

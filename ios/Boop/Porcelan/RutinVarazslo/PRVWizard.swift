@@ -98,7 +98,8 @@ struct PRVWizard: View {
         return BlockBuilderPage(model: flow.builder, initialMode: mode,
                                 wizard: .init(step: flow.page.step ?? 0, eyebrow: "Mezociklus", title: title, sub: sub,
                                               weeks: Int(flow.model.weeks), back: move.back, next: move.next,
-                                              setWeeks: { flow.setWeeks($0) }),
+                                              setWeeks: { flow.setWeeks($0) },
+                                              weeksAfterOff: flow.model.draft.alternates ? Int(flow.model.draft.programmeWeeks) : nil),
                                 onClose: move.back)
             .environment(videos)
             .task(id: flow.builder.phase == .ready) {

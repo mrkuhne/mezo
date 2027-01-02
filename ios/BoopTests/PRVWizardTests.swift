@@ -92,6 +92,21 @@ struct PRVWizardTests {
         #expect(l == ["Kalóriacél beállítva", "Alvásigény beállítva: 7 ó 30 p"])
     }
 
+    /// The running Rutin gets a new block with two alternating weeks: that one waits for Monday, the running one goes on.
+    @Test func aChangeThatBringsAnAlternatingBlockSaysItWaitsForMonday() {
+        var d = RutinDraft(); d.seasonId = "s1"; d.gymDays = [0: 1]; d.blockTemplateId = "t1"; d.blockKey = d.blockInputs
+        d.fixedStart = "2026-12-07"
+        let tuesday = date(2026, 12, 22), monday = date(2026, 12, 28), start = date(2026, 12, 7)
+        #expect(PRVLines.approveMeans(d, today: tuesday) == "Jóváhagyás után a változás azonnal él.")
+        d.setWeeks(7, alternates: true)
+        #expect(PRVLines.approveMeans(d, today: tuesday) == "Jóváhagyás után a változás azonnal él. Az új edzésblokkod hétfőn indul, addig a mostani tart.")
+        #expect(PRVLines.finaleText(d, start: start, today: tuesday) == "A változás él. Az új edzésblokkod hétfőn indul, addig a mostani tart.")
+        #expect(PRVLines.approveMeans(d, today: monday) == "Jóváhagyás után a változás azonnal él.", "on a Monday it starts at once")
+        #expect(PRVLines.finaleText(d, start: start, today: monday) == "A változás él: a mai naptól ezzel számolok.")
+        d.blockTemplateId = nil
+        #expect(PRVLines.approveMeans(d, today: tuesday) == "Jóváhagyás után a változás azonnal él.", "the running block stays")
+    }
+
     // MARK: the moves (`RutinWizardFlow.swift`)
 
     private func flow(_ draft: RutinDraft = RutinDraft(), at step: RutinStep, lancaid: Bool) -> RTWizardFlow {
@@ -198,6 +213,71 @@ struct PRVWizardTests {
         #expect(!f.model.draft.alternates)
         #expect(f.builder.draft?.weeks == Int(f.model.weeks))
         #expect(f.model.draft.blockFresh)
+    }
+
+    /// He closed the wizard and came back: the programme step opens on his own programme, and „Tovább" keeps the block he
+    /// has already shaped, with its B week.
+    @Test func comingBackKeepsHisProgrammeAndItsBWeek() async throws {
+        let f = try await resumed()
+        let list = try await offered(f)
+        let at = f.lead(list)
+        #expect(list[at].template.title == f.model.draft.blockName && !list[at].recommended)
+        f.picked = list[at]
+        let id = f.model.draft.blockTemplateId
+        f.makeTemplate()
+        try await settled(f)
+        #expect(f.page == .mezo)
+        #expect(f.model.draft.blockTemplateId == id)
+        #expect(f.model.draft.alternates && Int(f.model.weeks) == 7)
+    }
+
+    /// A muscle he weighs differently now asks for another programme, also when he had one.
+    @Test func anotherWeightOnAMuscleMakesANewProgramme() async throws {
+        let f = try await resumed()
+        let list = try await offered(f)
+        f.picked = list[f.lead(list)]
+        let id = f.model.draft.blockTemplateId
+        f.intake?.tiers = ["chest": "maintain"]
+        f.makeTemplate()
+        try await settled(f)
+        #expect(f.model.draft.blockTemplateId != id)
+        #expect(!f.model.draft.alternates && Int(f.model.weeks) == 8)
+    }
+
+    /// Another programme is another block.
+    @Test func anotherProgrammeMakesANewBlock() async throws {
+        let f = try await resumed()
+        let list = try await offered(f)
+        f.picked = try #require(list.first { $0.template.title != f.model.draft.blockName })
+        let id = f.model.draft.blockTemplateId
+        f.makeTemplate()
+        try await settled(f)
+        #expect(f.model.draft.blockTemplateId != id && f.model.draft.blockName == f.picked?.template.title)
+    }
+
+    /// A draft he left with two alternating weeks, opened again on the programme step; its programme is not the
+    /// recommended one.
+    private func resumed() async throws -> RTWizardFlow {
+        let probe = flow(picked, at: .program, lancaid: true)
+        probe.syncIntake()
+        let other = try #require(try await offered(probe).first { !$0.recommended })
+        var d = picked
+        d.pick(templateId: "t1", name: other.template.title)
+        d.setWeeks(7, alternates: true)
+        let f = flow(d, at: .program, lancaid: true)
+        f.syncIntake()
+        return f
+    }
+
+    private func offered(_ f: RTWizardFlow) async throws -> [WireCandidate] {
+        let intake = try #require(f.intake)
+        await intake.refresh()
+        guard case .candidates(let c) = intake.phase else { Issue.record("no programmes: \(intake.phase)"); return [] }
+        return c.candidates
+    }
+
+    private func settled(_ f: RTWizardFlow) async throws {
+        for _ in 0..<100 where f.working || f.page == .program { try await Task.sleep(for: .milliseconds(20)) }
     }
 
     @Test func backKeepsTheAnswers() {

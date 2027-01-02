@@ -125,7 +125,7 @@ struct EdzesRoom: View {
     private let hue = Hue.mozgas
     private var brief: Brief? { morning?.brief }
     private var workout: TodayWorkout? { store?.today?.value }
-    private var block: BlockPlan? { store?.block?.value }
+    private var block: BlockPlan? { store?.plan }
 
     var body: some View {
         vilagosFace

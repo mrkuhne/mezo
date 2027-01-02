@@ -30,6 +30,8 @@ struct BlockBuilderPage: View {
         let back: () -> Void, next: () -> Void
         /// The alternating weeks change the block's length, and the Rutin is as long as its block.
         var setWeeks: (Int) -> Void = { _ in }
+        /// How long the Rutin is again without them; nil = the block says it.
+        var weeksAfterOff: Int? = nil
     }
     var wizard: WizardChrome?
     /// The Egyedi edzés editor (mezo-r36n9.352): the model's one custom day, the head and summary on the hero panel, no

@@ -92,9 +92,15 @@ enum PRVLines {
     static func approveShort(_ draft: RutinDraft) -> String {
         draft.needsProgramme ? "Programot választok" : "Jóváhagyom"
     }
+    /// A new block with two alternating weeks begins on a Monday; the running Rutin's other changes do not wait for it.
+    private static func waitsForMonday(_ draft: RutinDraft, today: Date) -> Bool {
+        draft.seasonId != nil && draft.blockTemplateId != nil && draft.alternates && Calendar.current.component(.weekday, from: today) != 2
+    }
+    private static let newBlockOnMonday = "Az új edzésblokkod hétfőn indul, addig a mostani tart."
+
     /// What the approve means, in one sentence (today's footer line).
-    static func approveMeans(_ draft: RutinDraft) -> String {
-        draft.seasonId != nil ? "Jóváhagyás után a változás azonnal él."
+    static func approveMeans(_ draft: RutinDraft, today: Date) -> String {
+        draft.seasonId != nil ? "Jóváhagyás után a változás azonnal él." + (waitsForMonday(draft, today: today) ? " \(newBlockOnMonday)" : "")
             : "Jóváhagyás után minden egyszerre áll be. Addig semmi nem változik az appban."
     }
 
@@ -115,7 +121,9 @@ enum PRVLines {
     }
     /// The finale's sentence (today's): a change lives at once, a new Rutin starts today or on its first day.
     static func finaleText(_ draft: RutinDraft, start: Date, today: Date) -> String {
-        if draft.seasonId != nil { return "A változás él: a mai naptól ezzel számolok." }
+        if draft.seasonId != nil {
+            return waitsForMonday(draft, today: today) ? "A változás él. \(newBlockOnMonday)" : "A változás él: a mai naptól ezzel számolok."
+        }
         if draft.startsToday(today) { return "Ma indulunk." }
         let on = ["Vasárnap", "Hétfőn", "Kedden", "Szerdán", "Csütörtökön", "Pénteken", "Szombaton"][Calendar.current.component(.weekday, from: start) - 1]
         return "\(on) indulunk, \(day(start)) Addig minden marad a régiben."

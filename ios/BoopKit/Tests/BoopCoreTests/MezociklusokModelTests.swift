@@ -94,6 +94,24 @@ struct MezociklusokModelTests {
         #expect(one.only(.b) == one)
     }
 
+    /// The list may be from last week: the card turns with the calendar (the block began on 2026-11-16).
+    @Test func theRunningCardTurnsToTheOtherWeekOnMonday() async throws {
+        let stub = StubTransport()
+        stub.on("listMesocycles", .json(200, AbFixtures.blocksJSON()))
+        stub.on("listMesoTemplates", .json(200, "[]"))
+        nonisolated(unsafe) var now = ISO8601DateFormatter().date(from: "2026-11-29T18:00:00Z")!
+        let m = model(stub, clock: { now })
+        await m.load()
+        #expect(m.groups.running?.currentWeek == 2 && m.groups.running?.currentLetter == .b)
+
+        now = ISO8601DateFormatter().date(from: "2026-11-30T05:00:00Z")!
+        let card = try #require(m.groups.running)
+        #expect(card.currentWeek == 3)
+        #expect(card.currentLetter == .a)
+        #expect(card.days.map(\.focus) == AbFixtures.weekA)
+        #expect(card.heat == card.only(.a).heat)
+    }
+
     @Test func aTemplateWithTwoWeeksKeepsThemApart() throws {
         let t = try JSONDecoder().decode([WireTemplate].self, from: Data(AbFixtures.templatesJSON(alternating: true).utf8))
         let card = try #require(mezoCards(blocks: [], templates: t).templates.first)

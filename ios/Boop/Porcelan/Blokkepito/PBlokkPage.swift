@@ -140,7 +140,7 @@ struct PBlokkPage: View {
                         PBlokkIzmok(model: model, ui: ui, budget: budget, figure: wizard == nil) { muscle = PBlokkMuscle(id: $0) }
                     }
                 case .napok: PBlokkNapok(model: model, ui: ui, day: $day, single: custom != nil, figure: wizard == nil) { picking = $0 }
-                case .blokk: PBlokkMezo(model: model, fixedWeeks: wizard?.weeks, onWeeks: wizard?.setWeeks)
+                case .blokk: PBlokkMezo(model: model, fixedWeeks: wizard?.weeks, weeksAfterOff: wizard?.weeksAfterOff, onWeeks: wizard?.setWeeks)
                 }
             }
             // Edits made while a save is on its way would be overwritten by the re-read after it.

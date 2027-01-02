@@ -795,8 +795,12 @@ public struct BlockDraft: Equatable, Sendable {
     public static func startedWeek(of block: WireBlock, today: Date) -> Int {
         if block.status == "paused", let w = block.pausedWeek { return w }
         guard block.status == "active", let start = block.startDate else { return 0 }
-        let days = mezoDaysSince(start, today: today)
-        return min(max(1, days / 7 + 1), max(1, block.weeks))
+        return startedWeek(from: start, weeks: block.weeks, today: today)
+    }
+
+    /// The week `today` falls in for a run that began on `start` (yyyy-MM-dd), between its first and its last one.
+    static func startedWeek(from start: String, weeks: Int, today: Date) -> Int {
+        min(max(1, mezoDaysSince(start, today: today) / 7 + 1), max(1, weeks))
     }
 
     /// The weeks he may choose: never cutting a week already started (`started + 1` at least), within 4–8 (1–3 for a

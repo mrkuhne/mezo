@@ -494,6 +494,15 @@ public struct BlockPlan: Codable, Equatable, Sendable, Identifiable {
         self.musclePriorities = musclePriorities; self.muscles = muscles; self.days = days; self.hasReport = hasReport
     }
 
+    /// The block as it stands on `today`: a running one with two alternating weeks is in the calendar's week. The
+    /// server's own count moves only when he opens a workout, and this copy may be days old (mezo-r36n9.593).
+    public func on(_ today: Date) -> BlockPlan {
+        guard status == "active", days.contains(where: { $0.weekVariant != nil }) else { return self }
+        var b = self
+        b.currentWeek = BlockDraft.startedWeek(from: startDate, weeks: weeks, today: today)
+        return b
+    }
+
     /// The days of the week he is in, and of the one after it: a block with two alternating weeks has different ones
     /// (mezo-r36n9.593).
     public var thisWeek: [BlockDay] { days(ofWeek: currentWeek) }

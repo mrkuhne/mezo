@@ -16,6 +16,8 @@ import BoopDesign
     private(set) var working = false
     private(set) var builder: BlockBuilderModel
     private(set) var intake: NewBlockModel?
+    /// The muscles' weight his programme was made with; what the step opened with when he made it before he left.
+    private var madeWith: [String: String] = [:]
     private(set) var approved = false
     private(set) var built = false
     /// The Szokások release switch, read when a move needs it (a test pins it).
@@ -51,7 +53,7 @@ import BoopDesign
         guard page == .hangsuly || page == .program else { return }
         if model.gymDays.isEmpty { model.suggestWeek() }
         let days = model.gymDays.keys.sorted()
-        if intake == nil || intake?.days.count != days.count { intake = NewBlockModel(client: plan, seasonGymDays: days) }
+        if intake == nil || intake?.days.count != days.count { intake = NewBlockModel(client: plan, seasonGymDays: days); madeWith = [:] }
         intake?.minutes = [45, 60, 75, 90][model.minutes]
         intake?.weeks = model.draft.programmeWeeks
     }
@@ -85,6 +87,23 @@ import BoopDesign
         if block.weeks != n { builder.draft?.setWeeks(n, lightWeek: n, started: block.alternates ? block.startedWeek : 0) }
     }
 
+    /// The programme the step opens on: the one he picked, now or before he left the wizard, else the recommended one.
+    func lead(_ candidates: [WireCandidate]) -> Int {
+        candidates.firstIndex { $0.splitKey == picked?.splitKey } ?? candidates.firstIndex(where: isHis)
+            ?? candidates.firstIndex { $0.recommended } ?? 0
+    }
+
+    private func isHis(_ candidate: WireCandidate) -> Bool {
+        model.draft.blockTemplateId != nil && candidate.template.title == model.draft.blockName
+    }
+
+    /// The same programme for the same week and the same muscles is the block he already has: making it again would
+    /// lose what he has shaped on it, his B week too.
+    private func keeps(_ candidate: WireCandidate) -> Bool {
+        let tiers = intake?.tiers.filter { $0.value != "grow" } ?? [:]
+        return model.draft.blockFresh && isHis(candidate) && tiers == madeWith
+    }
+
     func back() {
         if index > 0 { index -= 1 }
         if page == .lancaid, !lancaidOn(), index > 0 { index -= 1 }
@@ -93,7 +112,10 @@ import BoopDesign
     /// Step 8 → 9: the picked programme becomes a template (nothing starts) and the builder opens on it.
     func makeTemplate() {
         guard let intake, let picked, !working else { return }
-        working = true; problem = nil
+        problem = nil
+        if keeps(picked) { index += 1; return }
+        working = true
+        let tiers = intake.tiers.filter { $0.value != "grow" }
         Task {
             defer { working = false }
             guard let id = await intake.createTemplate(picked) else {
@@ -101,7 +123,7 @@ import BoopDesign
                 return
             }
             if model.draft.blockTemplateId != id { builder = BlockBuilderModel(client: plan, source: .template(id: id)) }
-            model.draft.pick(templateId: id, name: picked.template.title)
+            model.draft.pick(templateId: id, name: picked.template.title); madeWith = tiers
             index += 1
         }
     }
