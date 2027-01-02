@@ -16,7 +16,7 @@ struct PAlvasNappalCard: View {
                        quiet: true, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(rows) { s in
-                        row(s).padding(.vertical, 12)
+                        row(s).padding(.top, 12).padding(.bottom, s.id == rows.last?.id && count == rows.count ? 0 : 12)
                             .overlay(alignment: .top) { Rectangle().fill(PC.hairline).frame(height: 1) }
                     }
                     if count > rows.count {
