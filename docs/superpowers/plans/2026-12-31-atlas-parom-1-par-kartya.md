@@ -18,7 +18,7 @@ partner's shared summary, so the screens do not change then.
 | | In front | Behind a door | Left out |
 |---|---|---|---|
 | Ma card | the day's idea (lead) · the stage in everyday words · the whole card opens the page | — | day number |
-| Párom page | the day's idea with „Bejött” · „Nem jött be” · another idea (lead) · the ring with today · next period as a range · „Ma jött meg neki” | what worked · what Atlas knows about the partner (the existing person page) · earlier start days · how the estimate works („i”) · settings with „Mindent törlök” | symptoms, mood, notes, fertile days, „late” |
+| Párom page | **hero** (drawn pink evening, the couple, the stage as the headline) · the day's idea with „Bejött” · „Nem jött be” · another idea (the one tinted card) · **cycle board**: the ring with today, next period as a range, three weeks as a small calendar with the expected days as one band, „Ma jött meg neki” · three picture tiles that open the doors | what worked · what Atlas knows about the partner (the existing person page) · earlier start days · how the estimate works („i”) · settings with „Mindent törlök” | symptoms, mood, notes, fertile days, „late” |
 
 Not in this step (spec §8): the partner's message, linking, the partner's own page, AI-written tips.
 
@@ -66,6 +66,16 @@ The numbers of the estimate are **starting proposals, not measured**. They live 
    (how it estimates · settings · „Mikor jött meg?”), the two door pages, `PParomSetup` (five steps), `PParomMaCard`;
    one row in `Keret/PAccountSheet.swift`; the card in `Ma/PMaPage.swift` after the weekly-learning card; „Amit Atlas
    tud” pushes the existing person page. Every state of the look: not enough data, unknown, no regular cycle,
+   **The page after the owner's second look** (2027-01-02: „nagyon gyenge… kéne a hero rajz, mint a Ma oldalon…
+   egyedi grafikák… szebb dashboard feeling”), as the spike shows it: (1) a hero like Ma's — the drawn landscape
+   `PCLandscapeScene.rose` behind the header (a new drawing in `PCLandscapeDrawings.swift`, mirrored into
+   `docs/superpowers/research/atlas-tajak/tajak.js`), the existing couple picture `pc-fig-udvozles-p`, the stage as
+   the headline, one quiet line; the couple goes at accessibility sizes, and is smaller under 390 pt of width;
+   (2) the idea card, the page's only tinted card; (3) the cycle board: ring + „A következő menstruáció várhatóan” +
+   the range, and `three weeks from this Monday` as a small calendar (today ringed, the expected days one pink band
+   with the drop at its start; hidden from VoiceOver, the range line says it); (4) the doors as picture tiles
+   („Ami bejött” with the clay icons of the kinds that worked, „Kezdőnapok” with drops, „Amit Atlas tud …” with
+   two facts), stacked at accessibility sizes; a tile's picture never sets its width.
    loading, error, offline. The page is **a registered route of the shell** (pushed, with swipe-back): a
    `navigationDestination(isPresented:)` hung on Ma's own stack in the spike, so the build does not use one there.
    A DEBUG preview root (`-previewParom`) replaces the spike; the three spike files and the DEBUG hooks in
@@ -122,7 +132,7 @@ The numbers of the estimate are **starting proposals, not measured**. They live 
 | `BoopCore/Ritmus/Outbox.swift`, `RitmusClient.swift` | three new kinds | nobody |
 | `Porcelan/Ma/PMaPage.swift` | the card | `mezo-r36n9.603` („mire való” lines) is writing it: the card goes in as one separate block, added last, after a rebase |
 | `Porcelan/Keret/PAccountSheet.swift` | one row | nobody |
-| `BoopDesign/Porcelan/PCTokens.swift`, `PCIcons.swift`, `kanon.md`, `kepek.md` | the pink hue and the pink icon keys | nobody lists them; the Porcelán epic (`mezo-r36n9.421`) is their home: one small additive block each |
+| `BoopDesign/Porcelan/PCTokens.swift`, `PCIcons.swift`, `PCLandscape.swift`, `PCLandscapeDrawings.swift`, `kanon.md`, `kepek.md` | the pink hue, the pink icon keys, the pink landscape | nobody lists them; the Porcelán epic (`mezo-r36n9.421`) is their home: one small additive block each |
 | `ios/Boop/RootView.swift`, the shell's route list | the DEBUG preview root, the notification tap, the Párom route | `mezo-r36n9.495` lists it, untouched since 2026-12-18 |
 | `companion/service/Sensitivity.java`, `StructuredFactGate.java` and their tests | task 10 | free: the Atlas memória session answered that nothing of its work touches them (its open PR 701 changes `FactExtractionService`, `PersonFactExtractionService`, `PersonFactService`, `PersonFactRepository`, `MentionDetectionService`: refresh from main if task 10 has to touch one of those); „A heted” (`.599`, `.606`) owns other companion files |
 

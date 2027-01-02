@@ -177,7 +177,7 @@ private struct PSHero: View {
         case .nincs: "Még nem tudom, hol tart \(PSFix.name)"
         case .nemtudom: "Most nem tudom, hol tart \(PSFix.name)"
         case .rendszertelen: "Naponta egy ötlet \(PSFix.name)nak"
-        default: PSStage.before.words
+        default: PSStage.before.words.replacingOccurrences(of: "A ", with: "A\u{00A0}")   // the article never stands alone in a line
         }
     }
     private var second: String {
@@ -191,7 +191,8 @@ private struct PSHero: View {
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
-        HStack(alignment: .bottom, spacing: 8) {
+        let narrow = UIScreen.main.bounds.width < 390   // the smallest phones: a smaller couple, so the words keep their room
+        HStack(alignment: .bottom, spacing: narrow ? 0 : 8) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     PCSymbol("heart.circle.fill", size: 26).accessibilityHidden(true)
@@ -202,13 +203,13 @@ private struct PSHero: View {
                 Text(second).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, PC.tilePadding).padding(.trailing, big ? PC.tilePadding : 0)
+            .padding(.leading, narrow ? 8 : PC.tilePadding).padding(.trailing, big ? PC.tilePadding : 0)
             .padding(.bottom, 18)
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
             if !big {
                 Image("pc-fig-udvozles-p", bundle: .main).resizable().scaledToFit()
-                    .frame(width: 150, height: 176, alignment: .bottom)
+                    .frame(width: narrow ? 122 : 150, height: narrow ? 150 : 176, alignment: .bottom)
                     // the two melt into the hill instead of ending on a line
                     .mask(LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
                                          startPoint: .top, endPoint: .bottom))
