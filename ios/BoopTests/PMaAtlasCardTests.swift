@@ -32,4 +32,39 @@ struct PMaAtlasCardTests {
         #expect(maLeadSentence(" ", body: []) == nil)
         #expect(maLeadSentence(nil, body: []) == nil)
     }
+
+    // MARK: what leads while he reads
+
+    private func lead(_ m: DayMessage?, brief: DayMessage? = nil, reading: DayMessage? = nil, review: Bool = false) -> MaLead {
+        maLead(message: m, brief: brief, reading: reading, hasReview: review, day: today)
+    }
+
+    @Test func theOpenTextStaysWhenANewerOneArrives() {
+        let open = text(["Délben."])
+        let evening = DayMessage(date: today, part: .evening, title: "Este", body: ["Este."])
+        let l = lead(evening, reading: open)
+        #expect(l.open && l.text == open && l.message == open && l.newerWaits)
+        #expect(!lead(open, reading: open).newerWaits)
+        #expect(lead(evening).text == evening)
+    }
+
+    /// The brief and the morning message share an id; they are still two texts.
+    @Test func theMorningMessageWaitsBehindTheOpenBrief() {
+        let brief = DayMessage(date: today, part: .morning, title: "Jó reggel", body: ["Összkép."])
+        let morning = DayMessage(date: today, part: .morning, title: "Reggel", body: ["Üzenet."])
+        #expect(!lead(nil, brief: brief, reading: brief).newerWaits)
+        #expect(lead(morning, brief: brief, reading: brief).newerWaits)
+    }
+
+    @Test func aReviewLeadsAFinishedDayButNeverOverAnOpenText() {
+        let m = text(["Délben."])
+        #expect(lead(m, review: true) == MaLead(message: m, review: true))
+        #expect(lead(m, reading: m, review: true).text == m)
+        #expect(!lead(m, reading: m, review: true).review)
+    }
+
+    @Test func anotherDaysOpenTextDoesNotLead() {
+        let l = lead(text(["Ma."]), reading: text(["Tegnap."], on: "2027-01-01"))
+        #expect(!l.open && l.text?.body == ["Ma."])
+    }
 }

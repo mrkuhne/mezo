@@ -2467,8 +2467,11 @@ by `maSections`, the order is the page's own.
   button („Elolvasom” while new, „Tovább olvasom” once read) **opens the whole of it in place**, another tap closes it
   (owner, 2027-01-02, `mezo-r36n9.648`). Open, it has two quiet buttons: „Beszéljük meg” (the chat) and „Többi üzenet” (the
   sheet: the day's other messages, the earlier days). A text that fits is shown whole. Opening today's newest message marks it
-  read. The open text is held (`PMaPage.reading`), so a newer or rewritten message never changes it under his eyes; closing it,
-  another day or leaving the app lets it go. A finished day's review opens in the sheet only. VoiceOver: the card is the door and
+  read; one that fits is read after two seconds on the screen (`PMaReadWhole`: tab picked, nothing pushed over it, app active).
+  What leads is the pure `maLead`: the open text is held (`PMaPage.reading`), so neither a newer message, a rewritten one nor the
+  day's review takes its place under his eyes; a newer one turns the „Többi üzenet” button into „Új üzenet” (the button is left out when
+  the sheet has nothing else). Closing it from further down brings the page back to the card; another day lets it go, leaving the
+  app only when something newer waits. A finished day's review opens in the sheet only. VoiceOver: the card is the door and
   says whether it is open; the open text is read by paragraph. The „Következik” row that stood there is gone (owner, 2027-01-02, `mezo-r36n9.642`): the day's things are in
   „A nap menete” below, the check-in behind the „+”, the day's close in Napló and behind the bell. Without a brief the lead is
   the skeleton, the problem line with „Újra”, or the empty tile.

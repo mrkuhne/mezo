@@ -24,6 +24,30 @@ func maLeadSentence(_ sentence: String?, body: [String]) -> String? {
     return s
 }
 
+/// Which words lead the page. The text he opened stays what it is until he closes it: neither a newer message, nor this one
+/// written again, nor the review of a finished day takes its place while he reads.
+struct MaLead: Equatable {
+    /// Whose title stands on the card; nil = the brief's own headline.
+    var message: DayMessage?
+    /// The text the card can open.
+    var text: DayMessage?
+    /// He has the text open.
+    var open = false
+    /// The finished day's review leads; its text is in the sheet.
+    var review = false
+    /// The day's newest message is another text than the one he has open.
+    var newerWaits = false
+}
+
+func maLead(message: DayMessage?, brief: DayMessage?, reading: DayMessage?, hasReview: Bool, day: String) -> MaLead {
+    if let reading, reading.date == day {
+        let newest = maReadable(message: message, brief: nil, day: day)
+        return MaLead(message: reading, text: reading, open: true, newerWaits: newest != nil && newest != reading)
+    }
+    if hasReview { return MaLead(message: message, review: true) }
+    return MaLead(message: message, text: maReadable(message: message, brief: brief, day: day))
+}
+
 struct PMaAtlasCard: View {
     /// The part of the day whose message leads; the morning's scene also stands with the brief's own sentence.
     var part: DayMessage.Part = .morning
@@ -34,6 +58,8 @@ struct PMaAtlasCard: View {
     let spoken: String
     /// A message he has not opened yet.
     var isNew = false
+    /// Which text this is (`DayMessage.id`).
+    var textId: String? = nil
     /// The message's own paragraphs (`maReadable`); empty when the card has no text of its own to open.
     var text: [String] = []
     /// The whole text is open.
@@ -41,14 +67,23 @@ struct PMaAtlasCard: View {
     /// Only the sheet has more to read (the review of a finished day).
     var onlySheet = false
     var onToggle: () -> Void = {}
-    /// The whole text stands on the card without opening it.
+    /// The whole text stands on the card without opening it, and he had it before his eyes.
     var onRead: () -> Void = {}
+    /// The open text was closed while the card's top was scrolled away: the page comes back to it.
+    var onClosedBelow: () -> Void = {}
+    /// The sheet has something the card does not: another message of the day, an earlier day.
+    var others = true
+    /// A newer message waits behind the open text.
+    var newerWaits = false
     var onDiscuss: () -> Void = {}
     /// The sheet: the day's other messages, the earlier days.
     let onSheet: () -> Void
     /// How much of the text stands there before it is opened: about five lines.
     @ScaledMetric(relativeTo: .body) private var peek: CGFloat = 126
     @State private var full: CGFloat = 0
+    /// The card's top is above the screen.
+    @State private var topGone = false
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceTransparency) private var solid
 
@@ -58,13 +93,20 @@ struct PMaAtlasCard: View {
     /// A text hardly longer than the peek is not worth a tap.
     private var fits: Bool { full > 0 && full <= limit + 24 }
     private var whole: Bool { open || fits }
-    private var opens: Bool { !text.isEmpty && !fits }
+    /// An open text can always be closed, also when a smaller text size makes it fit.
+    private var opens: Bool { !text.isEmpty && (open || !fits) }
+
+    private func toggle() {
+        let back = open && topGone
+        onToggle()
+        if back { onClosedBelow() }
+    }
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
         ZStack(alignment: .topTrailing) {
             VStack(spacing: 0) {
-            Button(action: opens ? onToggle : onSheet) {
+            Button(action: opens ? toggle : onSheet) {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .bottom, spacing: 8) {
                         VStack(alignment: .leading, spacing: 12) {
@@ -102,7 +144,7 @@ struct PMaAtlasCard: View {
             .accessibilityValue(opens ? (open ? "Kinyitva" : "Összecsukva") : "")
             .accessibilityHint(opens ? (open ? "Összecsukja az üzenetet" : "Kinyitja az üzenetet") : "Megnyitja Atlas üzeneteit")
             // Voice Control taps what stands on the screen: the button's word, or the line on top
-            .accessibilityInputLabels([readWord, isNew ? "Új üzenet" : "Atlas üzenete"])
+            .accessibilityInputLabels((text.isEmpty ? onlySheet : !whole) ? [readWord, chipWord] : [chipWord])
             .accessibilityAddTraits(.isButton)
             .accessibilitySortPriority(1)
             if !text.isEmpty { words }
@@ -113,14 +155,17 @@ struct PMaAtlasCard: View {
                 if solid { PCRaised(tint: .recovery) } else { Color.clear }
             }
         }
+        .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView(axis: .vertical)).minY < 0 } action: { topGone = $0 }
         .accessibilityElement(children: .contain)
     }
+
+    private var chipWord: String { isNew ? "Új üzenet" : "Atlas üzenete" }
 
     /// Whose words these are, and whether he has read them (owner, 2026-12-28).
     private var messageChip: some View {
         HStack(spacing: 6) {
             PCSymbol("bubble.left.and.text.bubble.right.fill").font(.system(size: 20))
-            Text(isNew ? "Új üzenet" : "Atlas üzenete").font(PCCalm.name).lineLimit(1).fixedSize()
+            Text(chipWord).font(PCCalm.name).lineLimit(1).fixedSize()
             if opens { Image(systemName: "chevron.down").font(.system(.footnote).weight(.semibold)).rotationEffect(.degrees(open ? 180 : 0)) }
         }
         .foregroundStyle(PCHue.recovery.text)
@@ -146,15 +191,16 @@ struct PMaAtlasCard: View {
                              startPoint: .top, endPoint: .bottom))
         .padding(.horizontal, PC.tilePadding).padding(.bottom, whole ? 16 : 8)
         .contentShape(Rectangle())
-        .onTapGesture { if opens { onToggle() } }
+        // with VoiceOver the card above is the door: a double tap on a paragraph must not take the text away
+        .onTapGesture { if opens, !(open && voiceOver) { toggle() } }
         .accessibilityHidden(!whole)
-        .onChange(of: fits, initial: true) { _, fits in if fits { onRead() } }
+        .background { PMaReadWhole(textId: textId, whole: fits && !open, onRead: onRead) }
     }
 
     /// The visible door: strong while the message is new, quiet once read. VoiceOver has the card itself as the one door, so
     /// this is not read a second time.
     private var readButton: some View {
-        let act = opens ? onToggle : onSheet
+        let act = opens ? toggle : onSheet
         return Group {
             if isNew { PCPrimaryButton(readWord, action: act) }
             else { PCQuietButton(title: readWord, chevron: onlySheet, action: act) }
@@ -168,8 +214,28 @@ struct PMaAtlasCard: View {
         let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         return line {
             PCQuietButton(title: "Beszéljük meg", action: onDiscuss)
-            PCQuietButton(title: "Többi üzenet", action: onSheet)
+            if others || newerWaits { PCQuietButton(title: newerWaits ? "Új üzenet" : "Többi üzenet", action: onSheet) }
         }
         .padding(.horizontal, PC.tilePadding).padding(.top, 4).padding(.bottom, PCCalm.padding)
+    }
+}
+
+/// A text that stands whole on the card is read once it was on the screen for a moment: not behind another tab or a pushed
+/// page, and not before „Új üzenet" could be seen. A view of its own, so a tab switch does not rebuild the card.
+private struct PMaReadWhole: View {
+    let textId: String?
+    let whole: Bool
+    let onRead: () -> Void
+    @Environment(\.pcInView) private var inView
+    @Environment(\.scenePhase) private var phase
+    private struct Key: Equatable { let id: String?, seen: Bool }
+
+    var body: some View {
+        let seen = whole && inView && phase == .active
+        Color.clear.task(id: Key(id: textId, seen: seen)) {
+            guard seen, textId != nil else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { onRead() }
+        }
     }
 }
