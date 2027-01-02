@@ -214,6 +214,11 @@ public class CompanionController implements CompanionApi {
     }
 
     @Override
+    public KnowledgeFactResponse reopenFact(UUID factId) {
+        return knowledgeFactService.reopen(currentUserId.get(), factId);
+    }
+
+    @Override
     public List<FactUsageResponse> getFactUsage(Integer days) {
         return factUsageService.usage(currentUserId.get(), days == null ? 30 : days);
     }

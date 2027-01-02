@@ -27,10 +27,29 @@ public class CandidateReplacement {
 
     /** The replaced fact's current text, or {@code null} when the proposal replaces nothing (any more). */
     public String replacesText(UUID userId, LearnedFactEntity candidate) {
-        if (!FactCandidateService.supersedes(candidate, atlas.supersedeOnCorrection())) {
-            return null;
+        UUID replaced = replacedFactId(candidate);
+        return replaced == null ? null : currentText(userId, replaced);
+    }
+
+    /**
+     * The fact accepting the proposal supersedes (if it is still current), or {@code null}: the replacement the
+     * extractor or the decision engine named, and — while {@code settle-conflicts} is on (mezo-r36n9.485.25) — the fact
+     * a REQUEST_CONFIRMATION contradicts. The one answer for the card's line and for the accept itself.
+     */
+    UUID replacedFactId(LearnedFactEntity candidate) {
+        if (FactCandidateService.supersedes(candidate, atlas.supersedeOnCorrection())) {
+            return candidate.getReplacesFactId();
         }
-        return currentText(userId, candidate.getReplacesFactId());
+        return atlas.settleConflicts() && MemoryAction.REQUEST_CONFIRMATION.name().equals(candidate.getDecision())
+                ? candidate.getTargetFactId() : null;
+    }
+
+    /** Whether the open proposal offers „Mindkettő igaz”: it would replace a fact only he can judge as contradicted. */
+    public boolean canKeepBoth(UUID userId, LearnedFactEntity candidate) {
+        return atlas.settleConflicts() && candidate.getUserDecision() == null
+                && MemoryAction.REQUEST_CONFIRMATION.name().equals(candidate.getDecision())
+                && candidate.getTargetFactId() != null
+                && currentText(userId, candidate.getTargetFactId()) != null;
     }
 
     /**
@@ -45,7 +64,8 @@ public class CandidateReplacement {
             String prefix = switch (decision) {
                 case "CORRECT", "REFINE" -> "Ezt pontosítja: ";
                 case "ARCHIVE" -> "Ezt zárja le: ";
-                case "REQUEST_CONFIRMATION" -> "Ehhez kapcsolódik: "; // a same-category „ugyanaz, de más az érték”
+                // a same-category „ugyanaz, de más az érték”
+                case "REQUEST_CONFIRMATION" -> atlas.settleConflicts() ? "Ezt váltja: " : "Ehhez kapcsolódik: ";
                 default -> null;
             };
             String text = prefix == null ? null : currentText(userId, candidate.getTargetFactId());

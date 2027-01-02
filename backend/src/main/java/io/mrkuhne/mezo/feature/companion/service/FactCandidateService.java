@@ -2,11 +2,13 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.api.dto.FactCandidateResponse;
 import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
+import io.mrkuhne.mezo.feature.companion.entity.FactMergeLedgerEntity;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
 import io.mrkuhne.mezo.feature.companion.mapper.CompanionMapper;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
+import io.mrkuhne.mezo.feature.companion.repository.FactMergeLedgerRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -35,6 +37,9 @@ import java.util.UUID;
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class FactCandidateService {
 
+    /** The request's „Mindkettő igaz”; stored as an accept. */
+    private static final String DECISION_KEEP_BOTH = "keep_both";
+
     private final LearnedFactRepository learnedFactRepository;
     private final KnowledgeFactRepository knowledgeFactRepository;
     private final AiMessageRepository messageRepository;
@@ -45,6 +50,7 @@ public class FactCandidateService {
     private final OwnerToday ownerToday;
     private final FactSupersession factSupersession;
     private final CandidateReplacement candidateReplacement;
+    private final FactMergeLedgerRepository mergeLedgerRepository;
     private final FactOwnerLock ownerLock;
     /** Atlas 3.3: keeps the wording a CORRECT / REFINE rewrites. */
     private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
@@ -91,6 +97,10 @@ public class FactCandidateService {
                 candidate.setRefinedText(request.getRefinedText());
                 candidate.setPromotedFactId(promoteDecision(userId, request.getRefinedText(), candidate));
             }
+            case DECISION_KEEP_BOTH -> {
+                candidate.setPromotedFactId(keepBoth(userId, candidate));
+                decision = LearnedFactEntity.DECISION_ACCEPT; // the row says what happened to the sentence: accepted
+            }
             // S8 (mezo-d6ivw.12): "Ne" is permanent — chat chip AND inbox. The extractor's veto
             // check (FactExtractionService) then never re-proposes the same text. S9: a merge
             // proposal's „Maradjon külön" is not a forget — the member facts stand exactly as
@@ -110,6 +120,29 @@ public class FactCandidateService {
             eventPublisher.publishEvent(new KnowledgeFactPromotedEvent(userId, candidate.getPromotedFactId()));
         }
         return toResponse(userId, learnedFactRepository.saveAndFlush(candidate));
+    }
+
+    /**
+     * mezo-r36n9.485.25, „Mindkettő igaz”: the sentence becomes a fact and the one it named stays current. The proposal
+     * lets go of it (nothing may replace it later), and the pair is remembered as his decision, so the weekly merge never
+     * offers to join the two.
+     */
+    private UUID keepBoth(UUID userId, LearnedFactEntity candidate) {
+        if (!MemoryAction.REQUEST_CONFIRMATION.name().equals(candidate.getDecision())) {
+            throw new SystemRuntimeErrorException(
+                    SystemMessage.field("VALIDATION_INVALID_VALUE", "decision").build());
+        }
+        UUID other = candidate.getTargetFactId();
+        candidate.setTargetFactId(null);
+        UUID factId = promoteDecision(userId, candidate.getCandidateText(), candidate);
+        if (other != null) {
+            FactMergeLedgerEntity apart = new FactMergeLedgerEntity();
+            apart.setCreatedBy(userId);
+            apart.setMemberKey(FactMergeLedgerEntity.keyOf(List.of(factId, other)));
+            apart.setKind(FactMergeLedgerEntity.KIND_PROPOSAL);
+            mergeLedgerRepository.save(apart);
+        }
+        return factId;
     }
 
     /**
@@ -153,6 +186,7 @@ public class FactCandidateService {
             }
             response.setReplacesText(candidateReplacement.replacesText(userId, candidate));
             response.setRelationLine(candidateReplacement.relationLine(userId, candidate));
+            response.setCanKeepBoth(candidateReplacement.canKeepBoth(userId, candidate) ? true : null);
             return response;
         }
         List<KnowledgeFactEntity> members = knowledgeFactRepository.findAllById(candidate.getMergeMemberIds());
@@ -309,11 +343,12 @@ public class FactCandidateService {
      * already superseded, or its validity ended meanwhile). Rejecting never reaches here, so the old fact stands.
      */
     private void supersedeReplaced(UUID userId, LearnedFactEntity candidate, UUID newFactId) {
-        if (!supersedes(candidate)) {
+        UUID replaced = candidateReplacement.replacedFactId(candidate);
+        if (replaced == null) {
             return;
         }
         LocalDate today = ownerToday.today();
-        knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(candidate.getReplacesFactId(), userId)
+        knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(replaced, userId)
                 .filter(old -> CurrentFactRule.isCurrent(old, today))
                 .ifPresent(old -> factSupersession.supersede(userId, old, newFactId, startOf(candidate)));
     }
@@ -323,10 +358,6 @@ public class FactCandidateService {
     static boolean supersedes(LearnedFactEntity candidate, boolean supersedeSwitch) {
         return candidate.getReplacesFactId() != null
                 && (supersedeSwitch || MemoryAction.SUPERSEDE.name().equals(candidate.getDecision()));
-    }
-
-    private boolean supersedes(LearnedFactEntity candidate) {
-        return supersedes(candidate, atlas.supersedeOnCorrection());
     }
 
     /** Atlas 1.2: a chat fact is true since the owner said it — the candidate was minted on that turn. */
@@ -345,7 +376,7 @@ public class FactCandidateService {
     private LocalDate startOf(LearnedFactEntity candidate) {
         LocalDate stated = statedOn(candidate);
         LocalDate validFrom = candidate.getValidFrom() != null ? candidate.getValidFrom() : stated;
-        if (supersedes(candidate) && validFrom.isAfter(stated)) {
+        if (candidateReplacement.replacedFactId(candidate) != null && validFrom.isAfter(stated)) {
             validFrom = stated;
         }
         if (candidate.getValidTo() != null && candidate.getValidTo().isBefore(validFrom)) {
