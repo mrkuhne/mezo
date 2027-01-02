@@ -189,7 +189,7 @@ cut files stay here as history.
 | Redone scenes | 26 | a `#<version>` on the key; the newest version is the accepted one | 0.03 each |
 | Whole-body identity picture | 1 (`pc-fig-atlas-lap-w-a1`) | from the set's own `suly`; whole-body scenes drawn from the frontal one came out lanky | 0.03 |
 | Blink stills (`…-pislog`) | 94 (87 cut-outs, 7 full-screen) | `atlas-set.py motion <tag> pislog`, an edit of the accepted picture | as the scene |
-| Glow stills (`…-ragyog`) | 22 (15 cut-outs, 7 full-screen; `ind-hajnal` twice) | `atlas-set.py motion <tag> ragyog` | as the scene |
+| Glow stills (`…-ragyog`) | 23 (16 cut-outs, 7 full-screen; `ind-hajnal` twice; `fig-kave` made from its base, see below) | `atlas-set.py motion <tag> ragyog` | as the scene |
 
 - **The accepted picture of each key** is in `manifest/atlas-set.json`; the raws are stored as WebP (quality 90).
 - **Tone** (`scripts/tone.py`): pictures drawn from the chubby identity picture came out with a pinkish cast and
@@ -214,4 +214,11 @@ still only adds a whitish halo, which lifts the cream chest by about 10 of 255. 
 glow still from the base and the drawn still: the drawn lit ring stays, and round it comes a halo in the ring's own
 colours (saturated, blurred in float, strength 1.0; 1.4 and up swallow the ring). All 22 glow stills were remade from
 the cuts of round a1; `atlas-cut.py` calls it for every new one. No new drawing, no money.
+
+**A glow without a drawn still (`mezo-r36n9.645`, 2027-01-02).** Owner: „telefonon még mindig nem látom a ragyogsát csak a
+pislogást”. The Ma card shows the picture of the day's latest message, and the midday one (`pc-fig-kave`) was not among
+the glow scenes, so from 12:30 until the evening message nothing glowed on the phone. `atlas_glow.py --from-base
+pc-fig-kave 356 352 45` (ring centre and a radius that leaves out the eyes and the cup) lights the picture's own ring
+the way the drawn stills do (full brightness, a little paler) and hands it to `strengthen()`. Use it for any further
+scene that needs a glow. No drawing, no money.
 

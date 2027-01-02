@@ -4,7 +4,12 @@ which disappears on the cream chest; this keeps the drawn lit ring and puts a ha
 
 strengthen(base, still) takes the base picture and the glow still as atlas-cut.py's patch() leaves it (same size,
 see-through except the ring and its drawn halo) and returns the new still. atlas-cut.py calls it for every glow still.
-One-off use on raw cuts that are already in the catalog: atlas_glow.py <catalog name> … (never twice on one still)."""
+One-off use on raw cuts that are already in the catalog: atlas_glow.py <catalog name> … (never twice on one still).
+
+from_base(base, cx, cy, radius) makes a glow still for a picture that has no drawn one (mezo-r36n9.645: the midday
+coffee scene on Ma), at no cost: the ring is lit from the picture's own ring, the way the drawn stills light it (full
+brightness, a little paler), then strengthen() does the rest. cx, cy, radius say where the chest ring is, so the eyes
+and the objects in his hands are left out. CLI: atlas_glow.py --from-base <catalog name> <cx> <cy> <radius>."""
 import sys, os, warnings
 import numpy as np
 from PIL import Image
@@ -45,8 +50,33 @@ def strengthen(base, still, strength=1.0):
     o = np.zeros((h, w, 4), np.float32); o[win] = ow
     return Image.fromarray((o * 255).round().astype(np.uint8))
 
+def from_base(base, cx, cy, radius):
+    B = np.asarray(base.convert('RGBA')).astype(np.float32) / 255; h, w = B.shape[:2]
+    rgb = B[..., :3]; mx = rgb.max(-1); sat = (mx - rgb.min(-1)) / np.maximum(mx, 1e-3)
+    yy, xx = np.mgrid[0:h, 0:w]
+    ring = (((yy - cy) ** 2 + (xx - cx) ** 2) < radius ** 2) & (sat > 0.28) & (mx > 0.45) & (B[..., 3] > 0.5)
+    if ring.sum() < 20: return None
+    hsv = np.asarray(Image.fromarray((rgb * 255).astype(np.uint8)).convert('HSV')).astype(np.float32)
+    hsv[..., 1] *= 0.8; hsv[..., 2] = 232          # strengthen() lifts it to full brightness
+    lit = np.asarray(Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGB')).astype(np.float32) / 255
+    m = ring.astype(np.float32); den = _blur(m, 1.5)
+    col = np.stack([_blur(lit[..., i] * m, 1.5) for i in range(3)], -1) / np.maximum(den, 1e-4)[..., None]
+    alpha = np.clip(_blur(m, 1.0) * 1.6, 0, 1)      # the ring with a soft rim, no hard edge
+    still = np.dstack([col, alpha]); still[alpha < 0.004] = 0
+    return strengthen(base, Image.fromarray((still * 255).round().astype(np.uint8)))
+
 if __name__ == '__main__':
     cat = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../../../../ios/Boop/Assets.xcassets/Porcelan')
+    if sys.argv[1:2] == ['--from-base']:
+        name, cx, cy, radius = sys.argv[2], *map(float, sys.argv[3:6])
+        ext = 'jpg' if name.startswith('pc-ind-') else 'png'
+        o = from_base(Image.open(f'{cat}/{name}.imageset/{name}.{ext}'), cx, cy, radius)
+        if o is None: sys.exit(f'{name}: no ring found there')
+        d = f'{cat}/{name}-ragyog.imageset'; os.makedirs(d, exist_ok=True)
+        o.save(f'{d}/{name}-ragyog.png', optimize=True)
+        open(f'{d}/Contents.json', 'w').write(open(f'{cat}/pc-fig-este-ragyog.imageset/Contents.json').read()
+                                              .replace('pc-fig-este-ragyog', f'{name}-ragyog'))
+        print(name, 'made', int((np.asarray(o)[..., 3] > 0).sum()), 'px'); sys.exit(0)
     for name in sys.argv[1:]:
         ext = 'jpg' if name.startswith('pc-ind-') else 'png'; p = f'{cat}/{name}-ragyog.imageset/{name}-ragyog.png'
         o = strengthen(Image.open(f'{cat}/{name}.imageset/{name}.{ext}'), Image.open(p))
