@@ -198,6 +198,8 @@ struct PCheckinDone: View {
         }
         if let text {
             PCAtlasNote(text: text).transition(.opacity)
+        } else if flow.line == .waiting {
+            PCWell { PCWriting("Atlas írja a válaszát", shape: .line) }.transition(.opacity)
         }
     }
 }

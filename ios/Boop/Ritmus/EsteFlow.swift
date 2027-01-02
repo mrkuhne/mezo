@@ -135,6 +135,9 @@ final class EsteFlow {
         return env.closeLines[date] ?? closed?.boopLine ?? Self.waitingLine
     }
 
+    /// The day is closed and sent, and his sentence about it has not come yet.
+    var writingLine: Bool { closed != nil && boopText == Self.waitingLine }
+
     /// "A MAI NAPOD": értékelés, a nap célja, energia este, Boop céljai n / m (when there were any).
     var summaryRows: [Row] { closed.map(Self.summaryRows(for:)) ?? [] }
 

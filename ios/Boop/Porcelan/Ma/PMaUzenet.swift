@@ -172,7 +172,8 @@ struct PMaUzenetSheet: View {
                 PCPrimaryButton("Újra", compact: true) { Task { await store.load(day, force: true) } }
             }
         case .loading where !hasBrief: line("Betöltöm az üzeneteimet.")
-        case .ready where !hasBrief: line(day == today ? "Még gyűjtöm a mai képet." : "Erre a napra nem írtam üzenetet.")
+        case .ready where !hasBrief:
+            if day == today { PCWriting("Még gyűjtöm a mai képet, utána megírom", shape: .line) } else { line("Erre a napra nem írtam üzenetet.") }
         default: EmptyView()
         }
     }

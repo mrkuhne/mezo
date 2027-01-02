@@ -223,7 +223,7 @@ struct PRecipePage: View {
                 if let summary = b.summary, !summary.isEmpty {
                     body(summary)
                 } else if proseWriting {
-                    body("Atlas most írja a részletes magyarázatot…")
+                    PCWriting("Atlas írja a részletes magyarázatot", hue: .food)
                 } else if proseLate {
                     VStack(alignment: .leading, spacing: 10) {
                         body("A magyarázat a szokásosnál lassabban készül.")

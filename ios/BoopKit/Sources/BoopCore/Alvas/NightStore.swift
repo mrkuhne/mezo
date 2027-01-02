@@ -16,6 +16,12 @@ public final class NightStore {
     public private(set) var loading = false
     /// The long evaluation is on its way and still asked for.
     public private(set) var waiting = false
+    /// Atlas is writing the page's evaluation and the server is still being asked for it (`mezo-r36n9.634`). False when
+    /// the last asking failed: offline nothing is being written that he could wait for, and what there is is shown.
+    public var beingWritten: Bool { Self.beingWritten(writing: page?.writing == true, asking: waiting || loading, failed: failed) }
+    static func beingWritten(writing: Bool, asking: Bool, failed: Bool) -> Bool { writing && asking && !failed }
+    /// Nothing is known of the day yet and the first answer is on its way: it brings the evaluation or says it is written.
+    public var firstAnswerComing: Bool { page == nil && loading && !failed }
 
     @ObservationIgnored private let client: Client
     @ObservationIgnored private let reader: HealthReader?

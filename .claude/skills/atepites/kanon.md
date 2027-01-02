@@ -183,6 +183,10 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 - A hidden page follows a day change later, one by one; a page opened for the first time builds after the menu's dip.
 - Check with `-pcSlide YES`: a day or tab change draws mostly 34–42 of 42 frames.
 - Respect Reduce Motion.
+- **A text Atlas has not finished has one sign: `PCWriting`** (`.block` in the place of paragraphs, `.line` in one row,
+  `PCWritingMark` beside words of the page's own; owner 2027-01-02, `mezo-r36n9.634`). Never a `ProgressView`, a
+  breathing mark or a bare „gondolkodom” sentence for it, and never words that will be replaced under the reader's eyes.
+  Plain loading keeps `PCBone`; where Atlas reads a photo or a label the scanning looks stay.
 - **Every touch is felt, and only through the kit's player** (`PCHaptics`, owner 2026-12-30, decision #343): one touch, one
   haptic, on the finished tap, none while scrolling. Strength lives in one table (`PCHaptic.feel`): a notch < a tap < a
   main button. A page picks the kind, it never makes its own generator or `.sensoryFeedback`:

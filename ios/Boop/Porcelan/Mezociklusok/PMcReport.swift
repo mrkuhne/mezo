@@ -20,7 +20,13 @@ extension MezoReportPage {
 
     @ViewBuilder private func pContent(_ r: WireReport) -> some View {
         pLead(r)
-        PZarasSection("Atlas értékelése", icon: "sparkles") { pWords(pAtlas.0, quiet: pAtlas.1) }
+        PZarasSection("Atlas értékelése", icon: "sparkles") {
+            if case .pending = model.aiState {
+                PCWriting("Atlas még írja, pár perc és itt lesz", hue: PMc.hue)
+            } else {
+                pWords(pAtlas.0, quiet: pAtlas.1)
+            }
+        }
         let weeks = mezoReportWeeks(r)
         if !weeks.isEmpty {
             PZarasSection("Terv és valóság", icon: "flag.fill", line: pWeeksLine(weeks)) { PMcReportBars(weeks: weeks).padding(.vertical, PC.tilePadding) }

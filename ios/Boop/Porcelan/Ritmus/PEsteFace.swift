@@ -281,7 +281,11 @@ struct PEsteSummary: View {
                 VStack(spacing: PC.gap) {
                     topRow
                     hero
-                    PCAtlasNote(text: flow.boopText)
+                    if flow.writingLine {
+                        PCWell { PCWriting("Atlas írja a mondatát a napodról", shape: .line) }
+                    } else {
+                        PCAtlasNote(text: flow.boopText)
+                    }
                 }
                 if let close = flow.closed {
                     PEsteClosedDay(close: close, quote: flow.journalQuote,
