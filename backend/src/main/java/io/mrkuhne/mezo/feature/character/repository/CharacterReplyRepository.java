@@ -20,6 +20,8 @@ public interface CharacterReplyRepository extends JpaRepository<CharacterReplyEn
             findByCreatedByAndSourceTypeAndSourceIdAndSourceIndexOrderByCreatedAtAsc(
                     UUID owner, String type, UUID sourceId, Integer index);
 
+    boolean existsByCreatedByAndSourceTypeAndSourceId(UUID owner, String type, UUID sourceId);
+
     Optional<CharacterReplyEntity> findByCreatedByAndClientRequestId(UUID owner, UUID key);
 
     List<CharacterReplyEntity> findTop5ByCreatedByOrderByCreatedAtDesc(UUID owner);

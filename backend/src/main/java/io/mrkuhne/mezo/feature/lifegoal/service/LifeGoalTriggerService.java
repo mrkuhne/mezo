@@ -54,7 +54,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class LifeGoalTriggerService {
 
     /** A késleltetett ág lezárt napjai — ugyanaz a hármas, amit az {@code evaluateDays} ír. */
-    private static final int DELAYED_CLOSED_DAYS = 3;
+    static final int DELAYED_CLOSED_DAYS = 3;
 
     private final LifeGoalRepository goalRepository;
     private final List<SignalSource> sources;

@@ -95,6 +95,23 @@ public class CharacterReplyPopulator {
         return replies.saveAndFlush(r);
     }
 
+    /** What he wrote under an observation. */
+    public CharacterReplyEntity replyTo(CharacterObservationEntity observation, String text) {
+        var r = new CharacterReplyEntity();
+        r.setCreatedBy(observation.getCreatedBy());
+        r.setSourceType("OBSERVATION");
+        r.setSourceId(observation.getId());
+        r.setSourceIndex(0);
+        r.setSourceText(observation.getText());
+        r.setSourceEvidence("[]");
+        r.setText(text);
+        r.setClientRequestId(UUID.randomUUID());
+        r.setAuthorName("Teszt");
+        r.setExpertKey(observation.getExpertKey());
+        r.setStatus("SAVED");
+        return replies.saveAndFlush(r);
+    }
+
     public CharacterConferenceEntity conference(UUID owner, CharacterClaimEntity claim) {
         var c = new CharacterConferenceEntity();
         c.setCreatedBy(owner);

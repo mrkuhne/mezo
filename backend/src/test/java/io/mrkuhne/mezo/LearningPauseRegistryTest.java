@@ -104,6 +104,7 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.habit.service.HabitJob", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.InterventionEventListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.lifegoal.service.LifeGoalEvalJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.lifegoal.service.LifeGoalRescoreListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.lifegoal.service.LifeGoalTriggerListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.LiveReplanListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.llmlog.service.LlmLogRetentionJob", neutral()),

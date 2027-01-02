@@ -26,6 +26,9 @@ related: [companion, proactive, boop-ios, capacity, character, insights, _platfo
 > **Slice 4 (2027-01-01):** the texts about a closed day or week (day review, daily summary, memoir, weekly review, weekly
 > suggestion, the evening line) read from it and are written again when a fact behind them changed.
 >
+> **Slice 6:** the engines. Flags, the capacity loop and the life goals listen to the one change signal instead of their own
+> lists of events, and the experts look again at a finished day whose signals changed.
+>
 > The other AI features still collect their own data. What has not moved yet is a list two tests hold (`PromptCaptureIT`, the frozen ArchUnit rule): it can only
 > get shorter.
 
@@ -91,6 +94,11 @@ content, one query each; the phone compares it with the answer before (`DayVersi
 - **Who follows a late log:** `RewritableText` beans: `DayReviewText` (companion), `MemoirText`, `WeeklyReviewText`,
   `WeeklySuggestionText` (proactive). The daily, weekly and monthly summaries keep `SummaryRefreshService` (forget lock, the
   ladder); only their stamp comes from here. The evening line and Ma's words refresh at the next read.
+- **Which engines listen** (`FactChangeListener`, called one after the other after the write; a failing one is logged and
+  does not stop the rest): `FlagEvaluationListener` (any change), `LiveReplanListener` ([`capacity.md`](capacity.md)),
+  `LifeGoalTriggerListener` and `LifeGoalRescoreListener` ([`lifegoal.md`](lifegoal.md)), `FreshnessGate`. An engine never
+  wakes itself: capacity ignores `DAY_ADJUSTMENT`. The domain events left (`MealSavedEvent`, `WorkoutFinishedEvent`,
+  `SleepLogSavedEvent`, `CalendarDaysReplacedEvent`) say that one *action* happened, not that a day changed.
 - **Who reads it:** the chat (`ChatDay`, `WeekContextRenderer`, `get_days`), the words of Ma (`BoopVerdictWriter`)
   and, through `ContextSnapshotAssembler` ([`companion.md`](companion.md)), the messages, advice, weekly suggestion
   (standing states only), predictions, challenges, experiments and the decision snapshot.

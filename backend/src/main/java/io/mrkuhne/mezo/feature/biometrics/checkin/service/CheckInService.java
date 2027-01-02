@@ -28,7 +28,6 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -61,7 +60,6 @@ public class CheckInService {
     private final CheckInMapper mapper;
     private final OwnerZoneProperties ownerZone;
     private final PlatformTransactionManager transactionManager;
-    private final ApplicationEventPublisher eventPublisher;
     /** "Now" for the date window and the capture moment: the application {@link Clock} when one is defined
      *  (tests), else the system clock. */
     private final ObjectProvider<Clock> clock;
@@ -152,7 +150,6 @@ public class CheckInService {
             }
             e.setSavedAt(savedAt);
             CheckInEntity saved = repository.saveAndFlush(e);
-            eventPublisher.publishEvent(new CheckInSavedEvent(owner, date));
             return toResponse(saved, snapshotRepository.findByCheckInId(saved.getId()).orElse(null));
         });
     }
@@ -229,9 +226,6 @@ public class CheckInService {
         e.setSavedAt(savedAt);
         CheckInEntity saved = repository.saveAndFlush(e);
         CheckInSnapshotEntity snapshot = writeSnapshot(createdBy, saved, req.getSnapshot(), serverValues);
-        // W5.1 (mezo-b3pp.18): the companion's flag evaluator reacts AFTER_COMMIT; a failure there
-        // can never fail or slow this write (the listener is @Async and swallows its own errors).
-        eventPublisher.publishEvent(new CheckInSavedEvent(createdBy, saved.getDate()));
         return toResponse(saved, snapshot);
     }
 
@@ -343,7 +337,6 @@ public class CheckInService {
         repository.findByCreatedByAndDateAndSlotTime(owner, date, slotTime).ifPresent(e -> {
             snapshotRepository.hardDeleteByCheckIn(owner, e.getId());
             repository.hardDelete(owner, e.getId());
-            eventPublisher.publishEvent(new CheckInSavedEvent(owner, date));
         });
     }
 }
