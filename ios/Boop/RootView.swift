@@ -323,7 +323,7 @@ struct RootView: View {
             let raw = session.raw, body = testadatok, liveFood = food
             rutin = RutinHub(drafts: rutinDrafts, evad: EvadClient(raw: raw)) { draft in
                 RTModel(draft: draft, client: RutinClient(raw: raw), body: body, weights: SulyClient(raw: raw), store: rutinDrafts,
-                        food: liveFood, evad: EvadClient(raw: raw))
+                        food: liveFood, evad: EvadClient(raw: raw), schedule: { try? await SportClient(raw: raw).schedule() })
             }
             sport = SportStore(client: SportClient(raw: session.raw), cache: cache)
             vitals = VitalsStore(reader: HealthKitReader())

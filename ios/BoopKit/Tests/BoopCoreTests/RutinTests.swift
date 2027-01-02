@@ -8,11 +8,96 @@ struct RutinTests {
     static let monday = ISO8601DateFormatter().date(from: "2026-12-07T10:00:00Z")!   // a Monday
     static var utc: Calendar { var c = Calendar(identifier: .iso8601); c.timeZone = TimeZone(identifier: "UTC")!; return c }
 
+    // MARK: his sports (mezo-r36n9.640)
+
+    static func volley(_ day: Int, _ time: String = "19:00", _ minutes: Int = 90, kind: String? = nil, location: String? = nil) -> EvadSportSlot {
+        EvadSportSlot(dayOfWeek: day, time: time, durationMin: minutes, sport: "volleyball", kind: kind, location: location)
+    }
+    /// Two sports, three different hours, a match and a place.
+    static let sports = [volley(0, "18:00", 120, kind: "match", location: "Sportcsarnok"), EvadSportSlot(dayOfWeek: 2, time: "06:30",
+        durationMin: 45, sport: "running", kind: "training", intensityLabel: "easy"), volley(5, "10:00", 90, kind: "training"),
+        volley(5, "18:00", 60, kind: "match", location: "Strand")]
+
+    @Test func aRutinOpenedAndSavedKeepsEverySportSlot() {
+        var server = RutinDraft().serverDraft(today: Self.monday, calendar: Self.utc)
+        server.sport = Self.sports
+        let back = RutinDraft(modifying: server, seasonId: "s1")
+        #expect(back.serverDraft(today: Self.monday, calendar: Self.utc).sport == Self.sports)
+        #expect(back.sportOn && back.sportSessions == 4 && back.sportDays == [0, 2, 5])
+    }
+
+    @Test func theSportStepChangesOnlyItsSport() {
+        var d = RutinDraft(); d.sportOn = true; d.sportSlots = Self.sports
+        var run = d.sportPlans.first { $0.sport == "running" }!
+        run.toggle(4)
+        d.replaceSport(run)
+        #expect(d.sportSlots.filter { $0.sport == "volleyball" } == Self.sports.filter { $0.sport == "volleyball" })
+        #expect(d.sportSlots.filter { $0.sport == "running" }.map(\.dayOfWeek) == [2, 4])
+        #expect(d.sportSlots.filter { $0.sport == "running" }.allSatisfy { $0.time == "06:30" && $0.durationMin == 45 })
+        #expect(d.sportSlots.first { $0.sport == "running" }?.intensityLabel == "easy")
+        d.replaceSport(SportPlan(sport: "running"))
+        #expect(d.sportSlots == Self.sports.filter { $0.sport == "volleyball" })
+    }
+
+    /// The talk names no kind: the server keeps today's kind and place for it, until he edits that sport himself.
+    @Test func aSlotWithoutAKindStaysWithoutOneWhileAnotherSportIsEdited() {
+        var d = RutinDraft(); d.sportOn = true; d.sportSlots = [Self.volley(1)]
+        d.replaceSport(SportPlan(sport: "running", days: [SportPlanDay(dayOfWeek: 3, time: "07:00", durationMin: 30)]))
+        #expect(d.sportSlots[0] == Self.volley(1) && d.sportSlots[1].kind == "training")
+    }
+
+    @Test func noAndThenYesBringsHisSportsBack() {
+        var d = RutinDraft(); d.sportOn = true; d.sportSlots = Self.sports
+        d.sportOn = false
+        #expect(d.sportDays.isEmpty && d.sportSessions == 0 && d.serverDraft().sport.isEmpty)
+        d.sportOn = true
+        #expect(d.serverDraft().sport == Self.sports)
+    }
+
+    @Test func theWeeksSportNumbersComeFromTheSlots() {
+        var d = RutinDraft(); d.sportOn = true; d.sportSlots = Self.sports
+        #expect(d.sportName == "Sport" && d.sportEnd == 20 * 60 && d.sportHardSessions == 2)
+        d.replaceSport(SportPlan(sport: "running"))
+        #expect(d.sportName == "Röplabda" && d.sportSessions == 3 && d.sportDays == [0, 5])
+        d.sportSlots = [Self.volley(0, "18:00", 120), Self.volley(2, "20:00", 60), Self.volley(4, "20:00", 60)]
+        #expect(d.sportStart == 20 * 60 && d.sportMinutes == 60, "the most frequent one")
+        d.sportIntensity = "hard"
+        #expect(d.sportHardSessions == 3)
+    }
+
+    @Test func aNewRutinStartsFromTheWeekHeHas() {
+        var d = RutinDraft()
+        d.takeSchedule([SportSlot(id: "a", dayOfWeek: 1, time: "18:00", durationMin: 120, kind: "match", location: "Csarnok")])
+        #expect(d.sportOn && d.sportSlots == [Self.volley(1, "18:00", 120, kind: "match", location: "Csarnok")])
+        d.takeSchedule([])
+        #expect(!d.sportOn)
+    }
+
+    /// „Igen" was said but no day yet: the sport step asks for it, instead of a week silently without sport.
+    @Test func aVersionThreeDraftWithoutSportDaysGoesBackToTheSportStep() throws {
+        var d = RutinDraft(); d.sportOn = true; d.version = 3; d.step = RutinStep.flow.firstIndex(of: .het)!
+        d.migrate()
+        #expect(RutinStep.flow[d.step] == .sport)
+    }
+
+    /// A half-filled wizard of the earlier shape: one sport, its days on one start and length.
+    @Test func aVersionThreeDraftKeepsItsSportDays() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("rutin-\(UUID().uuidString)")
+        let store = RutinDraftStore(directory: dir)
+        store.save(RutinDraft())
+        let file = dir.appendingPathComponent("rutin-draft.json")
+        var old = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        old["version"] = 3; old["sportWeek"] = nil; old["sportOn"] = true; old["sport"] = "volleyball"
+        old["sportDays"] = [1, 4]; old["sportStart"] = 1110; old["sportMinutes"] = 120; old["sportKind"] = "match"; old["sportSessions"] = 2
+        try JSONSerialization.data(withJSONObject: old).write(to: file)
+        #expect(store.load()?.sportSlots == [Self.volley(1, "18:30", 120, kind: "match"), Self.volley(4, "18:30", 120, kind: "match")])
+    }
+
     // MARK: draft
 
     @Test func draftRoundTripsAndKeepsTheStep() throws {
         var d = RutinDraft()
-        d.goal = .cut; d.paceIndex = 2; d.weeks = 6; d.step = 11; d.gymDays = [0: 1, 2: 2]; d.sportDays = [1]
+        d.goal = .cut; d.paceIndex = 2; d.weeks = 6; d.step = 11; d.gymDays = [0: 1, 2: 2]; d.sportOn = true; d.sportSlots = [Self.volley(1)]
         d.goalOverrides = ["creatine": 5]; d.supplements = [RutinSupplement(key: "creatine", on: true, gramsPerDay: 5)]
         let back = try JSONDecoder().decode(RutinDraft.self, from: JSONEncoder().encode(d))
         #expect(back == d && back.step == 11)
@@ -34,7 +119,7 @@ struct RutinTests {
     @Test func serverDraftCarriesTheChoices() {
         var d = RutinDraft()
         d.goal = .leanBulk; d.paceIndex = 1; d.weeks = 8; d.gymDays = [0: 0, 2: 1, 4: 1, 5: 2]; d.sportOn = true
-        d.sportDays = [1, 3]; d.sportStart = 19 * 60; d.sportMinutes = 90; d.sportIntensity = "hard"; d.sportKind = "match"
+        d.sportSlots = [Self.volley(1, kind: "match"), Self.volley(3, kind: "match")]; d.sportIntensity = "hard"
         d.nutritionMode = "strong_cycle"; d.wake = 390; d.sleepMinutes = 465; d.sessionMinutes = 75
         d.blockTemplateId = "t1"; d.allowedRecipeIds = ["r1"]
         let e = d.serverDraft(today: Self.monday, calendar: Self.utc)
@@ -81,7 +166,7 @@ struct RutinTests {
     @Test func warningsNameEachWeekProblem() {
         func keys(_ gym: [Int: Int], sport: [Int] = [], need: Int? = nil, sportEnd: Int = 20 * 60 + 30, bed: Int = 22 * 60 + 30,
                   hard: Bool = true) -> [String] {
-            WeekWarnings.check(gymDays: gym, gymWanted: need ?? gym.count, sportDays: sport, sportWanted: sport.count,
+            WeekWarnings.check(gymDays: gym, gymWanted: need ?? gym.count, sportDays: sport,
                                sportEndMinute: sportEnd, sportHard: hard, bedMinute: bed).map(\.key)
         }
         #expect(keys([0: 1, 2: 1, 4: 1]).isEmpty)
@@ -310,8 +395,8 @@ struct RutinTests {
     @Test func modifyRefillsTheWizardAndKeepsTheRunningBlock() throws {
         var d = RutinDraft()
         d.goal = .cut; d.paceIndex = 2; d.weeks = 6; d.gymDays = [0: 0, 2: 1, 4: 2]; d.sessionMinutes = 75
-        d.sportOn = true; d.sportDays = [5]; d.sportStart = 18 * 60; d.sportMinutes = 120; d.sport = "volleyball"
-        d.sportIntensity = "hard"; d.sportKind = "match"; d.nutritionMode = "strong_cycle"; d.sleepMinutes = 480
+        d.sportOn = true; d.sportSlots = [Self.volley(5, "18:00", 120, kind: "match")]
+        d.sportIntensity = "hard"; d.nutritionMode = "strong_cycle"; d.sleepMinutes = 480
         d.anchor = "BED"; d.bed = 23 * 60; d.allowedRecipeIds = ["r1"]; d.blockTemplateId = "t1"
         let cal = Calendar(identifier: .gregorian)
         let today = cal.date(from: DateComponents(year: 2026, month: 12, day: 9))!
@@ -321,7 +406,7 @@ struct RutinTests {
         #expect(back.goal == .cut && back.paceIndex == 2 && back.weeks == 6)
         #expect(back.gymDays == [0: 0, 2: 1, 4: 2] && back.sessionMinutes == 75)
         #expect(back.sportOn && back.sportDays == [5] && back.sportStart == 18 * 60 && back.sportMinutes == 120)
-        #expect(back.sportIntensity == "hard" && back.sportKind == "match" && back.nutritionMode == "strong_cycle")
+        #expect(back.sportIntensity == "hard" && back.sportSlots[0].kind == "match" && back.nutritionMode == "strong_cycle")
         #expect(back.sleepMinutes == 480 && back.anchor == "BED" && back.bed == 23 * 60 && back.allowedRecipeIds == ["r1"])
         // the running block stays: no template, so the approve sends no block choice and nothing asks to re-pick
         #expect(back.blockTemplateId == nil && back.serverDraft(today: today, calendar: cal).block == nil)

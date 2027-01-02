@@ -21,6 +21,7 @@ extension RTModel {
     func blocked(on page: RTPage) -> String? {
         switch page {
         case .rolad where body != nil && !profileComplete: "Add meg a nemed, a születési dátumod és a magasságod — ezekből számolok."
+        case .sport where sportOn && draft.sportSlots.isEmpty: "Adj hozzá egy sportot, vagy válaszd a Nem-et."
         case .het: warnings.first { !$0.mild }?.title
         case .jovahagy where client != nil && net == .offline: "Ehhez internet kell. Amint lesz net, jóváhagyhatod."
         default: nil

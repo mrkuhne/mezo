@@ -13,8 +13,15 @@ public struct EvadSportSlot: Codable, Equatable, Hashable, Sendable {
     public var time: String
     public var durationMin: Int
     public var sport: String
-    public init(dayOfWeek: Int, time: String, durationMin: Int, sport: String) {
+    /// `training` · `match`. Set: kind, place and intensity are this slot's own. nil (the talk's draft, an older server):
+    /// the server keeps today's three.
+    public var kind: String?
+    public var location: String?
+    public var intensityLabel: String?
+    public init(dayOfWeek: Int, time: String, durationMin: Int, sport: String, kind: String? = nil, location: String? = nil,
+                intensityLabel: String? = nil) {
         self.dayOfWeek = dayOfWeek; self.time = time; self.durationMin = durationMin; self.sport = sport
+        self.kind = kind; self.location = location; self.intensityLabel = intensityLabel
     }
 }
 

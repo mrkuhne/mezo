@@ -86,7 +86,7 @@ struct PRVDaySheet: View {
     @State private var picked: PRVDayType?
 
     private var types: [PRVDayType] {
-        PRVDayType.allCases.filter { $0 == .rest || ($0 == .gym && !d.session.isEmpty) || ($0 == .sport && d.sportOn) }
+        PRVDayType.allCases.filter { $0 == .rest || ($0 == .gym && !d.session.isEmpty) || ($0 == .sport && d.draft.sportSessions > 0) }
     }
     var body: some View {
         let type = picked ?? types[0]

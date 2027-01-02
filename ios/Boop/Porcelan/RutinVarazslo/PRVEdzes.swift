@@ -72,20 +72,40 @@ struct PRVColumnsArt: View {
     }
 }
 
-/// 5 · „Sportolsz mellette?" Yes or no as two tiles; with yes, how often, how long and how hard. The sport's own energy
-/// a session sits on top.
+/// 5 · „Sportolsz mellette?" Yes or no as two tiles; with yes, the same card per sport and the same sheet as on the Heti
+/// rend, and how hard it usually is. Every day keeps its own hour, length, kind and place.
 struct PRVSport: View {
     @Environment(RTModel.self) private var d
+    private enum Sheet: Identifiable {
+        case edit(SportPlan), new
+        var id: String { if case .edit(let p) = self { p.sport } else { "new" } }
+    }
+    @State private var sheet: Sheet?
+    /// His training days at their part of the day: the sheet says what collides and how much rest is left.
+    private var gym: [SportPlanGym] {
+        d.gymDays.map { SportPlanGym(dayOfWeek: $0.key, time: RutinDraft.clock(RutinDraft.slotMinute($0.value)), durationMin: d.draft.sessionMinutes) }
+            .sorted { $0.dayOfWeek < $1.dayOfWeek }
+    }
+    private var free: SportKind? {
+        let used = Set(d.draft.sportPlans.map(\.kind))
+        return SportKind.chips.first { !used.contains($0) }
+    }
     private let levels: [(String, String)] = [("Könnyű", "Laza játék, alig izzadsz meg."), ("Közepes", "Rendes edzés, de bírod szusszal."),
                                               ("Kemény", "Meccs vagy kemény edzés: utána elfáradsz."),
                                               ("Változó", "Hol edzés, hol meccs: az átlagával számolok.")]
     var body: some View {
-        PRVStep(step: .sport, title: "Sportolsz mellette?", why: "Mit, hányszor és milyen keményen.") {
+        PRVStep(step: .sport, title: "Sportolsz mellette?", why: "Mit, mikor és milyen keményen.") {
             PCChoiceTiles([true, false], selected: d.sportOn, name: { $0 ? "Igen" : "Nem" },
-                          hint: { $0 ? d.sportName : "Csak az edzéseid számítanak" }, onPick: { d.sportOn = $0 }) { on in
+                          hint: { $0 ? "Van mozgás a kondi mellett" : "Csak az edzéseid számítanak" }, onPick: { d.sportOn = $0 }) { on in
                 PCGlyphSeat(on ? "figure.volleyball" : "moon.zzz.fill", hue: on ? .sky : .neutral, size: 56, centered: true)
             }
             if d.sportOn {
+                VStack(spacing: PC.gap) {
+                    ForEach(d.draft.sportPlans) { p in PHetiRendCard(sport: p) { sheet = .edit(p) } }
+                    if free != nil { PCQuietButton(title: "Új sport", symbol: "plus") { sheet = .new } }
+                }
+            }
+            if d.sportOn, d.volley > 0 {
                 HStack(spacing: 12) {
                     PCSymbol("flame.fill", size: 24).foregroundStyle(PCHue.food.strong)
                     Text("+\(prvK(d.sportKcal)) kcal").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
@@ -97,12 +117,6 @@ struct PRVSport: View {
                 .padding(.horizontal, 18).padding(.vertical, 14)
                 .background { PCPressed(radius: PC.wellRadius) }
                 .accessibilityElement(children: .combine)
-                PCStepper(label: "Hányszor egy héten?", value: "\(d.sportSessions)×",
-                          onDown: { d.sportSessions = max(1, d.sportSessions - 1) }, onUp: { d.sportSessions = min(5, d.sportSessions + 1) })
-                VStack(alignment: .leading, spacing: 10) {
-                    PRVGroupHead(title: "Mennyi ideig?")
-                    PRVChips(options: ["1 óra", "1,5 óra", "2 óra"], selected: d.sportLength) { d.sportLength = $0 }
-                }
                 VStack(alignment: .leading, spacing: 10) {
                     PRVGroupHead(title: "Milyen kemény szokott lenni?")
                     PRVChips(options: levels.map(\.0), selected: d.sportLevel) { d.sportLevel = $0 }
@@ -110,11 +124,18 @@ struct PRVSport: View {
                 }
             }
         }
+        .sheet(item: $sheet) { s in
+            let plan = if case .edit(let p) = s { p } else { SportPlan(sport: (free ?? .other).rawValue) }
+            PSportlapSheet(plan: plan, isNew: s.id == "new", slots: d.draft.sportSchedule, gym: gym,
+                           save: { d.draft.replaceSport($0); sheet = nil },
+                           delete: { d.draft.replaceSport(SportPlan(sport: $0.sport)); sheet = nil })
+                .pcSheetStyle([.large])
+        }
     }
 }
 
-/// 6 · „Mikor edzel?" The training days and their part of the day, the sport days and their start; Atlas can suggest a
-/// week; what it notices (too dense, no rest) is a list, and a serious one holds „Tovább" back.
+/// 6 · „Mikor edzel?" The training days and their part of the day (the sports have theirs on the step before); Atlas can
+/// suggest a week; what it notices (too dense, no rest) is a list, and a serious one holds „Tovább" back.
 struct PRVHet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(RTModel.self) private var d
@@ -139,16 +160,6 @@ struct PRVHet: View {
                     }
                     .padding(.vertical, 4)
                     .background { PCRaised(radius: PC.tileRadius) }
-                }
-            }
-            if d.sportOn {
-                VStack(alignment: .leading, spacing: 12) {
-                    PRVGroupHead(title: d.sportName, value: "\(d.sportDays.count) / \(d.sportSessions) nap")
-                    PRVDayRow(hue: .sky, isOn: { d.sportDays.contains($0) }) { day in
-                        if d.sportDays.contains(day) { d.sportDays.remove(day) } else { d.sportDays.insert(day) }
-                    }
-                    PCStepper(label: "Kezdés", value: "\(d.sportStart):00",
-                              onDown: { d.sportStart = max(6, d.sportStart - 1) }, onUp: { d.sportStart = min(21, d.sportStart + 1) })
                 }
             }
             Button { d.suggestWeek() } label: {

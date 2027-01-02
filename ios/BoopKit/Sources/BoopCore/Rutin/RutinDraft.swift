@@ -33,7 +33,8 @@ public struct RutinSupplement: Codable, Equatable, Hashable, Sendable {
 public struct RutinDraft: Codable, Equatable, Sendable {
     /// 2 = the diet-style step was inserted before „Így oszlik el a heted" (mezo-r36n9.339); a version-1 draft migrates.
     /// 3 = „Láncaid" was inserted after the sleep step (mezo-r36n9.380); version-1 and -2 drafts migrate.
-    public static let currentVersion = 3
+    /// 4 = every sport slot with its own day, hour, length, kind and place (mezo-r36n9.640); older ones migrate.
+    public static let currentVersion = 4
     public var version = RutinDraft.currentVersion
     /// Index into `RutinStep.flow` — where he left off.
     public var step = 0
@@ -58,19 +59,15 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     /// `balanced` · `volume` · `heavy`.
     public var style = "balanced"
     public var sportOn = false
-    public var sport = "volleyball"
-    public var sportSessions = 2
+    /// His sports, slot by slot; read and written through `sportSlots`. Optional so an older saved draft decodes.
+    var sportWeek: [EvadSportSlot]?
     /// `easy` · `moderate` · `hard` · `unknown`.
     public var sportIntensity = "moderate"
-    public var sportMinutes = 90
-    /// `training` · `match`.
+    /// `training` · `match`: for the slots that do not name theirs.
     public var sportKind = "training"
     // A hét
     /// weekday (0 = hétfő) → 0 reggel · 1 délután · 2 este.
     public var gymDays: [Int: Int] = [:]
-    public var sportDays: [Int] = []
-    /// Minutes after midnight.
-    public var sportStart = 19 * 60
     // Mezociklus
     public var blockTemplateId: String?
     public var blockName: String?
@@ -181,10 +178,7 @@ public struct RutinDraft: Codable, Equatable, Sendable {
         gym = max(d.gymDays.count, 1)
         if let m = r?.sessionMinutes { sessionMinutes = m }
         sportOn = !d.sport.isEmpty
-        if let first = d.sport.first {
-            sport = first.sport; sportMinutes = first.durationMin; sportStart = Self.minutes(first.time) ?? sportStart
-            sportDays = d.sport.map(\.dayOfWeek).sorted(); sportSessions = d.sport.count
-        }
+        sportSlots = d.sport
         if let detail = r?.sportDetails.first {
             sportIntensity = detail.intensity ?? sportIntensity; sportKind = detail.kind ?? sportKind
         }
@@ -251,21 +245,19 @@ public struct RutinDraft: Codable, Equatable, Sendable {
         let days = gymDays.keys.sorted()
         let used = Dictionary(grouping: gymDays.values, by: { $0 }).mapValues(\.count)
         let common = used.max { ($0.value, -$0.key) < ($1.value, -$1.key) }?.key
-        let sportSlots = sportOn ? sportDays.sorted().map {
-            EvadSportSlot(dayOfWeek: $0, time: Self.clock(sportStart), durationMin: sportMinutes, sport: sport)
-        } : []
+        let sports = sportOn ? sportSlots : []
         let pace = goal.paces.isEmpty ? nil : goal.paces[min(max(paceIndex, 0), goal.paces.count - 1)]
         return EvadDraft(
             title: "\(goal.title) Rutin", trajectory: goal.trajectory, targetWeightKg: targetWeightKg,
             ratePctPerWeek: targetWeightKg == nil ? pace : nil, startDate: f.string(from: startDate(today: today, calendar: calendar)),
-            weeks: weeks, gymDays: days, gymTime: common.map { Self.clock(Self.slotMinute($0)) }, sport: sportSlots,
+            weeks: weeks, gymDays: days, gymTime: common.map { Self.clock(Self.slotMinute($0)) }, sport: sports,
             sleepAnchor: EvadSleepAnchor(anchor: anchor, time: Self.clock(anchor == "BED" ? bed : wake)),
             allowedRecipeIds: allowedRecipeIds,
             block: blockTemplateId.map { EvadBlockChoice(source: "template", templateId: $0) },
             rutin: EvadRutin(
                 goalKind: goal.rawValue, nutritionMode: nutritionMode, sleepMinutes: sleepMinutes, sessionMinutes: sessionMinutes,
                 gymTimes: days.map { EvadRutinGymTime(dayOfWeek: $0, time: Self.clock(Self.slotMinute(gymDays[$0] ?? 1))) },
-                sportDetails: sportSlots.map { EvadRutinSportDetail(dayOfWeek: $0.dayOfWeek, intensity: sportIntensity, kind: sportKind) },
+                sportDetails: sports.map { EvadRutinSportDetail(dayOfWeek: $0.dayOfWeek, intensity: sportIntensity, kind: $0.kind ?? sportKind) },
                 macroStyle: sendsStyle ? macroStyle : nil, proteinGkgX10: sendsStyle ? styleProteinX10 : nil,
                 fatPctX10: sendsStyle && macroStyle == "custom" ? fatPctX10 : nil))
     }
@@ -278,19 +270,30 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     }
     /// The week the diet style reads: the chosen days, or the counts before the days are placed.
     public var styleGymDays: Int { gymDays.isEmpty ? gym : gymDays.count }
-    public var styleSportDays: Int { sportOn ? (sportDays.isEmpty ? sportSessions : sportDays.count) : 0 }
+    public var styleSportDays: Int { sportDays.count }
 
     /// A new Rutin sends the style he left the step with; a modify only when he changed it.
     var sendsStyle: Bool { macroStyle != nil && (seasonId == nil || macroTouched == true) }
 
     /// A version-1 draft (before the diet-style step) moved one page on from „Így oszlik el a heted".
-    mutating func migrate() {
+    mutating func migrate(_ old: RutinSportV3? = nil) {
         if version == 1 {
             if step >= 13 { step += 1 }
             version = 2
         }
         if version == 2 {
             if step > 23 { step += 1 }                            // v2's „Alvás" was page 23
+            version = 3
+        }
+        if version == 3 {
+            if sportOn, let old, !(old.sportDays ?? []).isEmpty {
+                sportSlots = (old.sportDays ?? []).map {
+                    EvadSportSlot(dayOfWeek: $0, time: Self.clock(old.sportStart ?? 19 * 60), durationMin: old.sportMinutes ?? 90,
+                                  sport: old.sport ?? "volleyball", kind: sportKind)
+                }
+            } else if sportOn, let ask = RutinStep.flow.firstIndex(of: .sport) {
+                step = min(step, ask)                             // „Igen" without a day yet: the sport step asks it now
+            }
             version = RutinDraft.currentVersion
         }
     }
@@ -304,6 +307,14 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     }
 }
 
+/// How a version-3 draft held its sport: one sport, its days on one start and one length.
+struct RutinSportV3: Decodable {
+    var sport: String?
+    var sportDays: [Int]?
+    var sportStart: Int?
+    var sportMinutes: Int?
+}
+
 /// The half-finished wizard on disk: one JSON file in the signed-in user's folder.
 public struct RutinDraftStore: Sendable {
     let file: URL
@@ -314,7 +325,7 @@ public struct RutinDraftStore: Sendable {
     public func load() -> RutinDraft? {
         guard let data = try? Data(contentsOf: file), var d = try? JSONDecoder().decode(RutinDraft.self, from: data),
               (1...RutinDraft.currentVersion).contains(d.version) else { return nil }
-        d.migrate()
+        d.migrate(try? JSONDecoder().decode(RutinSportV3.self, from: data))
         return d
     }
 

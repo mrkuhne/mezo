@@ -15,7 +15,7 @@ struct PRVApproveTests {
     private func model(_ wire: RutinWire, draft: RutinDraft? = nil, store: RutinDraftStore? = nil) -> RTModel {
         var d = draft ?? RutinDraft()
         if draft == nil {
-            d.goal = .cut; d.gymDays = [0: 1, 1: 1, 3: 1, 4: 1]; d.sportOn = true; d.sportDays = [2, 5]
+            d.goal = .cut; d.gymDays = [0: 1, 1: 1, 3: 1, 4: 1]; d.sportOn = true; d.sportSlots = [2, 5].map { EvadSportSlot(dayOfWeek: $0, time: "19:00", durationMin: 90, sport: "volleyball") }
             d.blockTemplateId = "t1"; d.blockName = "Felső-alsó"; d.blockKey = d.blockInputs
         }
         let monday = monday

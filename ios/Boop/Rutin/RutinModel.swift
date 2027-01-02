@@ -36,8 +36,13 @@ import BoopDesign
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored let clock: () -> Date
 
+    /// The sports of his week as it is today; nil = not reachable.
+    @ObservationIgnored let schedule: (() async -> [SportSlot]?)?
+
     init(draft: RutinDraft = RutinDraft(), client: RutinClient?, body: TestadatokStore?, weights: SulyClient?,
-         store: RutinDraftStore?, food: FoodClient? = nil, evad: EvadClient? = nil, clock: @escaping () -> Date = { Date() }) {
+         store: RutinDraftStore?, food: FoodClient? = nil, evad: EvadClient? = nil, schedule: (() async -> [SportSlot]?)? = nil,
+         clock: @escaping () -> Date = { Date() }) {
+        self.schedule = schedule
         self.draft = draft; self.client = client; self.body = body; self.weights = weights; self.store = store
         self.food = food; self.evad = evad
         self.clock = clock
@@ -61,8 +66,15 @@ import BoopDesign
             if let level = p.activityLevel, let i = Self.levels.firstIndex(of: level), draft.step == 0 { draft.activity = i }
         }
         if let t = try? await weights?.trend() { weightKg = t.latestTrendKg }
+        await takeSports()
         await refresh()
         await loadFood()
+    }
+
+    /// A new Rutin opens with the sports he already has: approving it would otherwise empty his week (mezo-r36n9.640).
+    func takeSports() async {
+        guard draft.asksSportsYet, let slots = await schedule?(), !slots.isEmpty, draft.asksSportsYet else { return }
+        draft.takeSchedule(slots)
     }
 
     private func changed() {
@@ -113,7 +125,6 @@ import BoopDesign
     static let minuteSet = [45, 60, 75, 90]
     static let styles = ["balanced", "volume", "heavy"]
     static let intensities = ["easy", "moderate", "hard", "unknown"]
-    static let lengths = [60, 90, 120]
     static let modes = ["even", "by_day", "strong_cycle"]
 
     var goal: Int {
@@ -135,19 +146,12 @@ import BoopDesign
     }
     var style: Int { get { Self.styles.firstIndex(of: draft.style) ?? 0 } set { draft.style = Self.styles[newValue] } }
     var sportOn: Bool { get { draft.sportOn } set { draft.sportOn = newValue } }
-    var sportSessions: Int { get { draft.sportSessions } set { draft.sportSessions = newValue } }
     var sportLevel: Int {
         get { Self.intensities.firstIndex(of: draft.sportIntensity) ?? 1 }
         set { draft.sportIntensity = Self.intensities[newValue] }
     }
-    var sportLength: Int {
-        get { Self.lengths.firstIndex(of: draft.sportMinutes) ?? 1 }
-        set { draft.sportMinutes = Self.lengths[newValue] }
-    }
     var gymDays: [Int: Int] { get { draft.gymDays } set { draft.gymDays = newValue } }
-    var sportDays: Set<Int> { get { Set(draft.sportDays) } set { draft.sportDays = newValue.sorted() } }
-    /// The hour the sport starts.
-    var sportStart: Int { get { draft.sportStart / 60 } set { draft.sportStart = newValue * 60 } }
+    var sportDays: Set<Int> { Set(draft.sportDays) }
     var meals: Int {
         get { draft.meals }
         set { draft.meals = newValue; draft.mealsTouched = true; draft.mealTimes = bestMeals(newValue) }
@@ -158,10 +162,10 @@ import BoopDesign
     var sleepSet: Int? { get { draft.sleepMinutes } set { draft.sleepMinutes = newValue; draft.bed = bed } }
     var anchor: Int { get { draft.anchor == "BED" ? 1 : 0 } set { draft.anchor = newValue == 1 ? "BED" : "WAKE" } }
 
+    /// The training days only: his sports have their own days.
     func suggestWeek() {
         let picks: [[Int]] = [[0, 3], [0, 2, 4], [0, 2, 4, 5], [0, 1, 3, 4, 5], [0, 1, 2, 3, 4, 5]]
         draft.gymDays = Dictionary(uniqueKeysWithValues: picks[min(max(gym, 2), 6) - 2].map { ($0, 1) })
-        draft.sportDays = sportOn ? Array([1, 3, 6, 5, 2].prefix(sportSessions)).sorted() : []
     }
 
     // MARK: Numbers
@@ -192,9 +196,9 @@ import BoopDesign
     }
     var sportKcal: Double {
         if let d = days, let i = (0..<7).first(where: { gymDays[$0] == nil && sportDays.contains($0) }) { return Double(d[i].movementKcal) }
-        return [140.0, 200, 260, 200][sportLevel] * [1, 1.5, 2][sportLength]
+        return [140.0, 200, 260, 200][sportLevel] * Double(draft.sportMinutes) / 60
     }
-    var volley: Int { sportOn ? sportSessions : 0 }
+    var volley: Int { draft.sportSessions }
     var trainDay: Double { preview.map { Double($0.after.trainDayKcal) } ?? base + gymKcal }
     func burn(_ day: Int) -> Double { base + (gymDays[day] != nil ? gymKcal : 0) + (sportDays.contains(day) ? sportKcal : 0) }
     /// What he eats that day, in the chosen nutrition mode.
@@ -229,9 +233,9 @@ import BoopDesign
     }
     var recommendedStyle: String {
         preview?.after.macro?.recommended ?? MacroMath.recommend(goal: draft.goal.rawValue, gymDays: gym,
-            intenseSportDays: intenseSport ? volley : 0, sportDays: volley)
+            intenseSportDays: draft.sportHardSessions, sportDays: volley)
     }
-    var intenseSport: Bool { sportOn && (draft.sportIntensity == "hard" || draft.sportKind == "match") }
+    var intenseSport: Bool { draft.sportHardSessions > 0 }
     /// Egyéni: protein g/kg (1.6…2.6) and fat share (the floor's share … 45 %).
     var customProtein: Double {
         get { Double(draft.proteinGkgX10 ?? styleProtein("balanced")) / 10 }
@@ -274,12 +278,11 @@ import BoopDesign
     var bed: Int { wake - sleep - 15 }
     var sleepText: String { "\(sleep / 60) ó \(String(format: "%02d", sleep % 60))" }
     var bedtime: String { rtTime(bed) }
-    var sportEnd: Int { draft.sportStart + draft.sportMinutes }
-    var sportName: String { draft.sport == "volleyball" ? "Röplabda" : "Sport" }
+    var sportName: String { draft.sportName }
 
     var warnings: [WeekWarning] {
-        WeekWarnings.check(gymDays: gymDays, gymWanted: gym, sportDays: sportOn ? draft.sportDays : [],
-                           sportWanted: sportOn ? sportSessions : 0, sportEndMinute: sportEnd,
+        WeekWarnings.check(gymDays: gymDays, gymWanted: gym, sportDays: draft.sportDays,
+                           sportEndMinute: draft.sportEnd,
                            sportHard: draft.sportIntensity != "easy", bedMinute: ((bed % 1440) + 1440) % 1440, sportName: sportName)
     }
 

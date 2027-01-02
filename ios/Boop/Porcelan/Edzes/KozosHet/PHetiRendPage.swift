@@ -99,10 +99,7 @@ struct PHetiRendPage: View {
             VStack(spacing: PC.gap) {
                 gymCard
                 ForEach(plans) { p in
-                    card(name: p.kind.name, symbol: symbol(p.kind), hue: PEdzes.sport, days: p.chosen,
-                         value: p.perDay || p.varies ? "naponként más" : sportTerms(p.common),
-                         spoken: "\(p.kind.name), \(hetDaysSpoken(p.chosen)), \(p.varies ? "naponként más" : sportTerms(p.common))",
-                         hint: "Megnyitja a szerkesztést") { sheet = .sport(p) }
+                    PHetiRendCard(sport: p, offline: offline) { sheet = .sport(p) }
                 }
                 if let removed {
                     VStack(alignment: .leading, spacing: 8) {
@@ -139,32 +136,11 @@ struct PHetiRendPage: View {
             let none = gym.filter { $0.time == nil }.count
             let same = Set(gym.map(\.time)).count <= 1
             let missing = none == 0 ? nil : none == gym.count ? "még nincs időpontja" : "\(none) napnak még nincs időpontja"
-            card(name: "Kondi", symbol: "dumbbell.fill", hue: PEdzes.gym, days: Set(gym.map(\.dayOfWeek)),
+            PHetiRendCard(name: "Kondi", symbol: "dumbbell.fill", hue: PEdzes.gym, days: Set(gym.map(\.dayOfWeek)),
                  value: missing ?? (same ? hetClock(gym[0].time ?? "") : "naponként más"),
                  spoken: "Kondi, \(hetDaysSpoken(Set(gym.map(\.dayOfWeek)))), " + (missing ?? (same ? "\(hetClock(gym[0].time ?? ""))-kor" : "naponként más időpontban")),
-                 hint: "Az időpontot itt állíthatod") { sheet = .gym }
+                 hint: "Az időpontot itt állíthatod", offline: offline) { sheet = .gym }
         }
-    }
-
-    private func card(name: String, symbol: String, hue: PCHue, days: Set<Int>, value: String, spoken: String, hint: String,
-                      action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            PCTile(padding: PCCalm.padding) {
-                VStack(alignment: .leading, spacing: 16) {
-                    PCCardHead(fallback: symbol, hue: hue, name: name, end: offline ? .none : .chevron)
-                    HetDayDots(days: days, hue: hue)
-                    Text(value).font(PCFont.number(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                        .lineLimit(2).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .buttonStyle(PCPress())
-        .disabled(offline)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
-        .accessibilityHint(offline ? "" : hint)
-        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: Egyszeri események
@@ -218,7 +194,48 @@ struct PHetiRendPage: View {
         let used = Set(plans.map(\.kind))
         return SportKind.chips.first { !used.contains($0) }
     }
-    private func symbol(_ k: SportKind) -> String { HetAlkalom(id: "", date: "", sport: k, name: "").symbol }
+}
+
+/// What repeats every week, on one card: its days as dots and its time. The Heti rend and the Rutin's sport step.
+struct PHetiRendCard: View {
+    let name: String
+    let symbol: String
+    let hue: PCHue
+    let days: Set<Int>
+    let value: String
+    let spoken: String
+    let hint: String
+    var offline = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            PCTile(padding: PCCalm.padding) {
+                VStack(alignment: .leading, spacing: 16) {
+                    PCCardHead(fallback: symbol, hue: hue, name: name, end: offline ? .none : .chevron)
+                    HetDayDots(days: days, hue: hue)
+                    Text(value).font(PCFont.number(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                        .lineLimit(2).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .buttonStyle(PCPress())
+        .disabled(offline)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+        .accessibilityHint(offline ? "" : hint)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+extension PHetiRendCard {
+    init(sport p: SportPlan, offline: Bool = false, action: @escaping () -> Void) {
+        let value = p.perDay || p.varies ? "naponként más" : sportTerms(p.common)
+        self.init(name: p.kind.name, symbol: HetAlkalom(id: "", date: "", sport: p.kind, name: "").symbol, hue: PEdzes.sport, days: p.chosen,
+                  value: value, spoken: "\(p.kind.name), \(hetDaysSpoken(p.chosen)), \(value)", hint: "Megnyitja a szerkesztést",
+                  offline: offline, action: action)
+    }
 }
 
 /// Why there is nothing to show: no net and nothing kept, or the server is silent.
