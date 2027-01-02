@@ -74,7 +74,7 @@ struct NightStoreTests {
         #expect(reader.asked.count == 1)
         #expect(reader.asked.first?.duration == 25_920.0)   // 7 h 12 min
         #expect(reader.asked.first?.end == budapest.date(from: DateComponents(year: 2026, month: 11, day: 10, hour: 6, minute: 17)))
-        #expect(s.pulse?.lowest?.bpm == 46)
+        #expect(s.pulse?.lowest?.bpm == 44)   // the lowest reading, not the lowest average
     }
 
     @Test func asksAgainWhileTheEvaluationIsBeingWritten() async {
@@ -116,7 +116,7 @@ struct NightStoreTests {
         await s.load(day: "2026-11-10")
         #expect(s.pulse == nil)
         await s.load(day: "2026-11-10")
-        #expect(s.pulse?.lowest?.bpm == 46)
+        #expect(s.pulse?.lowest?.bpm == 44)   // the lowest reading, not the lowest average
     }
 
     @Test func aNewLoadForgetsTheLastFailure() async {
