@@ -753,10 +753,12 @@ modify `ConferenceDeliberationEnvelope.java`; tests `ReviewDebateIT`, `PictureWr
 **Files:** `api/feature/character/character.yml` (operation `getIsmerlek`), `character/controller/CharacterController.java`,
 create `character/service/review/IsmerlekFeedService.java`; test `IsmerlekFeedIT`; `ios/scripts/sync-openapi.sh`.
 **Produces:** `GET /api/character/ismerlek` → `IsmerlekResponse { picture{headline,text,generatedAt}?, experts[{expertKey,
-says, portrait, maturity, traits[{text, carries, icon}], opinions[{claimId, text, certainty, hit, all, evidence[], changedAt}]}], debates[{id, question, day, turns[{expertKey,
+says, portrait, maturity, traits[{id, text, why, carries, icon, hit, all, numbers[{label, value}]?, sources[{kind,
+count}], claimIds[]}], opinions[{claimId, text, certainty, hit, all, evidence[], changedAt}]}], debates[{id, question, day, turns[{expertKey,
 text}], outcome, open}] }` (spec §12.5).
 
-- [ ] Failing tests: `aTraitsIconIsOneOfTheFixedKeys`, `hitAndAllCountTheCitedOccasions`, `aSensitiveClaimNeverLeaves`, `certaintyIsOneToThreeFromConfidence`, `evidenceLinesAreInHisWords`,
+- [ ] Failing tests: `aTraitsCountsAreComputedFromItsCitedFactsNotWrittenByTheModel`, `aTraitWithoutABackingPairHasNoNumbers`,
+  `sourcesAreCountedByKindOverTheWindow`, `aTraitsIconIsOneOfTheFixedKeys`, `hitAndAllCountTheCitedOccasions`, `aSensitiveClaimNeverLeaves`, `certaintyIsOneToThreeFromConfidence`, `evidenceLinesAreInHisWords`,
   `anAccountWithNoReviewYetGetsEmptyListsNotAnError`, `anotherUsersDataIsNeverServed`.
 - [ ] Implement · focused ITs + `ArchitectureTest` · `node scripts/gen-codemap.mjs` · docs (`character.md`, `lifelog.md`)
   · merge, deploy, set the one-time owner run for that evening, read the next morning: seven experts asked, the three
@@ -779,7 +781,7 @@ last), `.newCount(since:)` with `NewMarkStore`.
 
 **Files:** from the spike (`spike/atlas-kozpont`: `Porcelan/Atlas/PIsmerlekPage.swift`, the `eyebrow` of `PAtlasTile`,
 `knowCard` in `PAtlasPage.swift`, three routes; round 9: `PAtlasFigureLead`, `PAtlasTraits`, the `figure` of
-`PAtlasTile`, the knowing strip) onto the real store; create `Porcelan/Atlas/PVelemenyPage.swift` (an
+`PAtlasTile`, the knowing strip; round 10: the swipe row of trait cards, `PJellemzoPage` and its route) onto the real store; create `Porcelan/Atlas/PVelemenyPage.swift` (an
 opinion: how sure in three grades, „Mire alapozom” lines, „Így van · Már nem igaz · Nem tudom” with the undo, built
 from the observation page's parts, no occasions chart); modify `Porcelan/Szakertok/PSzakertokPage.swift` (the
 „Vélemények rólad” door opens `.atlasIsmerlek`), `PAbout.swift`, the chat's screen list (Task 14's table).

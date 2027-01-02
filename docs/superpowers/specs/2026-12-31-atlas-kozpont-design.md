@@ -491,6 +491,22 @@ izgalmasabb, valami kép mint a főoldalon ami passzol a témához”):** existi
 - *What this asks of the server (S6):* per expert 2–4 traits (a few words, carries / watch, an icon key from a fixed
   list the phone knows), and per claim the counts of supporting and contrary occasions it cites; the maturity is served.
 
+**Round 10 (owner, 2027-01-02: „az ami visz előre és az amire figyelek kártyák tudnak kattinthatóak lenni és ha
+rámegyünk akkor jöhetne róluk kimutatás hogy miért figyeljük, honnan jöttek adatok, mennyi jött, milyen számokban
+láttunk eredményt akár pozitív akár negatív … legyen pls carousel mindkettő lapozható kártyákkal”):**
+- Both groups are a row of cards to swipe (three or more; one or two fill the row; under each other at the largest
+  text): icon, a few words, the dashed strip and „n / m alkalom”. On „Így ismerlek” one card from every area.
+- A card opens **its breakdown**: the trait and one sentence why, in its area's landscape · „Hányszor láttam” (the
+  strip, „16 alkalomból 15 ezt mutatta, 1 nem”) · „A számokban” (two numbers side by side in equal fields, each with
+  its unit and what it is, never a repeat of the strip) · „Honnan tudom” (the kinds of data and how many of each, from
+  the last four weeks) · „Amit ebből gondolok” (the opinions that rest on it).
+- *What the app knows today:* occasions for and against and the reasoning exist for the pattern engine's
+  observations; an expert's claim has evidence references but no counts, and traits do not exist. *The extension
+  (inside S6, no extra AI cost):* a trait names the claims and the pattern it rests on and the fact ids it cites; the
+  **server counts** the occasions for and against and the sources by kind from those ids, and takes the two numbers
+  from the backing pattern or experiment (with / without averages); a trait with no such pair shows no „A számokban”.
+  The model never writes a number.
+
 Empty: „A szakértőim még nem írtak rólad” + when the next review comes; an expert with nothing says so on its card
 and page; no debate → no group. Names are the areas in his words (`PSzk.area`); never „Szomnológus” in front.
 
