@@ -1337,7 +1337,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   facts already replaced or reopened stay so.
 - **Proof still to come:** the first real proposal that contradicts a known fact, and the first ended fact.
 
-### 2027-01-02 · what was let go about a person can come back, off · (mezo-r36n9.485.52, decision #TBD)
+### 2027-01-02 · what was let go about a person can come back, off · (mezo-r36n9.485.52, decision #363)
 
 - **What changed:** switch `mezo.people.way-back` (`MEZO_PEOPLE_WAY_BACK`, off). `person_fact` records why, when and by what a
   fact was switched off (always); with the switch on the chat note and the „Már nem érvényes” shelf say it, and „Megint
