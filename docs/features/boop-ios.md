@@ -2472,7 +2472,7 @@ by `maSections`, the order is the page's own.
   „Új üzenet” / „Atlas üzenete” line (§ *Atlas's messages of the day*). Under the sentence **the text itself begins and fades out**
   after about five lines (`maReadable`: the message, before the first one that day's brief); a tap on the card, the text or the
   button („Elolvasom” while new, „Tovább olvasom” once read) **opens the whole of it in place**, another tap closes it
-  (owner, 2027-01-02, `mezo-r36n9.648`). Open, it has two quiet buttons: „Beszéljük meg” (the chat) and „Többi üzenet” (the
+  (owner, 2027-01-02, `mezo-r36n9.648`); the tap that opens or closes it is felt. Open, it has two quiet buttons: „Beszéljük meg” (the chat) and „Többi üzenet” (the
   sheet: the day's other messages, the earlier days). A text that fits is shown whole. Opening today's newest message marks it
   read; one that fits is read after two seconds on the screen (`PMaReadWhole`: tab picked, nothing pushed over it, app active).
   What leads is the pure `maLead`: the open text is held (`PMaPage.reading`), so neither a newer message, a rewritten one nor the
