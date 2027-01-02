@@ -94,6 +94,9 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
   `xcrun simctl create "Boop · <issue-id>" "iPhone 17 Pro Max"` → `xcrun simctl boot <udid>` →
   `xcrun simctl install/launch <udid> …`, and pass that device to the simulator tool. Delete yours at the end
   (`xcrun simctl delete <udid>`).
+- **The panel ends on the large iPhone**: before showing the owner anything or ending a turn, attach the simulator
+  panel to the iPhone 17 Pro Max at the default text size (`xcrun simctl ui <udid> content_size large`), never the
+  small phone (CLAUDE.md §Check the screens yourself).
 - **Phone install is exclusive**: only the session that ships installs (`ios/scripts/install-on-phone.sh`); say so
   before running it. On the free team: 3 sideloaded apps and 10 App IDs a week — never create new bundle ids. After
   B1 moves to the paid team, bundle ids are re-registered there once (B1 owns that).
