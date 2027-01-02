@@ -42,10 +42,10 @@ class SkiTest extends AbstractIntegrationTest {
 
     /**
      * Numbers of their own kind nobody looks for a pattern in, with the reason. What is only planned did not happen, and
-     * an experiment day is judged by the experiment itself.
+     * an experiment day is judged by the experiment itself. The evening close is counted through the check-in it writes.
      */
     private static final Set<FactType> NOT_IN_A_SERIES = EnumSet.of(FactType.CALENDAR_EVENT, FactType.SPORT_EVENT,
-        FactType.PLANNED_SESSION, FactType.EXPERIMENT_DAY);
+        FactType.PLANNED_SESSION, FactType.EXPERIMENT_DAY, FactType.DAY_CLOSE);
 
     @Autowired private LifeContext context;
     @Autowired private List<FactReader> factReaders;
