@@ -192,7 +192,7 @@ struct PMaAtlasCard: View {
         .padding(.horizontal, PC.tilePadding).padding(.bottom, whole ? 16 : 8)
         .contentShape(Rectangle())
         // with VoiceOver the card above is the door: a double tap on a paragraph must not take the text away
-        .onTapGesture { if opens, !(open && voiceOver) { toggle() } }
+        .onTapGesture { if opens, !(open && voiceOver) { PCHaptics.play(.tap); toggle() } }
         .accessibilityHidden(!whole)
         .background { PMaReadWhole(textId: textId, whole: fits && !open, onRead: onRead) }
     }
