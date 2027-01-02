@@ -10,7 +10,7 @@ public record Window(int from, int to) {
         return new Window(1 - days, 0);
     }
 
-    /** The {@code days} days after it, without the day itself. */
+    /** The {@code days} days after it, without the day itself; of those only the plans are told. */
     public static Window nextDays(int days) {
         return new Window(1, days);
     }

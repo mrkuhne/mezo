@@ -1,6 +1,7 @@
 # Minden AI funkció mérése Claude-on — záró eredmény (2026-12-28, `mezo-r36n9.534`)
 
 > **Ami ezután történt:** a 4,0 alatti funkciók javítása és újramérése külön oldalon van: [below4.md](below4.md) (`mezo-r36n9.573`).
+> **A közös adatforrásra átállás után újramérve:** [common-source.md](common-source.md) (`mezo-r36n9.585`, 2027-01-02).
 > **Minden funkció egy listában, élő havi költséggel:** [functions-cost.md](functions-cost.md).
 
 **68 funkcióból 10 éri el a 4,9-es pontosságot.** 21 van 4,5 és 4,9 között, 16 van 4,0 és 4,5 között, 21 pedig 4,0 alatt. A funkciók

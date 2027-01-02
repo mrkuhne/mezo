@@ -64,6 +64,8 @@ LifeContext.assemble(user, ContextProfile, day) ──► RenderedContext(text, 
   than a day (goal, targets, season, block, creed, weight trend, recovery…).
 - **`ContextProfile`** says the days and the detail (`HEADLINE` / `FULL`) and may only *exclude* a type, with a reason.
   Everything not excluded is included, also a type that does not exist yet.
+- **The days after the day a text is about are told as plans only** (`LifeContext.intended`): planned facts and skipped
+  plans. Opening yesterday's page does not tell what he did today, and today's logs do not rewrite yesterday's words.
 - **`FactFingerprint`** is a hash of the facts a profile watches, not of the clock or of the wording. A null fingerprint
   means a source failed: never a reason to rewrite. Call `assemble` / `fingerprint` **outside a transaction**, or one
   failing reader marks the caller's transaction for rollback.

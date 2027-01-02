@@ -42,7 +42,7 @@ public class WaterFactReader implements FactReader {
         int ml = rows.stream().mapToInt(WaterLogEntity::getAmountMl).sum();
         WaterLogEntity last = rows.getLast();
         return LifeFact.of(FactType.WATER, last.getId(), day)
-            .headline("Víz: " + HuText.num(ml / ML_PER_LITRE, 1) + " l")
+            .headline("Víz: " + HuText.num(ml / ML_PER_LITRE, 2) + " l")
             .measure(Measure.WATER_ML, ml)
             .recordedAt(last.getCreatedAt())
             .build();
