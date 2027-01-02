@@ -45,7 +45,7 @@ only doors on the cards it has. The same number in two places.
 - `docs/IZLES.md`: no week picker strip (#267), one hero per screen, one unit per card, no filler, no carousel in a card.
 - Saving a schedule replaces the whole list, so a save needs the loaded list. Slots, events and skips need the network;
   only session logs wait offline.
-- iPhone 17 Pro Max only. Backend change: one added operation, no table change.
+- iPhone 17 Pro Max only. Backend: one added operation and optional contract fields (§7), no table change.
 
 ## 4. Approaches
 
@@ -69,7 +69,7 @@ does: a day row opens the day, the foot button opens the routine.
 | # | Element | Sort | What | For the owner |
 |---|---|---|---|---|
 | 1 | Day card, training | K | unchanged | Marad: a mai edzésed és az Indítás. |
-| 2 | Day card, sport | E | name, check, and **új** in front: „18:00 · 120 perc”. A tap opens the session's page (5.2). The check logs the **shown** day | A sport lapja marad mellette, már az időponttal; koppintásra az alkalom részletei nyílnak. |
+| 2 | Day card, sport | E | name, check, and **új** in front: „18:00 · 120 perc”. A tap opens the session's page (5.2). A skipped session stays on the deck, marked „Kihagyva”, so it can be taken back. A watch workout without a plan gets a card on its own day with „Kiegészítem” (új). The check logs the **shown** day; a coming day has no check | A sport lapja marad mellette, már az időponttal; koppintásra az alkalom részletei nyílnak. |
 | 3 | A heti terv | E | The value counts both („5 / 9 alkalom kész”). Closed: seven read-only marks, each day showing gym and sport apart. Open: seven days, each with its sessions in time order (time, name, state). A session row opens that day on the deck, as today. Foot button **„Heti rend beállítása”** (új) | Egy hét van, benne a kondi és a sport időponttal; alatta egy gomb visz a beállításhoz. |
 | 4 | Mezociklus block · Rutin invitation | E | unchanged | Marad. |
 | 5 | A heted terhelése | E | The two dials stay. The card gets a chevron and opens **Terhelés** (5.4) | A két kör marad, koppintásra jön a hat hét. |
@@ -82,10 +82,10 @@ Loading, offline and error stay the tab's own; while the sport week is missing, 
 
 | Element | Sort | For the owner |
 |---|---|---|
-| Name, day, start, length, edzés/meccs, place | K | Mi, mikor, mennyi ideig, hol. |
-| „Megvolt, rögzítem” (the page's filled button); once logged: minutes, RPE, load, kcal and „Módosítás” | E | Egy gomb a rögzítéshez; utána ugyanitt látod és javítod. |
-| „Kihagyom” with the optional reason, and its take-back (today and past days, as now) | E | Kihagyás okkal, visszavonható. |
-| Watch workout waiting to be completed: „Kiegészítem” | E, only when there is one | Ha az óra mérte, innen egészíted ki. |
+| Name, day, start, length, edzés/meccs, place; before a session the one line on starting the watch | K | Mi, mikor, mennyi ideig, hol. |
+| „Megvolt, rögzítem” (the page's filled button); once logged: minutes, RPE, load, kcal, sets, shoulder, note, „az órádról” and „Módosítás” | E | Egy gomb a rögzítéshez; utána ugyanitt látod és javítod. |
+| „Kihagyom” with the optional reason, and its take-back: today as now, and **új** for the coming days of this week. Skipped: the reason and whether it counts, in today's words | E | Kihagyás okkal, visszavonható; most már előre is, a hét végéig. |
+| Watch workout waiting to be completed (length, time range, kcal, average pulse): „Kiegészítem” | E, only when there is one | Ha az óra mérte, innen egészíted ki. |
 | Atlas's one sentence for the session, with „miért?” | E, only when there is one | Egy mondat, ha van mire figyelned (például a vállad). |
 | „Heti rend beállítása” | A | Innen is elérhető. |
 | Countdown, the 6–23 hour strip, the done/planned ring, the week rows, the week's headline | X | Ugyanazt mondják, amit a heti terv és az időpont. |
@@ -99,7 +99,7 @@ One scrolling page; the sheets of the Porcelán kit.
 | **The week**: seven days, each with its gym and sport blocks in time order; updates as he edits | K | Felül egyben látod a hetedet. |
 | **Sportjaid**: one card per sport („Röplabda”, „H · K · Sze · P”, „18:00 · 120 perc”; „naponként más” when they differ). Tap opens the sport sheet. „Új sport” | E | Sportonként egy kártya, nem naponként egy. |
 | **Kondi**: the mezociklus's days with their start time; a tap changes the time for one day or for all. One line: „A napokat a mezociklusod adja.” | E | A kondi napjai itt is látszanak, az időpontjuk átírható. |
-| **Egyszeri események**: coming ones by date; tap edits, „Új esemény”. Past ones are in Előzmények | E | Torna, meccs: most már javítani is lehet. |
+| **Egyszeri események**: coming ones by date; tap edits, „Új esemény”. Past ones leave the list, as today | E | Torna, meccs: most már javítani is lehet. |
 | „Milyen sportot írhatsz be” list | X | A választó úgyis mutatja. |
 
 **The sport sheet.** Sport · days (seven chips, several at once) · start · length · edzés or meccs · „Hol?” (optional) ·
@@ -109,8 +109,8 @@ values · the live „Ez változik” line (shoulder rest, same-time clash) · �
 
 ### 5.4 Terhelés (from Sport → Hét)
 
-K: six weeks of load, gym and sport · E: this week's two amounts and Atlas's sentence · A: „miért?”. X: the two lanes of
-the week (they are the week card).
+K: six weeks of load, gym and sport · E: this week's two loads, the hours of gym, sport and all movement, Atlas's
+sentence, and the note when a session's load is unknown · A: „miért?”. X: the two lanes of the week (they are the week card).
 
 ### 5.5 Izmok és pihenés (from Sport → Test)
 
@@ -120,9 +120,14 @@ the note when a sport's muscle load is unknown. X: figures that only repeat the 
 ### 5.6 Előzmények (új; Sport → Napló plus the gym workouts)
 
 K: one list, newest first, grouped by week; each week's head says how many sessions and how much time · E: a filter
-Minden · Kondi · Sport · a sport row: name, day, minutes, RPE, load; waiting rows say „Küldésre vár” · A: a tap on a sport row
-opens its sheet (all fields, edit, delete) · a tap on a gym row opens that day's „Aznapi mozgás”, as the calendar does.
-Loads four weeks, then „Régebbiek”. X: the lead figures and the RPE mini chart (their trend is in Terhelés).
+Minden · Kondi · Sport · a sport row: name, day, minutes, RPE, load, and the start of its note; waiting rows say „Küldésre vár” · A: a tap on a sport row
+opens its session page (5.2, kcal and every field, edit, delete) · a tap on a gym row opens that day's „Aznapi mozgás”, as the calendar does.
+Loads four weeks, then „Régebbiek”. X: the lead figures, the RPE mini chart and the page's two sentences (the
+trend is in Terhelés, the shoulder in Izmok és pihenés).
+
+### 5.7 Shell of the old Sport page
+
+X: the header's own Atlas door (the „Kérdezz Atlastól” bar stands on every page) and its log button (the „Egyedi sport” row and „+”).
 
 ## 6. Rules
 
@@ -132,31 +137,39 @@ Loads four weeks, then „Régebbiek”. X: the lead figures and the RPE mini ch
 - **Common or per day.** The switch opens by itself when start, length, kind or place differ. Turning it off asks nothing
   but shows the common values before „Mentés”. A newly chosen day takes the common values.
 - **No day chosen:** „Mentés” is disabled and says why. Deleting goes only through „Sport törlése”.
-- **Same time as gym or another sport:** a warning, never a block.
-- **Scope.** A change applies from now on, every week. Past logs never change. Skips stay keyed to day and time; when a
-  save moves a slot of today that is already skipped, the skip is written to the new time.
-- **Count on the week card.** Denominator = planned gym + planned sport + one-off events of the week; a skipped session
-  leaves the denominator, as the server's week does today. An unplanned log does not raise it.
+- **Overlap with gym or another sport:** a warning, never a block. One exception: two sports may not **start at the same
+  minute** of a day, because a skip is stored by day and time and would hide both; the sheet says so and „Mentés” waits.
+- **One card per sport.** An existing card's sport cannot be changed; „Új sport” does not offer one that has a card.
+- **Scope.** A change applies from now on, every week. Past logs never change. Skips stay keyed to day and time. When a save
+  moves a slot he skipped himself this week, that skip is taken back and written at the new time; when the day goes, the
+  skip is taken back. A skip that came from advice is left alone.
+- **Skipping ahead.** Today through Sunday, which the server already allows.
+- **Count on the week card.** Planned = planned gym + planned sport + one-off events, without the skipped ones; done =
+  those planned ones that are done. An unplanned session shows in its day but raises neither number. Today's server count
+  is sport only and includes skips, and a lane item does not say whether it was planned: it gains a `planned` flag.
 - **Gym time.** One PUT of the whole gym schedule with the days unchanged. With no gym slot for a block day the row offers
   to set one. An earlier one-day move may be settled by the server on this save; that is today's server rule.
 - **Offline / failed save.** The editor opens from cache, read-only, with one sentence; a failed save keeps what he typed.
-- **Rutin.** The wizard keeps every existing slot (sport, start, length, place, kind) as a list. Its sport step shows the
-  same sport cards and opens the same sheet on the draft; the hour step keeps only gym. Approving writes the list as it
-  stands.
+- **Rutin.** The wizard keeps every existing slot as a list. Its sport step shows the same sport cards and opens the same
+  sheet on the draft, where the one extra question stays: how hard it is (one answer per sport; the food preview needs
+  it). „Hányszor egy héten” goes: it is the number of chosen days. The hour step keeps only gym. Approving writes the list
+  as it stands, with kind, place and intensity.
 - **Old doors.** Every door to the Sport page (Ma's cards, the room route, previews) opens the session's page or, for a
   recorded one, its sheet. The „+” menu, Napló's Sport row and the detected-movement card keep the shared log sheet.
 
 ## 7. Technical direction (builder's to refine)
 
-- Server: `PUT /api/train/sport-events/{id}` (same body and validation as create, 404 for another owner); `replaceSlots`
-  matches by day, sport **and time** before day and sport. Contract first; no migration.
+- Server: `PUT /api/train/sport-events/{id}` (same body and validation as create, 404 for another owner); `SportLaneItem`
+  gains `planned`; `SeasonSportSlot` and the stored draft JSON gain optional `kind`, `location`, `intensityLabel`, and
+  `replaceSlots` writes them, falling back to today's day + sport match when absent (old drafts, old app). Contract first;
+  no migration.
 - Phone: `SportPlan` (pure, `BoopCore/Sport`): groups slots to sport cards and back; `SportScheduleStore.saveSport` (bulk),
   `updateEvent`; `RutinDraft.sportSlots` replaces the flat sport fields. `WeekPlanClient.putGymSchedule` exists, unused.
   The week card's rows come from `SportOverview.days` (`gym`, `sport` with time).
 - Screens: `ios/Boop/Porcelan/Edzes/` (week card, session page, `HetiRend/`, Terhelés, Izmok és pihenés, Előzmények). The sheet
   logic in `ios/Boop/Sport/` stays; `Porcelan/Sport/PSportPage.swift` and `PSportTabs.swift` go last.
 
-**Order, each step mergeable:** 1 Rutin keeps every slot; the check logs the shown day · 2 event edit on the server ·
+**Order, each step mergeable:** 1 Rutin keeps every slot (server and phone); the check logs the shown day · 2 event edit and the `planned` flag ·
 3 Heti rend with the sheets · 4 week card, sport card, session page · 5 Terhelés, Izmok és pihenés · 6 Előzmények · 7 doors
 re-pointed, Sport page removed, docs. Steps 1–2 need nothing from `.620`. Until step 7 the Sport page stays reachable.
 
@@ -179,7 +192,7 @@ re-pointed, Sport page removed, docs. Steps 1–2 need nothing from `.620`. Unti
 - Doors: `Nap/MaWall.swift:245`, `Nap/MaiPath.swift:219`, `Edzes/EdzesRoom.swift:590`, `Nap/AreaRoom.swift:53-89`, debug
   arguments; `Sport/SportPreview.swift` is also used by `RootView` and `EdzesTerv/PlanPreview`.
 - Log sheet used at `Shell/ShellView.swift:105`, `PNaploPage.swift:286`, `PMaPage.swift:198`, `EdzesRoom.swift:401` (the last
-  passes no date: the bug of step 1).
+  has no date input and prefills from tonight: step 1 gives the sheet a date, and the shown day's planned time and length).
 - Gym history source: `GET /api/train/workouts?from&to` (`TrainClient`).
 - **Traps.** Keep `SportStore.delivered()` and `.onAnyDayChange`; a slot's id changes on every save; the muscle card shows
   recovery when the server answers it, weekly load otherwise; A–B blocks: gym days come from `BlockDaysReader`, never the
@@ -202,7 +215,12 @@ re-pointed, Sport page removed, docs. Steps 1–2 need nothing from `.620`. Unti
   index, roadmap, decision row, `IZLES.md`.
 - Merged, deployed, installed and walked through on his phone; no production data is changed by hand.
 
-## 11. Left to the builder
+## 11. Builder check (2027-01-02)
+
+A fresh agent read this against the code. It found twelve facts without a place, three rules that could not work (the week
+count, the Rutin's kind and place, two sports at one minute) and five open questions. All are settled above, as my calls.
+
+## 12. Left to the builder
 
 Exact spacing, the drawing of the two marks per day, final wording within these meanings, and the session page's figure:
 decided in the spike, which he sees before the build.
