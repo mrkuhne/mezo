@@ -107,101 +107,73 @@ Its stills are the reference for layout; where a task below says otherwise, this
      start at the ring's edge (its middle stays empty, #313). Every disc is a button, VoiceOver „<area>, n dolog”.
      At accessibility text sizes the map becomes a tray of rows (icon · name · count). Its height follows the
      screen width. Areas = the fact topics (`TudasShelves.topicOrder`) joined by name with the observation topics.
-  3. **Under the map: statement cards, one subject each** (fourth look round, 2027-01-02). The third round put
-     headed cards with rows under the map, after `mezo-r36n9.620`'s draft grammar; the owner, with his eight Oura
-     stills: „na várj, ez így nem az igazi, amit én néztem oura referencia az ilyen volt mint a képeken”. What
-     those stills show and what is built: a tall full-width card for one subject, the subject's colour over the
-     whole card, a head (`PCCardHead`: clay icon, name, one short state, chevron), then **one large statement**
-     (`PCFont.display(26)`), one plain sentence, **one graphic**, and at most one wide quiet button
-     (`PCQuietButton`). No list inside a card, no carousel, no small tile. Ours, not Oura's: the clay icons stand
-     bare, the headline face is Outfit, the glass and the drawn lead stay. The spike's `PAtlasFeature.swift` is the
-     reference (`PAtlasFeature`, `PAtlasCardTint`, `PAtlasEvidence`, `PAtlasSteps`, `PAtlasGrowth`). All five
-     stand in one column, 12 pt apart, top to bottom:
-     - **„Igaz még?”** (honey; only with a queue): state „n vár rád”, the first queued fact as a quote, the
-       sentence „Ezt csak egyszer hallottam tőled. Mondd meg, áll-e még, hogy ne építsek tévedésre.”, button
-       „Nézzük át”; the statement does what the button does. Offline the sentence says „Most nem tudom elmenteni
-       a válaszod.” in the warning colour and the button is off.
-     - **„A heted”** (blue; while the week is open): state „n gyors kérdés vár” / „Már csak le kell zárni”, the
-       memoir's title as the statement (without one: „Nézzünk rá együtt a hetedre”), the first sentence of its
-       first paragraph, a strip with one mark a question, lit when answered (an open one wears the colour faintly); the whole card opens the week. A
-       closed week is one row at the foot of the page; a week that has not arrived keeps its door as one row.
-     - **„Így ismerlek”** (teal, pressed: only read): the portrait's first sentence as the statement, the rest
-       under it.
-     - **„Amit észrevettem”** (the pattern's own area colour): state „n megfigyelés”, the strongest built pattern
-       as the statement, one mark for every time Atlas looked, lit where it held (one bar above sixteen), what
-       Atlas saw as the line under the marks, button „Mire alapozom” → the observation page; the head opens the
-       shelf. Nothing built: one row.
-     - **„Amit tudok rólad”** (rose): state „n tény”, the newest of all facts as a quote (never the one „Igaz
-       még?” quotes), „Nemrég tanultam: <date>” (the date never breaks), and the number of facts over the last
-       twelve weeks as one rising line („12 hete: n tény” … „ma”; no line when it did not move); the whole card
-       opens the facts page. No fact: one row.
+  3. **Under the map: cards that say what waits behind them** (fifth look round, 2027-01-02). The fourth round
+     built tall statement cards after the owner's eight Oura stills („na várj, ez így nem az igazi, amit én néztem
+     oura referencia az ilyen volt mint a képeken”): one subject a card, the subject's colour over the whole card,
+     a head, one large statement, one sentence, one graphic, at most one quiet button. That form stays. What the
+     fifth round changed, in his words: „szerintem az nem jó, hogy az Atlas oldalon lévő kártyákra ki van téve 1 db
+     bemutató elem. szerintem inkább egy rövid informatív leírás kéne, hogy miket találsz ezen a kártyán belül és
+     max valami progess vagy csini megjelenítéssel mutatni hogy mennyi info van ott … vagy akár … a jobb felső
+     sarkába a kártyáknak teszünk egy kis piros notification ikont benne egy számmal, hogy mennyi újdonság van
+     ott” and „szerintem az emberek az legyen egy külön kártya, ne az amit tudok rólad része”. So a card never
+     shows one sample of its content: it shows **how many** (one large number with its unit), **one sentence on
+     what is inside**, **one graphic of its richness**, and a **red count of what is new** beside the chevron
+     (`PAtlasBadge`). The spike's `PAtlasFeature.swift` and `PAtlasMosaic.swift` are the reference. One column,
+     12 pt apart, top to bottom:
+     - **„Igaz még?”** (honey; only with a queue): „n dolog vár rád”, „Amit csak egyszer hallottam tőled. Mondd
+       meg, mi áll még, hogy ne építsek tévedésre.”, button „Nézzük át” (the statement does what the button
+       does). Offline the sentence says „Most nem tudom elmenteni a válaszod.” in the warning colour, button off.
+     - **„A heted”** (blue; while the week is open): „n gyors kérdés vár” (none left: „Már csak le kell zárni”),
+       „A heted összefoglalója, és néhány kérdés arról, amit közben észrevettem rajtad.”, a strip with one mark a
+       question; the whole card opens the week. A closed week is one row at the foot; a week that has not
+       arrived keeps its door as one row.
+     - **„Így ismerlek”** (teal, pressed: only read): the portrait, its first sentence large. It is the content
+       itself, not a door, so it keeps its text.
+     - **„Amit észrevettem”** (violet): „n megfigyelés”, „Minták a napjaidból: mi hat az alvásodra, az edzésedre,
+       a kedvedre. Mindegyiknél megmutatom, mire alapozom.”, one bar in two shares („Erre építek: n” · „Még
+       figyelem: n”, `PAtlasSplit`), the red count; the whole card opens the observations page.
+     - **„Amit tudok rólad”** (rose): „n tény”, „Amit elmondtál magadról: szokások, célok, egészség. Bármelyiket
+       kijavíthatod, vagy elfelejtetheted velem.”, the number of facts over twelve weeks as one rising line
+       (`PAtlasGrowth`; none when it did not move), the red count; the whole card opens the facts page.
+     - **„Emberek”** (blue; only with people): „n ember”, „Akikről meséltél, és amit tudok róluk.”, their initials
+       as discs with the names under (`PAtlasFaces`); the whole card opens the people page.
      Loading keeps the map's place and three bones of a card's height; failed and nothing-known keep the
-     three-door tray. Nothing the earlier rounds opened is lost: the week, the review, the shelf, an observation's
-     „Mire alapozom”, the facts.
-     **The independent review of this round** (13 / 18, two Critical, three Important, all fixed in the spike):
-     the week's door vanished while the week had not arrived; a date broke between month and day at the largest
-     text; the facts card folded to a row when no fact was recent; the statements broke into one-word lines at
-     the largest text (they now scale only to `xxxLarge`); the growth line did not say what it counts.
-     `firstSentence` uses the language's sentence rules, so „jan. 3.” does not end one.
-     *For the build:* „n vár rád” counts before the shelf's cap (`TudasShelves.reviewMax`); the growth line needs
-     every fact's `createdAt` (present on the wire) and counts undated facts from the start; an area's „Amit
-     elmondtál” opens the facts page at that area; an area page shows a bone while the facts load.
-     **Colour:** a tint over the whole card (`PAtlasCardTint`; off with Reduce Transparency and Increase
-     Contrast). It is stronger than `.620`'s corner light; which one the four other tabs get is `.620`'s decision
-     with the owner, and a note with his words stands in that issue.
-     **Kit:** S2 ships `PAtlasFeature` in `ios/Boop/Porcelan/Atlas/`; if `.620` lands a kit card of this form
-     first, the Atlas page uses that.
-  **An area's page** (`PTemaPage`) holds everything its badge counts, so the numbers add up, as three headed cards
-  with rows: „Erre építek” · „Ezeket figyelem” (each with „n megfigyelés”, a row opens the observation) ·
-  „Amit elmondtál” („n tény”, the facts as read-only rows, the head's chevron opens the facts page). A facts-only area opens
-  the same page. Empty / loading / failed keep the lead's sentence, the two doors and „A heted”; offline shows the
-  last map under the offline line. „Nothing known” means no fact, no person and no observation.
-  *For the build:* the counts come from `TudasStore.page` and the shelf model of Task 3, never from a second
-  request; offline, „Igaz még?” and „Újra tanulhatsz” are disabled; the lights and the glow are one `Canvas`, no
-  per-frame work.
-- **The shelf's lead** is „Ezeket láttam meg rajtad. Ami nem stimmel, javítsd ki.” The observation page is the
-  weekly page's (`PAHetedObservationPage`) with a `shelf:` parameter, not a second page.
-- **An observation card** holds the sentence about him, what Atlas saw in words („10 hétfői edzésből 8 után
-  láttam.”) and, where it applies, the not-asked line. No ring: it repeated the numbers of the line under it without
-  a label. On a mixed row („Ezeket figyelem”, „Nem rólad szól”, „Amit elengedtem”) the card starts with its topic's
-  icon; on a topic's own page it does not. A row of a topic card on the shelf opens that topic's page with the
-  tapped observation first.
-- **Napló · Tested is two rows in the journal's own row style** (`PNaploRow` in one `PCTray`, between the journal
-  and „Amit rögzítesz”), not the two large cards: „Súly” (line: „Még X kg a célig”, or the weekly pace when there is
-  no goal, or „Még nincs mérésed”; value „84,1 kg”; a round „+” that opens the quick weigh-in, as on the Víz row;
-  the row opens the Súly page) and „Testadatok és célok” (line „A napi alapod”, value „2183 kcal”; without data the
-  line „Add meg a testadataidat és a célod”; the row opens the Testadatok page, where the guided set-up starts).
-  The one-time nudge stays under the tray. The curves, the weekly pace and the goal stay one tap away on their
-  pages. The page is about two screens long, so „Amit a nap hozott” stays in front.
-- **„Ma este”** (Alvás) is one card: Atlas's advice · „Esti levezetés HH:MM-kor” · „Lefekvés HH:MM-kor” (or „Korai
-  lefekvés HH:MM-kor. Ma pihenj többet.”) · tonight's tip · the „Lefekvés emlékeztető” switch row, whose switch goes
-  under its name at accessibility text sizes. The times are the target and the target minus thirty minutes.
-- **What the independent review of the spike added (2027-01-02; no Critical, fixed in the spike before the look):**
-  - *Napló rows never claim „nincs” too early.* While the weight or the body data is loading, the row shows its name
-    only (VoiceOver: „Töltöm…”); after a failed load „A súlyodat most nem érem el.” / „A testadataidat most nem érem
-    el”; an old number read offline says „<age> adat, nincs net” in its line. While the one-time nudge shows, the
-    Testadatok row has no line: the nudge asks. The guided set-up starts from the nudge („Beállítom”) and from the
-    Testadatok page's own „Beállítom” button, one tap from the row.
-  - *The Atlas root keeps „A heted” and the two doors in every state* (nothing known yet, loading, failed, offline):
-    the weekly page and the shelf do not depend on the facts list. The week card is drawn whenever the weekly store
-    exists, as Napló's door was; without a current week it has no state line.
-  - *Ma · Egészség on a past day names the day* under the title, on one line („dec. 29., kedd”).
-  - *Still learning is said once:* while the lead says „Még tanulom a szokásodat · n / 7 nap”, the tiles under it do
-    not repeat „Még tanulom · n / 7 nap”.
-  - *Kept on purpose:* the short grey line under a group's title („mire való”, #354) and the nudge's round „Most
-    nem” button under its card (as on today's Test page).
-  - *Only in the real build:* a changed answer moves the observation to its new group at once (Tasks 3 and 4); the
-    spike's shelf is a fixed list. A card's „n … -ból m után láttam” and the observation page's ring show the same
-    two numbers and the same unit word (Task 5 checks one observation end to end).
-- **Napló · Tested: the owner chose the rows** (2027-01-02: „a tömör sorok jobban tetszenek”).
-- **Swipe-back** was tried by hand on the spike from the shelf, topic, observation, facts and Egészség pages and
-  works (every pushed page goes through `vkPage()`). The real build repeats it by tapping through: a page pushed at
-  launch by a debug flag does not pop by swipe, which is a property of the flag, not of the page.
-- **The spec follows.** §5.1 (the Atlas root: the map, the counts, „Erre építek”), §5.3 (the ring on a card), §5.4 (the landscape) and §5.6 (Tested as two cards) of the spec
-  are brought in line with this section in the first commit after the OK, with the owner's words in the decisions log.
-- **Small fixes that ride along:** a review still opened scrolled (`-pcScrollY`) starts with the shelf behind its
-  header (`PCPage`: `under` starts from the flag, the scroll callback only fires on a change); on Ma's Egészség card the second deviation is not capitalised mid-sentence
-  („Nyugalmi pulzus magasabb, alvás rövidebb a szokásosnál”).
+     three-door tray.
+
+  **The inner pages are mosaics, not lists** (fifth round; his words: „az amit észrevettem és az amit tudok rólad
+  kártyákon belüli részek nagyon ingerszegények, listák végtelen görgetéssel. erre találjunk ki valami sokkal
+  eastheticebb és jobb megoldást”). One pattern on all four, built from `PAtlasMosaic.swift`: a **strip of area
+  discs** to pick from (`PAtlasAreaStrip`, the map's icons; „Mind” first), a row of **chips** that each say how many
+  they hold (`PAtlasChips`), then **tiles in two columns** in their area's colour (`PAtlasMosaic` + `PAtlasTile`:
+  the area's clay icon, the sentence in Outfit 17, one quiet foot, a red „Új” where it is new; one column at the
+  largest text sizes). A mosaic shows **eight tiles, then „Mutasd mindet” with the count** (`limit:`), so no page
+  is an endless scroll and the rows at its foot stay in reach; a new pick starts folded again. A chip or an area
+  that has just emptied falls back to the first one and shows it selected.
+  - **„Amit észrevettem”** (`PEszrevettemPage`): chips „Erre építek” · „Új” (what the card's red count counts) · „Még figyelem” ·
+    „Nem rólad szól”; a tile shows the pattern and how often it held (a thin bar, and under it on a line of its
+    own „9 / 12 alkalom”) and opens „Mire alapozom”. With „Mind” the
+    areas take turns, so the colours mix. „Amit elengedtem” stays a door row at the foot.
+  - **„Amit tudok rólad”** (`PTudasShelfPage`, `.facts`): chips „Mind” · „Új” · „Sokat használom” · „Még nem
+    kellett” · „Ami már nem igaz” (only those that hold something); a tile shows the fact and its date (or „n×
+    segített”, or when it ended) and opens the fact's deck, where it is corrected or forgotten. „Most ne tanulj”
+    stays at the foot. The people are no longer on this page.
+  - **„Emberek”** (new page, `PTudasMode.people`, route `.atlasEmberek`): a tile a person (initial disc, name,
+    relationship, „n dolog”), opening the person's deck.
+  - **An area's page** (`PTemaPage`): the same tiles under „Amit észrevettem” and „Amit elmondtál” (a fact tile
+    opens that fact's own deck over the facts page, route `.atlasTeny(group, fact)`); it still holds everything
+    the area's badge counts.
+  Nothing the lists opened is lost: every observation's „Mire alapozom”, every fact's deck, every person's deck,
+  „Amit elengedtem”, the pause row.
+  *For the build:* „new” needs a real meaning: new since he last opened that page (a per-page last-seen day, kept
+  on the phone); the spike stands in with not-yet-asked observations and the facts of the last two weeks. „n dolog
+  vár rád” counts before the shelf's cap (`TudasShelves.reviewMax`). VoiceOver reads a mosaic column by column;
+  give the two columns one reading order by row. The growth line needs every fact's `createdAt`. The facts page's chips and the card's red count read the
+  uncapped lists (the spike reads the shelves capped at `shelfMax`). The initials on the people card stop at four.
+  **Colour:** a tint over the whole card and tile (`PAtlasCardTint`; off with Reduce Transparency and Increase
+  Contrast). It is stronger than `.620`'s corner light; which one the four other tabs get is `.620`'s decision
+  with the owner, and a note with his words stands in that issue.
+  **Kit:** S2 ships these parts in `ios/Boop/Porcelan/Atlas/`; if `.620` lands a kit card of this form first, the
+  Atlas pages use that.
 
 ## Review Focus
 
@@ -481,8 +453,9 @@ onShelf: (() -> Void)?, onHeted: () -> Void)`. `asTab: false` in this slice (bac
 `onShelf` is optional only so the page can be previewed without a shelf store.
 
 **Content:** the map root of §What the look spike decided („The Atlas root is a map, not a list”), which replaces
-spec §5.1's order: lead with the one number · `PAtlasMap` · five statement cards: „Igaz még?” (only with a queue) · „A
-heted” (while open) · „Így ismerlek” · „Amit észrevettem” · „Amit tudok rólad” (`PAtlasFeature`).
+spec §5.1's order: lead with the one number · `PAtlasMap` · six cards (`PAtlasFeature`): „Igaz még?” (only with a queue) · „A
+heted” (while open) · „Így ismerlek” · „Amit észrevettem” · „Amit tudok rólad” · „Emberek” (only with people); the
+observations, facts, people and area pages are mosaics (`PAtlasMosaic.swift`).
 `PTudasReviewStrip` and `PTudasFreshRow` are not used on this page any more (the facts page keeps its own).
 S1 (the shelf model) merges before this slice, so the map and „Erre építek” read the shelf model from the start. States: full, paused, nothing to review, empty („Még
 keveset tudok rólad”), offline line, loading. Also Create: `ios/Boop/Porcelan/Atlas/PAtlasMap.swift`
@@ -494,7 +467,7 @@ the fact deck is presented so that it covers the bottom bar (as the review cover
 
 - [ ] **Step 1: Failing tests**: `theReviewStripIsAbsentWithAnEmptyQueue` · `thePauseLineBelongsToTheLead`
   (paused → the portrait part's VoiceOver text holds „Szünetel a tanulás”) · `theShelfDoorIsHiddenWithoutAShelf` ·
-  `theTwoCardCountsAddUpToTheLeadNumber` · `aCardWithNothingFoldsToARow` · `theFactsCardNeverQuotesTheReviewCardsFact` · `growthStepsCountUndatedFactsFromTheStart` · `anAreaPageListsAsManyItemsAsItsBadge` (facts + built + watched) ·
+  `theTwoCardCountsAddUpToTheLeadNumber` · `aCardWithNothingFoldsToARow` · `aCardsNewCountIsWhatItsPageMarksNew` · `theSplitBarsTwoSharesAddUpToTheCardsNumber` · `aMosaicFillsBothColumnsEvenly` · `growthStepsCountUndatedFactsFromTheStart` · `anAreaPageListsAsManyItemsAsItsBadge` (facts + built + watched) ·
   `nothingKnownNeedsNoFactNoPersonAndNoObservation` · `aPendingForgetCommitsWhenThePageLeavesTheFront`
   (a `TudasStore` with a fake client: `forget` → `isFront` false → the client saw the delete).
 - [ ] **Step 2: fail** · [ ] **Step 3: build** · [ ] **Step 4: app tests pass**
