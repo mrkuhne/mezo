@@ -19,7 +19,7 @@ struct PChatAnswer: View {
     var cards: PChatActionCards?
     let onReact: (ChatReaction) -> Void
     let onHide: (ChatMemory, Bool) -> Void
-    let onDecide: (TurnMemory.Item, Bool) -> Void
+    let onDecide: (TurnMemory.Item, TurnMemory.Decision) -> Void
     let onUndo: (TurnMemory.Item) -> Void
     let onRetry: () -> Void
     var onDeepen: (() -> Void)? = nil
@@ -265,15 +265,15 @@ struct PChatTurnMemory: View {
     let memory: TurnMemory
     /// His last tap did not go through and the note came back: said under it, never silently.
     var problem: TurnMemoryProblem? = nil
-    let onDecide: (TurnMemory.Item, Bool) -> Void
+    let onDecide: (TurnMemory.Item, TurnMemory.Decision) -> Void
     let onUndo: (TurnMemory.Item) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(memory.proposed) { item in
-                note("Megjegyezném", item.text, note: item.note) {
-                    PCRoundButton("xmark", label: "Ne", size: 40) { onDecide(item, false) }
-                    PCRoundButton("checkmark", label: "Igen, jegyezd meg", filled: true, size: 40) { onDecide(item, true) }
+                note("Megjegyezném", item.text, note: item.note, both: item.canKeepBoth ? { onDecide(item, .keepBoth) } : nil) {
+                    PCRoundButton("xmark", label: "Ne", size: 40) { onDecide(item, .reject) }
+                    PCRoundButton("checkmark", label: "Igen, jegyezd meg", filled: true, size: 40) { onDecide(item, .accept) }
                 }
             }
             ForEach(memory.learned) { item in
@@ -296,17 +296,29 @@ struct PChatTurnMemory: View {
         }
     }
 
-    private func note<Actions: View>(_ title: String, _ text: String, note: String? = nil,
+    private func note<Actions: View>(_ title: String, _ text: String, note: String? = nil, both: (() -> Void)? = nil,
                                      @ViewBuilder actions: () -> Actions) -> some View {
         HStack(alignment: .center, spacing: 12) {
             PCAtlasMark(size: 22)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(PCFont.label).foregroundStyle(PC.ink3)
-                Text(text).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                // Atlas 1.2 / mezo-r36n9.485.20: what accepting would replace, read before the Igen / Ne
-                if let note { Text(note).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(PCFont.label).foregroundStyle(PC.ink3)
+                    Text(text).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                    // Atlas 1.2 / mezo-r36n9.485.20: what accepting would replace, read before the Igen / Ne
+                    if let note { Text(note).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
+                }
+                .accessibilityElement(children: .combine)
+                // mezo-r36n9.485.25: the third answer, when only he knows whether the two sentences exclude each other
+                if let both {
+                    Button(action: both) {
+                        Text("Mindkettő igaz").font(PCFont.label.weight(.semibold)).foregroundStyle(PC.actionText)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .padding(.bottom, -8)   // the word is small, its touch target reaches into the note's own margin
+                    .buttonStyle(PCPress()).accessibilityHint("Megjegyzem, és a régit is megtartom")
+                }
             }
-            .accessibilityElement(children: .combine)
             Spacer(minLength: 4)
             HStack(spacing: 6) { actions() }
         }

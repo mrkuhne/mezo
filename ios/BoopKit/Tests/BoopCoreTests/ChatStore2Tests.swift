@@ -259,7 +259,7 @@ struct ChatStore2Tests {
         let s = store(api(calls: ChatCalls()), source: nil)
         await s.pollTurnMemory(threadId: "t", userMessageId: "u", answerId: "a")
         #expect(s.turnMemory["a"]?.proposed.map(\.text) == ["Este edz"])
-        await s.decide(.init(id: "c1", text: "Este edz"), accept: true, answerId: "a")
+        await s.decide(.init(id: "c1", text: "Este edz"), .accept, answerId: "a")
         #expect(s.turnMemory["a"]?.proposed.isEmpty == true)
         #expect(s.turnMemory["a"]?.learned.map(\.text) == ["Este edz"])
     }
@@ -444,6 +444,21 @@ struct ChatTurnMemoryTests {
         #expect(m.memories.count == 1)
     }
 
+    /// mezo-r36n9.485.25: „Mindkettő igaz” is its own answer to the server, and the sentence is learned.
+    @Test func testKeepBoth_sendsItsOwnAnswerAndLearns() async {
+        let calls = ChatCalls()
+        let item = TurnMemory.Item(id: "c1", text: "Hetente ötször úszom", canKeepBoth: true)
+        let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
+                          send: { _, _, _ in throw PlanFetchError.server },
+                          turnMemory: { _, _ in TurnMemory(proposed: [item]) },
+                          decideCandidate: { _, d in await calls.add(d.rawValue); return "f9" })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.pollTurnMemory(threadId: "t", userMessageId: "u", answerId: "a")
+        await s.decide(item, .keepBoth, answerId: "a")
+        #expect(await calls.log == ["keep_both"])
+        #expect(s.turnMemory["a"]?.learned.first?.factId == "f9")
+    }
+
     @Test func testUndo_forgetsTheAcceptedFact() async {
         let calls = ChatCalls()
         let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
@@ -453,7 +468,7 @@ struct ChatTurnMemoryTests {
                           undoLearned: { item in await calls.add("undo:\(item.factId ?? "-")") })
         let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
         await s.pollTurnMemory(threadId: "t", userMessageId: "u", answerId: "a")
-        await s.decide(.init(id: "c1", text: "Este edz"), accept: true, answerId: "a")
+        await s.decide(.init(id: "c1", text: "Este edz"), .accept, answerId: "a")
         let learned = try! #require(s.turnMemory["a"]?.learned.first)
         await s.undo(learned, answerId: "a")
         #expect(await calls.log == ["undo:f9"])

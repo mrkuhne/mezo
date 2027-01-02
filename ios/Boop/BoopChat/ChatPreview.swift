@@ -95,7 +95,7 @@ enum ChatPreview {
                 open?.hasPrefix("chatLearn") == true ? TurnMemory(learned: [.init(id: "l1", text: "Anna: kedden úszik", personId: "p1")],
                                                  proposed: [.init(id: "c1", text: "A megbeszélésekkel teli napokon gyengébb az esti edzésed."),
                                                             .init(id: "c2", text: "Kedden és csütörtökön edzel este.",
-                                                                  replaces: "Hétfőn és szerdán edzel este.")])
+                                                                  relationLine: "Ezt váltja: Hétfőn és szerdán edzel este.", canKeepBoth: true)])
                     : TurnMemory()
             },
             decideCandidate: { _, _ in if open == "chatLearnFail" { throw PlanFetchError.server }; return nil },

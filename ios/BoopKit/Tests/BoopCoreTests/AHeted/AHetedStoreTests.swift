@@ -59,6 +59,20 @@ struct AHetedStoreTests {
         #expect(s.answered == 1)
     }
 
+    /// mezo-r36n9.485.25: „Mindkettő igaz” goes out as its own answer, and counts as kept in the reward.
+    @Test func keepBothIsSentAndCountsAsKept() async throws {
+        let stub = StubTransport(); Self.script(stub)
+        stub.on("decideFactCandidate", .json(200, #"{"id":"f1","candidateText":"x"}"#))
+        let s = Self.store(stub)
+        await s.load()
+        let ask = try #require(s.current?.candidates.first)
+        s.answer(ask, .both)
+        try await Task.sleep(for: .milliseconds(250))
+        #expect(stub.sent.last { $0.path.hasSuffix("/decision") }?.body == #"{"decision":"keep_both"}"#)
+        let reward = aHetedReward(asks: [ask], verdicts: [ask.id: .both])
+        #expect(reward.aboutKept == 1 && reward.builtOn == [ask.title])
+    }
+
     @Test func alreadyDecidedLeavesTheDeckNotStamped() async throws {
         let stub = StubTransport(); Self.script(stub)
         stub.on("decideFactCandidate", .status(400))

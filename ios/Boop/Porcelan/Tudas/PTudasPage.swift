@@ -25,7 +25,7 @@ struct PTudasScreen: View {
             PTudasShelfPage(onClose: { dismiss() }, openDeck: { deck = $0 }, startReview: { reviewing = true })
                 .accessibilityHidden(deck != nil)  // VoiceOver reads only the open deck, not the page beneath it
             if let deck {
-                PTudasDeck(target: deck, onClose: { self.deck = nil }, onForget: forgot)
+                PTudasDeck(target: deck, onClose: { self.deck = nil }, onForget: forgot, onReopened: reopened)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom))
                     .zIndex(1)
             }
@@ -51,6 +51,11 @@ struct PTudasScreen: View {
         forgetCount += 1
         // a different text each time restarts the toast's timer, so a second forget gets its full undo window
         toast = "Elfelejtettem." + (forgetCount.isMultiple(of: 2) ? "\u{200B}" : "")
+    }
+
+    private func reopened() {
+        commit()   // an open undo window closes first: the toast's „Visszavonom” belongs to a forget
+        toast = "Megint igaz, visszatettem."
     }
 
     private func commit() {

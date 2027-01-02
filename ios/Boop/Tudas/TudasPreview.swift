@@ -10,7 +10,7 @@ import BoopDesign
 
 enum TudasPreview {
     static let ops: Set<String> = ["getLearningPause", "startLearningPause", "endLearningPause", "listFacts", "getPeopleBootstrap", "getKnowledgePortrait", "getFactUsage", "getFactEvidence",
-                                   "updateFact", "confirmFact", "forgetFact", "forgetFactVersion", "updatePersonFact", "undoPersonFact"]
+                                   "updateFact", "confirmFact", "reopenFact", "forgetFact", "forgetFactVersion", "updatePersonFact", "undoPersonFact"]
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var facts: [[String: Any]] = seedFacts()
@@ -61,6 +61,11 @@ enum TudasPreview {
                 if let t = body["factText"] as? String { facts[i]["factText"] = t }
                 if let u = body["includeInPrompt"] as? Bool { facts[i]["includeInPrompt"] = u; facts[i]["mutedReason"] = u ? NSNull() : "user" }
                 return json(facts[i])
+            case "reopenFact":
+                guard let i = facts.firstIndex(where: { $0["id"] as? String == parts.dropLast().last }) else { return (HTTPResponse(status: .notFound), nil) }
+                for k in ["validTo", "endedHow", "canReopen"] { facts[i][k] = nil }
+                facts[i]["ended"] = false
+                return json(facts[i])
             case "forgetFact", "forgetFactVersion":
                 facts.removeAll { $0["id"] as? String == parts.last }
                 return (HTTPResponse(status: .noContent), nil)
@@ -96,7 +101,7 @@ enum TudasPreview {
 
     /// Atlas 3.3 (mezo-r36n9.485.11): a fact whose validity is over (`ended`, `validTo`, `endedHow`).
     private static func ended(_ id: String, _ text: String, _ cat: String, to: String, how: String) -> [String: Any] {
-        var f = fact(id, text, cat, age: 80); f["validFrom"] = "2026-09-01"; f["validTo"] = to; f["ended"] = true; f["endedHow"] = how; return f
+        var f = fact(id, text, cat, age: 80); f["validFrom"] = "2026-09-01"; f["validTo"] = to; f["ended"] = true; f["endedHow"] = how; f["canReopen"] = true; return f
     }
 
     /// Earlier versions of a current fact, newest first.

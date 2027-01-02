@@ -766,8 +766,9 @@ public final class ChatStore2 {
         }
     }
 
-    /// „Megjegyezném” → Igen / Ne. An accepted one moves to „Megjegyeztem” (and can be undone there).
-    public func decide(_ candidate: TurnMemory.Item, accept: Bool, answerId: String) async {
+    /// „Megjegyezném” → Igen / Ne / Mindkettő igaz. An accepted one moves to „Megjegyeztem” (and can be undone there).
+    public func decide(_ candidate: TurnMemory.Item, _ decision: TurnMemory.Decision, answerId: String) async {
+        let accept = decision != .reject
         guard var memory = turnMemory[answerId] else { return }
         let before = memory
         memory.proposed.removeAll { $0.id == candidate.id }
@@ -775,7 +776,7 @@ public final class ChatStore2 {
         turnMemory[answerId] = memory
         turnMemoryProblems[answerId] = nil
         do {
-            let fact = try await api.decideCandidate(candidate.id, accept)
+            let fact = try await api.decideCandidate(candidate.id, decision)
             if accept, let fact, let i = turnMemory[answerId]?.learned.firstIndex(where: { $0.id == candidate.id }) {
                 turnMemory[answerId]?.learned[i].factId = fact
             }

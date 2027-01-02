@@ -257,9 +257,10 @@ public final class AHetedStore {
         do {
             switch (ask.kind, verdict) {
             case (.pattern, _):
-                let d: AHetedPatternDecision = switch verdict { case .yes, .refined: .confirm; case .watch: .monitor; case .no: .reject }
+                let d: AHetedPatternDecision = switch verdict { case .yes, .both, .refined: .confirm; case .watch: .monitor; case .no: .reject }
                 try await client?.decide(pattern: ask.id, d)
             case (.fact, .refined(let text)): _ = try await tudas?.refineCandidate(id: ask.id, text: text)
+            case (.fact, .both): _ = try await tudas?.keepBothCandidate(id: ask.id)
             case (.fact, .no): _ = try await tudas?.rejectCandidate(id: ask.id)
             case (.fact, _): _ = try await tudas?.acceptCandidate(id: ask.id)
             case (.lifeEvent, .refined(let text)): try await client?.decide(lifeEvent: ask.id, accept: true, refinedTitle: text)

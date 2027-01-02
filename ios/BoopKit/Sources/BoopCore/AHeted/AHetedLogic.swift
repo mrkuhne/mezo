@@ -6,6 +6,8 @@ import Foundation
 /// What he answered on one card. `refined` carries his own wording (facts and life events only).
 public enum AHetedVerdict: Codable, Equatable, Hashable, Sendable {
     case yes, watch, no
+    /// „Mindkettő igaz” on a card with `canKeepBoth`: the sentence is learned and the fact it names stays too.
+    case both
     case refined(String)
 }
 
@@ -20,9 +22,13 @@ public struct AHetedAsk: Codable, Equatable, Hashable, Identifiable, Sendable {
     /// A merge proposal's originals, which „Igen” puts to rest (mezo-r36n9.606); nil for every other card, and in a
     /// week cached before the field existed.
     public let mergeSources: [String]?
-    public init(id: String, kind: Kind, eyebrow: String, title: String, detail: String? = nil, mergeSources: [String]? = nil) {
+    /// The server cannot tell whether the sentence replaces the fact it names (mezo-r36n9.485.25): the card also offers
+    /// „Mindkettő igaz”. nil in a week cached before the field existed.
+    public let canKeepBoth: Bool?
+    public init(id: String, kind: Kind, eyebrow: String, title: String, detail: String? = nil, mergeSources: [String]? = nil,
+                canKeepBoth: Bool? = nil) {
         self.id = id; self.kind = kind; self.eyebrow = eyebrow; self.title = title; self.detail = detail
-        self.mergeSources = mergeSources
+        self.mergeSources = mergeSources; self.canKeepBoth = canKeepBoth
     }
     public var isPattern: Bool { kind == .pattern }
     public var isMerge: Bool { mergeSources != nil }
@@ -145,7 +151,8 @@ public func aHetedCandidateAsks(facts: [FactCandidate], events: [AHetedLifeEvent
     let factRows = facts.map { f in
         Row(ask: AHetedAsk(id: f.id, kind: .fact, eyebrow: factEyebrow(f.source), title: f.text,
                            detail: proposalNote(relationLine: f.relationLine, replaces: f.replacesText) ?? f.evidence,
-                           mergeSources: f.source == "merge" ? f.mergeSources : nil),
+                           mergeSources: f.source == "merge" ? f.mergeSources : nil,
+                           canKeepBoth: f.canKeepBoth ? true : nil),
             ownWeek: f.source == "weekly_review" && f.weekStart == reviewed, at: f.createdAt ?? .distantPast)
     }
     let eventRows = events.map { e in
@@ -228,7 +235,7 @@ public func aHetedReward(asks: [AHetedAsk], verdicts: [String: AHetedVerdict]) -
     func v(_ a: AHetedAsk) -> AHetedVerdict? { verdicts[a.id] }
     let builtOn = asks.compactMap { a -> String? in
         switch v(a) {
-        case .yes?: a.title
+        case .yes?, .both?: a.title
         case .refined(let text)?: text
         default: nil
         }
@@ -237,7 +244,7 @@ public func aHetedReward(asks: [AHetedAsk], verdicts: [String: AHetedVerdict]) -
         patternsAnswered: patterns.filter { v($0) != nil }.count, patternsTotal: patterns.count,
         patternsYes: patterns.filter { v($0) == .yes }.count, patternsWatch: patterns.filter { v($0) == .watch }.count,
         aboutAnswered: about.filter { v($0) != nil }.count, aboutTotal: about.count,
-        aboutKept: about.filter { if case .refined = v($0) { true } else { v($0) == .yes } }.count,
+        aboutKept: about.filter { if case .refined = v($0) { true } else { v($0) == .yes || v($0) == .both } }.count,
         rejected: asks.filter { v($0) == .no }.count,
         builtOn: builtOn, waiting: asks.filter { v($0) == nil }.count)
 }

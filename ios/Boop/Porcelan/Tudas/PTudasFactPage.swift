@@ -9,6 +9,7 @@ struct PTudasDeck: View {
     let target: TudasDeckTarget
     let onClose: () -> Void
     let onForget: (TudasForgotten) -> Void
+    let onReopened: () -> Void
     @State private var page: String?
 
     private var group: TudasGroup? { store?.page?.group(target.groupID) }
@@ -23,7 +24,7 @@ struct PTudasDeck: View {
                         ForEach(Array(group.facts.enumerated()), id: \.element.id) { i, f in
                             PTudasFactPage(fact: f, groupName: group.name, symbol: PTudasLook.groupSymbol(group), hue: hue,
                                            index: i, count: group.facts.count, onForget: { forget(f) },
-                                           onForgetEarlier: { forgetEarlier(f, $0) })
+                                           onForgetEarlier: { forgetEarlier(f, $0) }, onReopen: { await reopen(f) })
                                 .containerRelativeFrame(.horizontal)
                                 .id(f.id)
                         }
@@ -71,6 +72,18 @@ struct PTudasDeck: View {
         onForget(.fact(f.id))
     }
 
+    /// „Megint igaz”: once the server has it, the fact leaves this group for its own, so the deck steps to a neighbour.
+    private func reopen(_ f: TudasFact) async -> String? {
+        guard let store else { return TudasStore.offlineLine }
+        let facts = group?.facts ?? []
+        if let error = await store.reopen(factID: f.id) { return error }
+        if let i = facts.firstIndex(where: { $0.id == f.id }), facts.count > 1 {
+            page = facts[i + 1 < facts.count ? i + 1 : i - 1].id
+        }
+        onReopened()
+        return nil
+    }
+
     private func forgetEarlier(_ f: TudasFact, _ e: TudasEarlier) {
         guard let store, store.canWrite else { return }
         store.forgetWording(factID: f.id, text: e.text)
@@ -92,6 +105,8 @@ struct PTudasFactPage: View {
     let count: Int
     let onForget: () -> Void
     let onForgetEarlier: (TudasEarlier) -> Void
+    /// Returns a Hungarian error line, or nil when the fact is current again.
+    let onReopen: () async -> String?
     @State private var editing = false
     @State private var busy = false
     @State private var note: String?
@@ -132,7 +147,7 @@ struct PTudasFactPage: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(groupName.uppercased()).font(PCFont.label).tracking(1.2).foregroundStyle(isPerson ? PC.ink3 : hue.text)
                     .accessibilityHidden(true)
-                Text(fact.text).font(PCFont.display(27, .semibold, relativeTo: .title)).foregroundStyle(fact.muted ? PC.ink2 : PC.ink)
+                PAHetedText(fact.text).font(PCFont.display(27, .semibold, relativeTo: .title)).foregroundStyle(fact.muted ? PC.ink2 : PC.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel("\(groupName), \(index + 1). a \(count)-ből: \(fact.text)")
                     .accessibilityAddTraits(.isHeader)
@@ -362,10 +377,18 @@ struct PTudasFactPage: View {
                     action("pause.fill", "Most ne\nhasználd", "Most ne használd") { setUse(false) }
                 }
             }
+            if fact.canReopen {
+                action("checkmark", "Megint\nigaz", "Megint igaz") { reopen() }
+            }
             action("trash", "Felejtsd el", "Felejtsd el", destructive: true, run: onForget)
         }
         .disabled(!canWrite || busy)
         .opacity(canWrite ? 1 : 0.5)
+    }
+
+    private func reopen() {
+        busy = true; note = nil
+        Task { note = await onReopen(); busy = false }
     }
 
     private func setUse(_ use: Bool) {

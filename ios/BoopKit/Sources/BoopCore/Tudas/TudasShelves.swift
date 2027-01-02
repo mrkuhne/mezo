@@ -48,6 +48,8 @@ public struct TudasFact: Identifiable, Equatable, Sendable {
     /// A fact whose validity is over; its line is „nov. 28-ig · lezártad”. Both nil/false for a current fact.
     public var ended: Bool = false
     public var endedLine: String? = nil
+    /// The ended fact can be made current again („Megint igaz”, mezo-r36n9.485.25).
+    public var canReopen: Bool = false
 }
 
 /// One earlier version of a fact: the dated caption („nov. 28-ig · újabb váltotta”) and the old wording.
@@ -223,7 +225,8 @@ public enum TudasShelves {
                       TudasEarlier(whenText: whenLine(until: h.until, how: h.how, thisYear: thisYear), text: h.text)
                   },
                   ended: f.ended == true,
-                  endedLine: f.ended == true ? whenLine(until: f.validTo, how: f.endedHow, thisYear: thisYear) : nil)
+                  endedLine: f.ended == true ? whenLine(until: f.validTo, how: f.endedHow, thisYear: thisYear) : nil,
+                  canReopen: f.ended == true && f.canReopen == true)
     }
 
     /// „nov. 28-ig” from `yyyy-MM-dd`: the short date without the day's full stop, then „-ig”. A day of another year

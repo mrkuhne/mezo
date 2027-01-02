@@ -66,14 +66,16 @@ public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
     public var ended: Bool?
     public var endedHow: String?
     public var history: [FactHistoryEntry]
+    /// „Megint igaz” may be tapped on this ended fact (mezo-r36n9.485.25); nil when the server says nothing.
+    public var canReopen: Bool?
 
     public init(id: String, text: String, category: String, source: String, includeInPrompt: Bool = true,
                 reinforcementCount: Int = 0, mutedReason: String? = nil, createdAt: Date? = nil,
                 lastReinforcedAt: Date? = nil, patternTitle: String? = nil, ownerConfirmedAt: Date? = nil,
                 autoLearned: String? = nil, validFrom: String? = nil, validTo: String? = nil, ended: Bool? = nil,
-                endedHow: String? = nil, history: [FactHistoryEntry] = []) {
+                endedHow: String? = nil, history: [FactHistoryEntry] = [], canReopen: Bool? = nil) {
         self.validFrom = validFrom; self.validTo = validTo; self.ended = ended; self.endedHow = endedHow
-        self.history = history
+        self.history = history; self.canReopen = canReopen
         self.id = id; self.text = text; self.category = category; self.source = source
         self.includeInPrompt = includeInPrompt; self.reinforcementCount = reinforcementCount
         self.mutedReason = mutedReason; self.createdAt = createdAt; self.lastReinforcedAt = lastReinforcedAt
@@ -83,7 +85,7 @@ public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
     enum Keys: String, CodingKey {
         case id, factText, text, category, source, includeInPrompt, reinforcementCount, mutedReason, createdAt
         case lastReinforcedAt, patternTitle, ownerConfirmedAt, autoLearned
-        case validFrom, validTo, ended, endedHow, history
+        case validFrom, validTo, ended, endedHow, history, canReopen
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -96,7 +98,7 @@ public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
                   createdAt: c.date(.createdAt), lastReinforcedAt: c.date(.lastReinforcedAt),
                   patternTitle: c.str(.patternTitle), ownerConfirmedAt: c.date(.ownerConfirmedAt),
                   autoLearned: c.str(.autoLearned), validFrom: c.str(.validFrom), validTo: c.str(.validTo),
-                  ended: c.bool(.ended), endedHow: c.str(.endedHow), history: history)
+                  ended: c.bool(.ended), endedHow: c.str(.endedHow), history: history, canReopen: c.bool(.canReopen))
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: Keys.self)
@@ -112,6 +114,7 @@ public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
         try c.encodeIfPresent(validFrom, forKey: .validFrom); try c.encodeIfPresent(validTo, forKey: .validTo)
         try c.encodeIfPresent(ended, forKey: .ended); try c.encodeIfPresent(endedHow, forKey: .endedHow)
         if !history.isEmpty { try c.encode(history, forKey: .history) }
+        try c.encodeIfPresent(canReopen, forKey: .canReopen)
     }
 }
 
@@ -131,9 +134,12 @@ public struct FactCandidate: Decodable, Identifiable, Equatable, Sendable {
     public let relationLine: String?
     /// `source == "merge"`: the current texts of the facts „Igen” would replace with this one; else empty.
     public let mergeSources: [String]
+    /// „Mindkettő igaz” may be answered (mezo-r36n9.485.25); false when the server says nothing.
+    public let canKeepBoth: Bool
 
     enum Keys: String, CodingKey {
         case id, candidateText, category, source, evidence, weekStart, createdAt, derivedFromMessageId, replacesText, relationLine, mergeSources
+        case canKeepBoth
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -144,6 +150,7 @@ public struct FactCandidate: Decodable, Identifiable, Equatable, Sendable {
         replacesText = c.str(.replacesText).flatMap { $0.isEmpty ? nil : $0 }
         relationLine = c.str(.relationLine).flatMap { $0.isEmpty ? nil : $0 }
         mergeSources = ((try? c.decodeIfPresent([String].self, forKey: .mergeSources)) ?? nil) ?? []
+        canKeepBoth = c.bool(.canKeepBoth) ?? false
     }
 }
 
