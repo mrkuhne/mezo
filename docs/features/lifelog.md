@@ -162,6 +162,10 @@ model directly binds `CallLabels.direct()`.
   reader whose rows change without him marks them so; otherwise every closed text would be written again each night.
 - **A text about an hour of the day** (the sentence after a check-in) neither tells nor signs what came later: the
   `about` filter of `LifeContext.assemble`. The day's water is one sum without an hour, so it is left out of that one.
+  Its prompt tells no goals or targets, and the diary is background: measured, both drew the sentence away from the hour.
+- **An entry without an hour says so.** When a shown fact has none (most gym sets, a late meal), the text ends with one
+  line that forbids a part of the day or an order for it (`ContextRenderer.NO_HOUR`). Without it the models invented
+  „délelőtt” and „utána”.
 - **The suggestion of a week that is over stays:** it would speak of the goals of today.
 - **A text notes itself in `AiOutputStates`,** never through `FreshnessGate`: the gate holds every `RewritableText`, so that would
   be a bean cycle.
