@@ -373,7 +373,7 @@ The look (OK ②) is one spike round for all five screens, with the plan (OK ③
 - **Nine sessions are working, four of them on these files.** Slices wait as in §8; each fetches and rebases right
   before its merge (CLAUDE.md §Parallel sessions).
 - **The new sleep page is not final.** §6.2 is re-checked against the merged page before S4 is built.
-- **Napló grows.** Three new elements against one door leaving; the spike is judged on the smallest iPhone at the
+- **Napló grows.** Three new elements against one door leaving; the spike is judged on the iPhone 17 Pro Max (#361) at the
   largest text size first.
 - **„Atlas” may read as the chat.** The lead says at once what the tab is; the chat keeps its bar on every page.
   If he reads it wrong at the spike, the label changes, nothing else.
@@ -426,7 +426,7 @@ case for the Egészség page, the fate of the `VKTab` enum.
 - [ ] Ma's Egészség card is drawn every day and opens the page, on a past day as of that day
 - [ ] The bedtime reminder is re-scheduled after a change without opening the Edzés tab (§7.4, test first)
 - [ ] The chat opens `atlas`, `egeszseg`, `alvas`, `suly`, `testadatok`, `a_heted`; an old `test` card still opens a page
-- [ ] The approved spike's five screens: empty, loading, error and offline states, the smallest iPhone at the largest text size, reduced motion, VoiceOver labels, swipe-back from every pushed page; no emoji, no „Mezo”
+- [ ] The approved spike's five screens: empty, loading, error and offline states, the iPhone 17 Pro Max (#361) at the largest text size, reduced motion, VoiceOver labels, swipe-back from every pushed page; no emoji, no „Mezo”
 - [ ] `design-taste`: no súlyos problem in any cell of the matrix for the five screens
 - [ ] `xcodebuild test` for BoopKit and Boop; backend focused ITs and `ArchitectureTest` with Testcontainers; `gen-codemap`; `lint-docs` 0 errors / 0 stale
 - [ ] `docs/features/boop-ios.md`, the companion feature doc, the feature index, `docs/IZLES.md` („Így néz ki most az app”), the decisions log, a dated milestone entry

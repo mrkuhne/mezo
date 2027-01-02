@@ -31,7 +31,7 @@ One `feat/atlas-kozpont-s<n>` branch per slice, cut from fresh `origin/main`.
   `docs/IZLES.md` (read both before any visible change).
 - One lead per page, one coloured card per page, one primary button per page; a door card carries its name only;
   no count nobody acts on; a swipeable row floats free with page dots; cards run the full width.
-- Nothing truncated or broken mid-word on the iPhone SE (3rd generation) at
+- Nothing truncated or broken mid-word on the iPhone 17 Pro Max (the only iPhone screens are checked on, #361) at
   `accessibility-extra-extra-extra-large`; every touched control has a VoiceOver label; swipe-back from every pushed page.
 - Parity: every row of spec §6.1–6.5 ends reachable at its new home (in front or one tap away) unless §5 lists it
   under *Elhagynám* and the owner agreed at the look OK.
@@ -140,18 +140,25 @@ Its stills are the reference for layout; where a task below says otherwise, this
      Loading keeps the map's place and three bones of a card's height; failed and nothing-known keep the
      three-door tray.
 
-  **The inner pages are mosaics, not lists** (fifth round; his words: „az amit észrevettem és az amit tudok rólad
+  **The inner pages are coloured cards, not lists** (fifth round; his words: „az amit észrevettem és az amit tudok rólad
   kártyákon belüli részek nagyon ingerszegények, listák végtelen görgetéssel. erre találjunk ki valami sokkal
   eastheticebb és jobb megoldást”). One pattern on all four, built from `PAtlasMosaic.swift`: a **strip of area
   discs** to pick from (`PAtlasAreaStrip`, the map's icons; „Mind” first), a row of **chips** that each say how many
-  they hold (`PAtlasChips`), then **tiles in two columns** in their area's colour (`PAtlasMosaic` + `PAtlasTile`:
+  they hold (`PAtlasChips`), then **one card a row, all of one size**, in their area's colour (`PAtlasStack` + `PAtlasTile`:
   the area's clay icon, the sentence in Outfit 17, one quiet foot, a red „Új” where it is new; one column at the
   largest text sizes). A mosaic shows **eight tiles, then „Mutasd mindet” with the count** (`limit:`), so no page
   is an endless scroll and the rows at its foot stay in reach; a new pick starts folded again. A chip or an area
   that has just emptied falls back to the first one and shows it selected.
+  *Sixth round (2027-01-02), his words:* „legyenek az amit tudok rólad és az amit észrevettem oldalon belül a kártyák
+  egy sorosak és akkor mindegyik egy méretű kártya lesz, most a két soros nem jó mert eltérő méretűek. a progress csík
+  tetszik, de nekem az jobban tetszett, amikor szaggatott vonalból építettük fel, szóval a 12 alkalmasnál pl 12 csík
+  van és az színes amennyi már megvan.” So: one column, every card as tall as the tallest shown (`PAtlasEqualRows`;
+  natural heights at the accessibility sizes), and the bar is **a mark for every occasion** (`PAtlasMarks`: 12 occasions
+  are 12 marks, the ones that held are lit). A number keeps its unit (non-breaking space). Only the people page stays
+  in two columns (`PAtlasMosaic`): its tiles are short and alike. *For the build:* decide the marks above about 30
+  occasions (the real data decides; a mark must stay visible), and check how tall the longest real fact makes the rest.
   - **„Amit észrevettem”** (`PEszrevettemPage`): chips „Erre építek” · „Új” (what the card's red count counts) · „Még figyelem” ·
-    „Nem rólad szól”; a tile shows the pattern and how often it held (a thin bar, and under it on a line of its
-    own „9 / 12 alkalom”) and opens „Mire alapozom”. With „Mind” the
+    „Nem rólad szól”; a tile shows the pattern and how often it held (a mark for every occasion, and under them „9 / 12 alkalom”) and opens „Mire alapozom”. With „Mind” the
     areas take turns, so the colours mix. „Amit elengedtem” stays a door row at the foot.
   - **„Amit tudok rólad”** (`PTudasShelfPage`, `.facts`): chips „Mind” · „Új” · „Sokat használom” · „Még nem
     kellett” · „Ami már nem igaz” (only those that hold something); a tile shows the fact and its date (or „n×
@@ -166,8 +173,7 @@ Its stills are the reference for layout; where a task below says otherwise, this
   „Amit elengedtem”, the pause row.
   *For the build:* „new” needs a real meaning: new since he last opened that page (a per-page last-seen day, kept
   on the phone); the spike stands in with not-yet-asked observations and the facts of the last two weeks. „n dolog
-  vár rád” counts before the shelf's cap (`TudasShelves.reviewMax`). VoiceOver reads a mosaic column by column;
-  give the two columns one reading order by row. The growth line needs every fact's `createdAt`. The facts page's chips and the card's red count read the
+  vár rád” counts before the shelf's cap (`TudasShelves.reviewMax`). The growth line needs every fact's `createdAt`. The facts page's chips and the card's red count read the
   uncapped lists (the spike reads the shelves capped at `shelfMax`). The initials on the people card stop at four.
   **Colour:** a tint over the whole card and tile (`PAtlasCardTint`; off with Reduce Transparency and Increase
   Contrast). It is stronger than `.620`'s corner light; which one the four other tabs get is `.620`'s decision
@@ -455,7 +461,7 @@ onShelf: (() -> Void)?, onHeted: () -> Void)`. `asTab: false` in this slice (bac
 **Content:** the map root of §What the look spike decided („The Atlas root is a map, not a list”), which replaces
 spec §5.1's order: lead with the one number · `PAtlasMap` · six cards (`PAtlasFeature`): „Igaz még?” (only with a queue) · „A
 heted” (while open) · „Így ismerlek” · „Amit észrevettem” · „Amit tudok rólad” · „Emberek” (only with people); the
-observations, facts, people and area pages are mosaics (`PAtlasMosaic.swift`).
+observations, facts and area pages are equal cards one a row, the people page two columns (`PAtlasMosaic.swift`).
 `PTudasReviewStrip` and `PTudasFreshRow` are not used on this page any more (the facts page keeps its own).
 S1 (the shelf model) merges before this slice, so the map and „Erre építek” read the shelf model from the start. States: full, paused, nothing to review, empty („Még
 keveset tudok rólad”), offline line, loading. Also Create: `ios/Boop/Porcelan/Atlas/PAtlasMap.swift`
@@ -467,7 +473,7 @@ the fact deck is presented so that it covers the bottom bar (as the review cover
 
 - [ ] **Step 1: Failing tests**: `theReviewStripIsAbsentWithAnEmptyQueue` · `thePauseLineBelongsToTheLead`
   (paused → the portrait part's VoiceOver text holds „Szünetel a tanulás”) · `theShelfDoorIsHiddenWithoutAShelf` ·
-  `theTwoCardCountsAddUpToTheLeadNumber` · `aCardWithNothingFoldsToARow` · `aCardsNewCountIsWhatItsPageMarksNew` · `theSplitBarsTwoSharesAddUpToTheCardsNumber` · `aMosaicFillsBothColumnsEvenly` · `growthStepsCountUndatedFactsFromTheStart` · `anAreaPageListsAsManyItemsAsItsBadge` (facts + built + watched) ·
+  `theTwoCardCountsAddUpToTheLeadNumber` · `aCardWithNothingFoldsToARow` · `aCardsNewCountIsWhatItsPageMarksNew` · `theSplitBarsTwoSharesAddUpToTheCardsNumber` · `anObservationHasOneMarkPerOccasion` · `growthStepsCountUndatedFactsFromTheStart` · `anAreaPageListsAsManyItemsAsItsBadge` (facts + built + watched) ·
   `nothingKnownNeedsNoFactNoPersonAndNoObservation` · `aPendingForgetCommitsWhenThePageLeavesTheFront`
   (a `TudasStore` with a fake client: `forget` → `isFront` false → the client saw the delete).
 - [ ] **Step 2: fail** · [ ] **Step 3: build** · [ ] **Step 4: app tests pass**
