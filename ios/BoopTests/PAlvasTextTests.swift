@@ -110,6 +110,18 @@ struct PAlvasTextTests {
                                  unit: " ütés percenként")?.state == "Ma 55, átlagosan 53 ütés percenként.")
     }
 
+    /// mezo-r36n9.628: between what the pulse moved, in one sentence.
+    @Test func theNightsPulseSaysItsRange() throws {
+        func pulse(_ low: Double, _ high: Double) throws -> NightPulse {
+            try #require(NightPulse((0..<12).map { .init(at: Double($0) / 12, bpm: $0 == 2 ? high : $0 == 8 ? low : (low + high) / 2) }))
+        }
+        let p = try pulse(46.4, 60.7)
+        #expect(PAlvasText.pulse(p, average: 52) == "Percenként 46 és 61\u{a0}ütés között mozgott, átlagosan 52\u{a0}volt.")
+        #expect(PAlvasText.pulse(p, average: nil) == "Percenként 46 és 61\u{a0}ütés között mozgott, átlagosan 54\u{a0}volt.")
+        #expect(PAlvasText.pulse(p, average: 44) == "Percenként 46 és 61\u{a0}ütés között mozgott.")
+        #expect(PAlvasText.pulse(try pulse(50, 50.2), average: 50) == "Végig percenként 50\u{a0}ütés volt.")
+    }
+
     @Test func theEveningSaysWhyTheDarknessIsMissing() {
         #expect(PAlvasText.leftOut(nil, darkness: .told) == nil)
         #expect(PAlvasText.leftOut("Nem írtál be étkezést.", darkness: .notAsked) == "Nem írtál be étkezést.")

@@ -74,7 +74,7 @@ struct NightStoreTests {
         #expect(reader.asked.count == 1)
         #expect(reader.asked.first?.duration == 25_920.0)   // 7 h 12 min
         #expect(reader.asked.first?.end == budapest.date(from: DateComponents(year: 2026, month: 11, day: 10, hour: 6, minute: 17)))
-        #expect(s.pulse?.lowest?.bpm == 46)
+        #expect(s.pulse?.lowest?.bpm == 44)   // the lowest reading, not the lowest average
     }
 
     @Test func asksAgainWhileTheEvaluationIsBeingWritten() async {
@@ -116,7 +116,7 @@ struct NightStoreTests {
         await s.load(day: "2026-11-10")
         #expect(s.pulse == nil)
         await s.load(day: "2026-11-10")
-        #expect(s.pulse?.lowest?.bpm == 46)
+        #expect(s.pulse?.lowest?.bpm == 44)   // the lowest reading, not the lowest average
     }
 
     @Test func aNewLoadForgetsTheLastFailure() async {
@@ -245,5 +245,57 @@ struct NightChartTests {
     @Test func aFewReadingsAreNoCurve() {
         #expect(NightPulse((0..<11).map { .init(at: Double($0) / 11, bpm: 50) }) == nil)
         #expect(NightPulse((0..<12).map { .init(at: Double($0) / 12, bpm: 50) })?.average == 50)
+    }
+
+    private func pulse(_ low: Double, _ high: Double) throws -> NightPulse {
+        try #require(NightPulse((0..<24).map { .init(at: Double($0) / 24, bpm: $0 == 3 ? high : $0 == 15 ? low : (low + high) / 2) }))
+    }
+
+    /// mezo-r36n9.628: the pulse chart carries numbers; a few round ones, whatever the night's range.
+    @Test func thePulseStandsOnAScaleOfRoundNumbers() throws {
+        #expect(try pulse(46, 61).scale.ticks == [50, 55, 60])
+        #expect(try pulse(48, 73).scale.ticks == [50, 60, 70])
+        #expect(try pulse(44, 101).scale.ticks == [60, 80, 100])
+        #expect(try pulse(46, 61).scale.low == 46)
+        #expect(try pulse(46, 61).scale.high == 61)
+        // a flat night is not blown up to a mountain: it runs in the middle of its own scale
+        let flat = try pulse(50, 52).scale
+        #expect(flat.low == 45 && flat.high == 57)
+        #expect(flat.ticks == [45, 50, 55])
+        for low in stride(from: 38.0, through: 70, by: 1.3) {
+            for span in stride(from: 0.0, through: 90, by: 3.7) {
+                #expect((2...4).contains(try pulse(low, low + span).scale.ticks.count), "\(low) + \(span)")
+            }
+        }
+    }
+
+    /// The curve is a five-minute average; its two ends are readings, also when both fell in the same five minutes.
+    @Test func theRangeIsWhatWasMeasured() throws {
+        let from = Date(timeIntervalSince1970: 1_800_000_000), to = from.addingTimeInterval(20 * 300)
+        func buckets(_ low: Int, _ high: Int) -> [HeartRateBucket] {
+            (0..<20).map { i in
+                let s = from.addingTimeInterval(Double(i) * 300)
+                return HeartRateBucket(start: s, end: s.addingTimeInterval(300), avg: 50, min: i == low ? 43 : 49, max: i == high ? 71 : 51)
+            }
+        }
+        for (low, high) in [(4, 12), (7, 7), (0, 19), (19, 0)] {
+            let p = try #require(NightPulse(buckets(low, high), from: from, to: to))
+            #expect(p.lowest?.bpm == 43 && p.highest?.bpm == 71 && p.average == 50)
+            #expect(p.points.count == 22)
+            #expect(p.points.map(\.at) == p.points.map(\.at).sorted() && p.points.allSatisfy { (0...1).contains($0.at) })
+        }
+        // one reading in every five minutes (a ring): the curve as it is
+        let ring = (0..<20).map { i in
+            let s = from.addingTimeInterval(Double(i) * 300)
+            return HeartRateBucket(start: s, end: s.addingTimeInterval(300), avg: 50 + Double(i % 3), min: 50 + Double(i % 3), max: 50 + Double(i % 3))
+        }
+        #expect(NightPulse(ring, from: from, to: to)?.points.count == 20)
+        #expect(NightPulse(Array(buckets(1, 2).prefix(11)), from: from, to: to) == nil)
+    }
+
+    @Test func theEndsOfTheNightsPulseAreItsOwnPoints() throws {
+        let p = try pulse(46.4, 60.7)
+        #expect(p.lowest == .init(at: 15.0 / 24, bpm: 46.4))
+        #expect(p.highest == .init(at: 3.0 / 24, bpm: 60.7))
     }
 }

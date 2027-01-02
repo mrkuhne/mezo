@@ -18,6 +18,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2027-01-02 — The slept time in one line, and numbers on the night's pulse (`mezo-r36n9.628`).** On the sleep page `PAlvasLength(besideFigure:)` tries one line at three sizes before it breaks between the hours and the minutes (`ViewThatFits`); at the accessibility sizes it stays stacked. `PCNightPulse` draws a scale of two to four round numbers at the right (`NightPulse.scale`, BoopCore; a flat night gets 12 beats) and numbers both its lowest and its highest point; `PAlvasText.pulse` says the range and the average in one sentence, which VoiceOver reads. Where the pulse is drawn, the steps and the hour axis keep the same `PCNightPulse.scaleWidth` free, so the three share one time axis. The curve is a 5-minute average; the night's one lowest and one highest reading are points of their own on it, so the two ends are what was measured. An hour label that would run into the bed or wake pill is left out.
+
 > **2027-01-02 — A daytime sleep is its own sleep (`mezo-r36n9.618`, decision #359).** A sleep that begins at 10:00 or later
 > and ends the same day is never the night. `SleepNightBuilder` splits one Health read into nights and
 > `buildDaytimeSleeps` (this replaces „a session that ends between 14:00 and 18:00 is dropped”), `HealthSync` sends the
