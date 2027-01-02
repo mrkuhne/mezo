@@ -246,6 +246,11 @@ spec:
             # MEZO_ATLAS_DECISION_ENGINE.
             - name: MEZO_ATLAS_SETTLE_CONFLICTS
               value: "true"
+            # Atlas way back for person facts (mezo-r36n9.485.52): what was let go about a person is said in the chat and on
+            # the knowledge page, and "Megint igaz" makes it current again. Off until the owner says so. Rollback: "false";
+            # facts he brought back stay. Why a fact was switched off is recorded whatever this says.
+            - name: MEZO_PEOPLE_WAY_BACK
+              value: "false"
             # Atlas 5.1 (mezo-r36n9.485.16, decision in docs/atlas-memory/MEMORY_IMPLEMENTATION_PROGRESS.md): the hourly
             # memory health check. It only watches: nothing in Atlas's answers changes and nothing is written into the
             # memory. The token is what .github/workflows/memory-watch.yml sends; optional, so a missing secret closes

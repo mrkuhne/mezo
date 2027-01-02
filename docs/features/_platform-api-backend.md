@@ -14,6 +14,8 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 ---
 
 
+> **2027-01-02 — reviewed after the way back for person facts (`mezo-r36n9.485.52`, no mechanism change).** One new error key in both bundles (parity kept): `PERSON_FACT_NOT_RESTORABLE` (409).
+
 > **2027-01-02 — reviewed after the settled contradictions (`mezo-r36n9.485.25`, no mechanism change).** One new error key in both bundles (parity kept): `COMPANION_FACT_ALREADY_CURRENT` (409).
 
 > **2027-01-02 — the day signal and the series (`mezo-r36n9.585`, slices 5–6).** `GET /api/lifelog/versions?from&to` joined the contract (at most 62 days; [`lifelog.md`](lifelog.md) §4). New error key `COMPANION_METRIC_WITHOUT_SOURCE`: a number series was asked for that no fact carries.

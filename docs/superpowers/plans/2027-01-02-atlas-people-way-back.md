@@ -32,7 +32,7 @@ The visible half of finding B1 (`mezo-r36n9.485.46`).
 - [ ] Forgetting the source message takes the way back away (test)
 - [ ] No let-go text reaches a prompt (test)
 - [ ] Focused ITs, `ArchitectureTest`, full backend suite, BoopKit + Boop tests, codemap, lint-docs 0/0
-- [ ] Look: smallest iPhone, largest text, VoiceOver, swipe-back, offline; separate review before the owner sees it
+- [ ] Look (iPhone 17 Pro Max): default and largest text, VoiceOver, swipe-back, offline; separate review before the owner sees it
 - [ ] Docs: companion.md, boop-ios.md, MEMORY_LIFECYCLE_SPEC.md, rollout, progress log, decision
 - [ ] Merged, deployed off, app on the phone; switched on only with the owner's named OK
 

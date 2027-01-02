@@ -51,6 +51,13 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 
 > **2026-12-31 — reviewed after `mezo-r36n9.595` (no companion change).** Only the test double `FakeCompanionLlm` learned to answer the sleep evaluation; the evaluation itself is `BoopNightService` ([`boop-ios.md`](boop-ios.md)).
 
+> **2027-01-02 — what was let go about a person can come back (`mezo-r36n9.485.52`, switch `mezo.people.way-back` /
+> `MEZO_PEOPLE_WAY_BACK`, off in production, decision #TBD).** `person_fact` records why, when and by what message or day a fact was
+> switched off (`retired_how`: replaced · retracted · undone; always, whatever the switch says). With the switch on the turn
+> memory carries `letGo`, `PersonResponse` carries `letGoFacts`, and
+> `POST /api/people/{personId}/facts/{factId}/restore` („Megint igaz”) makes one current again. Rules:
+> [`MEMORY_LIFECYCLE_SPEC.md`](../atlas-memory/MEMORY_LIFECYCLE_SPEC.md) §A fact about a person that was let go.
+
 > **2027-01-02 — contradicting facts are settled (`mezo-r36n9.485.25`, switch `mezo.companion.atlas.settle-conflicts`
 > / `MEZO_ATLAS_SETTLE_CONFLICTS`, on in production since 2027-01-02, decision #358).** With the switch on: a REQUEST_CONFIRMATION proposal
 > with a current target says „Ezt váltja: …” and accepting or refining it supersedes that fact (`CandidateReplacement.replaced`,

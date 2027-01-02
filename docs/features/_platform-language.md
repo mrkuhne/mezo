@@ -14,6 +14,8 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 ---
 
 
+> **2027-01-02 — reviewed after the way back for person facts (`mezo-r36n9.485.52`, no mechanism change).** One new error key in both bundles (parity kept): `PERSON_FACT_NOT_RESTORABLE` (409).
+
 > **2027-01-02 — reviewed after the settled contradictions (`mezo-r36n9.485.25`, no mechanism change).** One new error key in both bundles (parity kept): `COMPANION_FACT_ALREADY_CURRENT` (409).
 
 > **2027-01-02 — one new message (`mezo-r36n9.585`, slice 6).** `COMPANION_METRIC_WITHOUT_SOURCE` in both message files.
