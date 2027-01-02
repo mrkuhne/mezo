@@ -67,14 +67,13 @@ public struct PCSheetHead: View {
     var scene: String?
     var closeLabel: String
     let onClose: () -> Void
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ title: String, scene: String? = nil, closeLabel: String = "Bezárom", onClose: @escaping () -> Void) {
         self.title = title; self.scene = scene; self.closeLabel = closeLabel; self.onClose = onClose
     }
 
-    private var figure: Bool { scene.map { PCFigure.shows($0, sex: sex, typeSize: typeSize) } ?? false }
+    private var figure: Bool { scene.map { PCFigure.shows($0, typeSize: typeSize) } ?? false }
 
     public var body: some View {
         HStack(alignment: .bottom, spacing: 8) {

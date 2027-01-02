@@ -4,6 +4,13 @@
 jóváhagyta, a keretet összesen 10 dollárra emelte, és a kört a teljes appra kiterjesztette: „nézd át kérlek az összes többi featuert
 az appban, mindenhova le kéne generálni a szükséges képeket. al oldalakra is, onboardinghoz mindenképpen, daily checkinhekhez is.”
 
+> **2027-01-02, 9. kör (`mezo-r36n9.611`): az alak már nem a felhasználó tükre, hanem maga Atlas.** A férfi és a női
+> képek kikerültek az appból; mind a 102 jelenetben a kis robot áll, mindenkinek ugyanaz, és segít, nem ő végzi a
+> tevékenységet. Hogy melyik jelenetben mit csinál: [`08-atlas-robot-jelenetek.md`](08-atlas-robot-jelenetek.md); a
+> kutatás: [`09-atlas-robot-kutatas.md`](09-atlas-robot-kutatas.md); a szabályok: `.claude/skills/atepites/kanon.md` §6.
+> Ebből a lapból a **2. rész (hol látszanak a képek) érvényes tovább**, a jelenetkulcsok nem változtak. Az alábbi
+> szabályokból a tükörre, a nemre és a ruhára vonatkozó sorok már történet.
+
 ## Szabályok
 
 - Képernyőnként egy jelenet, a fejrészben vagy a nagy kártyán.

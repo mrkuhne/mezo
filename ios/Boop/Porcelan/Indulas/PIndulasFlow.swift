@@ -6,7 +6,6 @@ import BoopDesign
 /// area colour, white porcelain and the action colour only (decision #274).
 struct PIndulasFlow: View {
     @State private var model: IndulasModel
-    @Environment(\.pcFigureSex) private var profileSex
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(RutinHub.self) private var rutinHub: RutinHub?
     /// Page 18's Rutin wizard; leaving or finishing it ends the first run.
@@ -45,7 +44,6 @@ struct PIndulasFlow: View {
                     removal: .move(edge: model.forward ? .leading : .trailing).combined(with: .opacity)))
         }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: model.page)
-        .environment(\.pcFigureSex, model.sex ?? profileSex)
         .pcHaptic(.error, trigger: model.problem) { _, now in now != nil }
         .fullScreenCover(item: $launch, onDismiss: { Task { await model.finish() } }) { l in
             if let rutinHub { RutinWizardCover(launch: l, hub: rutinHub) }
@@ -312,7 +310,7 @@ struct PIFactRow: View {
 
 // MARK: - 1. Rólad
 
-/// 3 · „Szia, ‹név›. Férfi vagy nő?" The two tiles carry the two figures; from here every scene follows the choice.
+/// 3 · „Szia, ‹név›. Férfi vagy nő?" Two plain tiles: the answer feeds the calculations, the pictures show Atlas for everyone.
 struct PINemPage: View {
     @Bindable var m: IndulasModel
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -333,10 +331,6 @@ struct PINemPage: View {
         let picked = m.sex == sex
         return Button { m.pick(sex: sex) } label: {
             VStack(spacing: 10) {
-                if !typeSize.isAccessibilitySize, let n = PCFigure.name("profil", sex: sex) {
-                    Image(n, bundle: .main).resizable().scaledToFit().frame(height: 190)
-                        .frame(height: 170, alignment: .top).clipped().accessibilityHidden(true)
-                }
                 HStack(spacing: 8) {
                     Text(name).font(PCFont.tile).foregroundStyle(PC.ink)
                     if picked {

@@ -134,3 +134,75 @@ stay calm: the bar sits over the top, the title and text over the bottom.
 
 Trap: a style sentence that starts with a noun phrase („A small icon object …”) is drawn as one more object. Say what the subject
 is first, then „It is rendered as …”.
+
+## Round p1 — proof round: a porcelain figure and a robot in place of the man and woman (2026-12-31, `mezo-r36n9.611`)
+
+Throwaway, on `spike/atlas-alak-proba` only; nothing of it is in the app on main. Why: a per-user character builder
+would mean 91 regenerated pictures per look, so two casts that need no builder were tried in the same four scenes
+(`reggel`, `etel`, `iras`, `suly`), with today's picture as the pose reference (image 1) and an identity picture (image 2).
+
+| Cast | Identity picture | Scenes kept | Note |
+|---|---|---|---|
+| Porcelain figure, man / woman (`porc-a-m`, `porc-a-f`) | today's candidate-2 person, skin and hair as one cream-white bisque porcelain, painted eyes, clothes kept slate blue and off-white | `pc-fig-<scene>-porc-a-<m\|f>` (8 cuts) | the face holds across the four scenes; the man's `reggel` was redone once (the top came out cream) |
+| Robot, small companion (`robot-c`) | rounded cream porcelain shell, slate-blue arms, dark visor with two glowing eyes, the woven ring on the chest | `pc-fig-<scene>-robot-c` (4 cuts) | `iras` redone once (it wore the reference's trousers); the visor of `etel` and `iras` carries a small reflection |
+| Robot, adult build (`robot-a`) | humanoid shell, oval face screen | not cut, overview sheet only | wore the reference's clothes until told not to; reads cold |
+| `porc-b-m`, `robot-b` | whole statue with porcelain clothes; android with a human face | not continued | paler and broader smile; uncanny |
+
+Runner: `scripts/proba.py sheets | scenes <cast> [<scene>#2]`, flux-3.1 edit at 1K, 0.03 USD a picture, 28 pictures,
+**0.84 USD of the 1.50 the owner approved** („Mindkettőt mutasd — Porcelánalak és robot ugyanabban a négy jelenetben,
+kb. 1,5 dollár”); ledger 11.943 → 12.783. Raw pictures are stored as WebP in `raw/p1/`. Shown in the app with the DEBUG
+switch `-pcCast porc|robot` (`PCFigure.name`). Stills: `../screens/p1/`.
+
+### Round p1, Atlas-role step (2026-12-31)
+
+Ten more pictures in the same round: two identity pictures (`atlas-lap` chosen, `atlas-lap-b`), seven scenes of Atlas in
+his own roles (`etel`, `iras`, `reggel`, `lab`, `beszelget`, `kihagy`, and the full-screen `hajnal` at 2K) and one redo
+(`beszelget-2`: the body ended in the air). Script `scripts/atlas.py`, drawn from the identity picture alone. Round p1
+stands at 38 pictures, 1.17 of 1.50 USD; ledger total 13.113 USD. Nothing of this round is in the shipped app.
+
+### Round p1, second proof: face and helper role (2027-01-02)
+
+Nine more pictures after the research (`09-atlas-robot-kutatas.md`): two face variants (`atlas-arc-b` larger eyes with a
+light point, `atlas-arc-c` with a small mouth line), five helper scenes (`lab-s`, `lab-t`, `futas-s`, `reggel-s`,
+`piheno-s`) and two scenes with the mouth face (`etel-atlas-c`, `kihagy-atlas-c`). Cut for the trial switch
+`-pcCast segito` as `pc-fig-{lab,futas,reggel,piheno}-robot-s` (`lab` from `lab-t`: the stand behind him in `lab-s` was
+cut in half). Round p1 stands at 47 pictures, 1.44 of 1.50 USD; ledger total 13.383 USD. Nothing is in the shipped app.
+
+## Round p1, motion trial: blink and glowing ring (2027-01-02)
+
+Owner's idea: two small motions made from still pictures. Two edits of the finished `reggel-s` picture
+(`atlas.py motion reggel-s`): `pc-fig-reggel-s-atlas-pislog-p1` (eyes closed) and `-ragyog-p1` (chest ring lit), 0.06 USD,
+both right first time and pixel-aligned with the base. `scripts/motion-cut.py` (since replaced by `scripts/atlas-cut.py`) gave them the base picture's matte and
+keeps only the changed part: `cut/r8/pc-fig-reggel-robot-s-pislog.png`, `-ragyog.png` (the base `pc-fig-reggel-robot-s`
+was re-cut from the same matte). Round p1: 49 pictures, 1.50 of 1.50 USD; ledger total 13.443 USD.
+
+## Round a1 — the whole set: Atlas in all 102 scenes, with his two motions (2027-01-02, `mezo-r36n9.611`)
+
+Owner's OK: „Mehet, 9 dollár — Pislogás mindenhol, ragyogás ahol Atlas hozzád szól; főág és telefon is”. **Spent: 7.83 USD
+of 9.00** (240 pictures; ledger total 21.273 USD). The man and woman pictures of rounds 7–8 left the app; their raw and
+cut files stay here as history.
+
+| What | How many | Made with | Cost |
+|---|---|---|---|
+| Scenes, cut-out (`pc-fig-<key>`) | 95 (5 kept from round p1, 90 new) | `atlas-set.py scenes`, flux-3.1 edit at 1K from the identity picture | 0.03 each |
+| Scenes, full-screen (`pc-ind-<scene>`, 1320×2351 JPEG) | 7 (`hajnal` kept from p1, 6 new) | the same at 2K, 9:16 | 0.06 each |
+| Redone scenes | 26 | a `#<version>` on the key; the newest version is the accepted one | 0.03 each |
+| Whole-body identity picture | 1 (`pc-fig-atlas-lap-w-a1`) | from the set's own `suly`; whole-body scenes drawn from the frontal one came out lanky | 0.03 |
+| Blink stills (`…-pislog`) | 94 (87 cut-outs, 7 full-screen) | `atlas-set.py motion <tag> pislog`, an edit of the accepted picture | as the scene |
+| Glow stills (`…-ragyog`) | 22 (15 cut-outs, 7 full-screen; `ind-hajnal` twice) | `atlas-set.py motion <tag> ragyog` | as the scene |
+
+- **The accepted picture of each key** is in `manifest/atlas-set.json`; the raws are stored as WebP (quality 90).
+- **Tone** (`scripts/tone.py`): pictures drawn from the chubby identity picture came out with a pinkish cast and
+  redder eyes, so every picture's top corners are balanced to one grey and a red eye hue is turned back to amber.
+- **Cut** (`scripts/atlas-cut.py <lift binary> <work dir> <key>…`, lift binary = `swiftc -O scripts/lift.swift`): tone →
+  Vision lift of the whole frame → `clean.py … 840` → the catalog entry. No copy is written under `cut/`.
+- **Motion stills are cut down to what moves.** A redrawn picture differs a little everywhere, so only the eyes' place
+  in the visor (blink) or the ring and its halo (glow) is kept, on a transparent canvas of the base's size. On a
+  cut-out the eyes are found from what went dark between the two pictures; on a full-screen scene in the base alone,
+  and the ring by its four colour families. Look at every still over its base before shipping it.
+- **No blink** for the eight scenes whose eyes are already closed in joy (`siker`, `ci-mood-3`, `ci-stress-1`,
+  `ci-hunger-1`, `ci-pain-1`, `ci-digestion-3`, `ci-connection-3`, `ci-day-3`).
+- **Three paid results arrived late**: a network error stopped batch 13 while it waited; `fal.mjs collect <batch>`
+  fetched the three finished requests the ledger named. Nothing was paid twice.
+- **Accepted small flaws**: a faint dark blob on the visor (`joslat`, `ci-hunger-3`), a light band on the visor's top
+  (`far`), a soft reflection on the visor (`viz`), numbers on the tiles of `ind-beszel`.

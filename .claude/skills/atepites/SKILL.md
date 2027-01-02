@@ -93,7 +93,7 @@ between that version and today's parity list is the work.
 One run comfortably holds **one rebuild unit**:
 
 - up to about **3,000 lines of existing view code**, or about **8 screens and sheets**;
-- at most **two new patterns** (`kanon.md` §9) and about **5 new scenes** (10 pictures: man and woman);
+- at most **two new patterns** (`kanon.md` §9) and about **5 new scenes** (one picture each, plus its motion stills);
 - one hot spot at most (the kit *or* the shell, not both, unless the run is about them).
 
 Bigger than that → split along the navigation: the page and its inner tabs first, then its pushed pages, then its
@@ -174,8 +174,9 @@ Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/`
 2. A new picture only when no existing one fits. Write a batch `A/prompts/s<N>.batch.json` (copy the newest one's
    shape), then `node A/scripts/fal.mjs plan A/prompts/s<N>.batch.json` (no paid call; must print `FITS`) before
    `run`, then `A/scripts/lift.swift` (cut-out) and `A/scripts/clean.py` (edge).
-3. **Character pictures:** identity references are the candidate-2 man and woman (`kanon.md` §6) plus, for a hard
-   pose, a good sibling picture as the first reference. Always **man and woman**, same scene.
+3. **Character pictures:** the character is Atlas, one picture for everyone (`kanon.md` §6); he helps, he never does
+   the activity. The scene builder, the identity references and the steps are in `kepek.md` §5.4
+   (`A/scripts/atlas-set.py`, `atlas-cut.py`).
    **Icons** (`pc-ico-<key>`): text only, no reference picture and no man/woman pair: a line in
    `A/prompts/icons.json` (the subject first, then the shared `_style` sentence), `A/scripts/icons.py <round> <cap>
    <key>` writes the batch, `A/scripts/cut-ico.sh <raw> <key>` cuts it; then the symbol names go into

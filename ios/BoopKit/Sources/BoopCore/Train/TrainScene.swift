@@ -1,6 +1,6 @@
 import Foundation
 
-/// Which picture stands for a training or a sport (`pc-fig-<scene>-<m|f>`): the day's own muscles decide, then its name,
+/// Which picture stands for a training or a sport (`pc-fig-<scene>`): the day's own muscles decide, then its name,
 /// and an unknown day shows a plain lift, an unknown sport the one who ties a shoe.
 public enum TrainScene {
     public static let anyWorkout = "suly", anySport = "sport"

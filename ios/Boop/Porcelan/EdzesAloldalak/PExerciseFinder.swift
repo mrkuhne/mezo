@@ -18,7 +18,6 @@ struct PExerciseFinder<Top: View>: View {
     @State private var pinned = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private static var trayRows: Int { 12 }

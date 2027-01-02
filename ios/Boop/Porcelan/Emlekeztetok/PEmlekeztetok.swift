@@ -111,9 +111,8 @@ struct PEmlBackPage<Content: View, Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
     @ViewBuilder var content: Content
 
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
-    private var leads: Bool { scene.map { PCFigure.shows($0, sex: sex, typeSize: typeSize) } ?? false }
+    private var leads: Bool { scene.map { PCFigure.shows($0, typeSize: typeSize) } ?? false }
 
     var body: some View {
         PCPage(tab: .ma) {

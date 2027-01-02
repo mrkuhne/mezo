@@ -3,17 +3,16 @@ import SwiftUI
 import UIKit
 #endif
 
-// ATLAS · Porcelán — the character and the card built round it (round 7, owner 2026-12-17). One person, the user's
-// mirror, goes through all five pages; Atlas's own voice stays the Atlas mark (`PCAtlasMark`). Every page has ONE scene
-// card, and it is the page's only coloured card.
+// ATLAS · Porcelán — the character and the card built round it (round 7, owner 2026-12-17). The character is Atlas
+// himself, the small robot with the woven ring on his chest (round 9, owner 2026-12-31): he helps, he never does the
+// user's activity. Every page has ONE scene card, and it is the page's only coloured card.
 
-/// The character's pictures. Two people with the same clothes: the profile's sex picks one, nothing is ever guessed.
+/// The character's pictures: Atlas himself, one for everyone (owner 2026-12-31, mezo-r36n9.611).
 public enum PCFigure {
-    /// The picture of a scene („etel", „iras" …), or nil when the profile gives no sex or the picture is missing.
-    public static func name(_ scene: String, sex: String?) -> String? {
-        // no sex known (sign-in, a fresh account): a picture of the two of them where the scene has one, else none
-        let who: String = switch sex { case "M": "m"; case "F": "f"; default: "p" }
-        return ["pc-fig-\(scene)-\(who)", "pc-fig-\(scene)-p"].first { PCObject.exists($0) }
+    /// The picture of a scene („etel", „iras" …), or nil when the catalog has none.
+    public static func name(_ scene: String) -> String? {
+        let n = "pc-fig-\(scene)"
+        return PCObject.exists(n) ? n : nil
     }
 }
 
@@ -28,16 +27,10 @@ extension PCFigure {
     /// Scenes drawn head to foot: they stand on the card's floor. The others are cut by its lower edge.
     static func wholeBody(_ scene: String) -> Bool { standing.contains(scene) }
     private static let standing: Set<String> = [
-        "iras", "futas", "piheno", "roplabda", "test", "hat", "mell", "lab", "far", "torzs", "ugras", "suly", "joga", "tura", "bicikli",
+        "iras", "futas", "piheno", "roplabda", "test", "hat", "mell", "lab", "far", "torzs", "ugras", "suly", "joga", "tura",
         "foci", "kosar", "tenisz", "trx", "cross", "sport", "merleg", "alvas", "cel", "eletmod", "seta", "terheles", "regen", "ebredes",
         "terem", "szunet", "kihagy",
     ]
-}
-
-private struct PCFigureSexKey: EnvironmentKey { static let defaultValue: String? = nil }
-public extension EnvironmentValues {
-    /// „M" / „F" from the profile; nil = not given, the cards show their object instead of a person.
-    var pcFigureSex: String? { get { self[PCFigureSexKey.self] } set { self[PCFigureSexKey.self] = newValue } }
 }
 
 /// A scene card: the words on the left, the figure on the right with room of its own — its head rises a little over the
@@ -62,7 +55,6 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
     var footShown: Bool
     @ViewBuilder var content: Content
     @ViewBuilder var foot: Foot
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
     /// In a drawn landscape the card has no pane: the words and the figure stand in the picture, only `foot` keeps its panel.
     @Environment(\.pcOnLandscape) private var bare
@@ -79,7 +71,7 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
     private var besides: Bool { figureShown && !typeSize.isAccessibilitySize }
 
     public var body: some View {
-        let named = PCFigure.name(scene, sex: sex)
+        let named = PCFigure.name(scene)
         let picture = besides ? named : nil
         PCWideCard {
             if bare {
@@ -130,7 +122,7 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
             // as tall as the scene allows, never wider than its column …
             let room = g.size.height + rise - (whole ? 14 : 0)
             let h = min(room * (whole ? 1 : zoom), g.size.width * ratio)
-            Image(name, bundle: .main).resizable()
+            PCFigureImage(name)
                 .frame(width: h / ratio, height: h)
                 // on a hill a whole figure throws a soft shadow, so it stands on the ground
                 .background(alignment: .bottom) {
@@ -173,13 +165,12 @@ public struct PCFigureView: View {
     let height: CGFloat
     /// Over 1 = the lower part is cut away (something stands in front of it).
     var zoom: CGFloat
-    @Environment(\.pcFigureSex) private var sex
     public init(_ scene: String, object: String, fallback: String, hue: PCHue, height: CGFloat, zoom: CGFloat = 1) {
         self.scene = scene; self.object = object; self.fallback = fallback; self.hue = hue; self.height = height; self.zoom = zoom
     }
     public var body: some View {
-        if let n = PCFigure.name(scene, sex: sex) {
-            Image(n, bundle: .main).resizable().scaledToFit().frame(height: height * zoom)
+        if let n = PCFigure.name(scene) {
+            PCFigureImage(n).aspectRatio(1 / PCFigure.ratio(n), contentMode: .fit).frame(height: height * zoom)
                 .frame(height: height, alignment: .top).clipped()
                 .accessibilityHidden(true)
         } else {
@@ -197,18 +188,17 @@ public struct PCHeadFigure: View {
     let maxWidth: CGFloat
     /// The picture ends in the open, not on an edge: a cut figure then melts away at the bottom.
     let melts: Bool
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
     public init(_ scene: String, height: CGFloat = 132, maxWidth: CGFloat = 132, melts: Bool = false) {
         self.scene = scene; self.height = height; self.maxWidth = maxWidth; self.melts = melts
     }
     public var body: some View {
-        if !typeSize.isAccessibilitySize, let n = PCFigure.name(scene, sex: sex) {
+        if !typeSize.isAccessibilitySize, let n = PCFigure.name(scene) {
             let whole = PCFigure.wholeBody(scene)
             let floor: CGFloat = whole && !melts ? 12 : 0
             let ratio = PCFigure.ratio(n)
             let h = min(height - floor, maxWidth * ratio)
-            Image(n, bundle: .main).resizable()
+            PCFigureImage(n)
                 .frame(width: h / ratio, height: h)
                 .mask(LinearGradient(stops: [.init(color: .black, location: 0.82), .init(color: melts && !whole ? .clear : .black, location: 1)],
                                      startPoint: .top, endPoint: .bottom))
@@ -225,13 +215,12 @@ public struct PCHeadFigure: View {
 /// picture it stands alone in the middle, as before.
 public struct PCBeside<Content: View>: View {
     let scene: String, height: CGFloat, maxWidth: CGFloat, content: Content
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
     public init(_ scene: String, height: CGFloat = 190, maxWidth: CGFloat = 140, @ViewBuilder content: () -> Content) {
         self.scene = scene; self.height = height; self.maxWidth = maxWidth; self.content = content()
     }
     public var body: some View {
-        if PCFigure.shows(scene, sex: sex, typeSize: typeSize) {
+        if PCFigure.shows(scene, typeSize: typeSize) {
             HStack(alignment: .bottom, spacing: 6) {
                 content.frame(maxWidth: .infinity)
                 PCHeadFigure(scene, height: height, maxWidth: maxWidth, melts: true)
@@ -261,8 +250,63 @@ public struct PCPageLead: View {
 }
 
 public extension PCFigure {
-    /// Whether the scene has a picture for this profile: a caller keeps its own graphic when it does not.
-    static func shows(_ scene: String, sex: String?, typeSize: DynamicTypeSize) -> Bool {
-        !typeSize.isAccessibilitySize && name(scene, sex: sex) != nil
+    /// Whether the scene has a picture and there is room for it: a caller keeps its own graphic when it does not.
+    static func shows(_ scene: String, typeSize: DynamicTypeSize) -> Bool {
+        !typeSize.isAccessibilitySize && name(scene) != nil
+    }
+}
+
+/// A figure's picture with its two small motions, where the catalog has the extra stills for it: `<name>-pislog` (only
+/// the visor, eyes closed) and `<name>-ragyog` (only the chest ring, lit). Both lie exactly over the base picture, so
+/// nothing else moves. He blinks now and then, and the ring lights up softly every few seconds. Still under Reduce
+/// Motion, in Low Power Mode and in review stills (`-pcStill`) (mezo-r36n9.611).
+public struct PCFigureImage: View {
+    let name: String
+    @State private var closed = false
+    @State private var lit = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    public init(_ name: String) { self.name = name }
+    private var blink: String? { PCObject.exists(name + "-pislog") ? name + "-pislog" : nil }
+    private var glow: String? { PCObject.exists(name + "-ragyog") ? name + "-ragyog" : nil }
+    private var moves: Bool {
+        !reduceMotion && !ProcessInfo.processInfo.isLowPowerModeEnabled && !UserDefaults.standard.bool(forKey: "pcStill")
+    }
+    /// The two loops start again when the picture or the Reduce Motion setting changes; Low Power Mode is read every round.
+    private var key: String { "\(name)|\(reduceMotion)" }
+
+    public var body: some View {
+        Image(name, bundle: .main).resizable()
+            .overlay { if let glow { Image(glow, bundle: .main).resizable().opacity(lit) } }
+            .overlay { if let blink { Image(blink, bundle: .main).resizable().opacity(closed ? 1 : 0) } }
+            .accessibilityHidden(true)   // decoration at every call site
+            .task(id: key) {
+                closed = false
+                guard blink != nil else { return }
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(Double.random(in: 2.6...5.5)))
+                    guard !Task.isCancelled else { break }
+                    guard moves else { continue }
+                    let twice = Int.random(in: 0..<5) == 0
+                    for _ in 0..<(twice ? 2 : 1) {
+                        closed = true
+                        try? await Task.sleep(for: .milliseconds(130))
+                        closed = false
+                        try? await Task.sleep(for: .milliseconds(170))
+                    }
+                }
+            }
+            .task(id: key) {
+                lit = 0
+                guard glow != nil else { return }
+                try? await Task.sleep(for: .seconds(1.2))
+                while !Task.isCancelled {
+                    if moves {
+                        withAnimation(.easeInOut(duration: 1.1)) { lit = 1 }
+                        try? await Task.sleep(for: .seconds(1.5))
+                        withAnimation(.easeInOut(duration: 1.6)) { lit = 0 }
+                    }
+                    try? await Task.sleep(for: .seconds(Double.random(in: 5...8)))
+                }
+            }
     }
 }

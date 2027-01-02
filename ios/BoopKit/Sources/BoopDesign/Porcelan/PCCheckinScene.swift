@@ -25,21 +25,20 @@ public enum PCCheckinScene {
 }
 
 /// The character on a check-in question: the picture changes softly when the answer crosses into another third. Its lower
-/// edge melts into the ground (there is no card to cut it). `fallback` is the question's own drawn figure, shown when the
-/// profile gives no sex or a picture is missing.
+/// edge melts into the ground (there is no card to cut it). `fallback` is the question's own drawn figure, shown when a
+/// picture is missing.
 public struct PCCheckinFigure<Fallback: View>: View {
     let scene: String
     let height: CGFloat
     let fallback: Fallback
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     public init(_ scene: String, height: CGFloat, @ViewBuilder fallback: () -> Fallback) {
         self.scene = scene; self.height = height; self.fallback = fallback()
     }
     public var body: some View {
-        if let n = PCFigure.name(scene, sex: sex) {
+        if let n = PCFigure.name(scene) {
             ZStack {
-                Image(n, bundle: .main).resizable().scaledToFit().frame(height: height)
+                PCFigureImage(n).aspectRatio(1 / PCFigure.ratio(n), contentMode: .fit).frame(height: height)
                     .mask(LinearGradient(stops: [.init(color: .black, location: 0.80), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
                     .id(n)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .bottom)))

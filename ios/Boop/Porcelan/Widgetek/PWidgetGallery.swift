@@ -3,12 +3,11 @@ import BoopDesign
 import BoopShared
 import SwiftUI
 
-/// `-previewWidgets home|states|live|lock` (+ `-pcSex M|F`): every Porcelán widget face and workout card state on one page,
+/// `-previewWidgets home|states|live|lock`: every Porcelán widget face and workout card state on one page,
 /// at the widgets' real sizes, for stills and the review (rebuild row 31, `mezo-r36n9.421.77`). The faces are the very
 /// views the widget extension draws (`ios/BoopLive/Porcelan`); only the frame around them is made here. Invented data.
 struct PWidgetGallery: View {
     let page: String
-    private let sex = UserDefaults.standard.string(forKey: "pcSex")
     private let now = Date()
     private let cal = Calendar.current
 
@@ -113,7 +112,7 @@ struct PWidgetGallery: View {
     }
 
     private func medium(_ d: WidgetDay, width: CGFloat = 364, height: CGFloat = 170) -> some View {
-        PDayFace(day: d, date: now, sex: sex).padding(16)
+        PDayFace(day: d, date: now).padding(16)
             .frame(width: width, height: height)
             .background(PDayFace.Ground())
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))

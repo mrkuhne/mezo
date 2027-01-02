@@ -48,6 +48,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > [`train.md`](train.md) §4 *A–B weeks*. Review launches: `-previewBlokkAB sablon|egy|fut|konnyu`, `-previewMezo
 > nullarol` (the wizard from nothing to a planned block).
 
+> **2027-01-02 — The character is Atlas himself, and he blinks (`mezo-r36n9.611`, decision #360).** The man and the woman are gone: every scene (`pc-fig-<scene>`, 95 cut-outs and 7 full-screen `pc-ind-<scene>`) shows the small robot with the woven ring on his chest, the same for everyone, in a helper's role (he hands over, holds, times, writes down, greets, celebrates; he never does the user's exercise). `PCFigure.name(scene)` lost its `sex` parameter, the `\.pcFigureSex` environment value and the widgets' `WidgetLook` are removed, and the two sex choices (Indulás, Testadatok) are plain tiles. `PCFigureImage` adds two motions from extra stills: a blink everywhere and a soft glow of the chest ring where Atlas speaks to the user. Details: §The character pictures and the icon set.
+
 > **2026-12-31 — „Jól tudom?” says what it asks and what it rests on (`mezo-r36n9.606`, decision #355).** The non-pattern cards of A heted (`PAHetedPage.itemCard`). A life event asks `AHetedLifeEvent.cardSentence`, an older one its `title`; a chat fact shows his own words from `evidence`. A merge proposal has its own eyebrow („Összevonnám”) and lists the facts it would replace (`AHetedAsk.mergeSources`: nil = not a merge, empty = the members are unknown) in `PAHetedMergeSources`; its stamps say „Összevontam” and „Külön hagyom őket”. `FactCandidate.mergeSources` decodes leniently, so a week cached before it still opens. At the accessibility sizes `PAHetedText` gives long words soft hyphens at their Hungarian syllables (`aHetedSoftHyphens`; the display face breaks anywhere and iOS's own Hungarian breaks are often wrong), VoiceOver reads the plain text. „Pontosítom” stops at the server's 500 characters. Preview: `-previewAHeted page -hetedScroll facts -hetedCard f1|m1|f2|e1|f4`. Server side: [companion.md](companion.md).
 
 
@@ -3026,14 +3028,13 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 
 ### Porcelán Widgetek és élő kijelző — the three widgets and the workout card (row 31, `mezo-r36n9.421.77`, 2026-12-25)
 
-- **Door:** per surface, inside the widget extension. `DayProvider` reads `WidgetLookStore.load()` into `DayEntry.look`
+- **Door:** per surface, inside the widget extension. `DayProvider` makes the `DayEntry`
   and the three widgets draw `PNextFace` / `PDayFace` / `PLockWidgetFace`. `WorkoutLiveActivity` draws `PWorkoutCard`
   (Lock Screen and the island's expanded region), `PWorkoutCompactTrailing` and the clay dumbbell.
-- **How the character gets there.** The extension cannot read the app's settings (free Apple team, no App Group), so the
-  app copies them: `WidgetLookWriter.sync(sex:)` (`ios/Boop/Porcelan/Widgetek/`, mounted in `RootView` as
-  `WidgetLookTriggers`: when the character's sex changes and when the app comes forward) writes `WidgetLook{sex}` to the
-  shared Keychain item `widget.look` (`BoopShared/WidgetLook.swift`) and reloads the timelines only when the value changed.
-  A missing or unreadable item means no figure; sign-out forgets it.
+- **How the character gets there.** Since 2027-01-02 (`mezo-r36n9.611`) the figure is Atlas for everyone, so the
+  widgets need nothing from the profile: `PWFigure(kind:)` draws `pc-fig-<scene>` from the extension's own catalog.
+  The old `widget.look` Keychain item (the profile's sex, written by `WidgetLookWriter`) is gone; `RootView` removes a
+  leftover one at launch (`WidgetLookStore.removeLeftover()`).
 - **Shared:** `WidgetSnapshot` / `WidgetDay` (what is next, the states, the timeline), the three intents and the workout
   state builder. The words and the card's logic are in `ios/BoopLive/WidgetCopy.swift` (`WidgetCopy`, and
   `ContentState.subline/target/buttons/progressSpoken`).
@@ -3048,8 +3049,8 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   132 px, 12 figures at 420 px, 1.8 MB): a widget draws nothing when a picture is too large for its memory budget.
   Both folders are file-system-synchronised groups, so the project file is untouched. On a tinted or clear Home Screen
   the seats and raised parts are not drawn and the pictures are desaturated (`widgetAccentedRenderingMode`).
-- **Tests:** `BoopTests/PWidgetTests.swift`, `BoopSharedTests/WidgetLookTests.swift`; `WorkoutLiveActivityTests`
-  unchanged. **Stills:** `-previewWidgets home|states|live|lock [-pcSex M|F]`
+- **Tests:** `BoopTests/PWidgetTests.swift`; `WorkoutLiveActivityTests`
+  unchanged. **Stills:** `-previewWidgets home|states|live|lock`
   (`PWidgetGallery`, DEBUG; every face and state at its real size with invented content).
 - **Dropped on the owner's word (#323):** nine labels, listed in [`2026-12-25-atepites-31-widgetek`](../superpowers/plans/2026-12-25-atepites-31-widgetek.md).
 
@@ -3232,16 +3233,24 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
 
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
-- **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
-  `docs/superpowers/research/atlas-porcelan/07-karakterkepek.md`, how they were made `…/assets/MANIFEST.md`.
-- **Who:** `RootView` sets `\.pcFigureSex` from the profile's `sex` for the whole tree (sheets and covers too); onboarding overrides it
-  with the sex just picked. Never from a name or a photo. No sex (or a scene without that sex) = the pair where one exists, else the old drawing or object.
+- **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>` and the full-screen `pc-ind-<scene>`: **Atlas, the
+  small robot, in all 102 scenes, one picture for everyone** (`mezo-r36n9.611`, 2027-01-02, decision #360; until then a
+  man and a woman, `-m` / `-f`). What he does in each scene: `docs/superpowers/research/atlas-porcelan/08-atlas-robot-jelenetek.md`;
+  where each scene shows: `…/07-karakterkepek.md` §2; how they were made: `…/assets/MANIFEST.md` (round a1).
+- **Who:** nobody chooses. `PCFigure.name(scene)` returns `pc-fig-<scene>` when the catalog has it; the profile's `sex`
+  feeds the calorie need only. A scene without a picture keeps the caller's own drawing or object.
+- **Motion:** `PCFigureImage` (`BoopDesign/Porcelan/PCScene.swift`) draws every figure and full-screen picture. Where the
+  catalog has `<name>-pislog` it lays that still (only the visor, eyes closed) over the picture for 130 ms every
+  2.6–5.5 s, one time in five twice; where it has `<name>-ragyog` (only the chest ring, lit) it fades that in and out
+  every 5–8 s. The glow exists for the scenes where Atlas speaks to the user (main pages, chat, celebrations, the
+  openers); scenes with smiling-arc eyes have no blink. No motion under Reduce Motion, in Low Power Mode, on widgets,
+  or with `-pcStill YES` (review stills). `PCPictureTests` checks that a motion still has its picture's exact size.
 - **Which:** `BoopCore/Train/TrainScene` (muscles weighted by sets → the day's name → `suly`; sport kind → `sport`) and
   `BoopDesign/Porcelan/PCCheckinScene` (the answer's third: 0–3, 4–7, 8–10).
 - **Where:** `PCHeadFigure` (heads; hidden at accessibility sizes), `PCBeside` (next to a dial), `PCPageLead` (Porcelán sub-page title),
   `PCCheckinFigure` (free-standing, with a fallback view), and the `scene:` parameter of `VKSheetFrame`, `NKSheetFrame`,
   `VKPageHead`, `NKAreaSubPage`. All are hidden from VoiceOver and take no touches.
-- Review launches: `-pcSex M|F` forces the sex, `-previewSzokasok YES` opens Szokások from Ma.
+- Review launches: `-pcStill YES` stops the figure's motion, `-previewSzokasok YES` opens Szokások from Ma.
 - **Icon set (2026-12-18):** 48 sculpted icons `pc-ico-<key>` in the characters' clay. `PCSymbol(symbol)`
   (`BoopDesign/Porcelan/PCIcons.swift`) stands where `Image(systemName:)` would: it shows the picture when `PCIconSet.keys` maps the
   system symbol and the picture exists, else the system symbol; without `size` it follows the surrounding font. Below a 16.5 pt box

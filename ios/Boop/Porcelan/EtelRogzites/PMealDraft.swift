@@ -114,11 +114,10 @@ struct PMealPlateHero: View {
     let draft: MealDraft
     let photo: UIImage?
     var figureShown = true
-    @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var big: Bool { typeSize.isAccessibilitySize }
-    private var figure: Bool { figureShown && PCFigure.shows("etkezik", sex: sex, typeSize: typeSize) }
+    private var figure: Bool { figureShown && PCFigure.shows("etkezik", typeSize: typeSize) }
 
     var body: some View {
         if let photo {
