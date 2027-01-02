@@ -18,7 +18,7 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
-> **2027-01-02 — A daytime sleep is its own sleep (`mezo-r36n9.618`, decision #TBD).** A sleep that begins at 10:00 or later
+> **2027-01-02 — A daytime sleep is its own sleep (`mezo-r36n9.618`, decision #359).** A sleep that begins at 10:00 or later
 > and ends the same day is never the night. `SleepNightBuilder` splits one Health read into nights and
 > `buildDaytimeSleeps` (this replaces „a session that ends between 14:00 and 18:00 is dropped”), `HealthSync` sends the
 > second list whole for the days it read (`replaceDaytimeSleeps`) and reads the 60 days once again on the first run, so
@@ -27,7 +27,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > night). The card „Alvás napközben” („… este” from 18:00; `PAlvasNappal.swift`) stands on
 > `PAlvasEjszakaPage` after the „Mi történt lefekvés előtt?” one: the last two weeks' three newest, and no card without one. It
 > is in no average, no chart and no evaluation of a night; the next night's card and words mention it. One typed in on the
-> „+” sheet (`PSleepSheet`, `isDaytimeSleep`) is filed the same way: the rating steps aside and the sheet says so. Stills:
+> „+” sheet (`PSleepSheet`, `isDaytimeSleep`) is filed the same way: the rating steps aside and the sheet says so; its two
+> clocks stand under each other at the largest text. Stills: `-previewOpen sleep -previewBed 13 -previewWake 14` (the sheet),
 > `-preview shell -previewScore alvas` (four of them), `-previewNight nap` (a day with no night, only a daytime sleep).
 
 > **2027-01-02 — Váltott hetek: a block may alternate an A and a B week (`mezo-r36n9.593`, decision #357).** The
