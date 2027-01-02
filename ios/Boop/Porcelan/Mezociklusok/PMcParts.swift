@@ -57,6 +57,18 @@ enum PMc {
     /// The server's day label is short („Hét"); on its own that reads as „week".
     static func day(_ name: String) -> String { DraftDay.longName(name) }
 
+    /// What one block's page is called.
+    static func name(_ kind: MezoCard.Kind) -> String {
+        switch kind {
+        case .running, .paused: "Mezociklus"
+        case .planned: "Tervezett mezociklus"
+        case .closed: "Lezárt mezociklus"
+        case .template: "Sablon"
+        }
+    }
+    /// The same where the whole name has no room.
+    static func shortName(_ kind: MezoCard.Kind) -> String? { kind == .planned ? "Tervezett" : nil }
+
     static func delta(_ v: Double) -> String { (v > 0 ? "+" : v < 0 ? "−" : "") + nkKg(abs(v)) }
 }
 
@@ -64,6 +76,8 @@ enum PMc {
 /// and an optional foot that stays in reach.
 struct PMcPage<Trailing: View, Content: View, Foot: View>: View {
     var title = "Mezociklusaim"
+    /// What stands there when the whole title has no room.
+    var short: String?
     let onBack: () -> Void
     @ViewBuilder var trailing: Trailing
     @ViewBuilder var content: Content
@@ -82,7 +96,7 @@ struct PMcPage<Trailing: View, Content: View, Foot: View>: View {
 
     private var page: some View {
         PCPage(tab: .edzes) {
-            PMcHead(title: title, onBack: onBack) { trailing }
+            PMcHead(title: title, short: short, onBack: onBack) { trailing }
         } content: {
             content
         }
