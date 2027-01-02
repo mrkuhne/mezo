@@ -1321,11 +1321,13 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   the successor is replaced), a temporary sentence ending a lasting fact, a forget leaving the turn that replaced the fact,
   an open twin after a reopen, the second quick reopen without a message, broken words at the largest text. Minor fixed:
   the message on a muted fact, two missing tests.
-- **Known limits:** „Megint igaz” has no undo; a weekly merge of three facts can still offer a pair he kept apart; no test
-  covers the recall and graph copies after a reopen; at the largest text the chat's suggestions cover the notes until scrolled.
+- **Known limits:** „Megint igaz” has no undo; a weekly merge of three facts can still offer a pair he kept apart;
+  at the largest text the chat's suggestions cover the notes until scrolled.
 - **Tests:** the companion package in four parallel copies: 4 430 tests, 9 not green at first. 7 needed folders the copies did
   not have (green in the worktree), 2 were main's missing vectors (`.585`, green after the rebase). Eval row
-  `settle-conflicts` equals `phase-4`. iOS: kit 2 696, app 1 494, all green.
+  `settle-conflicts` equals `phase-4`. The rest of the server suite, after the switch-on: 8 550 tests, all green. iOS: kit
+  2 696, app 1 494, all green. Added at the close: a reopened fact is back in the recall's graph. Not checked: spoken
+  VoiceOver and the screens offline (the error messages are covered by kit tests).
 - **Eltérések a tervtől:** outside the phase plan; nothing against the slice's own plan beyond the review's fixes.
 
 ### 2027-01-02 · `settle-conflicts` switched on · (mezo-r36n9.485.25, decision #358)
