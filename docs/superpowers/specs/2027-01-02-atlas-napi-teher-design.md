@@ -118,8 +118,11 @@ label history is.
   `KapacitasLogic`, `KapacitasOutbox`, `KapacitasReloadGate`, `KapacitasWire`).
 - **Old screens (inventory, then delete):** `ios/Boop/Kapacitas/{AtrendezesPage,KapProposalList,ProposalCard,
   MindenHatasaPage,WeekStrip}.swift`, `ios/Boop/Nap/DayCapacity.swift`.
-- **Evening close:** the step-by-step full-screen flow (IZLES, 2026-12-21); `Porcelan/Ma/PNapErtekeles.swift` already
-  rates the day. The reflection extends what is there; it must not add a second day rating.
+- **Evening close:** the step-by-step full-screen flow (IZLES, 2026-12-21): `ios/Boop/Ritmus/EsteFlow.swift`,
+  `Porcelan/Ritmus/PEsteFace.swift` (`PEsteRatePage`). It already stores a whole-day rating, „A nap mérlege” 1–10
+  (`PUT /api/day-close/{date}`; `day_close.day_rating` keeps it as 1–5), and `CapacityDayService` builds the personal
+  base from the days rated 4 or 5. It says how *good* the day was, not how heavy. The reflection adds no second
+  day-level rating.
 - **Traps:** the first ring „Terhelés” is training load only (`BoopTerheles`), a different thing with a similar name ·
   scoring is async, the first read of a day shows rule scores (tests need Awaitility) · days are in the owner's zone,
   midnight-crossing events are clipped · un-hiding `.kapacitas` would also re-open old-look doors: check every
@@ -147,7 +150,9 @@ message mentions a tight or too-full day.
 | Védett idők | behind a door | where they come from (the Rutin) and what Atlas protects |
 
 **Evening close**, one new step, every level optional and skippable without a word about it:
-1. the whole day in one tap (the existing day rating, not a second one);
+1. the whole day stays the existing „A nap mérlege” (required to close the day, as today); no second day-level
+   rating is added (builder's call after the check: a separate „how heavy” tap would be a near-duplicate, the axis
+   rows carry that);
 2. one row per axis — könnyebb · ahogy vártam · nehezebb;
 3. the day's events as cards with three buttons — merített · semleges · feltöltött. In front only the three to five
    heaviest and the ones Atlas is unsure about (low confidence, or a recurring event with no stable answer yet); the
@@ -165,8 +170,8 @@ waits in its place) · failed load · offline (the cached day shows at once) · 
 
 ## 8. The rules
 
-**The ring.** `percent = round(100 × demand ÷ capacity)`, shown 0–100; above 100 the ring is full and wears the
-existing „over” mark. It is a limit, so it moves toward red as it fills. The verdict word comes from the existing
+**The ring.** `percent = round(100 × demand ÷ capacity)`; above 100 the ring is full, wears the existing „over” mark
+and shows the real number (as Terhelés does). It is a limit, so it moves toward red as it fills. The verdict word comes from the existing
 thresholds (`laza` < 0.6 ≤ `rendben` < 0.9 ≤ `szoros` ≤ 1.0 < `tulSok`).
 
 **Axes.** Day total per axis = the duration-weighted sum of that axis over the day's events (training counts on the
@@ -180,24 +185,28 @@ default.
 - training: the effective planned session (ledger applied);
 - a break: after a gapless chain of at least `sequence-block-min` (90) minutes, 15 minutes.
 A **clash** is a busy calendar event that covers at least 10 minutes of a sleep, meal or training block (the training
-event itself is not a clash). A clash adds a reason line and a calendar to-do proposal („tedd át” / „rövidítsd”); no
-proposal may move, shorten or skip into a protected block.
+event itself is not a clash). A clash adds a reason line and a calendar to-do proposal („tedd át” / „rövidítsd”) on any
+day, whatever the verdict, inside the existing five-a-week cap; on the page clash proposals come first. No proposal
+may move, shorten or skip into a protected block.
 
 **The hard thing on the good hour.** When the day's heaviest head-axis event falls on the lowest third of the day's
-energy curve and a free hour exists in the top third, the reason line says so and a calendar to-do proposes the swap.
+energy curve and a free hour exists in the top third, the reason line says so; on a `szoros` or `tulSok` day a
+calendar to-do also proposes the swap.
 
 **Reflection and learning** (deterministic):
-- Every label is stored per occurrence (event key + date + source `page | evening`); the latest one still drives the
-  existing feedback so today's behaviour does not change.
-- **Per event key:** with at least 3 reflections, the personal effect is the recency-weighted majority (half-life 8
-  occurrences). It blends into the event's weight: share of own evidence = `n ÷ (n + 3)`, the rest is the model's
-  score.
+- Every label is stored per occurrence (event key + date + source `page | evening`). Training has no event key and
+  gets no card.
+- **Per event key:** the series' effective label is the recency-weighted majority of its occurrence votes (half-life
+  8 occurrences, a tie goes to the latest). One vote is already a majority, so a first label acts at once and fully,
+  as today (`applyFeedback` keeps its meaning: it reads the effective label instead of the last one).
 - **Per kind:** events are grouped by the model's `kind` and a size bucket (alone · 2–4 · 5+ people); with at least 5
-  reflections over at least 3 different events, the group's effect is the prior for a new, never-labelled event.
-- **Axis reflection** (lighter / as expected / heavier): after at least 7 rated days, the axis' personal factor moves
-  by at most 5 % a week toward what he reports, inside 0.7–1.3.
+  votes over at least 3 different events, the group's majority is the prior for a never-labelled event. It is applied
+  at strength `n ÷ (n + 3)` between the model's score and what the label would give.
+- **Axis reflection** (lighter / as expected / heavier): after at least 7 answered days, that axis' personal factor
+  moves by at most 5 % a week toward what he reports, inside 0.7–1.3. The factor scales the axis' share of demand
+  everywhere (ring, verdict, proposals) and the personal base is recomputed with the same factors.
 - **Ask-again rule:** a recurring event with a stable answer (the last 3 agree) is shown in the evening step only on
-  every fifth occurrence, or when the day was rated heavier than predicted.
+  every fifth occurrence, or on a day where he answered „nehezebb” on any axis.
 - **Mi tölt, mi merít** lists a thing only from 3 reflections up, as „x alkalomból y” in whole words; below that the
   waiting tile shows the count.
 
