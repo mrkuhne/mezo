@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -19,6 +19,8 @@ related: [boop-ios, companion, _platform-language, train]
 > **2027-01-02 — reviewed after `mezo-r36n9.626` (no capacity change):** the fix in `feature/boop` is about the sleep evaluation only.
 >
 > **2027-01-02 — a daytime sleep is not a night (`mezo-r36n9.618`).** Capacity reads `sleep_log`, and a sleep that begins at 10:00 or later and ends the same day is no longer in it (`daytime_sleep`, [`boop-ios.md`](boop-ios.md)). Such a sleep does not move the day's capacity, neither as a short night nor as a bonus.
+
+> **2027-01-02 — replanning listens to the one change signal (`mezo-r36n9.585`, slice 6).** `LiveReplanListener` is a `FactChangeListener` now, so a log made by an import or a repair counts too; it ignores its own `DAY_ADJUSTMENT`. The `boop` package gained `DayBriefFindingReader`, which capacity does not use.
 
 > **2026-12-31 — reviewed after `mezo-r36n9.595` (no capacity change).** The `boop` package and `boop.yml` gained `GET /api/boop/night` (the sleep page, [`boop-ios.md`](boop-ios.md)); a night longer than its own bed-to-wake span is cut when it is stored. The wording of the night's evaluation is not capacity's either.
 

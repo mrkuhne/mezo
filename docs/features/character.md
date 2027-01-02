@@ -2,7 +2,7 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
@@ -15,6 +15,8 @@ key_files:
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
 
+> **2027-01-02 — The experts count what was eaten (`mezo-r36n9.585`, slice 6).** `CharacterSignalReads.meals` adds up the logged amount (`MealMapper.contribution`), as every page does, instead of the label's portion. `ClaimFindingReader` and `ObservationFindingReader` offer the active claims and the fresh observations to the findings shelf ([`lifelog.md`](lifelog.md) §3); the character engine itself is not told the findings of others.
+>
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Every character call is
 > named by an `AiFeature` constant (same stored labels). No behaviour changed. Details: [`lifelog.md`](lifelog.md).
 

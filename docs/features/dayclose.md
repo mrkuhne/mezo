@@ -2,7 +2,7 @@
 title: Day close — the Boop evening close record
 type: feature-domain
 status: done
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [backend, ios, boop, dayclose, biometrics, data-layer]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/dayclose
@@ -13,6 +13,8 @@ key_files:
   - ios/Boop/Ritmus/EsteFlow.swift
 related: [boop-ios, ritual, intention, journal, companion, today]
 ---
+
+> **2027-01-02 — reviewed after the phone's day signal (`mezo-r36n9.585`, slice 5).** `RitmusClient` also reads the versions of the days (`GET /api/lifelog/versions`); what the evening flow sends is untouched.
 
 > **2027-01-01 — both sentences read the whole day (`mezo-r36n9.585`).** The evening line and the one after a check-in get every logged fact of the day, and follow a later log at the next read. Tests: `DayCloseLineIT`.
 
