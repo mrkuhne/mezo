@@ -206,9 +206,9 @@ struct PSportlapSheet: View {
                                    : "Mostantól heti \(plan.days.count) \(plan.kind.inSentence)."
         if let r = sportPlanRest(plan, gym: gym) {
             if r.minutes > 0, r.minutes < 180 {
-                t += " \(sportDayOn[r.day]) csak \(sportLength(r.minutes)) jut pihenésre a kondi mellett."
+                t += " \(sportDayOn[r.day]) csak \(hetLength(r.minutes)) jut pihenésre a kondi mellett."
             } else if r.minutes >= 180 {
-                t += " A kondi mellett legalább \(sportLength(r.minutes)) pihenő marad."
+                t += " A kondi mellett legalább \(hetLength(r.minutes)) pihenő marad."
             }
         }
         return t
@@ -298,7 +298,7 @@ struct PEsemenySheet: View {
             PSportKindPicker(selected: event.sportKind) { event.sport = $0.rawValue }
             dayRow
             PHetTimeRow(label: "Kezdés", time: $event.time)
-            PCStepper(label: "Hossz", value: sportLength(event.durationMin),
+            PCStepper(label: "Hossz", value: hetLength(event.durationMin),
                       onDown: { event.durationMin = max(15, event.durationMin - 15) }, onUp: { event.durationMin = min(720, event.durationMin + 15) })
             PSportMatchPicker(match: Binding(get: { event.isMatch }, set: { event.kind = $0 ? "match" : "training" }))
             PSportField(title: "Hol?", prompt: "például: Budaörs", text: Binding(get: { event.location ?? "" }, set: { event.location = $0 }))

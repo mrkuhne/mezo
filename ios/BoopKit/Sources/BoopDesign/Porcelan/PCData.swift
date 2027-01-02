@@ -224,6 +224,8 @@ public struct PCDots: View {
 public struct PCCarousel<Item: Identifiable, Page: View>: View {
     let items: [Item]
     var pageWidthFraction: CGFloat
+    /// The page somebody asked for from elsewhere on the screen; a change turns the row to it.
+    var shown: Item.ID?
     @ViewBuilder var page: (Item) -> Page
     @State private var current: Item.ID?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -231,8 +233,8 @@ public struct PCCarousel<Item: Identifiable, Page: View>: View {
     /// there): one page is one screen wide and the dots say there is more.
     @Environment(\.pcOnLandscape) private var bare
 
-    public init(items: [Item], pageWidthFraction: CGFloat = 0.86, @ViewBuilder page: @escaping (Item) -> Page) {
-        self.items = items; self.pageWidthFraction = pageWidthFraction; self.page = page
+    public init(items: [Item], pageWidthFraction: CGFloat = 0.86, shown: Item.ID? = nil, @ViewBuilder page: @escaping (Item) -> Page) {
+        self.items = items; self.pageWidthFraction = pageWidthFraction; self.shown = shown; self.page = page
     }
 
     public var body: some View {
@@ -270,7 +272,8 @@ public struct PCCarousel<Item: Identifiable, Page: View>: View {
                         .accessibilityHidden(!bare)
                 }
             }
-            .onAppear { if current == nil { current = items.first?.id } }   // so the very first swipe is felt too
+            .onAppear { if current == nil { current = items.first { $0.id == shown }?.id ?? items.first?.id } }   // so the very first swipe is felt too
+            .onChange(of: shown) { _, new in if let new, items.contains(where: { $0.id == new }) { current = new } }
         }
     }
 }

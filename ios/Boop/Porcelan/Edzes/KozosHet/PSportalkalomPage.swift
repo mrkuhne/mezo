@@ -39,7 +39,7 @@ struct PSportalkalomPage: View {
             case .planned, .missed: EmptyView()
             }
             if let a = item.atlas {
-                PCAtlasNote(text: a, door: actions.why == nil ? nil : "Miért?", onOpen: actions.why)
+                HetUzenet(text: a, why: actions.why)
             }
             PCQuietButton(title: "Heti rend beállítása", chevron: true, action: actions.openPlan)
         } foot: {
@@ -51,7 +51,8 @@ struct PSportalkalomPage: View {
 
     private var hero: some View {
         let o = PSportText.object(kind)
-        return PCSceneCard(hue: .load, scene: TrainScene.sport(kind, label: item.name), object: o.name, fallback: o.symbol, height: 210, zoom: 1.12) {
+        return PCSceneCard(hue: .load, scene: TrainScene.sport(kind, label: item.name), object: o.name, fallback: o.symbol, height: 210, zoom: 1.12,
+                           footShown: item.state != .done) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(hetDayLine(item.date, today: today)).font(PCCalm.says).foregroundStyle(PC.ink2)
                 if let t = item.time {
