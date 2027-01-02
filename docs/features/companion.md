@@ -2997,8 +2997,8 @@ block in this order:
 
 1. **Worked-out lines** (`service/WorkedOutState`), only what is computed from the facts and only for
    the kinds the profile shows: `[Edzés]` (done today, done in the rolling `digest-days` window,
-   today's run against the earlier ones, the calendar week's gym count against the plan, what the week
-   still holds), `[Napi gyakorlat]` (perfect habit-chain days in 30 days), `[Emberek]` (below),
+   today's run against the earlier ones, the calendar week's gym count against the plan (in a block that
+   alternates two weeks, that week's own count, `mezo-r36n9.623`), what the week still holds), `[Napi gyakorlat]` (perfect habit-chain days in 30 days), `[Emberek]` (below),
    `[Mai üzemanyag]` (eaten against target, the protein gap, „ma még nincs étel beírva", skipped
    meals; a guidance line on a sick day) and `[Regeneráció] check-in: MA MÉG NINCS`.
 2. **Last known values** (`LastValues`): sleep, weight, meal and check-in, for a kind the shown days
