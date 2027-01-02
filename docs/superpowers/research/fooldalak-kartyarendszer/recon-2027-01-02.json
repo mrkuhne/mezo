@@ -1,0 +1,1555 @@
+{
+ "pages": [
+  {
+   "key": "Ma",
+   "inventory": {
+    "page": "Ma (Today) main tab, Atlas · Porcelán. Paths inside the fields are relative to /Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/ unless they start with BoopKit/ or Boop/ (then relative to .../gifted-kare-118b40/ios/).",
+    "entryFile": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaPage.swift",
+    "topOfPage": "Route confirmed from the shell: PorcelanShell.swift:205-208 (tabPage, case .ma) builds PMaPage; the shell turns full-width cards on for the whole tab (.pcWidePage(), PorcelanShell.swift:116) and hands the bell to every tab and the credit counter to Ma and Napló (:107-108).\n\nPMaPage.swift:72 uses PCPage(tab: .ma, lean: lean, shelfAfter: 14) (BoopKit/Sources/BoopDesign/Porcelan/PCChrome.swift:318). Ground is PCGround; its warm or cool lean follows Regeneráció against Terhelés (PMaPage.swift:253-258).\n\nPinned header PCHeader (PCChrome.swift:67), 50 pt high, side padding 16: wordmark; on a past day a \"Ma\" return capsule; calendar button (carries the short date on a past day); credit counter; bell; gear. A frosted shelf fades in behind it after 14 pt of scroll.\n\nDrawn landscape: .pcLandscape(.dusk) is attached to the lead's block (PMaPage.swift:93). It is a drawing, not a photo, 640 pt tall (BoopKit/.../PCLandscapeDrawings.swift:10), full width, and starts 186 pt above the lead (PCLandscape.swift:35), behind the header and status bar. CORRECTION to the first reader: it is not behind the first element only. It reaches about 454 pt below the lead's top and fades out over its last 190 pt (PCLandscape.swift:48-50), so on an ordinary day the lower part is also behind the three rings, which is why they stand bare (comment at PMaPage.swift:319). It scrolls away with the lead. With Reduce Transparency it is not drawn.\n\nNo photo, no page title. The first element is always a lead in one of four forms (Atlas lead, skeleton, problem lead, empty state). The shell floats the bar floor with the five-tab tray, the \"Kérdezz Atlastól\" field and \"+\" over the bottom (PorcelanShell.swift:125-137); the page keeps 184 pt of bottom padding for it (PCChrome.swift:342) and 6 pt on top.",
+    "cards": [
+     {
+      "order": 1,
+      "visibleTitle": "Atlas üzenete (lead: chip \"Atlas üzenete\" or \"Új üzenet\" + headline)",
+      "kind": "hero",
+      "file": "Ma/PMaAtlasCard.swift:10 (built in atlasNote, Ma/PMaPage.swift:447; placed at :78-82)",
+      "component": "bespoke: .pcCard with a Color.clear surface, so it stands bare in the landscape; PCRaised(tint: .recovery) only with Reduce Transparency (PMaAtlasCard.swift:79-82)",
+      "head": "No PCCardHead. Chip: 20 pt speech-bubble PCSymbol + text in PCCalm.name + 12 pt chevron, all in the recovery colour. Headline PCFont.display(28, semibold). Clay figure 128 x 184 on the right, faded at its foot; hidden at accessibility text sizes.",
+      "width": "full-bleed pcCard with no visible surface; chip, headline and second line start 20 pt from the screen edge, the next button 22 pt",
+      "content": "1) Chip: \"Új üzenet\" when today's message is unopened, else \"Atlas üzenete\". 2) Headline: on a past day with a review \"Így telt a napod\"; else the day's message title; else the brief's headline. 3) Figure by part of day (morning, midday, evening scene; evening for a review). 4) Second line, only if 100 characters or fewer: the review's chips joined with \" · \" or its preview; else the message lead; else the brief's sentence. 5) Foot: PCQuietButton \"Következik: <thing>\" with its clock time and a chevron; or the same words as a plain grey text line when nothing can be started.",
+      "actions": "The whole upper area (chip, headline, figure, second line) is one button: opens the sheet PMaUzenetSheet (full text, other messages, earlier days, \"Beszéljük meg\" into chat). Next button: workout or sport goes to the Edzés tab; meal to the Étel tab; the current moment's check-in opens the check-in; evening check-in or bedtime opens the evening close.",
+      "heightClass": "tall (about 270-335 pt, by whether the second line and the next row are there)",
+      "visuals": "illustration (clay figure) over the drawn dusk landscape",
+      "shownWhen": "A brief is present (today or past day); or a message exists while the brief is loading or could not be read (PMaPage.swift:78-82). The next row: today only, with a brief, and a planned undone timeline entry left. Rows 2-4 are the alternatives in this slot."
+     },
+     {
+      "order": 2,
+      "visibleTitle": "1a. Loading skeleton (no text; VoiceOver \"A nap betöltése folyamatban\")",
+      "kind": "other",
+      "file": "Ma/PMaPage.swift:692 (placed at :83-84)",
+      "component": "bespoke: .pcCard with Color.clear; PCRaised() without tint with Reduce Transparency (:708)",
+      "head": "bone circle 34 pt + 104 pt bone bar, then a 190 pt bone for the headline",
+      "width": "full-bleed, no visible surface",
+      "content": "Bones in the lead's shape: chip, headline (in a 184 pt block), two sentence lines, a 52 pt button.",
+      "actions": "none",
+      "heightClass": "tall (about 325 pt)",
+      "visuals": "bones over the landscape",
+      "shownWhen": "No brief, no message, and the day is loading (today: the store is loading; past day: always until it arrives or fails)."
+     },
+     {
+      "order": 3,
+      "visibleTitle": "1b. Problem lead (\"Nincs net — amint visszajön, betöltöm a napot.\" / \"Most nem érem el Atlast.\" / past day: \"Ezt a napot most nem érem el.\")",
+      "kind": "card",
+      "file": "Ma/PMaPage.swift:586 (placed at :85-87)",
+      "component": "hand-made: .pcCard { PCRaised(tint: .load) }, padding PC.tilePadding 18",
+      "head": "No PCCardHead: a 30 pt SF wifi.exclamationmark above a PCFont.display(24) sentence",
+      "width": "full-bleed",
+      "content": "Icon, the problem sentence, a compact PCPrimaryButton \"Újra\".",
+      "actions": "Újra reloads the day (today's brief, or the past day).",
+      "heightClass": "medium (about 190 pt)",
+      "visuals": "SF symbol; the landscape is still behind it",
+      "shownWhen": "No brief, no message, not loading, and a problem exists."
+     },
+     {
+      "order": 4,
+      "visibleTitle": "1c. Empty state (title by state: \"Még üres a napod\", \"Olvasom az elmúlt 60 napot\", \"Nem sikerült frissíteni\", \"Még ismerkedem a ritmusoddal\", \"Már csak a naptárad hiányzik\", \"Most nem érem el az adataidat\", \"Holnap reggel jön az első üzenetem\")",
+      "kind": "card",
+      "file": "Ma/PMaPage.swift:645 (placed at :88-89; copy in Boop/Nap/NapView.swift:270)",
+      "component": "hand-made: .pcCard { PCPressed(radius: PC.tileRadius) } (a pressed well), padding 18",
+      "head": "PCFont.group title (display 21), no icon, no status",
+      "width": "full-bleed",
+      "content": "Title; then either the learning block PMaTanulas (\"N éjszakát láttam eddig.\" + one grey sentence) or the state's sentence; a compact PCPrimaryButton when the state has an action (\"Összekötöm\", \"Újra próbálom\").",
+      "actions": "Not connected: opens the Health connect cover. Offline or failed sync: syncs now. Other states: no button.",
+      "heightClass": "medium (about 130-190 pt)",
+      "visuals": "none",
+      "shownWhen": "Today only: no brief, not loading, no problem (also when a message exists but none of the other branches applies)."
+     },
+     {
+      "order": 5,
+      "visibleTitle": "Mozgást észleltem (no visible title; the coloured line is the day and the clock times, e.g. \"Ma · 7:10–7:55\")",
+      "kind": "card",
+      "file": "Ma/PMaMozgasCard.swift:8 (placed at Ma/PMaPage.swift:94-100)",
+      "component": "PCTile(padding: 20)",
+      "head": "No PCCardHead and no icon: a load-coloured bodyStrong \"day · time–time\" line with a trailing x (15 pt, 44 pt target)",
+      "width": "full-bleed",
+      "content": "Day and clock times; a thin day line (3 pt groove, this movement bright, other waiting ones dim) with the two end hours under it; one facts row with plain SF symbols (flame kcal, clock minutes, heart pulse; unmeasured ones left out); a full-width capsule button \"Logolom a mozgást\".",
+      "actions": "x puts the question away (toast \"Rendben, erre nem kérdezek rá újra\" with \"Visszavonom\"). The button opens SportLogSheet; after saving, a toast \"Elmentve, … bekerült a napodba\" and the next waiting movement takes the card's place. The card itself is not tappable.",
+      "heightClass": "medium (about 225 pt)",
+      "visuals": "small timeline chart",
+      "shownWhen": "Today, the movement-notice switch on, and a detected movement is waiting (the detector only looks when there is a brief, no sync is running and the day is not in recovery mode)."
+     },
+     {
+      "order": 6,
+      "visibleTitle": "Terhelés · Regeneráció · Alvás (three rings, no section title)",
+      "kind": "tile-row",
+      "file": "Ma/PMaPage.swift:309 (placed at :101; one ring at :333)",
+      "component": "Today: bare, no surface, .pcNarrow() (:325). Today with Reduce Transparency: PCTile(padding: 0). Past day: PCWell(padding: 0, radius: tileRadius) (:326)",
+      "head": "none",
+      "width": "margin (today); full-bleed card on a past day or with Reduce Transparency",
+      "content": "Per reading: a PCDial of 62 pt (84 pt at accessibility sizes) with the number in it, Terhelés with its target band outside the ring; the name in bodyStrong under it. At accessibility sizes each reading is a row (ring, name) and the rows stack.",
+      "actions": "Today each ring pushes its score detail page with a zoom (Alvás opens the night page). Past day: read-only.",
+      "heightClass": "medium (about 130 pt)",
+      "visuals": "rings",
+      "shownWhen": "Always, also under the skeleton and the problem or empty lead (dials without a number when there is no data)."
+     },
+     {
+      "order": 7,
+      "visibleTitle": "Problem banner (\"Nem frissült — nincs net.\" / \"Nem frissült.\"; with a message but no brief the long sentences of row 3)",
+      "kind": "other",
+      "file": "Ma/PMaPage.swift:566 (placed at :102)",
+      "component": "bespoke: .background(RoundedRectangle(cornerRadius: PC.wellRadius 15).fill(PC.warmSoft)); not a pcCard (:582)",
+      "head": "inline subheadline SF wifi.exclamationmark",
+      "width": "margin (stays inset between full-bleed cards; its text starts 36 pt from the screen edge)",
+      "content": "Icon, note, a text button \"Újra\".",
+      "actions": "Újra reloads.",
+      "heightClass": "small (about 52 pt)",
+      "visuals": "none",
+      "shownWhen": "A problem exists and (brief present, or loading, or a message present), so never together with the problem lead of row 3."
+     },
+     {
+      "order": 8,
+      "visibleTitle": "Az első lépéseid",
+      "kind": "list",
+      "file": "Ma/PMaFirstSteps.swift:8 (placed at Ma/PMaPage.swift:103; model in Indulas/PElsoLepesek.swift:12)",
+      "component": "hand-made: .pcCard { PCRaised() }, content padded 18 at the sides, 16 on top, 6 at the bottom",
+      "head": "A PCFont.group title (display 21) inside the card; no icon, no status, no trailing control",
+      "width": "full-bleed",
+      "content": "Three rows, four for someone who skipped the first weigh-in: Első mérlegelés, Első étkezés, Első check-in, Esti zárás. Each row: a 40 pt disc seat (PCGlyphSeat, disc), the title, then a chevron or a filled green tick. PCRule inset 70 between rows; row min height 58. The explaining sentence of a step is only its VoiceOver hint.",
+      "actions": "An unfinished row opens the weight room, the Étel tab, the check-in or the evening close; done rows are disabled.",
+      "heightClass": "medium to tall (about 235 pt with three steps, 295 with four)",
+      "visuals": "disc icons",
+      "shownWhen": "Today, the first run was finished on this device less than four calendar days ago, and not every step is done."
+     },
+     {
+      "order": 9,
+      "visibleTitle": "Nézd át a múlt heted (A heted variant)",
+      "kind": "card",
+      "file": "Ma/PMaWeekCards.swift:61 (shared face at :10; placed at Ma/PMaPage.swift:104, built at :419-421)",
+      "component": "PCTile(padding: 20, tint: .sky); the tint has no effect because lead is false",
+      "head": "PCCardHead: pc-obj-naplo clay icon 22 pt, title, sky status (\"N kérdés vár · time\" or \"Elolvasod két perc alatt\"), chevron",
+      "width": "full-bleed",
+      "content": "Head; one grey PCAbout line 10 pt under it.",
+      "actions": "The whole card opens the A heted page (zoom).",
+      "heightClass": "medium (about 130-145 pt)",
+      "visuals": "clay icon",
+      "shownWhen": "Today and aHeted.cardOpen. It takes precedence over the Heti tanulás variant."
+     },
+     {
+      "order": 10,
+      "visibleTitle": "Nézd át a múlt heted (Heti tanulás variant)",
+      "kind": "card",
+      "file": "Ma/PMaWeekCards.swift:41 (built at Ma/PMaPage.swift:422-425)",
+      "component": "same PMaWeekFace / PCTile(padding: 20)",
+      "head": "Same head; the status is the week's date range; an extra x (44 pt target) overlaid at the top right beside the chevron",
+      "width": "full-bleed",
+      "content": "Head; the grey line PAbout.weeklyLearning.",
+      "actions": "The card opens the weekly learning page (zoom); x hides the card.",
+      "heightClass": "medium (about 145 pt)",
+      "visuals": "clay icon",
+      "shownWhen": "Today, a weekly card exists (testadatok.card) and the A heted card is not open."
+     },
+     {
+      "order": 11,
+      "visibleTitle": "Egészség",
+      "kind": "door",
+      "file": "Ma/PMaBParts.swift:84 (skeleton PMaDoorTile :16; bare variant PMaBareTile :65; placed through doors at Ma/PMaPage.swift:105, :516-536)",
+      "component": "PCTile(padding: 20) inside a Button (the whole card is the button)",
+      "head": "PCCardHead: pc-ico-heart 22 pt, \"Egészség\", status \"Rendben\" (recovery) or \"N érték eltér\" (load), chevron; no status in the gap states and on the bare variant",
+      "width": "full-bleed",
+      "content": "Head; 16 pt under it a 64 pt segmented ring \"normal/checked\" and one line beside it (\"Minden mért értéked a szokásos sávodban\", or what is off). Gap states instead of the ring: two bones while loading; a headline text (\"Nem látom az Egészség adataidat\", \"Az éjszakáról még nincs mérés\", \"Még tanulom a szokásodat\" with a PCWaitLine progress). Unread day: head only (PMaBareTile).",
+      "actions": "Goes to the Test tab.",
+      "heightClass": "medium (about 165 pt; the bare variant about 65 pt)",
+      "visuals": "ring",
+      "shownWhen": "Today and (a brief is present, or the day could not be read). Not shown while the day is loading."
+     },
+     {
+      "order": 12,
+      "visibleTitle": "The chain's own title (morning or evening habit chain), or \"Szokások\" when empty or unread",
+      "kind": "card",
+      "file": "Ma/PMaBParts.swift:182 (filled :210, head :229, empty :295; placed at Ma/PMaPage.swift:537-548)",
+      "component": "PCTile(padding: 20); the empty and unread states use the PMaDoorTile / PMaBareTile skeleton",
+      "head": "PCCardHead: pc-ico-clipboard, chain title, state (\"Még előtted\", \"Folyamatban\", \"Később dől el\", \"Mostanra kész\" or the chain's perfect line) in the load hue for the morning chain and the sleep hue for the evening one; chevron",
+      "width": "full-bleed",
+      "content": "Head; 16 pt under it a 64 pt segmented ring done/total, a flame with \"N nap\" (or a restart arrow), seven week beads, a wifi-slash when offline; 20 pt under that a PCQuietButton \"Most jön: <habit>\" with a circle (tick) or plus (record) symbol, or the same words as plain text; an error line if there is one. Empty: head \"Szokások\" with status \"Építsd fel a reggeli láncod\" and a grey about line. Unread day without habits: head only.",
+      "actions": "Head and ring together are one button: opens the Szokások room. The foot button ticks the habit or opens its log room. The empty card starts the chain wizard; the bare card opens the room.",
+      "heightClass": "medium (about 230 pt; empty about 125 pt; bare about 65 pt)",
+      "visuals": "ring, beads",
+      "shownWhen": "Today, the Szokások feature on and the habit store present, and (its snapshot is loaded, or the day could not be read). Unlike Egészség it is also shown while the brief is loading."
+     },
+     {
+      "order": 13,
+      "visibleTitle": "Fejezd be a láncaid",
+      "kind": "card",
+      "file": "Ma/PMaBParts.swift:315 (placed inside the doors group, Ma/PMaPage.swift:523)",
+      "component": "PCTile(padding: 20)",
+      "head": "PCCardHead: pc-ico-clipboard (the same icon as the card above it), recovery status \"N szokás még hiányzik\" / \"Minden szokás bent van\", no chevron (end: .none)",
+      "width": "full-bleed",
+      "content": "Head; 20 pt under it a PCQuietButton \"Befejezem\" (\"Befejezem…\" while running).",
+      "actions": "The button creates the Rutin's remaining habit chains. The card itself is not tappable.",
+      "heightClass": "medium (about 150 pt)",
+      "visuals": "clay icon",
+      "shownWhen": "The habits door is present and the Rutin's chain creation is pending (and not already running from elsewhere)."
+     },
+     {
+      "order": 14,
+      "visibleTitle": "Emlékeztetők",
+      "kind": "list",
+      "file": "Emlekeztetok/PEmlekeztetoSheets.swift:150 (row: Emlekeztetok/PEmlekeztetoRows.swift:68; placed at Ma/PMaPage.swift:107, :415-417)",
+      "component": "PCTile(padding: 0); rows bring their own side padding",
+      "head": "PCCardHead: pc-ico-bell, \"Emlékeztetők\", recovery status \"Mind kész\" or \"N vár még ma\", chevron; padded 16 at the sides, 20 on top, 6 below",
+      "width": "full-bleed",
+      "content": "Up to three of today's rows, open ones first: a 28 pt thin-ring tick (filled with a check when done), the clock in PCFont.number(20), the title (struck through when done); under an open row a red line and a \"Beállítások\" button only when its notification cannot ring. With more than three: a row \"Mind a(z) N mai\" with a chevron.",
+      "actions": "Head, each row and the footer open the Emlékeztetők page; the tick toggles done; \"Beállítások\" opens the system settings.",
+      "heightClass": "variable (about 135 pt with one row, about 285 pt with three rows and the footer)",
+      "visuals": "tick rings",
+      "shownWhen": "Today and at least one reminder rings today."
+     },
+     {
+      "order": 15,
+      "visibleTitle": "Running Rutin (its own title, overview.head.title)",
+      "kind": "card",
+      "file": "Ma/PMaLegacyCards.swift:94 (placed at Ma/PMaPage.swift:108, :427-430)",
+      "component": "PCTile(padding: 20) inside a Button",
+      "head": "PCCardHead: pc-ico-flag, Rutin title, recovery status \"N. hét\", chevron",
+      "width": "full-bleed",
+      "content": "Head; 16 pt under it the week road: one capsule per week, 3 pt high, the current one 6 pt. Weight, energy, sleep and workouts are only spoken.",
+      "actions": "The whole card pushes the Rutin page with a zoom.",
+      "heightClass": "small (about 105 pt)",
+      "visuals": "segmented progress bar",
+      "shownWhen": "Today, the Rutin runs (state active, no half-done wizard) and its overview is loaded. Mutually exclusive with row 16."
+     },
+     {
+      "order": 16,
+      "visibleTitle": "Rutin card (\"Építsük fel a Rutinod\" / \"Folytasd (n / N)\" / \"Hamarosan indul a Rutinod\" / \"Jöhet a következő Rutin\")",
+      "kind": "card",
+      "file": "Ma/PMaLegacyCards.swift:11 (placed at Ma/PMaPage.swift:109, :401-410)",
+      "component": "PCTile(padding: 20, tint: .recovery) inside a Button; the tint has no effect (lead false)",
+      "head": "PCCardHead: pc-ico-flag, title, recovery status (\"Kb. 10 perc\", \"Félbehagyva\", the start day, \"Véget ért\"), chevron, and a grey about line except when planned",
+      "width": "full-bleed",
+      "content": "Head and about line only. The code also draws two kcal figures for the active state (:66-71), which the section rule never routes to this card.",
+      "actions": "Planned: opens the Rutin page. None, half-done or ended: starts the Rutin wizard (full-screen cover).",
+      "heightClass": "small to medium (about 82 pt planned, 130-145 pt with the about line)",
+      "visuals": "clay icon",
+      "shownWhen": "Today whenever the Rutin hub exists and no Rutin is running. The state is never empty (\"none\" is a state with its own card), so on an ordinary day without a Rutin this card is always there."
+     },
+     {
+      "order": 17,
+      "visibleTitle": "Szakértők",
+      "kind": "door",
+      "file": "Ma/PMaLegacyCards.swift:170 (wrapper :141; placed at Ma/PMaPage.swift:110)",
+      "component": "PCTile(padding: 20) inside a Button",
+      "head": "PCCardHead: pc-ico-szakertok, \"Szakértők\", a sky status line only if something waits (e.g. \"Ma N dolog vár rád\"), chevron, grey about line",
+      "width": "full-bleed",
+      "content": "Head; about line (PAbout.experts); an error line if there is one.",
+      "actions": "The whole card pushes the Szakértők page (zoom).",
+      "heightClass": "small to medium (about 110-130 pt)",
+      "visuals": "clay icon",
+      "shownWhen": "Today and the experts row is available (the account has experts and there is at least one card). The wrapper's error-only text branch (:155-156) cannot be reached through this gate."
+     },
+     {
+      "order": 18,
+      "visibleTitle": "A nap menete",
+      "kind": "list",
+      "file": "Ma/PMaParts.swift:10 (title and placement at Ma/PMaPage.swift:111, :431-438)",
+      "component": "bespoke: no container; a bare PCGroupHead above flat rows",
+      "head": "Bare PCGroupHead title (PCFont.group) outside any card; no icon, no status",
+      "width": "margin",
+      "content": "Clock-ordered rows: the time in a 44 pt right-aligned column (number 13, grey), a 36 pt seat with a 19 pt symbol (sleep, check-in, meal, workout, sport, bedtime; a pencil for a check-in still ahead), the title (dimmed if planned), and one trailing number (the night's length, or a meal's kcal). Empty: \"Ma még nem történt semmi.\"",
+      "actions": "none (read-only)",
+      "heightClass": "variable, usually tall (about 44 pt per row, plus about 38 pt for the title)",
+      "visuals": "small icons",
+      "shownWhen": "A brief is present, today or past day."
+     }
+    ],
+    "spacingAndRhythm": "VERIFIER: I walked the page from the shell (PorcelanShell.swift:205) through PMaPage.body line by line. The set of cards, their order, containers and widths in the first inventory are right; no card is missing. What I changed: (1) the landscape is not behind the lead only, it is 640 pt tall and also lies behind the rings on an ordinary day; (2) \"Így telt a napod\" leads only on a past day that has a review; (3) the Rutin card is practically always there today when no Rutin runs, because \"none\" is a state with its own card; (4) the habits card is shown while the brief loads, Egészség is not; (5) the first-steps card has three rows normally (four only after a skipped weigh-in), lives for the first days only, and its side edge does line up at 20 pt on screen (the 18 pt padding plus the 2 pt inset), so that part of the old claim is dropped; (6) the foot-button claim is restated: the movement capsule looks like PCQuietButton at one line, the real difference is alignment and padding; (7) the skeleton does not tint, only the lead and the problem lead do; (8) a timeline row is about 44 pt, not 55; the bare door is about 65 pt, not 80; (9) the reminder's second line appears only when its notification cannot ring; (10) line references corrected (PCLeadIcon size at PCCalm.swift:149). Ten incoherences added at the end of the list. All heights are estimates from the code's paddings and fonts, not measured on a device; nothing was built or run.\n\n- One column, one element per row. All top-level elements are children of one VStack with spacing PC.groupGap = 28 (PCChrome.swift:337, PCTokens.swift:90). The doors group (Egészség, habits, Fejezd be) is its own VStack with the same 28 (Ma/PMaPage.swift:521). The only tighter step is 12 pt (PC.gap) between \"A nap menete\" and its rows (:434).\n- Page margin PC.margin = 20. A card that fills the column runs out to both screen edges and keeps its radius-20 corners (PCWide.swift); its content starts at 20 pt. Bare elements (rings, banner, timeline) stay on the 20 pt margin.\n- Inner side paddings: 20 (PCTile(padding: 20), most cards), 18 + 2 (hand-made pcCard: lead, skeleton, problem lead, empty state, first steps), 16 + 4 (reminder head and footer), 14 + 4 (reminder rows).\n- Gap between a card's head and what is under it: 6 (reminders), 10 (week cards, Szakértők), 16 (Egészség, habits head to ring, Rutin), 20 (movement, habits ring to button, Fejezd be).\n- Radii: card 20, banner 15, PCQuietButton 25, movement button capsule.\n- Titles: one bare section title on the whole page (\"A nap menete\"). \"Az első lépéseid\" and the empty state carry a section-sized title inside a card. Every other card names itself in its small head. The lead and the rings have none. Nothing groups the page into parts such as \"needs you now\", \"today's steps\", \"my programme\".\n- Approximate sizes down a fully populated day: bare lead about 300; movement about 225; bare rings about 130; banner about 52; first steps about 235; week card about 140; Egészség about 165; habits about 230; Fejezd be about 150; reminders 135-285; Rutin 105 (running) or 82-145; Szakértők about 120; then the uncontained timeline at about 44 pt per row. Card heights therefore run from about 65 pt (bare door) to about 290 pt with no repeating size.\n- On an ordinary day (no movement, no banner, no first steps, no weekly card) the order is: lead, rings, Egészség, habits, reminders, Rutin, Szakértők, timeline.\n- A past day shows only: lead, rings (in a pressed full-width well), banner if any, timeline.\n- No carousel, no two-column tiles, no photo anywhere on the page.",
+    "incoherences": [
+     "The surface changes three times down the page: the lead and the rings are bare in the landscape (Ma/PMaAtlasCard.swift:79-82, Ma/PMaPage.swift:321-326), then everything is a full-width glass card, then the timeline is bare again on plain ground (Ma/PMaParts.swift:16-26).",
+     "The bare rings rely on the landscape, which ends about 454 pt below the lead's top (BoopKit/Sources/BoopDesign/Porcelan/PCLandscape.swift:35 and :48-50, PCLandscapeDrawings.swift:10). When the movement card is there it sits between the lead and the rings (Ma/PMaPage.swift:94-101) and pushes them about 250 pt lower, so they stand bare on plain ground under a glass card, although the comment at Ma/PMaPage.swift:319 says they stand in the landscape. (Distances estimated from code.)",
+     "The movement card has no PCCardHead, icon or name; it opens with a coloured date line and an x (Ma/PMaMozgasCard.swift:20-35), unlike the head every other card uses (BoopKit/Sources/BoopDesign/Porcelan/PCCalm.swift:75).",
+     "Foot buttons are not one thing. The movement card draws its own capsule by hand (Ma/PMaMozgasCard.swift:40-46: padding 16/8, Capsule) instead of PCQuietButton (PCCalm.swift:59-60: padding 20/10, radius 25); same fill and 50 pt height, so they match only at one line. Alignment also differs: the lead's \"Következik\" is left-aligned with a time and a chevron (Ma/PMaAtlasCard.swift:102), the habits' \"Most jön\" is centred with a leading symbol (Ma/PMaBParts.swift:283, :287), \"Befejezem\" and \"Logolom a mozgást\" are centred with nothing (Ma/PMaBParts.swift:329); the rule that causes it is PCCalm.swift:56.",
+     "The problem banner is a plain .background with radius 15 and a warm fill, not a pcCard, so it stays inset at the 20 pt margin between full-bleed cards and its text starts at 36 pt (Ma/PMaPage.swift:581-582).",
+     "\"Az első lépéseid\" puts a section-sized PCFont.group title inside a hand-made pcCard with no icon, status or chevron (Ma/PMaFirstSteps.swift:15-25), while every other card names itself in the small PCCardHead (PCCalm.swift:106); its top padding is 16 and bottom 6 against 20 all round elsewhere (Ma/PMaFirstSteps.swift:17, :23).",
+     "The timeline's title is a bare PCGroupHead outside any card (Ma/PMaPage.swift:435), the only such title on the page.",
+     "Five icon treatments on one page: 22 pt bare clay head icons (PCCalm.swift:149), 40 pt disc seats in the first steps (Ma/PMaFirstSteps.swift:34), 36 pt seats with 19 pt symbols in the timeline (Ma/PMaParts.swift:82-84), plain grey SF symbols in the movement facts (Ma/PMaMozgasCard.swift:80), a 30 pt SF symbol in the problem lead (Ma/PMaPage.swift:588).",
+     "Lead card inner edges differ: chip, headline and second line start at 18 + 2 = 20 pt, the next button at 20 + 2 = 22 pt (Ma/PMaAtlasCard.swift:48, :64, :112).",
+     "Reminder rows use 14 pt side padding (Emlekeztetok/PEmlekeztetoRows.swift:108) while the card's head and footer use 16 (Emlekeztetok/PEmlekeztetoSheets.swift:173, :192); the 28 pt tick ring sits centred in a 44 pt target (PEmlekeztetoRows.swift:27-28), so it starts about 26 pt from the screen edge against the head icon's 20.",
+     "The reminders card is padded 20 on top but 12 or 6 at the bottom (Emlekeztetok/PEmlekeztetoSheets.swift:173, :198); the other PCTile cards have 20 all round.",
+     "The tints asked for by the week card (Ma/PMaWeekCards.swift:21, .sky) and the Rutin card (Ma/PMaLegacyCards.swift:63, .recovery) do nothing, because PCTile keeps a tint only with lead: true (BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift:117-118). With Reduce Transparency the lead is tinted (Ma/PMaAtlasCard.swift:81) and the problem lead too (Ma/PMaPage.swift:597), but the skeleton that precedes the lead is not (Ma/PMaPage.swift:708).",
+     "The empty state is a pressed well (Ma/PMaPage.swift:663) that carries a primary button (:652), in the slot where the other lead states are bare or raised; the kit's rule is that a well is never tapped (PCSurfaces.swift:134).",
+     "Order has no visible logic: the movement question stands above the three readings, the problem banner below them (Ma/PMaPage.swift:94-102), and the file's own description says lead, then readings, then what needs attention (Ma/PMaPage.swift:7-9). Things to do today (movement :94, first steps :103, weekly review :104, habits :105, reminders :107) are separated by the readings and the Egészség door (:105), and followed by programme doors (Rutin :108-109, Szakértők :110).",
+     "The ring idiom appears three times in three treatments: three bare 62 pt score rings with the name under each (Ma/PMaPage.swift:336-351), then a 64 pt ring with text beside it inside the Egészség card (Ma/PMaBParts.swift:98-99) and another inside the habits card (:242).",
+     "The gap under a card's head differs from card to card: 6 (Emlekeztetok/PEmlekeztetoSheets.swift:173), 10 (Ma/PMaWeekCards.swift:23, Ma/PMaLegacyCards.swift:178), 16 (Ma/PMaBParts.swift:39, :253; Ma/PMaLegacyCards.swift:64, :111), 20 (Ma/PMaBParts.swift:212, :323; Ma/PMaMozgasCard.swift:19).",
+     "What a tap on a card does is not uniform although the heads look the same: the whole card is the button on Egészség, the week cards, Rutin and Szakértők (Ma/PMaBParts.swift:37, Ma/PMaWeekCards.swift:22, Ma/PMaLegacyCards.swift:62, :109, :176); only the head (and ring) on habits and reminders (Ma/PMaBParts.swift:213, Emlekeztetok/PEmlekeztetoSheets.swift:170); nothing on movement and Fejezd be, whose head alone has no chevron (Ma/PMaBParts.swift:325).",
+     "Two neighbouring cards carry the same clipboard icon: the habits card and \"Fejezd be a láncaid\" (Ma/PMaBParts.swift:254, :324).",
+     "Four title sizes for a block's name: display 28 (Ma/PMaAtlasCard.swift:44), display 24 (Ma/PMaPage.swift:590), display 21 for the empty state, the first steps and the timeline (Ma/PMaPage.swift:648, Ma/PMaFirstSteps.swift:15, PCSurfaces.swift:361), and body-sized medium text in every PCCardHead (PCCalm.swift:14, :106).",
+     "A clock time is written four ways: coloured bodyStrong on the movement card (Ma/PMaMozgasCard.swift:22), grey body-medium at the end of the lead's button (PCCalm.swift:52), PCFont.number(20) white in the reminders (Emlekeztetok/PEmlekeztetoRows.swift:44), PCFont.number(13) grey in the timeline (Ma/PMaParts.swift:57).",
+     "While the day loads the habits card is already shown but the Egészség door is not (Ma/PMaPage.swift:518-519; the habits rule in Boop/Ma/MaSections.swift has no brief condition), so Egészség appears above the habits card when the brief arrives and pushes it down.",
+     "The status line, the only coloured text of a card, changes colour card by card: sky (Ma/PMaWeekCards.swift:24, Ma/PMaLegacyCards.swift:179), recovery or load (Ma/PMaBParts.swift:105), load or sleep (Ma/PMaBParts.swift:199, :254), recovery (Ma/PMaBParts.swift:324, Ma/PMaLegacyCards.swift:65, :112, Emlekeztetok/PEmlekeztetoSheets.swift:171), and the movement card's load-coloured date line (Ma/PMaMozgasCard.swift:22).",
+     "The timeline's empty text says \"Ma még nem történt semmi.\" on a past day too: the section is drawn for any day with a brief (Ma/PMaPage.swift:433) and the text has no day condition (Ma/PMaParts.swift:18)."
+    ],
+    "files": [
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/PorcelanShell.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaPage.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaAtlasCard.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaNext.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaMozgasCard.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaFirstSteps.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaWeekCards.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaBParts.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaLegacyCards.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaParts.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Emlekeztetok/PEmlekeztetoSheets.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Emlekeztetok/PEmlekeztetoRows.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Emlekeztetok/PEmlekeztetok.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Indulas/PElsoLepesek.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/PAbout.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Ma/MaSections.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Nap/NapView.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCChrome.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCCalm.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCWide.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCLandscape.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCLandscapeDrawings.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCTokens.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCData.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopCore/Scores/DailyScores.swift",
+     "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopCore/Rutin/RutinCardState.swift"
+    ],
+    "tests": [
+     "ios/BoopTests/MaSectionsTests.swift (which sections show; its order is not the order Porcelán draws)",
+     "ios/BoopTests/PMaNextTests.swift (the lead's next entry and its button)",
+     "ios/BoopTests/SzakertokMaCardTests.swift",
+     "ios/BoopTests/MaPhasesTests.swift",
+     "ios/BoopTests/MaRitmusTests.swift",
+     "ios/BoopTests/PMaAloldalakTextTests.swift",
+     "ios/BoopTests/ElsoLepesekTests.swift (the first-steps card's rule)",
+     "ios/BoopTests/ReminderPresentationTests.swift (today's reminder rows and the card's visibility)",
+     "ios/BoopTests/MovementNotifierTests.swift",
+     "ios/BoopKit/Tests/BoopCoreTests/DayTimelineTests.swift",
+     "ios/BoopKit/Tests/BoopCoreTests/DailyScoresTests.swift (the three rings' values)",
+     "ios/BoopKit/Tests/BoopCoreTests/RutinTests.swift (Rutin card state)",
+     "ios/BoopKit/Tests/BoopCoreTests/MovementDetectorTests.swift",
+     "ios/BoopKit/Tests/BoopDesignTests/PCWideTests.swift (the full-width card rule)",
+     "All were located by name or by a symbol search and confirmed to exist; none was read in full or run."
+    ]
+   }
+  },
+  {
+   "key": "Étel",
+   "inventory": {
+    "page": "Étel main tab, day view (PEtelPage, Atlas · Porcelán)",
+    "entryFile": "ios/Boop/Porcelan/PorcelanShell.swift:209-211 (case .etel -> KajaRoot(onClose: {}, start: nil)) -> ios/Boop/Kaja/KajaPage.swift:85-86 (body = page) and :309-334 (page: PEtelPage when the day is loaded, else PEtelStateFace) -> ios/Boop/Porcelan/Etel/PEtelPage.swift:36",
+    "topOfPage": "Pinned PCHeader (PCChrome.swift:67), one row 50 pt high, side padding 16 (PC.margin - 4, PCChrome.swift:352). In order: Atlas mark + \"ATLAS\" wordmark, spacer, \"Ma\" return button (only when not today), calendar button (carries the short date when not today and it fits), the page's own control (a round \"Vissza\" button, only when the page is pushed instead of being the tab root, PEtelPage.swift:40), bell, gear. No credit counter on Étel (the shell hands it only to Ma and Napló, PorcelanShell.swift:108) and no page title. The header gains a frosted shelf after 14 pt of scroll (shelfAfter: 14, PEtelPage.swift:37). Header type is capped at xxLarge.\n\nGround: PCGround in the Étel skin. A drawn landscape (.fields, 640 pt tall, starting 186 pt above the hero) sits behind the header and the energy hero (PEtelPage.swift:45, PCLandscape.swift:35, 69-82); it is a drawing, not a photo. So the first element is the hero itself, standing in the picture with no pane of its own. With Reduce Transparency the landscape is not drawn and the hero becomes a honey-tinted card.\n\nNot in the scroll: the floating bottom bar and the \"Kérdezz Atlastól\" row are shell chrome; the page reserves 184 pt at the bottom for them (PCChrome.swift:342) and 6 pt at the top. Pull to refresh reloads the day (KajaPage.swift:325). KajaRoot also hangs the toast, the calendar sheet, the meal composer sheet and the \"ready\" drawer of a finished background analysis (PEtelReadyDrawer) on the page (KajaPage.swift:203-230).\n\nThere is no dedicated empty-day card: on a day with nothing logged the same cards stand with zeros, empty rings and status lines.",
+    "cards": [
+     {
+      "order": 1,
+      "visibleTitle": "(untitled) Energy hero: big eaten kcal",
+      "kind": "hero",
+      "file": "ios/Boop/Porcelan/Etel/PEtelPage.swift:144-185 (placed at :45)",
+      "component": "PCSceneCard(hue .food, scene \"etel\") from BoopKit PCScene.swift:46, with .pcLandscape(.fields)",
+      "head": "none: no icon, title or status. The 54 pt number leads, with no label (only the unit 'kcal').",
+      "width": "full-bleed (PCWideCard with inset 0, PCScene.swift:84). On the landscape it has no pane; only the foot panel is a surface (PCRaised, radius 20) running edge to edge. Content padding 18 (PC.tilePadding), so its text starts 18 pt from the screen edge, 2 pt left of every other card's 20. With Reduce Transparency: a honey-tinted raised card, foot panel inset 6 with radius 14.",
+      "content": "Eaten kcal (54 pt); '/ goal kcal' (18 pt; just 'kcal' without a goal). If stale: wifi.slash + 'Nincs net — a legutóbb mentett állapot'.\nFoot panel (VStack spacing 14): energy bar 12 pt (only if goal > 0); stats row with uppercase labels and 22 pt numbers: 'Maradt' in honey or 'Túl' in warm red (only if goal > 0 and it is today, or the day is over the goal), 'Égetett' (value or '–'), 'Nettó' (only if burned is known); stacked at accessibility sizes. Net energy scale −1500…+1500 with a bead (only if burned is known or eaten > 0; PEtelParts.swift:16-48).",
+      "actions": "none (read-only)",
+      "heightClass": "tall (>280pt): scene min 178 + about 13 for the figure's head + a foot of about 150",
+      "visuals": "figure: a 3D-rendered character with a bowl (pc-fig-etel-m / -f, by the profile's sex; not a photo), cut by the foot panel, head rising above the scene. Without a sex in the profile: the object picture pc-obj-etel (no pc-fig-etel-p asset exists). Figure and object both hidden at accessibility sizes. Bar and scale. Drawn landscape behind.",
+      "shownWhen": "always (when the day is loaded)"
+     },
+     {
+      "order": 2,
+      "visibleTitle": "(untitled) Fehérje / Szénhidrát / Zsír",
+      "kind": "tile-row",
+      "file": "ios/Boop/Porcelan/Etel/PEtelPage.swift:189-220 (placed at :46, 12 pt under the hero)",
+      "component": "PCTile(padding: 20) holding three bare macroTile columns",
+      "head": "none. Each column opens with an 18 pt clay macro icon and the macro's name in caption-semibold, coloured in the macro's hue.",
+      "width": "full-bleed surface, radius 20, content 20 from the screen edge",
+      "content": "Per macro: icon and name; grams (26 pt) '/ goal g' (or 'g' without a goal); bar 7 pt. Columns side by side (spacing 18), stacked at accessibility sizes (spacing 20).",
+      "actions": "none, although it is drawn as a raised PCTile (documented as for tappable things only, PCSurfaces.swift:109)",
+      "heightClass": "small (<120pt)",
+      "visuals": "3 clay icons, 3 bars",
+      "shownWhen": "always"
+     },
+     {
+      "order": 3,
+      "visibleTitle": "Background capture cards: 'Atlas elemzi' / 'A telefonon van' / 'Kész · jóváhagyásra vár' / 'Nem sikerült' / 'A fotó még a telefonon van'",
+      "kind": "list",
+      "file": "ios/Boop/Porcelan/Etel/PEtelParts.swift:315-414 (placed at PEtelPage.swift:48, between the macros and the readings)",
+      "component": "PEtelJobCards: VStack(spacing 12) of PCTile (default padding 18); the tint passed is dropped because lead is not set",
+      "head": "own head: PCGlyphSeat icon (size 34: sparkles, wifi.slash, checkmark.circle.fill, triangle or photo), bodyStrong state label (coloured only for ready/failed, else grey), capture time (hour:minute) at the right; no chevron",
+      "width": "full-bleed",
+      "content": "Title in PCFont.group (21 pt): the draft's title when ready, else the typed text, else 'Fotó az étkezésről' / 'Étkezés'. The explaining line is shown only when failed (otherwise VoiceOver only). Waiting and online: a moving 6 pt progress line (still with Reduce Motion); waiting offline: nothing more. Ready: 'Megnézem' compact primary + round X. Failed: 'Újra' + round X. Photo waiting: 'Fotó feltöltése'.",
+      "actions": "Megnézem opens the meal composer with that draft; Újra retries the analysis; X 'Elvetem' asks for confirmation ('Biztosan elveted? ...') then discards; Fotó feltöltése retries the photo upload and answers with a toast. The card body is not tappable.",
+      "heightClass": "medium (about 110-180pt each), variable count",
+      "visuals": "glyph icon, progress line",
+      "shownWhen": "pending is not empty (etel.pending, KajaPage.swift:321)"
+     },
+     {
+      "order": 4,
+      "visibleTitle": "Napi pontszám · Minőség · Vércukorhatás",
+      "kind": "tile-row",
+      "file": "ios/Boop/Porcelan/Etel/PEtelPage.swift:68-106",
+      "component": "PCTile(padding: 12) with three Button columns (PCPress)",
+      "head": "none: no card title, status or chevron. Each ring's name stands under it.",
+      "width": "full-bleed",
+      "content": "Three 84 pt rings, name under each (PCCalm.says, centred, 2 lines if the name has a space): score (number), quality (percent), glucose effect (spike count, unit 'kiugrás'). Empty ring when locked or no data. Dynamic type capped at xxLarge. The day's word and summary are spoken by VoiceOver only.",
+      "actions": "each column opens its own page: .score, .quality, .glucose",
+      "heightClass": "medium (about 150pt)",
+      "visuals": "3 rings (PCDial; food, recovery and sky hues)",
+      "shownWhen": "always"
+     },
+     {
+      "order": 5,
+      "visibleTitle": "Readings note, e.g. 'Rögzíts még N kcal-t, és megnyílik a mai értékelés.'",
+      "kind": "bare-text",
+      "file": "ios/Boop/Porcelan/Etel/PEtelPage.swift:80-83 and 109-116",
+      "component": "bespoke Text (footnote, ink2), 10 pt under the readings tile, in the same VStack",
+      "head": "none",
+      "width": "margin, plus 4 pt extra padding (text starts 24 from the screen edge)",
+      "content": "Locked today: the kcal still needed; locked past day: 'Kevés volt a rögzítés ezen a napon az értékeléshez.'; no score today: 'Még nem rögzítettél ma.'; no score on a past day: 'Erre a napra nincs rögzítés.'",
+      "actions": "none",
+      "heightClass": "small",
+      "visuals": "none",
+      "shownWhen": "the day is locked or has no score"
+     },
+     {
+      "order": 6,
+      "visibleTitle": "Keresés",
+      "kind": "door",
+      "file": "ios/Boop/Porcelan/Etel/PEtelPage.swift:130-139 (placed at :53)",
+      "component": "Button(PCPress) > PCTile(padding: 20) > PCCardHead",
+      "head": "PCCardHead: 22 pt clay icon (magnifyingglass fallback, hue .action), name in body-medium rounded, no status, chevron at right; full-width about line 10 pt under the head",
+      "width": "full-bleed",
+      "content": "'Keresés'; 'Receptek, ételek és a kamrád egy helyen. Amit megtalálsz, egy érintéssel rögzíted.' (PAbout.swift:25)",
+      "actions": "whole card opens PEtelSearchPage",
+      "heightClass": "small (about 110pt)",
+      "visuals": "icon only",
+      "shownWhen": "always"
+     },
+     {
+      "order": 7,
+      "visibleTitle": "Receptek | Kamra",
+      "kind": "button-row",
+      "file": "ios/Boop/Porcelan/EtelRogzites/PMealParts.swift:114-147 (chosen at PEtelPage.swift:120-128, placed at :54, 12 pt under Keresés)",
+      "component": "bespoke PMealDoorRow: LazyVGrid of two Buttons with .background { PCRaised } (not PCTile / PCWideCard, so never widened). The one-door fallback PRecipeDoor (PRecipeDoors.swift:7) is a full-bleed PCTile with PCCardHead, but KajaRoot always passes both doors (KajaPage.swift:324).",
+      "head": "own: 22 pt clay icon and name (PCCalm.says, one line, shrinks to 75%), HStack spacing 8, minHeight 28; no chevron, no status",
+      "width": "margin: two inset tiles at the 20 pt side margins, 12 pt apart, padding 16 (text 36 from the screen edge), radius 20. One column from xxLarge text.",
+      "content": "'Receptek' / 'Amiket főzni szoktál'; 'Kamra' / 'Az elmentett ételeid' (footnote, 2 lines reserved side by side)",
+      "actions": "Receptek opens PRecipesPage; Kamra opens PKamraPage",
+      "heightClass": "small (about 100pt)",
+      "visuals": "2 clay icons",
+      "shownWhen": "always (from KajaRoot)"
+     },
+     {
+      "order": 8,
+      "visibleTitle": "Étel-célok",
+      "kind": "card",
+      "file": "ios/Boop/Porcelan/Etel/PEtelPage.swift:226-240; rows PEtelParts.swift:141-177",
+      "component": "Button(PCPress) > PCTile(padding: 20) > VStack(spacing 18) of PCCardHead + PEtelGoalRow",
+      "head": "PCCardHead: target icon; status under the name in load colour (something asks) or recovery (all fine), grey with no data; chevron; about line",
+      "width": "full-bleed",
+      "content": "Status: 'N figyelmet kér, M rendben' / 'Mind a(z) N cél rendben' / 'Ehhez a naphoz még nincs adat'. About: 'Miből kell még, és miből volt már elég: ...' (PAbout.swift:29). Up to 3 goal rows, without an icon: name (bodyStrong), optional 'saját cél', 'value / goal unit' (red when over a limit) or 'nincs adat', 7 pt bar (warm red over a limit, grey for a limit, food hue for a target). Only the target and limit goals (kcal and the three macros are a separate group and never appear here). Goals asking beyond the three are only counted in the status (KajaFocus.swift:44-55).",
+      "actions": "whole card opens PEtelGoalsPage",
+      "heightClass": "variable (about 140pt with no rows to about 280pt with 3)",
+      "visuals": "icon and bars",
+      "shownWhen": "always"
+     },
+     {
+      "order": 9,
+      "visibleTitle": "Minőségi tényezők",
+      "kind": "list",
+      "file": "ios/Boop/Porcelan/Etel/PEtelPage.swift:246-279; row PEtelParts.swift:180-215",
+      "component": "PCTile(padding: 0): head Button, then two factorGroups of Button rows (PCShelfRow; PNaploRow at accessibility sizes); bottom padding 10",
+      "head": "PCCardHead: sparkles icon (hue .recovery); status only when something gave points and nothing took any; chevron; about line only when the day is not locked and has a score. Padding 16 sides, 20 top, 8 bottom.",
+      "width": "full-bleed",
+      "content": "Status: 'Ma / Aznap semmi nem vitt el pontot'. About: 'Innen látod, mi emelte és mi rontotta a nap pontszámát.' Group labels 'Legtöbbet adta' and 'Legtöbbet elvitt' (uppercase pcLabel), at most 2 rows each: icon (seat 38), name, 48 pt wide bar, signed points (green / red), small chevron. No row dividers. With no factor data the card is the head alone.",
+      "actions": "head opens PEtelFactorsPage (.factors); each row opens that factor's page",
+      "heightClass": "tall (>280pt) with both groups; variable down to about 70pt",
+      "visuals": "row icons and mini bars",
+      "shownWhen": "always; each group only if it has entries"
+     },
+     {
+      "order": 10,
+      "visibleTitle": "Mai étkezések (other days: Étkezések)",
+      "kind": "list",
+      "file": "ios/Boop/Porcelan/Etel/PEtelMealShelf.swift:19-74 (placed at PEtelPage.swift:59)",
+      "component": "PEtelMealShelf: PCTile(padding: 0)",
+      "head": "PCCardHead: fork.knife icon (hue .food), no chevron (end .none), no about line; status only when empty. Padding 16 sides, 20 top, 6 bottom. The head is not tappable.",
+      "width": "full-bleed",
+      "content": "Rows sorted by time (no time shown): 46 pt score seal with a filled rim and a spark ('–' on a plain disc without a score), name up to 2 lines, then protein / carbs / fat / kcal with 17 pt clay icons (plain words at accessibility sizes), chevron. No meal photo. Then the quiet full-width button 'Étkezés rögzítése'. Empty: status 'Még nem rögzítettél ma' / 'Erre a napra nincs rögzítve' plus the button.",
+      "actions": "row opens the meal page; the button opens the meal composer (now on today, noon on a past day)",
+      "heightClass": "variable (about 140pt empty, grows about 70pt per meal)",
+      "visuals": "score rings, macro icons",
+      "shownWhen": "always"
+     },
+     {
+      "order": 11,
+      "visibleTitle": "Heti menü / Bevásárlólista",
+      "kind": "list",
+      "file": "ios/Boop/Porcelan/Etel/PEtelParts.swift:219-309 (placed at PEtelPage.swift:60)",
+      "component": "PEtelWeekDoors: PCTray with two bespoke rows and a PCRule between them",
+      "head": "no card head; each row rebuilds PCCardHead by hand: 22 pt clay icon (calendar, cart.fill), name, trailing state glyph (menu) or 'x / y' count (list), chevron, about line 8 pt under. Row padding 16 on all sides.",
+      "width": "full-bleed",
+      "content": "'Heti menü' / 'A receptjeidből, a napi kalóriádhoz igazítva' / a status glyph only (ellipsis, triangle, pencil, plus, hourglass or check; the words such as 'e hét, jóváhagyásra vár' are VoiceOver only). Hairline. 'Bevásárlólista' / 'Az összeadott hozzávalók, a bolt polcai szerint' / checked / total if the list is not empty.",
+      "actions": "the first row opens the weekly menu page, the second the shopping list page",
+      "heightClass": "medium (about 180pt; about 90pt while the list is not loaded)",
+      "visuals": "icons, status glyph",
+      "shownWhen": "the menu area is not hidden (it is not, HiddenAreas.swift:17) and the Rutin overview is loaded (KajaPage.swift:322); the list row only when menu.list exists"
+     },
+     {
+      "order": 12,
+      "visibleTitle": "State face: loading skeleton (replaces all of the above)",
+      "kind": "other",
+      "file": "ios/Boop/Porcelan/Etel/PEtelPage.swift:286-309 and 328-357",
+      "component": "PEtelStateFace > PEtelSkeleton: PEtelLeadBones (.pcCard, no pane on the landscape) plus PCBone 104 and PCBone 150, 12 pt apart",
+      "head": "none; the same PCHeader",
+      "width": "full-bleed: the lead bones are a pcCard, and the two card-shaped PCBones widen by themselves (PCSurfaces.swift:538)",
+      "content": "Bones for the number and its unit on the landscape and a 150 pt panel, then two blocks. VoiceOver: 'A nap betöltése folyamatban'.",
+      "actions": "header only; pull to refresh",
+      "heightClass": "tall",
+      "visuals": "pulsing bones, landscape",
+      "shownWhen": "the day is not loaded and there is no problem (or the review switch holds loading)"
+     },
+     {
+      "order": 13,
+      "visibleTitle": "State face: error ('Nincs net, és ez a nap még nincs elmentve.' / 'Most nem tudom betölteni a napot.')",
+      "kind": "card",
+      "file": "ios/Boop/Porcelan/Etel/PEtelPage.swift:307 and 311-325",
+      "component": "bespoke: .pcCard { PCPressed(radius 20) }, padding 18, with 40 pt above and 90 pt below, on the landscape",
+      "head": "40 pt glyph seat (wifi.slash or triangle, load hue) beside a bodyStrong message; no title",
+      "width": "full-bleed",
+      "content": "the message and a round 'Újra' button (44)",
+      "actions": "Újra reloads the day",
+      "heightClass": "medium",
+      "visuals": "icon; landscape behind",
+      "shownWhen": "the load failed and there is no cached day"
+     }
+    ],
+    "spacingAndRhythm": "VERIFIER: the order, containers, conditions and actions of all 13 entries hold against the code; nothing is missing from the scroll. Corrections: (1) the skeleton's two blocks are full-bleed, not inset (a card-shaped PCBone widens itself); (2) without a sex in the profile the hero shows the object picture because no \"-p\" figure asset exists, and the object is hidden at accessibility sizes too; (3) line references fixed (credit counter rule is PorcelanShell.swift:108, PMealDoorRow background :140, meal-row chevron :65, job head :354-361, bar heights :169/:215 and PEtelParts :158/:201, scene padding PCScene.swift:101); (4) content details added (job title sources, offline waiting state, coloured 'Maradt'/'Túl', which goals can appear, factors card with no data, header order and its 16 pt padding, the sheets KajaRoot hangs on the page); (5) two more tests named; (6) ten incoherences added, all first-reader items kept after checking.\n\nPCPage stacks top-level items with 28 pt (PC.groupGap, PCChrome.swift:337), 6 pt above the first and 184 pt under the last. Side margin is 20. Every PCTile, PCTray and PCSceneCard that fills the column widens to the screen edges, keeps radius 20, and sets its content on the 20 pt line whatever its padding (PCWide.swift, switched on at PorcelanShell.swift:116). The hero is the exception at 18, the header sits at 16.\n\nSequence down the page:\n- energy hero, 12, macros (PEtelPage.swift:44-47)\n- 28, job cards (12 between them), only if any\n- 28, readings tile, 10, its note (if any)\n- 28, Keresés, 12, Receptek | Kamra (PEtelPage.swift:52-55)\n- 28, Étel-célok\n- 28, Minőségi tényezők\n- 28, Mai étkezések\n- 28, Heti menü tray (if a Rutin runs)\n\nThere are no page-level section titles (no PCGroupHead); the Group at PEtelPage.swift:56 adds no spacing. So the only grouping signal is 12 against 28, used twice.\n\nSize rhythm: tall hero, small macros, [medium jobs], medium readings, small text, small search, small door pair, variable goals, tall factors, variable meals, medium week. The height changes at almost every step, and three of the cards change height with the day's data.\n\nWhat is already coherent: one corner radius (20), one surface (the same glass pane; solid porcelain with Reduce Transparency) and one content line (20) for every card except the hero, and PCCardHead on four of the cards. Only the hero has a figure and a landscape; there is no photo anywhere on the page, and meal rows deliberately show a score seal instead of a picture.",
+    "incoherences": [
+     "Width: Receptek | Kamra are inset tiles (20 pt margin, text 36 from the edge) because they draw `.background { PCRaised }` (PMealParts.swift:139-140), while Keresés 12 pt above and Étel-célok below are full-bleed PCTiles with text 20 from the edge (PEtelPage.swift:132, :229).",
+     "Three left edges at the top of the page: header content at 16 (PCChrome.swift:352), hero number and foot content at 18 (PCSceneCard is a PCWideCard with inset 0 and pads by PC.tilePadding, PCScene.swift:84, :101, :116), every other card at 20 (PCWide.inset). The macros card 12 pt under the hero is 2 pt off its text.",
+     "Head presence: the first three fixed blocks (hero PEtelPage.swift:151, macros :191, readings :70) have no card head or title; from Keresés down most cards open with PCCardHead (:133, :231, :255, PEtelMealShelf.swift:22).",
+     "Four different head builds: PCCardHead (icon-name spacing 10, PCCalm.swift:136); PMealDoorRow's own (spacing 8, minHeight 28, one shrinking line, PMealParts.swift:126-131); PEtelWeekDoors.row, a hand copy of PCCardHead with a trailing value (PEtelParts.swift:256-271); and the job card head with a PCGlyphSeat 34 and a bodyStrong state label (PEtelParts.swift:354-360) that puts its 21 pt title below it (:361).",
+     "Title type differs card to card: card names in PCCalm.says (body, rounded, medium; PCCalm.swift:16), the job card title in PCFont.group 21 pt display (PEtelParts.swift:361), row titles in bodyStrong (PEtelParts.swift:148, PEtelMealShelf.swift:43), uppercase tracked labels in the hero stats and the factor groups (PCStat; PEtelPage.swift:271), macro names in caption semibold (PEtelPage.swift:205).",
+     "Label placement flips: the hero stats and the macros put the name above the number (PEtelPage.swift:203-212), the readings put it under the ring (:91-92), and the hero's main number has no name at all (:154-156).",
+     "Coloured text: PCCardHead's rule is that the state is the only coloured text of a card (PCCalm.swift:67-74), but the macro names are written in the macro hue (PEtelPage.swift:205), 'Maradt' / 'Túl' numbers are coloured (:172), and 'saját cél' is in the action colour (PEtelParts.swift:149).",
+     "Trailing control on doors: Keresés, Étel-célok, the factors head and the week rows have a chevron; Receptek | Kamra have none (PMealParts.swift:125-137); the meals head has none (PEtelMealShelf.swift:24); the three readings are tappable with no visual cue (PEtelPage.swift:89-100).",
+     "Chevron style differs: PCQuietChevron 14 pt semibold on heads and week rows (PCCalm.swift:20-27) against footnote bold on meal rows (PEtelMealShelf.swift:65) and factor rows (PCShelfRow, PCSurfaces.swift:420).",
+     "No single tap pattern: whole card opens a page (Keresés PEtelPage.swift:131, Étel-célok :228); head and rows open separately (factors :254, :275); rows only, head dead (meals, PEtelMealShelf.swift:28); each column (readings, PEtelPage.swift:89); each row (week, PEtelParts.swift:226, :239); buttons only (job cards); nothing (hero, macros).",
+     "Raised means tappable (PCSurfaces.swift:3, :109), yet the macros card is a raised PCTile with no action (PEtelPage.swift:191), next to the readings tile that is raised and tappable only per column (:70-78).",
+     "Card padding differs: 12 (PEtelPage.swift:70), 20 (:132, :191, :229), 0 with rows bringing 16 (:252, PEtelMealShelf.swift:20), 18 default on job cards (PEtelParts.swift:352), 18 in the scene card (PCScene.swift:101), 16 in door tiles (PMealParts.swift:139) and week rows (PEtelParts.swift:269). Top room above a head is 20 in most cards, 18 in job cards, 22 in the week tray (6 + 16) and 16 in the door tiles; bottom room is 20 (Keresés, goals, meals PEtelMealShelf.swift:32), 10 (factors, PEtelPage.swift:265), 12 (readings).",
+     "Gap under a head differs: 18 to the goal rows (PEtelPage.swift:230), 8 then a 14 pt label inset for factors (:256, :272), 6 for meals (PEtelMealShelf.swift:26), 10 to an about line (PCCalm.swift:128), 8 in the week rows and door tiles (PEtelParts.swift:257, PMealParts.swift:125).",
+     "List rows in three consecutive cards start on three different lines: goal rows have no icon and start at 20 (PEtelParts.swift:146-148), factor row names start after a 28 pt icon column (PCSurfaces.swift:410), meal names after a 46 pt score seal (PEtelMealShelf.swift:41).",
+     "The hero is built unlike everything else: no pane, a landscape, a figure and a separate inner foot panel (PEtelPage.swift:45, PCScene.swift:84-119). No other element on the page has imagery.",
+     "The readings note is loose text outside its card with its own 4 pt indent, 24 from the screen edge (PEtelPage.swift:80-82).",
+     "On an empty day the same sentence stands twice: the readings note 'Még nem rögzítettél ma.' (PEtelPage.swift:115) and the meals head status 'Még nem rögzítettél ma' (PEtelMealShelf.swift:23); Étel-célok adds 'Ehhez a naphoz még nincs adat' (KajaFocus.swift:22).",
+     "Status placement and colour vary: goals always shows a coloured status (PEtelPage.swift:231-232), factors and meals only in edge cases (:249-250, PEtelMealShelf.swift:23), the week menu shows its state as a trailing glyph with no words (PEtelParts.swift:228-230), Keresés and the doors none.",
+     "List cards differ: the week tray has a hairline between rows (PEtelParts.swift:238), the factors and meals lists have none; row vertical padding is 12 for meals (PEtelMealShelf.swift:67), 10 for factors (PCSurfaces.swift:423) and 16 for week rows (PEtelParts.swift:269); only the meals card ends in a foot button (PEtelMealShelf.swift:31).",
+     "Several progress formats in close range: 84 pt rings (PEtelPage.swift:91), bars at 12 / 7 / 7 / 6 pt (:169, :215, PEtelParts.swift:158, :201), ringed score seals (PEtelMealShelf.swift:144-174), the net scale with a bead (PEtelParts.swift:16) and the job card's moving line (:417).",
+     "Order: the search and shelf doors (PEtelPage.swift:52-55) split the day's analysis (readings above, goals and factors below); the logged meals and the page's only capture button come second to last, after two analysis cards (:57-59). The code comment says this order was an owner decision on 2026-12-19 (:50-51).",
+     "The page contradicts its own plan: the doc comment puts the background captures in the lower 'Explore' part after the three readings (PEtelPage.swift:7-11), the code places them between the macros and the readings (:48-49), so a pending capture pushes the readings down.",
+     "Job card tint is silently dropped: PEtelParts.swift:352 passes `tint:` without `lead: true`, and PCTile then sets tint to nil (PCSurfaces.swift:118), so ready and failed cards look like any other card apart from the label and icon colour.",
+     "The skeleton no longer matches the page: it draws the hero plus two blocks of 104 and 150 pt (PEtelPage.swift:331-335), while the page continues with a macros card and a rings card of other heights, and its comment names 'score plate, two readings, a door, a macro row' (:328).",
+     "Stale comments that describe another layout: PEtelMealShelf says one '+' in the head logs a meal (PEtelMealShelf.swift:8-9) while the code has a foot button (:31); PEtelParts' file comment still lists quality ticks and the hour grid (PEtelParts.swift:5-6).",
+     "With Reduce Transparency the hero changes shape again: a honey-tinted card whose foot panel is inset 6 pt with radius 14 (PCScene.swift:87-93, :116-118), the only tinted card and the only 14 pt corner on the page."
+    ],
+    "files": [
+     "ios/Boop/Porcelan/PorcelanShell.swift",
+     "ios/Boop/Kaja/KajaPage.swift",
+     "ios/Boop/Kaja/KajaFocus.swift",
+     "ios/Boop/Kaja/KajaViewModel.swift",
+     "ios/Boop/Kaja/KajaJobCards.swift",
+     "ios/Boop/Shell/HiddenAreas.swift",
+     "ios/Boop/Porcelan/Etel/PEtelPage.swift",
+     "ios/Boop/Porcelan/Etel/PEtelParts.swift",
+     "ios/Boop/Porcelan/Etel/PEtelMealShelf.swift",
+     "ios/Boop/Porcelan/Etel/PEtelReadyDrawer.swift",
+     "ios/Boop/Porcelan/Etel/PEtelWhyPages.swift",
+     "ios/Boop/Porcelan/EtelRogzites/PMealParts.swift",
+     "ios/Boop/Porcelan/Receptek/PRecipeDoors.swift",
+     "ios/Boop/Porcelan/Naplo/PNaploParts.swift",
+     "ios/Boop/Porcelan/PAbout.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCChrome.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCCalm.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCScene.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCWide.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCLandscape.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCLandscapeDrawings.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCGlass.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCData.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCTokens.swift"
+    ],
+    "tests": [
+     "ios/BoopTests/KajaFocusTests.swift (which goals and factors the page shows, the goals status line)",
+     "ios/BoopTests/PAboutTests.swift (the about lines and when they show, incl. the score line)",
+     "ios/BoopTests/PCPictureTests.swift (the figure follows the profile; clay icons)",
+     "ios/BoopKit/Tests/BoopDesignTests/PCWideTests.swift (the full-bleed card rule)",
+     "ios/BoopKit/Tests/BoopDesignTests/PCLandscapeTests.swift (the landscape behind the hero)",
+     "ios/BoopKit/Tests/BoopDesignTests/PCRimTests.swift (shared surface pieces)",
+     "Checked and NOT covering this page's layout: ios/BoopTests/PEtelOldalakTests.swift and PEtelTobbiTests.swift test the sub-pages' text helpers; no test touches PEtelPage, PEtelMealShelf, PEtelJobCards or PEtelWeekDoors directly",
+     "Neighbouring: ios/BoopTests/KajaCalendarMarksTests.swift (calendar marks), EtelRogzitesPorcelanTests.swift and MealJobWatcherTests.swift (capture flow behind the job cards)"
+    ]
+   }
+  },
+  {
+   "key": "Napló",
+   "inventory": {
+    "page": "Napló (Journal / day log) main tab, Atlas · Porcelán",
+    "entryFile": "ios/Boop/Porcelan/Naplo/PNaploPage.swift:10 (struct PNaploPage; mounted by ios/Boop/Porcelan/PorcelanShell.swift:213 inside the tab's NavigationStack, which turns full-width cards on with .pcWidePage() at :116). Scroll content is built in content(_:) at PNaploPage.swift:203-246.",
+    "topOfPage": "Confirmed from the shell. Root is PCPage(tab: .naplo, lean: .pale, shelfAfter: 14) (PNaploPage.swift:44; PCChrome.swift:318): a ScrollView with one VStack, spacing PC.groupGap = 28, side margin 20, top 6, bottom 184.\nPinned header: PCHeader, one 50pt row (PCChrome.swift:67), padded 16 at the sides (PC.margin - 4, PCChrome.swift:352), so the wordmark starts 4pt left of the page content. Order: ATLAS wordmark, then (past day only) the \"Ma\" back button, the calendar button (with the short date on a past day), the credit counter (only once the balance is known; Ma and Napló only, PorcelanShell.swift:108 and :180), the bell with its count, the settings gear. No page title (\"Napló\" appears nowhere on the page), no week strip, no date line in the content. A frosted shelf fades in behind the header after 14pt of scroll.\nLead: no card. Blocks 1 and 2 share one VStack (spacing 12) that stands directly in a drawn landscape, .pcLandscape(.valley) (PNaploPage.swift:216-234): blue ridges, pines, 26 stars, 760pt tall, starting 186pt above the lead, behind the header (PCLandscapeTabs.swift:34; PCLandscape.swift:36). With Reduce Transparency the drawing is gone and both blocks get their panes back (then the beads sit on a plain white tile and the writing well is the sky-tinted card).\nBottom: the shell's floating tab bar with the \"Kérdezz Atlastól\" row and \"+\" (PorcelanShell.swift:125-135); it folds on scroll.\nOverlays that are not scroll content: calendar sheet (PCCalendarSheet), journal sheet (PNaploJournalSheet), full-screen catch-up cover (CheckinView / EsteView), a toast after the journal sheet, and a keyboard bar with Mentés and hide-keyboard.",
+    "cards": [
+     {
+      "order": 1,
+      "visibleTitle": "(untitled) The day's four check-ins: Reggel / Délben / Délután / Este",
+      "kind": "hero",
+      "file": "ios/Boop/Porcelan/Naplo/PNaploParts.swift:14 (PNaploHero; used at PNaploPage.swift:217)",
+      "component": "bespoke, no container in the landscape (PNaploParts.swift:44); PCTile(padding:16, tint:.sky) only with Reduce Transparency, and that tint is ignored (lead is not set), so the tile is plain white",
+      "head": "none (no title, no icon, no count). The quiet PCAbout line sits UNDER the beads",
+      "width": "margin (page column, x=20) in the landscape; the expanded answers well inside it runs full-bleed (no card wraps it, so PCWell widens). With Reduce Transparency the whole tile is full-bleed and the answers stay inside it.",
+      "content": "1) Four columns (2x2 at accessibility sizes): a 60pt round bead, the moment name (PCFont.bodyStrong), and a time line ('10:00-tól', '14:30 után', '18:00-tól') only under the next upcoming moment and only when no moment is open now. Bead states: done = sky-filled with a check; now = teal ring with glow; missed = pressed with a dashed ring; upcoming = raised, dimmed icon (sunrise / sun / sun-haze / moon). A selected done bead gets an extra thin teal ring.\n2) PCAbout: 'Napi négy rövid bejelentkezés arról, hogy vagy. A reggeli a regenerációdba is beleszámít.'\n3) When a done bead is selected and a check-in record exists for that slot: inline PNaploCheckInDetail (PNaploParts.swift:190): PCWell(padding 14, radius 15) with heading 'Slot · HH:mm' (sentence case), 'még a telefonon' with a cloud-slash if unsent, a 3-column grid of answers (24pt number, label, optional detail), the quoted note, a hairline, a watch icon, and 4 cells pulzus / HRV (or 'HRV · lejjebb') / lépés / alvás.\n4) Action row. Today it is always there: the teal primary button 'Check-in reggel/délben/délután/este' with a pencil while a moment is open, otherwise a round 52pt '+' (Új bejelentkezés). A round 52pt catch-up arrow stands before it when a moment was missed. On a past day the row exists only when a missed moment is within 7 days; the arrow is then alone, full width, and reads 'Pótlás'.",
+      "actions": "Done bead: toggles the inline answers (hint 'Koppints a válaszaidért'). Catch-up arrow: full-screen CheckinView, or EsteView for the evening (PNaploPage.swift:68-81); a Menu listing the moments when several were missed. Check-in button: openPick(.cover(.este)) for the 20:00 slot, else .cover(.checkin). '+' (today only): openPick(.cover(.checkin)). Upcoming, open and missed beads are not tappable.",
+      "shownWhen": "always once RitmusEnvironment exists; contents follow the day and moment states",
+      "heightClass": "medium (about 190-230pt today; about 130pt on a past day with nothing to catch up; tall with answers expanded)",
+      "visuals": "four bead discs with clay icons; drawn landscape behind"
+     },
+     {
+      "order": 2,
+      "visibleTitle": "(untitled) Writing well: field 'Mi történt?' and the day's journal lines",
+      "kind": "hero",
+      "file": "ios/Boop/Porcelan/Naplo/PNaploParts.swift:450 (PNaploJournalWell; used at PNaploPage.swift:229)",
+      "component": "PCSceneCard (PNaploParts.swift:472; PCScene.swift:46), hue .sky, height 172, figure share 0.43. No pane in the landscape; with Reduce Transparency it is the sky-tinted raised card (the only coloured card of the page)",
+      "head": "none (no title or icon; only the text field's prompt)",
+      "width": "full-bleed (the card spans the screen even without its pane); its words start 18pt from the screen edge, not 20; the foot panel runs edge to edge with 20pt corners",
+      "content": "Right side: figure pc-fig-iras-m or -f by the profile's sex; with no sex known there is no picture and the 112pt clay object pc-obj-naplo stands instead. Hidden while typing, with a draft, or at accessibility sizes.\nToday: multi-line field with prompt 'Mi történt?' (pressed, radius 18, 2-6 lines), then a round 44pt filled checkmark (Mentés, dimmed when empty or saving) and a round 44pt calendar button (Másik napra).\nPast day: 'Nincs napló-sor.' if empty, and a round 56pt pencil (Hozzáírás).\nFoot panel (PCRaised, radius 20, padding 18; only if there are lines or a save problem): the red line 'Most nem sikerült elmenteni — próbáld újra.', then each line newest first: time (13pt number), text, and a cloud-slash icon if unsent.",
+      "actions": "Checkmark: saves the line for now. Calendar or pencil: opens PNaploJournalSheet (text, 'Melyik nap' picker, Mentés). Keyboard bar: checkmark (Mentés) and hide keyboard. Saved lines are not tappable (no edit, no delete).",
+      "shownWhen": "always once RitmusEnvironment exists",
+      "heightClass": "variable (about 185pt with the figure, plus one row per journal line)",
+      "visuals": "character illustration (or clay object) over the drawn landscape"
+     },
+     {
+      "order": 3,
+      "visibleTitle": "(untitled) The closed day's evening summary; VoiceOver 'Az esti zárás'",
+      "kind": "list",
+      "file": "ios/Boop/Porcelan/Naplo/PNaploPastDay.swift:49 (used at PNaploPage.swift:237)",
+      "component": "PNaploWellList (bespoke: pcCard(padding:16) over PCPressed radius 20; PNaploParts.swift:435)",
+      "head": "none (no visible title)",
+      "width": "full-bleed",
+      "content": "Rows (PNaploRow, icon in hue .sky, value in PC.ink): 'A nap mérlege' (x / 5, star), 'A nap célja' (target), 'Energia este' (bolt), 'Atlas céljai' (n / m, checklist; only if the close holds plan goals). Hairlines inset 56. Then a hairline inset 18 and the evening's quoted line in body type, or 'Hangfelvétel · szöveggé alakítom, amint lesz net'. The quote is left out when the same text already stands in the writing well. ('nem sikerült leírni' exists in code but this call always passes voiceFailed: false.)",
+      "actions": "none (read only)",
+      "shownWhen": "past day only, and ledger.close != nil",
+      "heightClass": "medium to tall (about 190-330pt)",
+      "visuals": "row icons"
+     },
+     {
+      "order": 4,
+      "visibleTitle": "A napod átlaga",
+      "kind": "carousel",
+      "file": "ios/Boop/Porcelan/Naplo/PNaploParts.swift:268 (used at PNaploPage.swift:239)",
+      "component": "PCGroupHead + PCCarousel (pageWidthFraction 0.9, or 1 for a single item) of PCTile(padding:16, tint: hue). The tint is ignored (no lead: true), so the tiles are plain white glass",
+      "head": "Section title OUTSIDE the cards: PCGroupHead (PCFont.group, display 21) with footnote 'A bejelentkezéseidből. A nyíl az előző hét napodhoz hasonlít.' (only when some card has a trend). Each card: PCCardHead with a 22pt icon (bolt / face / pulse / figure), name Energia / Hangulat / Feszültség / Test in body medium, no status, no chevron; the 32pt average and the trend arrow sit on the same row at the right",
+      "width": "margin (inset tiles with rounded corners, a neighbour peeks in; a single card fills the column but stays inset). At accessibility sizes the carousel becomes a vertical stack and the tiles go full-bleed (PCData.swift:239-240 has no pcNarrow there)",
+      "content": "Per card: icon, name, day average (one decimal, Hungarian comma), trend arrow against the previous 7 days (up, down or flat; green or red by whether it is good), then four 60pt dials (morning, noon, afternoon, evening answer out of 10) each with a moment icon under it; a missing one shows a dash and is dimmed. Dots below when there is more than one card. At accessibility sizes: stacked cards, 2x2 dials.",
+      "actions": "swipe only; no taps",
+      "shownWhen": "only if the shown day's check-ins hold at least one value; one card per answered key (energy, mood, stress, body)",
+      "heightClass": "medium (card about 170pt; section with head and dots about 260pt)",
+      "visuals": "four ring dials per card"
+     },
+     {
+      "order": 5,
+      "visibleTitle": "A heted · <date range>",
+      "kind": "door",
+      "file": "ios/Boop/Porcelan/Naplo/PNaploParts.swift:530 (used at PNaploPage.swift:241 and in the placeholder at :197)",
+      "component": "PCTile(padding: PCCalm.padding = 20, tint: .sky, ignored) with PCCardHead, wrapped in a Button (PCPress)",
+      "head": "PCCardHead: 22pt book icon, name 'A heted · range' (body medium), status 'Lezárva' or 'd / s lépés kész' in sky text (none when 0 steps), quiet chevron; about line 'Számok, tanulságok és pár kérdés a múlt hetedről.' under the head",
+      "width": "full-bleed",
+      "content": "Head and about line only. The memoir title (or 'Lezártad a hetet' / 'A múlt heted egy helyen') is computed but only spoken to VoiceOver.",
+      "actions": "whole card pushes .aHeted (the weekly page)",
+      "shownWhen": "whenever AHetedStore is in the environment; on today and past days alike, and under the loading placeholder",
+      "heightClass": "small (about 110pt)",
+      "visuals": "small clay icon"
+     },
+     {
+      "order": 6,
+      "visibleTitle": "(untitled) Manual rows: Víz, Koffein, Alkohol, Kiegészítők, Sport",
+      "kind": "list",
+      "file": "ios/Boop/Porcelan/Naplo/PNaploPage.swift:250 (PCTray at :257; row view PNaploParts.swift:352)",
+      "component": "PCTray (PCSurfaces.swift:156) of PNaploRow over PCShelfRow, hairlines inset 56",
+      "head": "none (no group title and no about line). Rows: PCGlyphSeat 38 (bare clay icon about 20pt in a 28pt column), title bodyStrong, value subheadline medium on the right",
+      "width": "full-bleed",
+      "content": "Víz: 'drunk / target' such as '800 ml / 2,5 l' (or 'most nem elérhető' / '–') and a round 44pt '+' (two decilitres).\nKoffein: 'n csésze' ('– csésze' while unknown) with a -/+ pressed capsule.\nAlkohol: 'n ital' with -/+.\nKiegészítők: chevron only, no value (today only).\nSport: names of the finished sports, chevron.",
+      "actions": "Víz '+': adds 200 ml to the shown day (the row itself is not tappable; the button is there on any day whose water loaded, also on days where the steppers are gone). Steppers: change the day's count; only on writable days (today and the 7 days before, NaploPage.markWritable). Kiegészítők: openPick(.quick(.supplements)). Sport: openPick(.quick(.sport)), on past days too.",
+      "shownWhen": "always once RitmusEnvironment exists; Kiegészítők row only today; steppers only when the day is writable",
+      "heightClass": "tall (about 300pt; about 245pt on a past day)",
+      "visuals": "row icons"
+     },
+     {
+      "order": 7,
+      "visibleTitle": "(untitled) Feedback line under the manual rows: 'Víz +200 ml' or 'Most nem sikerült elmenteni — próbáld újra.'",
+      "kind": "bare-text",
+      "file": "ios/Boop/Porcelan/Naplo/PNaploPage.swift:292",
+      "component": "bespoke (Text, PCFont.footnote, PC.ink3)",
+      "head": "none",
+      "width": "margin plus 4 (text starts at 24)",
+      "content": "One grey footnote. It is not only an error line: every water tap writes its answer here ('Víz +200 ml' on success, 'Most nem tudom elküldeni' and similar on failure; EtelRoom.swift:739-749), and a failed coffee or alcohol step writes the retry line. It stays until a coffee or alcohol step succeeds or the day changes.",
+      "actions": "none",
+      "shownWhen": "only after a water tap or a failed count step on the shown day (markNote != nil)",
+      "heightClass": "small",
+      "visuals": "none"
+     },
+     {
+      "order": 8,
+      "visibleTitle": "(untitled) Automatic rows: Lépés, Kardió, Stressz, Kaja-pontszám",
+      "kind": "list",
+      "file": "ios/Boop/Porcelan/Naplo/PNaploPage.swift:323 (PNaploWellList at :329)",
+      "component": "PNaploWellList (bespoke pressed shelf, PNaploParts.swift:435) with PCAbout under it, in a VStack spaced 10",
+      "head": "none (no title). The explaining line is BELOW the card: 'Ezeket nem kell beírnod: a méréseidből és a bejegyzéseidből gyűlnek.'",
+      "width": "full-bleed card; the about line on the margin plus 4 (x=24)",
+      "content": "Lépés: 'steps / goal' with a 40pt dial (or '–' while the day's brief loads, 'nincs adat').\nKardió: 'n perc', the minutes of the day's finished sport sessions ('0 perc' greyed when none).\nStressz: 'n / 10' (the latest check-in answer, in PC.ink) with a coloured up or down arrow against his usual level; '–' without a check-in.\nKaja-pontszám: 'n / 100' with a 40pt dial, else 'még zárva' / 'nincs pontszám' / '–'.",
+      "actions": "none (read only)",
+      "shownWhen": "always once RitmusEnvironment exists",
+      "heightClass": "medium (about 240pt plus the about line)",
+      "visuals": "two small 40pt ring dials, row icons"
+     },
+     {
+      "order": 9,
+      "visibleTitle": "Loading placeholder (stands in place of blocks 1-4 and 6-8); VoiceOver 'Töltöm a naplódat'",
+      "kind": "other",
+      "file": "ios/Boop/Porcelan/Naplo/PNaploPage.swift:183",
+      "component": "bespoke: PCObject pc-obj-naplo 116pt on its plinth with PCBone blocks, in .pcLandscape(.valley); then the A heted door",
+      "head": "none",
+      "width": "mixed: the object and the two small bones on the margin; the two card bones (150pt and 110pt tall, radius 20) run full-bleed (PCBone widens when it has no width and a card's corner, PCSurfaces.swift:538)",
+      "content": "Skeleton: the clay book with two small bones beside it (150x11 and 90x40), two card-sized bones, then the A heted door if its store exists.",
+      "actions": "only the A heted door",
+      "shownWhen": "RitmusEnvironment is nil",
+      "heightClass": "tall",
+      "visuals": "clay object over the landscape"
+     }
+    ],
+    "spacingAndRhythm": "VERIFIER: Entry point, block order and all container components were confirmed in code. Changes: (1) added block 7, the grey feedback line under the manual rows, which is its own page block and also shows the success text 'Víz +200 ml', not only errors; (2) block 1: the action row is always present today (button or '+'), and the time line shows only when no moment is open; (3) block 2 is a full-bleed card without a pane, not 'mixed', and without a known sex the clay object stands in place of the figure (no '-p' picture exists); (4) block 4 goes full-bleed at accessibility text sizes; (5) block 6: the water '+' is not tied to the writable-day rule; (6) block 9: the two card bones are full-bleed; (7) the 'two icon systems' claim was narrowed (same icon component, different size, gap and type); (8) ten incoherences added (items 14-23).\n\nPage blocks are separated by 28 (PC.groupGap, PCChrome.swift:337). Exceptions: beads to writing well is 12 (PC.gap, PNaploPage.swift:216), plus the hero's own 6 top and 18 bottom padding (PNaploParts.swift:44) and the scene card's 13 top padding when a figure picture exists (PCScene.swift:123), so about 43 of air between the two lead blocks. Auto list to its about line is 10. Carousel head to cards 12, cards to dots 12. The feedback line (block 7) is a page block of its own: 28 under the tray and 28 above the auto list, so when it appears it pushes the two lists 2x28 plus a line apart.\nOnly one section title exists on the whole page (\"A napod átlaga\").\nRhythm on a today view: landscape lead with no card (two blocks, about 420pt) -> titled carousel of inset tiles (about 260) -> small full-width door (about 110) -> tall untitled raised list (about 300) -> untitled pressed list (about 240) -> grey line. On a past day a pressed list (evening summary) comes before the carousel, and the page ends raised, then pressed.\nSix container treatments in one scroll: none (landscape), inset glass tiles, a full-bleed glass card with a head, a full-bleed raised tray, a full-bleed pressed well, and the raised foot panel of the writing well; the expanded check-in answers add a seventh (pressed, radius 15).",
+    "incoherences": [
+     "1. Widths alternate: the carousel forces inset tiles (.pcNarrow, PCData.swift:259; PNaploParts.swift:281) between the landscape lead and the full-bleed A heted door, tray and well (PCWide.swift). At accessibility text sizes the same tiles turn full-bleed (PCData.swift:239-240).",
+     "2. Section title placement differs: the averages have a large title outside and above the cards (PNaploParts.swift:280); A heted has its head inside the card (PNaploParts.swift:543); the manual tray (PNaploPage.swift:257), auto list (:329), evening summary (PNaploPastDay.swift:56), check-ins and writing well have no title at all.",
+     "3. The explaining line sits in four places: under the beads (PNaploParts.swift:57), under the group title (:280), inside the card under its head (:543-544), and below the card (PNaploPage.swift:360).",
+     "4. Neighbouring lists use different containers and surfaces: manual rows in PCTray, raised (PNaploPage.swift:257); auto rows and the evening summary in the bespoke PNaploWellList, pressed (PNaploPage.swift:329; PNaploParts.swift:435-443). The tray has no title or about line, the auto list has a trailing line, the evening summary has neither.",
+     "5. Card and row starts use the same clay icon piece but at different size, gap and type: rows have a 20.5pt icon in a 28pt column, 12 gap, title PCFont.bodyStrong (subheadline semibold) (PCSurfaces.swift:343-344, :409-412); A heted and the average cards have a 22pt icon, 10 gap, name in rounded body medium (PCCalm.swift:14, :136, :149).",
+     "6. Declared card padding: 20 for A heted (PNaploParts.swift:542), 16 for the average tiles (:297) and the Reduce Transparency hero (:44), 16 for the well list (:442), 18 inside the scene card (PCScene.swift:101). Full-bleed cards are corrected to start on the 20 margin, but the inset average tiles put their content 36 from the screen edge, and top and bottom padding stay 16 against 20.",
+     "7. The left edge is not one line: header wordmark at 16 (PCChrome.swift:352), scene card words and its foot panel text at 18 (PCScene.swift:84 has no inset, :101 and :116 pad by PC.tilePadding), page text and card content at 20, the about line and the feedback line at 24 (PNaploPage.swift:294 and :360), average tile content at 36.",
+     "8. Corner radii of pressed surfaces differ inside one screen: the expanded check-in answers use PCWell's default 15 (PNaploParts.swift:199; PCTokens.swift:87), the text field 18 (PNaploParts.swift:483), the stepper 22 (:419), the well lists 20 (:442). In the landscape the answers well also runs full-bleed out of the inset beads block.",
+     "9. Tint arguments have no effect, because PCTile applies a tint only with lead: true (PCSurfaces.swift:118): PNaploParts.swift:44, :297, :542. Comments still promise 'the lead card wears the page's own hue' (:42), 'one pastel card per answer' (:266) and 'Napló blue' (:542); the dials still override their groove as for a tinted ground (:337).",
+     "10. Ring and button sizes vary: dials 60pt in the averages (PNaploParts.swift:328) and 40pt in rows (PNaploPage.swift:333, :353); beads 60 (PNaploParts.swift:165). Round buttons are 44 (checkmark, calendar at PNaploParts.swift:506-508; water '+' at PNaploPage.swift:262), 52 (new check-in and catch-up, PNaploParts.swift:82, :114) and 56 (pencil, :493); header buttons are 40.",
+     "11. The same data under two names: stress is the 'Feszültség' average card (ios/Boop/Naplo/NaploDayAverages.swift:29), the 'Stressz' row (PNaploPage.swift:375) and an item of the expanded check-in answers. Steps appear in the check-in watch cells (PNaploParts.swift:233) and in the Lépés row (PNaploPage.swift:330). On a past day energy is the 'Energia' card and the 'Energia este' row (PNaploPastDay.swift:29).",
+     "12. Order: the read-only averages and the weekly-review door sit between today's writing and today's manual logging (PNaploPage.swift:239-243). The comment 'right under the day's check-ins' (:241) is no longer true. On a past day the read-only evening summary comes before the averages while the other read-only rows are at the very bottom.",
+     "13. The two leading blocks have no card while everything below does (PNaploPage.swift:216-234), and there is no page title or date in the content on today or a past day; only the header's calendar button shows the past date (PCChrome.swift:127-128).",
+     "14. The grey line under the manual rows is a success message as well as an error: a water tap sets it to 'Víz +200 ml' (PNaploPage.swift:262; ios/Boop/Etel/EtelRoom.swift:749), and only a successful coffee or alcohol step or a day change clears it (PNaploPage.swift:388, :149). It stands as its own page block between the two lists (:292-296), the only feedback text of its kind on the page; the journal's save error is shown red inside the writing well instead (PNaploParts.swift:498).",
+     "15. The water '+' is not tied to the rule that hides the coffee and alcohol steppers: steppers need a writable day (PNaploPage.swift:309), the water button only needs loaded water (:261), so on an older day one row of the tray can still be changed and its neighbours cannot.",
+     "16. Two chevron styles: rows draw their own footnote-bold chevron in PC.ink2 (PNaploParts.swift:385), the A heted door uses PCQuietChevron, 14pt semibold in PC.ink3 (PCCalm.swift:24).",
+     "17. Row value colours differ without a visible rule: Stressz (PNaploPage.swift:376) and the evening summary rows (PNaploPastDay.swift:59) write their value in PC.ink, every other row in PC.ink2 (PNaploParts.swift:363).",
+     "18. Empty values are written five ways in the two lists: '–' (Víz, Stressz, Kaja), 'nincs adat' (Lépés, PNaploPage.swift:331), '0 perc' (Kardió, :341), '– csésze' / '– ital' (:307), 'nincs pontszám' / 'még zárva' (:350), 'most nem elérhető' (:260).",
+     "19. Two of the four average cards share one colour: Energia uses .load and Feszültség uses .protein (PNaploParts.swift:272), and .protein is defined as .load (PCTokens.swift:118). With the tiles untinted, the dials are the only colour, so these two cards look alike.",
+     "20. One glyph stands for three things: waveform.path.ecg is the Feszültség card's icon (PNaploParts.swift:273), the Stressz row's icon (PNaploPage.swift:375) and the HRV cell of the check-in answers (PNaploParts.swift:232).",
+     "21. The Hangulat card's icon is a flat system glyph while its three neighbours get clay pictures: 'face.smiling' has no entry in the clay set (ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift:7-44, only 'face.smiling.inverse'), so PCLeadIcon falls back to the drawn symbol (PCCalm.swift:162).",
+     "22. A done Este bead can be a button that opens nothing: DayFour marks 20:00 done when the day is closed even without a 20:00 check-in record (ios/BoopKit/Sources/BoopCore/Ritmus/DayFour.swift:42), the bead is then tappable with the hint 'Koppints a válaszaidért' (PNaploParts.swift:129-135), but the answers are shown only when such a record exists (:58). On a past day the evening's content stands further down in the evening summary instead.",
+     "23. With Reduce Transparency the roles flip: the beads, called the lead card in the comment (PNaploParts.swift:42), get a plain white tile, and the writing well becomes the page's one tinted card (PCScene.swift:88)."
+    ],
+    "files": [
+     "ios/Boop/Porcelan/Naplo/PNaploPage.swift",
+     "ios/Boop/Porcelan/Naplo/PNaploParts.swift",
+     "ios/Boop/Porcelan/Naplo/PNaploPastDay.swift",
+     "ios/Boop/Porcelan/PAbout.swift",
+     "ios/Boop/Porcelan/PorcelanShell.swift",
+     "ios/Boop/Porcelan/AHeted/PAHetedParts.swift",
+     "ios/Boop/Naplo/NaploDayAverages.swift",
+     "ios/Boop/Naplo/NaploRows.swift",
+     "ios/Boop/Naplo/NaploPage.swift",
+     "ios/Boop/Ritmus/EsteFlow.swift",
+     "ios/Boop/Ritmus/CheckinDone.swift",
+     "ios/Boop/Etel/EtelRoom.swift",
+     "ios/BoopKit/Sources/BoopCore/Ritmus/DayFour.swift",
+     "ios/BoopKit/Sources/BoopCore/Ritmus/NaploNumbers.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCChrome.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCCalm.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCScene.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCData.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCWide.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCLandscape.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCLandscapeTabs.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCTokens.swift"
+    ],
+    "tests": [
+     "ios/BoopTests/NaploDayAveragesTests.swift",
+     "ios/BoopTests/PNaploEveningTests.swift",
+     "ios/BoopTests/PAboutTests.swift",
+     "ios/BoopKit/Tests/BoopCoreTests/DayFourTests.swift",
+     "ios/BoopKit/Tests/BoopCoreTests/NaploNumbersTests.swift",
+     "ios/BoopKit/Tests/BoopCoreTests/NaploDaysTests.swift",
+     "ios/BoopKit/Tests/BoopCoreTests/NaploCatchUpsTests.swift",
+     "ios/BoopKit/Tests/BoopDesignTests/PCWideTests.swift",
+     "ios/BoopKit/Tests/BoopDesignTests/PCLandscapeTests.swift"
+    ]
+   }
+  },
+  {
+   "key": "Edzés",
+   "inventory": {
+    "page": "Edzés (Training) main tab, Atlas · Porcelán, checkout f56da094c2",
+    "entryFile": "ios/Boop/Porcelan/Edzes/PEdzesView.swift:17 (PEdzesView). Verified route: ios/Boop/Porcelan/PorcelanShell.swift:214-218 (case .edzes) -> edzesTab :227 = NapView(initialRoom: .mozgas) -> ios/Boop/Nap/NapView.swift:69 EdzesRoom() -> ios/Boop/Edzes/EdzesRoom.swift:131 body = vilagosFace -> :387 PEdzesView(model: fulModel, actions: fulActions). The room adds only sheets, covers, pushed pages and a toast; nothing else is drawn in the scroll. In DEBUG builds a launch argument can swap in EdzesFulFixtureTab (PorcelanShell.swift:216).",
+    "topOfPage": "Pinned header (PCHeader, called at PEdzesView.swift:45, drawn at PCChrome.swift:67): one 50pt row, 16pt side padding (PC.margin - 4, PCChrome.swift:352), text size capped at xxLarge. Left to right: Atlas mark + \"ATLAS\" wordmark; on another day a \"Ma\" back chip; calendar button (carries the short date, e.g. \"dec. 16.\", on another day, dropped first when the row is too narrow); the page's own round 40pt button \"Mi van a termemben\" (slider icon, opens the gym equipment sheet); bell; gear \"Beállítások\". No credit counter (the shell hands it only to Ma and Napló, PorcelanShell.swift:108) and no page title. The header gets a frosted shelf after 14pt of scroll (shelfAfter: 14).\n\nNo visible date or day title in the content: dayLine (\"Ma · date\") is spoken only (PEdzesView.swift:119, 209). A picked other day shows only in the calendar button, in the hero's label pill, and (for a day outside the known week) as the hero title itself.\n\nBehind the hero is the `.canyon` landscape (PEdzesView.swift:50, deck.pcLandscape(.canyon); drawing PCLandscapeTabs.swift:55): red table mountains at sunrise, a 660pt drawing that starts 186pt above the deck's top, full screen width, behind header and status bar. It reaches about 474pt below the deck's top, so it runs behind the block card and fades out over its last 190pt. Hidden with Reduce Transparency (PCLandscape.swift:71-76); the hero then becomes a normal tinted card. The modifier sits on the deck only: when the deck builds no view (no mezociklus, nothing today, no sport) there is nothing to carry the background, so the page starts with the build card on the plain ground (inferred from the code, not seen in the simulator).\n\nPCPage (PCChrome.swift:318): one VStack, 20pt side margin, 28pt gap, 6pt top padding, 184pt bottom padding. The floating nav bar and the \"Kérdezz Atlastól\" row belong to the shell.",
+    "cards": [
+     {
+      "order": 1,
+      "visibleTitle": "Day card (training): the session name, e.g. 'Felsőtest A', 'Pihenőnap', 'Ma nincs edzés', 'Most nem érem el', 'Edzés megvolt'; rarely 'Ma sport van'; for a day outside the known week the full date is the title",
+      "kind": "hero",
+      "file": "ios/Boop/Porcelan/Edzes/PEdzesView.swift:160 (plate :128, called from :119)",
+      "component": "PCSceneCard (ios/BoopKit/Sources/BoopDesign/Porcelan/PCScene.swift:48) through the private PEdzesDayPlate; on the landscape its surface is Color.clear (PCScene.swift:85-86), with Reduce Transparency a rose-tinted raised pane",
+      "head": "No PCCardHead and no icon. Title in PCFont.display 25 semibold, up to 3 lines (unlimited at accessibility sizes). Under it optional pills: a label pill only for odd kinds (pótlás, past, future, none, unreachable) and a neutral badge pill 'N. hét · M. nap'. No chevron; the card body is not tappable.",
+      "width": "full-bleed via PCWideCard with inset 0, so the words start 18pt from the screen edge (PC.tilePadding, PCScene.swift:101), not on the 20pt line the cards below use",
+      "content": "Title; optional label pill and badge pill; optional one footnote line (PEdzesText.line: Atlas-built workout note, next session on a rest day, 'Kimaradt' or the planned time on another day, 'Megvolt', the no-net or no-plan sentence; a planned, caught-up or done workout has none); a 10pt progress bar while a workout runs; ageText (always nil from the room, EdzesRoom.swift:464, so never drawn); the round action row; on the right 44% of the width a figure by profile sex (scene by the day's muscles, or piheno, sport, terem, nincsnet, kesz), or a 112pt clay object when no figure picture exists. At accessibility text sizes neither figure nor object is drawn. Min height 188 plus about 13pt top padding when a figure exists. Start time, length, exercise count, muscles and the day line are spoken only.",
+      "actions": "Filled teal 56pt round: play 'Indítás' / 'Folytatom' (actions.start: the briefing cover, or straight to the player when running) or medal 'Megnézem a mai eredményt' (result cover). Quiet 48pt round: swap arrows 'Másik nap' / 'Másik napot csinálok ma' (other-day sheet), 'Aznapi mozgás' (pushed movement page), u-turn 'Mégis a mai napot csinálom' / 'Inkább a tervezettet csinálom' (takeToday). Icons only, labels are spoken.",
+      "shownWhen": "today.kind != loading, and not a sport-only day (kind == sport with at least one sport row that day), and (mezo != nil or kind != none) (PEdzesView.swift:96-114). Alone it is a single card; with sport rows it is the first page of a PCCarousel.",
+      "visuals": "Figure illustration (or clay object) standing in the canyon landscape",
+      "heightClass": "medium"
+     },
+     {
+      "order": 2,
+      "visibleTitle": "Sport card for the shown day: the sport's name (e.g. 'Röplabda', 'Futás')",
+      "kind": "hero",
+      "file": "ios/Boop/Porcelan/Edzes/PEdzesView.swift:262 (called from :121)",
+      "component": "PCSceneCard through PEdzesDayPlate (the training card's twin); tap by onTapGesture (pcTap), not a Button",
+      "head": "Title 25 semibold; only on the landscape a small chevron is glued to the title's end (PEdzesView.swift:144). No pills, no line.",
+      "width": "Same as the training card: full-bleed, words at 18pt",
+      "content": "Sport name; action row; sport figure (by kind and name) or object (pc-obj-ropi, pc-obj-futas, pc-obj-sport). When, done or not and the detail (minutes, 'kimaradt', 'tervezett') are spoken only.",
+      "actions": "Whole card opens the Sport page (pushed room, openSport) with no press feedback. Filled teal 56pt check 'Megvolt, rögzítem' opens the sport log sheet; once done, a pressed green 56pt check that is not a button. On a sport-only day it also carries the day's quiet 48pt actions (PEdzesView.swift:291).",
+      "shownWhen": "One per non-skipped sport row whose date is the selected day (PEdzesView.swift:94, EdzesRoom.swift:490-503), unless loading. One card alone is drawn plain; two or more cards (training + sport, or several sports) go into PCCarousel (PEdzesView.swift:112): on the landscape each page is one screen wide with dots under it, without the landscape 0.86 of the width with 12pt gaps, at accessibility sizes a plain stack with 12pt gaps (PCData.swift:239-246).",
+      "visuals": "Figure illustration or clay object",
+      "heightClass": "medium"
+     },
+     {
+      "order": 3,
+      "visibleTitle": "Hero skeleton (no visible text; VoiceOver 'Töltöm a mai edzésedet')",
+      "kind": "hero",
+      "file": "ios/Boop/Porcelan/Edzes/PEdzesView.swift:299",
+      "component": "bespoke: PCBone shapes on .pcCard(padding: 20) with PCRaised, or a clear surface on the landscape",
+      "head": "none",
+      "width": "full-bleed via pcCard; bones start at 20pt (the real card's words start at 18pt)",
+      "content": "A 200x28 title bone and a round 56pt bone",
+      "actions": "none",
+      "shownWhen": "Replaces cards 1 and 2 while today.kind == loading (today's plan not read yet, EdzesRoom.swift:561)",
+      "visuals": "none (landscape behind)",
+      "heightClass": "medium"
+     },
+     {
+      "order": 4,
+      "visibleTitle": "Mezociklus block: the block's own name (the word 'Mezociklus' is not written)",
+      "kind": "card",
+      "file": "ios/Boop/Porcelan/Edzes/PEdzesParts.swift:20 (struct :9)",
+      "component": "PCTile(padding: PCCalm.padding = 20) inside a Button with PCPress",
+      "head": "PCCardHead: 22pt clay calendar icon, name (body medium), rose status 'N. hét · M hetes blokk', trailing chevron",
+      "width": "full-bleed, content at 20pt, radius 20, glass pane",
+      "content": "Head; 18pt gap; one bar per week in a 92pt row: current week a warm gradient with shadow, deload week a dashed outline, past weeks tinted rose, future weeks pressed in; week numbers under the bars. Phase, split and end date are spoken only. No about line.",
+      "actions": "Whole card opens the mezociklus cover (openMezo -> mezoFlow.cover = .list)",
+      "shownWhen": "model.mezo != nil: the running block from the list, or built from today's block while the list is missing (then all bars are a plain ramp, no deload mark) (EdzesRoom.swift:478-488)",
+      "visuals": "bar chart",
+      "heightClass": "medium"
+     },
+     {
+      "order": 4,
+      "visibleTitle": "Építsd fel a Rutinod (alternative to the block card)",
+      "kind": "card",
+      "file": "ios/Boop/Porcelan/Edzes/PEdzesParts.swift:38",
+      "component": "PCTile(padding 20), not tappable as a whole",
+      "head": "PCCardHead: the same clay calendar icon as the block card ('calendar.badge.plus' maps to the calendar picture, PCIcons.swift:10-11), name, rose status 'Most nincs futó blokkod', about line PAbout.rutin, no chevron",
+      "width": "full-bleed",
+      "content": "Head; about text 'Megadod a célod, és 4–8 hétre összerakom hozzá az edzéseidet, a napi kalóriádat és az alvásodat.'; one full-width button 'Rutin építése'",
+      "actions": "'Rutin építése' opens the Rutin wizard cover, or the mezociklus list while the Rutin hub is not there (EdzesRoom.swift:369). Drawn as a quiet capsule when the hero has a primary action, otherwise as a teal PCPrimaryButton with a plus.",
+      "shownWhen": "model.mezo == nil, which includes the time before the block data arrives (no waiting state of its own)",
+      "visuals": "none",
+      "heightClass": "medium"
+     },
+     {
+      "order": 5,
+      "visibleTitle": "Egyedi edzés | Egyedi sport (untitled pair)",
+      "kind": "door",
+      "file": "ios/Boop/Porcelan/Edzes/PEdzesParts.swift:103 (drawn by ios/Boop/Porcelan/EtelRogzites/PMealParts.swift:114)",
+      "component": "PMealDoorRow, borrowed from the Étel capture screens: hand-made tiles with .background { PCRaised }, no PCTile and no pcCard",
+      "head": "Per tile: 22pt picture (pc-obj-edzes, pc-obj-futas) and the title on one line (shrinks to fit), 8pt apart; no chevron, no status",
+      "width": "margin: stays inside the 20pt page margin, two columns with a 12pt gap, radius 20, padding 16; one column from xxLarge text",
+      "content": "'Egyedi edzés' / 'Saját edzés a terveden kívül'; 'Egyedi sport' / 'Futás, röplabda, bármi más' (two footnote lines reserved so both stay one height)",
+      "actions": "Egyedi edzés pushes the custom workout page (fulLayer = .custom); Egyedi sport opens the sport log sheet (the same sheet as the sport card's check)",
+      "shownWhen": "always",
+      "visuals": "two small clay pictures",
+      "heightClass": "small"
+     },
+     {
+      "order": 6,
+      "visibleTitle": "A heted terhelése",
+      "kind": "card",
+      "file": "ios/Boop/Porcelan/Edzes/PEdzesParts.swift:120",
+      "component": "PCTile(padding 20), read only",
+      "head": "PCCardHead: clay bolt icon, name, no status, about line PAbout.weekLoad (two sentences, about four to five footnote lines), no chevron",
+      "width": "full-bleed",
+      "content": "Head and about; two 104pt dials side by side, Kardió on the left and Izom on the right (builder order, EdzesFulBuilder.swift:202-203), both in the same rose hue (PCHue.protein is PCHue.load, PCTokens.swift:118); each with its number inside, a thin target band outside the ring (none while calibrating), its title and a state word: 'Alacsony' (grey), 'Optimális' (green), 'Magas' (warm). While calibrating the state word is replaced by a stacked PCWaitLine (weeks counted of 3) and one shared sentence follows: 'Három hét után a saját szokásos terhelésedhez mérlek.' The dials stack vertically at accessibility sizes.",
+      "actions": "none",
+      "shownWhen": "Guarded by !loads.isEmpty, but the room always passes two dials (EdzesFulBuild.loads never returns an empty list), so in practice always. Before the load data arrives both dials read 0 in the calibrating state (0 of 3 weeks); there is no loading or empty state.",
+      "visuals": "two ring dials",
+      "heightClass": "tall"
+     },
+     {
+      "order": 7,
+      "visibleTitle": "A heti terv",
+      "kind": "list",
+      "file": "ios/Boop/Porcelan/Edzes/PEdzesParts.swift:176",
+      "component": "PCTile(padding: 0); the head is a toggle Button, closed by default",
+      "head": "PCCardHead: clay clipboard icon, rose status 'X / Y edzés kész' (none when the week has no training), trailing chevron down / up, no about line. Padded 16 horizontal and 20 vertical.",
+      "width": "full-bleed; content lands at 20pt (4 inset plus 16)",
+      "content": "Closed (default): the head and a quiet capsule button 'A sport oldala' with a chevron. Open: 7 rows (56pt min) for the week of the selected day: day name ('Ma · 10.' / 'Kedd · 8.', the selected day in the action colour), a blue running-figure mark when the day has sport (filled when done, red when missed), a gym state symbol (green check, rose circle, red x, grey dash) and a right chevron; no dividers. Then the same button.",
+      "actions": "Head expands or collapses; a row picks that day (the hero at the top of the page changes, the page does not scroll there); 'A sport oldala' opens the Sport page",
+      "shownWhen": "always",
+      "visuals": "status symbols only",
+      "heightClass": "variable"
+     },
+     {
+      "order": 8,
+      "visibleTitle": "Izmok terhelése",
+      "kind": "card",
+      "file": "ios/Boop/Porcelan/Edzes/PEdzesParts.swift:258",
+      "component": "PCTile(padding 20), read only",
+      "head": "PCCardHead: clay body icon, name; rose status only when empty ('Ezen a héten még nincs terhelés'); about line PAbout.muscles only when the rows come from the recovery answer; no chevron",
+      "width": "full-bleed",
+      "content": "Eight muscle groups (Mell, Hát, Váll, Bicepsz, Tricepsz, Comb, Far, Törzs) in a two-column grid (one column at accessibility sizes): a 44pt muscle map (male profile only), the name, a percentage, a ten-segment bar up to 140pt wide (rose for gym, blue for sport, grey for the rest; no colour key, the split is spoken)",
+      "actions": "none",
+      "shownWhen": "always; the empty state is the head with its status line only; no loading state",
+      "visuals": "muscle figures (male profile only) and segmented bars",
+      "heightClass": "variable"
+     }
+    ],
+    "spacingAndRhythm": "VERIFIER: Walked from the shell (PorcelanShell.swift:214 -> NapView -> EdzesRoom.swift:387 -> PEdzesView). No card is missing and the order is right. Corrections: (1) the load card is in practice always shown, since the room always passes two dials, and it shows 0 with a calibrating count before data arrives; (2) both dials are the same rose (the \"protein\" hue is the load hue), Kardió stands left of Izom; (3) the build card wears the same calendar icon as the block card, not a calendar-plus; (4) the week plan lists the selected day's week, its rows carry right chevrons, and it is closed by default; (5) the hero's words start at 18pt while every card below starts at 20pt; (6) the header has 16pt side padding; (7) surfaces are glass panes, I dropped the \"white\" wording; (8) the two-teal-actions claim is narrowed to the cases the code allows. Added incoherences: items 17-27. The \"no landscape when the deck is empty\" claim follows from the code but was not seen in the simulator. Nothing was run; heights are estimates from the code.\n\nOne VStack with a uniform 28pt gap (PC.groupGap, PCChrome.swift:337) and no section titles. The header sits in the top safe-area inset; content starts 6pt under it.\n\nLeft edges: hero words 18pt from the screen edge; block, build, load, week plan and muscles content 20pt; the two door tiles' edges at 20pt with their content at 36pt.\n\nInside cards: 20pt padding and 18pt between head and body on the block, build, load and muscles cards. The hero uses 18pt padding and 10pt between its lines. The door tiles use 16pt padding and 8pt spacing. The week plan has padding 0 with its own 16/20 and no gap between head and rows.\n\nSize run down the page (estimates): hero about 200 (paneless on the landscape, plus dots when it is a carousel), block or build about 190-210, doors about 105 (two half-width tiles), load about 350 (about 420 while calibrating), week plan about 155 closed and about 555 open, muscles about 400-450 filled and about 85 empty. So: large scene, medium, small split pair, tall, short, tall.\n\nGrouping: nothing separates \"today\" from \"this week\" from \"longer term\". The \"start something else\" doors sit between the block and the week's load; the week plan sits between the two load readings; nothing follows the muscles card.",
+    "incoherences": [
+     "1. Only margin-width element between full-bleed cards: the door pair is two raised tiles that stay inside the page margin (ios/Boop/Porcelan/Edzes/PEdzesParts.swift:107; ios/Boop/Porcelan/EtelRogzites/PMealParts.swift:122-140, plain .background with PCRaised, no pcCard), between PCTile cards that run edge to edge (PEdzesParts.swift:22, 39, 127).",
+     "2. Doors use a different component and inner padding: 16pt (PMealParts.swift:139) against 20pt on the cards (PEdzesParts.swift:22, 39, 127, 266) and 18pt in the hero (ios/BoopKit/Sources/BoopDesign/Porcelan/PCScene.swift:101). The component belongs to the Étel capture flow.",
+     "3. Doors have their own head grammar: 8pt icon-title gap, 28pt minimum row, title shrinks onto one line, no chevron (PMealParts.swift:126-131), while the neighbours use PCCardHead with a 10pt gap (ios/BoopKit/Sources/BoopDesign/Porcelan/PCCalm.swift:136).",
+     "4. The hero has no PCCardHead: a display 25 title, no icon, pills as its status (ios/Boop/Porcelan/Edzes/PEdzesView.swift:144-149, 217-222). Every card below opens with the 22pt icon and a body-size name (PEdzesParts.swift:24, 41, 129, 191, 268).",
+     "5. The hero draws no pane on the landscape (PCScene.swift:85-86), so the first boxed element of the page is the block card; with Reduce Transparency the same hero is a rose-tinted card.",
+     "6. The landscape is attached to the deck only (PEdzesView.swift:50). When the deck builds nothing (PEdzesView.swift:100-113: no mezociklus, kind none, no sport) no view carries it, so the page has no backdrop. Inferred from the code, not seen running.",
+     "7. The chevron means four different things: open a cover on the block card (PEdzesParts.swift:24); open a page, glued to the sport card's title and only on the landscape (PEdzesView.swift:144); expand in place, down / up, on the week plan head (PEdzesParts.swift:192); pick a day in place on each week row (PEdzesParts.swift:245); plus a page-opening chevron on the foot button of the same card (PEdzesParts.swift:214). The door tiles open things with none.",
+     "8. Status line is inconsistent: the block, build and week plan heads carry a coloured state (PEdzesParts.swift:24, 42, 191); the load head has none (:129); the muscles head has one only when empty (:269).",
+     "9. The about paragraph appears on some heads only: build (PEdzesParts.swift:42) and load (:129) always, muscles only with recovery rows (:270; ios/Boop/Porcelan/PAbout.swift:56), block and week plan never.",
+     "10. Raised surface on read-only cards: load and muscles are PCTile (PEdzesParts.swift:127, 266) although the kit says a raised tile is only for something that opens or acts (ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift:109) and a card that is only read is pressed (PCCalm.swift:184). PCCalmCard and PCWell are not used on this page.",
+     "11. Action style changes from neighbour to neighbour: round icon-only 56 / 48pt buttons in the hero (PEdzesView.swift:235-237, 252-256, 289), a full-width PCPrimaryButton or quiet capsule on the build card (PEdzesParts.swift:43-47), a quiet capsule with chevron at the week plan's foot (:214), whole-tile taps on the block and the doors.",
+     "12. Two teal filled actions can be on screen together, against the page's 'one teal action' note (PEdzesView.swift:7): with no mezociklus and no primary action the build card's button is teal (PEdzesParts.swift:43-47) next to an unlogged sport card's teal check (PEdzesView.swift:289); and at accessibility text sizes, or with Reduce Transparency, the training card's play button and the sport card's check are both visible (stacked or 0.86-wide pages, PCData.swift:239-246).",
+     "13. Order: the 'Egyedi edzés / Egyedi sport' doors split the block from the week's load, and the week plan splits the two load readings (PEdzesView.swift:51-56).",
+     "14. The Sport page has three unrelated entries: the day's sport card (PEdzesView.swift:293), a foot button inside the week plan card (PEdzesParts.swift:214), and next to them the 'Egyedi sport' door that opens the log sheet instead (:110-111).",
+     "15. The day cards' carousel changes page width with the landscape: one full screen per page on it, 0.86 off it (PEdzesView.swift:112; PCData.swift:246). On the landscape the cards have no pane, so only the dots say there is a second card.",
+     "16. Stale comments: the file header still lists sport inside 'A heted' (PEdzesView.swift:7-8) and says the week's sport list 'lives lower, in A heted' (:93), but that card holds only the two dials (PEdzesParts.swift:118-140) and the page has no week sport list.",
+     "17. Left edge: the hero's words start 18pt from the screen edge (PCSceneCard calls PCWideCard with inset 0 and pads 18, PCScene.swift:84, 101), every card below starts at 20pt (PCTile, PCSurfaces.swift:121), and the hero's own skeleton also uses 20 (PEdzesView.swift:307, 311), so the title shifts 2pt when it loads.",
+     "18. Both load dials are the same colour: the code picks .protein for Kardió and the gym hue for Izom (PEdzesParts.swift:156), but PCHue.protein is PCHue.load (ios/BoopKit/Sources/BoopDesign/Porcelan/PCTokens.swift:118). Elsewhere on the page sport is blue (PEdzesView.swift:13; PEdzesParts.swift:242, 322), so the sport load is rose in one card and blue in the next two.",
+     "19. Dial order is Kardió then Izom (ios/Boop/EdzesFul/EdzesFulBuilder.swift:202-203) while the rest of the page leads with the gym (hero, week rows' gym mark, gym-first bars, PEdzesParts.swift:322).",
+     "20. Three neighbouring cards have near-duplicate names: 'A heted terhelése' (PEdzesParts.swift:129), 'A heti terv' (:191) and 'Izmok terhelése' (:268).",
+     "21. The load card has no loading or empty state: the room always passes two dials (EdzesFulBuilder.swift:197-215; EdzesRoom.swift:461), so before data arrives it shows two dials reading 0 with a '0 of 3 weeks' count, while the hero has a skeleton (PEdzesView.swift:299) and the muscles card an empty line (PEdzesParts.swift:269). The !loads.isEmpty guard (PEdzesParts.swift:125) never hides it.",
+     "22. Closed by default (PEdzesView.swift:24), 'A heti terv' shows no plan: only its state and a door to the Sport page, because the foot button stands outside the open block (PEdzesParts.swift:201-216).",
+     "23. Picking a day in the week list changes the hero at the top of the page, but nothing scrolls there (PEdzesParts.swift:204; EdzesRoom.swift:412-414; no scroll position in PCPage, PCChrome.swift:335-343). With the list open the hero is off screen, so only the row's colour changes.",
+     "24. Tap feedback differs between the two whole-card taps: the block card is a Button with PCPress (PEdzesParts.swift:21, 29), the sport card uses a bare tap gesture with no pressed state (PEdzesView.swift:293; ios/BoopKit/Sources/BoopDesign/Porcelan/PCHaptics.swift:130-132).",
+     "25. The block card and the build card wear the same icon: 'calendar' and 'calendar.badge.plus' map to one clay picture (ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift:10-11; PEdzesParts.swift:24, 41). Door tiles use object pictures (pc-obj-edzes, pc-obj-futas, PEdzesParts.swift:108, 110) while card heads use icon-set pictures, so two picture families sit side by side.",
+     "26. The hero hides what the cards below would show as a status: time, length, exercise count and muscles are spoken only (PEdzesView.swift:208-213), and the sport card's time and detail too (:280), while the block card prints its state line.",
+     "27. Dead branch: ageText is always nil from the room (ios/Boop/Edzes/EdzesRoom.swift:464), so the line at PEdzesView.swift:232 never draws; actions.openScore is empty (EdzesRoom.swift:590) and model.sport.done / planned are not used by this page."
+    ],
+    "files": [
+     "ios/Boop/Porcelan/Edzes/PEdzesView.swift",
+     "ios/Boop/Porcelan/Edzes/PEdzesParts.swift",
+     "ios/Boop/Porcelan/Edzes/PEdzesText.swift",
+     "ios/Boop/Porcelan/EtelRogzites/PMealParts.swift",
+     "ios/Boop/Porcelan/PAbout.swift",
+     "ios/Boop/Porcelan/PorcelanShell.swift",
+     "ios/Boop/Nap/NapView.swift",
+     "ios/Boop/Edzes/EdzesRoom.swift",
+     "ios/Boop/EdzesFul/EdzesFulModel.swift",
+     "ios/Boop/EdzesFul/EdzesFulBuilder.swift",
+     "ios/Boop/EdzesFul/EdzesFulScenes.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCChrome.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCScene.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCCalm.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCWide.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCData.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCWait.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCLandscape.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCLandscapeTabs.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCTokens.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift",
+     "ios/BoopKit/Sources/BoopDesign/Porcelan/PCHaptics.swift"
+    ],
+    "tests": [
+     "ios/BoopTests/PEdzesTextTests.swift",
+     "ios/BoopTests/EdzesFulBuilderTests.swift",
+     "ios/BoopTests/EdzesFulWeekPlanTests.swift",
+     "ios/BoopTests/WaitPlacesTests.swift",
+     "ios/BoopTests/PAboutTests.swift",
+     "ios/BoopKit/Tests (PCWideTests.swift and PCLandscapeTests.swift cover the shared width rule and the landscape)"
+    ]
+   }
+  }
+ ],
+ "kit": {
+  "canonSummary": "Sources read whole: /Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/.claude/skills/atepites/kanon.md (K), .../atepites/elso-valtozat.md (E), .../docs/IZLES.md (I).\n\nMATERIAL (K:16-30): always dark; a card is DRAWN glass (PCGlassPane via PCRaised), no live blur on a scrolling page; real Liquid Glass only for header buttons, bottom bar, toasts; edge is a 0.6 pt hairline (thicker was refused, I:11); never a hand-made PC.tile/PC.ground fill on a card; a pill on a card is PCGlass.chip; Reduce Transparency falls back to solid porcelain and a hand-made surface must too.\n\nGRAMMAR (K:32-59): raised = tappable (PCTile), pressed-in = read-only (PCWell), flat = text. Relief is 50 % (PCRelief), never strengthened locally. One hero per page; ONE coloured card per page (tint counts only with lead:true or on PCSceneCard), all other cards clear glass, colour lives in rings/bars/icons. Another area's data wears its own hue on its mark only. Shelves over cards: a list is rows with hairlines on one tray, never a card in a card; a swipe row stands free with dots under it. Atlas speaks in PCAtlasNote. Main view = lead + at most five groups (E:31, K:58).\n\nCARD HEAD (K:300, I:100-103): every card about one subject opens with PCCardHead INSIDE the card: clay icon 22 pt, bare (no disc), on the card's own left edge, name, one short state in the area's hue, chevron. Everything under it shares that left edge. No PCGroupHead above a card (it stays only over a carousel, a row of separate cards or a form). Under the head at most one ring with one line; at the foot one wide faint button (PCQuietButton); no well/tray/raised piece inside the card, no filled teal button. `about:` = one quiet line on what the card is for, only where the name does not say it (I:78). State is an actionable word, never a copy of the ring's number. Exempt by rule: the lead card, Ma's three rings, the movement card. Rejected: large card icons, icons hanging off a corner.\n\nWIDTH (K:96-112, I:92): a card that fills the page column runs to both screen edges, keeps rounded corners, content starts on PC.margin 20; the page keeps its margin (never negative padding). Keeps the margin: titles, bare text, carousels, 2-3 tiles side by side, controls, everything in a sheet, step pages, chat, workout player.\n\nSIZE (I:106): a card should rather be taller than crowded (\"Oura kártyák is nagyobbak\"). Corners: PC.tileRadius 20, PC.wellRadius 15 (K:300, I:105).\n\nHERO (K:40-50, I:109): on Ma the lead has no card; figure right, words left, in a drawn landscape (.dusk). Étel .fields, Napló .valley, Edzés .canyon, Test .aurora; Terhelés .peaks, Regeneráció .lake, Alvás .night. \"Drawn, never a photo\"; words on the hills not the sky; never mirror a figure; nothing drawn around Ma's three rings; rich colours, pines/house, never flowers. Inside a landscape pcOnLandscape = true: a lead draws no pane, only a numbers foot panel keeps one.\n\nICONS (K:152-168): every symbol is PCSymbol(...) (clay pc-ico-* when the set knows it); controls stay drawn glyphs; objects family closed; charts/rings native vector. **K:168 \"Never a photo on a head or card (recipes and his own meal photos excepted), never an emoji.\"** I:45 repeats it (#219: \"rajzokkal maradunk, a képek nem tetszenek\"). Character: one scene per screen, 40-45 % of the card, leaves at accessibility sizes; deliberately none on meal/recipe/pantry pages (\"the food photo is the picture\", K:149-150).\n\nCOLOURS (K:61-77): one ground 121A26; five hues teal(Ma)/honey(Étel)/blue(Napló)/rose(Edzés)/violet(Test), same OKLCH L/C; subpage takes its main page's hue; never a sixth; green/red only small marks; one colour per chart/bar (I:89).\n\nTYPE/TEXT (K:114-134, E:39-89): Outfit for wordmark/display/numbers, system face for text; value+unit+meaning on one line, no grey subtitle under a number, no section title the content gives away, one unit/format per card, sibling cards share one skeleton, nothing twice, every card a speaking icon, VoiceOver keeps every removed text.\n\nMOTION (K:170-193): no page-wide animation; gradients clipped/masked; one haptic per touch via PCPress/PCPlain; scripts/lint-ios-haptics.mjs.\n\nCHANGING THE CANON (K:195-203): a new pattern needs one owner OK in the simulator and a row in K §10; anything contradicting §1-§8 (photos on cards does: K:42, K:168, I:45, I:109) is a canon change \"only on the owner's explicit word\". E:116-118: from a reference take structure, not skin (\"a saját színvilág maradjon\").",
+  "cardPrimitives": [
+   {
+    "name": "PCRaised",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift:42",
+    "what": "The raised surface shape. init(radius: = PC.tileRadius 20, floating: false, tint: PCHue? = nil). Three bodies: PCGlassFloat (real .glassEffect, when floating or env pcGlassFloat), PCGlassPane (drawn glass, the normal card), solid porcelain under Reduce Transparency (lines 53-59).",
+    "usedBy": "PCTile, PCTray, PCSceneCard, PCFieldTray, round/secondary buttons; hand-made on the four tabs: PMaUzenet.swift:229, PNaploParts.swift:115,148, PEdzesView.swift:311, PEtelPage.swift:355, PMealDoorRow (EtelRogzites/PMealParts.swift:140)"
+   },
+   {
+    "name": "PCPressed",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift:91",
+    "what": "The pressed-in surface. init(radius: = PC.wellRadius 15, tint:). PCGlassWell or solid PC.wellSolid under Reduce Transparency.",
+    "usedBy": "PCWell, chips; hand-made: PMaPage.swift:663, PEtelPage.swift:323, PNaploParts.swift:146,419,442,483, PEdzesView.swift:286"
+   },
+   {
+    "name": "PCGlassPane / PCGlassWell / PCGlassFloat",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCGlass.swift:44 (pane), :116 (well), :30 (float)",
+    "what": "The glass itself (internal types). Pane: smoke 0x131C2A @ 0.50 + white 0.12→0.02 gradient + optional hue tint 0.20→0.08 + slanting shine, 0.6 pt gradient hairline. Well: black 0.24 with inner shadow, 0.5 pt edge. Float: system glassEffect. Colour constants in enum PCGlass :9-21 (PCGlass.chip = small pill on a card).",
+    "usedBy": "only through PCRaised / PCPressed"
+   },
+   {
+    "name": "PCTile",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift:112",
+    "what": "Raised card. init(padding: = PC.tilePadding 18, radius: = 20, tint:, lead: false). tint is dropped unless lead:true (line 118). Built on PCWideCard; does not clip its content; not a Button (caller wraps it).",
+    "usedBy": "Ma 9 call sites, Étel 7, Napló 3, Edzés 5. Paddings seen on the four tabs: PCCalm.padding (15x), 0 (4x), 16 (2x), 20, 12, default 18"
+   },
+   {
+    "name": "PCWell",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift:135",
+    "what": "Pressed-in read-only card. init(padding: = 14, radius: = PC.wellRadius 15, tint:, lead:). A full card-sized well must pass radius: PC.tileRadius by hand.",
+    "usedBy": "Ma 6, Étel 2, Napló 2; paddings 14/16/18/0 on the four tabs (whole app: 18 x64, 0 x44, 16 x25, 14 x15, 20, 12, 10, 4)"
+   },
+   {
+    "name": "PCTray",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift:156",
+    "what": "One raised surface holding open rows (VStack spacing 0, vertical padding 6); rows bring their own 16 side padding. No head slot. With PCRule (:173, 1 pt hairline, leading inset 18) and PCShelfRow (:396, seat 38 + title PCFont.bodyStrong + footnote line + trailing + chevron, padding 16/10, minHeight 56).",
+    "usedBy": "Napló manual rows PNaploPage.swift:257; Étel week doors PEtelParts.swift:225"
+   },
+   {
+    "name": "PCCalmCard",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCCalm.swift:187",
+    "what": "The closest thing to a whole card: PCCardHead inside + content. init(name, icon:(symbol only), hue:, status:, quiet:, pressed:, inset:, accessory: AnyView?). Draws PCTile(padding:0) or PCWell(padding:0, radius: tileRadius). Head padding: horizontal 16, top 16, bottom 12 (inset) or 4; content bottom 20 (inset) or 8. Head is hard-wired end: .none and cannot take a catalog icon, about:, stateColor or oneLine; it is not a button.",
+    "usedBy": "Étel subpages 10x, Ma score page 1x (PScoreDetailPage.swift:186). NOT used by any of the four main tab pages' own cards: they hand-build PCTile + PCCardHead"
+   },
+   {
+    "name": "PCCardHead",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCCalm.swift:75",
+    "what": "THE shared card head. init(icon: String? = nil, fallback:, hue:, name:, status: nil, stateColor: nil, oneLine: false, quiet: false, about: nil, end: .chevron | .none | .symbol(String)). Layout HStack(spacing 10){PCLeadIcon 22 pt; name in PCCalm.says over status in PCCalm.state (hue.text), spacing 3; PCQuietChevron}. about: → PCAbout under the head, spacing 10. At accessibility sizes it stacks and caps at accessibility3.",
+    "usedBy": "Ma 7 (PMaBParts.swift:40,254,324; PMaLegacyCards.swift:65,112,179; PMaWeekCards.swift:24), Étel 4 (PEtelPage.swift:133,231,255; PEtelMealShelf.swift:22), Napló 2 (PNaploParts.swift:301,543), Edzés 5 (PEdzesParts.swift:24,41,129,191,268)"
+   },
+   {
+    "name": "PCLeadIcon / PCAbout / PCQuietChevron / PCQuietButton",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCCalm.swift:144, :171, :20, :30",
+    "what": "Head and foot parts. PCLeadIcon(icon, fallback:, hue:, size: 22): catalog picture or clay pc-ico of the fallback symbol, frame 1.1*size wide, leading aligned. PCAbout: PCFont.footnote in PC.ink2. PCQuietChevron: 14 pt semibold PC.ink3. PCQuietButton(title:, value:, symbol:, chevron:): the one foot button, minHeight 50, radius 25, fill white 0.10, horizontal padding 20.",
+    "usedBy": "PCQuietButton: Ma 4, Étel 1, Edzés 2"
+   },
+   {
+    "name": "PCSceneCard",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCScene.swift:46",
+    "what": "The page's lead/hero card: words left, character right, optional numbers foot panel. init(hue:, scene:, object:, fallback:, height: 178, share: 0.44, zoom: 1.32 (1.0 without foot, :161), rise: 22, objectSize: 112, figureShown:, footShown:). Normal: PCRaised(tint: hue) + radial light. With env pcOnLandscape: no pane (Color.clear), only the foot keeps PCRaised. Foot radius tileRadius-6 (= 14) or tileRadius when bare (:117). Built on PCWideCard with inset 0, content padded leading PC.tilePadding 18 (:101).",
+    "usedBy": "Étel energy PEtelPage.swift:151; Napló journal PNaploParts.swift:472 (height 172, share 0.43); Edzés day plate PEdzesView.swift:142 (height 188, zoom 1.18); Ma message sheet PMaUzenet.swift:98,126"
+   },
+   {
+    "name": "PCAtlasNote",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift:436",
+    "what": "Atlas's own surface: PCAtlasMark 34 + 'ATLAS' overline + title in PCFont.tile + text + door. Own hand-made surface through .pcCard(padding: 16): cool→pane→warm gradient with a 1 pt PC.rim stroke (lines 479-485), i.e. a different edge and head from every other card.",
+    "usedBy": "Ma score page PScoreDetailPage.swift:57; none on the four main tab pages"
+   },
+   {
+    "name": "PCWideCard + .pcCard(padding:) + .pcWide() + .pcNarrow() + .pcWidePage()",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCWide.swift:86 (PCWideCard), :79 (pcCard), :75 (pcWide), :70 (pcNarrow), :67 (pcWidePage), :114 (PCWideLayout)",
+    "what": "THE full-bleed helper. A Layout: a card offered the page column (side margin 1…PCWide.reach 26 pt of the screen width, :26-33) places its surface out to both screen edges in the same pass, still reports the column width, and steps its content in by PCWide.inset(padding:) = max(0, 20 − padding) (:37-39) so content starts on the 20 pt margin. A card that hugs its content, sits in an HStack/grid/carousel or inside another card (env pcWideWidth set to 0 for content, :98) does not widen. Debug: -pcWide NO.",
+    "usedBy": "every kit card; hand-made on the four tabs: PMaPage.swift:663, PEtelPage.swift:323,355, PNaploParts.swift:442, PEdzesView.swift:311"
+   },
+   {
+    "name": "PCGroupHead",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift:350",
+    "what": "The bare section title above content (PCFont.group = Outfit 21 semibold, optional footnote line, optional text door). By canon only over a carousel, a row of separate cards or a form.",
+    "usedBy": "Ma 'A nap menete' PMaPage.swift:435 (+ score page :65, :294); Napló 'A napod átlaga' PNaploParts.swift:280; Étel 1"
+   },
+   {
+    "name": "PCCarousel",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCData.swift:224",
+    "what": "Free swipe row of cards with dots. init(items:, pageWidthFraction: 0.86). Spacing PC.gap, margins PC.margin, forces .pcNarrow() on its pages; stacks at accessibility sizes; inside a landscape one page = one screen, spacing 0.",
+    "usedBy": "Edzés day deck PEdzesView.swift:112 (0.86); Napló averages PNaploParts.swift:281 (0.9 / 1); Ma score trends PScoreDetailPage.swift:295 (0.8)"
+   },
+   {
+    "name": "PCWaitTile / PCBone",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCWait.swift:79 ; .../PCSurfaces.swift:528",
+    "what": "The not-ready and loading states of a card slot. PCWaitTile = PCWell(padding 14, radius tileRadius) with PCGlyphSeat size 40 at 0.6 opacity + title in PCFont.tile (its own head, not PCCardHead). PCBone: a bone with no width and radius ≥ 15 runs full width like a card.",
+    "usedBy": "PCBone: Ma 5, Étel 8, Napló 3, Edzés 2"
+   },
+   {
+    "name": "PCGlyphSeat",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCSurfaces.swift:323",
+    "what": "Icon place in front of a row. init(symbol, hue:, size: 40, disc: false, centered: false). Bare = PCLeadIcon of max(size*0.54, 20) in a column size*0.74 wide; disc only where the seat shows a state.",
+    "usedBy": "Ma 9, Étel 4, PCShelfRow (size 38)"
+   },
+   {
+    "name": "PCFieldTray",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCStep.swift:178",
+    "what": "Form tray: VStack(spacing 0).pcCard(padding: 18){ PCRaised(radius: tileRadius) }.",
+    "usedBy": "forms, not the four tab pages"
+   },
+   {
+    "name": "PMaDoorTile (app-side, private)",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Ma/PMaBParts.swift:18",
+    "what": "Ma's own 'one skeleton': Button{ PCTile(padding: PCCalm.padding){ VStack(spacing 16){ PCCardHead(...about:) ; optional graphic + value in PCCalm.says } } } with one spoken label + hint. This is the de-facto feed card, but private to the file.",
+    "usedBy": "Ma doors (3 call sites in PMaBParts.swift)"
+   },
+   {
+    "name": "PMealDoorRow / PMealDoor / PRecipeDoor (app-side)",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/EtelRogzites/PMealParts.swift:98,114 ; .../ios/Boop/Porcelan/Receptek/PRecipeDoors.swift:7",
+    "what": "Two half-width door cards in a LazyVGrid (spacing PC.gap): hand-made .padding(16).background{ PCRaised(radius: tileRadius) }, PCLeadIcon + title in PCCalm.says + 2-line footnote; one column from xxLarge. PRecipeDoor is the single full-width form: PCTile(padding: PCCalm.padding){ PCCardHead(about:) }.",
+    "usedBy": "Étel Receptek/Kamra doors PEtelPage.swift:119-125; Edzés 'Egyedi edzés / Egyedi sport' PEdzesParts.swift:103-116"
+   },
+   {
+    "name": "PEdzesDayPlate, PNaploHero, PNaploWellList, PMaAtlasCard, PMaMozgasCard (app-side leads and one-offs)",
+    "file": "/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Porcelan/Edzes/PEdzesView.swift:128 ; .../Naplo/PNaploParts.swift:14, :435 ; .../Ma/PMaAtlasCard.swift:36 ; .../Ma/PMaMozgasCard.swift:18",
+    "what": "Per-page lead forms and cards that follow no shared head: Edzés day plate = PCSceneCard with a 25 pt Outfit title and round buttons; Napló hero = four moment beads, bare in the landscape else PCTile(padding 16, tint .sky); PNaploWellList = .pcCard(padding 16){ PCPressed(radius: tileRadius) }; Ma lead = headline 28 pt + PCFigureView 184 high, no pane; movement card = PCTile(padding: 20) with VStack spacing 20, no icon head (by decision, IZLES.md:100).",
+    "usedBy": "one page each"
+   }
+  ],
+  "tokens": "All in /Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/ (KIT).\n\nSHAPE + SPACING — KIT/PCTokens.swift:86-92: tileRadius 20 · wellRadius 15 · smallRadius 14 · margin 20 · groupGap 28 · gap 12 · tilePadding 18 (\"4-pt grid\").\nCALM CARD — KIT/PCCalm.swift:8-16: PCCalm.padding 20 · PCCalm.rowInset 16 · PCCalm.name = PCFont.bodyStrong · PCCalm.says = .body rounded medium · PCCalm.state = .subheadline rounded semibold.\nFULL BLEED — KIT/PCWide.swift:26 PCWide.reach 26; :37-39 inset(padding) = max(0, 20 − padding).\nPAGE STACK — KIT/PCChrome.swift:338-343: VStack(spacing: PC.groupGap 28), horizontal padding PC.margin, top 6, bottom 184; header padded PC.margin − 4 (:352); PCPage(shelfAfter:) default 6 (:330), the four tabs pass 14.\nRELIEF — KIT/PCRelief.swift:10 chosen 0.5.\nNOT tokens (literals in components): card-head icon 22 (PCCalm.swift:149), head HStack spacing 10 (:136), name/state spacing 3 (:100), head→about 10 (:123); PCQuietButton minHeight 50 / radius 25 / white 0.10 (:59-60); PCShelfRow padding 16×10, minHeight 56 (PCSurfaces.swift:423-424); PCRule inset 18 (:175); PCTray vertical 6 (:165); PCWell default padding 14 (:140); PCCalmCard head top 16 / bottom 12|4, content bottom 20|8 (PCCalm.swift:211-214); PCSceneCard height 178, share 0.44, rise 22 (PCScene.swift:70-71); PCCarousel page 0.86, shadow room 14 (PCData.swift:234,249); PCLandscape.rise 186 (PCLandscape.swift:35).\nNo token exists for: head-to-body gap, a card's min height, a photo height or aspect, a photo corner radius, a scrim.\n\nTYPE — KIT/PCTokens.swift:176-194 (enum PCFont): display(size,weight,relativeTo) and number(…) = Outfit (number is monospaced); page = Outfit 34 semibold; group = Outfit 21 semibold; tile = .headline rounded semibold; body = .subheadline; bodyStrong = .subheadline semibold; label = .caption semibold; footnote = .footnote; pcLabel() modifier :214-216 (caption, tracking 0.6, uppercase, PC.ink3). Per-page display sizes are literals: Ma headline display(28) (Ma/PMaAtlasCard.swift:45), Edzés title display(25) (Edzes/PEdzesView.swift:145), Étel number(54) (Etel/PEtelPage.swift:154).\n\nCOLOURS — KIT/PCTokens.swift: ground 121A26 :17, washCool/washWarm :18-19; tile/tileLow :22-23; well black 0.28 :24; hairline white 0.08 :27; rim white 0.14 :28; ink EAF0F6 / ink2 D0DAE4 / ink3 C1CBD7 :31-33; action 2CC5B6, actionGlow, onAction, actionText, actionSoft :36-42; five hues with Text and Tint :46-50 (dark halves: teal 5BCDC1, honey DBB066, blue 83BDF8, rose F2A086, violet C2A8F1); better/worse/worseText :68-71; sheen/glow/shade() :75-80; grooveInWell :83.\nAREA HUES — PCHue (struct: strong, soft, text, tint) :96-124: .recovery (Ma) :107, .load (Edzés) :109, .food (Étel) :111, .sky (Napló) :113, .lavender (Test) :115, macros .protein/.carbs/.fat :118-120, .action :122, .neutral :123.\nPAGE SKINS — PCSkin :128-145: .ma/.etel/.naplo/.edzes/.test differ only in hue; env pcSkin :150, pcGroove :153. PCLean (ground lean) :157-173.\nGLASS — KIT/PCGlass.swift:11-20: smoke 131C2A@0.50, pane white 0.12, paneLow 0.02, chip 0C1420@0.42, edgeLight 0.62 / edgeMid 0.10 / edgeLow 0.28, shine 0.13, well black 0.24; hairline width 0.6 at :67.\nMOTION — KIT/PCTokens.swift:197-210: micro 0.14 s, component 0.26 s, navigate spring, settle, fold 0.55 s, fade 0.18 s.",
+  "heroAndLandscapes": "HOW IT WORKS. `func pcLandscape(_ scene: PCLandscapeScene?)` (/Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/BoopKit/Sources/BoopDesign/Porcelan/PCLandscape.swift:60) applies the private modifier PCLandscapeBack (:69-83): it puts `PCLandscape(scene)` as a `.background(alignment: .top)` of the LEAD VIEW ONLY (not of the page), widened with `.padding(.horizontal, -PC.margin)` and lifted by `.offset(y: -PCLandscape.rise)` (rise = 186, :35) so it reaches behind the pinned header and the status bar; and it sets env `pcOnLandscape = scene != nil && !reduceTransparency` (:66, :74) for that subtree. With Reduce Transparency the landscape is not drawn and the lead becomes a card again. Houses are dropped at accessibility text sizes (:77).\n\nHOW IT IS DRAWN. No image asset: `PCLandscape` (:32-55) is one SwiftUI `Canvas` painted once (Equatable, nothing animates), fixed height from the drawing, masked by a vertical gradient that fades the top 54 pt and the bottom 190 pt to clear (:47-51), hit-testing off, hidden from VoiceOver. The model is `PCLandscapeDrawing` (:87-168: sky stops, light, sun/moon/stars, clouds, birds, ridges with pines/trees/house/furrows/snow/tables, water, reeds, fireflies) and the painter is `paint` (:173-426). Eight scenes (enum :8-25):\n- dusk, peaks, lake, night: numbers in .../Porcelan/PCLandscapeDrawings.swift (:9, :36, :60, :90; all height 640), exported by /Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/docs/superpowers/research/atlas-tajak/export.cjs (kanon.md:48-49: change the drawing there, not in Swift).\n- fields (height 640), valley (760), canyon (660), aurora (820): written in Swift in .../Porcelan/PCLandscapeTabs.swift (:10, :34, :55, :77).\n\nWHICH PAGES (all call sites, under .../ios/Boop/Porcelan/):\n- Ma `.dusk`: Ma/PMaPage.swift:93, on the lead VStack (Atlas message / skeleton / problem lead / empty tile). The lead itself is PMaAtlasCard (Ma/PMaAtlasCard.swift:36-60): headline display(28) left, PCFigureView 184 pt high × 128 wide right, melting at the bottom, no pane. The three rings follow OUTSIDE the modifier, bare and `.pcNarrow()` on the live day, on a PCTile under Reduce Transparency, in a PCWell on a past day (Ma/PMaPage.swift:308-328).\n- Étel `.fields`: Etel/PEtelPage.swift:45 on `energy` (a PCSceneCard with the kcal number and a foot panel, :151); also the error tile :307 and the lead bones :332.\n- Napló `.valley`: Naplo/PNaploPage.swift:234 on a VStack(spacing: PC.gap) holding PNaploHero + PNaploJournalWell (two pieces inside one landscape), and the placeholder :196.\n- Edzés `.canyon`: Edzes/PEdzesView.swift:50 on `deck` (one PEdzesDayPlate = PCSceneCard height 188, or a PCCarousel of them when the day also has sport).\n- Not among the four: Test `.aurora` Test/PTestPage.swift:36; score pages `.peaks` (Terhelés) / `.lake` (Regeneráció) Ma/PScoreDetailPage.swift:91,119; Alvás night `.night` Alvas/PAlvasEjszakaPage.swift:86.\n\nWHO READS pcOnLandscape: PCSceneCard (PCScene.swift:68 → no pane, figure gets a ground shadow, a cut figure melts), PCCarousel (PCData.swift:232 → one page per screen, no gap), PEdzesDayPlate (Edzes/PEdzesView.swift:139), Edzés hero skeleton (:300), Étel lead bones (Etel/PEtelPage.swift:343), PNaploHero (Naplo/PNaploParts.swift:24).\n\nASSET FILES of the hero: only the character, `pc-fig-<scene>-<m|f|p>` PNGs in /Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios/Boop/Assets.xcassets/Porcelan/ (189 pc-fig image sets; also 62 pc-ico, 11 pc-obj, 3 pc-body, 14 pc-ind), resolved by PCFigure.name(scene, sex:) (PCScene.swift:13-17) from the profile's sex; PCObject stands in when there is none. Head-figure helpers: PCFigureView :168, PCHeadFigure :194, PCBeside :226, PCPageLead :245. Each page's header shelf waits for the lead's first line: PCPage(shelfAfter: 14).\n\nThe four heroes are therefore four different compositions under one landscape treatment: Ma = headline + figure, no numbers; Étel = big number + figure + numbers panel; Napló = beads row + a second scene card; Edzés = title + round buttons + figure, sometimes a carousel.",
+  "imageHandling": "Root R = /Users/mrkuhne/Applications/Personal/Mezo/mezo/.claude/worktrees/gifted-kare-118b40/ios.\n\nTHE PORCELÁN KIT HAS NO PHOTO COMPONENT. R/BoopKit/Sources/BoopDesign/Porcelan/ contains no image-loading or photo view at all; every Porcelán screen places a photo by hand as `Color.clear.overlay { Image(uiImage: x).resizable().scaledToFill() }` with its own size, clip and scrim.\n\nRECIPE AND MEAL PHOTOS (the only real pipeline):\n- Bytes: generated OpenAPI client, `/api/meal/{id}/photo` and `/api/recipe/{id}/image`: FoodClient.photo(mealId:) R/BoopKit/Sources/BoopCore/Etel/FoodClient.swift:1092, recipeImage(_:) :440, storedPhoto(_:) :1076, forgetStoredPhoto :1082.\n- Disk cache: `actor FoodPhotoStore` R/BoopKit/Sources/BoopCore/Etel/FoodPhotoStore.swift:20. Key `FoodPhotoKey { meal(UUID), recipe(UUID) }` (:8) only. One folder per account, one binary plist per picture holding bytes + ETag; limit 60 MB (:30), oldest-saved files trimmed first (:108-118), folder excluded from backup (:95-101).\n- Revalidation: `FoodPhotoMiddleware` (:124-182) touches only those two paths (:172-181): GET sends If-None-Match, a 304 is answered from disk as a 200, a 200 is saved (body up to 8 MB, :161), a 404 removes, a successful PUT/POST/DELETE removes.\n- Downsampling: `foodThumbnail(_ data:, maxPixel:)` (:196-206), ImageIO thumbnail with orientation applied, decoded immediately, meant to be called off the main actor.\n- In memory, decoded: `EtelRoom` R/Boop/Etel/EtelRoom.swift: `photos: [UUID: UIImage]` row pictures by meal id (:42), `recipeImages` (:50), `largePictures` (:53); rowPixels 420 / largePixels 1400 (:362); at most 6 large kept (:363, :545-550), cleared on a memory warning (:546); 4 pictures load at once (:365, :457-466); SHA256 digests skip re-decoding unchanged bytes (:55); decode in Task.detached (:519-527). Order: the stored copy is shown first, then each is checked with the server (loadPictures :449-455). `picture(of: Meal)` (:368) = the meal's own photo, else its recipe's when the whole meal is one recipe. `loadLarge` :392, `loadMealRecipePictures` :399, `loadMenuPictures` :404. Photos are only loaded for meals that say hasPhoto (:345-354).\n- Upload side: MealPhoto.jpeg, long edge 1600, quality 0.8 (R/BoopKit/Sources/BoopCore/Etel/MealDraft.swift:87-92).\n- Where they are drawn (all hand-made): recipe card 64×64 radius 18 with the `food-<art>` drawing on PCHue.food.soft as fallback (R/Boop/Porcelan/Receptek/PRecipesPage.swift:258-266); weekly-menu dish in a Circle (R/Boop/Porcelan/KamraMenu/PHetiMenuPage.swift:223-236); the full-bleed food page head PEOLead, photo from the screen top with a status-bar shade and a bottom melt mask (R/Boop/Porcelan/EtelOldalak/PEOParts.swift:97-123; page-size picture asked in PRecipePage.swift:18,31 and PMealPage.swift:16,31-32); the capture's plate head PMealPlateHero (R/Boop/Porcelan/EtelRogzites/PMealDraft.swift:158-160); PMealComposer.swift:180,280,348; PRecipeWorking 300 pt radius 20 (R/Boop/Porcelan/Receptek/PRecipeParts.swift:173-176); PRecipeThumb decodes full size with UIImage(data:) in a .task (PRecipeParts.swift:247-257).\n\nON THE FOUR TABS TODAY: no photo anywhere. Étel's meal rows lead with the score seal by an owner decision of 2026-12-19 (\"no meal picture in front\", R/Boop/Porcelan/Etel/PEtelMealShelf.swift:38-40); Ma, Porcelán Napló and the Edzés main page draw none.\n\nEXERCISE STILLS (remote URLs, old kit): the server gives `imageStartURL` / `imageEndURL` paths (e.g. /exercises/<slug>-a.jpg); `BoopConfig.mediaURL` resolves them against the API base (R/BoopKit/Sources/BoopCore/BoopConfig.swift:10-14). They are shown with plain `AsyncImage` through two OLD-KIT views, `NKRemoteThumb` and `NKRemoteBanner` (R/BoopKit/Sources/BoopDesign/Napkelte/RemotePhoto.swift:12, :46): glyph fallback, 0.25 s fade, `nkPhotoTone()` (saturation 0.8, brightness −0.06; Napkelte/RoomLook.swift:97-102), banner with a bottom gradient in the old `Hue`/`NK` tokens. Porcelán screens call them: EdzesEleje/PElejeBriefing.swift:147, :283 (mission card banner 136 pt, clipped to the card's top corners :287); EdzesAloldalak/PExerciseFinder.swift:382-388 (PFinderThumb); EdzesKozben/PWorkoutPlayerFace.swift:181, PWorkoutPlayerSheets.swift:216; Blokkepito/PBlokkIzmok.swift:253-254; EdzesAloldalak/PTechniqueSheet.swift:257; plus one bare AsyncImage in EdzesAloldalak/PFinderDetail.swift:116. No downsampling, no own disk cache; there is no URLCache configuration anywhere in R/Boop or R/BoopKit/Sources (grep found none), so these rely on URLSession's defaults.\n\nOTHER: chat photos have their own cache (NSCache + folder, R/BoopKit/Sources/BoopCore/Chat/ChatPhotos.swift:34; 256 px thumbs R/Boop/BoopChat/ChatPhotos.swift:18).\n\nPHOTOS IN ASSET CATALOGS:\n- R/BoopKit/Sources/BoopDesign/Resources/Photos.xcassets: two JPEGs, `p-hegy` (misty ridge) and `p-konyha` (herbs on a board), 208 KB; exposed as `NKPhoto.hegy/.konyha` (Napkelte/Etel.swift:8-13) with old-kit views NKPhotoSky :23, NKCardPhoto :57, NKThumb :77; used only by old-kit screens (R/Boop/Nap/AreaRoom.swift:95,380,382).\n- R/Boop/Assets.xcassets (92 MB): 268 PNGs + 14 JPEGs; the JPEGs are `pc-ind-*` full-screen character renders (1320×2351), not stock photos. No stock photo for any card.\n- R/Boop/Etel/EtelArt.xcassets: 21 `food-*` drawings (the no-photo fallback).\n- The recipes' stock photos (decision #188, 2026-11-29: 30 CC0 photos, docs/superpowers/research/boop-standalone/14-decisions.md:189) live on the server as recipe images, not in the app.\n- The widget extension has its own downscaled catalog (R/BoopWidgets/Assets.xcassets) because it cannot read the app's.",
+  "gaps": [
+   "One card container with slots. Nothing in the kit is 'surface + head + body + optional foot button + optional tap'. PCCalmCard (PCCalm.swift:187) is nearest but its head is fixed to end: .none and cannot pass icon:, about:, stateColor or oneLine (PCCalm.swift:198-207), and it is not a button. So the four tab pages build `PCTile(padding: PCCalm.padding) { VStack { PCCardHead … } }` by hand 15 times and wrap it in Button + accessibility each time; the one reusable form, PMaDoorTile, is private to Ma/PMaBParts.swift:18.",
+   "One padding. Card paddings on the four tabs: PCCalm.padding 20 (15x), 0 (4x), 16 (2x), literal 20, 12, the PCTile default 18; wells 14/16/18/0. PCWide normalises the LEFT edge to 20 pt, but top/bottom padding still differs per card. Two tokens compete: PC.tilePadding 18 (PCTokens.swift:92) and PCCalm.padding 20 (PCCalm.swift:8).",
+   "A head-to-body gap token. Literal today: 16 (Ma/PMaBParts.swift:39, Ma/PMaLegacyCards.swift:64,111), 10 (PMaLegacyCards.swift:178, Ma/PMaWeekCards.swift:23), 18 (Etel/PEtelPage.swift:230), 20 (Ma/PMaMozgasCard.swift:19); PCCalmCard uses 12 or 4 (PCCalm.swift:211).",
+   "A size rule for 'similar size'. No min height or height class exists for a card; only PCSceneCard has a height (178 default; 188 Edzés, 172 Napló, 168 Ma sheet). Heights today follow content.",
+   "One title style for card-like things. PCCardHead name = PCCalm.says (body rounded medium); PCAtlasNote and PCWaitTile titles = PCFont.tile (headline rounded semibold); PCShelfRow title = PCFont.bodyStrong; PCGroupHead = Outfit 21. PCWaitTile (PCWait.swift:95-99) and PCAtlasNote (PCSurfaces.swift:451-456) each draw their own head instead of PCCardHead, so a waiting card and an Atlas card do not match the card they stand beside.",
+   "Cards on the four tabs that have no head at all: Étel's three-dial readings tile (Etel/PEtelPage.swift:70, padding 12) and macros tile (:191); Napló's manual-rows tray (Naplo/PNaploPage.swift:257) and hero beads (Naplo/PNaploParts.swift:44); Ma's timeline under a PCGroupHead (Ma/PMaPage.swift:434-437), the three bare rings and the movement card (both exempt by canon); Étel/Edzés half-width door pairs (EtelRogzites/PMealParts.swift:114-142, hand-made PCRaised, padding 16). A single grammar has to say which of these get the head, which stay exempt.",
+   "A rule for gaps between cards. PCPage stacks everything at PC.groupGap 28 (PCChrome.swift:338); pages then nest ad-hoc VStack(spacing: PC.gap 12) pairs (Etel/PEtelPage.swift:44,52; Naplo/PNaploPage.swift:216) and one 10 (PEtelPage.swift:69). Nothing says which cards belong together at 12 and which stand apart at 28.",
+   "A Porcelán photo slot for a card. Missing entirely: a kit view that takes a picture (bundled name, UIImage or URL) and draws it in a card with one height/aspect, one corner clip (PCTile does not clip its content), one scrim for text, one placeholder and fallback, Reduce Transparency and accessibility-size behaviour. Today: ≥8 hand-made placements with radii 18 / 20 / Circle / top-corners-only, and exercise stills go through old-kit NKRemoteThumb/NKRemoteBanner in old tokens.",
+   "A full-bleed photo inside a full-width card. PCWide.inset(padding: 0) is 0 ('a photo fills to the edge', PCWide.swift:35-39), but PCTile(padding: 0) passes 16 (PCSurfaces.swift:121), so content in a padding-free PCTile sits 4 pt inside each screen edge; a photo top needs its own PCWideCard/pcCard(padding: 0) path.",
+   "A photo source and cache for stock photos. No stock photo is bundled for Porcelán; FoodPhotoStore and its middleware are keyed to meal/recipe only; AsyncImage has no downsampling or explicit cache. A card photo needs either bundled, pre-sized assets (catalog is already 92 MB; the widget extension needs its own copies) or a general remote image store with ImageIO downsampling like foodThumbnail.",
+   "A mapping 'which card gets which photo'. Nothing maps a card, area, workout kind or time of day to a picture (the character has this: TrainScene, PCCheckinScene, PCFigure.name). Cards about a thing already have pictures available (recipes, his meals, exercise stills); cards about a number or a state have none.",
+   "A canon change, written down. kanon.md:168 ('Never a photo on a head or card'), kanon.md:42 ('Drawn, never a photo'), IZLES.md:45 and IZLES.md:109 forbid what he now asks for; kanon.md:203 says this needs his explicit word, then a §10 row, a dated IZLES line and a decisions-log entry. It also has to say how photos sit with the rules that stay: one coloured card per page, one character scene per screen, drawn landscape hero, clay icons.",
+   "One hero form. The landscape treatment is shared, but the four leads are four compositions (Ma headline + figure; Étel number + figure + numbers panel; Napló beads + a second scene card; Edzés title + buttons + figure, sometimes a carousel); PCSceneCard is used by three, Ma uses its own PMaAtlasCard."
+  ],
+  "traps": [
+   "`tint:` without `lead: true` does nothing (PCSurfaces.swift:118, :141). Six call sites on the four tabs pass a tint with no lead and therefore render clear glass: Ma/PMaLegacyCards.swift:63, Ma/PMaWeekCards.swift:21, Naplo/PNaploParts.swift:44, :297, :542, Etel/PEtelParts.swift:352. Do not read them as coloured cards; and 'fixing' them would break the one-coloured-card rule.",
+   "Canon conflict on photos: kanon.md:42 and :168, IZLES.md:45 (#219 'rajzokkal maradunk, a képek nem tetszenek', decisions log line 220) and IZLES.md:109 ('Rajz, nem fotó'). The request reverses a recorded decision; treat it as a canon change with his explicit word, not as a new pattern.",
+   "An earlier decision removed the picture from Étel's meal rows (2026-12-19, Etel/PEtelMealShelf.swift:38-40: the score seal leads, no meal picture in front). Photos on those rows would reverse it.",
+   "The glass pane is see-through and has no blur (smoke 0x131C2A at 0.50, PCGlass.swift:11, :49): a photo laid behind a pane shows through it; a photo on a card needs its own scrim for text (contrast floor 4.5:1, kanon.md:74) and its own Reduce Transparency answer (kanon.md:30). Never a material or real glass on a card in a scrolling page (kanon.md:24-26).",
+   "PCTile/PCWell do not clip their content. A photo at a card's top must clip its own corners to PC.tileRadius (as EdzesEleje/PElejeBriefing.swift:287 does), and a card that zooms open must pass radius: PC.tileRadius to vkZoomSource (kanon.md:300).",
+   "A card widens only when it is offered the whole column (side margin 1-26 pt) AND takes it; in an HStack, a LazyVGrid, a PCCarousel (which forces .pcNarrow(), PCData.swift:257) or inside another card it keeps its frame (PCWide.swift:29-33, :98, :144-147). A wrapper that clips to its own frame needs .pcWide(); a sheet or cover presented from a page inherits the width unless it says .pcNarrow(). Never a negative padding to push a card out (kanon.md:103-104).",
+   "PCSceneCard is built on PCWideCard with inset 0 and pads its words by PC.tilePadding 18 (PCScene.swift:84, :101), so a full-width scene card's words start 18 pt from the screen edge while every PCTile/PCWell/PCCalmCard content starts at 20 pt. The 'one shared left edge' rule (IZLES.md:103) is 2 pt off between the hero and the cards under it.",
+   "`pcOnLandscape` changes whatever sits inside the `.pcLandscape` subtree: PCSceneCard loses its pane, PCCarousel becomes one page per screen with no gap (PCData.swift:230-247). Moving a card into or out of the hero's VStack changes its look; with Reduce Transparency the flag is false and the lead is a card again, so both states must be checked.",
+   "The landscape is tied to the lead's top edge: rise 186 and a fixed mask (PCLandscape.swift:35, :47-51), drawings 640-820 pt tall. A taller or shorter lead, or a second card inside it (Napló has two), moves where words meet sky; 'the words must stand on the hills, not on the sky' (kanon.md:42). Pages with a landscape pass shelfAfter: 14.",
+   "Accessibility sizes reshape every part: PCCardHead stacks and caps at accessibility3 (PCCalm.swift:130-134), the figure leaves (PCScene.swift:79), PCCarousel becomes a stack (PCData.swift:239), door pairs go one column from xxLarge (EtelRogzites/PMealParts.swift:118). A photo slot needs the same answer; CLAUDE.md requires the smallest iPhone at the largest text size before the owner sees it.",
+   "Performance rules a photo card must keep (kanon.md:170-176): no page-wide animation, gradients clipped or masked, nothing redrawn per frame. The food pipeline decodes off the main actor at 420 px / 1400 px, keeps 6 large pictures and loads 4 at once (Etel/EtelRoom.swift:362-365); AsyncImage (exercise stills) does none of this. PRecipeThumb decodes full size with UIImage(data:).",
+   "Pictures have owners outside the kit: the decoded meal/recipe images live in the app-level `EtelRoom` (ios/Boop/Etel/EtelRoom.swift), filled only for the loaded day's meals that have a photo and for asked recipe ids; BoopDesign cannot see it. A kit-level photo view can only take an Image/UIImage/URL handed in.",
+   "A second tree, ios/RpgKit and ios/Rpg, carries copies of FoodPhotoStore.swift, RemotePhoto.swift, EtelRoom-side files. Atlas is ios/BoopKit and ios/Boop; do not edit the Rpg copy by mistake.",
+   "The old kit (BoopDesign/Napkelte, Vilagos: NK*/VK* types, `Hue`, nkPhotoTone) is still compiled and still supplies NKRemoteThumb/NKRemoteBanner to Porcelán screens. Its photo views use old tokens; reusing them on a Porcelán card brings the old look's gradient and toning.",
+   "Rules that stay while unifying: the three rings of Ma, the lead and the movement card are exempt from the head by decision (kanon.md:300, IZLES.md:100); Ma has no Étel or Mozgás card (IZLES.md:97); the day's course stays fully visible on Ma; Napló has no workout block (IZLES.md:70); a carousel never sits in a card (IZLES.md:32); no well/tray/raised piece inside a calm card; parity: every control and data field stays reachable (CLAUDE.md, elso-valtozat.md:13-14).",
+   "Every tappable card must go through PCPress/PCPlain (one haptic per touch); `node scripts/lint-ios-haptics.mjs` fails a silent control (kanon.md:177-193). Every symbol is PCSymbol/PCLeadIcon, never a bare Image(systemName:) for a symbol the clay set knows (kanon.md:157).",
+   "PCCalmCard's `icon:` is a system-symbol fallback only (PCCalm.swift:207 passes `fallback: icon`), while PCCardHead's `icon:` is a catalog picture name. Same word, two meanings.",
+   "The app asset catalog is already 92 MB (ios/Boop/Assets.xcassets). Bundled stock photos add app size; remote ones need a cache and an offline fallback ('every view is correct with no photo at all' was the old kit's rule, Napkelte/RemotePhoto.swift:7-9). Production photos must not carry the owner's own data into docs or prototypes (CLAUDE.md)."
+  ]
+ },
+ "history": {
+  "photoDecisions": [
+   {
+    "number": "10",
+    "date": "2026-11-13",
+    "ownerWords": "A fent, B a kártyákon",
+    "rule": "Quiet CC0 nature photo in page heads and photo of the thing on cards/rows; blurred photo ground rejected. Spec docs/superpowers/specs/2026-11-13-boop-kepek-design.md ('a photo in the sky, a photo on the card'). Later narrowed by #57 and #219."
+   },
+   {
+    "number": "12",
+    "date": "2026-11-13",
+    "rule": "Photo heads where a compliant photo exists, as part of the warm variant (its no-card part was retired by #119)."
+   },
+   {
+    "number": "32",
+    "date": "2026-11-13",
+    "rule": "After comparing with Oura, the painted landscape on the home screen of that time was replaced by a photographed misty mountain ridge (p-hegy) under the hue gradient. p-hegy and p-konyha assets still sit in ios/BoopKit/Sources/BoopDesign/Resources/Photos.xcassets."
+   },
+   {
+    "number": "57",
+    "date": "2026-11-19",
+    "ownerWords": "vegyük ki a paradicsomos képet",
+    "rule": "Étel head photo removed, painted sky only; photos on meals, recipes and plates stay."
+   },
+   {
+    "number": "21/26/27",
+    "date": "2026-11-13",
+    "rule": "Meal photos are stored (kept forever, deletable) and shown on the card, in Napló and in the week; recipes keep imported or own photo."
+   },
+   {
+    "number": "188",
+    "date": "2026-11-29",
+    "ownerWords": "az összes recepthez… megfelelő stock képet tölts fel",
+    "rule": "A fitting CC0 stock photo for every existing recipe (30 stored in production)."
+   },
+   {
+    "number": "219",
+    "date": "2026-12-10",
+    "ownerWords": "rajzokkal maradunk, a képek nem tetszenek",
+    "rule": "Full-width scenes and carousels, cards only for many facts; drawings, no photos. This directly conflicts with today's 'stock photos add a lot', so it needs the owner's explicit reversal."
+   },
+   {
+    "number": "IZLES 'Soha'",
+    "date": "2026-12-10",
+    "rule": "docs/IZLES.md: no photo on scenes, headers or cards, draw instead; only exceptions are recipe photos (#188) and his own food photos."
+   },
+   {
+    "number": "IZLES (étel page)",
+    "date": "2026-12-22",
+    "ownerWords": "ne legyen hero kártya a felső hanem full screen width legyen",
+    "rule": "A food's page has a full-width photo at the top without a card; the photo of food being logged sits at the top full width with cards over it."
+   },
+   {
+    "number": "348",
+    "date": "2026-12-31",
+    "ownerWords": "Mehet az A",
+    "rule": "Drawn, faint landscape behind Ma's lead, no photo (cites #219); the lead has no card."
+   },
+   {
+    "number": "349",
+    "date": "2026-12-31",
+    "ownerWords": "nagyon tetszik, mehet",
+    "rule": "Colourful rich drawn landscapes (trees, small house, no small flowers) on the score pages too; figure on the right, text on the left; no art around the three rings."
+   },
+   {
+    "number": "356",
+    "date": "2026-12-31",
+    "ownerWords": "ezt a hero stylet át kéne vinni az étel, napló, edzés, test oldalra is",
+    "rule": "All five tabs open with their own drawn landscape head (Étel golden fields, Napló blue hills, Edzés red canyon, Test northern lights); no card on the lead, figure looks towards the words, never mirrored."
+   }
+  ],
+  "ouraDecisions": [
+   {
+    "number": "32",
+    "date": "2026-11-13",
+    "rule": "Home screen round 2, after he compared it with Oura: photo ridge head, cool blue world, pearl orb (historic screen)."
+   },
+   {
+    "number": "311",
+    "date": "2026-12-23",
+    "ownerWords": "baromira tetszik hogy náluk full screen width minden kártya ... ezt meg kéne csinálni mindenhol",
+    "rule": "Every page card runs edge to edge with rounded corners, content on the 20 pt margin; only width is taken from Oura. Margin stays for titles, carousels, rows of small tiles, controls, sheets, chat, workout player, header and bottom bar."
+   },
+   {
+    "number": "318",
+    "date": "2026-12-24",
+    "ownerWords": "tetszik hogy megjeleníti az oura app hogy mennyi idő múlva lesz adata miről",
+    "rule": "Ring data goes through Apple Health; one shared waiting tile in place, with the future card's icon, title and real counter; never a countdown."
+   },
+   {
+    "number": "327",
+    "date": "2026-12-27",
+    "ownerWords": "Oura kártyák is nagyobbak",
+    "rule": "Taller cards on Ma."
+   },
+   {
+    "number": "333",
+    "date": "2026-12-28",
+    "ownerWords": "nekem nagyon tetszik; mindegyik nagyon bumbszli",
+    "rule": "Glass material as in Oura, always dark, hairline card edges."
+   },
+   {
+    "number": "339",
+    "date": "2026-12-28",
+    "ownerWords": "az oura hogy csinálja",
+    "rule": "Movement card in the Oura manner: one accent colour, unboxed numbers with small line icons, one wide quiet button, dismiss is a corner X."
+   },
+   {
+    "number": "341",
+    "date": "2026-12-30",
+    "ownerWords": "ezt a letisztutlabb vonalat átvezetjük minden kártyára … maradjon meg a mi designunk lelke",
+    "rule": "One shared card head on Ma (small clay icon, name, coloured short state), at most one quiet button, no box in box, three rings on one card, corners 28->20 and 20->15. Movement card, lead card and rings keep own form."
+   },
+   {
+    "number": "345",
+    "date": "2026-12-30",
+    "ownerWords": "át kéne ezt vezetni akkor minden oldalra",
+    "rule": "The same card head inside the card on all tabs and subpages; a title above only over a carousel, separate cards or a form; no disc behind icons unless it shows state."
+   },
+   {
+    "number": "354",
+    "date": "2026-12-31",
+    "ownerWords": "ouránál sokkal jobban vannak az ikonok megcsinálva ... így szétesik nálunk és kicsit kohéziotlan. vegyük át a mintát az oura appból",
+    "rule": "Icon, number, text and button share one left edge; slightly smaller icons, no disc; one short quiet explanatory line on cards whose name is not enough (texts in PAbout); no text under the Ma and Étel rings."
+   }
+  ],
+  "pageLayoutDecisions": [
+   {
+    "page": "all",
+    "number": "119",
+    "date": "2026-11-27",
+    "rule": "The no-card, one-sentence-facts layout is retired for good: one hero, glass cards separating sections, mini graphic, carousels."
+   },
+   {
+    "page": "all",
+    "number": "142",
+    "date": "2026-11-28",
+    "rule": "A carousel is never inside a card; dots under it."
+   },
+   {
+    "page": "all",
+    "number": "267",
+    "date": "2026-12-18",
+    "rule": "No week strip under main-page headers; the day is chosen in the calendar."
+   },
+   {
+    "page": "all",
+    "number": "232/239",
+    "date": "2026-12-12",
+    "rule": "One page head, one transition, one loading look, one button, one sheet."
+   },
+   {
+    "page": "Ma",
+    "number": "327",
+    "date": "2026-12-27",
+    "rule": "One lead card with Atlas's message and the next task with a button; no Étel or Mozgás card; the day's timeline always open at the bottom; habits as the streak card for the time of day; Egészség smaller with heart and ring side by side; taller cards."
+   },
+   {
+    "page": "Ma",
+    "number": "340/348/349",
+    "date": "2026-12-31",
+    "rule": "Newest Atlas message leads with a 'Új üzenet' pill; lead has no card and stands in a drawn landscape; three rings without a card."
+   },
+   {
+    "page": "Étel",
+    "number": "278",
+    "date": "2026-12-19",
+    "rule": "Goals and quality factors before logged meals; meals are rows on one card, no hour timeline, no log time; kcal beside macros; score in front with a still spark. He found the page too long."
+   },
+   {
+    "page": "Étel",
+    "number": "187/190",
+    "date": "2026-11-29",
+    "rule": "Coloured cards plus drawn food; tidy meal cards with kcal once with its budget (older look, partly superseded by #278)."
+   },
+   {
+    "page": "Étel",
+    "number": "IZLES",
+    "date": "2026-12-22",
+    "rule": "Each food in a list is its own card with kcal and macros; order everywhere kcal, carbs, protein, fat."
+   },
+   {
+    "page": "Napló",
+    "number": "276",
+    "date": "2026-12-19",
+    "rule": "No training anywhere on Napló; 'Más nap' is a small calendar icon; a past day shows the evening summary under the journal."
+   },
+   {
+    "page": "Napló",
+    "number": "222 (second row)",
+    "date": "2026-12-10",
+    "rule": "Full-width 'Mai négy' lead and 'A napod átlaga' carousel."
+   },
+   {
+    "page": "Napló (pending)",
+    "number": "mezo-r36n9.612, not numbered",
+    "date": "2027-01-02",
+    "rule": "WAITING ON THE OWNER: Test tab becomes Atlas, sleep moves to Ma, weight and body data move to Napló as a new 'Tested' group (two rows recommended, or two large cards), Egészség becomes a permanent Ma door and page. Spec docs/superpowers/specs/2026-12-31-atlas-kozpont-design.md on branch feat/atlas-kozpont. Changes both Ma and Napló content."
+   },
+   {
+    "page": "Edzés",
+    "number": "270",
+    "date": "2026-12-18",
+    "rule": "Atlas's workout line, picked day's line, Sport door beside 'A heti terv', today marked in the week list."
+   },
+   {
+    "page": "Edzés",
+    "number": "354/356",
+    "date": "2026-12-31",
+    "rule": "Cards carry a short purpose line; landscape head with no card; the next workout no longer peeks, two dots show there is one more."
+   },
+   {
+    "page": "Test",
+    "number": "224",
+    "date": "2026-12-10",
+    "rule": "Test head equals Napló/Edzés head (being replaced by .612 if approved)."
+   }
+  ],
+  "ownershipConflicts": [
+   {
+    "issue": "mezo-r36n9.612",
+    "title": "Test tab becomes Atlas; sleep to Ma; body data and weight to Napló",
+    "overlap": "Highest conflict. Unmerged spike/atlas-kozpont (worktree jovial-bouman-747521, plus agent copies a232f0a0.../ad13775e...) touches Porcelan/Ma (PMaPage, PMaBParts, PEgeszsegPage), Porcelan/Naplo (PNaploPage, PNaploBody), PorcelanShell, Atlas, Test, and BoopDesign PCChrome, PCLandscape, PCLandscapeTabs, PCTokens. Its plan also adds PNaploTested.swift and PEgeszsegParts.swift. Ma and Napló content lists change.",
+    "ownsPaths": "No Owns line found in the bd issue; paths taken from the spike diff and the plan",
+    "lastState": "2027-01-02 12:45: waiting on the owner for one OK (look + plan); plan pushed at feat/atlas-kozpont 2bf09dc864; after the OK it builds S1-S5 without questions"
+   },
+   {
+    "issue": "mezo-r36n9.607.1",
+    "title": "Atlas Párom 1: partner card (Ma card, Párom page)",
+    "overlap": "spike/parom-kartya (worktree angry-rubin-e3d25e) touches Porcelan/Ma/PMaPage, Keret/PAccountSheet, BoopDesign PCIcons, PCLandscape, PCLandscapeDrawings, PCTokens.",
+    "ownsPaths": "No Owns line found",
+    "lastState": "2027-01-02: third cut shown on the big simulator; waiting for the one OK on look + plan; branch c5e537ba42 pushed"
+   },
+   {
+    "issue": "mezo-r36n9.593",
+    "title": "A-B weeks in a training block",
+    "overlap": "feat/atlas-ab-hetek (worktree modest-perlman-0d907c; golden scratch copy too) touches Porcelan/Edzes/PEdzesParts, ios/Boop/Edzes/EdzesRoom and EdzesStore, Blokkepito, Mezociklusok.",
+    "ownsPaths": "Porcelan/Blokkepito/**, PMcDetail page, BoopCore/Train files (the Owns list does not name PEdzesParts although the diff touches it)",
+    "lastState": "2027-01-02 (35): branch @73fee22047 unpushed, final review fixes done, full suites running, about to merge and deploy; should land before Edzés card work"
+   },
+   {
+    "issue": "mezo-r36n9.611",
+    "title": "Atlas character trial",
+    "overlap": "spike/atlas-alak-proba touches BoopDesign/Porcelan PCScene and PCStep (shared lead/figure pieces).",
+    "lastState": "2027-01-02 evening: spike pushed, owner trial ongoing"
+   },
+   {
+    "issue": "mezo-r36n9.618",
+    "title": "Daytime sleep stored as the night",
+    "overlap": "fix/atlas-nappali-alvas touches only Porcelan/Alvas (sleep page behind Ma); no main-tab file.",
+    "lastState": "2027-01-02: writing code"
+   },
+   {
+    "issue": "mezo-r36n9.585",
+    "title": "One source of the day for every AI feature",
+    "overlap": "No unmerged diff in the four tab folders now (v3.181.0 just merged), but the pending plan 'pages read by stamp' may edit page loading on the same pages.",
+    "lastState": "2027-01-02 12:10: branch s6-engines 6/7"
+   },
+   {
+    "issue": "mezo-r36n9.342",
+    "title": "Boop ritmus pages (old look)",
+    "overlap": "Stale in_progress issue whose Owns names ios/Boop/Ma/** (old look, superseded by Porcelán).",
+    "ownsPaths": "ios/Boop/Ma/** (except RutinHub files)",
+    "lastState": "2026-12-10: installed on phone; no later update"
+   },
+   {
+    "issue": "mezo-r36n9.421",
+    "title": "Whole-app re-skin epic (coordinator)",
+    "overlap": "Parent of the Porcelán look; any card-system work changes the shared kit (BoopDesign/Porcelan, .claude/skills/atepites/kanon.md). Old closed look spikes (tengerszem, zuzmara, kavics, menta) also diff Edzés/Ma files but are abandoned experiments (#263).",
+    "lastState": "2026-12-28: coordinator state; no active Owns on the tab folders found"
+   }
+  ],
+  "earlierAttempts": [
+   "docs/superpowers/plans/2026-12-10-boop-ritmus-oldalak.md (mezo-r36n9.342): Ma/Edzés/Test as full-width melting scenes, carousels, cards only for many facts; built and installed in the old look (#219).",
+   "docs/superpowers/specs and plans/2026-12-12-boop-egyseges(-design).md (mezo-r36n9.405, #239): one page head, transition, skeleton, button and sheet across pages; approved and planned. Round 2 (.409, Étel composer/recipe/meal/pantry) is still listed in progress.",
+   "docs/superpowers/specs/2026-08-30-egyseges-appheader-design.md and plan: one shared app header in the retired web app.",
+   "docs/superpowers/plans/2026-12-08-boop-edzes-kaja-minta.md and 2026-12-07-boop-kaja.md: Étel look carried to Edzés with drawn icons; superseded by Porcelán.",
+   "docs/superpowers/plans/2026-12-18-atepites-a2-ma / a3 / a4-naplo / a5 / a6-test: the Porcelán rebuild of the five main pages, shipped.",
+   "#311 (mezo-r36n9.421.70): full-width cards on every Porcelán page, shipped; primitive in BoopDesign/Porcelan/PCWide.swift.",
+   "#327 (mezo-r36n9.532): three Ma layouts compared with a design-taste scoring sheet (.claude/skills/design-taste/); B chosen and shipped.",
+   "#341 (.584) and #345 (.592): one calm card head on Ma, then on all tabs and subpages, shipped.",
+   "#354 (mezo-r36n9.603): shared left edge for icon and text, explanatory lines (PAbout), shipped.",
+   "#348/#349/#356 (.600, .610): drawn landscape heads on all tabs, shipped (PCLandscape*.swift).",
+   "docs/superpowers/specs/2026-12-23-atlas-oura-varakozo-design.md: Oura ring data plus one shared waiting tile (#318), approved; not a page-unification.",
+   "docs/superpowers/specs/2026-11-13-boop-kepek-design.md: the photo guideline (#10), later overridden by drawings (#219)."
+  ]
+ },
+ "ouraResearch": {
+  "report": "## Recon report: prior art (2027-01-02)\n\n**Evidence limits.** I found no Oura design-team write-up on card rules, and nothing usable from 2025–26 on how Bevel, WHOOP, Gentler Streak or Apple Fitness/Health keep feeds coherent. The card grammar below is my synthesis from the owner's screenshots as described to me, plus the sources.\n\n### 1. Feed with a job per tab (Oura)\n- [Oura blog](https://ouraring.com/blog/new-oura-app-experience/) (2024-10-03, over 2 years old): five tabs became Today, Vitals and My Health. Today works like a news \"Top Stories\" page. Score shortcuts sit on top, then a time-of-day highlight, Timeline, and habit discoveries. Core metrics live in Vitals, slow trends in My Health.\n- [Android Police](https://www.androidpolice.com/oura-redesigned-app-brings-new-health-tracking-powers/) (2025-10-20): a later refresh keeps the score circles on top, colour-codes Vitals by what needs attention, and reportedly moves away from the card layout to a \"more open style\". This is a single secondary source and may not match the owner's screenshots. Check their date.\n- Fit: Coherence starts with deciding what does not belong on a screen, before restyling anything.\n\n### 2. One card anatomy, few sizes (synthesis)\n- Slots, in fixed order: icon + title + one-word status, chevron; one number or serif headline; one short paragraph; at most one chart OR one button.\n- Three sizes only: hero (one per screen), standard, compact row (timeline). Photo promo is an occasional fourth, dismissible.\n- Not on a card: a second chart, several buttons, nested cards, repeated data, long explanations.\n- Colour means domain, status word means state. Never rely on colour alone.\n\n### 3. Hierarchy from layout and grouping (Apple)\n- [WWDC25 \"Get to know the new design system\"](https://developer.apple.com/videos/play/wwdc2025/356/): design one anatomy and reuse it; group by function; express hierarchy through layout, not extra backgrounds or borders; nested shapes are concentric (inner radius = outer minus padding).\n- [HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials) (updated 2025-09-09): Liquid Glass is for controls and navigation, **not content cards**. Use standard materials or solid fills in content.\n- Needs: `Material` iOS 15; `glassEffect` and concentric shapes iOS 26, fallback `RoundedRectangle(style: .continuous)` with computed radius. The app's \"glass card\" look should be a material or gradient fill, not `glassEffect`.\n\n### 4. Cards for mixed summaries, lists for same-kind things (NN/g)\n- [Cards: UI-Component Definition](https://www.nngroup.com/articles/cards-component/) (2016, old but about principles): cards suit mixed content; they scan worse than lists, weaken ranking and take more space.\n- Fit: Meals, journal entries and sets are rows inside one container, not a card each.\n\n### Copying mistakes\n- Identical cards with identical weight: nothing leads. Keep one hero and rank by position.\n- Too-tall feed: cap cards per screen, collapse finished or empty items into rows.\n- Uniform height forced by padding or truncation: fix slots and let text grow (Dynamic Type).\n- Rainbow of gradients: only a few domain tints.\n- Stock photos everywhere: they compete with data. Use them for promo or hero only, with a dark scrim under text.\n\n### Feel and performance (my general knowledge, not sourced)\nWhole card is one tap target with a light press scale and one combined VoiceOver element (dismiss stays separate). Use `LazyVStack`, static gradients rather than many live blurs, and downsampled bundled images. Skeletons keep the card's final size so the feed does not jump. Respect Reduce Motion and Reduce Transparency.\n\n### Recommendation\nBuild one slot-based SwiftUI card with three sizes, then give each of the four screens a fixed section order with one hero, and move same-kind items into row lists. Keep Boop's clay icons in the icon slot, and treat photos as a scarce accent.",
+  "patterns": [
+   {
+    "pattern": "Tab with a single job: Today is a short prioritized feed, metrics and long-term trends live elsewhere",
+    "whereSeen": "Oura three-tab redesign",
+    "whyItWorks": "Removing content from Today is what lets the remaining cards stay uniform",
+    "url": "https://ouraring.com/blog/new-oura-app-experience/"
+   },
+   {
+    "pattern": "Fixed card slots (icon, title, status, chevron; one headline or number; one paragraph; one chart or button) in three sizes: hero, standard, row",
+    "whereSeen": "Synthesis from the Oura screens the owner showed; not documented by Oura",
+    "whyItWorks": "The eye learns where to look, and size signals importance"
+   },
+   {
+    "pattern": "Colour-code by domain or attention need, with the status also in words",
+    "whereSeen": "Oura 2025 refresh (Vitals)",
+    "whyItWorks": "Gives variety inside one layout and shows at a glance what needs attention",
+    "url": "https://www.androidpolice.com/oura-redesigned-app-brings-new-health-tracking-powers/"
+   },
+   {
+    "pattern": "Hierarchy through layout and grouping, concentric nested radii, no decorative borders",
+    "whereSeen": "Apple WWDC25 design system session",
+    "whyItWorks": "Consistent geometry reads as one system",
+    "url": "https://developer.apple.com/videos/play/wwdc2025/356/"
+   },
+   {
+    "pattern": "Standard materials or solid fills for content cards; Liquid Glass only for controls and navigation",
+    "whereSeen": "Apple HIG Materials",
+    "whyItWorks": "Keeps content and controls visually distinct and legible",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/materials"
+   },
+   {
+    "pattern": "Same-kind items (meals, journal entries, exercises) as uniform rows in one container, cards only for mixed summaries",
+    "whereSeen": "NN/g cards guidance; Oura Timeline",
+    "whyItWorks": "Rows scan faster, keep order and save height",
+    "url": "https://www.nngroup.com/articles/cards-component/"
+   }
+  ],
+  "cautions": [
+   "No Oura design document on card rules was found; the card grammar is synthesis from the owner's screenshots.",
+   "Android Police (2025-10-20) says the 2025 refresh moved away from card layout; single secondary source, may conflict with the screenshots.",
+   "Competitor comparison (Bevel, WHOOP, Gentler Streak, Apple Fitness/Health) was not substantiated and is left out rather than guessed.",
+   "Oura blog (2024) and NN/g (2016) are over two years old.",
+   "Performance, motion and accessibility notes, and the iOS version figures for APIs, come from general knowledge and were not re-verified.",
+   "Do not copy Oura's assets, photos or trade dress; WHOOP sued Bevel in 2026 over a similar home-screen layout (secondary reporting: https://the5krunner.com/2026/04/04/whoop-sues-bevel/)."
+  ],
+  "sources": [
+   "https://ouraring.com/blog/new-oura-app-experience/",
+   "https://www.androidpolice.com/oura-redesigned-app-brings-new-health-tracking-powers/",
+   "https://developer.apple.com/videos/play/wwdc2025/356/",
+   "https://developer.apple.com/design/human-interface-guidelines/materials",
+   "https://www.nngroup.com/articles/cards-component/"
+  ]
+ },
+ "photoResearch": {
+  "report": "## Recon report: prior art (photos in main tabs), accessed 2027-01-02\n\n**Check first.** `docs/IZLES.md` line 45 lists photos on scenes, headers and cards under \"Soha\" (#219; exceptions: recipe and own food photos). Line 109 (2026-12-31) chose drawn landscapes: \"Rajz, nem fotó\". Photos would reverse that, so he has to decide it explicitly. Much of the Oura-style coherence already exists as rules (full-width cards #311, one card header #341/#345).\n\n### Apple HIG Materials (updated 2025-09-09)\nPhotos belong in the content layer. Liquid Glass is for controls and navigation, not content cards. Over bright media, `Glass.clear` (iOS 26+) wants a 35% dark dimming layer; content cards should use standard materials or a scrim. Appearance changes under Reduce Transparency and Increase Contrast.\n\n### Apple HIG Accessibility (updated 2025-06-09)\nContrast: 4.5:1 up to 17 pt, 3:1 at 18 pt or bold; text should scale to 200%. My calculation, not Apple's: white text over an unknown photo needs about 54% black under it for 4.5:1, about 42% for 3:1. Grey secondary text needs more. So bake a dark grade into the asset, put a bottom-weighted gradient under the text, and go near-solid for Reduce Transparency or Increase Contrast. At large sizes the card must grow, with the photo cropping (`scaledToFill`), not a fixed height.\n\n### Art direction: Oura (job listing, about 6 weeks old, seen only as a search summary)\nOura is hiring an art director to set subject, lighting and sourcing standards for in-app photography and illustration, aiming for \"human, contemporary, and trustworthy\". My proposal: one grade, one light (dusk or low sun), calm places and textures rather than posing models, photos only on promo and hero surfaces, never behind charts, numbers or lists.\n\n### Licensing\n- Unsplash: free, commercial allowed, attribution optional; no selling without significant modification, no competing image service. Its Terms say the license does not cover recognisable people, trademarks or artworks, and there is no warranty.\n- Pexels: free, modifiable, attribution optional; no selling unaltered copies, no implied endorsement, no bad light on identifiable people.\n- Pixabay (Terms dated 2026-10-20): no standalone distribution; filter or crop alone still counts as standalone; consent for people and brands is your job.\n- Safe set: landscapes, textures, objects; no faces or logos. Keep a manifest (URL, author, date, license). Paid stock was not researched.\n- AI images: practical for one consistent look, but the US Copyright Office (2025-01) says prompt-only output is not copyrightable, so you cannot stop others reusing it. Generator terms were not checked.\n\n### Performance\nApple's `preparingThumbnail(of:)` (iOS 15+) avoids decoding at full size; its async sibling or ImageIO downsampling (off the main thread) does the same. From general knowledge, not verified here: decoded memory is about width × height × 4, so a 4032×3024 photo is ~49 MB and a 1179×700 card crop ~3.3 MB. Bundle pre-cropped, pre-graded HEIC at ~1200 px wide, about 100–250 KB each (20–30 photos under ~6 MB). No remote loading, AVIF or runtime blur is needed. Load lazily, cache in `NSCache`, profile scrolling with Instruments.\n\n### Recommendation\nDecide the photo-versus-drawing rule first. If photos come in, trial a small bundled, faceless, pre-graded set on one or two surfaces, with a single shared photo-card component carrying the scrim, and compare it in the simulator with the same cards using his drawn landscapes.\n\nNote: licensing needed extra pages, so there are more than 5 URLs below.",
+  "patterns": [
+   {
+    "pattern": "Photos stay in the content layer; Liquid Glass only for controls and navigation; 35% dark dimming under clear glass over bright media",
+    "whereSeen": "Apple HIG Materials, updated 2025-09-09 (Glass.clear is iOS 26+)",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/materials",
+    "whyItWorks": "Keeps hierarchy clear and text legible; adapts with accessibility settings"
+   },
+   {
+    "pattern": "One shared photo card: pre-graded dark asset, bottom-weighted gradient scrim, near-solid fallback for Reduce Transparency and Increase Contrast, height grows with Dynamic Type",
+    "whereSeen": "Synthesis from Apple HIG Accessibility contrast table (2025-06-09); scrim percentages are my calculation",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+    "whyItWorks": "Guarantees contrast whatever the photo contains and keeps all cards consistent"
+   },
+   {
+    "pattern": "Written imagery standard: fixed subject, lighting and sourcing rules applied to every photo",
+    "whereSeen": "Oura art director job listing (search summary only, not fetched)",
+    "url": "https://jobs.femtechinsider.com/posts/4316873009-oura-principal-art-director-product-fixed-term/",
+    "whyItWorks": "A series with one grade and light reads as the app's own, not as stock"
+   },
+   {
+    "pattern": "Faceless, logo-free bundled set with a per-image license manifest",
+    "whereSeen": "Unsplash License and Terms; Pexels and Pixabay licenses",
+    "url": "https://unsplash.com/license",
+    "whyItWorks": "Avoids the release and trademark gaps that free licenses do not cover, and survives later commercial use"
+   },
+   {
+    "pattern": "Pre-crop to display size and decode a thumbnail off the main thread",
+    "whereSeen": "Apple UIImage preparingThumbnail(of:) documentation (iOS 15+)",
+    "url": "https://developer.apple.com/documentation/uikit/uiimage/preparingthumbnail(of:)",
+    "whyItWorks": "Avoids full-size bitmap decodes that cause memory spikes while scrolling"
+   }
+  ],
+  "cautions": [
+   "docs/IZLES.md line 45 forbids photos on scenes, headers and cards (#219), and line 109 (2026-12-31) chose drawn landscapes; the owner's new wish reverses this and needs his explicit decision, then an IZLES update.",
+   "IZLES already has full-width cards (#311) and a uniform card header (#341, #345), so the incoherence he feels is probably about card structure, size and order, which photos alone will not fix.",
+   "The Oura listing was read only as a search summary; no official Oura design writing on in-app photography was found.",
+   "Scrim percentages, size budgets, HEIC choice and decoded-memory figures are my calculation or general knowledge, not verified against a source.",
+   "Free stock licenses give no model or property release warranty; avoid recognisable people, brands and artworks.",
+   "AI generator commercial terms and paid stock licensing were not researched. Licensing summaries are not legal advice.",
+   "The app's deployment target was not checked; Glass.clear needs iOS 26."
+  ],
+  "sources": [
+   "https://developer.apple.com/design/human-interface-guidelines/materials",
+   "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+   "https://jobs.femtechinsider.com/posts/4316873009-oura-principal-art-director-product-fixed-term/",
+   "https://unsplash.com/license",
+   "https://unsplash.com/terms",
+   "https://www.pexels.com/license/",
+   "https://pixabay.com/en/service/terms/",
+   "https://copyright.gov/newsnet/2025/1060.html",
+   "https://developer.apple.com/documentation/uikit/uiimage/preparingthumbnail(of:)"
+  ]
+ }
+}
