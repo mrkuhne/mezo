@@ -124,3 +124,39 @@ Mit jelent ez a jelenetlistára: a 62 jelenetből 25-ben csinálja most ő a dol
 Egy kis második próba a próbakör megmaradt 0,33 dollárjából (legfeljebb 11 kép): három arcváltozat egy lapon, és
 négy jelenet segítő szerepben (lábnap, futás, reggel, pihenőnap) a mostani mellé téve. Utána íródik át a jelenetlista
 és a terv.
+
+## 6. Mozoghat-e Atlas? (a gazda kérdése, 2027-01-02)
+
+Igen, két szinten érdemes gondolkodni. Az árak 2027-01-02-i listaárak, gyártás előtt újra kell nézni őket.
+
+- **Videómodellek a fal.ai-on:** 480p-ben másodpercenként kb. 0,05 dollártól (MiniMax H3 Max, Wan 3.0), 0,07–0,08 (Seedance 2.0 Mini,
+  Kling O1), 0,15 (Veo 3.1 Fast). Több modell fogad kezdő- és záróképet is, ami a hurokhoz kell (kezdő = záró).
+  ([H3 Max](https://fal.ai/models/minimax/h3-max/image-to-video/llms.txt), [Wan 3.0](https://fal.ai/models/alibaba/wan-3.0/image-to-video),
+  [Kling O1](https://fal.ai/models/fal-ai/kling-video/o1/standard/image-to-video/api), [árlista](https://fal.ai/pricing))
+- **Átlátszó háttér:** a videómodellek nem adnak; külön lépésben kell levenni
+  ([VEED](https://fal.ai/models/veed/video-background-removal), [BEN v2](https://fal.ai/models/fal-ai/ben/v2/video/api),
+  [Bria](https://fal.ai/models/bria/video/background-removal/v3/api)), kb. 0,05–0,09 dollár öt másodpercre. A fénylő szem és a lágy
+  szélek a nehéz eset: fényudvar a sötét kártyán, képkockánként villódzó szél.
+- **Lejátszás iPhone-on:** az átlátszó videót az iOS 13 óta ismeri ([WWDC 2019](https://developer.apple.com/videos/play/wwdc2019/506/));
+  a levett hátterű videót át kell alakítani, ez a lánc nálunk még nincs kipróbálva. Sok egyszerre futó kis videó terhelése ismeretlen:
+  egyszerre egy mozogjon, a többi álljon. Csökkentett mozgásnál és alacsony töltöttségnél állókép.
+- **Költség:** egy ötmásodperces próbálkozás kivágással kb. 0,30–0,35 dollár; egy használható kliphez 2–5 próbálkozás kell
+  (gyártói állítás, nem ellenőrzött), tehát klipenként kb. 0,60–1,75 dollár. Mind a 100 jelenet 60–175 dollár lenne.
+- **A másik út, a kézzel mozgatott báb** (Rive, a Duolingo ezt használja): a legjobb irányítás, de kézi munka, nem gyártás.
+
+**Következtetés:**
+- **Pislogás minden képen, videó nélkül.** Atlas szeme fénylő forma egy sötét sisakon: az app időnként egy pillanatra a lehunyt szemű
+  változatra vált. A test képpontra ugyanaz marad, nincs videó, az ára jelenetenként legfeljebb egy plusz kép (0,03 dollár).
+- **Néhány kiemelt pillanat valódi mozgással** (3–6 klip): integet a nyitóoldalon, hozza az ételt, ünnepel a heti célnál.
+- **Első próba:** egy pislogás és egy integetés, kb. 2–3 dollár. Ez dönti el, tartja-e a modell a figurát, és tiszta-e a kivágás a
+  sötét kártyán.
+
+## 7. A második próba eredménye (2027-01-02, képek: `screens/p1/atlas-arc.jpg`, `atlas-segito.jpg`, `atlas-segito-kartyak-1.jpg`, `-2.jpg`)
+
+- **Arc:** a mostani szemnek már van sötét közepe, ezért a „nagyobb szem fényponttal” változat alig tér el tőle. A valódi kérdés a
+  száj: mosolygós jelenetben melegebb, de játékosabb is; a törődő jelenetben a száj lefelé görbült, és szomorúnak, aggódónak hat,
+  pont az a hiba, amit a kutatás szerint kerülni kell. Száj nélkül ez a kockázat nincs.
+- **Szerep:** a segítő jelenetek (tárcsát készít elő, stopperrel vár, vizet hoz, párnát igazít) elsőre kijöttek, a figura ugyanaz maradt.
+- **Amire a teljes készletnél figyelni kell:** egész alakos képen Atlas nyúlánkabb lesz, mint a közeli képeken; a leírásba be kell
+  írni, hogy a teste szélesebb, a lába rövid. A háttérbe tett nagy tárgyat (guggolóállvány) a kivágás félbevágja: egy jelenet, egy
+  kézben tartott vagy mellette álló tárgy.
