@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.feature.lifelog.port.FactsChangedEvent;
+import io.mrkuhne.mezo.feature.lifelog.port.FactsChangedEvent.Change;
 import io.mrkuhne.mezo.feature.lifelog.port.LearningPausePort;
 import io.mrkuhne.mezo.feature.lifelog.port.RewritableText;
 import io.mrkuhne.mezo.feature.lifelog.repository.AiOutputStateRepository;
@@ -171,7 +172,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
     void aLaterChangeStartsTheWaitAgain() {
         written(daily, yesterday);
         log(FactType.WATER, yesterday);
-        gate().onFactsChanged(event(yesterday, yesterday, false, Set.of(FactType.WEIGHT), Set.of()));
+        gate().onFactsChanged(event(Change.of(FactType.WEIGHT, yesterday, yesterday)));
 
         gate().rewriteDue();
 
@@ -198,7 +199,19 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         written(daily, yesterday);
         samples.facts(yesterday).get(FactType.PLANNED_SESSION).accept(owner);
 
-        gate().onFactsChanged(event(yesterday, yesterday, false, Set.of(FactType.PLANNED_SESSION), Set.of()));
+        gate().onFactsChanged(event(Change.of(FactType.PLANNED_SESSION, yesterday, yesterday)));
+
+        assertThat(marked()).isZero();
+    }
+
+    /** The phone sends last week's steps together with what he logs now: the days between did not change. */
+    @Test
+    void whatAnotherKindDidOnTheDayDoesNotTouchTheText() {
+        written(daily, yesterday);
+
+        gate().onFactsChanged(event(Change.of(FactType.PLANNED_SESSION, yesterday, yesterday),
+            Change.of(FactType.MEAL, yesterday.minusDays(6), yesterday.minusDays(6)),
+            Change.of(FactType.MEAL, today, today), Change.of(StandingType.GOAL)));
 
         assertThat(marked()).isZero();
     }
@@ -256,7 +269,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
         written(daily, yesterday);
         written(daily, yesterday.minusDays(5));
 
-        gate().onFactsChanged(event(null, null, true, Set.of(FactType.SPORT), Set.of()));
+        gate().onFactsChanged(event(Change.of(FactType.SPORT, null, null)));
 
         assertThat(marked()).isEqualTo(2);
     }
@@ -425,7 +438,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
     void goalChangeRewritesNoClosedDay() {
         written(daily, yesterday);
 
-        gate().onFactsChanged(event(null, null, true, Set.of(), Set.of(StandingType.GOAL, StandingType.TARGETS)));
+        gate().onFactsChanged(event(Change.of(StandingType.GOAL), Change.of(StandingType.TARGETS)));
 
         assertThat(marked()).isZero();
     }
@@ -533,7 +546,7 @@ class FreshnessGateIT extends AbstractIntegrationTest {
     }
 
     private void changed(FactType type, LocalDate day) {
-        gate().onFactsChanged(event(day, day, false, Set.of(type), Set.of()));
+        gate().onFactsChanged(event(Change.of(type, day, day)));
     }
 
     private void waited(Duration since) {
@@ -541,9 +554,8 @@ class FreshnessGateIT extends AbstractIntegrationTest {
             java.sql.Timestamp.from(Instant.now().minus(since)));
     }
 
-    private FactsChangedEvent event(LocalDate from, LocalDate to, boolean undated, Set<FactType> types,
-                                    Set<StandingType> standing) {
-        return new FactsChangedEvent(owner, from, to, undated, types, standing);
+    private FactsChangedEvent event(Change... changes) {
+        return new FactsChangedEvent(owner, Set.of(changes));
     }
 
     private int marked() {

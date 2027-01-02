@@ -19,6 +19,13 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > puts the week's letter before each day. A block with one kind of week reads as before. Rules:
 > [`train.md`](train.md) §4 *A–B weeks*.
 
+> **2027-01-02 — the engines count from the common record, and the findings know of each other (`mezo-r36n9.585`, slice 6, [`lifelog.md`](lifelog.md)).** No schema, API or app change.
+> - **Every plain `MetricKey` is one line of data** (`MetricReading`: which facts, which measure, how a day adds up) and comes from `FactSeries`. `MetricSeriesService` still calculates what is no single fact (day score, day capacity, medication cycle day and dose held over, load ratios and monotony, weight trend), and reads four domains itself for the days on which „none” is a real answer (workouts, habits, ritual, medication).
+> - **Corrected numbers:** daily sugar, salt, fibre and the NOVA-4 share follow the eaten amount instead of the label's portion; the gym volume (and with it the load) leaves the warm-up sets out.
+> - **Five new keys for the hypothesis loop** (alcohol, caffeine, average heart rate, supplements taken, meals logged) and six that are served but not offered (`MetricKey`'s last flag: needs level, gym sets, movement kcal, distance, rounds, decision outcome: each repeats a series or comes too rarely). The fixed catalog keeps its 53 pairs.
+> - **`FindingShelf` replaced `ReflectionPromptBlock`:** the chat's `[Megfigyelések]` block holds what every other feature concluded (hypotheses, effects, signals, observations, experiments, predictions) with source, period and certainty, and what he already read today. Patterns and claims stay out of it: they arrive as learned facts and in the character block. The opening turn and the `reflections` scope of `read_context` read the same shelf.
+> - **`EffectLinkService`** takes its training days from the `GYM` / `RUN` / `SPORT` facts; `PatternDetectionService` writes the `dormant` event before the status.
+
 > **2026-12-31 — the „Jól tudom?” cards: answerable texts and what they rest on (`mezo-r36n9.606`, decision #355; no schema change, one new response field).** The non-pattern asks of A heted (chat fact, weekly lesson, merge proposal, life event) store what he answers, so each must be one statement he can say yes or no to.
 > - **`FactCardWording`** (pure) holds the rule text the prompts share (`STATEMENT_RULES`: one short first-person sentence, about his life, no label, sign or jargon) and the cheap check behind it: `answerable` (≤ 140 characters, one sentence that ends like one, no „Ha …, akkor …”, no second person in the common forms, no sign / identifier / system vocabulary / English or „a felhasználó” wording) and `basisOrNull` for the line under it. Used by `WeeklyReviewGenerator` + `WeeklyLessonService`, `FactMergeJudge` and `LifeEventExtractionService`. A text that fails is not proposed; it is never cut or repaired. Chat facts are not filtered by it (he said them; the extraction prompt asks for the first person).
 > - **Chat fact:** `FactCandidateService.toResponse` sends the quote (`learned_fact.evidence_quote`) as `evidence`: „Ezt írtad: „…””, but only when it stands literally in the source message (`FactCardWording.hisWordsOrNull`; case, accents and punctuation aside, ≤ 300 characters), since the stored quote is the model's copy and `StructuredFactGate` keeps a paraphrase too. No quote when the message is gone or `extractionBlocked` (he had something in it forgotten). The chat chip (`TurnMemoryService`) maps directly and is unchanged.
@@ -1030,11 +1037,11 @@ Three rules this wiring depends on, each learned the hard way in an earlier slic
   a real two-sided p via the incomplete-beta t-test, fixture-tested; no LLM anywhere) and
   **upserts one row per `(user, kind, pair_key)`**: stats refresh while `proposed`/`monitoring`,
   a user-judged `confirmed`/`rejected` row is never auto-touched (V3.3 adds reinforcement).
-- **Series extraction** — `MetricSeriesService`: 12 `MetricKey`s v1 (sleep quality/duration,
+- **Series extraction** — `MetricSeriesService` (since `mezo-r36n9.585` from the facts of the common record, one
+  `MetricReading` per key; the extractors named in the history below are gone): 12 `MetricKey`s v1 (sleep quality/duration,
   training RPE, sport load, gym volume, late-meal hour, daily kcal, medication cycle-day, water,
   morning weight-delta, check-in stress/energy) — **31 since V3.4** (the full list in the V3.4
-  block below) — composed read-only from the owning features'
-  EXISTING reads; deterministic multi-row aggregation, absence is absence (never bridged).
+  block below); deterministic multi-row aggregation, absence is absence (never bridged).
 - **Honest numbers** — `confidence` is NULL on statistical rows (FE renders „tanulom");
   evidence chips carry `r=… · n=… nap · p=… · window`; mechanism is a deterministic HU sentence.
 - **Inbox API + PatternsPage real** — `GET /api/companion/pattern` +
@@ -1784,19 +1791,16 @@ chat on the other.
   for a caller that wants to substitute its own material.
 - **Every reflection collaborator is reached through an `ObjectProvider`.**
   `HypothesisPipelineService` and `ChatService` are gated on `COMPANION_SWITCH` only, while
-  `ReflectionMemoryGateway`/`TestPlanValidator`/`ReflectionPromptBlock`/`ReflectionReplyRecorder`
+  `ReflectionMemoryGateway`/`TestPlanValidator`/`ReflectionReplyRecorder`
   are gated on `REFLECTION_SWITCH` too — a hard field would take the context down with Reflexió off
   (`TextSignalListenerSwitchOffIT` keeps the context up in exactly that combination). Absent bean ⇒
   the pre-S3 behaviour, never a failure. `TextSignalRepository` needs no provider: a Spring Data
   repository is never switch-gated.
-- **The `[Észrevételek]` chat block.** `ReflectionPromptBlock.render(userId)` renders the five
-  freshest `proposed`/`monitoring` `reflection`/`ai_hypothesis` rows as
-  `- <cím> (figyeljük · 4 bejött / 1 nem · bizonyosság 38%)`, injected by
-  `ChatService.turnContext` (the volatile half since `mezo-ozri.5`) right after the fresh-pattern-facts block. A companion that
-  runs a nightly experiment on you and cannot mention it when you ask is not a companion. It is
-  **strictly read-only** over the lifecycle: it renders what the engine computed, and nothing the
-  model says about the block can move a row. `belief` is omitted rather than guessed at when the
-  engine has not scored the row yet.
+- **The open hypotheses in the chat.** Since `mezo-r36n9.585` they are part of the findings shelf ([`lifelog.md`](lifelog.md)
+  §3): `HypothesisFindingReader` offers the freshest `proposed`/`monitoring` `reflection`/`ai_hypothesis` rows with how many
+  days confirmed or refuted them, and `ChatService.foundBlock` prints the shelf in the `[Megfigyelések]` fence. A companion
+  that runs a nightly experiment on you and cannot mention it when you ask is not a companion. It is **strictly read-only**
+  over the lifecycle: it renders what the engine computed, and nothing the model says about the block can move a row.
 - **Seeded conversations close the loop back to the user.** `ai_conversation.seed_pattern_id` (and
   `CreateConversationRequest`/`ConversationResponse.seedPatternId`) makes a thread be ABOUT one
   hypothesis — "beszéljünk erről" from an observation (S4) lands here. `ConversationService.create`
@@ -3948,10 +3952,9 @@ full quiet-days window every time it fires.
 
 Pure refactor beyond the two new rules — behavior, thresholds and the fixed evaluation order for
 the original five are all unchanged; `FlagEvaluatorStressSleepIT`/`FlagEvaluatorMomentumRecoveryIT`
-(§8) cover the same scenarios unmodified. Two triggers feed the SAME code path: the on-write listener (`FlagEvaluationListener`, `@Async
-@TransactionalEventListener(phase = AFTER_COMMIT)` on the NEW `CheckInSavedEvent` — published by
-`CheckInService.save` — and the existing `SleepLogSavedEvent`, published by `SleepLogService.log`)
-and the hourly sweep
+(§8) cover the same scenarios unmodified. Two triggers feed the SAME code path: the on-write listener (`FlagEvaluationListener`, since `mezo-r36n9.585` a
+`FactChangeListener` of [`lifelog.md`](lifelog.md) §3: anything he logs, corrects or deletes, not only a check-in or a
+night) and the hourly sweep
 (`FlagSweepJob`, `@Scheduled(cron = "${mezo.companion.flags.sweep-cron}")`, gated on
 `COMPANION_SWITCH` ∧ `mezo.techcore.cron.flag-sweep-job.enabled`, per-user try/catch — the
 `PatternDetectionJob`/`GraphMaintenanceJob` idiom). Both call `FlagService.evaluateAndLog(userId,
@@ -4444,8 +4447,8 @@ every mentioned person and a small fixed event taxonomy, never by the model.
   **confidence** (a tier off `subjectDays` alone: gyenge/közepes/erős, thresholds 8/16) are decided
   **independently** — a strong effect on few days reads "erős együttjárás, gyenge bizonyosság",
   never blended into one score.
-- **Subjects: every mentioned person, plus a fixed 6-item event taxonomy** — `edzes` (workout
-  sessions ∪ the `edzes` mention context), `munka`/`csalad` (mention context ∪ a matching text-signal
+- **Subjects: every mentioned person, plus a fixed 6-item event taxonomy** — `edzes` (a day with a
+  finished gym, run or non-walk sport fact ∪ the `edzes` mention context), `munka`/`csalad` (mention context ∪ a matching text-signal
   topic), `kozos_program` (mention context `kozos_program`/`baratok`), `konfliktus`, `pihenes`. Code
   enumerates them; the model is never asked to name a subject.
 - **The table is a cache of the current window, never history** — `effect_link` (`EffectLinkEntity`,
@@ -10373,9 +10376,8 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/flags/service/rule/EnergyDipMealTimingRule.java` — Round 2 S6 (bd `mezo-d58h.7.7`, spec 2026-09-05 §(15)): `energy_dip_meal_timing` — the qualifying-day gate, the lunch-time split with its anti-degeneracy separation guard, the breakfast-presence fallback and the Mann–Whitney superiority check (§3 above has the full writeup, including why the spec's "logged morning meal" gate is implemented as "any logged meal").
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/flags/service/rule/MealRhythmDriftRule.java` — Round 2 S4 (bd `mezo-d58h.7.4`, spec 2026-09-05 §(13)): `meal_rhythm_drift` — the fixed-anchor-only drift arm, the derived day type (`resolveDayType.ts` ported), the dead-slot presence arm and the signed circular clock difference (§3 above has the full writeup).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/flags/service/FlagService.java` — the cooldown gate + append (`evaluateAndLog`), the ONLY write path into `companion_flag_log`.
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/flags/service/FlagEvaluationListener.java` — the on-write trigger, `@Async @TransactionalEventListener(AFTER_COMMIT)` on `CheckInSavedEvent`/`SleepLogSavedEvent`.
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/flags/service/FlagEvaluationListener.java` — the on-write trigger, a `FactChangeListener` on every change of the life log.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/flags/service/FlagSweepJob.java` — the hourly sweep (`mezo.companion.flags.sweep-cron`), own job switch, per-user try/catch — the caller whose per-user, hourly cadence is what made the S6 bounded-read prerequisite fixes (§3 above) actually matter.
-- `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics/checkin/service/CheckInSavedEvent.java` — the NEW `CheckInService.save` AFTER_COMMIT event this slice consumes; the check-in feature itself knows nothing about flags.
 - `backend/src/main/java/io/mrkuhne/mezo/techcore/configuration/FeaturesConfiguration.java` — `FLAG_SWEEP_JOB_SWITCH` (`mezo.techcore.cron.flag-sweep-job.enabled`).
 - `backend/src/main/resources/db/changelog/1.0.0/script/202608241200_mezo-b3pp.18_create_companion_flag_log.sql` — the table (in `1.0.0_master.yml`).
 - `backend/src/main/resources/db/changelog/1.0.0/script/202609031200_mezo-d58h.2_flag_key_logging_gap_missed_workouts.sql` — S2: widens `ck_companion_flag_log_flag_key` to seven keys.

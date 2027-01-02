@@ -121,10 +121,11 @@ public class PatternDetectionService {
                         || PatternEntity.STATUS_MONITORING.equals(p.getStatus()))
                 .ifPresent(p -> {
                     String previous = p.getStatus();
-                    p.setStatus(PatternEntity.STATUS_DORMANT);
-                    patternRepository.saveAndFlush(p);
+                    // the event first: without it nobody could tell what to wake the row up to
                     patternEventAppender.append(userId, p.getId(), PatternEventEntity.KIND_DORMANT,
                             PatternEventPayloadEnvelope.dormant(previous));
+                    p.setStatus(PatternEntity.STATUS_DORMANT);
+                    patternRepository.saveAndFlush(p);
                 });
     }
 

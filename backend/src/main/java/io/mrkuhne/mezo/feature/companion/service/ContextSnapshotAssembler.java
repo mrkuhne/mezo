@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.feature.lifelog.fact.FactStatus;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
+import io.mrkuhne.mezo.feature.lifelog.service.FindingShelf;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
@@ -40,6 +41,7 @@ public class ContextSnapshotAssembler {
 
     private final LifeContext lifeContext;
     private final WorkedOutState workedOut;
+    private final FindingShelf shelf;
     private final SensitivityGate gate;
 
     /** For a text Atlas starts: of his own words only what may come up unasked, without a mark where something is closed. */
@@ -75,7 +77,8 @@ public class ContextSnapshotAssembler {
 
     /**
      * What a stored text about finished days is written from, with the fingerprint it is followed by. The page it stands
-     * on works out its own numbers, so there are no worked-out lines here.
+     * on works out its own numbers, so there are no worked-out lines here. What Atlas concluded meanwhile is told after
+     * the facts and is not in the fingerprint: a new conclusion never makes a text old.
      */
     public RenderedContext facts(AiFeature feature, UUID user, LocalDate lastDay, OpenAreas areas) {
         return facts(feature, user, lastDay, areas, null);
@@ -85,7 +88,20 @@ public class ContextSnapshotAssembler {
     public RenderedContext facts(AiFeature feature, UUID user, LocalDate lastDay, OpenAreas areas, LocalTime until) {
         OpenAreas notes = SensitivityGate.measurements(areas);
         return lifeContext.assemble(user, profile(feature), lastDay,
-            fact -> until == null || !happenedAfter(fact, lastDay, until), facts -> gate.shown(user, notes, "", facts));
+            fact -> until == null || !happenedAfter(fact, lastDay, until), facts -> gate.shown(user, notes, "", facts))
+            .followedBy(findings(feature, user, lastDay, areas));
+    }
+
+    /**
+     * What the other features concluded and what he has already read, as far as this one may tell it; "" when there is
+     * nothing. For the chat, which reads the day itself; every other text gets it from {@code render} and {@code facts}.
+     */
+    public String findings(AiFeature feature, UUID user, LocalDate day, OpenAreas areas) {
+        return findings(profile(feature), user, day, areas);
+    }
+
+    private String findings(ContextProfile profile, UUID user, LocalDate day, OpenAreas areas) {
+        return shelf.render(user, profile, day, sentence -> areas.allowsObservation(null, sentence));
     }
 
     /** The water of a day is one sum without an hour: it says nothing of an hour of that day. */
@@ -103,7 +119,8 @@ public class ContextSnapshotAssembler {
         OpenAreas notes = SensitivityGate.measurements(areas);
         return HEADER + day + "):\n" + workedOut.lines(user, profile, day, areas)
             + workedOut.lastValues(user, profile, day)
-            + lifeContext.assemble(user, profile, day, facts -> gate.shown(user, notes, mark, facts)).text();
+            + lifeContext.assemble(user, profile, day, facts -> gate.shown(user, notes, mark, facts))
+                .followedBy(findings(profile, user, day, areas)).text();
     }
 
     private static ContextProfile profile(AiFeature feature) {

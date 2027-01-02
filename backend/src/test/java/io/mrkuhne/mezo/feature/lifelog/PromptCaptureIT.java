@@ -23,6 +23,7 @@ import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
 import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
+import io.mrkuhne.mezo.feature.lifelog.service.FindingShelf;
 import io.mrkuhne.mezo.feature.lifelog.service.LifeContext;
 import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -70,7 +71,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Transactional
 @ActiveProfiles("companion-fake")
-@Import({FactSamples.class, RecordingCompanionLlm.class})
+@Import({FactSamples.class, FindingSamples.class, RecordingCompanionLlm.class})
 class PromptCaptureIT extends AbstractIntegrationTest {
 
     /** Features whose prompt is the shared context; {@link #scenarios} proves each. */
@@ -106,6 +107,8 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     @Autowired private LlmCallContextHolder callContext;
     @Autowired private LifeContext context;
     @Autowired private FactSamples samples;
+    @Autowired private FindingSamples findings;
+    @Autowired private FindingShelf shelf;
     @Autowired private EntityManager em;
     @Autowired private ChatService chat;
     @Autowired private ConversationService conversations;
@@ -169,6 +172,11 @@ class PromptCaptureIT extends AbstractIntegrationTest {
         patterns.statistical(owner, "sleep~rpe", PatternEntity.STATUS_CONFIRMED);
     }
 
+    private List<Call> callsOf(AiFeature feature) {
+        return recorder.calls().stream().filter(c -> feature.feature().equals(c.label().feature())
+            && feature.operations().contains(c.label().operation())).toList();
+    }
+
     private UUID workoutWithHistory(UUID owner) {
         UUID session = train.createWorkoutSession(owner, train.createMesocycle(owner, "Régi", "archived").getId(),
             "Pull", "pull", 0, "planned").getId();
@@ -193,8 +201,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             Predicate<LifeFact> leftOut = NOT_OF_AN_HOUR.getOrDefault(feature, fact -> false);
             RenderedContext expected = context.assemble(owner, feature.profile().orElseThrow(), day, leftOut.negate(),
                 UnaryOperator.identity());
-            List<Call> calls = recorder.calls().stream().filter(c -> feature.feature().equals(c.label().feature())
-                && feature.operations().contains(c.label().operation())).toList();
+            List<Call> calls = callsOf(feature);
             assertThat(calls).as("the scenario makes " + feature + " write; recorded: " + recorder.calls().stream()
                 .map(c -> c.label().toString()).toList()).isNotEmpty();
             boolean whole = calls.stream().allMatch(c -> c.prompt().contains(expected.text()));
@@ -202,6 +209,38 @@ class PromptCaptureIT extends AbstractIntegrationTest {
                 assertThat(whole).as(feature + " already sends the shared context: take it off STILL_TO_MOVE").isFalse();
             } else {
                 assertThat(calls).allSatisfy(c -> assertThat(c.prompt()).contains(expected.text()));
+            }
+        })).toList();
+    }
+
+    /**
+     * The features know of each other: each is told what the others concluded and what he has read, as far as its
+     * profile lets it. What learns and what remembers is told nothing of it (spec §5.3).
+     */
+    @TestFactory
+    List<DynamicTest> everyPersonalFeatureIsToldWhatTheOthersFoundAndSaid() {
+        return scenarios.entrySet().stream().map(s -> DynamicTest.dynamicTest(s.getKey().name(), () -> {
+            AiFeature feature = s.getKey();
+            UUID owner = samples.owner();
+            LocalDate day = closed.getOrDefault(feature, today);
+            samples.facts(day).values().forEach(sample -> sample.accept(owner));
+            findings.findings(day).values().forEach(sample -> sample.accept(owner));
+            summaries.summary(owner, yesterday);
+            em.flush();
+            String expected = shelf.render(owner, feature.profile().orElseThrow(), day);
+            recorder.forget();
+
+            s.getValue().accept(owner);
+            em.flush();
+
+            List<Call> calls = callsOf(feature);
+            assertThat(calls).isNotEmpty();
+            if (expected.isEmpty()) {
+                assertThat(calls).allSatisfy(c -> assertThat(c.prompt()).doesNotContain(FindingShelf.FOUND_HEADER,
+                    FindingShelf.SAID_HEADER));
+            } else {
+                // what the scenario itself makes (the page, a pattern) may add a line between: each line on its own
+                assertThat(calls).allSatisfy(c -> assertThat(c.prompt().lines()).containsAll(expected.lines().toList()));
             }
         })).toList();
     }

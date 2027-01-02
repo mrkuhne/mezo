@@ -374,6 +374,20 @@ class CharacterSignalReadsIT extends ApiIntegrationTest {
         assertThat(input.mealDates()).contains(DAY);
     }
 
+    /** mezo-r36n9.585: 150 g of a food whose label speaks of 100 g is one and a half times the label. */
+    @Test
+    void gather_countsWhatWasEaten_notTheLabelPortion() {
+        UUID owner = owner();
+        mealPopulator.createPantryMeal(owner, pantryPopulator.createFood(owner, "Csirkemell", null), DAY);
+
+        assertThat(signalReads.gather(owner, DAY).trend().mealDays()).singleElement().satisfies(m -> {
+            assertThat(m.kcal()).isEqualByComparingTo("165");
+            assertThat(m.proteinG()).as("whole grams, as the meal page shows it").isEqualByComparingTo("35");
+            assertThat(m.meals()).singleElement()
+                    .satisfies(p -> assertThat(p.kcal()).isEqualByComparingTo("165"));
+        });
+    }
+
     /**
      * mezo-32m82: the meal-day kcal target is the SERVED target — an unplanned logged session on the
      * meal day (no sport slot that weekday) raises it by its persisted net kcal, exactly as the

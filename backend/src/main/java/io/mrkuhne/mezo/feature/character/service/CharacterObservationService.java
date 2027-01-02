@@ -8,26 +8,32 @@ import io.mrkuhne.mezo.feature.character.entity.CharacterObservationEntity;
 import io.mrkuhne.mezo.feature.character.entity.ObservationDimensionKeysEnvelope;
 import io.mrkuhne.mezo.feature.character.entity.ObservationSignalsEnvelope;
 import io.mrkuhne.mezo.feature.character.repository.CharacterObservationRepository;
+import io.mrkuhne.mezo.feature.character.repository.CharacterReplyRepository;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.DigestUtils;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -55,12 +61,13 @@ public class CharacterObservationService {
 
     private static final Set<String> KNOWN_DIMENSION_KEYS = CharacterCoreCatalog.SEEDED.stream()
             .map(CharacterCoreCatalog.CoreDimension::key)
-            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+            .collect(Collectors.toUnmodifiableSet());
 
     private final CharacterCouncilBudget budget;
     private final DetectorRegistry detectorRegistry;
     private final CharacterSignalReads signalReads;
     private final CharacterObservationRepository observationRepository;
+    private final CharacterReplyRepository replyRepository;
     private final CompanionLlm companionLlm;
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -83,48 +90,112 @@ public class CharacterObservationService {
         return budget.run(owner, false, () -> generateForDayWithinBudget(owner, day));
     }
 
+    /**
+     * The first look asks every expert with a signal. A finished day is looked at again on the nights that follow
+     * (mezo-r36n9.585): a late log or a correction changes its signals, and only what changed is asked. An observation
+     * whose signal is gone is taken back unless the council has discussed it or he has answered it.
+     */
     private int generateForDayWithinBudget(UUID owner, LocalDate day) {
-        if (runLog.observationSucceeded(owner, day)) return 0;
-        List<DetectorSignal> signals;
+        CharacterRunLog.Observed before = runLog.observed(owner, day);
+        Map<String, DetectorSignal> now = new LinkedHashMap<>();
         try {
-            signals = detectorRegistry.runAll(signalReads.gather(owner, day));
+            detectorRegistry.runAll(signalReads.gather(owner, day))
+                    .forEach(signal -> now.put(mark(signal.detectorKey(), signal.summary()), signal));
         } catch (RuntimeException failure) {
-            runLog.recordObservationFailure(owner, day);
+            if (!before.succeeded()) runLog.recordObservationFailure(owner, day);
             log.warn("Observation input gathering failed for owner {} day {}", owner, day, failure);
             return 0;
         }
-        boolean successful = true;
-
-        int written = 0;
-        List<String> detectorKeys = List.of();
-        List<String> calledExpertKeys = List.of();
-        if (!signals.isEmpty()) {
-            detectorKeys = signals.stream().map(DetectorSignal::detectorKey).distinct().toList();
-
-            Map<String, List<DetectorSignal>> byExpert = new LinkedHashMap<>();
-            for (DetectorSignal signal : signals) {
-                byExpert.computeIfAbsent(signal.expertKey(), k -> new ArrayList<>()).add(signal);
-            }
-
-            List<String> called = new ArrayList<>();
-            for (Map.Entry<String, List<DetectorSignal>> entry : byExpert.entrySet()) {
-                String expertKey = entry.getKey();
-                if (observationRepository.existsByCreatedByAndExpertKeyAndDay(owner, expertKey, day)) {
-                    continue; // idempotent catch-up re-run
-                }
-                called.add(expertKey);
-                var result = generateForExpert(owner, day, expertKey, entry.getValue());
-                written += result.written();
-                successful &= result.success();
-            }
-            calledExpertKeys = called;
+        if (!before.succeeded()) return firstLook(owner, day, now, before.seen());
+        if (before.seen() == null) {
+            runLog.recordSeen(owner, day, now.keySet());
+            return 0;
         }
+        return secondLook(owner, day, now, before.seen());
+    }
+
+    private int firstLook(UUID owner, LocalDate day, Map<String, DetectorSignal> now, Set<String> seenBefore) {
+        Set<String> seen = new LinkedHashSet<>(seenBefore == null ? Set.of() : seenBefore);
+        Set<String> spoke = new HashSet<>(); // idempotent catch-up re-run
+        observationRepository.findByCreatedByAndDay(owner, day).forEach(row -> {
+            spoke.add(row.getExpertKey());
+            seen.addAll(marks(row));
+        });
+        Map<String, List<DetectorSignal>> questions = byExpert(open(now, seen));
+        questions.keySet().removeAll(spoke);
+        Answers answers = ask(owner, day, questions);
+        seen.addAll(answers.answered());
 
         // Valid [] and zero detector signals are quiet SUCCESS; parse/provider failures are
         // FAILED even when another expert produced useful rows. Readiness shares this commit.
-        runLog.recordObservation(owner, day, written, calledExpertKeys.size(), detectorKeys, calledExpertKeys, successful);
+        runLog.recordObservation(owner, day, answers.written(), questions.size(), detectorKeys(now.values()),
+                List.copyOf(questions.keySet()), answers.success(), seen);
+        return answers.written();
+    }
 
-        return written;
+    private int secondLook(UUID owner, LocalDate day, Map<String, DetectorSignal> now, Set<String> seenBefore) {
+        List<CharacterObservationEntity> untrue = observationRepository.findByCreatedByAndDay(owner, day).stream()
+                .filter(row -> marks(row).stream().anyMatch(mark -> !now.containsKey(mark)))
+                .filter(row -> mayBeTakenBack(owner, row)).toList();
+        Set<String> seen = new LinkedHashSet<>(seenBefore);
+        untrue.forEach(row -> seen.removeAll(marks(row)));
+        List<DetectorSignal> open = open(now, seen);
+        if (open.isEmpty() && untrue.isEmpty()) return 0;
+
+        observationRepository.deleteAll(untrue);
+        Map<String, List<DetectorSignal>> questions = byExpert(open);
+        Answers answers = ask(owner, day, questions);
+        seen.addAll(answers.answered()); // what got no answer stays open for the next night
+        runLog.recordSecondLook(owner, day, answers.written() - untrue.size(), questions.size(), detectorKeys(open),
+                List.copyOf(questions.keySet()), seen);
+        return answers.written();
+    }
+
+    private record Answers(int written, boolean success, Set<String> answered) {}
+
+    private Answers ask(UUID owner, LocalDate day, Map<String, List<DetectorSignal>> questions) {
+        int written = 0;
+        boolean success = true;
+        Set<String> answered = new LinkedHashSet<>();
+        for (Map.Entry<String, List<DetectorSignal>> question : questions.entrySet()) {
+            ExpertResult result = generateForExpert(owner, day, question.getKey(), question.getValue());
+            written += result.written();
+            success &= result.success();
+            if (result.success()) {
+                question.getValue().forEach(signal -> answered.add(mark(signal.detectorKey(), signal.summary())));
+            }
+        }
+        return new Answers(written, success, answered);
+    }
+
+    private static List<DetectorSignal> open(Map<String, DetectorSignal> now, Set<String> seen) {
+        return now.entrySet().stream().filter(entry -> !seen.contains(entry.getKey()))
+                .map(Map.Entry::getValue).toList();
+    }
+
+    private static Map<String, List<DetectorSignal>> byExpert(Collection<DetectorSignal> signals) {
+        return signals.stream().collect(
+                Collectors.groupingBy(DetectorSignal::expertKey, LinkedHashMap::new, Collectors.toList()));
+    }
+
+    private static List<String> detectorKeys(Collection<DetectorSignal> signals) {
+        return signals.stream().map(DetectorSignal::detectorKey).distinct().toList();
+    }
+
+    /** His own words and an experiment's outcome name their source; the rows of this pass name none. */
+    private boolean mayBeTakenBack(UUID owner, CharacterObservationEntity row) {
+        return row.getConsumedByConferenceId() == null
+                && row.getSignals().signals().stream().allMatch(signal -> signal.refIds().isEmpty())
+                && !replyRepository.existsByCreatedByAndSourceTypeAndSourceId(owner, "OBSERVATION", row.getId());
+    }
+
+    private static List<String> marks(CharacterObservationEntity row) {
+        return row.getSignals().signals().stream().map(signal -> mark(signal.detectorKey(), signal.summary())).toList();
+    }
+
+    /** A hash, because a signal can quote him and the run is no place for his words. */
+    private static String mark(String detectorKey, String summary) {
+        return DigestUtils.md5DigestAsHex((detectorKey + '\n' + summary).getBytes(StandardCharsets.UTF_8));
     }
 
     private ExpertResult generateForExpert(UUID owner, LocalDate day, String expertKey, List<DetectorSignal> expertSignals) {

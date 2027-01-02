@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 final class CharacterConfidenceWords {
 
     private static final BigDecimal SURE_THRESHOLD = new BigDecimal("0.75");
-    private static final BigDecimal LIKELY_THRESHOLD = new BigDecimal("0.50");
+    static final BigDecimal LIKELY_THRESHOLD = new BigDecimal("0.50");
 
     private CharacterConfidenceWords() {}
 

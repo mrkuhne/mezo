@@ -166,7 +166,6 @@ public class MealService {
         if (meal.getPhotoId() != null) {
             imageStore.delete(userId, meal.getPhotoId()); // the photo's bytes go with the meal (Boop B4)
         }
-        events.publishEvent(new MealDeletedEvent(userId, meal.getMealDate()));
     }
 
     /**

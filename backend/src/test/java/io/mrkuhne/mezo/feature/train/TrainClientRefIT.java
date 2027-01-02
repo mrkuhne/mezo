@@ -15,7 +15,6 @@ import io.mrkuhne.mezo.api.dto.Technique;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.service.SportService;
-import io.mrkuhne.mezo.feature.train.service.SportSessionLoggedEvent;
 import io.mrkuhne.mezo.feature.train.service.WorkoutService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
@@ -37,8 +36,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.event.ApplicationEvents;
-import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -48,7 +45,6 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Values are never compared, so two equal real sets are both kept. Not class-transactional: the race needs
  * separately committing transactions.
  */
-@RecordApplicationEvents
 class TrainClientRefIT extends AbstractIntegrationTest {
 
     @Autowired private WorkoutService workouts;
@@ -57,7 +53,6 @@ class TrainClientRefIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PlatformTransactionManager transactionManager;
-    @Autowired private ApplicationEvents events;
 
     private record Gym(UUID owner, UUID workout, UUID exercise) {}
 
@@ -296,7 +291,6 @@ class TrainClientRefIT extends AbstractIntegrationTest {
         assertThat(again.getDuration()).isEqualTo(45);
         assertThat(again.getSport()).isEqualTo(first.getSport());
         assertThat(rows("sport_session", owner)).isEqualTo(1);
-        assertThat(events.stream(SportSessionLoggedEvent.class).count()).isEqualTo(1);
     }
 
     @Test
@@ -365,7 +359,6 @@ class TrainClientRefIT extends AbstractIntegrationTest {
         assertThat(both.get(1).getId()).isEqualTo(both.get(0).getId());
         assertThat(both.get(1).getDuration()).isEqualTo(45);
         assertThat(rows("sport_session", owner)).isEqualTo(1);
-        assertThat(events.stream(SportSessionLoggedEvent.class).count()).isEqualTo(1);
     }
 
     /**

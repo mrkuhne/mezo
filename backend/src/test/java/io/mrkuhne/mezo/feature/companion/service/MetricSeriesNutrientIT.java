@@ -64,6 +64,19 @@ class MetricSeriesNutrientIT extends AbstractIntegrationTest {
                 .containsEntry(DAY, 1.5);
     }
 
+    /** The label tells the values of its own portion; what he ate counts (mezo-r36n9.585). */
+    @Test
+    void theEatenAmountCountsNotTheLabelsPortion() {
+        UUID owner = userPopulator.createUser().getId();
+        MealItemEntity item = seedItem(owner, DAY);
+        item.setAmount(item.getSnapshotPer().multiply(new BigDecimal("2.5")));
+        setNutrientSnapshot(item, "12", "0.4", "2");
+
+        assertThat(metricSeriesService.series(owner, MetricKey.DAILY_SUGAR_G, DAY, DAY)).containsEntry(DAY, 30.0);
+        assertThat(metricSeriesService.series(owner, MetricKey.DAILY_SALT_G, DAY, DAY)).containsEntry(DAY, 1.0);
+        assertThat(metricSeriesService.series(owner, MetricKey.DAILY_FIBER_G, DAY, DAY)).containsEntry(DAY, 5.0);
+    }
+
     // --- seed helpers, built on the real MealPopulator/PantryItemPopulator factories ---
 
     /** One pantry-arm meal item on {@code day}, amount pinned to its own snapshotPer (factor=1
@@ -111,8 +124,9 @@ class MetricSeriesNutrientIT extends AbstractIntegrationTest {
 
     private MealItemEntity seedItem(UUID owner, LocalDate day) {
         PantryItemEntity pantryItem = pantryItemPopulator.createFood(owner, uniqueName(), null);
-        MealEntity meal = mealPopulator.createPantryMeal(owner, pantryItem, day);
-        return meal.getItems().get(0);
+        MealItemEntity item = mealPopulator.createPantryMeal(owner, pantryItem, day).getItems().get(0);
+        item.setAmount(item.getSnapshotPer());
+        return mealItemRepository.saveAndFlush(item);
     }
 
     private void setNutrientSnapshot(MealItemEntity item, String sugar, String salt, String fiber) {

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.api.dto.Macros;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.biometrics.checkin.entity.CheckInEntity;
 import io.mrkuhne.mezo.feature.biometrics.checkin.entity.PainRegion;
@@ -39,6 +40,7 @@ import io.mrkuhne.mezo.feature.journal.repository.GratitudeEntryRepository;
 import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
 import io.mrkuhne.mezo.feature.meal.entity.MealEntity;
 import io.mrkuhne.mezo.feature.meal.entity.MealItemEntity;
+import io.mrkuhne.mezo.feature.meal.mapper.MealMapper;
 import io.mrkuhne.mezo.feature.meal.repository.MealRepository;
 import io.mrkuhne.mezo.feature.meal.repository.WaterLogRepository;
 import io.mrkuhne.mezo.feature.medication.entity.MedicationEntity;
@@ -128,6 +130,7 @@ public class CharacterSignalReads {
     private static final String GENRE_REFLECTION = "reflexio";
 
     private final MealRepository mealRepository;
+    private final MealMapper mealMapper;
     private final AiMessageRepository aiMessageRepository;
     private final WeightLogRepository weightLogRepository;
     private final CheckInRepository checkInRepository;
@@ -805,9 +808,9 @@ public class CharacterSignalReads {
     }
 
     /**
-     * One meal-aggregate row per day that has at least one logged meal. Macros are sums over the
-     * frozen item snapshots; the NOVA-4 share is kcal-weighted over the LINE level
-     * ({@code MealItemEntity.snapshotNova}) rather than the meal-level {@code breakdown.nova}
+     * One meal-aggregate row per day that has at least one logged meal. Macros are what was eaten: the frozen item
+     * snapshots at the logged amount, as on every page (mezo-r36n9.585). The NOVA-4 share is kcal-weighted over the
+     * LINE level ({@code MealItemEntity.snapshotNova}) rather than the meal-level {@code breakdown.nova}
      * envelope, because {@code breakdown} can be NULL on legacy/manual meals while the line
      * snapshots are written for every line (round-2 spec §4.1). Targets mirror
      * {@code FuelDayService} exactly: kcal is the SERVED target ({@link #kcalTarget}, via
@@ -858,14 +861,15 @@ public class CharacterSignalReads {
                 java.util.LinkedHashSet<String> itemNames = new java.util.LinkedHashSet<>();
                 BigDecimal dominantKcal = BigDecimal.ZERO;
                 for (MealItemEntity item : m.getItems()) {
-                    BigDecimal lineKcal = nz(item.getSnapshotKcal());
+                    Macros eaten = mealMapper.contribution(item);
+                    BigDecimal lineKcal = eaten.getKcal();
                     mealKcal = mealKcal.add(lineKcal);
                     if (item.getSnapshotName() != null && !item.getSnapshotName().isBlank()) {
                         itemNames.add(item.getSnapshotName().strip().toLowerCase(java.util.Locale.ROOT));
                     }
-                    protein = protein.add(nz(item.getSnapshotProteinG()));
-                    carbs = carbs.add(nz(item.getSnapshotCarbsG()));
-                    fat = fat.add(nz(item.getSnapshotFatG()));
+                    protein = protein.add(eaten.getP());
+                    carbs = carbs.add(eaten.getC());
+                    fat = fat.add(eaten.getF());
                     if (item.getSnapshotNova() != null) {
                         classifiedKcal = classifiedKcal.add(lineKcal);
                         if (item.getSnapshotNova() >= 4) {
@@ -938,10 +942,6 @@ public class CharacterSignalReads {
                     ((Number) row[1]).intValue(), nutritionTargets.water()));
         }
         return List.copyOf(out);
-    }
-
-    private static BigDecimal nz(BigDecimal v) {
-        return v == null ? BigDecimal.ZERO : v;
     }
 
     /**

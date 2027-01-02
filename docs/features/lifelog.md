@@ -2,7 +2,7 @@
 title: Life log (the one source every AI feature reads)
 type: feature-domain
 status: in-progress
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [lifelog, ai, context, companion, backend, architecture, freshness]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/lifelog
@@ -25,6 +25,10 @@ related: [companion, proactive, boop-ios, capacity, character, insights, _platfo
 >
 > **Slice 4 (2027-01-01):** the texts about a closed day or week (day review, daily summary, memoir, weekly review, weekly
 > suggestion, the evening line) read from it and are written again when a fact behind them changed.
+>
+> **Slice 6:** the engines. Flags, the capacity loop and the life goals listen to the one change signal instead of their own
+> lists of events, and the experts look again at a finished day whose signals changed. Every number series is added up from
+> the facts, and what one feature found or wrote reaches the others through one shelf (§3 „The findings shelf”).
 >
 > The other AI features still collect their own data. What has not moved yet is a list two tests hold (`PromptCaptureIT`, the frozen ArchUnit rule): it can only
 > get shorter.
@@ -65,11 +69,40 @@ LifeContext.assemble(user, ContextProfile, day) ──► RenderedContext(text, 
 - **`fact_change`** is filled by statement-level triggers, so imports, repairs and direct SQL count too. Append-only; the
   dispatcher takes the unprocessed rows, `FactChangeJob` compacts rows older than 30 days to the newest per day and type.
   Columns an AI text is written into (`meal.breakdown`, `meal.score`…) are ignored by name.
+- **`FactSeries`** gives the pattern seekers, the flags and the effect links their numbers: `series(user, DailySeries, from, to)`
+  adds one measure of some fact types up by day (sum, mean, highest, last, yes/no; a day without one is missing, or a real 0
+  where the recipe says so) and `facts(user, types, from, to)` returns the facts themselves.
 - **`AiFeature`** names every model call (feature + operation) with its profile and one `FreshnessPolicy`: `Live`,
   `Rewrite(days, trigger)`, `Snapshot`, `Recomputed`, `OnDemand` or `Extraction`. `LlmCallContext` can only be built from
   a constant. A text with its own rewriting listener is `Rewrite(…, OWN_JOB)`, such as the sleep page's `NIGHT_REVIEW`.
 - **`SLEEP` is a night, `DAYTIME_SLEEP` is not** (`mezo-r36n9.618`): two types and two tables, so nothing that reads the
   nights can take an afternoon sleep for one. Both reach every profile that does not exclude them.
+
+### The findings shelf
+
+What the AI features conclude or write is a **finding**, not a fact. `FindingType` names the kinds (pattern, hypothesis,
+effect, claim, observation, signal, experiment, prediction; and what was already said to him: the day's words, the day review,
+the weekly review, a message), a `FindingReader` in the owning domain offers them, `FindingShelf.render(user, profile, day)`
+prints two blocks for a prompt:
+
+- `[AMIT ATLAS EDDIG MEGÁLLAPÍTOTT …]`: at most five lines of each kind, each with its source, period and certainty
+  (`- <label> (<source> · <period> · <certainty>): <headline>`).
+- `[MÁR OLVASTA AZ APPBAN …]`: what he has read today and yesterday, so no feature says it a second time.
+
+The rules, each held by a test (`FindingShelfTest`, `FindingShelfIT`, `ArchitectureTest`):
+
+- **A finding is never evidence.** An engine may not use `FindingReader` or `FindingShelf`
+  (`findings_are_told_and_never_counted`), so two features cannot confirm each other.
+- **A finding makes no text stale:** the shelf is appended after the fingerprint is taken (`RenderedContext.followedBy`).
+- **Muted, forgotten, rejected and sleeping findings never appear;** the reader leaves them out.
+- **Missing entries are never held against him:** the `logging_gap` flag and the experts' observations about what he did
+  not log, or logged late, stay off. An observation read from his own words counts as being about somebody
+  (`aboutSomebody()`), so only profiles that may talk about people show it (`ObservationFindingReader`).
+- A profile leaves a kind out with a reason (`exclude(FindingType, …)`, `withoutFindings`, `withoutSaid`): the chat gets
+  patterns and claims as facts of its own, a planner needs no list of what he has read.
+- **The three daily messages get no conclusions, only what he has read** (`AiFeature.MESSAGE`, `withoutFound`): measured in
+  two rounds on the same 60 held messages, the judged truthfulness was 3.07 with the conclusions and 3.30–3.40 without,
+  and the messages were not more useful. A pattern he confirmed reaches them as a confirmed fact of the memory.
 
 ## 4. Data model & API
 
@@ -91,6 +124,11 @@ content, one query each; the phone compares it with the answer before (`DayVersi
 - **Who follows a late log:** `RewritableText` beans: `DayReviewText` (companion), `MemoirText`, `WeeklyReviewText`,
   `WeeklySuggestionText` (proactive). The daily, weekly and monthly summaries keep `SummaryRefreshService` (forget lock, the
   ladder); only their stamp comes from here. The evening line and Ma's words refresh at the next read.
+- **Which engines listen** (`FactChangeListener`, called one after the other after the write; a failing one is logged and
+  does not stop the rest): `FlagEvaluationListener` (any change), `LiveReplanListener` ([`capacity.md`](capacity.md)),
+  `LifeGoalTriggerListener` and `LifeGoalRescoreListener` ([`lifegoal.md`](lifegoal.md)), `FreshnessGate`. An engine never
+  wakes itself: capacity ignores `DAY_ADJUSTMENT`. The domain events left (`MealSavedEvent`, `WorkoutFinishedEvent`,
+  `SleepLogSavedEvent`, `CalendarDaysReplacedEvent`) say that one *action* happened, not that a day changed.
 - **Who reads it:** the chat (`ChatDay`, `WeekContextRenderer`, `get_days`), the words of Ma (`BoopVerdictWriter`)
   and, through `ContextSnapshotAssembler` ([`companion.md`](companion.md)), the messages, advice, weekly suggestion
   (standing states only), predictions, challenges, experiments and the decision snapshot.
@@ -126,6 +164,10 @@ strings are the keys of cost history and of the model settings; never rename one
   `PromptCaptureIT`. Leave a type out only with `exclude(type, "reason")`. Keep a type but not the owner's own words with
   `withoutWords(type, "reason")`: the chat tells that a person was mentioned, the sentence itself is in the conversation,
   its recall or the people block.
+- **A new kind of finding:** a `FindingType` constant that names its tables, a `FindingReader` in the owning domain and an
+  example in `FindingSamples`. Every personal feature is told it, unless its profile says why not.
+- **A new number to look for connections in:** a `MetricKey` with its `MetricReading` (which facts, which measure, how a day
+  adds up); no query. A new fixed pair is a separate decision, each costs the whole catalog some certainty.
 - **A new table that is not a fact:** one line in `TableRegistryTest`, with its kind and reason.
 
 ## 8. Testing
@@ -135,7 +177,9 @@ day) · `AiFeatureRegistryTest` (labels, settings keys, profiles) · `AbstractIn
 `SkiTest` (a sample of every fact and state reaches every personal feature) · `PromptCaptureIT` (the prompt really holds
 the whole context) · `ArchitectureTest.ai_features_read_facts_from_the_common_source` (frozen debt) · `FactReadersIT`,
 `StandingReadersIT` (wording and numbers of each reader) · `FreshnessGateIT` (when a text is written again, and when not) ·
-`RewriteSideEffectsIT` (every rewritable text: a late log changes the words and nothing else) · `LifeContextTest` / `LifeContextIT`. A test that calls the
+`RewriteSideEffectsIT` (every rewritable text: a late log changes the words and nothing else) · `DailySeriesTest`,
+`MetricSeriesFromFactsIT`, `MetricSeriesParityIT` (how a day adds up; 60 seeded days against a golden file) · `FindingShelfTest`,
+`FindingShelfIT` (the shelf and its readers) · `LifeContextTest` / `LifeContextIT`. A test that calls the
 model directly binds `CallLabels.direct()`.
 
 ## 9. Decisions, gotchas & deferred
@@ -178,12 +222,14 @@ model directly binds `CallLabels.direct()`.
 - **The suggestion of a week that is over stays:** it would speak of the goals of today.
 - **A text notes itself in `AiOutputStates`,** never through `FreshnessGate`: the gate holds every `RewritableText`, so that would
   be a bean cycle.
+- **No new measure on an existing fact without thought:** every measure is signed, so a new one makes each text of the last
+  two weeks look stale and has them written again.
 - **Not watched, only told:** the plan and the watch's day totals in texts about a closed day (the watch corrects eight days
   at every sync), what holds for longer, and findings.
 - **The morning message is the one message written again** ([`proactive.md`](proactive.md), decision #353): when the night it spoke
   of turns out wrong. Every other message is a snapshot of its hour.
-- **Deferred to the later slices:** the findings shelf, the series built from `Measure`, the
-  phone's day signal, and deleting the old collectors.
+- **Deferred to the last slice:** the helpers that still collect for themselves (recipe workshop, training planner, habits, life
+  goals, quests …), and deleting the old collectors.
 
 ## 10. Key files
 
@@ -191,6 +237,7 @@ model directly binds `CallLabels.direct()`.
 - `feature/lifelog/service/{LifeContext,ContextRenderer,FactFingerprint,FactChangeDispatcher,FactChangeJob}.java`
 - `feature/lifelog/service/{FreshnessGate,FreshnessJob,AiOutputStates}.java`, `feature/lifelog/port/RewritableText.java`
 - `feature/lifelog/{fact,context,port}` — the vocabulary and the ports
+- `feature/lifelog/service/{FactSeries,FindingShelf}.java` — the numbers for the engines, the findings for the texts
 - `api/feature/lifelog/lifelog.yml`, `feature/lifelog/controller/LifelogController.java`, `service/DayVersions.java`
 - `db/changelog/1.1.0/script/202612301400…fact_change.sql`, `202612301410…fact_change_triggers.sql`
 - `src/test/java/…/feature/lifelog`, `src/test/resources/lifelog/ai-labels.txt`

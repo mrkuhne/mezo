@@ -109,8 +109,8 @@ class RewriteSideEffectsIT extends AbstractIntegrationTest {
             Map<String, Object> first = row(text, owner);
 
             journal.createEntry(owner, text.lastDay(), text.late(), "quickinput");
-            gate.onFactsChanged(new FactsChangedEvent(owner, text.lastDay(), text.lastDay(), false,
-                Set.of(FactType.JOURNAL), Set.of()));
+            gate.onFactsChanged(new FactsChangedEvent(owner,
+                Set.of(FactsChangedEvent.Change.of(FactType.JOURNAL, text.lastDay(), text.lastDay()))));
             jdbc.update("update ai_output_state set changed_at = now() - interval '11 minutes' where changed_at is not null");
             Map<String, String> before = tables();
             recorder.forget();

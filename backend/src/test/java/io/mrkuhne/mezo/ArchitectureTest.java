@@ -188,6 +188,25 @@ class ArchitectureTest {
                 })
                 .because("everything the owner logs reaches the AI features through one source (mezo-r36n9.585)"));
 
+    /**
+     * A finding is never evidence (spec §5.3): what counts, compares or learns reads facts only, otherwise two AI
+     * features could confirm each other. The shelf is told to a text that is being written, by the two places that put
+     * a prompt together.
+     */
+    @ArchTest
+    static final ArchRule findings_are_told_and_never_counted =
+        classes().that().haveNameMatching(".*\\.lifelog\\.(service\\.FindingShelf|port\\.FindingReader|fact\\.LifeFinding)")
+            .should().onlyHaveDependentClassesThat(new DescribedPredicate<>("keep, read or tell findings") {
+                @Override
+                public boolean test(JavaClass clazz) {
+                    return Set.of("lifelog").contains(featureOf(clazz))
+                        || clazz.getSimpleName().endsWith("FindingReader")
+                        || Set.of("PatternFindings", "ContextSnapshotAssembler", "BoopBriefService", "FeedMessagePrompts")
+                            .contains(clazz.getSimpleName());
+                }
+            })
+            .because("two AI features must not confirm each other (mezo-r36n9.585)");
+
     /** "train" for anything under {@code feature.train}; empty outside the features. */
     private static String featureOf(JavaClass clazz) {
         String prefix = "io.mrkuhne.mezo.feature.";

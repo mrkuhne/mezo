@@ -1,7 +1,6 @@
 package io.mrkuhne.mezo.feature.lifegoal;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
 
 import io.mrkuhne.mezo.api.dto.SaveCheckInRequest;
 import io.mrkuhne.mezo.api.dto.SportSessionCreateRequest;
@@ -16,17 +15,18 @@ import io.mrkuhne.mezo.feature.lifegoal.service.LifeGoalEvalJob;
 import io.mrkuhne.mezo.feature.lifegoal.service.LifeGoalTriggerRules;
 import io.mrkuhne.mezo.feature.train.service.SportService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.ChangeSignal;
 import io.mrkuhne.mezo.support.populator.LifeGoalPopulator;
 import io.mrkuhne.mezo.support.populator.RitualPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.TestPropertySource;
 
@@ -53,6 +53,7 @@ import org.springframework.test.context.TestPropertySource;
     // completeness) — this IT drives the job directly, so it re-enables it on its own context.
     "mezo.techcore.cron.life-goal-eval-job.enabled=true"
 })
+@Import(ChangeSignal.class)
 class LifeGoalTriggerIT extends AbstractIntegrationTest {
 
     @Autowired private LifeGoalEvalJob evalJob;
@@ -64,12 +65,14 @@ class LifeGoalTriggerIT extends AbstractIntegrationTest {
     @Autowired private AppNotificationRepository notificationRepository;
     @Autowired private CheckInService checkInService;
     @Autowired private SportService sportService;
+    @Autowired private ChangeSignal signal;
 
     private UUID userId;
 
     @BeforeEach
     void setUp() {
         userId = userPopulator.createUser().getId();
+        signal.forgetEarlier();
     }
 
     private UUID seedActiveGoalWithPlan(String title, String ha, String akkor,
@@ -113,16 +116,6 @@ class LifeGoalTriggerIT extends AbstractIntegrationTest {
         return notificationRepository
             .findByCreatedByAndDeletedFalseOrderByOccurredAtDesc(owner, Pageable.unpaged())
             .stream().filter(n -> kind.equals(n.getKind())).toList();
-    }
-
-    private void awaitNotification(String kind) {
-        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> assertThat(notifications(kind)).isNotEmpty());
-    }
-
-    /** Settle window: the async listener gets a real chance to (wrongly) emit before we conclude. */
-    private void awaitNoNotification(UUID owner, String kind) {
-        await().during(Duration.ofSeconds(1)).atMost(Duration.ofSeconds(5))
-            .untilAsserted(() -> assertThat(notificationsOf(owner, kind)).isEmpty());
     }
 
     private String dedupKey(UUID goalId, String ha, String akkor, String source, LocalDate day) {
@@ -216,9 +209,9 @@ class LifeGoalTriggerIT extends AbstractIntegrationTest {
         UUID goalId = seedActiveGoalWithPlan("Nyugalom", "ha alacsony az energia",
             "sétálok egyet", "checkin_energy_lte", "5", 0); // delayHours 0 → azonnali ág
 
-        // Nincs mock: a valódi CheckInService-en megyünk be, az publikálja a CheckInSavedEvent-et.
+        // Nincs mock: a valódi CheckInService-en megyünk be, a változást az adatbázis jegyzi fel.
         checkInService.save(userId, checkInRequest(LocalDate.now(), 3));
-        awaitNotification("life_goal_plan");
+        signal.tell();
 
         assertThat(notifications("life_goal_plan")).hasSize(1);
         assertThat(notifications("life_goal_plan").get(0).getDedupKey())
@@ -234,7 +227,9 @@ class LifeGoalTriggerIT extends AbstractIntegrationTest {
 
         checkInService.save(userId, checkInRequest(LocalDate.now(), 8));
 
-        awaitNoNotification(userId, "life_goal_plan");
+        signal.tell();
+
+        assertThat(notifications("life_goal_plan")).isEmpty();
     }
 
     /** Review F11/b: a késleltetett terv NEM az esemény pillanatában szólal meg (spec D-3). */
@@ -245,7 +240,9 @@ class LifeGoalTriggerIT extends AbstractIntegrationTest {
 
         checkInService.save(userId, checkInRequest(LocalDate.now(), 3));
 
-        awaitNoNotification(userId, "life_goal_plan");
+        signal.tell();
+
+        assertThat(notifications("life_goal_plan")).isEmpty();
     }
 
     /** Review F11/c: a jel a tulajdonosé — B aktív célja nem szólal meg A check-injére. */
@@ -258,7 +255,7 @@ class LifeGoalTriggerIT extends AbstractIntegrationTest {
             "sétálok egyet", "checkin_energy_lte", "5", 0);
 
         checkInService.save(userId, checkInRequest(LocalDate.now(), 3));
-        awaitNotification("life_goal_plan");
+        signal.tell();
 
         assertThat(notifications("life_goal_plan")).hasSize(1);
         assertThat(notificationsOf(otherUserId, "life_goal_plan")).isEmpty();
@@ -270,8 +267,49 @@ class LifeGoalTriggerIT extends AbstractIntegrationTest {
             "sport_session_logged", null, 0);
 
         sportService.logSportSession(userId, sportSessionRequest(LocalDate.now(), 45));
-        awaitNotification("life_goal_plan");
+        signal.tell();
 
         assertThat(notifications("life_goal_plan")).hasSize(1);
+    }
+
+    /** mezo-r36n9.585: the signal comes again for every correction, and the day's nudge is still one. */
+    @Test
+    void immediate_shouldStaySilentOnACorrectionOfTheSameDay() {
+        seedActiveGoalWithPlan("Félmaraton", "ha lement a sport", "beírom a jegyzetet",
+            "sport_session_logged", null, 0);
+        UUID session = trainPopulator.createSportSession(userId, LocalDate.now(), 45).getId();
+        signal.tell();
+
+        sportService.updateSportSession(userId, session, sportSessionRequest(LocalDate.now(), 60));
+        signal.tell();
+
+        assertThat(notifications("life_goal_plan")).hasSize(1);
+    }
+
+    @Test
+    void immediate_shouldStaySilent_whenTheSessionWasDeleted() {
+        seedActiveGoalWithPlan("Félmaraton", "ha lement a sport", "beírom a jegyzetet",
+            "sport_session_logged", null, 0);
+        UUID session = trainPopulator.createSportSession(userId, LocalDate.now(), 45).getId();
+        sportService.deleteSportSession(userId, session);
+
+        signal.tell();
+
+        assertThat(notifications("life_goal_plan")).isEmpty();
+    }
+
+    /** The late log of a closed day speaks as the delayed plans do: three days back, not about last week. */
+    @Test
+    void immediate_shouldReachThreeClosedDaysBack_andNoFurther() {
+        UUID goalId = seedActiveGoalWithPlan("Félmaraton", "ha lement a sport", "beírom a jegyzetet",
+            "sport_session_logged", null, 0);
+        seedSportSession(LocalDate.now().minusDays(3), 45);
+        seedSportSession(LocalDate.now().minusDays(4), 45);
+
+        signal.tell();
+
+        assertThat(notifications("life_goal_plan")).extracting(AppNotificationEntity::getDedupKey)
+            .containsExactly(dedupKey(goalId, "ha lement a sport", "beírom a jegyzetet", "sport_session_logged",
+                LocalDate.now().minusDays(3)));
     }
 }

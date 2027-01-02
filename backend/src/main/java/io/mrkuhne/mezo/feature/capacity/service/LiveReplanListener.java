@@ -1,6 +1,5 @@
 package io.mrkuhne.mezo.feature.capacity.service;
 
-import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInSavedEvent;
 import io.mrkuhne.mezo.feature.capacity.config.CapacityProperties;
 import io.mrkuhne.mezo.feature.capacity.entity.CapacityLiveStateEntity;
 import io.mrkuhne.mezo.feature.capacity.port.CapacityCalendarPort;
@@ -9,14 +8,10 @@ import io.mrkuhne.mezo.feature.capacity.port.CapacityTrainPort;
 import io.mrkuhne.mezo.feature.capacity.port.CapacityTrainPort.Session;
 import io.mrkuhne.mezo.feature.capacity.repository.CapacityLiveStateRepository;
 import io.mrkuhne.mezo.feature.capacity.service.ProposalService.Stored;
-import io.mrkuhne.mezo.feature.meal.service.MealDeletedEvent;
-import io.mrkuhne.mezo.feature.meal.service.MealSavedEvent;
-import io.mrkuhne.mezo.feature.train.service.SportSessionChangedEvent;
-import io.mrkuhne.mezo.feature.train.service.SportSessionLoggedEvent;
-import io.mrkuhne.mezo.feature.train.service.WorkoutFinishedEvent;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.port.FactChangeListener;
+import io.mrkuhne.mezo.feature.lifelog.port.FactsChangedEvent;
 import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
-import io.mrkuhne.mezo.feature.wearable.service.CalendarDaysReplacedEvent;
-import io.mrkuhne.mezo.feature.wearable.service.DailyMetricsIngestedEvent;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -26,18 +21,14 @@ import java.util.Map;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The live re-plan loop (Boop B7 K3, mezo-r36n9.17, spec §5.5 "élő"): when the day gets worse, Boop proposes a
- * today-change. Triggered after commit ({@code @Async}, never on the request thread) by everything that can change
- * today's load or capacity — a check-in, a finished workout, a logged sport session, a calendar PUT, a logged meal (a correction of either too) and
- * an Apple Health day-totals batch (only one that carries today or yesterday — a backfill of older days is skipped).
+ * today-change. It hears the shared change signal (mezo-r36n9.585), a few seconds after the save and never on the
+ * request thread: whatever he logs, corrects or deletes about today or yesterday, and whatever is standing.
  *
  * <p>On a trigger it re-reads TODAY (his zone, the injected clock) through the model-free day path
  * ({@link CapacityDayService#history}: stored or rule scores, never a model call) and whether today's gym session now
@@ -56,7 +47,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Slf4j
 @Component
-public class LiveReplanListener {
+public class LiveReplanListener implements FactChangeListener {
 
     private static final Map<String, Integer> STEP = Map.of("laza", 0, "rendben", 1, "szoros", 2, "túl sok", 3);
 
@@ -87,57 +78,19 @@ public class LiveReplanListener {
         this.tx = new TransactionTemplate(txManager);
     }
 
-    // ── triggers ──────────────────────────────────────────────────────────────
+    // ── the trigger ───────────────────────────────────────────────────────────
 
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onCheckIn(CheckInSavedEvent event) {
-        replan(event.userId());
-    }
-
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onWorkoutFinished(WorkoutFinishedEvent event) {
-        replan(event.createdBy());
-    }
-
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onSportSession(SportSessionLoggedEvent event) {
-        replan(event.userId());
-    }
-
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onSportCorrection(SportSessionChangedEvent event) {
-        replan(event.userId());
-    }
-
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onMealDeleted(MealDeletedEvent event) {
-        replan(event.userId());
-    }
-
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onCalendar(CalendarDaysReplacedEvent event) {
-        replan(event.owner());
-    }
-
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onMeal(MealSavedEvent event) {
-        replan(event.userId());
-    }
-
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onDailyMetrics(DailyMetricsIngestedEvent event) {
-        // a Health backfill batch (old days only) cannot change today: no pass
+    /**
+     * What he logs about an older day (a Health backfill, a correction of last week) cannot make today worse, so it
+     * runs no pass; something that is standing (a weekly slot, his bedtime goal) can. What the plan changed itself, or
+     * he did to it, is an answer and not news.
+     */
+    @Override
+    public void onFactsChanged(FactsChangedEvent event) {
         LocalDate today = today();
-        if (event.dates().contains(today) || event.dates().contains(today.minusDays(1))) {
-            replan(event.owner());
+        if (!event.standing().isEmpty()
+                || event.touches(type -> type != FactType.DAY_ADJUSTMENT, today.minusDays(1), today)) {
+            replan(event.userId());
         }
     }
 

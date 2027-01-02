@@ -2,7 +2,7 @@
 title: Fuel (Nutrition)
 type: feature-domain
 status: done
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [fuel, kaja, kaja-score, frontend, data-layer, boop, b4-etel, day-plan, meal-photos, client-ref]
 key_files:
   - api/feature/fuel/fuel.yml
@@ -15,6 +15,8 @@ key_files:
 related: [_platform-data-layer, _platform-design-system, train, today, _platform-notifications, goal-engine, me, character, season]
 ---
 
+> **2027-01-02 — one amount for the seekers too (`mezo-r36n9.585`, slice 6).** The pattern series of sugar, salt, fibre and the NOVA-4 share, and the experts' meal numbers, now follow the eaten amount (`MealMapper.contribution`); before, they added up the label's portion. What the meal pages show did not change.
+>
 > **2027-01-01 — closed texts follow a late meal (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** An edited, added or deleted meal has the day's words, the
 > memoir and the weekly texts written again; they read it from the change log, so the old "changed after" query is gone.
 >

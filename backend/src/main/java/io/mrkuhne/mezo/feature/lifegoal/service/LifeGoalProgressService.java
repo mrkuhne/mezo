@@ -125,6 +125,30 @@ public class LifeGoalProgressService {
         }
     }
 
+    /**
+     * A late log of {@code from} (mezo-r36n9.585): what was already scored from that day on is scored again, the later
+     * days too, because an average rests on the days before it. A day without a stored score is computed when it is
+     * read, so it is left alone; a goal that is not active keeps its history.
+     */
+    @Transactional
+    public void rescore(UUID userId, LocalDate from, LocalDate latestClosed) {
+        goalRepository.findByCreatedByAndDeletedFalseOrderByCreatedAtDesc(userId).stream()
+            .filter(goal -> LifeGoalEntity.STATUS_ACTIVE.equals(goal.getStatus()))
+            .flatMap(goal -> activePillars(goal.getId()).stream())
+            .forEach(pillar -> rescore(userId, pillar, from, latestClosed));
+    }
+
+    private void rescore(UUID userId, LifeGoalPillarEntity pillar, LocalDate from, LocalDate latestClosed) {
+        List<LifeGoalPillarDayEntity> scored = pillarDayRepository
+            .findByPillarIdInAndDayBetweenAndDeletedFalseOrderByDayAsc(List.of(pillar.getId()), from, latestClosed);
+        if (scored.isEmpty()) {
+            return;
+        }
+        SignalWindow window = windowFor(userId, pillar, from.minusDays(PROGRESS_WINDOW_DAYS), latestClosed);
+        scored.forEach(row ->
+            save(row, LifeGoalScorer.scoreDay(pillar.getKind(), pillar.getRule(), row.getDay(), window)));
+    }
+
     /** Aktív célonként: nyíl + 7 napi cél-pont-pötty + mai pillér-számláló. */
     @Transactional(readOnly = true)
     public LifeGoalTodayResponse today(UUID userId) {
@@ -456,6 +480,10 @@ public class LifeGoalProgressService {
                 e.setDay(day);
                 return e;
             });
+        save(entity, score);
+    }
+
+    private void save(LifeGoalPillarDayEntity entity, PillarDayScore score) {
         entity.setValue(score.value());
         entity.setTarget(score.target());
         entity.setBaseline(score.baseline());

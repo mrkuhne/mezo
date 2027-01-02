@@ -23,6 +23,8 @@ related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 > done again (`source` „rerun”) follows its template as that is today, one week or two (`mezo-r36n9.623`). Rules:
 > [`train.md`](train.md) §4 *A–B weeks*.
 
+> **2027-01-02 — reviewed after the phone's day signal (`mezo-r36n9.585`, slice 5).** The season page (`BoopCore/Evad`) reads itself again when a day under it changed (`DayChanges`, [`boop-ios.md`](boop-ios.md) §3); no rule of the season changed.
+
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** `SeasonStandingReader`
 > offers the running season and its goals to the common source. Details: [`lifelog.md`](lifelog.md).
 

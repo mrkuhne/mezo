@@ -2,7 +2,7 @@
 title: Credit — paid tiers (Free/Plus/Pro) and Boop's own credit
 type: feature-domain
 status: in-progress
-updated: 2026-12-27
+updated: 2027-01-02
 tags: [backend, boop, credit, tier, allowance, llm, cost, ios]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/credit
@@ -17,6 +17,8 @@ related: [companion, boop-ios, proactive, character, mail, fuel, _platform-api-b
 ---
 
 # Credit — paid tiers and Boop's own credit — Feature Documentation
+
+> **Reviewed 2027-01-02 (`mezo-r36n9.585`, no credit change):** Keretem reads its meters again through the phone's day signal (`DayChanges`, [`boop-ios.md`](boop-ios.md) §3) instead of a tick of its own. The rewriting of a closed text asks the same gate as its first writing.
 
 > **Change 2026-12-27 (mezo-r36n9.421.76):** the old Keretem, tier chooser and unlock sheet were removed with the old look; the Porcelán screens below are the only ones, and there is no switch any more. Prices, meters and rules did not change.
 

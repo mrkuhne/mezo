@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.TestPlanEnvelope;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
+import io.mrkuhne.mezo.feature.lifelog.service.FindingShelf;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.PatternPopulator;
@@ -51,9 +52,9 @@ class ChatReflectionBlockIT extends AbstractIntegrationTest {
         MessageResponse answer = chatService.sendMessage(owner, conversation.getId(),
                 SendMessageRequest.builder().content("Hogy aludtam az éjjel?").build());
 
-        assertThat(answer.getContent()).contains("[Észrevételek — amit Boop most figyel]");
-        assertThat(answer.getContent())
-                .contains("- Anna után jobban alszol (figyeljük · 4 bejött / 1 nem · bizonyosság 38%)");
+        assertThat(answer.getContent()).contains("[" + FindingShelf.FOUND_HEADER + "]");
+        assertThat(answer.getContent()).containsPattern("- sejtés, amit figyelsz \\(észrevétel · .*ma · még nyitott\\): "
+                + "Anna után jobban alszol \\(4 bejött, 1 nem; bizonyosság 38%\\)");
     }
 
     @Test
@@ -68,6 +69,6 @@ class ChatReflectionBlockIT extends AbstractIntegrationTest {
         MessageResponse answer = chatService.sendMessage(owner, conversation.getId(),
                 SendMessageRequest.builder().content("Hogy aludtam az éjjel?").build());
 
-        assertThat(answer.getContent()).doesNotContain("[Észrevételek");
+        assertThat(answer.getContent()).doesNotContain(FindingShelf.FOUND_HEADER);
     }
 }

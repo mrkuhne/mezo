@@ -16,6 +16,8 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 
 > **2027-01-02 — reviewed after the settled contradictions (`mezo-r36n9.485.25`, no mechanism change).** One new error key in both bundles (parity kept): `COMPANION_FACT_ALREADY_CURRENT` (409).
 
+> **2027-01-02 — one new message (`mezo-r36n9.585`, slice 6).** `COMPANION_METRIC_WITHOUT_SOURCE` in both message files.
+
 > **2027-01-01 — one new message (`mezo-r36n9.585`, slice 4, [`lifelog.md`](lifelog.md)).** `COMPANION_DAY_UNREADABLE` in both message files.
 >
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** The output-language rule is

@@ -72,7 +72,7 @@ ADR: [`0034-measurable-life-goals.md`](../decisions/0034-measurable-life-goals.m
   XP seam on the pillar's own skill, `source_type=LIFE_GOAL`, see below) — see §3/§5/§9. **Plus,
   `mezo-iizd.7`:** `LifeGoalTriggerRules` (the closed 3-source → metric-predicate mapping; 5 sources since Check-in 2.0),
   `LifeGoalTriggerService` (immediate + delayed evaluation over the same predicate),
-  `LifeGoalTriggerListener` (`CheckInSavedEvent` + the new `SportSessionLoggedEvent`),
+  `LifeGoalTriggerListener` (check-ins and sport sessions, through the shared change signal since `mezo-r36n9.585`),
   `LifeGoalEvalJob` also firing the delayed branch, `AppNotificationKind.LIFE_GOAL_PLAN`, and
   `GET /signals` per-source liveness (`daysWithData`/`live`/`fedPillars`) — see §3/§5/§9.
 - **FE:** ✅ the Célok hub (`CelokPage`), the goal detail page (`CelPage`), the five-step
@@ -281,12 +281,12 @@ every day. This is the same "asleep" state `LifeGoalSignalService`'s liveness re
 `status == "active"` goals (the same evaluable definition `LifeGoalProgressService.evaluateDays`
 uses): **`fireImmediate(userId, source, day)`** evaluates every active goal's plans whose
 `trigger.source` matches the fired source, for plans with `delayHours` null/0 — called from
-`LifeGoalTriggerListener`, an `@Async` + `@TransactionalEventListener(AFTER_COMMIT)` component
-(the `FlagEvaluationListener` pattern) on the pre-existing `CheckInSavedEvent`
-(every source in `LifeGoalTriggerRules.CHECKIN_TRIGGERS` — `checkin_energy_lte`, and since Check-in 2.0 `checkin_motivation_lte` + `checkin_mood_lte`) and the NEW `SportSessionLoggedEvent` (`sport_session_logged`), published
-by `SportService.logSportSession` in `feature/train` — AFTER_COMMIT so only a persisted row
-triggers evaluation, `@Async` so a notification can never slow or fail the check-in/sport-session
-response. **`fireDelayed(userId, goal, today)`** evaluates plans with `delayHours > 0` PLUS EVERY
+`LifeGoalTriggerListener`, a `FactChangeListener` ([`lifelog.md`](lifelog.md) §3, `mezo-r36n9.585`): a changed
+`CHECK_IN` day fires every source in `LifeGoalTriggerRules.CHECKIN_TRIGGERS` (`checkin_energy_lte`, and since
+Check-in 2.0 `checkin_motivation_lte` + `checkin_mood_lte`), a changed `SPORT` day fires `sport_session_logged`, for
+today and the three closed days the delayed branch also judges. The dispatcher calls it after the write has landed and
+off the request, so a notification can never slow or fail the check-in/sport-session response. A change is told
+once, so each source is fired on its own: one that fails is logged and the others still run. **`fireDelayed(userId, goal, today)`** evaluates plans with `delayHours > 0` PLUS EVERY
 `ritual_missed` plan regardless of its `delayHours` (absence can only be judged after the day
 closes — there is no "ritual missed" event), against **the same three closed days
 `evaluateDays` rewrites** (yesterday, −2, −3, newest first) — called from
@@ -304,9 +304,8 @@ the first transition only" hold across repeated evaluation.
 import `companion`, `progression` (`ProgressionTaxonomy` — skill-key validation), and `habit`
 (`HabitCatalogService`, via `ObjectProvider`, for habit-key validation — degrades to "cannot
 verify" → reject, rather than a hard Spring-context dependency, when `HABIT_SWITCH` is off).
-**Plus, `mezo-iizd.7`:** `LifeGoalTriggerListener` imports `feature/train`'s
-`SportSessionLoggedEvent` (a plain event-class import, listened on, not called) — the direction
-stays `lifegoal → train` one-way, `train` does not import `lifegoal`.
+`LifeGoalTriggerListener` and `LifeGoalRescoreListener` hear of a new log through `feature/lifelog`, which imports no
+feature; neither `train` nor `biometrics` knows a listener.
 **Nothing may import `lifegoal` back** — the AI propose seam is a port owned by `companion`
 (`companion/LifeGoalProposePort.java`, implemented by `companion/llm/LifeGoalProposeLlmAdapter`)
 that `lifegoal/service/LifeGoalProposeService` calls through an `ObjectProvider`, never the
@@ -651,13 +650,11 @@ permissive than the real API:
 - **← Activity, Needs** (`ActivitySignalSource`, `NeedsRingSignalSource`, this slice).
   *Contract:* `ActivityLogRepository` (rows filtered by `skillKey`, aggregated per day by
   `measure`) and `NeedsDayRepository` (one ring field per closed day) — both read-only, one-way.
-- **← Train** (`SportSessionLoggedEvent`, `mezo-iizd.7`). *Contract:* `LifeGoalTriggerListener`
-  listens for the event `SportService.logSportSession` publishes (AFTER_COMMIT), feeding the
-  `sport_session_logged` trigger source — see §3. One-way (`lifegoal → train`); `train` does not
-  import `lifegoal`.
-- **← Biometrics (check-in)** (`CheckInSavedEvent`, pre-existing, now also consumed by
-  `mezo-iizd.7`'s `LifeGoalTriggerListener` for the `checkin_energy_lte` trigger source — same
-  event the pattern-detection slice already listens to, no new publisher).
+- **← The life log** (`FactsChangedEvent`, `mezo-r36n9.585`; before it two events of train and check-in).
+  *Contract:* `LifeGoalTriggerListener` turns changed `SPORT` and `CHECK_IN` days into the trigger sources of §3;
+  `LifeGoalRescoreListener` has the already scored days of the last fourteen scored again
+  (`LifeGoalProgressService.rescore`) when anything he logged for them changed. It never adds a day the nightly job had
+  not written, and gives no points or notification.
 - **→ AppNotification** (`mezo-iizd.7`, `LifeGoalTriggerService` → `AppNotificationEmitter`).
   *Contract:* `AppNotificationKind.LIFE_GOAL_PLAN` (`life_goal_plan`), feed-only (`familyKey =
   null`, the `WEEKLY_REVIEW_READY` precedent — an existing push category already covers the
@@ -967,7 +964,7 @@ correctly in every golden while being invisible in the app (§9).
   nothing (see §5).
 - **Shipped `mezo-iizd.7`** (spec §.7 + D-3/D-4): ha–akkor trigger evaluation
   (`LifeGoalTriggerRules` + `LifeGoalTriggerService`, immediate branch via
-  `LifeGoalTriggerListener` on `CheckInSavedEvent` + the new `SportSessionLoggedEvent`, delayed
+  `LifeGoalTriggerListener`, delayed
   branch via `LifeGoalEvalJob`) and `AppNotificationKind.LIFE_GOAL_PLAN`; `GET /signals` per-source
   liveness (`daysWithData`/`live`/`fedPillars`, `LifeGoalSignalService`); FE `JelekPage` +
   the hub's Jelek row. **D9 is now fully implemented.**
@@ -1052,8 +1049,7 @@ WeightGoalSignalSource}.java`; `feature/lifegoal/service/LifeGoalProgressService
 service/LifeGoalXpService.java` (the D-1-keyed, hit-only XP seam); `feature/progression/
 lifegoal/LifeGoalSignal.java` (the `applyLifeGoal` signal record). **This slice's triggers +
 liveness (mezo-iizd.7):** `feature/lifegoal/service/{LifeGoalTriggerRules, LifeGoalTriggerService,
-LifeGoalTriggerListener, LifeGoalSignalService}.java`; `feature/train/service/
-SportSessionLoggedEvent.java` (the new event, published by `SportService.logSportSession`);
+LifeGoalTriggerListener, LifeGoalRescoreListener, LifeGoalSignalService}.java`;
 `feature/appnotification/domain/AppNotificationKind.java` (`LIFE_GOAL_PLAN`).
 
 **Tests** — `backend/src/test/java/io/mrkuhne/mezo/feature/lifegoal/{LifeGoalEntityIT,

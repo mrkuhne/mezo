@@ -8,7 +8,6 @@ import io.mrkuhne.mezo.feature.companion.config.ConversationProperties;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.service.PersonalMemorySearchService;
-import io.mrkuhne.mezo.feature.companion.reflection.service.ReflectionPromptBlock;
 import io.mrkuhne.mezo.feature.companion.repository.AiConversationRepository;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
@@ -42,7 +41,6 @@ public class ConversationContextTools {
     private final KnowledgeFactService facts;
     private final PeopleSnapshotBlock people;
     private final ObjectProvider<CharacterPromptSource> character;
-    private final ObjectProvider<ReflectionPromptBlock> reflection;
     private final PersonalMemorySearchService memory;
     private final AiMessageRepository messages;
     private final AiConversationRepository conversations;
@@ -59,7 +57,8 @@ public class ConversationContextTools {
     @Tool(name = "get_personal_context", description = "Személyes háttér rövid, korlátozott összefoglalója; nem a teljes adattár. "
             + "scope=facts (alapértelmezés): megerősített tények — ezek MÁR a kontextusodban vannak "
             + "(MEGERŐSÍTETT TÉNYEK blokk), csak akkor kérd le, ha a blokkot nem látod; people: ismert emberek és kapcsolatuk; "
-            + "character: tárolt karakterleírás; reflections: nyitott észrevételek; today: aktuális "
+            + "character: tárolt karakterleírás; reflections: amit az Atlas eddig megállapított (nyitott sejtések, "
+            + "megfigyelések, kísérletek) és amit már olvasott; today: aktuális "
             + "egészség/nap állapotösszesítő. Használd, amikor a kérdéshez ez a személyes háttér kell. "
             + "Teljes tények/emberek/részletek: read_personal_records(source=knowledge_fact|person|mention|character_dimension). A többi forrás: list_personal_sources.")
     public String personalContext(@ToolParam(required = false, description =
@@ -70,7 +69,7 @@ public class ConversationContextTools {
             case "facts" -> facts.renderPromptBlock(user, areas);
             case "people" -> people.render(user, LocalDate.now(), areas);
             case "character" -> character.getIfAvailable() == null ? "" : character.getObject().render(user, areas);
-            case "reflections" -> reflection.getIfAvailable() == null ? "" : reflection.getObject().render(user, areas);
+            case "reflections" -> snapshot.findings(AiFeature.CHAT, user, ownerToday.today(), areas);
             case "today" -> snapshot.render(AiFeature.CHAT, user, ownerToday.today(), areas);
             default -> "Ismeretlen scope. Használható: facts, people, character, reflections, today.";
         };

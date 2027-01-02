@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.lifelog.context;
 
 import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.FindingType;
 import io.mrkuhne.mezo.feature.lifelog.fact.Privacy;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Predicate;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -53,6 +55,25 @@ public record ContextProfile(String name, Map<Window, Detail> windows, Map<Enum<
 
     public ContextProfile exclude(StandingType type, String reason) {
         return excluding(type, reason);
+    }
+
+    public ContextProfile exclude(FindingType type, String reason) {
+        return excluding(type, reason);
+    }
+
+    /** Only the facts: nothing Atlas concluded or wrote earlier. */
+    public ContextProfile withoutFindings(String reason) {
+        return leavingOut(type -> true, reason);
+    }
+
+    /** The texts he has read are in, what Atlas concluded is not. */
+    public ContextProfile withoutFound(String reason) {
+        return leavingOut(type -> !type.said(), reason);
+    }
+
+    /** What Atlas concluded is in, the texts he has read are not. */
+    public ContextProfile withoutSaid(String reason) {
+        return leavingOut(FindingType::said, reason);
     }
 
     /** The kind is told, his own words about it are not: the feature has them from somewhere else. */
@@ -102,6 +123,15 @@ public record ContextProfile(String name, Map<Window, Detail> windows, Map<Enum<
         return !excluded.containsKey(type);
     }
 
+    public boolean shows(FindingType type) {
+        return !excluded.containsKey(type) && (intimateReason == null || type.privacy() != Privacy.INTIMATE);
+    }
+
+    /** Whether something Atlas concluded about another person may be told here. */
+    public boolean showsPeople() {
+        return shows(FactType.MENTION) && intimateReason == null;
+    }
+
     public boolean showsNoteOf(FactType type) {
         return !wordless.containsKey(type) && (intimateReason == null || type.notePrivacy() != Privacy.INTIMATE);
     }
@@ -127,6 +157,14 @@ public record ContextProfile(String name, Map<Window, Detail> windows, Map<Enum<
 
     public OptionalInt lastDay() {
         return windows.keySet().stream().mapToInt(Window::to).max();
+    }
+
+    private ContextProfile leavingOut(Predicate<FindingType> which, String reason) {
+        ContextProfile rest = this;
+        for (FindingType type : FindingType.values()) {
+            rest = which.test(type) ? rest.exclude(type, reason) : rest;
+        }
+        return rest;
     }
 
     private ContextProfile excluding(Enum<?> type, String reason) {

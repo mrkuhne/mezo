@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,7 +45,6 @@ public class SportService {
     private final SportEventRepository eventRepository;
     private final TrainMapper mapper;
     private final GoalRecomputePort goalRecomputePort;
-    private final ApplicationEventPublisher eventPublisher;
     // The kcal estimate's body inputs come through train's own port — biometrics provides the
     // adapter, so the train slice never imports biometrics (ADR 0012, no new slice cycle).
     private final AthleteBodyPort athleteBodyPort;
@@ -84,23 +82,18 @@ public class SportService {
         applyKcal(createdBy, s, req.getKcalOverride());
 
         // levelUp stays absent: the XP world left the server (mezo-r36n9.97.5).
-        SportSessionResponse base = mapper.toResponse(sportSessionRepository.save(s));
-        // mezo-iizd.7 (spec D-4): a ha–akkor triggerek AFTER_COMMIT reagálnak; a listener @Async
-        // és nyeli a saját hibáit, tehát ez a válasz sem lassulni, sem bukni nem tud tőle.
-        eventPublisher.publishEvent(new SportSessionLoggedEvent(createdBy, s.getDate()));
-        return base;
+        return mapper.toResponse(sportSessionRepository.save(s));
     }
 
     /**
      * Corrects an owned session (Boop Sport Napló, mezo-r36n9.205): the sheet sends every editable field again. An
      * absent date / time / sport keeps the stored value; kcal follows the log rule (override verbatim, else the
-     * estimate again). A {@link SportSessionChangedEvent}, not a logged one: a correction is not a new session.
+     * estimate again).
      */
     @Transactional
     public SportSessionResponse updateSportSession(UUID createdBy, UUID id, SportSessionCreateRequest req) {
         SportSessionEntity s = sportSessionRepository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
             .orElseThrow(OwnershipGuard::notFound);
-        LocalDate before = s.getDate();
         if (req.getSport() != null) {
             s.setSport(req.getSport());
         }
@@ -119,13 +112,7 @@ public class SportService {
         s.setKcal(null);
         s.setKcalIsEstimate(null);
         applyKcal(createdBy, s, req.getKcalOverride());
-        SportSessionResponse saved = mapper.toResponse(sportSessionRepository.save(s));
-        changed(createdBy, before, s.getDate());
-        return saved;
-    }
-
-    private void changed(UUID owner, LocalDate... days) {
-        eventPublisher.publishEvent(new SportSessionChangedEvent(owner, new java.util.HashSet<>(List.of(days))));
+        return mapper.toResponse(sportSessionRepository.save(s));
     }
 
     /** Soft-deletes an owned session (Boop Sport Napló, mezo-r36n9.205); not owned or gone = 404. */
@@ -134,7 +121,6 @@ public class SportService {
         SportSessionEntity s = sportSessionRepository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
             .orElseThrow(OwnershipGuard::notFound);
         sportSessionRepository.delete(s); // @SQLDelete soft-deletes
-        changed(createdBy, s.getDate());
     }
 
     /**
@@ -183,13 +169,10 @@ public class SportService {
         return sportSessionRepository.findByIdAndCreatedByAndDeletedFalse(id, owner).map(mapper::toResponse);
     }
 
-    /** Takes a deletion back: the session as it was, with no new-session event. One of someone else, or never deleted, is untouched. */
+    /** Takes a deletion back: the session as it was. One of someone else, or never deleted, is untouched. */
     @Transactional
     public void restoreSportSession(UUID owner, UUID id) {
-        if (sportSessionRepository.restore(id, owner) > 0) {
-            sportSessionRepository.findByIdAndCreatedByAndDeletedFalse(id, owner)
-                .ifPresent(s -> changed(owner, s.getDate()));
-        }
+        sportSessionRepository.restore(id, owner);
     }
 
     /** One-shot catch-up (mezo-32m82 migration): estimate every live row still missing kcal. */

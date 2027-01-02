@@ -2,7 +2,7 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
@@ -15,6 +15,8 @@ key_files:
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
 
+> **2027-01-02 — The experts count what was eaten (`mezo-r36n9.585`, slice 6).** `CharacterSignalReads.meals` adds up the logged amount (`MealMapper.contribution`), as every page does, instead of the label's portion. `ClaimFindingReader` and `ObservationFindingReader` offer the active claims and the fresh observations to the findings shelf ([`lifelog.md`](lifelog.md) §3); the character engine itself is not told the findings of others.
+>
 > **2026-12-31 — one source for every AI feature, the base (`mezo-r36n9.585`, slice 2).** Every character call is
 > named by an `AiFeature` constant (same stored labels). No behaviour changed. Details: [`lifelog.md`](lifelog.md).
 
@@ -1843,6 +1845,13 @@ investigating.
   reads `TeamEditionReads.gatedEffects`, never `EffectLinkService` directly — the facade owns every
   companion-read seam this collector uses, keeping the collector's own dependency list to one class.
 - **Learning pause — batch gates (mezo-rrjxe, "Most ne tanulj").** A paused local day yields no character observation (`CharacterObservationService.generateForDay`), no council run (`CharacterCouncilService.run`) and no evening edition (`TeamEditionService.run`); a week paused end to end gets no weekly konzílium (`CharacterConferenceService.runWeekly`; a partly paused week keeps its other days), and the monthly deep read does not run while a pause is open. The detectors never see paused text: `CharacterSignalReads` filters journal, gratitude, decision and chat rows (and the log-latency points) created inside a pause. A reply or a feedback answer given during a pause is still stored and still moves its claim (an explicit act), but `CharacterReplyService` and `CharacterFeedbackService` derive no observation from it. `CharacterMaturityJob` is NEUTRAL (it only counts existing claims). Gate test: `LearningPauseCharacterIT`. An edit made during a pause to an older row is caught too: a Postgres trigger writes `learning_pause_taint(table, row)` whenever a prose column changes while a pause is on, and `LearningPauseService.isTainted` / `LearningPauseSql.notPaused(alias, table)` exclude tainted rows (`LearningPauseTaintIT`).
+- **A finished day is looked at again when its signals change (`mezo-r36n9.585`).** The nightly pass used to ask each
+  expert about a day once, so a workout logged two days late, or a corrected night, never reached them.
+  `CharacterRunLog` now keeps the marks of the signals a day was judged on (`detector_keys.seen`: detector key + a digest
+  of its wording). On the nights that follow, `CharacterObservationService.secondLook` runs the detectors again, asks
+  **only the experts whose signal is new or changed**, and takes back an observation whose signal no longer holds,
+  unless the council has already discussed it or he has answered it. An expert that gave no usable answer stays open
+  for the next night; a day judged before this change only gets its marks written down, no new question.
 
 ## 10. Key files
 
