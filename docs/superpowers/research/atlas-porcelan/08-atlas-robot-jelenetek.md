@@ -1,6 +1,7 @@
 # ATLAS · Porcelán, 9. kör: Atlas, a kis robot — jelenetlista
 
-Állapot: **jóváhagyásra vár** (2026-12-31, `mezo-r36n9.611`, ág `spike/atlas-alak-proba`). Kép ebből még nem készült.
+Állapot: **átírva a segítő szerepre** (2027-01-02, `mezo-r36n9.611`, ág `spike/atlas-alak-proba`); a teljes készlethez a
+gazda igenje kell a kinézetre és a tervre. Próbaképek: `screens/p1/`. Az első változat (2026-12-31) a git történetben.
 
 A tulajdonos a próbakör után: „a porcelán nem tetszik őszintén ... nagyon személytelen. kezdek abba az irányba menni,
 hogy inkább az Atlas robotka kéne, a kis duci - tetszik a logo rajta és inkább akkor úgy megcsinálni a rajzokat hogy
@@ -14,45 +15,67 @@ mellkasán a fonott gyűrűvel. Egy alak van mindenkinek, férfi és női válto
 
 ## A szabály, amiből minden jelenet következik
 
-1. **Ami a te tested dolga, azt nem ő csinálja.** Evés, ivás, alvás, mérlegelés, fájdalom: Atlas ilyenkor kiszolgál
-   (odanyújt, előkészít) vagy figyel (mér, jegyzetel).
-2. **Amit egy társ is csinálhat, azt veled csinálja.** Mozgás, tervezés, írás, főzés, bevásárlás: ott van melletted,
-   ugyanazt csinálja vagy segít benne.
-3. **Ahol hozzád szól, rád néz.** Köszönés, beszélgetés, ünneplés: a szeme a nézőn van.
+A gazda a próbaképek után: „most a robot guggol vagy fut ami szerintem furcsa”. A kutatás (`09-atlas-robot-kutatas.md`
+§5) és a második próba ugyanerre jutott, ezért a szabály:
+
+> **Atlas nem edz, nem eszik, nem alszik, nem fárad el. Előkészít, odaad, tart, mér, számol, biztosít, ünnepel, és ott
+> van melletted.**
+
+1. **A napot a felszerelés mutatja, nem az ő mozdulata.** Lábnapon súlytárcsa, futásnál stopper és kulacs.
+2. **Mozogni ott mozog, ahol ez jelenlét vagy közös játék, nem erőkifejtés:** melletted sétál, feléd passzolja a labdát.
+3. **Ahol hozzád szól, rád néz.** Köszönés, beszélgetés, ünneplés: a szeme a nézőn van. Testadatnál a tárgyra néz, és
+   a számra soha nem reagál.
 4. **A bejelentkezésnél nem eljátssza az állapotodat, hanem reagál rá.** Rossz válaszra törődik, jóra veled örül.
-5. **A szemnek mindig van célja:** te, vagy az a tárgy, amivel éppen foglalkozik. Az érzelmet a szem formája adja
-   (kerek, félhold, lehunyt ív), szája nincs.
-6. **Az anyag és a színek a mostaniak:** matt porcelán, palakék, tört fehér; nyugodt, nem rajzfilmes. A gyűrű minden
+5. **Az arc: két kerek, meleg fényű szem sötét közepekkel, száj nélkül** (a gazda döntése, 2027-01-02: „mehetünk az
+   A-val”). A szájas változat a törődő jelenetben szomorúnak látszott. Az érzelmet a szem formája és a testtartás adja.
+6. **Egy tárgy jelenetenként,** a kezében vagy közvetlenül mellette. Széles vagy mögé tett tárgy (rúd állványon,
+   bicikli) nem kell: a kártyán aprónak mutatja, vagy a kivágás félbevágja.
+7. **A teste végig a kis duci:** széles törzs, rövid láb, egész alakos képen is.
+8. **Az anyag és a színek a mostaniak:** matt porcelán, palakék, tört fehér; nyugodt, nem rajzfilmes. A gyűrű minden
    képen ott van a mellkasán.
 
-Jelölés a táblázatokban: **K** kiszolgál · **F** figyel, mér · **V** veled csinálja · **R** rád néz · **E** együttérez.
+Jelölés a táblázatokban: **K** előkészít, odaad · **F** figyel, mér · **V** veled tart (jelenlét vagy közös játék) ·
+**R** rád néz · **E** együttérez.
+
+## A két apró mozgás (a gazda ötlete, 2027-01-02)
+
+„legyen olyan ahol picit ragyog az atlasz logó … képekből de mondjuk megvan két féle animáció / mozgás”. Kipróbálva a
+reggeli jeleneten, a valódi Ma oldalon (`screens/p1/atlas-mozgas.gif`, `atlas-mozgas-allapotok.jpg`):
+
+- **Pislogás:** 3–5 másodpercenként egy pillanatra lehunyja a szemét, néha kétszer egymás után.
+- **A logó felragyog:** a mellkasi gyűrű néhány másodpercenként lassan kifényesedik, majd visszahalványul.
+- Mindkettő **állóképből** van: jelenetenként két kis pótkép (csak a sisak lehunyt szemmel, csak a gyűrű fénnyel),
+  pontosan az alapképre illesztve, így semmi más nem mozdul. Videó nem kell hozzá.
+- Nem mozog csökkentett mozgásnál, alacsony töltöttségű módban és a legnagyobb betűméretnél (ott az alak nincs is).
+- Nyitott kérdés a tervhez: minden jeleneten legyen-e mindkettő, vagy a ragyogás csak ott, ahol Atlas hozzád szól.
+  Az ára a 11. részben.
 
 ## 1. Főoldalak (6)
 
 | Jelenet | Hol látszik | Most az ember | Atlas | |
 |---|---|---|---|---|
-| `reggel` | Ma, reggel | nyújtózik | Veled nyújtózik, szeme lehunyt, elégedett ív | V |
+| `reggel` | Ma, reggel | nyújtózik | Integet neked, a másik kezében egy pohár citromos vizet hoz (próbakép megvan) | K |
 | `este` | Ma, este | teát tart | Gőzölgő bögrét nyújt feléd | K |
 | `etel` | Étel főkártya | salátás tálat tart | Két kézzel eléd tartja a tálat, rád néz | K |
 | `iras` | Napló írós kártya | törökülésben ír | Törökülésben ül, füzet az ölében, ceruza a kezében, felnéz rád: várja, mit mondasz | F |
 | `test` | Test főkártya | tükör előtt áll | Mérőszalaggal a nyakában, csipeszes táblát tart, rád néz | F |
-| `piheno` | Edzés, pihenőnap | párnának dőlve ül | Nagy párnának dőlve ül, lábát kinyújtja, szeme félhold | V |
+| `piheno` | Edzés, pihenőnap | párnának dőlve ül | Nagy párnát igazít meg neked, takaró a karján (próbakép megvan) | K |
 
 ## 2. Edzésnapok (13)
 
-Az izomcsoportot eddig az ember teste mutatta. Atlasnál a **mozdulat** mutatja a napot: ő a társad, aki veled edz.
+Az izomcsoportot eddig az ember teste mutatta. Atlasnál a **felszerelés** mutatja a napot: ő készíti elő és adja a kezedbe.
 
 | Jelenet | Most az ember | Atlas | |
 |---|---|---|---|
-| `vall` | vállból nyom kézisúllyal | Ugyanez, két kis súlyzóval a feje fölött | V |
-| `hat` | lehúzás gépen | Lehúzza a rudat a csigás gépen | V |
+| `vall` | vállból nyom kézisúllyal | Két kézzel feléd nyújt egy kézisúlyzót | K |
+| `hat` | lehúzás gépen | A lehúzó fogantyúját tartja feléd két kézzel | K |
 | `mell` | fekvenyomás | A pad mögött áll, két kézzel a rúd alá tart: biztosít téged | K |
-| `lab` | guggolás rúddal | Guggol, rúddal a vállán | V |
-| `far` | kitörés | Kitörésben lép | V |
-| `kar` | bicepszhajlítás | Hajlított rudat emel | V |
-| `torzs` | törzsfordítás ülve | Ül, labdával fordul oldalra | V |
-| `ugras` | dobozra ugrik | A levegőben van a doboz fölött | V |
-| `suly` | felhúzás (ez a tartalék is) | Felhúzás, a próbakör képe szerint | V |
+| `lab` | guggolás rúddal | Álló súlytárcsa mellett áll, a kezével hív (próbakép megvan) | K |
+| `far` | kitörés | Erősítő gumiszalagot nyújt feléd két kézzel | K |
+| `kar` | bicepszhajlítás | Rövid hajlított rudat tart a két tenyerén, átadja | K |
+| `torzs` | törzsfordítás ülve | Feléd nyújtja a tömött labdát | K |
+| `ugras` | dobozra ugrik | Az ugródoboz mellett áll, stopperrel a kezében | F |
+| `suly` | felhúzás (ez a tartalék is) | Edzőnaplóval és ceruzával áll, mellette egy kézisúlyzó: kész számolni | F |
 | `terem` | súlyzót választ az állványnál | Az állványról feléd nyújt egy súlyzót | K |
 | `szunet` | padon pihen két sorozat között | Stopperrel a kezében ül a padon, a kijelzőt nézi | F |
 | `kesz` | törölközővel a nyakában áll | Törölközőt és kulacsot nyújt feléd | K |
@@ -63,16 +86,16 @@ Az izomcsoportot eddig az ember teste mutatta. Atlasnál a **mozdulat** mutatja 
 | Jelenet | Most az ember | Atlas | |
 |---|---|---|---|
 | `roplabda` | ugrik, leütés előtt | Két kézzel feladja a labdát neked | V |
-| `futas` | fut | Fut melletted, a szeme előre néz | V |
-| `joga` | harcos póz | Harcos pózban áll a szőnyegen | V |
+| `futas` | fut | Stopperrel és kulaccsal vár, a futócipőd mellette (próbakép megvan) | F |
+| `joga` | harcos póz | Kigurítja neked a szőnyeget | K |
 | `tura` | hegynek megy | Kis hátizsákkal lép fel egy kőre, visszanéz rád | V |
-| `bicikli` | országúti biciklin ül | Biciklin ül, kis sisakkal | V |
+| `bicikli` | országúti biciklin ül | Két kézzel feléd nyújtja a sisakot | K |
 | `uszas` | úszószemüveget igazít | A medence széléről törölközőt tart, rád vár | K |
 | `foci` | labdát vezet | Lábbal feléd gurítja a labdát | V |
 | `kosar` | tempót dob | Feléd passzolja a kosárlabdát | V |
-| `tenisz` | tenyerest üt | Ütővel áll, labdát dob fel neked | V |
-| `trx` | hevederen húzódzkodik | A hevederen húzza magát | V |
-| `cross` | kettlebellt lendít | Kettlebellt lendít | V |
+| `tenisz` | tenyerest üt | Teniszlabdát nyújt feléd, a hóna alatt az ütőd | K |
+| `trx` | hevederen húzódzkodik | Feléd tartja a heveder két fogantyúját | K |
+| `cross` | kettlebellt lendít | Két kézzel eléd teszi a füles súlyt | K |
 | `sport` (tartalék) | cipőt köt | Feléd nyújt egy pár edzőcipőt | K |
 
 ## 4. Testadatok és pontszámok (8)
@@ -93,8 +116,8 @@ Az izomcsoportot eddig az ember teste mutatta. Atlasnál a **mozdulat** mutatja 
 | Jelenet | Most az ember | Atlas | |
 |---|---|---|---|
 | `etkezik` | villával eszik | Megterít: tányért és villát tesz eléd | K |
-| `fozes` | serpenyőben kever | Serpenyőt ráz, kis köténnyel | V |
-| `bevasarlas` | papírzacskót visz | Teli papírzacskót cipel két kézzel | V |
+| `fozes` | serpenyőben kever | Serpenyőt ráz, kis köténnyel (segítő munka, marad) | K |
+| `bevasarlas` | papírzacskót visz | Teli papírzacskót hoz két kézzel (segítő munka, marad) | K |
 | `kamra` | befőttesüveget néz | Üveget tart a szeme elé, a listát pipálja | F |
 | `recept` | szakácskönyvet olvas | Nyitott szakácskönyvet tart feléd, ujjával a sorra mutat | K |
 | `foto` | lefotózza a tányért | Kis fényképezőgéppel a tányér fölé hajol | F |
@@ -118,7 +141,7 @@ Az izomcsoportot eddig az ember teste mutatta. Atlasnál a **mozdulat** mutatja 
 |---|---|---|---|---|
 | `tervez` | Rutin, Keretem | táblagéppel tervez | Táblagépet tart, tollal jelöl, felnéz rád | F |
 | `naptar` | A heted, lapok | naptárlapot tart | Nagy naptárlapot tart maga elé, kikukucskál mögüle | R |
-| `szokas` | Szokások | növényt locsol | Kis kannával cserepes növényt locsol | V |
+| `szokas` | Szokások | növényt locsol | Kis kannával cserepes növényt locsol (segítő munka, marad) | K |
 | `beszelget` | beszélgetés üres lapja | telefonba beszél | Előredől, egyik kezét a „füléhez” emeli: hallgat téged | R |
 | `profil` | fiók | karba tett kézzel áll | Egyenesen áll, integet | R |
 | `osszekotes` | óra és Egészség összekötése | órát igazít a csuklóján | Okosórát tart feléd, az ujjával megérinti | K |
@@ -183,11 +206,20 @@ A korábbi gyöngy (Atlas régi jele) ezekről a képekről eltűnik, mert Atlas
 | **Összesen** | **102** (ma 203 van: ugyanezek férfi és női változatban, plusz a közös kép) |
 
 Becslés: 102 kép, nagyjából minden harmadik újragyártva, plusz Atlas rögzített „személyi lapja” (elölről, oldalról, öt
-tekintet): **kb. 4–6 dollár**. A próbakör keretéből 0,66 dollár maradt; a teljes készlethez új keret kell.
+tekintet): **kb. 4–6 dollár**.
 
-## 12. A sorrend, ha a lista rendben van
+A két apró mozgás pótképei (3 cent darabja, a próbán mindkettő elsőre jó lett):
 
-1. Atlas személyi lapja és hat próbajelenet az új szerepekből (egy-egy K, F, V, R, E és egy teljes képernyős), a
-   maradék 0,66 dollárból, a valódi kártyákon megmutatva.
-2. A te igened a kinézetre és a tervre, az új kerettel.
+| Változat | Pótkép | Ára |
+|---|---|---|
+| Pislogás és ragyogás minden jeleneten | kb. 200 | kb. 6–7 dollár |
+| Pislogás mindenhol, ragyogás csak ahol Atlas hozzád szól (kb. 20 jelenet) | kb. 120 | kb. 4 dollár |
+
+A próbakör 1,50 dolláros kerete elfogyott (1,50 / 1,50); a teljes készlethez új keret kell.
+
+## 12. A sorrend
+
+1. Kész: Atlas személyi lapja, hét próbajelenet, a kutatás, a második próba (arc és segítő szerep), a két apró mozgás
+   próbája. Mind a valódi kártyákon megmutatva.
+2. A gazda igenje a kinézetre és a tervre, az új kerettel (`docs/superpowers/plans/2026-12-31-atlas-robot-kepek.md`).
 3. A teljes készlet, minden kép átnézve; az appban a férfi és női választás megszűnik; minden oldal végignézve.

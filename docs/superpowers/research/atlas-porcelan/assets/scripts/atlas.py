@@ -97,6 +97,15 @@ def main():
             jobs.append(job(f'atlas-arc-{f}', [IDENT], 'The robot from image 1, exactly the same character in exactly the same standing pose, the same body, colours and '
                             f'chest emblem: {ATLAS.format(face=FACES[f])} Change only what the visor shows, as described. {YOU}, friendly. The whole body from head to '
                             'feet is inside the picture, facing the viewer straight on. ' + STYLE.format(cut=''), '3:4', f'Atlas face variant {f}'))
+    elif sys.argv[1] == 'motion':  # two extra stills of a finished scene, for the app's own motion: a blink and a glowing chest ring
+        scene = sys.argv[2]; ref = f'raw/p1/pc-fig-{scene}-atlas-p1.webp'; ratio = SCENES[scene][0]; tag = f'p1-atlas-mozgas-{scene}'
+        same = ('Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and plain background, '
+                'every detail in exactly the same place and size. The only change: ')
+        keep = ' Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.'
+        jobs = [job(f'{scene}-atlas-pislog', [ref], same + 'both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing oval eye there is one short '
+                    'thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth.' + keep, ratio, f'Atlas motion still: {scene}, eyes closed'),
+                job(f'{scene}-atlas-ragyog', [ref], same + 'the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are '
+                    'brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay open exactly as in image 1.' + keep, ratio, f'Atlas motion still: {scene}, chest ring glowing')]
     else:
         jobs, tag = [], 'p1-atlas-' + '-'.join(a.replace('#', 'v').replace('@', '') for a in sys.argv[1:])[:60]
         for spec in sys.argv[1:]:

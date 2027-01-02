@@ -160,3 +160,16 @@ Igen, két szinten érdemes gondolkodni. Az árak 2027-01-02-i listaárak, gyár
 - **Amire a teljes készletnél figyelni kell:** egész alakos képen Atlas nyúlánkabb lesz, mint a közeli képeken; a leírásba be kell
   írni, hogy a teste szélesebb, a lába rövid. A háttérbe tett nagy tárgyat (guggolóállvány) a kivágás félbevágja: egy jelenet, egy
   kézben tartott vagy mellette álló tárgy.
+
+## 8. A két apró mozgás próbája (2027-01-02, `screens/p1/atlas-mozgas.gif`, `atlas-mozgas-allapotok.jpg`)
+
+A gazda az arcok közül az A-t választotta (száj nélkül), és ötletet adott: ne csak pislogjon, hanem „legyen olyan ahol
+picit ragyog az atlasz logó … képekből … két féle animáció”. Kipróbálva a reggeli segítő jeleneten, a valódi Ma oldalon:
+
+- Két pótkép készült a kész jelenetből (lehunyt szem; fénylő mellkasi gyűrű), 6 centből, mindkettő elsőre jó. A modell
+  a kép többi részét képpontra a helyén hagyta; a kivágás az alapkép körvonalát kapja, és csak a sisak, illetve a
+  gyűrű marad meg belőle, így váltáskor semmi más nem mozdul.
+- Az app a pótképet az alapképre teszi: pislogás 3–5 másodpercenként 0,13 másodpercre (néha kétszer), a gyűrű 5–8
+  másodpercenként lassan felfénylik és visszahalványul. Csökkentett mozgásnál és alacsony töltöttségű módban áll.
+- Videó, háttéreltávolítás és átalakítás nem kell hozzá; a valódi mozgású kiemelt klipek (integetés, ételhozás) külön
+  kérdés maradnak (6. rész).

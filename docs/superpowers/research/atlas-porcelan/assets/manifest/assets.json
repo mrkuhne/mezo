@@ -18073,5 +18073,87 @@
     },
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-reggel-s-atlas-pislog-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Atlas motion still: reggel-s, eyes closed",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and plain background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing oval eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "input": {
+      "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and plain background, every detail in exactly the same place and size. The only change: both of his eyes are closed in a calm blink: in the dark visor, in place of each glowing oval eye there is one short thin softly glowing warm horizontal line, very slightly arched, like a gently closed eyelid. No open eyes, no mouth. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2d620-e27d-7700-9315-4bc9477edeb5",
+    "generated_at": "2027-01-02T11:20:21.133Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-reggel-s-atlas-pislog-p1.webp",
+    "bytes": 535479,
+    "references": [
+      "raw/p1/pc-fig-reggel-s-atlas-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/pc-fig-reggel-s-atlas-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-reggel-s-atlas-ragyog-p1",
+    "round": "p1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Proba"
+    ],
+    "purpose": "Atlas motion still: reggel-s, chest ring glowing",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and plain background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay open exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+    "input": {
+      "prompt": "Image 1 again, unchanged: exactly the same picture, the same robot in the same pose, the same framing, objects, colours, light and plain background, every detail in exactly the same place and size. The only change: the small ring emblem in the middle of his chest is lit from within and glows softly: its five pastel bands are brighter and luminous, and a soft warm halo of light spreads a little around the ring onto his chest. His eyes stay open exactly as in image 1. Nothing else changes. One robot only, no person, no text, no logo other than the ring on his chest.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2d620-e27d-7e32-8932-047c154d8a15",
+    "generated_at": "2027-01-02T11:20:21.532Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/p1/pc-fig-reggel-s-atlas-ragyog-p1.webp",
+    "bytes": 539974,
+    "references": [
+      "raw/p1/pc-fig-reggel-s-atlas-p1.webp"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/p1/pc-fig-reggel-s-atlas-p1.webp"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

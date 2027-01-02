@@ -167,3 +167,11 @@ light point, `atlas-arc-c` with a small mouth line), five helper scenes (`lab-s`
 `piheno-s`) and two scenes with the mouth face (`etel-atlas-c`, `kihagy-atlas-c`). Cut for the trial switch
 `-pcCast segito` as `pc-fig-{lab,futas,reggel,piheno}-robot-s` (`lab` from `lab-t`: the stand behind him in `lab-s` was
 cut in half). Round p1 stands at 47 pictures, 1.44 of 1.50 USD; ledger total 13.383 USD. Nothing is in the shipped app.
+
+## Round p1, motion trial: blink and glowing ring (2027-01-02)
+
+Owner's idea: two small motions made from still pictures. Two edits of the finished `reggel-s` picture
+(`atlas.py motion reggel-s`): `pc-fig-reggel-s-atlas-pislog-p1` (eyes closed) and `-ragyog-p1` (chest ring lit), 0.06 USD,
+both right first time and pixel-aligned with the base. `scripts/motion-cut.py` gives them the base picture's matte and
+keeps only the changed part: `cut/r8/pc-fig-reggel-robot-s-pislog.png`, `-ragyog.png` (the base `pc-fig-reggel-robot-s`
+was re-cut from the same matte). Round p1: 49 pictures, 1.50 of 1.50 USD; ledger total 13.443 USD.
