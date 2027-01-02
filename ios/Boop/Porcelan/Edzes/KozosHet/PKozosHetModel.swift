@@ -1,0 +1,142 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+// ATLAS · Porcelán — one shared week of gym and sport (`mezo-r36n9.640`, spec 2027-01-02): plain values the week card,
+// the session page, the editor and the history draw from. Views only draw; the callers hand them closures.
+
+/// One session of the week, gym or sport alike.
+struct HetAlkalom: Equatable, Identifiable {
+    enum State: Equatable { case planned, done, missed, skipped, recorded }
+    var id: String
+    var date: String
+    /// nil = gym.
+    var sport: SportKind?
+    var name: String
+    var time: String?
+    var minutes: Int?
+    var state: State = .planned
+    /// Logged or measured without being in the plan: it shows, but raises neither number of the count.
+    var extra = false
+    var match = false
+    var place: String?
+    /// What was logged.
+    var rpe: Int?
+    var load: Int?
+    var kcal: Int?
+    var pulse: Int?
+    var sets: Int?
+    var shoulder: Int?
+    var note: String?
+    var fromWatch = false
+    /// „Fáradt voltam": the reason of a skip he made.
+    var skipReason: String?
+    /// Atlas's one sentence about this session, with its „miért?".
+    var atlas: String?
+
+    var gym: Bool { sport == nil }
+    var hue: PCHue { gym ? PEdzes.gym : PEdzes.sport }
+    var symbol: String {
+        switch sport {
+        case nil: "dumbbell.fill"
+        case .volleyball: "volleyball.fill"
+        case .running, .hike, .walking: "figure.run"
+        default: "stopwatch.fill"
+        }
+    }
+
+    /// „18:00 · 120 perc"
+    var when: String {
+        [time.map(hetClock), minutes.map { "\($0) perc" }].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    var stateWord: String {
+        switch state {
+        case .planned: "tervben"
+        case .done: extra ? "megvolt, terven kívül" : "megvolt"
+        case .missed: "kimaradt"
+        case .skipped: "kihagyva"
+        case .recorded: "az órád mérte, még kiegészítheted"
+        }
+    }
+    var spoken: String { [name, time.map { "\(hetClock($0))-kor" }, minutes.map { "\($0) perc" }, stateWord].compactMap { $0 }.joined(separator: ", ") }
+}
+
+struct HetNap: Equatable, Identifiable {
+    var date: String
+    var items: [HetAlkalom]
+    var isToday = false
+    var isSelected = false
+    var id: String { date }
+    var index: Int { sportLegacyWeekday(date) ?? 0 }
+    var name: String { sportDayNames[index] }
+
+    /// The one mark of a layer on the closed card: done wins over planned, planned over missed.
+    func mark(gym: Bool) -> HetAlkalom.State? {
+        let s = items.filter { $0.gym == gym }.map(\.state)
+        if s.contains(.recorded) || s.contains(.done) { return .done }
+        if s.contains(.planned) { return .planned }
+        if s.contains(.missed) { return .missed }
+        return s.first
+    }
+    var spoken: String {
+        "\(name)\(isToday ? ", ma" : ""): " + (items.isEmpty ? "pihenőnap" : items.map(\.spoken).joined(separator: "; "))
+    }
+}
+
+/// Done of planned: gym, sport and one-off events together, without the skipped ones; an extra raises neither.
+func hetCount(_ days: [HetNap]) -> (done: Int, planned: Int) {
+    let all = days.flatMap(\.items).filter { !$0.extra && $0.state != .skipped }
+    return (all.filter { $0.state == .done || $0.state == .recorded }.count, all.count)
+}
+
+/// „7:00" from „07:00".
+func hetClock(_ t: String) -> String { t.hasPrefix("0") ? String(t.dropFirst()) : t }
+
+/// „csütörtök, december 10."
+func hetDayLine(_ date: String, today: String) -> String {
+    let d = sportLegacyWeekday(date).map { sportDayNames[$0].lowercased() } ?? ""
+    return date == today ? "Ma, \(d)" : "\(d.prefix(1).uppercased() + d.dropFirst()), \(hetMonthDay(date))"
+}
+
+func hetMonthDay(_ date: String) -> String {
+    let months = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"]
+    let p = date.split(separator: "-").compactMap { Int($0) }
+    guard p.count == 3, (1...12).contains(p[1]) else { return date }
+    return "\(months[p[1] - 1]) \(p[2])."
+}
+
+/// The gym's weekly start times: the days come from the mezociklus, only the time is his.
+struct HetKondiNap: Equatable, Identifiable {
+    var dayOfWeek: Int
+    var time: String
+    var minutes: Int
+    var id: Int { dayOfWeek }
+}
+
+/// The seven days of a week as small letters, the chosen ones lit in the layer's colour.
+struct HetDayDots: View {
+    let days: Set<Int>
+    let hue: PCHue
+    @ScaledMetric(relativeTo: .subheadline) private var box: CGFloat = 30
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<7, id: \.self) { d in
+                let on = days.contains(d)
+                Text(sportDayTiles[d]).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(on ? hue.text : PC.ink3.opacity(0.7))
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity, minHeight: box)
+                    .background { if on { RoundedRectangle(cornerRadius: 10, style: .continuous).fill(hue.strong.opacity(0.22)) } }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityHidden(true)
+    }
+}
+
+/// „hétfőn, kedden és pénteken"
+func hetDaysSpoken(_ days: Set<Int>) -> String {
+    let n = days.sorted().map { sportDayNames[$0].lowercased() }
+    return n.count < 2 ? n.joined() : n.dropLast().joined(separator: ", ") + " és " + n.last!
+}
