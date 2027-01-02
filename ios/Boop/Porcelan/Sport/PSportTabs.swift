@@ -447,7 +447,7 @@ struct PSportTest: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
-                let figures = sportTestFigures(b, gaps: gaps)
+                let figures = head ? sportTestFigures(b, gaps: gaps) : []
                 if !figures.isEmpty { PSportFigures(figures: figures) }
             }
         }

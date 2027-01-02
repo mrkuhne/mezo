@@ -31,7 +31,7 @@ struct PTerhelesPage: View {
                 } else {
                     chart(load)
                     week(load)
-                    if let sentence { PCAtlasNote(text: sentence, door: why == nil ? nil : "Miért?", onOpen: why) }
+                    if let sentence { HetUzenet(text: sentence, why: why) }
                 }
             } else if failed {
                 PSportProblem(title: "A terhelésedet most nem érem el", text: "A szerver most nem válaszolt.", retry: retry)
@@ -80,13 +80,13 @@ struct PTerhelesPage: View {
             line("Sport", gym: false, minutes: totals?.sportMinutes, load: now?.sportLoad)
             if let all = totals?.movementMinutes {
                 PCRule(inset: PCCalm.rowInset)
-                HetSor(name: "Összes mozgás", value: sportLength(all))
+                HetSor(name: "Összes mozgás", value: hetLength(all))
             }
         }
     }
 
     private func line(_ name: String, gym: Bool, minutes: Int?, load: Int?) -> some View {
-        HetSor(name: name, value: [minutes.map(sportLength), load.map { "\($0) pont" }].compactMap { $0 }.joined(separator: " · "))
+        HetSor(name: name, value: [minutes.map(hetLength), load.map { "\($0) pont" }].compactMap { $0 }.joined(separator: " · "))
     }
 }
 
@@ -198,7 +198,7 @@ struct PElozmenyekPage: View {
     }
 
     private func summary(_ i: [HetAlkalom]) -> String {
-        "\(i.count) alkalom · \(sportLength(i.compactMap(\.minutes).reduce(0, +)))"
+        "\(i.count) alkalom · \(hetLength(i.compactMap(\.minutes).reduce(0, +)))"
     }
 
     private func group(_ title: String, _ line: String?, _ items: [HetAlkalom], opens: Bool) -> some View {
@@ -220,17 +220,18 @@ struct PElozmenyekPage: View {
     }
 
     private func facts(_ a: HetAlkalom) -> String {
-        [a.minutes.map { "\($0) perc" }, a.rpe.map { "\($0) / 10 nehéz" }, a.load.map { "\($0) pont" }].compactMap { $0 }.joined(separator: " · ")
+        [a.rpe.map { "nehézsége \($0) / 10" }, a.load.map { "terhelése \($0) pont" }].compactMap { $0 }.joined(separator: " · ")
     }
     private func dayName(_ a: HetAlkalom) -> String { "\(sportLegacyWeekday(a.date).map { sportDayNames[$0] } ?? ""), \(hetMonthDay(a.date))" }
-    private func spoken(_ a: HetAlkalom) -> String { [a.name, dayName(a), facts(a), a.note].compactMap { $0 }.joined(separator: ", ") }
+    private func dayShort(_ a: HetAlkalom) -> String? { sportLegacyWeekday(a.date).map { sportDayNames[$0] } }
+    private func spoken(_ a: HetAlkalom) -> String { [a.name, dayName(a), a.minutes.map { "\($0) perc" }, facts(a).isEmpty ? nil : facts(a), a.note].compactMap { $0 }.joined(separator: ", ") }
 
     private func row(_ a: HetAlkalom, opens: Bool) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            PCSymbol(a.symbol, size: 22).foregroundStyle(a.hue.strong).frame(width: 26).padding(.top, 1)
+            PCLeadIcon(fallback: a.symbol, hue: a.hue, size: 24).padding(.top, 1)
             VStack(alignment: .leading, spacing: 3) {
                 Text(a.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                Text(dayName(a)).font(PCFont.body).foregroundStyle(PC.ink2)
+                Text([dayShort(a), a.minutes.map { "\($0) perc" }].compactMap { $0 }.joined(separator: " · ")).font(PCFont.body).foregroundStyle(PC.ink2)
                 if !facts(a).isEmpty { Text(facts(a)).font(PCFont.body).foregroundStyle(PC.ink2) }
                 if let n = a.note { Text(n).font(PCFont.body).italic().foregroundStyle(PC.ink2).lineLimit(1) }
             }

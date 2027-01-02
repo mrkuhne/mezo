@@ -20,8 +20,8 @@ struct HetKozos {
 struct PHetKartya: View {
     let days: [HetNap]
     @Binding var open: Bool
-    /// The day comes up on the deck.
-    let onPick: (String) -> Void
+    /// The day comes up on the deck, turned to the tapped session (nil = a rest day).
+    let onPick: (String, HetAlkalom?) -> Void
     let onPlan: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -35,7 +35,9 @@ struct PHetKartya: View {
                     VStack(alignment: .leading, spacing: 18) {
                         PCCardHead(fallback: "calendar", hue: PEdzes.gym, name: "A heti terv", end: .symbol(open ? "chevron.up" : "chevron.down"))
                         value
-                        if !open { marks.transition(.opacity) }
+                        if !open {
+                            VStack(alignment: .leading, spacing: 14) { marks; HetKulcs() }.transition(.opacity)
+                        }
                     }
                     .padding(.horizontal, PCCalm.rowInset).padding(.top, PCCalm.padding).padding(.bottom, open ? 8 : 18)
                     .contentShape(Rectangle())
@@ -102,7 +104,7 @@ struct PHetKartya: View {
                 .padding(.horizontal, PCCalm.rowInset).padding(.top, 14).padding(.bottom, 2)
                 .accessibilityAddTraits(.isHeader)
             if d.items.isEmpty {
-                Button { onPick(d.date) } label: {
+                Button { onPick(d.date, nil) } label: {
                     Text("Pihenőnap").font(PCFont.body).foregroundStyle(PC.ink3)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .padding(.horizontal, PCCalm.rowInset).contentShape(Rectangle())
@@ -111,7 +113,7 @@ struct PHetKartya: View {
                 .accessibilityLabel("\(d.name), pihenőnap")
             }
             ForEach(d.items) { i in
-                Button { onPick(d.date) } label: { row(i) }
+                Button { onPick(d.date, i) } label: { row(i) }
                     .buttonStyle(PCPress())
                     .accessibilityElement(children: .ignore).accessibilityLabel("\(d.name), \(i.spoken)")
                     .accessibilityHint("Megmutatja a napot").accessibilityAddTraits(.isButton)
@@ -121,7 +123,7 @@ struct PHetKartya: View {
 
     private func row(_ i: HetAlkalom) -> some View {
         HStack(spacing: 12) {
-            PCSymbol(i.symbol, size: 20).foregroundStyle(i.hue.strong).frame(width: 26)
+            PCLeadIcon(fallback: i.symbol, hue: i.hue, size: 22)
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 2) { name(i); clock(i) }
                 Spacer(minLength: 8)

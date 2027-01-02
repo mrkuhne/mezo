@@ -24,6 +24,9 @@ struct PEdzesView: View {
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(\.openAccount) private var openAccount
     @State private var weekListOpen = PEdzesView.reviewWeekOpen
+    /// The session tapped in „A heti terv": the deck turns to its card.
+    @State private var wanted: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Simulator review: `-pcWeekOpen YES` opens „A heti terv".
     private static var reviewWeekOpen: Bool {
@@ -43,19 +46,29 @@ struct PEdzesView: View {
     private var sex: String? { testadatok?.profile?.sex }
 
     var body: some View {
+        ScrollViewReader { proxy in page(proxy) }
+    }
+
+    private func page(_ proxy: ScrollViewProxy) -> some View {
         PCPage(tab: .edzes, lean: .warm, shelfAfter: 14) {
             PCHeader(isToday: shownIsToday, day: pcDate(selectedYmd), onCalendar: actions.calendar, onSettings: openAccount, onToday: backToToday) {
                 // Edzés keeps its own control: „Mi van a termemben" (the gym's equipment sheet)
                 PCRoundButton("slider.horizontal.3", label: "Mi van a termemben", size: 40, weight: .regular, action: actions.openSettings)
             }
         } content: {
-            deck.pcLandscape(.canyon)
+            deck.pcLandscape(.canyon).id("nap")
             PEdzesBlock(mezo: model.mezo, hasPrimary: model.today.primary != .none, onOpen: actions.openMezo,
                         onBuild: actions.buildOrStart)
             PEdzesFree(actions: actions, onHistory: het?.openHistory)
             PEdzesHeted(loads: model.loads, onOpen: het?.openLoad)
             if let het, let days = het.days {
-                PHetKartya(days: days, open: $weekListOpen, onPick: actions.pickDay, onPlan: het.openPlan)
+                PHetKartya(days: days, open: $weekListOpen, onPick: { date, item in
+                    actions.pickDay(date)
+                    // after the day's cards are in: the row cannot turn to a card it does not have yet
+                    wanted = nil
+                    Task { wanted = item.map { $0.gym ? "training" : $0.id } }
+                    withAnimation(reduceMotion ? nil : PCMotion.component) { proxy.scrollTo("nap", anchor: .top) }   // the day stands up there: a tap must be seen
+                }, onPlan: het.openPlan)
             } else {
                 PEdzesWeekPlan(days: model.week, open: $weekListOpen, onPick: actions.pickDay, onSport: actions.openSport)
             }
@@ -129,7 +142,8 @@ struct PEdzesView: View {
         } else if cards.count == 1, let only = cards.first {
             dayCard(only)
         } else if !cards.isEmpty {
-            PCCarousel(items: cards, pageWidthFraction: 0.86) { dayCard($0) }
+            PCCarousel(items: cards, pageWidthFraction: 0.86, shown: wanted) { dayCard($0) }
+                .id(selectedYmd)   // another day is another row: it starts on its own first card
         }
     }
 

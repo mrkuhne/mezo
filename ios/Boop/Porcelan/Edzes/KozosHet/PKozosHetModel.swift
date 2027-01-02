@@ -143,3 +143,24 @@ func hetDaysSpoken(_ days: Set<Int>) -> String {
 
 /// The days' short names: Wednesday and Saturday must not read the same.
 let hetDayLetters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
+
+/// „9 óra 50 perc", written out: these pages have the room.
+func hetLength(_ minutes: Int) -> String {
+    let h = minutes / 60, m = minutes % 60
+    return [h > 0 ? "\(h) óra" : nil, m > 0 || h == 0 ? "\(m) perc" : nil].compactMap { $0 }.joined(separator: " ")
+}
+
+/// Atlas's one sentence on a calm card, without its mark (`docs/IZLES.md`: no Atlas icon on a message card).
+struct HetUzenet: View {
+    let text: String
+    var why: (() -> Void)?
+    var body: some View {
+        PCTile(padding: PCCalm.padding) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(text).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let why { PCQuietButton(title: "Miért?", chevron: true, action: why) }
+            }
+        }
+    }
+}
