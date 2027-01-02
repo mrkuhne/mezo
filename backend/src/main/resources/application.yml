@@ -757,6 +757,12 @@ mezo:
   # Boop morning brief (mezo-r36n9.7) — binds BoopProperties. steps-goal = a full "mozgás" score;
   # regen-per-day = manual regenerations of one day's brief (the 4th is a 409
   # BOOP_REGENERATE_LIMIT_REACHED).
+  people:
+    # mezo-r36n9.485.52: what Atlas let go about a person (replaced, retracted) is listed in the chat and on the knowledge
+    # page, and „Megint igaz” brings it back. Off = neither is sent and the restore call answers 404; why a fact was
+    # switched off is recorded either way.
+    way-back: ${MEZO_PEOPLE_WAY_BACK:false}
+
   lifelog:
     # A stored text (day review, weekly review, memoir) is written again when a fact behind it changed (mezo-r36n9.585)
     freshness:

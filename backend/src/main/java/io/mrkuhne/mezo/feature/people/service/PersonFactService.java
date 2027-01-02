@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.people.service;
 
+import io.mrkuhne.mezo.feature.people.config.PeopleProperties;
 import io.mrkuhne.mezo.feature.people.entity.PersonEntity;
 import io.mrkuhne.mezo.feature.people.entity.PersonFactEntity;
 import io.mrkuhne.mezo.feature.people.repository.PersonFactRepository;
@@ -61,6 +62,8 @@ public class PersonFactService {
     static final int MAX_FACTS_PER_SOURCE = 15;
     /** mezo-r36n9.485.29: how many facts one linked capture may retire by name. */
     static final int MAX_RETIRED_PER_SOURCE = 2;
+    /** mezo-r36n9.485.52: how many let-go facts one person lists. */
+    static final int MAX_LET_GO_PER_PERSON = 10;
     private static final Set<String> CONFIDENCES = Set.of("low", "medium", "high");
     private static final String CONFIDENCE_FALLBACK = "medium";
     private static final String STATUS_ACTIVE = "active";
@@ -68,6 +71,7 @@ public class PersonFactService {
     private final PersonFactRepository personFactRepository;
     private final PersonRepository personRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final PeopleProperties properties;
 
     /** Egy kinyert tény-javaslat, ahogy a companion-oldali írók átadják. */
     public record PersonFactCapture(UUID personId, String kind, String text, String confidence,
@@ -107,9 +111,7 @@ public class PersonFactService {
     @Transactional
     public List<PersonFactEntity> capture(UUID userId, String sourceRefKind, String sourceRefId,
             List<PersonFactCapture> captures, boolean linked) {
-        if (linked) {
-            retireNamed(userId, captures);
-        }
+        Map<PersonFactCapture, PersonFactEntity> named = linked ? retireNamed(userId, sourceRefId, captures) : Map.of();
         List<PersonFactEntity> saved = new ArrayList<>();
         Map<UUID, Integer> perPerson = new java.util.HashMap<>();
         for (PersonFactCapture c : captures) {
@@ -132,7 +134,7 @@ public class PersonFactService {
             if (c.remembered() && !same.isEmpty() && same.stream().noneMatch(PersonFactEntity::isActive)) {
                 // mezo-r36n9.485.24: „jegyezd meg” — a fact he once took back counts again, now from this message
                 PersonFactEntity again = same.getFirst();
-                again.setActive(true);
+                again.reinstate();
                 again.setSourceRefKind(sourceRefKind);
                 again.setSourceRefId(sourceRefId);
                 saved.add(personFactRepository.saveAndFlush(again));
@@ -142,12 +144,17 @@ public class PersonFactService {
             if (!same.isEmpty()) {
                 continue; // aktív duplum VAGY visszavont vétó — egyik sem íródik újra
             }
+            List<PersonFactEntity> replaced = new ArrayList<>();
+            if (named.containsKey(c)) {
+                replaced.add(named.get(c));
+            }
             if (!linked && PersonFactEntity.VOLATILE_KINDS.contains(c.kind())) {
                 existing.stream()
-                    .filter(f -> f.isActive() && c.kind().equals(f.getKind()))
+                    // mezo-r36n9.485.52: one he brought back himself is not renewed away by its kind alone
+                    .filter(f -> f.isActive() && f.getKeptAt() == null && c.kind().equals(f.getKind()))
                     .forEach(f -> {
-                        f.setActive(false);
-                        personFactRepository.save(f);
+                        f.retire(PersonFactEntity.RETIRED_REPLACED, sourceRefId);
+                        replaced.add(f);
                     });
             }
             PersonFactEntity fact = new PersonFactEntity();
@@ -159,6 +166,10 @@ public class PersonFactService {
             fact.setSourceRefKind(sourceRefKind);
             fact.setSourceRefId(sourceRefId);
             saved.add(personFactRepository.saveAndFlush(fact));
+            replaced.forEach(f -> {
+                f.setReplacedById(fact.getId());
+                personFactRepository.save(f);
+            });
             perPerson.merge(c.personId(), 1, Integer::sum);
         }
         return saved;
@@ -166,7 +177,9 @@ public class PersonFactService {
 
     /** The named replacements of a linked capture: an owned, live, ACTIVE fact of the capture's person; never the
      *  fact whose text the capture restates (a restated text is a duplicate and would leave nothing active). */
-    private void retireNamed(UUID userId, List<PersonFactCapture> captures) {
+    private Map<PersonFactCapture, PersonFactEntity> retireNamed(UUID userId, String sourceRefId,
+            List<PersonFactCapture> captures) {
+        Map<PersonFactCapture, PersonFactEntity> byCapture = new java.util.HashMap<>();
         int retired = 0;
         for (PersonFactCapture c : captures) {
             if (c.replacesFactId() == null || c.personId() == null) {
@@ -184,13 +197,85 @@ public class PersonFactService {
                 .filter(f -> c.text() == null || f.getKind().equals(c.kind()))
                 .orElse(null);
             if (named != null) {
-                named.setActive(false);
+                named.retire(c.text() == null ? PersonFactEntity.RETIRED_RETRACTED : PersonFactEntity.RETIRED_REPLACED,
+                        sourceRefId);
                 personFactRepository.save(named);
+                byCapture.put(c, named);
                 retired++;
                 log.info("Person fact {} retired by a named {} from the chat", named.getId(),
                         c.text() == null ? "retraction" : "replacement");
             }
         }
+        return byCapture;
+    }
+
+    // ---- mezo-r36n9.485.52: what Atlas let go can come back (switch mezo.people.way-back) ----
+
+    /** What Atlas let go about one person, newest first; empty while the switch is off. */
+    @Transactional(readOnly = true)
+    public List<PersonFactEntity> letGoOf(UUID userId, UUID personId) {
+        if (!properties.wayBack()) {
+            return List.of();
+        }
+        return personFactRepository.findByCreatedByAndPersonIdAndDeletedFalseOrderByCreatedAtDesc(userId, personId).stream()
+            .filter(PersonFactEntity::isLetGo)
+            .sorted(java.util.Comparator.comparing(PersonFactEntity::getRetiredAt).reversed())
+            .limit(MAX_LET_GO_PER_PERSON).toList();
+    }
+
+    /** What one chat message made Atlas let go; empty while the switch is off. Deliberately NOT {@code @Transactional},
+     *  see {@link #bySourceRefs}. */
+    public List<PersonFactEntity> letGoBy(UUID userId, String sourceRefId) {
+        return !properties.wayBack() ? List.of()
+            : personFactRepository.findByCreatedByAndRetiredByRefAndActiveFalseAndDeletedFalseOrderByRetiredAtAsc(
+                userId, sourceRefId).stream().filter(PersonFactEntity::isLetGo).toList();
+    }
+
+    /** The sentence that stands in its place now, while it does. Not {@code @Transactional}, see {@link #bySourceRefs}. */
+    public java.util.Optional<String> replacedByText(PersonFactEntity fact) {
+        return fact.getReplacedById() == null ? java.util.Optional.empty()
+            : personFactRepository.findByIdAndCreatedByAndDeletedFalse(fact.getReplacedById(), fact.getCreatedBy())
+                .filter(PersonFactEntity::isActive).map(PersonFactEntity::getFactText);
+    }
+
+    /**
+     * „Megint igaz”: a fact Atlas let go counts again; the newer one stays. An active fact is returned as it is (a second
+     * tap). Refused when he took it back himself, when nobody recorded why it is off, or when an active fact of the
+     * person already says the same.
+     */
+    @Transactional
+    public PersonFactEntity restore(UUID userId, UUID personId, UUID factId) {
+        if (!properties.wayBack()) {
+            throw new SystemRuntimeErrorException(
+                SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND);
+        }
+        PersonFactEntity fact = requireOwnedFact(userId, personId, factId);
+        if (fact.isActive()) {
+            return fact;
+        }
+        boolean twin = byPerson(userId, personId).stream()
+            .anyMatch(f -> normalize(f.getFactText()).equals(normalize(fact.getFactText())));
+        if (twin || !fact.isLetGo()) {
+            throw new SystemRuntimeErrorException(
+                SystemMessage.error("PERSON_FACT_NOT_RESTORABLE").build(), HttpStatus.CONFLICT);
+        }
+        fact.reinstate();
+        fact.setKeptAt(Instant.now());
+        return personFactRepository.save(fact);
+    }
+
+    /** He forgot these messages: what Atlas had already let go from them cannot come back either. */
+    @Transactional
+    public void closeLetGoFrom(UUID userId, Collection<UUID> messageIds) {
+        if (messageIds.isEmpty()) {
+            return;
+        }
+        personFactRepository.findByCreatedByAndSourceRefKindAndSourceRefIdInAndActiveFalseAndDeletedFalse(userId,
+                PersonFactEntity.SOURCE_CHAT_TURN, messageIds.stream().map(UUID::toString).toList())
+            .forEach(f -> {
+                f.retire(PersonFactEntity.RETIRED_UNDONE, null);
+                personFactRepository.save(f);
+            });
     }
 
     /** Visszavonás/nyugdíjazás: {@code active=false} — a sor megmarad vétónak. A
@@ -198,7 +283,7 @@ public class PersonFactService {
     @Transactional
     public void undo(UUID userId, UUID personId, UUID factId) {
         PersonFactEntity fact = requireOwnedFact(userId, personId, factId);
-        fact.setActive(false);
+        fact.retire(PersonFactEntity.RETIRED_UNDONE, null);
         personFactRepository.save(fact);
         eventPublisher.publishEvent(new PersonFactUndoneEvent(userId, personId, factId));
     }

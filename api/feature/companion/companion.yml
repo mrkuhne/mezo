@@ -2447,6 +2447,11 @@ components:
         forgotten:
           type: array
           items: { $ref: '#/components/schemas/MemoryItemResponse' }
+        letGo:
+          type: array
+          nullable: true
+          description: mezo-r36n9.485.52 - person facts this message made Atlas let go; each can be brought back. Absent when there is none or the way-back switch is off.
+          items: { $ref: '#/components/schemas/TurnPersonFactResponse' }
         learningPaused:
           type: boolean
           default: false

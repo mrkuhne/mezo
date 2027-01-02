@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.api.dto.FactCandidateResponse;
 import io.mrkuhne.mezo.api.dto.TurnMemoryResponse;
+import io.mrkuhne.mezo.api.dto.TurnPersonFactResponse;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.ChatMemoryItem;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
@@ -78,6 +79,7 @@ public class TurnMemoryService {
                         .map(f -> mapper.toTurnPersonFactResponse(f, names.getOrDefault(f.getPersonId(), ""),
                                 aboutMe.get(f.getId())))
                         .toList())
+                .letGo(letGo(userId, message.getId(), facts))
                 .proposed(liveCandidates(userId, List.of(message.getId())).stream()
                         .map(c -> {
                             FactCandidateResponse r = mapper.toFactCandidateResponse(c);
@@ -89,6 +91,17 @@ public class TurnMemoryService {
                 .forgotten(message.getForgottenMemories() == null ? List.of()
                         : message.getForgottenMemories().items().stream().map(mapper::toMemoryItemResponse).toList())
                 .build();
+    }
+
+    /** mezo-r36n9.485.52: what this message made Atlas let go about a person; null (absent) when nothing. */
+    private List<TurnPersonFactResponse> letGo(UUID userId, UUID messageId, PersonFactService facts) {
+        List<PersonFactEntity> rows = facts == null ? List.of() : facts.letGoBy(userId, messageId.toString());
+        if (rows.isEmpty()) {
+            return null;
+        }
+        Map<UUID, String> names = facts.personNames(userId, rows.stream().map(PersonFactEntity::getPersonId).toList());
+        return rows.stream()
+                .map(f -> mapper.toTurnPersonFactResponse(f, names.getOrDefault(f.getPersonId(), ""), null)).toList();
     }
 
     /*

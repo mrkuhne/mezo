@@ -35,6 +35,14 @@ public interface PersonFactRepository extends JpaRepository<PersonFactEntity, UU
     List<PersonFactEntity> findByCreatedByAndSourceRefKindAndSourceRefIdInAndActiveTrueAndDeletedFalseOrderByCreatedAtAsc(
             UUID createdBy, String sourceRefKind, Collection<String> sourceRefIds);
 
+    /** mezo-r36n9.485.52: what one message or day switched off. */
+    List<PersonFactEntity> findByCreatedByAndRetiredByRefAndActiveFalseAndDeletedFalseOrderByRetiredAtAsc(
+            UUID createdBy, String retiredByRef);
+
+    /** mezo-r36n9.485.52: the switched-off facts that came from these sources. */
+    List<PersonFactEntity> findByCreatedByAndSourceRefKindAndSourceRefIdInAndActiveFalseAndDeletedFalse(
+            UUID createdBy, String sourceRefKind, Collection<String> sourceRefIds);
+
     /** Atlas 2.3 follow-up (mezo-r36n9.485.29): whether any non-deleted fact (active or withdrawn) came from this source. */
     boolean existsByCreatedByAndSourceRefKindAndSourceRefIdAndDeletedFalse(
             UUID createdBy, String sourceRefKind, String sourceRefId);

@@ -178,6 +178,10 @@ public class ForgetService {
         if (mentions != null && !owned.isEmpty()) {
             mentions.forgetBySourceRefs(userId, ChatMentionListener.SOURCE_REF_KIND, owned);
         }
+        var people = personFactService.getIfAvailable();
+        if (people != null) {
+            people.closeLetGoFrom(userId, owned); // mezo-r36n9.485.52: no way back to what a forgotten message said
+        }
         return days;
     }
 

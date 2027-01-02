@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.people.service;
 
+import io.mrkuhne.mezo.feature.people.entity.PersonFactEntity;
+import io.mrkuhne.mezo.api.dto.PersonFactResponse;
 import io.mrkuhne.mezo.api.dto.CreatePersonRequest;
 import io.mrkuhne.mezo.api.dto.LogMentionRequest;
 import io.mrkuhne.mezo.api.dto.MentionResponse;
@@ -98,6 +100,7 @@ public class PeopleService {
                     .toList());
                 response.setFacts(factService == null ? List.of()
                     : factService.byPerson(userId, p.getId()).stream().map(mapper::toFactResponse).toList());
+                response.setLetGoFacts(letGo(factService, userId, p.getId()));
                 response.setAffectTrend(stats.trend().readings());
                 response.setAffectTrendStart(stats.trend().startWeek());
                 response.setDirection(PersonResponse.DirectionEnum.fromValue(stats.trend().direction()));
@@ -374,5 +377,15 @@ public class PeopleService {
         p.setAffectBaseline(affectBaseline);
         p.setContactCadenceLabel(contactCadenceLabel);
         p.setNotes(notes);
+    }
+
+    /** mezo-r36n9.485.52: what Atlas let go about the person; null (absent on the wire) when there is none. */
+    private List<PersonFactResponse> letGo(PersonFactService facts, UUID userId, UUID personId) {
+        List<PersonFactEntity> rows = facts == null ? List.of() : facts.letGoOf(userId, personId);
+        return rows.isEmpty() ? null : rows.stream().map(f -> {
+            PersonFactResponse r = mapper.toFactResponse(f);
+            r.setReplacedByText(facts.replacedByText(f).orElse(null));
+            return r;
+        }).toList();
     }
 }

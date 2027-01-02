@@ -93,6 +93,11 @@ public class PeopleController implements PeopleApi {
         facts().markSeen(currentUserId.get(), personId);
     }
 
+    @Override
+    public PersonFactResponse restorePersonFact(UUID personId, UUID factId) {
+        return mapper.toFactResponse(facts().restore(currentUserId.get(), personId, factId));
+    }
+
     private PersonFactService facts() {
         PersonFactService svc = personFactService.getIfAvailable();
         if (svc == null) {
