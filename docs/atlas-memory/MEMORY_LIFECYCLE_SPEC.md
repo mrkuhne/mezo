@@ -193,12 +193,13 @@ while the model calls ran writes nothing and hides nothing more.
 | `retired_how` | Written by | Can come back |
 |---|---|---|
 | `replaced` | a replacement the chat names; the nightly renewal of a `relationship_state` by a newer one (`replaced_by_id` names the successor) | yes |
-| `retracted` | a withdrawal the chat names, with nothing in its place | yes |
-| `undone` | his own take-back; forgetting the message the fact came from | never |
+| `retracted` | a withdrawal the chat names, with nothing in its place (or only something he had taken back) | yes |
+| `undone` | his own take-back; forgetting the message or the conversation the fact came from; forgetting its „Rólam is” copy | never |
 | null on an inactive row | switched off before 2027-01-02; nobody knows whether he did it | never |
 
 `retired_by_ref` is the message or day that did it. With the switch on, the turn memory says what one message let go and the
-people read lists it per person (at most 10). **„Megint igaz”** makes the row active, clears the reason and sets `kept_at`;
+people read lists it per person: at most 10, newest first, at most 5 of them let go by the nightly run. Forgetting one fact
+does not close the others of the same message, as it does not touch its active siblings. **„Megint igaz”** makes the row active, clears the reason and sets `kept_at`;
 the newer fact stays. A fact with `kept_at` is no longer switched off by its kind alone, only by a replacement the chat names.
 Refused (409): `undone`, unknown reason, or an active fact of the person with the same text. No let-go text reaches a prompt.
 

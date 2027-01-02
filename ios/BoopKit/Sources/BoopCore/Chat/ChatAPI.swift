@@ -114,7 +114,7 @@ public enum TurnMemoryProblem: Equatable, Sendable {
         switch self {
         case .offline: "Nincs net. Amint visszajön, próbáld újra."
         case .failed: "Ez most nem sikerült. Próbáld újra."
-        case .settled: "Ezt most is tudom, vagy közben visszavontad."
+        case .settled: "Ezt most is tudom, vagy közben elfelejtetted velem."
         }
     }
 }

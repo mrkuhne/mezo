@@ -800,12 +800,17 @@ public final class ChatStore2 {
 
     /// „Megint igaz” on a „Már nem érvényes” note: the fact counts again, the newer one stays.
     public func restore(_ item: TurnMemory.Item, answerId: String) async {
-        guard let before = turnMemory[answerId], before.letGo.contains(where: { $0.id == item.id }) else { return }
+        guard let at = turnMemory[answerId]?.letGo.firstIndex(where: { $0.id == item.id }) else { return }
         turnMemory[answerId]?.letGo.removeAll { $0.id == item.id }
         turnMemory[answerId]?.restored.append(item)
         turnMemoryProblems[answerId] = nil
         do { try await api.restoreLetGo(item) } catch {
-            turnMemory[answerId] = before
+            // only this note goes back: another one may have changed meanwhile
+            if var memory = turnMemory[answerId] {
+                memory.restored.removeAll { $0.id == item.id }
+                memory.letGo.insert(item, at: min(at, memory.letGo.count))
+                turnMemory[answerId] = memory
+            }
             turnMemoryProblems[answerId] = .ofRestore(error)
         }
     }

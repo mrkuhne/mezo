@@ -158,7 +158,6 @@ extension ChatAPI {
         return api
     }
 }
-#endif
 
 private extension ChatAPI {
     func withPreviewRestore(fails: Bool) -> ChatAPI {
@@ -167,3 +166,4 @@ private extension ChatAPI {
         return api
     }
 }
+#endif

@@ -513,6 +513,9 @@ struct ChatTurnMemoryTests {
         await s.restore(item, answerId: "a")
         #expect(s.turnMemory["a"]?.letGo == [item] && s.turnMemory["a"]?.restored.isEmpty == true)
         #expect(s.turnMemoryProblems["a"] == .settled)
+        await fails.set(.notFound)
+        await s.restore(item, answerId: "a")
+        #expect(s.turnMemoryProblems["a"] == .settled && s.turnMemory["a"]?.letGo == [item])
 
         await fails.set(nil)
         await s.restore(item, answerId: "a")

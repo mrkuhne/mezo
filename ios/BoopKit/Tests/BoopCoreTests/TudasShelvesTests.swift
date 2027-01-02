@@ -223,7 +223,7 @@ struct TudasChangeHistoryTests {
                                    people: [kept], portrait: nil, usage: [], now: noon)
         let refs = p.endedRefs.map(\.fact)
         #expect(refs.map(\.id) == ["e2", "g1", "g2", "e1"])
-        #expect(refs[1].endedLine == "nov. 15-ig · újabb váltotta" && refs[2].endedLine == "nov. 15-ig · visszavontad")
+        #expect(refs[1].endedLine == "nov. 15-ig · újabb váltotta" && refs[2].endedLine == "nov. 15-ig · szerinted nem igaz")
         #expect(refs[1].personName == "Anna" && refs[1].personID == "p1" && refs[1].canReopen && refs[1].replacedByText == "Kedden úszik.")
         #expect(refs[0].personName == nil)
         #expect(p.people.first?.facts.map(\.id) == ["n1"])

@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.api.dto.AboutMeResponse;
 import io.mrkuhne.mezo.api.dto.PeopleResponse;
 import io.mrkuhne.mezo.api.dto.PersonFactResponse;
 import io.mrkuhne.mezo.api.dto.PersonResponse;
@@ -223,5 +224,92 @@ class PersonFactWayBackIT extends ApiIntegrationTest {
 
         assertThat(annaOnThePage().getLetGoFacts()).isNullOrEmpty();
         restoreRefused(old);
+    }
+
+    private UUID copyAboutMe(PersonFactEntity f) {
+        return postForBody("/api/companion/turn-memory/person-fact/" + f.getId() + "/about-me", null, ownerAuthHeaders(),
+            HttpStatus.OK, AboutMeResponse.class).getAboutMeFactId();
+    }
+
+    private PersonFactEntity byText(String text) {
+        return repository.findByCreatedByAndDeletedFalse(owner).stream()
+            .filter(f -> f.getFactText().equals(text)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void testForgettingTheAboutMeCopy_shouldCloseItsOrigin_evenWhenTheNightLetItGo() {
+        night("2026-11-01", "Összevesztek");
+        PersonFactEntity first = byText("Összevesztek");
+        UUID copy = copyAboutMe(first);
+        night("2026-11-02", "Kibékültek");
+        assertThat(annaOnThePage().getLetGoFacts()).hasSize(1);
+
+        deleteAndExpect("/api/companion/fact/" + copy, ownerAuthHeaders(), HttpStatus.NO_CONTENT);
+
+        assertThat(annaOnThePage().getLetGoFacts()).isNullOrEmpty();
+        restoreRefused(first);
+    }
+
+    @Test
+    void testForgettingOneFact_shouldKeepTheWayBackOfAnotherFromTheSameMessage() {
+        String source = say("Anna szereti a tengert és gitározik").getId().toString();
+        PersonFactEntity sea = preference(source, OLD);
+        PersonFactEntity guitar = preference(source, "Gitározik");
+        correct("x", sea, NEW);
+        correct("y", guitar, null);
+
+        deleteAndExpect("/api/people/" + anna.getId() + "/facts/" + sea.getId(), ownerAuthHeaders(), HttpStatus.NO_CONTENT);
+
+        assertThat(annaOnThePage().getLetGoFacts()).extracting(PersonFactResponse::getFactText).containsExactly("Gitározik");
+        assertThat(restore(guitar).getActive()).isTrue();
+    }
+
+    @Test
+    void testForgettingTheNewerFact_shouldTakeItsWordsOffTheOldOne() {
+        PersonFactEntity old = preference("earlier", OLD);
+        correct("x", old, NEW);
+
+        deleteAndExpect("/api/people/" + anna.getId() + "/facts/" + byText(NEW).getId(), ownerAuthHeaders(), HttpStatus.NO_CONTENT);
+
+        assertThat(annaOnThePage().getLetGoFacts()).singleElement()
+            .satisfies(f -> assertThat(f.getReplacedByText()).isNull());
+    }
+
+    @Test
+    void testReplacedBySomethingKnownAlready_shouldNameIt_andByATakenBackOne_shouldCountAsWithdrawn() {
+        PersonFactEntity known = preference("a", "Kávét iszik");
+        PersonFactEntity tea = preference("b", "Teát iszik");
+        correct("c", tea, "Kávét iszik");
+        PersonFactEntity his = preference("d", "Gitározik");
+        facts.undo(owner, anna.getId(), his.getId());
+        PersonFactEntity piano = preference("e", "Zongorázik");
+        correct("f", piano, "Gitározik");
+
+        assertThat(row(tea).getReplacedById()).isEqualTo(known.getId());
+        assertThat(row(piano).getRetiredHow()).isEqualTo(PersonFactEntity.RETIRED_RETRACTED);
+    }
+
+    @Test
+    void testNightlyRenewals_shouldNotPushOutWhatAMessageLetGo() {
+        PersonFactEntity guitar = preference("a", "Gitározik");
+        correct("b", guitar, null);
+        for (int day = 10; day < 22; day++) {
+            night("2026-11-" + day, "Állapot " + day);
+        }
+
+        assertThat(annaOnThePage().getLetGoFacts()).hasSize(6).extracting(PersonFactResponse::getFactText)
+            .contains("Gitározik", "Állapot 20").doesNotContain("Állapot 10");
+    }
+
+    @Test
+    void testRemember_shouldClearTheReason() {
+        PersonFactEntity old = preference("a", OLD);
+        correct("b", old, null);
+        facts.capture(owner, PersonFactEntity.SOURCE_CHAT_TURN, "c", List.of(new PersonFactCapture(
+            anna.getId(), old.getKind(), OLD, "high", null, true)), true);
+
+        assertThat(row(old).isActive()).isTrue();
+        assertThat(row(old).getRetiredHow()).isNull();
+        assertThat(annaOnThePage().getLetGoFacts()).isNullOrEmpty();
     }
 }

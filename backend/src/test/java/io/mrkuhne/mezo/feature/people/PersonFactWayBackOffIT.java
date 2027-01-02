@@ -38,7 +38,8 @@ class PersonFactWayBackOffIT extends ApiIntegrationTest {
             anna.getId(), PersonFactEntity.KIND_PREFERENCE, "Már nem szereti a tengert", "high", old.getId())), true);
 
         assertThat(getForBody("/api/people", ownerAuthHeaders(), HttpStatus.OK, String.class))
-            .doesNotContain("Szereti a tengert\"").doesNotContain("\"letGoFacts\":[");
+            .doesNotContain("Szereti a tengert\"").contains("Már nem szereti a tengert")
+            .doesNotContain("letGoFacts", "retiredAt", "retiredHow", "replacedByText"); // the JSON is as it was before
         assertThat(facts.letGoBy(owner, "m2")).isEmpty();
         postForBody("/api/people/" + anna.getId() + "/facts/" + old.getId() + "/restore", null, ownerAuthHeaders(),
             HttpStatus.NOT_FOUND, String.class);

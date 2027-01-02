@@ -135,7 +135,7 @@ public final class TudasStore {
             return nil
         } catch {
             return switch error {
-            case .conflict where personID != nil: "Ezt most is tudom, vagy közben visszavontad."
+            case .conflict where personID != nil: "Ezt most is tudom, vagy közben elfelejtetted velem."
             case .conflict: "Ezt most is tudom rólad, egy másik tényként."
             case .offline, .notFound: Self.line(for: error)
             default: "Nem sikerült, próbáld újra."
@@ -151,7 +151,11 @@ public final class TudasStore {
             let saved = try await client.updatePersonFact(personID: personID, factID: factID, text: t)
             if let p = snapshot.people.firstIndex(where: { $0.id == personID }),
                let f = snapshot.people[p].facts.firstIndex(where: { $0.id == factID }) {
+                let before = snapshot.people[p].facts[f].text
                 snapshot.people[p].facts[f] = saved
+                for i in snapshot.people[p].letGoFacts.indices where snapshot.people[p].letGoFacts[i].replacedByText == before {
+                    snapshot.people[p].letGoFacts[i].replacedByText = saved.text
+                }
             }
             rebuild()
             return nil
@@ -252,9 +256,14 @@ public final class TudasStore {
         Self.remove([id], from: &snapshot.people)
     }
 
-    /// A forgotten person fact is gone from both lists: what he knows now and what was let go.
+    /// A forgotten person fact is gone from both lists (what he knows now and what was let go) and from the „Most ezt
+    /// tudom: …” line of what it had replaced.
     private static func remove(_ ids: Set<String>, from people: inout [PersonSummary]) {
         for i in people.indices {
+            let gone = Set(people[i].facts.filter { ids.contains($0.id) }.map(\.text))
+            for j in people[i].letGoFacts.indices {
+                if let now = people[i].letGoFacts[j].replacedByText, gone.contains(now) { people[i].letGoFacts[j].replacedByText = nil }
+            }
             people[i].facts.removeAll { ids.contains($0.id) }
             people[i].letGoFacts.removeAll { ids.contains($0.id) }
         }

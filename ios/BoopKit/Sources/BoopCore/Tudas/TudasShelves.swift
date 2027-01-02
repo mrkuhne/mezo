@@ -258,7 +258,7 @@ public enum TudasShelves {
         case "closed": "lezártad"
         case "expired": "lejárt"
         case "merged": "összevontam"
-        case "retracted": "visszavontad"
+        case "retracted": "szerinted nem igaz"
         default: "megváltozott"
         }
     }

@@ -64,6 +64,8 @@ public class PersonFactService {
     static final int MAX_RETIRED_PER_SOURCE = 2;
     /** mezo-r36n9.485.52: how many let-go facts one person lists. */
     static final int MAX_LET_GO_PER_PERSON = 10;
+    /** Of those, how many the nightly renewal may fill, so it never pushes out what a chat message let go. */
+    static final int MAX_LET_GO_BY_NIGHT = 5;
     private static final Set<String> CONFIDENCES = Set.of("low", "medium", "high");
     private static final String CONFIDENCE_FALLBACK = "medium";
     private static final String STATUS_ACTIVE = "active";
@@ -142,6 +144,11 @@ public class PersonFactService {
                 continue;
             }
             if (!same.isEmpty()) {
+                if (named.containsKey(c)) {
+                    // mezo-r36n9.485.52: what replaces it was known already
+                    same.stream().filter(PersonFactEntity::isActive).findFirst()
+                        .ifPresent(twin -> named.get(c).setReplacedById(twin.getId()));
+                }
                 continue; // aktív duplum VAGY visszavont vétó — egyik sem íródik újra
             }
             List<PersonFactEntity> replaced = new ArrayList<>();
@@ -172,6 +179,12 @@ public class PersonFactService {
             });
             perPerson.merge(c.personId(), 1, Integer::sum);
         }
+        named.values().stream()
+            .filter(f -> f.getReplacedById() == null)
+            .forEach(f -> {
+                f.setRetiredHow(PersonFactEntity.RETIRED_RETRACTED); // nothing came in its place after all
+                personFactRepository.save(f);
+            });
         return saved;
     }
 
@@ -217,10 +230,23 @@ public class PersonFactService {
         if (!properties.wayBack()) {
             return List.of();
         }
-        return personFactRepository.findByCreatedByAndPersonIdAndDeletedFalseOrderByCreatedAtDesc(userId, personId).stream()
+        List<PersonFactEntity> newestFirst = personFactRepository
+            .findByCreatedByAndPersonIdAndDeletedFalseOrderByCreatedAtDesc(userId, personId).stream()
             .filter(PersonFactEntity::isLetGo)
-            .sorted(java.util.Comparator.comparing(PersonFactEntity::getRetiredAt).reversed())
-            .limit(MAX_LET_GO_PER_PERSON).toList();
+            .sorted(java.util.Comparator.comparing(PersonFactEntity::getRetiredAt).reversed()).toList();
+        List<PersonFactEntity> listed = new ArrayList<>();
+        int nights = 0;
+        for (PersonFactEntity f : newestFirst) {
+            if (listed.size() < MAX_LET_GO_PER_PERSON && (!byNight(f) || nights++ < MAX_LET_GO_BY_NIGHT)) {
+                listed.add(f);
+            }
+        }
+        return listed;
+    }
+
+    /** Switched off by the nightly run: its reference is a day, a chat message's is its id. */
+    private static boolean byNight(PersonFactEntity fact) {
+        return fact.getRetiredByRef() != null && fact.getRetiredByRef().matches("\\d{4}-\\d{2}-\\d{2}");
     }
 
     /** What one chat message made Atlas let go; empty while the switch is off. Deliberately NOT {@code @Transactional},
@@ -249,7 +275,10 @@ public class PersonFactService {
             throw new SystemRuntimeErrorException(
                 SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND);
         }
-        PersonFactEntity fact = requireOwnedFact(userId, personId, factId);
+        // locked: a forget running at the same moment is either seen here or written after this
+        PersonFactEntity fact = personFactRepository.lockOwned(factId, userId, personId)
+            .orElseThrow(() -> new SystemRuntimeErrorException(
+                SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
         if (fact.isActive()) {
             return fact;
         }

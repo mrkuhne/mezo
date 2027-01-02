@@ -186,13 +186,31 @@ struct TudasStoreTests {
         await s.load()
         #expect(s.page?.endedRefs.first?.fact.personName == "Anna")
         stub.on("restorePersonFact", .status(409))
-        #expect(await s.reopen(factID: "g1", personID: "p1") == "Ezt most is tudom, vagy közben visszavontad.")
+        #expect(await s.reopen(factID: "g1", personID: "p1") == "Ezt most is tudom, vagy közben elfelejtetted velem.")
         #expect(s.page?.endedRefs.count == 1)
         stub.on("restorePersonFact", .json(200, #"{"id":"g1","personId":"p1","factText":"Hétfőn úszik.","active":true}"#))
         #expect(await s.reopen(factID: "g1", personID: "p1") == nil)
         #expect(stub.sent.last?.path == "/api/people/p1/facts/g1/restore")
         #expect(s.page?.endedRefs.isEmpty == true)
         #expect(s.page?.people.first?.facts.map(\.text) == ["Hétfőn úszik.", "Kedden úszik."])
+    }
+
+    /// „Most ezt tudom: …” never repeats what he has just forgotten, and follows his own correction.
+    @Test func theLineAboutTheNewerFactFollowsIt() async {
+        let stub = StubTransport(); Self.stubbed(stub, facts: "[]", people: Self.annaPeople)
+        stub.on("undoPersonFact", .status(204))
+        stub.on("updatePersonFact", .json(200, #"{"id":"n1","personId":"p1","factText":"Szerdán úszik.","active":true}"#))
+        let s = Self.store(stub)
+        await s.load()
+        #expect(await s.editPersonFact(personID: "p1", factID: "n1", text: "Szerdán úszik.") == nil)
+        #expect(s.page?.endedRefs.first?.fact.replacedByText == "Szerdán úszik.")
+        s.forget(factID: "n1", personID: "p1")
+        #expect(s.page?.endedRefs.first?.fact.replacedByText == nil)
+        s.undoForget(factID: "n1")
+        #expect(s.page?.endedRefs.first?.fact.replacedByText == "Szerdán úszik.")
+        s.forget(factID: "n1", personID: "p1")
+        await s.commitPendingForgets()
+        #expect(s.page?.endedRefs.count == 1 && s.page?.endedRefs.first?.fact.replacedByText == nil)
     }
 
     @Test func forgettingALetGoPersonFactGoesToTheServerAndStaysGone() async {
