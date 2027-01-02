@@ -4,11 +4,14 @@
 // Why: the Claude app remembers "Always allow" per device id. A session that creates its own simulator makes the owner
 // approve it again every time; a borrowed one was approved once.
 //
-//   node scripts/sim-pool.mjs claim large|small <issue-id>   empty it, boot it, print its udid (same issue again: same device)
-//   node scripts/sim-pool.mjs release <issue-id> [large|small]   shut it down, empty it, give it back
-//   node scripts/sim-pool.mjs status                         who holds what
+//   node scripts/sim-pool.mjs claim <issue-id> "<session title>"   empty it, boot it, print its udid
+//                                    (same issue again: same device, not emptied, renamed if the title changed)
+//   node scripts/sim-pool.mjs release <issue-id>                   shut it down, empty it, give it back
+//   node scripts/sim-pool.mjs status                               who holds what
 //
-// The pool is every device named "Atlas készlet · nagy N" / "Atlas készlet · kicsi N"; nothing else is ever touched.
+// The pool is every device whose name ends in "(Atlas N)"; nothing else is ever touched. A borrowed one carries the
+// session's title, so the owner sees which simulator belongs to which work: "Alvás — egy sor (Atlas 3)". A free one is
+// "szabad (Atlas 3)". Renaming keeps the approval.
 // Leases are files in the shared git folder, so every worktree sees the same ones. When none is free, the device of
 // work that is over (its bd issue is closed, or its worktree is gone) is taken back.
 import { execFileSync } from 'node:child_process'
@@ -16,8 +19,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, rmdirSync, statSync, write
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const SIZES = { large: 'nagy', small: 'kicsi' }
-const NAME = /^Atlas készlet · (nagy|kicsi) (\d+)$/
+const NAME = / \(Atlas (\d+)\)$/
+const nameFor = (title, n) => `${title} (Atlas ${n})`
+const FREE = 'szabad'
 
 const sh = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 
@@ -39,12 +43,10 @@ export function pool(world) {
   const { devices } = JSON.parse(world.simctl('list', 'devices', '-j'))
   return Object.values(devices).flat()
     .filter((d) => d.isAvailable !== false && NAME.test(d.name))
-    .map((d) => {
-      const [, hu, n] = d.name.match(NAME)
-      const size = hu === SIZES.large ? 'large' : 'small'
-      return { udid: d.udid, name: d.name, state: d.state, size, n: Number(n), lease: readLease(world, d.udid) }
-    })
-    .sort((a, b) => a.size.localeCompare(b.size) || a.n - b.n)
+    .map((d) => ({
+      udid: d.udid, name: d.name, state: d.state, n: Number(d.name.match(NAME)[1]), lease: readLease(world, d.udid),
+    }))
+    .sort((a, b) => a.n - b.n)
 }
 
 const leaseFile = (world, udid) => join(world.leaseDir, `${udid}.json`)
@@ -73,28 +75,38 @@ function empty(world, udid) {
   world.simctl('erase', udid)
 }
 
-export function claim(world, size, issue) {
-  if (!SIZES[size] || !issue) throw new Error('usage: claim large|small <issue-id>')
+function rename(world, device, title) {
+  const name = nameFor(title, device.n)
+  if (device.name !== name) world.simctl('rename', device.udid, name)
+  device.name = name
+}
+
+export function claim(world, issue, title) {
+  title = title?.replace(/\s+/g, ' ').trim()
+  if (!issue || !title) throw new Error('usage: claim <issue-id> "<session title>"')
   const { device, mine } = locked(world, () => {
-    const all = pool(world).filter((d) => d.size === size)
+    const all = pool(world)
     const own = all.find((d) => d.lease?.issue === issue)
     if (own) return { device: own, mine: true }
     const device = all.find((d) => !d.lease)
-      ?? all.find((d) => !existsSync(d.lease.worktree) || world.isClosed(d.lease.issue))
+      ?? all.toSorted((a, b) => a.lease.since.localeCompare(b.lease.since))   // he may still look at the newest
+        .find((d) => !existsSync(d.lease.worktree) || world.isClosed(d.lease.issue))
     if (!device) {
       const held = all.map((d) => `  ${d.name}: ${d.lease.issue}, since ${d.lease.since}`).join('\n')
-      throw new Error(`no free ${size} simulator in the pool\n${held || '  (the pool has none of this size)'}`)
+      throw new Error(`no free simulator in the pool\n${held || '  (the pool is empty)'}`)
     }
     const lease = { issue, worktree: world.worktree, since: new Date().toISOString() }
     writeFileSync(leaseFile(world, device.udid), JSON.stringify(lease))
     return { device, mine: false }
   })
   if (mine) {
+    rename(world, device, title)
     if (device.state !== 'Booted') world.simctl('boot', device.udid)
     return device
   }
   try {
     empty(world, device.udid)
+    rename(world, device, title)
     world.simctl('boot', device.udid)
   } catch (e) {
     rmSync(leaseFile(world, device.udid), { force: true })
@@ -103,10 +115,11 @@ export function claim(world, size, issue) {
   return device
 }
 
-export function release(world, issue, size) {
-  if (!issue || (size && !SIZES[size])) throw new Error('usage: release <issue-id> [large|small]')
-  const mine = pool(world).filter((d) => d.lease?.issue === issue && (!size || d.size === size))
+export function release(world, issue) {
+  if (!issue) throw new Error('usage: release <issue-id>')
+  const mine = pool(world).filter((d) => d.lease?.issue === issue)
   for (const d of mine) {
+    rename(world, d, FREE)
     empty(world, d.udid)   // the lease goes last, so nobody gets a device that is still being emptied
     rmSync(leaseFile(world, d.udid), { force: true })
   }
@@ -121,7 +134,7 @@ function main([command, ...args]) {
     console.log(freed.length ? freed.map((d) => `free: ${d.name}`).join('\n') : 'nothing to give back')
   } else if (command === 'status') {
     for (const d of pool(world)) console.log(`${d.name} · ${d.udid} · ${d.lease ? `${d.lease.issue}, since ${d.lease.since}` : 'free'}`)
-  } else throw new Error('usage: sim-pool.mjs claim large|small <issue-id> | release <issue-id> [large|small] | status')
+  } else throw new Error('usage: sim-pool.mjs claim <issue-id> "<session title>" | release <issue-id> | status')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

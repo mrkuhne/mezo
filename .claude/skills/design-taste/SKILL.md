@@ -95,10 +95,10 @@ These are not taste. One miss is a **serious** problem.
 
 Score stills, never descriptions. The matrix for one variant of one screen:
 
-- **Devices:** the smallest supported iPhone (iPhone SE, 4.7") and a large one (iPhone 17 Pro Max).
+- **Device:** the iPhone 17 Pro Max, the only one we build for (owner, 2027-01-02).
 - **Text size:** the default and the largest accessibility size.
 - **States:** every state the screen really has; at least **empty**, **partial** and **full**.
-- That is 2 × 2 × 3 = 12 stills at least, the first screenful of each, plus one scrolled still where the screen is
+- That is 2 × 3 = 6 stills at least, the first screenful of each, plus one scrolled still where the screen is
   longer than one screenful. The app has one look, always dark (#333).
 - **VoiceOver:** the accessibility tree of the full state as text (the simulator's `inspect`), one per device.
 
@@ -135,7 +135,7 @@ owner's choice: show both with the trade-off in one sentence each.
 | Making sections distinct with a new card design or a stronger shadow | Space, surface kind, icon and one hue mark (`kanon.md` §2.1: never strengthen a shadow locally) |
 | Adding a label to explain a number | One line: number, unit, meaning; or a speaking icon |
 | A legend under a chart | Redraw the chart so it reads alone |
-| Passing the default size and assuming the largest | The largest size on the smallest iPhone is where most hard checks fail |
+| Passing the default size and assuming the largest | The largest size is where most hard checks fail |
 | Calling a problem *apró* because it is cheap to fix | Severity is what he sees, not what it costs |
 
 ## Keeping this file true

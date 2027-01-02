@@ -92,18 +92,17 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
   steps that do not need it. After the plan OK, do not ask the owner (`munkamenet` §After the plan OK).
 - **Your own simulator, borrowed from the permanent pool** (owner, 2027-01-02, `mezo-r36n9.631`): his "Always allow"
   counts for one device id, so every newly created simulator asks him again. **Never `simctl create`, `clone` or
-  `delete`**, and never use another session's device. The pool is 4 large (iPhone 17 Pro Max) and 4 small (iPhone SE):
-  - Borrow: `node scripts/sim-pool.mjs claim large <issue-id>` (`small` for the smallest-iPhone check, only when you
-    get there). It comes back empty and booted, and prints the udid: use that for `xcodebuild`, `simctl
-    install/launch` and the simulator tool. Asking again with the same issue gives the same device.
-  - Give back: `node scripts/sim-pool.mjs release <issue-id> small` as soon as the small check is done, and
-    `release <issue-id>` at the end, after the panel is back on the shared iPhone 17 Pro Max (next rule). It empties
-    the device. `status` shows who holds what.
-  - None free: `claim` lists the holders and already takes back what belongs to closed work. Do the steps that need no
-    simulator and try again later; do not create one.
-- **The panel ends on the large iPhone**: before showing the owner anything or ending a turn, attach the simulator
-  panel to the iPhone 17 Pro Max at the default text size (`xcrun simctl ui <udid> content_size large`), never the
-  small phone (CLAUDE.md §Check the screens yourself).
+  `delete`**, and never use another session's device. The pool is ten iPhone 17 Pro Max; there is no small one, and no
+  small-iPhone check (owner, 2027-01-02).
+  - Borrow: `node scripts/sim-pool.mjs claim <issue-id> "<this session's title>"`. It comes back empty and booted, and
+    prints the udid: use that for `xcodebuild`, `simctl install/launch` and the simulator tool. The simulator carries
+    the session's title, „Alvás — egy sor (Atlas 3)”, so he knows where to look. If the title changes, claim again with
+    the new one: same device, nothing lost, only renamed.
+  - Give back: `node scripts/sim-pool.mjs release <issue-id>` empties it. When he may still want to look at the result,
+    leave it: once the issue is closed it is taken back when nothing else is free. `status` shows who holds what.
+  - None free: `claim` lists the holders. Do the steps that need no simulator and try again later; do not create one.
+- **The panel ends on your own simulator**, at the default text size (`xcrun simctl ui <udid> content_size large`), with
+  the app open on what he should see (CLAUDE.md §Check the screens yourself).
 - **Phone install is exclusive**: only the session that ships installs (`ios/scripts/install-on-phone.sh`); say so
   before running it. On the free team: 3 sideloaded apps and 10 App IDs a week — never create new bundle ids. After
   B1 moves to the paid team, bundle ids are re-registered there once (B1 owns that).

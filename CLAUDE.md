@@ -187,7 +187,8 @@ Small-screen truncation, broken layouts at the largest text size and a swipe-bac
 look was already approved. So before asking for the look OK, and before the independent review, walk every changed
 screen in the simulator:
 
-- on the **smallest supported iPhone** and at the **largest text size**: truncation, mid-word breaks, broken charts,
+- on the **iPhone 17 Pro Max**, at the default and at the **largest text size** (the only iPhone we build for and check;
+  owner, 2027-01-02: „a kicsi sem kell most, vegyük ki. optimalizáljunk iphone 17 pro maxra”): truncation, mid-word breaks, broken charts,
   background bands;
 - **VoiceOver labels** on every touched control;
 - **swipe-back** from every pushed page, and the **empty state**.
@@ -195,10 +196,11 @@ screen in the simulator:
 This is part of building the first version, not a second verification round (munkamenet §Verification still holds):
 look with the naked eye, fix what is broken, no measuring.
 
-**Leave the simulator on the large iPhone** (owner, 2027-01-02: „a végén mindig visszateszi simulatorba nekem azt, mert
-most a picivel marad ott de nekem nem az kell”). After stills or checks on the small phone or at a large text size, and
-always before showing him anything or ending a turn: attach the simulator panel to the iPhone 17 Pro Max, at the default
-text size, with the app open on it.
+**Leave your simulator ready for him** (owner, 2027-01-02: „a végén mindig visszateszi simulatorba nekem azt”; „a
+szimulator neve mindig vegye fel a munkamenet nevét”). Always before showing him anything or ending a turn: attach the
+simulator panel to your own borrowed iPhone 17 Pro Max, which carries this session's title, at the default text size, with
+the app open on the screen he should look at, and name that simulator in the message. Borrowing: `atlas` skill §Your own
+simulator.
 
 ## Owner gates for a change he will see
 
@@ -220,7 +222,7 @@ How many OKs depends on the size (owner, 2026-12-17, `mezo-0jznu`; the same tabl
    the spec, so it adds no stop. The Porcelán rebuild keeps its own sorting, shown with the first cut (`/atepites`).
 2. **The look:** a simulator spike, checked against `docs/IZLES.md` first, the only place for visual iteration.
    **A separate agent reviews it before he sees it** (owner, 2026-12-25, `mezo-r36n9.533`): logic, navigation and
-   swipe-back, empty / loading / error states, accessibility, the smallest iPhone at the largest text size. Fix every
+   swipe-back, empty / loading / error states, accessibility, the largest text size. Fix every
    Critical and Important finding first; the stills come with a short note of what the review changed. His OK then
    covers a reviewed version (`munkamenet` §Review before the look).
 3. **The plan:** `superpowers:writing-plans`, in `docs/superpowers/plans/`, with the *Kész, ha…* checklist below; for a
@@ -246,7 +248,7 @@ the plan; every item is checkable with evidence. It always covers:
   touched control; smooth scroll/animation on the heaviest touched screen (Instruments when it is list- or
   chart-heavy); cached content shows instantly, fresh data loads behind it; no heavy work at app launch.
 - **What the owner sees:** each screen of the approved spike, empty / loading / error / offline
-  states, smallest iPhone width, reduced motion; never emoji, never "Mezo" in a visible string.
+  states, the largest text size, reduced motion; never emoji, never "Mezo" in a visible string.
 - **Parity:** every control, input and route of each touched screen still works, and every data field is still
   **reachable**: in front or one tap away, not necessarily on the first screen (owner, 2026-12-21, #292). A shown
   data field or text may be dropped only when the owner agreed to it at the look OK. No behaviour change outside the
