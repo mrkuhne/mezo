@@ -42,6 +42,13 @@ public class BoopNightReviewEntity extends OwnedEntity {
     @Column(name = "night_key", nullable = false, length = 64)
     private String nightKey;
 
+    /**
+     * The night's own figures and tonight's bedtime, without the evening (mezo-r36n9.634): while it stands, the words
+     * are still true of the night. Null on rows written before it was kept.
+     */
+    @Column(name = "night_part", length = 64)
+    private String nightPart;
+
     /** False for the rule words: the model was asked and gave nothing usable. */
     @Column(name = "ai_words", nullable = false)
     private boolean aiWords;

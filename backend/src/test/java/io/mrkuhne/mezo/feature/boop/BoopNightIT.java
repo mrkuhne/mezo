@@ -93,7 +93,9 @@ class BoopNightIT extends AbstractIntegrationTest {
         night.setDurationH(new BigDecimal("6.18"));
         sleepRepository.saveAndFlush(night);
 
-        assertThat(service.get(user, DAY, NOW).getReviewState()).isEqualTo("writing"); // the old words are about another night
+        BoopNight corrected = service.get(user, DAY, NOW);
+        assertThat(corrected.getReviewState()).isEqualTo("writing");
+        assertThat(corrected.getReview().getAiWords()).isFalse(); // the old words are about another night
         service.prepare(user, DAY, NOW).join();
         assertThat(service.get(user, DAY, NOW).getReviewState()).isEqualTo("ready");
         assertThat(rows(user)).isEqualTo(1);
@@ -155,6 +157,78 @@ class BoopNightIT extends AbstractIntegrationTest {
         assertThat(later.getReviewState()).isEqualTo("writing");
         assertThat(later.getBefore().getItems()).extracting(i -> i.getTitle()).contains("Röplabda");
         assertThat(later.getBefore().getItems()).extracting(i -> i.getTitle()).doesNotContain("Magas pulzus"); // the match explains it
+    }
+
+    /** mezo-r36n9.634: the night is the one the words are about, so they stay until the new ones are there. */
+    @Test
+    void testGet_shouldKeepTheWrittenWords_whileNewOnesAreWritten_whenOnlyTheEveningChanged() {
+        fakeLlm.scriptBoopNight();
+        UUID user = user("kept");
+        ring(user, DAY.minusDays(1), "7.00");
+        ring(user, DAY, "5.83");
+        service.prepare(user, DAY, NOW).join();
+
+        daytimeSleeps.createDaytimeSleep(user, DAY.minusDays(1), "15:20", "20:45", 290);
+
+        BoopNight during = service.get(user, DAY, NOW.plusSeconds(60));
+        assertThat(during.getReviewState()).isEqualTo("writing");
+        assertThat(during.getReview().getAiWords()).isTrue();
+        assertThat(during.getReview().getHeadline()).isEqualTo(AI_HEADLINE);
+        assertThat(during.getBefore().getSays()).contains("lefekvés előtt már aludtál"); // what is new is named at once
+
+        service.prepare(user, DAY, NOW.plusSeconds(60)).join();
+        assertThat(service.get(user, DAY, NOW.plusSeconds(90)).getReviewState()).isEqualTo("ready");
+        assertThat(fakeLlm.boopNightCallCount()).isEqualTo(2);
+        assertThat(rows(user)).isEqualTo(1);
+    }
+
+    /** mezo-r36n9.634: a rewrite that gives nothing usable does not take the model's words away. */
+    @Test
+    void testPrepare_shouldKeepTheWrittenWords_whenTheRewriteGivesNothingUsable() {
+        String invented = FakeCompanionLlm.BOOP_NIGHT_CANNED_ANSWER.replace("nem az első ilyen", "nem az első 97 perces");
+        fakeLlm.scriptBoopNight();
+        UUID user = user("kept-failed");
+        ring(user, DAY.minusDays(1), "7.00");
+        ring(user, DAY, "5.83");
+        service.prepare(user, DAY, NOW).join();
+        daytimeSleeps.createDaytimeSleep(user, DAY.minusDays(1), "15:20", "20:45", 290);
+
+        fakeLlm.scriptBoopNight(invented, invented);
+        service.prepare(user, DAY, NOW.plusSeconds(60)).join();
+
+        BoopNight after = service.get(user, DAY, NOW.plusSeconds(90));
+        assertThat(after.getReviewState()).isEqualTo("ready"); // the model is not asked again at once
+        assertThat(after.getReview().getAiWords()).isTrue();
+        assertThat(after.getReview().getHeadline()).isEqualTo(AI_HEADLINE);
+        assertThat(service.get(user, DAY, NOW.plusSeconds(60 + 11 * 60)).getReviewState()).isEqualTo("writing");
+    }
+
+    /** A row from before night_part was kept cannot be told to be about this night: the rule words, as before. */
+    @Test
+    void testGet_shouldAnswerTheRuleWords_whenTheStoredRowDoesNotSayWhichNightItIsAbout() {
+        fakeLlm.scriptBoopNight();
+        UUID user = user("older-row");
+        ring(user, DAY.minusDays(1), "7.00");
+        ring(user, DAY, "5.83");
+        service.prepare(user, DAY, NOW).join();
+        jdbc.update("update boop_night_review set night_part = null where created_by = ?", user);
+        daytimeSleeps.createDaytimeSleep(user, DAY.minusDays(1), "15:20", "20:45", 290);
+
+        BoopNight during = service.get(user, DAY, NOW.plusSeconds(60));
+        assertThat(during.getReviewState()).isEqualTo("writing");
+        assertThat(during.getReview().getAiWords()).isFalse();
+    }
+
+    @Test
+    void testPrepare_shouldLeaveAPastDayAlone() {
+        fakeLlm.scriptBoopNight();
+        UUID user = user("past");
+        ring(user, DAY.minusDays(1), "7.00");
+
+        service.prepare(user, DAY.minusDays(1), NOW).join();
+
+        assertThat(fakeLlm.boopNightCallCount()).isZero();
+        assertThat(rows(user)).isZero();
     }
 
     /** mezo-r36n9.618: an afternoon sleep is listed on its own, and the night after it is told about it. */
