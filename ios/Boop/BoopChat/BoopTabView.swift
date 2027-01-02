@@ -15,6 +15,7 @@ struct BoopTabView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openCapture) private var openCapture
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var input = ""
     @State private var recording = false
     @State private var transcribing = false
@@ -35,6 +36,7 @@ struct BoopTabView: View {
     @State private var settings = false
     // mezo-r36n9.335: the suggestions step aside while he scrolls back
     @State private var followUpScroll = FollowUpVisibility()
+    @State private var composerHeight: CGFloat = 0
     @State private var dragging = false
     /// mezo-r36n9.387: they came back short of the bottom; the chat glides down once his finger lifts.
     @State private var settleToBottom = false
@@ -145,6 +147,7 @@ struct BoopTabView: View {
                               onPlus: { attachOpen = true }, photos: photos.map(\.image), onRemovePhoto: { photos.remove(at: $0) },
                               file: file.map(ChatFileShown.init), onRemoveFile: { file = nil })
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { composerHeight = $0 }
             .keepsKeyboard()
             .padding(.bottom, typing ? 8 : 20)
             .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9), value: followUps)
@@ -273,7 +276,11 @@ struct BoopTabView: View {
 
     private var composerRoom: CGFloat { 190 + followUpRoom }
     /// The height the suggested questions take above the composer.
-    private var followUpRoom: CGFloat { CGFloat(followUps.count) * 52 }
+    private var followUpRoom: CGFloat {
+        let usual = CGFloat(followUps.count) * 52
+        // the questions wrap at the largest texts: the measured height keeps them off the newest answer's notes
+        return typeSize.isAccessibilitySize ? max(usual, composerHeight + 40 - 190) : usual
+    }
 
     /// Where the chat is scrolled: the offset and how far it is from resting on the newest line.
     private struct ChatScroll: Equatable { let offset: Double, toBottom: Double }
