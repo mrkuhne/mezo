@@ -27,7 +27,11 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > `workoutKey`; what is shown is the picked week, every index sent is the whole plan's) and `BlockBuilderModel` (one
 > evaluator answer per week, a late answer of the other week is dropped). The weeks' chart names a phase once per round
 > (`PBlokkColumns`, a small `Layout`). The Edzés card says „3. hét · most az A hét”, the template's and the block's page
-> switch the week in their *Napok* card, a planned block tells its Monday instead of a start button. Server rules:
+> switch the week in their *Napok* card, a planned block tells its Monday instead of a start button. The week and its
+> letter come from the calendar, not from the server's last count (`EdzesStore.plan`, `MezociklusokModel.groups`). The
+> Rutin wizard opens again on the programme he had and keeps its block, B week too, as long as the programme and the
+> muscles' weights are the same (`RTWizardFlow.lead` / `keeps`); switched off there, the block takes the Rutin's own
+> length back; a running Rutin says that the new block waits for Monday (`PRVLines.approveMeans`). Server rules:
 > [`train.md`](train.md) §4 *A–B weeks*. Review launches: `-previewBlokkAB sablon|egy|fut|konnyu`, `-previewMezo
 > nullarol` (the wizard from nothing to a planned block).
 

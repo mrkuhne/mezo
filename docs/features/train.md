@@ -806,12 +806,22 @@ Spec [`2026-12-30-atlas-ab-hetek-design.md`](../superpowers/specs/2026-12-30-atl
 - **The engine.** `PlanEvaluator` and `POST /api/train/meso-plans/evaluate` answer for the asked `weekVariant`
   (absent = A): muscles, days, advice and budget are that week's, with the day indices of the whole plan; `path` and the
   recommendations are the whole block's. The ceiling must hold in **both** weeks. The weekly review raises only
-  exercises of the coming week (`AlternatingRaises`: workouts of both weeks grow first); cuts stay weekly.
+  exercises of the coming week (`AlternatingRaises`: workouts of both weeks grow first); cuts stay weekly. What the last
+  training of a muscle said (pain, soreness, too much) is last week's; for a muscle that only the coming week trains it is
+  the word of **two weeks ago** (`TemplatePlan.WeekPlan.oneWeekOnly` → `WeeklySignalReader.read(…, oneWeekOnly)`), for
+  the review and for the technique AI alike. The movement card compares with the workout's own last time, whichever of its
+  days that was (`DayMovementService`).
+- **The week he is in.** The stored `currentWeek` only moves when he opens a workout, so on a Monday it lags. Whatever
+  **names** the running week of an A–B block reads the calendar: the coach's block text (`TrainTools.renderMeso`) and the
+  phone (`BlockPlan.on`, `MezoCard.on`).
 - **Changing it.** `PUT …/mesocycles/{id}/plan` (`MesocyclePlanService`) replaces the whole plan of a **planned** run,
   which is how it takes two weeks or gives them back; a started run keeps its kind (409 `TRAIN_RUN_NOT_EDITABLE`).
   `PUT …/{id}/weeks` goes by a round, never cuts a started week, and is closed in the light week. Re-run, restart and
   save-to-template keep letters and keys. The season's day re-arrange refuses such a block
-  (`SEASON_BLOCK_ALTERNATES`, [`season.md`](season.md)). A consolidation block (1–3 weeks) cannot alternate.
+  (`SEASON_BLOCK_ALTERNATES`, [`season.md`](season.md)). A consolidation block (1–3 weeks) cannot alternate. Resuming a
+  paused block pushes a planned A–B run to the next **Monday** (`MesocyclePauseService`). An app older than this
+  sends such a template's fourteen days back without letters: that save is refused, never flattened
+  (`AbTemplate.keepsItsWeeks`, 400 `TRAIN_WEEK_VARIANT_INVALID`); one week's days without letters switch the weeks off.
 - **Tests.** `AbWeeksIT`, `AbRightDayIT`, `LinkedWorkoutIT`, `WeekProposalAbIT`, `MesoPlanEvaluateAbIT`, `RoundsTest`,
   and `OneWeekBlockGoldenIT` against `train/one-week-block.golden.json`; builders `support/fixture/AbBlock`,
   `AbWorkout`.

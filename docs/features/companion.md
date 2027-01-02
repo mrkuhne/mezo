@@ -14,6 +14,11 @@ key_files:
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
 
+> **2027-01-02 — the coach knows a block with two alternating weeks (`mezo-r36n9.593`).** `TrainTools` scope=meso names the
+> week he is in from the calendar („most a B hét megy”, the light week too; a paused block says „A és B felváltva”) and
+> puts the week's letter before each day. A block with one kind of week reads as before. Rules:
+> [`train.md`](train.md) §4 *A–B weeks*.
+
 > **2026-12-31 — the „Jól tudom?” cards: answerable texts and what they rest on (`mezo-r36n9.606`, decision #355; no schema change, one new response field).** The non-pattern asks of A heted (chat fact, weekly lesson, merge proposal, life event) store what he answers, so each must be one statement he can say yes or no to.
 > - **`FactCardWording`** (pure) holds the rule text the prompts share (`STATEMENT_RULES`: one short first-person sentence, about his life, no label, sign or jargon) and the cheap check behind it: `answerable` (≤ 140 characters, one sentence that ends like one, no „Ha …, akkor …”, no second person in the common forms, no sign / identifier / system vocabulary / English or „a felhasználó” wording) and `basisOrNull` for the line under it. Used by `WeeklyReviewGenerator` + `WeeklyLessonService`, `FactMergeJudge` and `LifeEventExtractionService`. A text that fails is not proposed; it is never cut or repaired. Chat facts are not filtered by it (he said them; the extraction prompt asks for the first person).
 > - **Chat fact:** `FactCandidateService.toResponse` sends the quote (`learned_fact.evidence_quote`) as `evidence`: „Ezt írtad: „…””, but only when it stands literally in the source message (`FactCardWording.hisWordsOrNull`; case, accents and punctuation aside, ≤ 300 characters), since the stored quote is the model's copy and `StructuredFactGate` keeps a paraphrase too. No quote when the message is gone or `extractionBlocked` (he had something in it forgotten). The chat chip (`TurnMemoryService`) maps directly and is unchanged.
