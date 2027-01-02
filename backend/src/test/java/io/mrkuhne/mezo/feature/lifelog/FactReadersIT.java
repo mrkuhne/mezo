@@ -175,14 +175,14 @@ class FactReadersIT extends AbstractIntegrationTest {
 
     @Test
     void waterIsOneFactADay() {
-        water.createWaterLog(user, DAY, 500);
+        water.createWaterLog(user, DAY, 250);
         water.createWaterLog(user, DAY, 1600);
         water.createWaterLog(user, DAY.plusDays(1), 300);
 
         LifeFact fact = only(FactType.WATER);
 
-        assertThat(fact.headline()).isEqualTo("Víz: 2,1 l");
-        assertThat(fact.measures()).containsEntry(Measure.WATER_ML, 2100.0);
+        assertThat(fact.headline()).isEqualTo("Víz: 1,85 l");
+        assertThat(fact.measures()).containsEntry(Measure.WATER_ML, 1850.0);
         assertThat(read(FactType.WATER, DAY, DAY.plusDays(1))).extracting(LifeFact::day)
             .containsExactly(DAY, DAY.plusDays(1));
         assertThat(read(FactType.WATER, DAY.plusDays(2), DAY.plusDays(3))).isEmpty();

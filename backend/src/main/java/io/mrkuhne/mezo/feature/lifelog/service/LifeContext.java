@@ -151,6 +151,7 @@ public class LifeContext {
             }
             try {
                 reader.read(user, from, to).stream().filter(f -> covered(profile, anchorDay, f.day()))
+                    .filter(f -> !f.day().isAfter(anchorDay) || intended(f))
                     .map(f -> profile.showsNoteOf(f.type()) ? f : f.withoutNote()).forEach(facts::add);
             } catch (RuntimeException e) {
                 log.warn("Reading {} for context {} failed", type, profile.name(), e);
@@ -211,6 +212,11 @@ public class LifeContext {
 
     private static boolean covered(ContextProfile profile, LocalDate anchorDay, LocalDate day) {
         return profile.detailAt((int) ChronoUnit.DAYS.between(anchorDay, day)).isPresent();
+    }
+
+    /** The days ahead are told as plans: for a text about a past day, what he did after it is not its future. */
+    private static boolean intended(LifeFact fact) {
+        return fact.status() == FactStatus.PLANNED || fact.type() == FactType.SKIP;
     }
 
     /** @param hiddenDays days with paused material: neither shown nor called empty */

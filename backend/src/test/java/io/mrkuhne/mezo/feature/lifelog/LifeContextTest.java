@@ -151,6 +151,26 @@ class LifeContextTest {
         assertThat(text).containsSubsequence("Terv: 0", "Terv: 1", "Terv: 2", "Terv: -1", "Terv: -2");
     }
 
+    /** Opening yesterday's page today: what he did today is not "tomorrow", and logging it makes no new text. */
+    @Test
+    void ofTheDaysAheadOnlyThePlansAreTold() {
+        ContextProfile profile = WEEK.window(Window.nextDays(1), Detail.FULL);
+        LocalDate next = DAY.plusDays(1);
+        log(LifeFact.of(FactType.PLANNED_SESSION, UUID.randomUUID(), next).status(FactStatus.PLANNED)
+            .headline("Terv: gym").build());
+        log(LifeFact.of(FactType.SKIP, UUID.randomUUID(), next).status(FactStatus.SKIPPED)
+            .headline("Kihagyva: sport").build());
+        String before = assemble(profile).fingerprint();
+
+        log(LifeFact.of(FactType.MEAL, UUID.randomUUID(), next).headline("Ebéd másnap").build());
+        log(LifeFact.of(FactType.HABIT, UUID.randomUUID(), next).status(FactStatus.SKIPPED)
+            .headline("Szokás kimaradt: Napzárás").build());
+
+        RenderedContext read = assemble(profile);
+        assertThat(read.text()).contains("Terv: gym", "Kihagyva: sport").doesNotContain("Ebéd másnap", "Napzárás");
+        assertThat(read.fingerprint()).isEqualTo(before);
+    }
+
     @Test
     void rowsOfADayAreInTheOrderTheyHappened() {
         meal("19:00", "Vacsora");
