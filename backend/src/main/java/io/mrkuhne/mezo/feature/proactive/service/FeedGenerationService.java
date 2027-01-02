@@ -198,7 +198,7 @@ public class FeedGenerationService {
     private static String clock(String kind, Instant asOf) {
         return CompanionMessageEntity.DAILY_KINDS.contains(kind)
             ? "; most: " + LocalTime.ofInstant(asOf, ZoneId.systemDefault()).truncatedTo(ChronoUnit.MINUTES)
-                + " (a mai terv ennél korábbi pontjai elmúltak: a „lead” is múlt időben szól róluk, sosem „még ott van” vagy „még vár”)" : "";
+                + " (a mai terv ennél korábbi pontjai elmúltak: a cím és a „lead” is múlt időben szól róluk, sosem „még ott van” vagy „még vár”)" : "";
     }
 
     /** Null is an explicit failure, so each caller retains its existing skip/fallback policy. */

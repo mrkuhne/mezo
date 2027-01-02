@@ -18,6 +18,10 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2027-01-02 — Ma's lead says something, and shows that there is more to read (`mezo-r36n9.642`, decision #366).** The „Következik” row
+> is off the card (`PMaNext.swift` removed); „Elolvasom” / „Tovább olvasom” stands in its place. The title and the one sentence come
+> from the server, whose rules for them are new ([`proactive.md`](proactive.md) top entry). Details: *Porcelán Ma: the layout*.
+
 > **2027-01-02 — The midday picture on Ma glows too (`mezo-r36n9.645`).** Owner: „telefonon még mindig nem látom a ragyogsát
 > csak a pislogást”. The Ma card shows the picture of the day's latest message (`DayMessage.Part.scene`: `reggel`, `kave`,
 > `este`), and `pc-fig-kave` had no glow still, so between the midday and the evening message nothing glowed on the phone;
@@ -2444,11 +2448,11 @@ Ma (`ios/Boop/Porcelan/Ma/PMaPage.swift`) reads top to bottom; what a section sh
 by `maSections`, the order is the page's own.
 
 - **Lead** (`PMaAtlasCard.swift`, no pane of its own, words left and figure right on the landscape since 2026-12-31): Atlas's headline and one sentence, or his newest message of the day with the
-  „Új üzenet” / „Atlas üzenete” line (§ *Atlas's messages of the day*); the whole card opens the message sheet; and, today only, a **„Következik” row**: the day's next planned thing
-  from `maNextEntry(dayTimeline(brief), now:)` (`PMaNext.swift`: the first planned entry at or after now, else the last
-  overdue one that is not the bedtime), drawn as one quiet button (`PCQuietButton`). `PMaNextAction` maps the entry to its door:
-  workout or sport → the Edzés tab, meal → the Étel page, check-in → `RitmusRouter.open(.checkin)`, evening check-in
-  or bedtime with the day not closed → `.este`; a bedtime after the close has no button. Without a brief the lead is
+  „Új üzenet” / „Atlas üzenete” line (§ *Atlas's messages of the day*); the whole card opens the message sheet, and when
+  there is a longer text behind it (`maHasMoreToRead`: a message's or that day's brief's text, or a finished day's review) a button under the words
+  says so: **„Elolvasom”** (`PCPrimaryButton`) while the message is new, **„Tovább olvasom”** (`PCQuietButton`) once read. VoiceOver has
+  the card as the one door. The „Következik” row that stood there is gone (owner, 2027-01-02, `mezo-r36n9.642`): the day's things are in
+  „A nap menete” below, the check-in behind the „+”, the day's close in Napló and behind the bell. Without a brief the lead is
   the skeleton, the problem line with „Újra”, or the empty tile.
 - **Readings**: the three dials (Terhelés, Regeneráció, Alvás) on one card, each opening its score page.
 - **First steps / weekly cards** (`PMaFirstSteps.swift`, `PMaWeekCards.swift`) when they apply; a weekly card is
@@ -2467,7 +2471,7 @@ by `maSections`, the order is the page's own.
   accessibility sizes each row stacks and the name takes the full width.
 - **Stills**: `-previewEaten YES` (a day with food logged), `-pMaNapszak este` (the habits card in the evening),
   `-pMaOpen rutin|szokasok|uzenet`.
-- **Tests**: `ios/BoopTests/PMaNextTests.swift`.
+- **Tests**: `ios/BoopTests/{PMaAtlasCardTests,PMaLeadChainTests}.swift`.
 - **Scoring sheet**: the layout was scored against `.claude/skills/design-taste/SKILL.md` (the owner's six layout
   rules with hard checks); use it for the next screen's first version.
 

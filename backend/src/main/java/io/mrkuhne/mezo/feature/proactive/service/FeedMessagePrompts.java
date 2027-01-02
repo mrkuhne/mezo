@@ -23,7 +23,7 @@ public final class FeedMessagePrompts {
             + "ebből a kettőből dől el, hogy kinyitja-e az üzenetet. "
             + "A cím az üzenet legfontosabb gondolata, neki mondva, legfeljebb 45 karakteres rövid állításként: "
             + "mi változott, mi függ össze, vagy mire érdemes figyelnie. Úgy mondd, ahogy egy barát mondaná, "
-            + "mért szám (perc, óra, időpont, kcal) nélkül. "
+            + "mért szám (perc, óra, időpont, kcal) és a végén pont nélkül. "
             + "Soha ne a nap vagy a napszak neve legyen, és ne is azzal kezdődjön („Szombat dél”, „Péntek este, a meccs után”), "
             + "ne témacímke („Szilveszteri röplabda”) és ne a te munkád neve („Déli köztes pont”). "
             + "A lead egyetlen teljes, legfeljebb 80 karakteres mondat: miért számít ez ma neki, vagy mit tehet vele. "

@@ -458,7 +458,8 @@ struct PMaPage: View {
                             // the time belongs to the brief's own sentence; a message says its part of the day instead
                             spoken: "\(whose)\(isNew ? ", új" : ""). \((review == nil ? message : nil).map { $0.part.word + ". " } ?? "")\(head). \(sentence)\(message == nil && review == nil ? brief.map { " " + maClock($0.generatedAt) } ?? "" : "")",
                             isNew: isNew, onToday: { messageOpen = true },
-                            hasMore: maHasMoreToRead(message: message, review: review, brief: brief))
+                            hasMore: maHasMoreToRead(message: message, hasReview: review != nil,
+                                                     brief: brief.map(Self.briefMessage), day: messageDay))
     }
 
     private static func dayWord(_ d: Date) -> String {

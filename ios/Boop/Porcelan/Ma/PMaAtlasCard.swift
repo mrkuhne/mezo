@@ -9,10 +9,11 @@ import BoopDesign
 // „Tegnap" button on the card).
 // It has no pane of its own: the figure and the words stand in the page's landscape (`pcLandscape(.dusk)`, owner, 2026-12-31).
 
-/// Is there more behind the card than what it already says? Only then does it offer the reading.
-func maHasMoreToRead(message: DayMessage?, review: DayReview?, brief: Brief?) -> Bool {
-    if review != nil { return true }
-    let texts = message?.body ?? brief?.brief.map(\.text) ?? []
+/// Is there more behind the card than what it already says? Only then does it offer the reading. `brief` is the brief in
+/// its own words: one of another day (yesterday's, still on the screen after midnight) is not what the sheet opens on.
+func maHasMoreToRead(message: DayMessage?, hasReview: Bool, brief: DayMessage?, day: String) -> Bool {
+    if hasReview { return true }
+    let texts = message?.body ?? (brief?.date == day ? brief?.body : nil) ?? []
     return texts.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 }
 
@@ -78,6 +79,8 @@ struct PMaAtlasCard: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
             .accessibilityHint("Megnyitja Atlas üzenetét")
+            // Voice Control taps what stands on the screen: the button's word, or the line on top
+            .accessibilityInputLabels([readWord, isNew ? "Új üzenet" : "Atlas üzenete"])
             .accessibilityAddTraits(.isButton)
             .accessibilitySortPriority(1)
             if hasMore { readButton }
@@ -100,14 +103,16 @@ struct PMaAtlasCard: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
+    private var readWord: String { isNew ? "Elolvasom" : "Tovább olvasom" }
+
     /// The visible door to the whole message: strong while it is new, quiet once read. VoiceOver has the card itself as
     /// the one door, so this is not read a second time.
     private var readButton: some View {
         Group {
-            if isNew { PCPrimaryButton("Elolvasom", action: onToday) }
-            else { PCQuietButton(title: "Tovább olvasom", chevron: true, action: onToday) }
+            if isNew { PCPrimaryButton(readWord, action: onToday) }
+            else { PCQuietButton(title: readWord, chevron: true, action: onToday) }
         }
         .accessibilityHidden(true)
-        .padding(.horizontal, PCCalm.padding).padding(.top, 4).padding(.bottom, PCCalm.padding)
+        .padding(.horizontal, PC.tilePadding).padding(.top, 4).padding(.bottom, PCCalm.padding)
     }
 }
