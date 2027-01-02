@@ -115,6 +115,23 @@ Its stills are the reference for layout; where a task below says otherwise, this
 - **„Ma este”** (Alvás) is one card: Atlas's advice · „Esti levezetés HH:MM-kor” · „Lefekvés HH:MM-kor” (or „Korai
   lefekvés HH:MM-kor. Ma pihenj többet.”) · tonight's tip · the „Lefekvés emlékeztető” switch row, whose switch goes
   under its name at accessibility text sizes. The times are the target and the target minus thirty minutes.
+- **What the independent review of the spike added (2027-01-02; no Critical, fixed in the spike before the look):**
+  - *Napló rows never claim „nincs” too early.* While the weight or the body data is loading, the row shows its name
+    only (VoiceOver: „Töltöm…”); after a failed load „A súlyodat most nem érem el.” / „A testadataidat most nem érem
+    el”; an old number read offline says „<age> adat, nincs net” in its line. While the one-time nudge shows, the
+    Testadatok row has no line: the nudge asks. The guided set-up starts from the nudge („Beállítom”) and from the
+    Testadatok page's own „Beállítom” button, one tap from the row.
+  - *The Atlas root keeps „A heted” and the two doors in every state* (nothing known yet, loading, failed, offline):
+    the weekly page and the shelf do not depend on the facts list. The week card is drawn whenever the weekly store
+    exists, as Napló's door was; without a current week it has no state line.
+  - *Ma · Egészség on a past day names the day* under the title („december 29., kedd”).
+  - *Still learning is said once:* while the lead says „Még tanulom a szokásodat · n / 7 nap”, the tiles under it do
+    not repeat „Még tanulom · n / 7 nap”.
+  - *Kept on purpose:* the short grey line under a group's title („mire való”, #354) and the nudge's round „Most
+    nem” button under its card (as on today's Test page).
+  - *Only in the real build:* a changed answer moves the observation to its new group at once (Tasks 3 and 4); the
+    spike's shelf is a fixed list. A card's „n … -ból m után láttam” and the observation page's ring show the same
+    two numbers and the same unit word (Task 5 checks one observation end to end).
 - **Swipe-back** was tried by hand on the spike from the shelf, topic, observation, facts and Egészség pages and
   works (every pushed page goes through `vkPage()`). The real build repeats it by tapping through: a page pushed at
   launch by a debug flag does not pop by swipe, which is a property of the flag, not of the page.
