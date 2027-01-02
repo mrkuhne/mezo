@@ -13,7 +13,7 @@ struct PRVIntro: View {
     @State private var short = false
     var body: some View {
         PCShowPage(picture: "pc-ind-rutin", title: "Építsük fel együtt",
-                   text: "4–8 hét, egy cél, egy edzésblokk. Ebből áll be az egész app.",
+                   text: "4–9 hét, egy cél, egy edzésblokk. Ebből áll be az egész app.",
                    source: "Kb. 8–10 perc, bármikor félbehagyhatod.") {
             if !short && !typeSize.isAccessibilitySize { PRVChapterMarks() }
         } foot: {

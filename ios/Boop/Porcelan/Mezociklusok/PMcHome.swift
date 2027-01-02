@@ -201,7 +201,7 @@ extension MezoHomePage {
         let viaRutin = rutin != nil
         PCSceneCard(hue: PMc.hue, scene: "tervez", object: "pc-obj-edzes", fallback: "dumbbell.fill", height: 178) {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Nincs futó mezociklusod").font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                Text("Nincs futó mezo\u{00AD}ciklusod").font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 Text(viaRutin ? "Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben." : "Semmi nem indul el, amíg meg nem nézted.")
