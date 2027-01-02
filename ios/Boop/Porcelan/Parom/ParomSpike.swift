@@ -25,6 +25,8 @@ enum PSFix {
         return calendar.isDate(a, equalTo: b, toGranularity: .month)
             ? "\(words(a, "MMMM d"))–\(words(b, "d"))." : "\(words(a, "MMMM d.")) – \(words(b, "MMMM d."))"
     }
+    /// The short name of a day's month, as the calendar marks a new month.
+    static func month(_ offset: Int) -> String { words(day(offset), "MMM") }
     static var nextRange: String { range(next) }
     static var nextRangeWide: String { range(nextWide) }
     static var starts: [String] { [-19, -47, -75, -104].map { words(day($0), "MMMM d.") } }

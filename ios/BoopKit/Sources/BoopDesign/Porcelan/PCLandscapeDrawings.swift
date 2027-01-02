@@ -50,7 +50,7 @@ extension PCLandscapeDrawing {
               color: 0x5C3A7A, mist: 0.05, mirrored: 1.29, rim: 0xFFC0D4, rimAt: 0.29),
         Ridge(y: 220, waves: [Wave(height: 24, turns: 3.7, from: 2.9), Wave(height: 8, turns: 9.1, from: 0.3), Wave(height: 3, turns: 23, from: 1.8)],
               color: 0x4A3070, mist: 0.03, mirrored: 1,
-              pines: [(0.455, 11), (0.48, 15), (0.503, 12), (0.6, 12), (0.62, 16), (0.965, 15), (0.985, 19)], pine: 0x3A2660, house: 0.54, smoke: true),
+              pines: [(0.505, 11), (0.53, 15), (0.553, 12), (0.64, 12), (0.66, 16), (0.965, 15), (0.985, 19)], pine: 0x3A2660, house: 0.595, smoke: true),
         Ridge(y: 274, waves: [Wave(height: 20, turns: 4.4, from: 4.6), Wave(height: 7, turns: 12.7, from: 1.2)],
               color: 0x363062, mist: 0.03, mirrored: 1, rim: 0xF0B4D8,
               pines: [(0.05, 19), (0.078, 26), (0.103, 20), (0.45, 24), (0.475, 29)], pine: 0x2A2650),

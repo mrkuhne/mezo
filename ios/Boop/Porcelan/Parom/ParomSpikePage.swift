@@ -38,13 +38,17 @@ struct ParomSpikePage: View {
             switch state {
             case .betolt: loading
             case .hiba:
+                Color.clear.frame(height: 96).pcLandscape(.rose)   // the page keeps its sky when it cannot be read
                 PCAtlasNote(title: "Most nem érem el \(PSFix.name) adatait", text: "Próbáld újra egy kicsit később.",
                             door: "Újra", onOpen: {})
             default:
+                let unknown = state == .nincs || state == .nemtudom
                 PSHero(state: state)
+                // nothing to estimate from: the one thing to do stands right under the words that ask for it
+                if unknown { PCPrimaryButton("Beírom a napot", symbol: "plus") { sheet = .when } }
                 if state == .offline { offlineLine }
-                PSIdeaCard(tip: tip, answer: $answer) { another.toggle(); answer = nil }
-                if state != .rendszertelen { PSCycleBoard(state: state) { sheet = .when } }
+                PSIdeaCard(tip: tip, answer: $answer, quiet: unknown) { another.toggle(); answer = nil }
+                if state == .full || state == .keves || state == .offline { PSCycleBoard(state: state) { sheet = .when } }
                 PSBoardTiles(state: state, go: go)
             }
         }
@@ -82,6 +86,12 @@ struct ParomSpikePage: View {
 
     private var loading: some View {
         VStack(alignment: .leading, spacing: PC.groupGap) {
+            VStack(alignment: .leading, spacing: 12) {
+                PCBone(width: 120, height: 16); PCBone(width: 230, height: 28); PCBone(width: 180, height: 28); PCBone(width: 200, height: 14)
+            }
+            .padding(.leading, PC.tilePadding).padding(.top, 14).padding(.bottom, 18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .pcLandscape(.rose)
             PCWell(padding: 18, radius: PC.tileRadius) {
                 VStack(alignment: .leading, spacing: 12) {
                     PCBone(width: 110, height: 14); PCBone(height: 22); PCBone(width: 220, height: 22)
@@ -108,6 +118,8 @@ struct ParomSpikePage: View {
 private struct PSIdeaCard: View {
     let tip: PSTip
     @Binding var answer: PSAnswer?
+    /// Another action leads the page (a start day is needed): the answers step back.
+    var quiet = false
     let onAnother: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -135,7 +147,8 @@ private struct PSIdeaCard: View {
         let big = typeSize.isAccessibilitySize
         let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         return row {
-            PCPrimaryButton("Bejött", symbol: "checkmark", compact: true) { answer = .worked }
+            if quiet { PCSecondaryButton("Bejött") { answer = .worked } }
+            else { PCPrimaryButton("Bejött", symbol: "checkmark", compact: true) { answer = .worked } }
             PCSecondaryButton("Nem jött be") { answer = .missed }
             if !big { Spacer(minLength: 0) }
             PCRoundButton("arrow.triangle.2.circlepath", label: "Másik ötlet", action: onAnother)
@@ -184,7 +197,7 @@ private struct PSHero: View {
         switch state {
         case .nincs: "Írd be, mikor jött meg neki legutóbb, és megbecsülöm."
         case .nemtudom: "Ha megjött neki, írd be, és újra megbecsülöm."
-        case .rendszertelen: "Szakasz és becslés nélkül, mert a ciklusa nem rendszeres."
+        case .rendszertelen: "Nem rendszeres a ciklusa, ezért nem becsülök."
         default: "Becslés, néhány nap eltérés lehet."
         }
     }
@@ -237,7 +250,7 @@ private struct PSCycleBoard: View {
         let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 18))
         PCTile(padding: PCCalm.padding) {
             VStack(alignment: .leading, spacing: 18) {
-                if known {
+                do {
                     row {
                         PSCycleRing(current: .before, today: 19.5 / 28)
                             .frame(width: big ? 176 : 124, height: big ? 176 : 124)
@@ -259,14 +272,6 @@ private struct PSCycleBoard: View {
                     }
                     PCQuietButton(title: "Ma jött meg neki", symbol: "plus", action: onStart)
                         .accessibilityHint("Megnyitja a kezdőnap beírását, korábbi napot is választhatsz")
-                } else {
-                    HStack(alignment: .center, spacing: 14) {
-                        PCSymbol("calendar.circle.fill", size: 44).accessibilityHidden(true)
-                        Text(state == .nemtudom ? "A becsült időszak elmúlt, és nincs új kezdőnap."
-                             : "Egy kezdőnapból már látod itt, mikor várható a következő.").font(PCCalm.says).foregroundStyle(PC.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    PCPrimaryButton("Beírom, mikor jött meg", symbol: "plus", action: onStart)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -312,6 +317,10 @@ private struct PSThreeWeeks: View {
                         .fill(PCHue.blush.strong.opacity(0.42))
                 }
                 if offset == 0 { Circle().stroke(PC.ink, lineWidth: 1.6).frame(width: 32, height: 32) }
+            }
+            .overlay(alignment: .top) {
+                // a new month says its name, so 31 → 1 is not a riddle
+                if number == 1 { Text(PSFix.month(offset)).font(.system(size: 9, weight: .bold, design: .rounded)).foregroundStyle(PCHue.blush.text).offset(y: -5) }
             }
             .overlay(alignment: .topLeading) {
                 if offset == days.lowerBound { PCSymbol("drop.circle.fill", size: 16).offset(x: -3, y: -8) }
@@ -368,6 +377,7 @@ private struct PSBoardTiles: View {
             .accessibilityLabel("Amit Atlas tud \(PSFix.name)ról, 3 dolog")
             .accessibilityAddTraits(.isButton)
         }
+        .padding(.horizontal, 2 - PC.margin)   // as wide as the cards above
     }
 
     /// The kinds of idea that worked, as their clay icons.
