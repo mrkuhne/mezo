@@ -98,7 +98,11 @@ class PromptCaptureIT extends AbstractIntegrationTest {
     private static final Map<AiFeature, String> CHECKED_ELSEWHERE = Map.of(
         AiFeature.ADVICE, "FeedContextAssemblerIT and AdviceAreasTest",
         AiFeature.WEEKLY_SUMMARY, "BackgroundSynthesisIT: from the summaries of its days",
-        AiFeature.MONTHLY_SUMMARY, "BackgroundSynthesisIT: from the summaries of its weeks");
+        AiFeature.MONTHLY_SUMMARY, "BackgroundSynthesisIT: from the summaries of its weeks",
+        AiFeature.HYPOTHESIS, "FactEvidenceIT: one by one, each with its id",
+        AiFeature.RECHECK, "FactEvidenceIT: one by one, each with its id",
+        AiFeature.PEOPLE, "OwnWordsReachTheFindersIT: his own words of the day",
+        AiFeature.LIFE_EVENTS, "OwnWordsReachTheFindersIT: his own words of the day");
 
     /** What a text about one hour leaves out: the water of a day is one sum, it has no hour. */
     private static final Map<AiFeature, Predicate<LifeFact>> NOT_OF_AN_HOUR =
@@ -110,7 +114,7 @@ class PromptCaptureIT extends AbstractIntegrationTest {
             .filter(f -> !CHECKED_ELSEWHERE.containsKey(f)).toList());
 
     /** How many features were on the list when it was last shortened. */
-    private static final int STILL_TO_MOVE_AT_MOST = 12;
+    private static final int STILL_TO_MOVE_AT_MOST = 8;
 
     @Autowired private RecordingCompanionLlm recorder;
     @Autowired private CompanionLlm llm;
