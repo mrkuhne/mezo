@@ -41,7 +41,7 @@ struct PBlokkIzmok: View {
     private var asksForMinutes: Bool { model.minutesTarget == nil && figure }
 
     private var lead: some View {
-        PCSceneCard(hue: PBlokk.hue, scene: "tervez", object: "pc-obj-kettlebell", fallback: "list.clipboard.fill", height: figure ? 150 : 0, share: 0.36, figureShown: figure,
+        PCSceneCard(hue: PBlokk.hue, scene: "tervez", object: "pc-obj-kettlebell", fallback: "list.clipboard.fill", height: figure ? 150 : 0, share: 0.42, figureShown: figure,
                     footShown: budget != nil || asksForMinutes) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(PBlokkText.headline(outside: model.outside.count)).font(PCFont.display(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
